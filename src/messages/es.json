@@ -2149,5 +2149,15 @@
         }
       }
     }
+  },
+  "pwa": {
+    "install": "Instalar app",
+    "iosTitle": "Instala OZRAN en tu iPhone o iPad",
+    "iosIntro": "Añade OZRAN a tu pantalla de inicio para abrirlo como una app, a pantalla completa.",
+    "iosStep1": "Toca el botón Compartir <icon></icon> en la barra de Safari.",
+    "iosStep2": "Desplázate y toca Añadir a pantalla de inicio <icon></icon>.",
+    "iosStep3": "Toca Añadir. OZRAN aparecerá en tu pantalla de inicio.",
+    "iosSafari": "Usa Safari para este paso. La app instalada es el mismo sitio web: nunca te pide tu frase semilla y no puede firmar nada sin la aprobación de tu billetera.",
+    "gotIt": "Entendido"
   }
 }

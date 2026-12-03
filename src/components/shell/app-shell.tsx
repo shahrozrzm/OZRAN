@@ -15,6 +15,7 @@ import { WalletButton } from "./wallet-button";
 import { NotificationBell } from "./notification-bell";
 import { SearchPalette } from "./search-palette";
 import { SocialLinks } from "@/components/brand/social-links";
+import { InstallAppButton } from "@/components/pwa/pwa";
 import { cn, shortAddress } from "@/lib/utils";
 
 function useVisibleNav() {
@@ -178,12 +179,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="border-t border-border p-3">
           {collapsed ? (
             <div className="flex flex-col items-center gap-2">
+              <InstallAppButton compact />
               <SocialLinks size="sm" vertical />
               <button onClick={toggle} className="flex h-10 w-full items-center justify-center rounded-xl text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label={t("expand")}>
                 <PanelLeftOpen className="size-4 rtl:rotate-180" />
               </button>
             </div>
           ) : (
+            <div className="space-y-2">
+            <InstallAppButton className="w-full justify-center" />
             <div className="rounded-xl border border-border bg-surface-2/50 p-3 text-xs text-fg-muted">
               <p className="font-display font-semibold tracking-wide text-fg"><bdi dir="ltr">$OZRN</bdi></p>
               <p className="mt-1 leading-relaxed">{tl("philosophy")}</p>
@@ -191,6 +195,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="text-[11px] font-medium uppercase tracking-wider text-fg-subtle">{tl("footerCommunity")}</span>
                 <SocialLinks size="sm" />
               </div>
+            </div>
             </div>
           )}
         </div>
@@ -202,7 +207,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <>
             <motion.div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />
             <motion.aside
-              className="fixed inset-y-0 start-0 z-50 flex w-[86vw] max-w-[320px] flex-col border-e border-border bg-bg-elevated lg:hidden"
+              className="fixed inset-y-0 start-0 z-50 flex w-[86vw] max-w-[320px] flex-col border-e border-border bg-bg-elevated pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] lg:hidden"
               initial={{ x: "var(--drawer-from)" }} animate={{ x: 0 }} exit={{ x: "var(--drawer-from)" }}
               style={{ ["--drawer-from" as string]: typeof document !== "undefined" && document.dir === "rtl" ? "100%" : "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 38 }}
@@ -219,6 +224,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <NetworkSelector />
                   <div className="flex gap-1"><LanguageSelector compact /><ThemeSelector compact /></div>
                 </div>
+                <InstallAppButton className="w-full justify-center" />
                 <div className="flex items-center justify-between border-t border-border pt-3">
                   <span className="text-xs font-medium uppercase tracking-wider text-fg-subtle">{tl("footerCommunity")}</span>
                   <SocialLinks size="sm" />
@@ -230,7 +236,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border px-4 sm:px-6">
+        <header className="glass sticky top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border pt-[env(safe-area-inset-top)] ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
           <button className="rounded-lg p-2 text-fg-muted hover:bg-surface-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label={t("menu")} data-testid="mobile-menu">
             <Menu className="size-5" />
           </button>
@@ -252,7 +258,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {network === "devnet" && (
           <div className="border-b border-warning/20 bg-warning/5 px-4 py-1.5 text-center text-xs text-warning sm:px-6">{tn("devnetBanner")}</div>
         )}
-        <main id="main" className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+        <main id="main" className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-8 lg:pb-12">
           <motion.div key={pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>
             {children}
           </motion.div>

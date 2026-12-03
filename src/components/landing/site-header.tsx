@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { LanguageSelector, ThemeSelector } from "@/components/shell/controls";
+import { InstallAppButton } from "@/components/pwa/pwa";
 import { SocialLinks } from "@/components/brand/social-links";
 import { cn } from "@/lib/utils";
 
@@ -30,8 +31,8 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-40 transition-all duration-300", scrolled ? "glass border-b border-border" : "border-b border-transparent")}>
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
+    <header className={cn("fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-300", scrolled ? "glass border-b border-border" : "border-b border-transparent")}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] sm:px-8">
         <Link href="/" aria-label="OZRAN"><Logo /></Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Site">
           {LINKS.map((l) => (
@@ -39,6 +40,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1">
+          <InstallAppButton compact className="hidden md:inline-flex" />
           <SocialLinks size="sm" className="me-1 hidden lg:flex" />
           <div className="hidden sm:flex"><LanguageSelector /><ThemeSelector compact /></div>
           <Button variant="primary" size="sm" asChild className="ms-2 hidden sm:inline-flex">
@@ -56,6 +58,7 @@ export function SiteHeader() {
               {LINKS.map((l) => (
                 <Link key={l.key} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-fg-muted hover:bg-surface-2 hover:text-fg">{t(l.key)}</Link>
               ))}
+              <InstallAppButton className="mt-1 justify-center" />
               <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
                 <div className="flex items-center gap-2"><LanguageSelector /><ThemeSelector compact /><SocialLinks size="sm" /></div>
                 <Button size="sm" asChild><Link href="/app">{t("launchApp")}</Link></Button>

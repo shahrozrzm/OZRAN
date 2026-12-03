@@ -8,7 +8,7 @@ export default async function SiteLayout({ children, params }: { children: React
   return (
     <>
       <SiteHeader />
-      <main id="main">{children}</main>
+      <main id="main" className="pt-[env(safe-area-inset-top)]">{children}</main>
       <SiteFooter />
     </>
   );

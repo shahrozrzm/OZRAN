@@ -2149,5 +2149,15 @@
         }
       }
     }
+  },
+  "pwa": {
+    "install": "安装应用",
+    "iosTitle": "在 iPhone 或 iPad 上安装 OZRAN",
+    "iosIntro": "将 OZRAN 添加到主屏幕，即可像应用一样全屏打开。",
+    "iosStep1": "点击 Safari 工具栏中的分享按钮 <icon></icon>。",
+    "iosStep2": "向下滚动并点击“添加到主屏幕” <icon></icon>。",
+    "iosStep3": "点击“添加”。OZRAN 将出现在你的主屏幕上。",
+    "iosSafari": "请在 Safari 中完成此步骤。安装后的应用与网站相同：绝不会索取你的助记词，未经你的钱包批准也无法签署任何内容。",
+    "gotIt": "知道了"
   }
 }

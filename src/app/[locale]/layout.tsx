@@ -28,7 +28,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     applicationName: "OZRAN",
     openGraph: { title: t("title"), description: t("description"), siteName: "OZRAN", type: "website" },
     twitter: { card: "summary_large_image", site: "@THEOZRAN", creator: "@THEOZRAN" },
-    icons: { icon: "/icon.svg" },
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    },
+    manifest: "/manifest.webmanifest",
+    // iOS home-screen app: full-screen, status bar drawn over our dark header (safe-area padding keeps content clear of it).
+    appleWebApp: { capable: true, title: "OZRAN", statusBarStyle: "black-translucent" },
+    formatDetection: { telephone: false, address: false, email: false },
     alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, l === "en" ? "/" : `/${l}`])) },
   };
 }

@@ -2149,5 +2149,15 @@
         }
       }
     }
+  },
+  "pwa": {
+    "install": "Install app",
+    "iosTitle": "Install OZRAN on your iPhone or iPad",
+    "iosIntro": "Add OZRAN to your Home Screen to open it like an app, full screen.",
+    "iosStep1": "Tap the Share button <icon></icon> in Safari's toolbar.",
+    "iosStep2": "Scroll down and tap Add to Home Screen <icon></icon>.",
+    "iosStep3": "Tap Add. OZRAN appears on your Home Screen.",
+    "iosSafari": "Use Safari for this step. The installed app is the same website: it never asks for your seed phrase and can't sign anything without your wallet's approval.",
+    "gotIt": "Got it"
   }
 }

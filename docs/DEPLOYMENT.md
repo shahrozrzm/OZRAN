@@ -71,6 +71,7 @@ Because token metadata points at your domain, changing domains breaks existing t
 
 ## 5. Scaling notes
 
+- **Installable app.** Serve over HTTPS (required for install and the service worker). The app sends `/sw.js` with `Cache-Control: no-cache`; keep your CDN from overriding it so updates reach installed apps. When changing `public/sw.js`, bump its `VERSION`. The worker registers in production builds only.
 - **Rate limits** are in-memory and per instance. This is correct for one instance. With several instances behind a load balancer, add rate limiting at the edge (CDN or WAF), or a shared limiter.
 - **Provider cache** is in-memory per instance, with short TTLs. More instances mean proportionally more upstream requests.
 - **Sessions** live in PostgreSQL, so any instance can serve any user.

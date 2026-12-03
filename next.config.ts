@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
+      // Service worker must be re-checked on every visit so installed apps pick up new versions.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       // User-uploaded images: nothing in them may load or run anything. Listed last so it overrides the site-wide CSP.
       { source: "/api/uploads/:name", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; sandbox" }] },
     ];

@@ -6,6 +6,7 @@ import { NetworkProvider } from "./network-provider";
 import { SolanaWalletProvider } from "./wallet-provider";
 import { AuthProvider } from "./auth-provider";
 import { PreferencesProvider } from "./preferences-provider";
+import { ServiceWorkerRegistrar } from "@/components/pwa/pwa";
 
 export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {
   return (
@@ -16,6 +17,7 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
             <AuthProvider>
               <TooltipProvider>
                 {children}
+                <ServiceWorkerRegistrar />
                 <Toaster position={dir === "rtl" ? "bottom-left" : "bottom-right"} theme="system" richColors closeButton dir={dir} />
               </TooltipProvider>
             </AuthProvider>

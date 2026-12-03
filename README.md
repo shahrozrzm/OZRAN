@@ -2,7 +2,7 @@
 
 **No empty promises. Just the vision.** · $OZRN
 
-OZRAN is a non-custodial, all-in-one Solana platform: live market data and scanners, a token creator, a moderated launchpad registry, Jupiter trading, Squads multisig vaults, portfolio and analytics, and an admin control center. It ships in English, 中文, Español and العربية (right-to-left), with dark and light themes.
+OZRAN is a non-custodial, all-in-one Solana platform: live market data and scanners, a token creator, a moderated launchpad registry, Jupiter trading, Squads multisig vaults, portfolio and analytics, and an admin control center. It ships in English, 中文, Español and العربية (right-to-left), with dark and light themes, and installs on phones and desktops as an app (PWA): Android/Chrome shows an **Install app** button, and iPhone/iPad users get Share → Add to Home Screen steps.
 
 - X: <https://x.com/THEOZRAN>
 - Telegram: <https://t.me/OZRANOfficial>
@@ -50,6 +50,7 @@ To become an administrator, put your wallet address in `ADMIN_WALLETS` before yo
 | `npx tsx scripts/fetch-programs.ts` | Download program binaries for the LiteSVM tests into `.cache/` |
 | `npx tsx scripts/gen-openapi.ts` | Regenerate `src/openapi/openapi.json`; a test fails if it is stale |
 | `npx tsx scripts/migrate-uploads.ts` | Copy `./uploads` into the configured S3/R2 bucket (idempotent; `--dry-run` first) |
+| `npx tsx scripts/gen-icons.ts` | Regenerate the app/home-screen icons in `public/icons/` from the brand mark |
 | `npx tsx scripts/devnet-create-token.ts` | Real devnet token creation end to end (needs a funded `DEVNET_SECRET`) |
 
 The LiteSVM integration tests run against the real Metaplex Token Metadata and Squads v4 program binaries. Download them once with `npx tsx scripts/fetch-programs.ts` (read-only mainnet RPC). Without them, those tests are skipped.
