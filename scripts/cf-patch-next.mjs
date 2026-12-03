@@ -49,3 +49,25 @@ if (cls.includes(MARK)) {
   writeFileSync(prismaClass, cls);
   console.log("patched prisma-workerd client to static imports");
 }
+
+/*
+ * @opennextjs/cloudflare 1.20 inlines Turbopack chunk loading through a helper it names `requireChunk`.
+ * Next 16.5's Turbopack runtime already has its own `requireChunk(chunkPath, sourceModuleId)`, so the
+ * injected helper replaces it and chunk loading breaks ("module factory is not available", "a3.then is not a function").
+ * Give the injected helper a unique name.
+ */
+const onPlugin = createRequire(import.meta.url).resolve("@opennextjs/cloudflare/package.json").replace(/package\.json$/, "dist/cli/build/patches/plugins/turbopack.js");
+let plugin = readFileSync(onPlugin, "utf8");
+if (plugin.includes("__ozranRequireChunk")) {
+  console.log("OpenNext turbopack plugin already patched");
+} else {
+  const fixLine = "  requireChunk(chunkPath)\n";
+  const decl = "function requireChunk(chunkPath) {";
+  if (!plugin.includes(fixLine) || !plugin.includes(decl)) {
+    console.error("cf-patch-next: OpenNext turbopack plugin changed; check whether the requireChunk rename is still needed.");
+    process.exit(1);
+  }
+  plugin = plugin.replace(fixLine, "  __ozranRequireChunk(chunkPath)\n").replace(decl, "function __ozranRequireChunk(chunkPath) {");
+  writeFileSync(onPlugin, plugin);
+  console.log("patched OpenNext turbopack plugin (requireChunk -> __ozranRequireChunk)");
+}
