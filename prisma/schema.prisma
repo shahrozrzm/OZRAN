@@ -7,6 +7,14 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+// Same client built for Cloudflare Workers (loads the query compiler as a WebAssembly module import,
+// which Workers require). Selected at build time for `npm run cf:build`; see next.config.ts.
+generator workerd {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-workerd"
+  runtime  = "workerd"
+}
+
 datasource db {
   provider = "postgresql"
 }

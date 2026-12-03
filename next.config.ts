@@ -3,6 +3,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+/** `npm run cf:build` sets this: use the Prisma client generated for Cloudflare Workers (see prisma/schema.prisma). */
+const cloudflare = process.env.OZRAN_TARGET === "cloudflare";
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -17,6 +20,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", "pg"],
+  ...(cloudflare ? { turbopack: { resolveAlias: { "@/generated/prisma/client": "./src/generated/prisma-workerd/client.ts" } } } : {}),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**" },

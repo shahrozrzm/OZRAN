@@ -11,6 +11,6 @@ const config = [
       "@next/next/no-html-link-for-pages": "off",
     },
   },
-  { ignores: ["src/generated/**", ".next/**", "node_modules/**", "playwright-report/**", "test-results/**", "target/**", "programs/**"] },
+  { ignores: ["src/generated/**", ".next/**", "node_modules/**", "playwright-report/**", "test-results/**", "target/**", "programs/**", ".open-next/**", ".wrangler/**"] },
 ];
 export default config;

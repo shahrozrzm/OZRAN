@@ -107,6 +107,9 @@ let cached: UploadStore | null = null;
 export function uploadStore(): UploadStore {
   if (cached) return cached;
   const cfg = storageConfigFromEnv();
+  if (cfg.driver === "local" && typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers") {
+    throw new Error("Cloudflare Workers have no persistent disk: set STORAGE_DRIVER=s3 with an R2 bucket (see docs/DEPLOYMENT.md)");
+  }
   cached = cfg.driver === "s3" ? s3Store(cfg.s3) : localStore();
   return cached;
 }
