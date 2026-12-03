@@ -18,5 +18,6 @@ export async function loadProject(idOrSlug: string, opts: { forEdit?: boolean } 
     if (!isOwner) throw Errors.forbidden();
     if (project.status === "SUSPENDED") throw Errors.forbidden("Suspended projects cannot be edited");
   } else if (project.status !== "APPROVED" && !isOwner && !isMod) throw Errors.notFound("Project");
-  return { project, ctx, isOwner, isMod };
+  const canModerate = !!ctx?.permissions.includes("admin.projects.moderate");
+  return { project, ctx, isOwner, isMod, canModerate };
 }

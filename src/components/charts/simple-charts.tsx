@@ -11,11 +11,11 @@ const colorFor = (label: string, i: number) => (label === "Other" ? "var(--serie
 type Slice = { label: string; value: number };
 
 /** Part-to-whole: at most 7 named slices + "Other"; legend carries labels and values. */
-export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; format?: "usd" | "number" }) {
+export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; format?: "usd" | "number" | "pct" }) {
   const locale = useLocale();
   const [hover, setHover] = useState<number | null>(null);
   const total = data.reduce((s, d) => s + d.value, 0);
-  const fmt = (v: number) => (format === "usd" ? formatUsd(v, locale) : formatNumber(v, locale));
+  const fmt = (v: number) => (format === "usd" ? formatUsd(v, locale) : format === "pct" ? `${formatNumber(v, locale, { maxFrac: 2 })}%` : formatNumber(v, locale));
   const R = 70, r = 48, C = 90;
   let acc = 0;
   const arcs = data.map((d, i) => {
@@ -47,7 +47,7 @@ export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; forma
             <span className="size-2.5 shrink-0 rounded-sm" style={{ background: a.color }} />
             <span className="min-w-0 flex-1 truncate text-fg">{a.label}</span>
             <span className="tabular text-fg-muted" dir="ltr">{fmt(a.value)}</span>
-            <span className="w-14 text-end tabular text-fg-subtle">{((a.value / total) * 100).toFixed(1)}%</span>
+            {format !== "pct" && <span className="w-14 text-end tabular text-fg-subtle">{((a.value / total) * 100).toFixed(1)}%</span>}
           </li>
         ))}
       </ul>

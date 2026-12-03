@@ -10,7 +10,7 @@ import { ProjectInput } from "@/lib/launchpad/schema";
 type MintInfo = { mintAuthority: string | null; freezeAuthority: string | null; supply: string; decimals: number };
 
 export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { params }) => {
-  const { project, isOwner, isMod } = await loadProject((await params).id);
+  const { project, isOwner, isMod, canModerate } = await loadProject((await params).id);
   // Token facts come from chain/market providers at request time — never from what the project typed in.
   let token: { mint: MintInfo | null; market: Awaited<ReturnType<typeof getToken>>; pairs: Awaited<ReturnType<typeof getPairs>>["pairs"] } | null = null;
   if (project.tokenMint) {
@@ -22,7 +22,7 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { par
     const pairs = project.network === "mainnet" ? (await getPairs(project.tokenMint).catch(() => ({ pairs: [] }))).pairs : [];
     token = { mint, market, pairs };
   }
-  return ok(serialize({ project, token, isOwner, isMod }));
+  return ok(serialize({ project, token, isOwner, isMod, canModerate }));
 });
 
 export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
