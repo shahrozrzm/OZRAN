@@ -187,98 +187,98 @@
     "step3": "تم"
   },
   "notifications": {
-    "title": "Notifications",
-    "empty": "You're all caught up",
-    "emptyDesc": "Transaction updates, launch alerts and security notices appear here.",
-    "markAllRead": "Mark all as read",
-    "viewAll": "View all notifications",
-    "unread": "{count} unread",
-    "filterAll": "All",
-    "filterUnread": "Unread",
+    "title": "الإشعارات",
+    "empty": "لا جديد لديك",
+    "emptyDesc": "تظهر هنا تحديثات المعاملات وتنبيهات الإطلاق وإشعارات الأمان.",
+    "markAllRead": "تعليم الكل كمقروء",
+    "viewAll": "عرض كل الإشعارات",
+    "unread": "{count} غير مقروءة",
+    "filterAll": "الكل",
+    "filterUnread": "غير المقروءة",
     "types": {
-      "WALLET_CONNECTED": "Wallet",
-      "TOKEN_CREATED": "Token",
-      "TX_CONFIRMED": "Transaction",
-      "TX_FAILED": "Transaction",
-      "NEW_LAUNCH": "Launchpad",
-      "LAUNCH_ENDING": "Launchpad",
-      "CLAIM_AVAILABLE": "Launchpad",
-      "PRICE_ALERT": "Price alert",
-      "WALLET_ACTIVITY": "Wallet activity",
-      "SECURITY_ALERT": "Security",
-      "ACCOUNT_UPDATE": "Account",
-      "PROJECT_UPDATE": "Project"
+      "WALLET_CONNECTED": "المحفظة",
+      "TOKEN_CREATED": "رمز",
+      "TX_CONFIRMED": "معاملة",
+      "TX_FAILED": "معاملة",
+      "NEW_LAUNCH": "منصة الإطلاق",
+      "LAUNCH_ENDING": "منصة الإطلاق",
+      "CLAIM_AVAILABLE": "منصة الإطلاق",
+      "PRICE_ALERT": "تنبيه سعري",
+      "WALLET_ACTIVITY": "نشاط المحفظة",
+      "SECURITY_ALERT": "الأمان",
+      "ACCOUNT_UPDATE": "الحساب",
+      "PROJECT_UPDATE": "المشروع"
     },
     "walletConnected": {
-      "title": "Wallet signed in",
-      "body": "Signed in with {address}."
+      "title": "تم تسجيل الدخول بالمحفظة",
+      "body": "تم تسجيل الدخول باستخدام {address}."
     },
     "walletLinked": {
-      "title": "Wallet linked",
-      "body": "{address} was linked to your account."
+      "title": "تم ربط المحفظة",
+      "body": "تم ربط {address} بحسابك."
     },
     "googleLinked": {
-      "title": "Google account linked",
-      "body": "You can now sign in with Google as well."
+      "title": "تم ربط حساب Google",
+      "body": "يمكنك الآن تسجيل الدخول باستخدام Google أيضًا."
     },
     "newDevice": {
-      "title": "New device sign-in",
-      "body": "Your account was accessed from a new device or browser. If this wasn't you, end the session in Security settings."
+      "title": "تسجيل دخول من جهاز جديد",
+      "body": "تم الوصول إلى حسابك من جهاز أو متصفح جديد. إن لم تكن أنت، فأنهِ الجلسة من إعدادات الأمان."
     },
     "failedLogins": {
-      "title": "Repeated failed sign-ins",
-      "body": "Several failed sign-in attempts were made for your wallet. No action was taken on your account."
+      "title": "محاولات دخول فاشلة متكررة",
+      "body": "جرت عدة محاولات فاشلة لتسجيل الدخول بمحفظتك. لم يُتخذ أي إجراء على حسابك."
     },
     "tokenCreated": {
-      "title": "Token created",
-      "body": "{symbol} was created on {network}."
+      "title": "تم إنشاء الرمز",
+      "body": "تم إنشاء {symbol} على {network}."
     },
     "txConfirmed": {
-      "title": "Transaction confirmed",
-      "body": "Your {kind} transaction was confirmed."
+      "title": "تم تأكيد المعاملة",
+      "body": "تم تأكيد معاملة {kind} الخاصة بك."
     },
     "txFailed": {
-      "title": "Transaction failed",
-      "body": "Your {kind} transaction failed."
+      "title": "فشلت المعاملة",
+      "body": "فشلت معاملة {kind} الخاصة بك."
     },
     "projectSubmitted": {
-      "title": "Project submitted",
-      "body": "{name} is waiting for review."
+      "title": "تم إرسال المشروع",
+      "body": "{name} بانتظار المراجعة."
     },
     "projectApproved": {
-      "title": "Project approved",
-      "body": "{name} was approved and is now visible on the Launchpad."
+      "title": "تمت الموافقة على المشروع",
+      "body": "تمت الموافقة على {name} وأصبح ظاهرًا الآن في منصة الإطلاق."
     },
     "projectRejected": {
-      "title": "Project not approved",
-      "body": "{name} was not approved. Reason: {reason}"
+      "title": "لم تتم الموافقة على المشروع",
+      "body": "لم تتم الموافقة على {name}. السبب: {reason}"
     },
     "projectSuspended": {
-      "title": "Project suspended",
-      "body": "{name} was suspended by moderators."
+      "title": "تم تعليق المشروع",
+      "body": "قام المشرفون بتعليق {name}."
     },
     "vaultProposal": {
-      "title": "New vault proposal",
-      "body": "A new proposal in {vault} needs your vote."
+      "title": "مقترح جديد في الخزينة",
+      "body": "مقترح جديد في {vault} يحتاج إلى تصويتك."
     },
     "accountDeleted": {
-      "title": "Account deleted",
-      "body": "Your account was deleted."
+      "title": "تم حذف الحساب",
+      "body": "تم حذف حسابك."
     },
     "roleChanged": {
-      "title": "Role updated",
-      "body": "Your administrative role was updated."
+      "title": "تم تحديث الدور",
+      "body": "تم تحديث دورك الإداري."
     },
     "statusChanged": {
-      "title": "Account status updated",
-      "body": "Your account status is now {status}."
+      "title": "تم تحديث حالة الحساب",
+      "body": "حالة حسابك الآن: {status}."
     },
     "page": {
-      "description": "Everything that happened on your account."
+      "description": "كل ما حدث في حسابك."
     },
     "accountStatus": {
-      "title": "Account status changed",
-      "body": "Your account status is now {status}. Contact support if you think this is a mistake."
+      "title": "تغيّرت حالة الحساب",
+      "body": "حالة حسابك الآن: {status}. تواصل مع الدعم إن كنت تعتقد أن هذا خطأ."
     }
   },
   "search": {
@@ -289,334 +289,334 @@
     "pages": "الصفحات"
   },
   "landing": {
-    "badge": "Solana infrastructure · $OZRN",
-    "headline": "BUILD. LAUNCH. ANALYZE. MANAGE.",
-    "sub": "One ecosystem. Everything you need to build, launch, trade, and manage on Solana.",
-    "explore": "Explore Platform",
-    "launchToken": "Launch Your Token",
-    "connect": "Connect Wallet",
-    "philosophy": "No empty promises. Just the vision.",
-    "livePreview": "Live market preview",
-    "livePreviewNote": "Real-time data from Jupiter. Not investment advice.",
-    "introEyebrow": "The platform",
-    "introTitle": "One operating system for the Solana token lifecycle",
-    "introBody": "OZRAN is an independent, community-driven Web3 infrastructure platform. It brings token creation, launches, market intelligence, decentralized trading and treasury management into one interface — and keeps you in control of your keys at every step.",
+    "badge": "بنية تحتية على Solana · $OZRN",
+    "headline": "ابنِ. أطلق. حلّل. أدِر.",
+    "sub": "منظومة واحدة. كل ما تحتاجه للبناء والإطلاق والتداول والإدارة على Solana.",
+    "explore": "استكشف المنصة",
+    "launchToken": "أطلق رمزك",
+    "connect": "ربط المحفظة",
+    "philosophy": "لا وعود فارغة. فقط الرؤية.",
+    "livePreview": "معاينة مباشرة للسوق",
+    "livePreviewNote": "بيانات لحظية من Jupiter. ليست نصيحة استثمارية.",
+    "introEyebrow": "المنصة",
+    "introTitle": "نظام تشغيل واحد لدورة حياة الرمز على Solana",
+    "introBody": "OZRAN منصة بنية تحتية مستقلة للويب 3 يقودها المجتمع. تجمع إنشاء الرموز والإطلاقات ومعلومات السوق والتداول اللامركزي وإدارة الخزائن في واجهة واحدة، وتبقيك متحكمًا بمفاتيحك في كل خطوة.",
     "pillars": {
       "nonCustodial": {
-        "title": "Non-custodial",
-        "body": "Every transaction is built in the open and signed in your wallet. OZRAN never sees your keys."
+        "title": "غير احتجازي",
+        "body": "تُبنى كل معاملة بشكل مكشوف وتُوقَّع في محفظتك. لا يرى OZRAN مفاتيحك أبدًا."
       },
       "verified": {
-        "title": "Verified on-chain",
-        "body": "What we record, we first read back from the chain. No invented balances or confirmations."
+        "title": "موثّق على السلسلة",
+        "body": "كل ما نسجّله نقرؤه أولًا من السلسلة. لا أرصدة ولا تأكيدات مختلَقة."
       },
       "transparent": {
-        "title": "Transparent by default",
-        "body": "Fees, authorities and risk indicators are shown with their sources and limitations."
+        "title": "شفاف افتراضيًا",
+        "body": "تُعرض الرسوم والصلاحيات ومؤشرات المخاطر مع مصادرها وحدودها."
       }
     },
-    "featuresEyebrow": "Core modules",
-    "featuresTitle": "Everything in one place",
+    "featuresEyebrow": "الوحدات الأساسية",
+    "featuresTitle": "كل شيء في مكان واحد",
     "features": {
       "creator": {
-        "title": "Token Creator",
-        "body": "SPL and Token-2022 tokens with metadata, supply controls and transparent authority management."
+        "title": "منشئ الرموز",
+        "body": "رموز SPL وToken-2022 مع بيانات وصفية وضبط للمعروض وإدارة شفافة للصلاحيات."
       },
       "launchpad": {
-        "title": "Launchpad",
-        "body": "Project pages, launch configuration, moderation and sale tracking for new Solana projects."
+        "title": "منصة الإطلاق",
+        "body": "صفحات للمشاريع وإعداد للإطلاق وإشراف ومتابعة للبيع لمشاريع Solana الجديدة."
       },
       "scanner": {
-        "title": "Market Scanner",
-        "body": "Live markets, token security indicators, holder concentration and wallet analytics."
+        "title": "ماسح السوق",
+        "body": "أسواق مباشرة ومؤشرات أمان للرموز وتركّز الحائزين وتحليلات المحافظ."
       },
       "trading": {
-        "title": "Trading",
-        "body": "Best-route swaps and limit orders through Jupiter, with price impact and slippage controls."
+        "title": "التداول",
+        "body": "مبادلات بأفضل مسار وأوامر محددة عبر Jupiter مع التحكم في أثر السعر والانزلاق."
       },
       "vaults": {
-        "title": "Vault Management",
-        "body": "Multisig treasuries on Squads with proposals, approvals and complete execution history."
+        "title": "إدارة الخزائن",
+        "body": "خزائن متعددة التوقيع على Squads مع مقترحات وموافقات وسجل تنفيذ كامل."
       },
       "portfolio": {
-        "title": "Portfolio",
-        "body": "Track multiple public wallets, allocations and activity in one view."
+        "title": "المحفظة الاستثمارية",
+        "body": "تابع عدة محافظ عامة وتوزيع أصولها ونشاطها في عرض واحد."
       }
     },
     "showcase": {
       "creator": {
-        "eyebrow": "Token Creator",
-        "title": "From idea to mint in six guided steps",
-        "body": "Configure name, supply, decimals and metadata, review every instruction and fee, then sign once in your wallet. Test on Devnet before you go to Mainnet.",
+        "eyebrow": "منشئ الرموز",
+        "title": "من الفكرة إلى السكّ في ست خطوات موجّهة",
+        "body": "اضبط الاسم والمعروض والخانات العشرية والبيانات الوصفية، وراجع كل تعليمة ورسم، ثم وقّع مرة واحدة في محفظتك. اختبر على Devnet قبل الانتقال إلى Mainnet.",
         "points": [
-          "SPL Token and Token-2022",
-          "Optional authority revocation with explicit confirmation",
-          "Explorer links and on-chain verification"
+          "SPL Token وToken-2022",
+          "إلغاء اختياري للصلاحيات مع تأكيد صريح",
+          "روابط المستكشف والتحقق على السلسلة"
         ]
       },
       "launchpad": {
-        "eyebrow": "Launchpad",
-        "title": "Launch with structure, not hype",
-        "body": "Publish a complete project profile — tokenomics, roadmap, team and links — and configure fundraising parameters that investors can read before they commit.",
+        "eyebrow": "منصة الإطلاق",
+        "title": "أطلق بتنظيم لا بضجيج",
+        "body": "انشر ملفًا كاملًا للمشروع — اقتصاديات الرمز وخارطة الطريق والفريق والروابط — واضبط معايير جمع التمويل التي يقرؤها المستثمرون قبل الالتزام.",
         "points": [
-          "Fixed-price, whitelist, public and fair-launch models",
-          "Moderation and review workflow",
-          "Progress, schedule and eligibility at a glance"
+          "نماذج السعر الثابت والقائمة البيضاء والبيع العام والإطلاق العادل",
+          "سير عمل للإشراف والمراجعة",
+          "التقدم والجدول الزمني والأهلية في لمحة"
         ]
       },
       "scanner": {
-        "eyebrow": "Market Scanner",
-        "title": "See what the chain actually says",
-        "body": "Paste a mint or wallet address. OZRAN reads authorities, metadata, holders and pools directly, and explains each indicator alongside its limitations.",
+        "eyebrow": "ماسح السوق",
+        "title": "اطّلع على ما تقوله السلسلة فعلًا",
+        "body": "الصق عنوان سكّ أو محفظة. يقرأ OZRAN الصلاحيات والبيانات الوصفية والحائزين والمجمّعات مباشرة، ويشرح كل مؤشر مع حدوده.",
         "points": [
-          "Mint and freeze authority status",
-          "Top holder concentration",
-          "Wallet holdings and activity timeline"
+          "حالة صلاحيتي السكّ والتجميد",
+          "تركّز كبار الحائزين",
+          "مقتنيات المحفظة والخط الزمني لنشاطها"
         ]
       },
       "vaults": {
-        "eyebrow": "Vault Management",
-        "title": "Treasury control for teams",
-        "body": "Create Squads multisig vaults, propose transfers, collect approvals and execute — with a clear record of who approved what.",
+        "eyebrow": "إدارة الخزائن",
+        "title": "التحكم في الخزينة للفرق",
+        "body": "أنشئ خزائن Squads متعددة التوقيع، واقترح التحويلات، واجمع الموافقات ونفّذ، مع سجل واضح لمن وافق على ماذا.",
         "points": [
-          "Thresholds and signer management",
-          "Budget and spending tracking",
-          "Audit-ready history"
+          "العتبات وإدارة الموقّعين",
+          "تتبّع الميزانية والإنفاق",
+          "سجل جاهز للتدقيق"
         ]
       },
       "trading": {
-        "eyebrow": "Trading",
-        "title": "Swap with full visibility",
-        "body": "Quotes, routes, price impact, minimum received and network fees — before you sign.",
+        "eyebrow": "التداول",
+        "title": "بادل برؤية كاملة",
+        "body": "عروض الأسعار والمسارات وأثر السعر والحد الأدنى المستلم ورسوم الشبكة — قبل أن توقّع.",
         "points": [
-          "Custom slippage and priority fees",
-          "Limit orders through Jupiter Trigger",
-          "Transaction simulation before signing"
+          "انزلاق ورسوم أولوية مخصّصة",
+          "أوامر محددة عبر Jupiter Trigger",
+          "محاكاة المعاملة قبل التوقيع"
         ]
       }
     },
-    "previewExample": "Interface preview",
-    "statsEyebrow": "Platform activity",
-    "statsTitle": "Measured, not promised",
-    "statsNote": "Counted from OZRAN's database and on-chain verified records.",
+    "previewExample": "معاينة الواجهة",
+    "statsEyebrow": "نشاط المنصة",
+    "statsTitle": "أرقام مقيسة لا موعودة",
+    "statsNote": "محسوبة من قاعدة بيانات OZRAN والسجلات الموثّقة على السلسلة.",
     "stats": {
-      "users": "Registered accounts",
-      "tokens": "Tokens created",
-      "projects": "Approved projects",
-      "vaults": "Verified vaults"
+      "users": "الحسابات المسجّلة",
+      "tokens": "الرموز المُنشأة",
+      "projects": "المشاريع المعتمدة",
+      "vaults": "الخزائن الموثّقة"
     },
-    "roadmapEyebrow": "Roadmap",
-    "roadmapTitle": "Built in the open",
-    "faqEyebrow": "FAQ",
-    "faqTitle": "Questions, answered plainly",
-    "communityTitle": "Join the community",
-    "communityBody": "Follow development, ask questions and share feedback.",
-    "followX": "Follow on X",
-    "joinTelegram": "Join Telegram",
-    "footerTagline": "Independent, community-driven Web3 infrastructure on Solana.",
-    "footerProduct": "Product",
-    "footerResources": "Resources",
-    "footerLegal": "Legal",
-    "footerCommunity": "Community",
-    "rights": "© {year} OZRAN. All rights reserved.",
-    "disclaimer": "Digital assets are volatile and can lose all value. Nothing on OZRAN is financial advice."
+    "roadmapEyebrow": "خارطة الطريق",
+    "roadmapTitle": "نبني بشكل علني",
+    "faqEyebrow": "الأسئلة الشائعة",
+    "faqTitle": "أسئلة بإجابات واضحة",
+    "communityTitle": "انضم إلى المجتمع",
+    "communityBody": "تابع التطوير واطرح الأسئلة وشارك ملاحظاتك.",
+    "followX": "تابعنا على X",
+    "joinTelegram": "انضم إلى Telegram",
+    "footerTagline": "بنية تحتية مستقلة للويب 3 على Solana يقودها المجتمع.",
+    "footerProduct": "المنتج",
+    "footerResources": "الموارد",
+    "footerLegal": "قانوني",
+    "footerCommunity": "المجتمع",
+    "rights": "© {year} OZRAN. جميع الحقوق محفوظة.",
+    "disclaimer": "الأصول الرقمية متقلبة وقد تفقد قيمتها بالكامل. لا شيء على OZRAN يُعد نصيحة مالية."
   },
   "roadmap": {
-    "title": "Roadmap",
-    "description": "What is done, what is in progress and what is next. Unfinished work is never shown as completed.",
+    "title": "خارطة الطريق",
+    "description": "ما أُنجز وما هو قيد التنفيذ وما هو التالي. لا يُعرض أي عمل غير مكتمل على أنه مكتمل.",
     "status": {
-      "done": "Completed",
-      "inProgress": "In progress",
-      "planned": "Planned"
+      "done": "مكتمل",
+      "inProgress": "قيد التنفيذ",
+      "planned": "مخطط له"
     },
     "stages": {
       "s1": {
-        "title": "Foundation",
-        "body": "Design system, authentication (wallet and Google), multilingual interface, themes and security baseline."
+        "title": "الأساس",
+        "body": "نظام التصميم، والمصادقة (المحفظة وGoogle)، وواجهة متعددة اللغات، والمظاهر، وخط الأساس الأمني."
       },
       "s2": {
-        "title": "Market intelligence",
-        "body": "Live markets, token scanner, wallet scanner, charts and watchlists."
+        "title": "معلومات السوق",
+        "body": "أسواق مباشرة، وماسح الرموز، وماسح المحافظ، والرسوم البيانية، وقوائم المتابعة."
       },
       "s3": {
-        "title": "Token Creator",
-        "body": "SPL and Token-2022 creation, metadata, authority management, Devnet testing."
+        "title": "منشئ الرموز",
+        "body": "إنشاء SPL وToken-2022، والبيانات الوصفية، وإدارة الصلاحيات، والاختبار على Devnet."
       },
       "s4": {
-        "title": "Trading & vaults",
-        "body": "Jupiter swaps and limit orders, Squads multisig vaults and treasury analytics."
+        "title": "التداول والخزائن",
+        "body": "مبادلات وأوامر محددة عبر Jupiter، وخزائن Squads متعددة التوقيع، وتحليلات الخزينة."
       },
       "s5": {
-        "title": "Launchpad registry",
-        "body": "Project submissions, moderation, launch configuration and liquidity tracking."
+        "title": "سجل منصة الإطلاق",
+        "body": "إرسال المشاريع، والإشراف، وإعداد الإطلاق، وتتبّع السيولة."
       },
       "s6": {
-        "title": "Audited sale program",
-        "body": "On-chain contribution, claim and refund program — released only after an independent audit."
+        "title": "برنامج بيع مدقَّق",
+        "body": "برنامج على السلسلة للمساهمة والمطالبة والاسترداد — لا يُطلق إلا بعد تدقيق مستقل."
       },
       "s7": {
-        "title": "Public API & alerts",
-        "body": "Developer API keys, webhooks, price and wallet alerts by email."
+        "title": "واجهة API عامة وتنبيهات",
+        "body": "مفاتيح API للمطورين، وWebhooks، وتنبيهات الأسعار والمحافظ عبر البريد."
       }
     }
   },
   "faq": {
-    "title": "Frequently asked questions",
+    "title": "الأسئلة الشائعة",
     "items": {
       "q1": {
-        "q": "Is OZRAN custodial?",
-        "a": "No. OZRAN never asks for, receives or stores your seed phrase or private keys. Every transaction is signed in your own wallet."
+        "q": "هل OZRAN منصة احتجازية؟",
+        "a": "لا. لا يطلب OZRAN عبارة الاسترداد أو مفاتيحك الخاصة ولا يستلمها ولا يخزّنها أبدًا. تُوقَّع كل معاملة في محفظتك أنت."
       },
       "q2": {
-        "q": "Which wallets are supported?",
-        "a": "Phantom, Solflare and Backpack, plus any wallet that implements the Solana Wallet Standard. On mobile, open OZRAN in your wallet's built-in browser."
+        "q": "ما المحافظ المدعومة؟",
+        "a": "Phantom وSolflare وBackpack، وأي محفظة تطبّق معيار Solana Wallet Standard. على الهاتف، افتح OZRAN في المتصفح المدمج في محفظتك."
       },
       "q3": {
-        "q": "Can I test before using real funds?",
-        "a": "Yes. Devnet is the default network. Mainnet must be selected explicitly and asks for confirmation."
+        "q": "هل يمكنني الاختبار قبل استخدام أموال حقيقية؟",
+        "a": "نعم. Devnet هي الشبكة الافتراضية. يجب اختيار Mainnet صراحةً وتُطلب منك تأكيد ذلك."
       },
       "q4": {
-        "q": "Does the scanner tell me if a token is safe?",
-        "a": "No tool can guarantee that. The scanner shows on-chain indicators — authorities, holder concentration, liquidity — together with their limitations, so you can make your own judgement."
+        "q": "هل يخبرني الماسح ما إذا كان الرمز آمنًا؟",
+        "a": "لا توجد أداة يمكنها ضمان ذلك. يعرض الماسح مؤشرات على السلسلة — الصلاحيات وتركّز الحائزين والسيولة — مع حدودها، لتكوّن حكمك بنفسك."
       },
       "q5": {
-        "q": "What fees does OZRAN charge?",
-        "a": "All platform fees are listed on the Platform Fees page and shown again before you sign any transaction. Solana network fees are paid to the network, not to OZRAN."
+        "q": "ما الرسوم التي يفرضها OZRAN؟",
+        "a": "كل رسوم المنصة مدرجة في صفحة رسوم المنصة وتُعرض مجددًا قبل توقيع أي معاملة. تُدفع رسوم شبكة Solana للشبكة لا لـ OZRAN."
       },
       "q6": {
-        "q": "Can I contribute to launches today?",
-        "a": "Project discovery and launch information are live. On-chain contributions, claims and refunds stay disabled until the sale program has been independently audited."
+        "q": "هل يمكنني المساهمة في الإطلاقات اليوم؟",
+        "a": "اكتشاف المشاريع ومعلومات الإطلاق متاحة الآن. تبقى المساهمات والمطالبات والاستردادات على السلسلة معطّلة حتى يخضع برنامج البيع لتدقيق مستقل."
       }
     }
   },
   "overview": {
-    "title": "Overview",
-    "welcome": "Welcome back{name}",
-    "guest": "Your Solana command center",
-    "subtitle": "Markets, your assets and your activity across OZRAN.",
-    "majors": "Major assets",
-    "trending": "Trending on Solana",
-    "newTokens": "Newly launched",
-    "yourWallet": "Connected wallet",
-    "connectPrompt": "Connect a wallet to see your balances.",
-    "signInPrompt": "Sign in to track tokens, projects and vaults.",
-    "quickActions": "Quick actions",
-    "createToken": "Create a token",
-    "scanToken": "Scan a token",
-    "scanWallet": "Scan a wallet",
-    "swap": "Swap tokens",
-    "newVault": "Create a vault",
-    "submitProject": "Submit a project",
-    "myActivity": "Your activity",
-    "tokensCreated": "Tokens created",
-    "projects": "Projects",
-    "vaults": "Vaults",
-    "trades": "Trades",
-    "providers": "Data providers",
-    "providerOk": "Operational",
-    "providerDegraded": "Degraded",
-    "providerUnknown": "Not checked yet",
-    "providerOff": "Not configured",
-    "majorsDegraded": "CoinGecko is rate-limited; only Solana-native majors are shown. Configure COINGECKO_API_KEY for BTC, ETH and BNB.",
-    "solBalance": "SOL balance",
-    "tokenAccounts": "Token accounts",
-    "viewPortfolio": "View portfolio"
+    "title": "نظرة عامة",
+    "welcome": "مرحبًا بعودتك{name}",
+    "guest": "مركز قيادتك على Solana",
+    "subtitle": "الأسواق وأصولك ونشاطك عبر OZRAN.",
+    "majors": "الأصول الرئيسية",
+    "trending": "الرائج على Solana",
+    "newTokens": "أُطلقت حديثًا",
+    "yourWallet": "المحفظة المتصلة",
+    "connectPrompt": "اربط محفظة لعرض أرصدتك.",
+    "signInPrompt": "سجّل الدخول لمتابعة الرموز والمشاريع والخزائن.",
+    "quickActions": "إجراءات سريعة",
+    "createToken": "إنشاء رمز",
+    "scanToken": "فحص رمز",
+    "scanWallet": "فحص محفظة",
+    "swap": "مبادلة الرموز",
+    "newVault": "إنشاء خزينة",
+    "submitProject": "إرسال مشروع",
+    "myActivity": "نشاطك",
+    "tokensCreated": "الرموز المُنشأة",
+    "projects": "المشاريع",
+    "vaults": "الخزائن",
+    "trades": "الصفقات",
+    "providers": "مزوّدو البيانات",
+    "providerOk": "يعمل",
+    "providerDegraded": "أداء متراجع",
+    "providerUnknown": "لم يُفحص بعد",
+    "providerOff": "غير مُعد",
+    "majorsDegraded": "يفرض CoinGecko حدًا للطلبات؛ لذا تُعرض أصول Solana الأصلية فقط. اضبط COINGECKO_API_KEY لعرض BTC وETH وBNB.",
+    "solBalance": "رصيد SOL",
+    "tokenAccounts": "حسابات الرموز",
+    "viewPortfolio": "عرض المحفظة الاستثمارية"
   },
   "market": {
-    "title": "Market Data",
-    "description": "Live prices, liquidity and activity across Solana and major assets.",
-    "token": "Token",
-    "price": "Price",
-    "volume24h": "Volume 24h",
-    "liquidity": "Liquidity",
-    "marketCap": "Market cap",
-    "mcapShort": "MC",
+    "title": "بيانات السوق",
+    "description": "أسعار وسيولة ونشاط مباشر عبر Solana والأصول الرئيسية.",
+    "token": "الرمز",
+    "price": "السعر",
+    "volume24h": "حجم التداول 24 س",
+    "liquidity": "السيولة",
+    "marketCap": "القيمة السوقية",
+    "mcapShort": "ق.س",
     "fdv": "FDV",
-    "holders": "Holders",
-    "circulating": "Circulating supply",
-    "totalSupply": "Total supply",
-    "rank": "Rank",
-    "verified": "Verified",
-    "favorite": "Add to favorites",
+    "holders": "الحائزون",
+    "circulating": "المعروض المتداول",
+    "totalSupply": "إجمالي المعروض",
+    "rank": "الترتيب",
+    "verified": "موثّق",
+    "favorite": "إضافة إلى المفضلة",
     "categories": {
-      "top": "Top traded",
-      "trending": "Trending",
-      "majors": "Majors",
-      "new": "New launches",
-      "verified": "Verified",
-      "organic": "Organic score",
-      "boosted": "Boosted",
-      "favorites": "Favorites"
+      "top": "الأكثر تداولًا",
+      "trending": "الرائجة",
+      "majors": "الرئيسية",
+      "new": "إطلاقات جديدة",
+      "verified": "الموثّقة",
+      "organic": "التقييم العضوي",
+      "boosted": "المروَّجة",
+      "favorites": "المفضلة"
     },
-    "interval": "Interval",
-    "verifiedOnly": "Verified only",
-    "minLiquidity": "Min. liquidity",
-    "filterPlaceholder": "Filter by name, symbol or address",
-    "empty": "No tokens match these filters",
-    "emptyFavorites": "No favorites yet",
-    "emptyFavoritesDesc": "Star tokens in the market table to track them here.",
-    "showing": "Showing {from}–{to} of {total}",
-    "source": "Data: {source}",
-    "degraded": "Some data could not be loaded from the provider.",
+    "interval": "الفترة",
+    "verifiedOnly": "الموثّقة فقط",
+    "minLiquidity": "أدنى سيولة",
+    "filterPlaceholder": "صفِّ حسب الاسم أو الرمز أو العنوان",
+    "empty": "لا توجد رموز تطابق عوامل التصفية",
+    "emptyFavorites": "لا توجد مفضلات بعد",
+    "emptyFavoritesDesc": "ضع نجمة على الرموز في جدول السوق لمتابعتها هنا.",
+    "showing": "عرض {from}–{to} من {total}",
+    "source": "البيانات: {source}",
+    "degraded": "تعذّر تحميل بعض البيانات من المزوّد.",
     "detail": {
-      "overview": "Overview",
-      "chart": "Chart",
-      "pairs": "Trading pairs",
-      "security": "Security indicators",
-      "about": "About",
-      "links": "Links",
-      "buys": "Buys 24h",
-      "sells": "Sells 24h",
-      "traders": "Traders 24h",
-      "created": "Created",
-      "program": "Token program",
-      "decimals": "Decimals",
-      "mintAuthority": "Mint authority",
-      "freezeAuthority": "Freeze authority",
-      "revoked": "Revoked",
-      "active": "Active",
-      "unknownAuth": "Unknown",
-      "noPairs": "No trading pairs found on DexScreener.",
-      "pairsUnavailable": "DexScreener is unavailable right now.",
+      "overview": "نظرة عامة",
+      "chart": "الرسم البياني",
+      "pairs": "أزواج التداول",
+      "security": "مؤشرات الأمان",
+      "about": "نبذة",
+      "links": "الروابط",
+      "buys": "عمليات الشراء 24 س",
+      "sells": "عمليات البيع 24 س",
+      "traders": "المتداولون 24 س",
+      "created": "تاريخ الإنشاء",
+      "program": "برنامج الرمز",
+      "decimals": "الخانات العشرية",
+      "mintAuthority": "صلاحية السكّ",
+      "freezeAuthority": "صلاحية التجميد",
+      "revoked": "ملغاة",
+      "active": "فعّالة",
+      "unknownAuth": "غير معروفة",
+      "noPairs": "لم يُعثر على أزواج تداول في DexScreener.",
+      "pairsUnavailable": "DexScreener غير متاح حاليًا.",
       "dex": "DEX",
-      "pair": "Pair",
-      "openScanner": "Full security scan",
-      "trade": "Trade",
-      "organicScore": "Organic score",
-      "launchpad": "Launched on",
-      "external": "Non-Solana asset — on-chain analysis is not available.",
-      "notFound": "Token not found",
-      "notFoundDesc": "No market data for this address. It may be new, unlisted or not a token mint."
+      "pair": "الزوج",
+      "openScanner": "فحص أمني كامل",
+      "trade": "تداول",
+      "organicScore": "التقييم العضوي",
+      "launchpad": "أُطلق على",
+      "external": "أصل خارج Solana — التحليل على السلسلة غير متاح.",
+      "notFound": "لم يُعثر على الرمز",
+      "notFoundDesc": "لا توجد بيانات سوق لهذا العنوان. قد يكون جديدًا أو غير مدرج أو ليس عنوان سكّ لرمز."
     },
     "chart": {
-      "candles": "Candles",
-      "line": "Line",
-      "volume": "Volume",
-      "noData": "No chart data from {provider} for this timeframe.",
-      "provider": "Chart data: {provider}",
-      "unsupported": "Only timeframes offered by the configured provider are shown.",
-      "loadFailed": "Chart data could not be loaded."
+      "candles": "الشموع",
+      "line": "خطي",
+      "volume": "الحجم",
+      "noData": "لا توجد بيانات رسم بياني من {provider} لهذا الإطار الزمني.",
+      "provider": "بيانات الرسم: {provider}",
+      "unsupported": "تُعرض فقط الأطر الزمنية التي يوفّرها المزوّد المُعد.",
+      "loadFailed": "تعذّر تحميل بيانات الرسم البياني."
     }
   },
   "profile": {
-    "title": "Profile",
-    "description": "Your public identity on OZRAN and your activity.",
-    "memberSince": "Member since {date}",
-    "verified": "Verified",
-    "unverified": "Not verified",
-    "editProfile": "Edit profile",
-    "wallets": "Connected wallets",
-    "createdTokens": "Created tokens",
-    "projects": "Launched projects",
-    "tradingHistory": "Trading history",
-    "activity": "Activity history",
-    "noTokens": "No tokens created yet",
-    "noProjects": "No projects yet",
-    "noTrades": "No trades recorded yet",
-    "noActivity": "No activity yet",
-    "default": "Default",
-    "portfolio": "Portfolio overview",
-    "signInToView": "Sign in to view your profile"
+    "title": "الملف الشخصي",
+    "description": "هويتك العامة على OZRAN ونشاطك.",
+    "memberSince": "عضو منذ {date}",
+    "verified": "موثّق",
+    "unverified": "غير موثّق",
+    "editProfile": "تعديل الملف الشخصي",
+    "wallets": "المحافظ المتصلة",
+    "createdTokens": "الرموز المُنشأة",
+    "projects": "المشاريع المُطلقة",
+    "tradingHistory": "سجل التداول",
+    "activity": "سجل النشاط",
+    "noTokens": "لم تُنشئ رموزًا بعد",
+    "noProjects": "لا توجد مشاريع بعد",
+    "noTrades": "لا توجد صفقات مسجّلة بعد",
+    "noActivity": "لا يوجد نشاط بعد",
+    "default": "افتراضية",
+    "portfolio": "نظرة على المحفظة الاستثمارية",
+    "signInToView": "سجّل الدخول لعرض ملفك الشخصي"
   },
   "settings": {
     "title": "Settings",

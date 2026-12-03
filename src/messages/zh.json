@@ -187,98 +187,98 @@
     "step3": "完成"
   },
   "notifications": {
-    "title": "Notifications",
-    "empty": "You're all caught up",
-    "emptyDesc": "Transaction updates, launch alerts and security notices appear here.",
-    "markAllRead": "Mark all as read",
-    "viewAll": "View all notifications",
-    "unread": "{count} unread",
-    "filterAll": "All",
-    "filterUnread": "Unread",
+    "title": "通知",
+    "empty": "暂无新通知",
+    "emptyDesc": "交易更新、发行提醒和安全通知会显示在这里。",
+    "markAllRead": "全部标为已读",
+    "viewAll": "查看全部通知",
+    "unread": "{count} 条未读",
+    "filterAll": "全部",
+    "filterUnread": "未读",
     "types": {
-      "WALLET_CONNECTED": "Wallet",
-      "TOKEN_CREATED": "Token",
-      "TX_CONFIRMED": "Transaction",
-      "TX_FAILED": "Transaction",
+      "WALLET_CONNECTED": "钱包",
+      "TOKEN_CREATED": "代币",
+      "TX_CONFIRMED": "交易",
+      "TX_FAILED": "交易",
       "NEW_LAUNCH": "Launchpad",
       "LAUNCH_ENDING": "Launchpad",
       "CLAIM_AVAILABLE": "Launchpad",
-      "PRICE_ALERT": "Price alert",
-      "WALLET_ACTIVITY": "Wallet activity",
-      "SECURITY_ALERT": "Security",
-      "ACCOUNT_UPDATE": "Account",
-      "PROJECT_UPDATE": "Project"
+      "PRICE_ALERT": "价格提醒",
+      "WALLET_ACTIVITY": "钱包动态",
+      "SECURITY_ALERT": "安全",
+      "ACCOUNT_UPDATE": "账户",
+      "PROJECT_UPDATE": "项目"
     },
     "walletConnected": {
-      "title": "Wallet signed in",
-      "body": "Signed in with {address}."
+      "title": "已通过钱包登录",
+      "body": "已使用 {address} 登录。"
     },
     "walletLinked": {
-      "title": "Wallet linked",
-      "body": "{address} was linked to your account."
+      "title": "钱包已关联",
+      "body": "{address} 已关联到你的账户。"
     },
     "googleLinked": {
-      "title": "Google account linked",
-      "body": "You can now sign in with Google as well."
+      "title": "Google 账户已关联",
+      "body": "现在你也可以使用 Google 登录。"
     },
     "newDevice": {
-      "title": "New device sign-in",
-      "body": "Your account was accessed from a new device or browser. If this wasn't you, end the session in Security settings."
+      "title": "新设备登录",
+      "body": "你的账户在新的设备或浏览器上被访问。如果不是你本人，请在安全设置中结束该会话。"
     },
     "failedLogins": {
-      "title": "Repeated failed sign-ins",
-      "body": "Several failed sign-in attempts were made for your wallet. No action was taken on your account."
+      "title": "多次登录失败",
+      "body": "你的钱包出现了多次失败的登录尝试。你的账户未发生任何变动。"
     },
     "tokenCreated": {
-      "title": "Token created",
-      "body": "{symbol} was created on {network}."
+      "title": "代币已创建",
+      "body": "{symbol} 已在 {network} 上创建。"
     },
     "txConfirmed": {
-      "title": "Transaction confirmed",
-      "body": "Your {kind} transaction was confirmed."
+      "title": "交易已确认",
+      "body": "你的 {kind} 交易已确认。"
     },
     "txFailed": {
-      "title": "Transaction failed",
-      "body": "Your {kind} transaction failed."
+      "title": "交易失败",
+      "body": "你的 {kind} 交易失败。"
     },
     "projectSubmitted": {
-      "title": "Project submitted",
-      "body": "{name} is waiting for review."
+      "title": "项目已提交",
+      "body": "{name} 正在等待审核。"
     },
     "projectApproved": {
-      "title": "Project approved",
-      "body": "{name} was approved and is now visible on the Launchpad."
+      "title": "项目已通过",
+      "body": "{name} 已通过审核，现已在 Launchpad 上展示。"
     },
     "projectRejected": {
-      "title": "Project not approved",
-      "body": "{name} was not approved. Reason: {reason}"
+      "title": "项目未通过",
+      "body": "{name} 未通过审核。原因：{reason}"
     },
     "projectSuspended": {
-      "title": "Project suspended",
-      "body": "{name} was suspended by moderators."
+      "title": "项目已暂停",
+      "body": "{name} 已被审核员暂停。"
     },
     "vaultProposal": {
-      "title": "New vault proposal",
-      "body": "A new proposal in {vault} needs your vote."
+      "title": "新的金库提案",
+      "body": "{vault} 中有一项新提案需要你投票。"
     },
     "accountDeleted": {
-      "title": "Account deleted",
-      "body": "Your account was deleted."
+      "title": "账户已删除",
+      "body": "你的账户已被删除。"
     },
     "roleChanged": {
-      "title": "Role updated",
-      "body": "Your administrative role was updated."
+      "title": "角色已更新",
+      "body": "你的管理角色已更新。"
     },
     "statusChanged": {
-      "title": "Account status updated",
-      "body": "Your account status is now {status}."
+      "title": "账户状态已更新",
+      "body": "你的账户状态现为 {status}。"
     },
     "page": {
-      "description": "Everything that happened on your account."
+      "description": "你账户上发生的所有事件。"
     },
     "accountStatus": {
-      "title": "Account status changed",
-      "body": "Your account status is now {status}. Contact support if you think this is a mistake."
+      "title": "账户状态已变更",
+      "body": "你的账户状态现为 {status}。如果你认为这是误操作，请联系支持团队。"
     }
   },
   "search": {
@@ -289,334 +289,334 @@
     "pages": "页面"
   },
   "landing": {
-    "badge": "Solana infrastructure · $OZRN",
-    "headline": "BUILD. LAUNCH. ANALYZE. MANAGE.",
-    "sub": "One ecosystem. Everything you need to build, launch, trade, and manage on Solana.",
-    "explore": "Explore Platform",
-    "launchToken": "Launch Your Token",
-    "connect": "Connect Wallet",
-    "philosophy": "No empty promises. Just the vision.",
-    "livePreview": "Live market preview",
-    "livePreviewNote": "Real-time data from Jupiter. Not investment advice.",
-    "introEyebrow": "The platform",
-    "introTitle": "One operating system for the Solana token lifecycle",
-    "introBody": "OZRAN is an independent, community-driven Web3 infrastructure platform. It brings token creation, launches, market intelligence, decentralized trading and treasury management into one interface — and keeps you in control of your keys at every step.",
+    "badge": "Solana 基础设施 · $OZRN",
+    "headline": "构建。发行。分析。管理。",
+    "sub": "一个生态，满足你在 Solana 上构建、发行、交易和管理的一切需求。",
+    "explore": "探索平台",
+    "launchToken": "发行你的代币",
+    "connect": "连接钱包",
+    "philosophy": "不画大饼，只有愿景。",
+    "livePreview": "实时行情预览",
+    "livePreviewNote": "数据实时来自 Jupiter，不构成投资建议。",
+    "introEyebrow": "平台",
+    "introTitle": "覆盖 Solana 代币全生命周期的一体化系统",
+    "introBody": "OZRAN 是一个独立、由社区驱动的 Web3 基础设施平台。它将代币创建、项目发行、市场情报、去中心化交易和资金库管理整合到同一个界面中，并让你在每一步都掌控自己的密钥。",
     "pillars": {
       "nonCustodial": {
-        "title": "Non-custodial",
-        "body": "Every transaction is built in the open and signed in your wallet. OZRAN never sees your keys."
+        "title": "非托管",
+        "body": "每笔交易都公开构建，并在你的钱包中签名。OZRAN 永远接触不到你的密钥。"
       },
       "verified": {
-        "title": "Verified on-chain",
-        "body": "What we record, we first read back from the chain. No invented balances or confirmations."
+        "title": "链上验证",
+        "body": "我们记录的一切，都会先从链上读取核实。没有虚构的余额或确认。"
       },
       "transparent": {
-        "title": "Transparent by default",
-        "body": "Fees, authorities and risk indicators are shown with their sources and limitations."
+        "title": "默认透明",
+        "body": "费用、权限和风险指标都会注明来源和局限。"
       }
     },
-    "featuresEyebrow": "Core modules",
-    "featuresTitle": "Everything in one place",
+    "featuresEyebrow": "核心模块",
+    "featuresTitle": "一切尽在一处",
     "features": {
       "creator": {
-        "title": "Token Creator",
-        "body": "SPL and Token-2022 tokens with metadata, supply controls and transparent authority management."
+        "title": "代币创建",
+        "body": "创建 SPL 和 Token-2022 代币，支持元数据、供应量控制和透明的权限管理。"
       },
       "launchpad": {
         "title": "Launchpad",
-        "body": "Project pages, launch configuration, moderation and sale tracking for new Solana projects."
+        "body": "为 Solana 新项目提供项目页面、发行配置、审核和发售跟踪。"
       },
       "scanner": {
-        "title": "Market Scanner",
-        "body": "Live markets, token security indicators, holder concentration and wallet analytics."
+        "title": "市场扫描",
+        "body": "实时市场、代币安全指标、持有人集中度和钱包分析。"
       },
       "trading": {
-        "title": "Trading",
-        "body": "Best-route swaps and limit orders through Jupiter, with price impact and slippage controls."
+        "title": "交易",
+        "body": "通过 Jupiter 进行最优路由兑换和限价单，并提供价格影响和滑点控制。"
       },
       "vaults": {
-        "title": "Vault Management",
-        "body": "Multisig treasuries on Squads with proposals, approvals and complete execution history."
+        "title": "金库管理",
+        "body": "基于 Squads 的多签资金库，支持提案、审批和完整的执行历史。"
       },
       "portfolio": {
-        "title": "Portfolio",
-        "body": "Track multiple public wallets, allocations and activity in one view."
+        "title": "资产组合",
+        "body": "在一个视图中追踪多个公开钱包、资产配置和动态。"
       }
     },
     "showcase": {
       "creator": {
-        "eyebrow": "Token Creator",
-        "title": "From idea to mint in six guided steps",
-        "body": "Configure name, supply, decimals and metadata, review every instruction and fee, then sign once in your wallet. Test on Devnet before you go to Mainnet.",
+        "eyebrow": "代币创建",
+        "title": "六个引导步骤，从想法到铸造",
+        "body": "配置名称、供应量、小数位和元数据，逐项审阅每条指令和费用，然后在钱包中签名一次。上 Mainnet 之前，先在 Devnet 上测试。",
         "points": [
-          "SPL Token and Token-2022",
-          "Optional authority revocation with explicit confirmation",
-          "Explorer links and on-chain verification"
+          "SPL Token 与 Token-2022",
+          "可选撤销权限，需明确确认",
+          "浏览器链接与链上验证"
         ]
       },
       "launchpad": {
         "eyebrow": "Launchpad",
-        "title": "Launch with structure, not hype",
-        "body": "Publish a complete project profile — tokenomics, roadmap, team and links — and configure fundraising parameters that investors can read before they commit.",
+        "title": "有章法地发行，而不是靠炒作",
+        "body": "发布完整的项目资料——代币经济、路线图、团队和链接——并配置投资者在参与前即可查看的募资参数。",
         "points": [
-          "Fixed-price, whitelist, public and fair-launch models",
-          "Moderation and review workflow",
-          "Progress, schedule and eligibility at a glance"
+          "固定价格、白名单、公开发售和公平发行模式",
+          "审核与评审流程",
+          "进度、时间表和参与资格一目了然"
         ]
       },
       "scanner": {
-        "eyebrow": "Market Scanner",
-        "title": "See what the chain actually says",
-        "body": "Paste a mint or wallet address. OZRAN reads authorities, metadata, holders and pools directly, and explains each indicator alongside its limitations.",
+        "eyebrow": "市场扫描",
+        "title": "看清链上的真实数据",
+        "body": "粘贴铸造地址或钱包地址。OZRAN 直接读取权限、元数据、持有人和流动性池，并在每个指标旁说明其局限。",
         "points": [
-          "Mint and freeze authority status",
-          "Top holder concentration",
-          "Wallet holdings and activity timeline"
+          "铸造权限与冻结权限状态",
+          "头部持有人集中度",
+          "钱包持仓与动态时间线"
         ]
       },
       "vaults": {
-        "eyebrow": "Vault Management",
-        "title": "Treasury control for teams",
-        "body": "Create Squads multisig vaults, propose transfers, collect approvals and execute — with a clear record of who approved what.",
+        "eyebrow": "金库管理",
+        "title": "为团队打造的资金库控制",
+        "body": "创建 Squads 多签金库、发起转账提案、收集审批并执行，清楚记录谁批准了什么。",
         "points": [
-          "Thresholds and signer management",
-          "Budget and spending tracking",
-          "Audit-ready history"
+          "阈值与签名人管理",
+          "预算与支出跟踪",
+          "可供审计的历史记录"
         ]
       },
       "trading": {
-        "eyebrow": "Trading",
-        "title": "Swap with full visibility",
-        "body": "Quotes, routes, price impact, minimum received and network fees — before you sign.",
+        "eyebrow": "交易",
+        "title": "全透明地兑换",
+        "body": "报价、路由、价格影响、最少收到数量和网络费用——签名前全部可见。",
         "points": [
-          "Custom slippage and priority fees",
-          "Limit orders through Jupiter Trigger",
-          "Transaction simulation before signing"
+          "自定义滑点和优先费",
+          "通过 Jupiter Trigger 下限价单",
+          "签名前模拟交易"
         ]
       }
     },
-    "previewExample": "Interface preview",
-    "statsEyebrow": "Platform activity",
-    "statsTitle": "Measured, not promised",
-    "statsNote": "Counted from OZRAN's database and on-chain verified records.",
+    "previewExample": "界面预览",
+    "statsEyebrow": "平台数据",
+    "statsTitle": "实测数据，而非承诺",
+    "statsNote": "统计自 OZRAN 数据库及经链上验证的记录。",
     "stats": {
-      "users": "Registered accounts",
-      "tokens": "Tokens created",
-      "projects": "Approved projects",
-      "vaults": "Verified vaults"
+      "users": "注册账户",
+      "tokens": "已创建代币",
+      "projects": "已通过项目",
+      "vaults": "已验证金库"
     },
-    "roadmapEyebrow": "Roadmap",
-    "roadmapTitle": "Built in the open",
-    "faqEyebrow": "FAQ",
-    "faqTitle": "Questions, answered plainly",
-    "communityTitle": "Join the community",
-    "communityBody": "Follow development, ask questions and share feedback.",
-    "followX": "Follow on X",
-    "joinTelegram": "Join Telegram",
-    "footerTagline": "Independent, community-driven Web3 infrastructure on Solana.",
-    "footerProduct": "Product",
-    "footerResources": "Resources",
-    "footerLegal": "Legal",
-    "footerCommunity": "Community",
-    "rights": "© {year} OZRAN. All rights reserved.",
-    "disclaimer": "Digital assets are volatile and can lose all value. Nothing on OZRAN is financial advice."
+    "roadmapEyebrow": "路线图",
+    "roadmapTitle": "公开构建",
+    "faqEyebrow": "常见问题",
+    "faqTitle": "直白地回答你的问题",
+    "communityTitle": "加入社区",
+    "communityBody": "关注开发进展、提出问题并分享反馈。",
+    "followX": "在 X 上关注",
+    "joinTelegram": "加入 Telegram",
+    "footerTagline": "独立、由社区驱动的 Solana Web3 基础设施。",
+    "footerProduct": "产品",
+    "footerResources": "资源",
+    "footerLegal": "法律",
+    "footerCommunity": "社区",
+    "rights": "© {year} OZRAN。保留所有权利。",
+    "disclaimer": "数字资产波动剧烈，可能完全失去价值。OZRAN 上的任何内容均不构成财务建议。"
   },
   "roadmap": {
-    "title": "Roadmap",
-    "description": "What is done, what is in progress and what is next. Unfinished work is never shown as completed.",
+    "title": "路线图",
+    "description": "哪些已完成、哪些在进行、接下来做什么。未完成的工作绝不会标为已完成。",
     "status": {
-      "done": "Completed",
-      "inProgress": "In progress",
-      "planned": "Planned"
+      "done": "已完成",
+      "inProgress": "进行中",
+      "planned": "计划中"
     },
     "stages": {
       "s1": {
-        "title": "Foundation",
-        "body": "Design system, authentication (wallet and Google), multilingual interface, themes and security baseline."
+        "title": "基础",
+        "body": "设计系统、身份验证（钱包与 Google）、多语言界面、主题和安全基线。"
       },
       "s2": {
-        "title": "Market intelligence",
-        "body": "Live markets, token scanner, wallet scanner, charts and watchlists."
+        "title": "市场情报",
+        "body": "实时市场、代币扫描、钱包扫描、图表和自选列表。"
       },
       "s3": {
-        "title": "Token Creator",
-        "body": "SPL and Token-2022 creation, metadata, authority management, Devnet testing."
+        "title": "代币创建",
+        "body": "SPL 和 Token-2022 创建、元数据、权限管理、Devnet 测试。"
       },
       "s4": {
-        "title": "Trading & vaults",
-        "body": "Jupiter swaps and limit orders, Squads multisig vaults and treasury analytics."
+        "title": "交易与金库",
+        "body": "Jupiter 兑换和限价单、Squads 多签金库及资金库分析。"
       },
       "s5": {
-        "title": "Launchpad registry",
-        "body": "Project submissions, moderation, launch configuration and liquidity tracking."
+        "title": "Launchpad 项目库",
+        "body": "项目提交、审核、发行配置和流动性跟踪。"
       },
       "s6": {
-        "title": "Audited sale program",
-        "body": "On-chain contribution, claim and refund program — released only after an independent audit."
+        "title": "经审计的发售程序",
+        "body": "链上认购、领取和退款程序——仅在独立审计后发布。"
       },
       "s7": {
-        "title": "Public API & alerts",
-        "body": "Developer API keys, webhooks, price and wallet alerts by email."
+        "title": "公开 API 与提醒",
+        "body": "开发者 API 密钥、Webhook，以及价格和钱包的邮件提醒。"
       }
     }
   },
   "faq": {
-    "title": "Frequently asked questions",
+    "title": "常见问题",
     "items": {
       "q1": {
-        "q": "Is OZRAN custodial?",
-        "a": "No. OZRAN never asks for, receives or stores your seed phrase or private keys. Every transaction is signed in your own wallet."
+        "q": "OZRAN 是托管平台吗？",
+        "a": "不是。OZRAN 绝不会索要、接收或存储你的助记词或私钥。每笔交易都在你自己的钱包中签名。"
       },
       "q2": {
-        "q": "Which wallets are supported?",
-        "a": "Phantom, Solflare and Backpack, plus any wallet that implements the Solana Wallet Standard. On mobile, open OZRAN in your wallet's built-in browser."
+        "q": "支持哪些钱包？",
+        "a": "Phantom、Solflare 和 Backpack，以及任何实现了 Solana Wallet Standard 的钱包。在手机上，请在钱包内置浏览器中打开 OZRAN。"
       },
       "q3": {
-        "q": "Can I test before using real funds?",
-        "a": "Yes. Devnet is the default network. Mainnet must be selected explicitly and asks for confirmation."
+        "q": "可以先测试再使用真实资金吗？",
+        "a": "可以。默认网络是 Devnet。Mainnet 必须明确选择，并会要求确认。"
       },
       "q4": {
-        "q": "Does the scanner tell me if a token is safe?",
-        "a": "No tool can guarantee that. The scanner shows on-chain indicators — authorities, holder concentration, liquidity — together with their limitations, so you can make your own judgement."
+        "q": "扫描器会告诉我代币是否安全吗？",
+        "a": "没有任何工具能保证这一点。扫描器会展示链上指标——权限、持有人集中度、流动性——并说明其局限，供你自行判断。"
       },
       "q5": {
-        "q": "What fees does OZRAN charge?",
-        "a": "All platform fees are listed on the Platform Fees page and shown again before you sign any transaction. Solana network fees are paid to the network, not to OZRAN."
+        "q": "OZRAN 收取哪些费用？",
+        "a": "所有平台费用都列在“平台费用”页面上，并会在你签署任何交易前再次显示。Solana 网络费用支付给网络，而不是 OZRAN。"
       },
       "q6": {
-        "q": "Can I contribute to launches today?",
-        "a": "Project discovery and launch information are live. On-chain contributions, claims and refunds stay disabled until the sale program has been independently audited."
+        "q": "现在可以参与项目发行吗？",
+        "a": "项目发现和发行信息已上线。在发售程序通过独立审计之前，链上认购、领取和退款功能保持停用。"
       }
     }
   },
   "overview": {
-    "title": "Overview",
-    "welcome": "Welcome back{name}",
-    "guest": "Your Solana command center",
-    "subtitle": "Markets, your assets and your activity across OZRAN.",
-    "majors": "Major assets",
-    "trending": "Trending on Solana",
-    "newTokens": "Newly launched",
-    "yourWallet": "Connected wallet",
-    "connectPrompt": "Connect a wallet to see your balances.",
-    "signInPrompt": "Sign in to track tokens, projects and vaults.",
-    "quickActions": "Quick actions",
-    "createToken": "Create a token",
-    "scanToken": "Scan a token",
-    "scanWallet": "Scan a wallet",
-    "swap": "Swap tokens",
-    "newVault": "Create a vault",
-    "submitProject": "Submit a project",
-    "myActivity": "Your activity",
-    "tokensCreated": "Tokens created",
-    "projects": "Projects",
-    "vaults": "Vaults",
-    "trades": "Trades",
-    "providers": "Data providers",
-    "providerOk": "Operational",
-    "providerDegraded": "Degraded",
-    "providerUnknown": "Not checked yet",
-    "providerOff": "Not configured",
-    "majorsDegraded": "CoinGecko is rate-limited; only Solana-native majors are shown. Configure COINGECKO_API_KEY for BTC, ETH and BNB.",
-    "solBalance": "SOL balance",
-    "tokenAccounts": "Token accounts",
-    "viewPortfolio": "View portfolio"
+    "title": "概览",
+    "welcome": "欢迎回来{name}",
+    "guest": "你的 Solana 指挥中心",
+    "subtitle": "OZRAN 上的市场、你的资产和你的动态。",
+    "majors": "主流资产",
+    "trending": "Solana 热门",
+    "newTokens": "最新发行",
+    "yourWallet": "已连接钱包",
+    "connectPrompt": "连接钱包以查看余额。",
+    "signInPrompt": "登录以跟踪代币、项目和金库。",
+    "quickActions": "快捷操作",
+    "createToken": "创建代币",
+    "scanToken": "扫描代币",
+    "scanWallet": "扫描钱包",
+    "swap": "兑换代币",
+    "newVault": "创建金库",
+    "submitProject": "提交项目",
+    "myActivity": "你的动态",
+    "tokensCreated": "已创建代币",
+    "projects": "项目",
+    "vaults": "金库",
+    "trades": "交易",
+    "providers": "数据提供方",
+    "providerOk": "运行正常",
+    "providerDegraded": "服务降级",
+    "providerUnknown": "尚未检查",
+    "providerOff": "未配置",
+    "majorsDegraded": "CoinGecko 已限流，仅显示 Solana 原生主流资产。配置 COINGECKO_API_KEY 以显示 BTC、ETH 和 BNB。",
+    "solBalance": "SOL 余额",
+    "tokenAccounts": "代币账户",
+    "viewPortfolio": "查看资产组合"
   },
   "market": {
-    "title": "Market Data",
-    "description": "Live prices, liquidity and activity across Solana and major assets.",
-    "token": "Token",
-    "price": "Price",
-    "volume24h": "Volume 24h",
-    "liquidity": "Liquidity",
-    "marketCap": "Market cap",
-    "mcapShort": "MC",
+    "title": "市场数据",
+    "description": "Solana 及主流资产的实时价格、流动性和交易动态。",
+    "token": "代币",
+    "price": "价格",
+    "volume24h": "24h 成交量",
+    "liquidity": "流动性",
+    "marketCap": "市值",
+    "mcapShort": "市值",
     "fdv": "FDV",
-    "holders": "Holders",
-    "circulating": "Circulating supply",
-    "totalSupply": "Total supply",
-    "rank": "Rank",
-    "verified": "Verified",
-    "favorite": "Add to favorites",
+    "holders": "持有人",
+    "circulating": "流通量",
+    "totalSupply": "总供应量",
+    "rank": "排名",
+    "verified": "已验证",
+    "favorite": "加入收藏",
     "categories": {
-      "top": "Top traded",
-      "trending": "Trending",
-      "majors": "Majors",
-      "new": "New launches",
-      "verified": "Verified",
-      "organic": "Organic score",
-      "boosted": "Boosted",
-      "favorites": "Favorites"
+      "top": "成交最多",
+      "trending": "热门",
+      "majors": "主流",
+      "new": "新发行",
+      "verified": "已验证",
+      "organic": "有机评分",
+      "boosted": "推广中",
+      "favorites": "收藏"
     },
-    "interval": "Interval",
-    "verifiedOnly": "Verified only",
-    "minLiquidity": "Min. liquidity",
-    "filterPlaceholder": "Filter by name, symbol or address",
-    "empty": "No tokens match these filters",
-    "emptyFavorites": "No favorites yet",
-    "emptyFavoritesDesc": "Star tokens in the market table to track them here.",
-    "showing": "Showing {from}–{to} of {total}",
-    "source": "Data: {source}",
-    "degraded": "Some data could not be loaded from the provider.",
+    "interval": "时间区间",
+    "verifiedOnly": "仅显示已验证",
+    "minLiquidity": "最低流动性",
+    "filterPlaceholder": "按名称、代号或地址筛选",
+    "empty": "没有符合筛选条件的代币",
+    "emptyFavorites": "还没有收藏",
+    "emptyFavoritesDesc": "在市场列表中为代币加星标，即可在这里跟踪。",
+    "showing": "显示第 {from}–{to} 条，共 {total} 条",
+    "source": "数据：{source}",
+    "degraded": "部分数据未能从提供方加载。",
     "detail": {
-      "overview": "Overview",
-      "chart": "Chart",
-      "pairs": "Trading pairs",
-      "security": "Security indicators",
-      "about": "About",
-      "links": "Links",
-      "buys": "Buys 24h",
-      "sells": "Sells 24h",
-      "traders": "Traders 24h",
-      "created": "Created",
-      "program": "Token program",
-      "decimals": "Decimals",
-      "mintAuthority": "Mint authority",
-      "freezeAuthority": "Freeze authority",
-      "revoked": "Revoked",
-      "active": "Active",
-      "unknownAuth": "Unknown",
-      "noPairs": "No trading pairs found on DexScreener.",
-      "pairsUnavailable": "DexScreener is unavailable right now.",
+      "overview": "概览",
+      "chart": "图表",
+      "pairs": "交易对",
+      "security": "安全指标",
+      "about": "简介",
+      "links": "链接",
+      "buys": "24h 买入",
+      "sells": "24h 卖出",
+      "traders": "24h 交易者",
+      "created": "创建时间",
+      "program": "代币程序",
+      "decimals": "小数位",
+      "mintAuthority": "铸造权限",
+      "freezeAuthority": "冻结权限",
+      "revoked": "已撤销",
+      "active": "有效",
+      "unknownAuth": "未知",
+      "noPairs": "DexScreener 上未找到交易对。",
+      "pairsUnavailable": "DexScreener 当前不可用。",
       "dex": "DEX",
-      "pair": "Pair",
-      "openScanner": "Full security scan",
-      "trade": "Trade",
-      "organicScore": "Organic score",
-      "launchpad": "Launched on",
-      "external": "Non-Solana asset — on-chain analysis is not available.",
-      "notFound": "Token not found",
-      "notFoundDesc": "No market data for this address. It may be new, unlisted or not a token mint."
+      "pair": "交易对",
+      "openScanner": "完整安全扫描",
+      "trade": "交易",
+      "organicScore": "有机评分",
+      "launchpad": "发行平台",
+      "external": "非 Solana 资产——无法进行链上分析。",
+      "notFound": "未找到代币",
+      "notFoundDesc": "此地址没有市场数据。它可能是新代币、未上市代币，或者不是代币铸造地址。"
     },
     "chart": {
-      "candles": "Candles",
-      "line": "Line",
-      "volume": "Volume",
-      "noData": "No chart data from {provider} for this timeframe.",
-      "provider": "Chart data: {provider}",
-      "unsupported": "Only timeframes offered by the configured provider are shown.",
-      "loadFailed": "Chart data could not be loaded."
+      "candles": "K 线",
+      "line": "折线",
+      "volume": "成交量",
+      "noData": "{provider} 没有此时间范围的图表数据。",
+      "provider": "图表数据：{provider}",
+      "unsupported": "仅显示已配置提供方支持的时间范围。",
+      "loadFailed": "无法加载图表数据。"
     }
   },
   "profile": {
-    "title": "Profile",
-    "description": "Your public identity on OZRAN and your activity.",
-    "memberSince": "Member since {date}",
-    "verified": "Verified",
-    "unverified": "Not verified",
-    "editProfile": "Edit profile",
-    "wallets": "Connected wallets",
-    "createdTokens": "Created tokens",
-    "projects": "Launched projects",
-    "tradingHistory": "Trading history",
-    "activity": "Activity history",
-    "noTokens": "No tokens created yet",
-    "noProjects": "No projects yet",
-    "noTrades": "No trades recorded yet",
-    "noActivity": "No activity yet",
-    "default": "Default",
-    "portfolio": "Portfolio overview",
-    "signInToView": "Sign in to view your profile"
+    "title": "个人资料",
+    "description": "你在 OZRAN 上的公开身份和动态。",
+    "memberSince": "加入于 {date}",
+    "verified": "已验证",
+    "unverified": "未验证",
+    "editProfile": "编辑资料",
+    "wallets": "已连接钱包",
+    "createdTokens": "创建的代币",
+    "projects": "发行的项目",
+    "tradingHistory": "交易历史",
+    "activity": "动态历史",
+    "noTokens": "尚未创建代币",
+    "noProjects": "尚无项目",
+    "noTrades": "尚无交易记录",
+    "noActivity": "尚无动态",
+    "default": "默认",
+    "portfolio": "资产组合概览",
+    "signInToView": "登录以查看你的资料"
   },
   "settings": {
     "title": "Settings",
