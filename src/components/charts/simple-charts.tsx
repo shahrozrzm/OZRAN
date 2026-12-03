@@ -15,7 +15,8 @@ export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; forma
   const locale = useLocale();
   const [hover, setHover] = useState<number | null>(null);
   const total = data.reduce((s, d) => s + d.value, 0);
-  const fmt = (v: number) => (format === "usd" ? formatUsd(v, locale) : format === "pct" ? `${formatNumber(v, locale, { maxFrac: 2 })}%` : formatNumber(v, locale));
+  const big = total >= 1e6;
+  const fmt = (v: number) => (format === "usd" ? formatUsd(v, locale, { compact: big }) : format === "pct" ? `${formatNumber(v, locale, { maxFrac: 2 })}%` : formatNumber(v, locale));
   const R = 70, r = 48, C = 90;
   let acc = 0;
   const arcs = data.map((d, i) => {
