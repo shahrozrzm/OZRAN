@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", "pg"],
+  // Keep build tracing to the app itself (the Rust program, its build output and other tooling are not part of the server).
+  outputFileTracingExcludes: { "*": ["target/**", "programs/**", "vendor/**", ".open-next/**", ".wrangler/**", ".cache/**", "uploads/**", "tests/**", "scripts/**"] },
   ...(cloudflare ? { turbopack: { resolveAlias: { "@/generated/prisma/client": "./src/generated/prisma-workerd/client.ts" } } } : {}),
   images: {
     remotePatterns: [

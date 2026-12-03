@@ -36,7 +36,7 @@ export interface S3Config {
   prefix: string;
 }
 
-export function localStore(dir = path.join(process.cwd(), "uploads")): UploadStore {
+export function localStore(dir = path.join(/* turbopackIgnore: true */ process.cwd(), "uploads")): UploadStore {
   return {
     driver: "local",
     async put(name, body) {
