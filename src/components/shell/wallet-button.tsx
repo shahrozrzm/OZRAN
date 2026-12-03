@@ -115,7 +115,7 @@ export function useWalletSignIn() {
   return { run, busy };
 }
 
-export function WalletButton({ className, fullWidth }: { className?: string; fullWidth?: boolean }) {
+export function WalletButton({ className, fullWidth, variant = "metal" }: { className?: string; fullWidth?: boolean; variant?: "metal" | "secondary" | "outline" }) {
   const t = useTranslations("wallet");
   const tn = useTranslations("nav");
   const { publicKey, disconnect, wallet, connected } = useWallet();
@@ -138,7 +138,7 @@ export function WalletButton({ className, fullWidth }: { className?: string; ful
   if (!connected || !address) {
     return (
       <>
-        <Button variant="metal" size="sm" className={cn(fullWidth && "w-full", className)} onClick={() => setOpen(true)} data-testid="connect-wallet">
+        <Button variant={variant} size="sm" className={cn(fullWidth && "w-full", className)} onClick={() => setOpen(true)} data-testid="connect-wallet">
           <WalletIcon /> {t("connect")}
         </Button>
         <WalletPicker open={open} onOpenChange={setOpen} />

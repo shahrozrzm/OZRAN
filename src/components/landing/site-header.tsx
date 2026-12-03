@@ -1,0 +1,67 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Menu, X, ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Link } from "@/i18n/navigation";
+import { Logo } from "@/components/brand/logo";
+import { Button } from "@/components/ui/button";
+import { LanguageSelector, ThemeSelector } from "@/components/shell/controls";
+import { cn } from "@/lib/utils";
+
+const LINKS = [
+  { key: "about", href: "/about" },
+  { key: "documentation", href: "/docs" },
+  { key: "roadmap", href: "/roadmap" },
+  { key: "fees", href: "/fees" },
+  { key: "faq", href: "/faq" },
+];
+
+export function SiteHeader() {
+  const t = useTranslations("nav");
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  return (
+    <header className={cn("fixed inset-x-0 top-0 z-40 transition-all duration-300", scrolled ? "glass border-b border-border" : "border-b border-transparent")}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
+        <Link href="/" aria-label="OZRAN"><Logo /></Link>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Site">
+          {LINKS.map((l) => (
+            <Link key={l.key} href={l.href} className="rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:text-fg">{t(l.key)}</Link>
+          ))}
+        </nav>
+        <div className="ms-auto flex items-center gap-1">
+          <div className="hidden sm:flex"><LanguageSelector /><ThemeSelector compact /></div>
+          <Button variant="primary" size="sm" asChild className="ms-2 hidden sm:inline-flex">
+            <Link href="/app">{t("launchApp")} <ArrowUpRight className="rtl:-scale-x-100" /></Link>
+          </Button>
+          <button className="rounded-lg p-2 text-fg-muted md:hidden" onClick={() => setOpen((o) => !o)} aria-label={t("menu")} aria-expanded={open}>
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="glass overflow-hidden border-b border-border md:hidden">
+            <nav className="flex flex-col gap-1 px-5 py-4">
+              {LINKS.map((l) => (
+                <Link key={l.key} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-fg-muted hover:bg-surface-2 hover:text-fg">{t(l.key)}</Link>
+              ))}
+              <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
+                <div className="flex"><LanguageSelector /><ThemeSelector compact /></div>
+                <Button size="sm" asChild><Link href="/app">{t("launchApp")}</Link></Button>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
