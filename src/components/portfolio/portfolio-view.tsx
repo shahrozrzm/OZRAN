@@ -76,7 +76,7 @@ export function PortfolioView() {
                 {rows.map((p) => (
                   <tr key={p.mint}>
                     <td className="px-5 py-3"><Link href={`/app/market/${p.mint}`} className="flex items-center gap-3 hover:text-accent"><TokenIcon src={p.icon} symbol={p.symbol ?? "?"} size={28} /><span><span className="block font-medium">{p.symbol ?? shortAddress(p.mint, 4, 4)}</span>{p.name && <span className="block text-xs text-fg-muted">{p.name}</span>}</span></Link></td>
-                    <td className="px-3 py-3 text-end tabular">{formatNumber(p.uiAmount, locale, { compact: true, maxFrac: 6 })}</td>
+                    <td className="px-3 py-3 text-end tabular">{formatNumber(p.uiAmount, locale, { compact: true })}</td>
                     <td className="px-3 py-3 text-end tabular">{p.priceUsd != null ? formatUsd(p.priceUsd, locale) : "—"}</td>
                     <td className="px-3 py-3 text-end"><ChangePill value={p.change24h} locale={locale} /></td>
                     <td className="px-5 py-3 text-end font-medium tabular">{p.valueUsd != null ? formatUsd(p.valueUsd, locale) : <span className="text-fg-subtle">{t("noPrice")}</span>}</td>

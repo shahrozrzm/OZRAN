@@ -34,3 +34,19 @@ export async function waitForConfirmation(connection: Connection, signature: str
   }
   return false;
 }
+
+/** Sign (in the wallet) and send a server-built unsigned legacy transaction; extra local signers sign first. */
+export async function sendSerializedWithWallet(connection: Connection, wallet: Pick<WalletContextState, "publicKey" | "sendTransaction">, b64: string, signers: Keypair[] = []) {
+  if (!wallet.publicKey) throw new Error("WALLET_NOT_CONNECTED");
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const tx = Transaction.from(bytes);
+  if (!tx.feePayer?.equals(wallet.publicKey)) throw new Error("FEE_PAYER_MISMATCH");
+  const sim = await connection.simulateTransaction(tx);
+  if (sim.value.err) {
+    const log = sim.value.logs?.slice(-3).join(" · ") ?? "";
+    throw new Error(/insufficient (funds|lamports)/i.test(log) ? "INSUFFICIENT_FUNDS" : `SIMULATION_FAILED: ${JSON.stringify(sim.value.err)} ${log}`);
+  }
+  return wallet.sendTransaction(tx, connection, { signers, preflightCommitment: "confirmed" });
+}

@@ -1,0 +1,152 @@
+"use client";
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { Keypair } from "@solana/web3.js";
+import { toast } from "sonner";
+import { Eye, Landmark, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Field, Input, Select } from "@/components/ui/input";
+import { EmptyState, ErrorState, Notice, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
+import { WalletButton } from "@/components/shell/wallet-button";
+import { useNetwork } from "@/components/providers/network-provider";
+import { useApi } from "@/lib/client/use-fetch";
+import { api } from "@/lib/client/api";
+import { sendSerializedWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { isValidSolanaAddress } from "@/lib/auth/siws";
+import { shortAddress, timeAgo } from "@/lib/utils";
+
+type Vault = { id: string; name: string; kind: string; custody: "SQUADS_V4" | "WATCH_ONLY"; network: "devnet" | "mainnet"; address: string; multisig: string | null; threshold: number | null; members: { address: string }[]; verifiedAt: string | null; createdAt: string };
+const KINDS = ["PERSONAL", "PROJECT", "COMMUNITY"] as const;
+
+export function VaultList() {
+  const t = useTranslations("vaults");
+  const locale = useLocale();
+  const { data, error, loading, refresh } = useApi<{ vaults: Vault[] }>("/api/vaults");
+  const [open, setOpen] = useState(false);
+  if (error) return <ErrorState message={error.message} onRetry={refresh} />;
+  return (
+    <>
+      <div className="mb-4 flex justify-end"><Button variant="metal" onClick={() => setOpen(true)}><Plus /> {t("add")}</Button></div>
+      {loading && !data ? <Skeleton className="h-48" /> : !data?.vaults.length ? (
+        <EmptyState icon={<Landmark className="size-5" />} title={t("empty")} description={t("emptyDesc")} action={<Button variant="secondary" onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>} />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {data.vaults.map((v) => (
+            <Link key={v.id} href={`/app/vaults/${v.id}`} className="group">
+              <Card className="h-full p-5 transition-colors group-hover:border-border-strong">
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="min-w-0"><p className="truncate font-display text-lg font-semibold">{v.name}</p><p className="font-mono text-xs text-fg-muted">{shortAddress(v.address, 6, 6)}</p></div>
+                  <Badge tone={v.network === "mainnet" ? "warning" : "neutral"}>{v.network === "mainnet" ? "Mainnet" : "Devnet"}</Badge>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {v.custody === "SQUADS_V4" ? <Badge tone="positive"><ShieldCheck className="size-3" /> {t("squads")}</Badge> : <Badge><Eye className="size-3" /> {t("watchOnly")}</Badge>}
+                  <Badge>{t(`kinds.${v.kind}`)}</Badge>
+                  {v.threshold != null && <Badge><Users className="size-3" /> {t("thresholdOf", { m: v.threshold, n: v.members.length })}</Badge>}
+                </div>
+                <p className="mt-4 text-xs text-fg-subtle">{t("added", { time: timeAgo(v.createdAt, locale) })}</p>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      )}
+      <AddVaultDialog open={open} onOpenChange={setOpen} onDone={refresh} />
+    </>
+  );
+}
+
+function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
+  const t = useTranslations("vaults");
+  const tc = useTranslations("common");
+  const router = useRouter();
+  const { network } = useNetwork();
+  const { connection } = useConnection();
+  const wallet = useWallet();
+  const [tab, setTab] = useState("create");
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState<(typeof KINDS)[number]>("PERSONAL");
+  const [members, setMembers] = useState<string[]>([""]);
+  const [threshold, setThreshold] = useState(1);
+  const [addr, setAddr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const me = wallet.publicKey?.toBase58();
+  const allMembers = [...new Set([me, ...members.map((m) => m.trim())].filter((m): m is string => !!m))];
+  const invalid = members.some((m) => m.trim() && !isValidSolanaAddress(m.trim()));
+
+  const finish = (id: string) => { onOpenChange(false); onDone(); router.push(`/app/vaults/${id}`); };
+  const err = (e: unknown) => { const m = (e as Error).message; toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m); };
+
+  async function create() {
+    if (!me) return;
+    setBusy(true);
+    try {
+      const createKey = Keypair.generate();
+      const r = await api<{ transaction: string; lastValidBlockHeight: number; multisig: string }>("/api/vaults/build", { method: "POST", json: { action: "create", network, creator: me, createKey: createKey.publicKey.toBase58(), members: allMembers, threshold } });
+      const sig = await sendSerializedWithWallet(connection, wallet, r.transaction, [createKey]);
+      await waitForConfirmation(connection, sig, r.lastValidBlockHeight);
+      const v = await api<{ vault: { id: string } }>("/api/vaults", { method: "POST", json: { network, name, kind, custody: "SQUADS_V4", multisig: r.multisig } });
+      toast.success(t("created"));
+      finish(v.vault.id);
+    } catch (e) { err(e); } finally { setBusy(false); }
+  }
+  async function register(custody: "SQUADS_V4" | "WATCH_ONLY") {
+    setBusy(true);
+    try {
+      const v = await api<{ vault: { id: string } }>("/api/vaults", { method: "POST", json: { network, name, kind, custody, ...(custody === "SQUADS_V4" ? { multisig: addr.trim() } : { address: addr.trim() }) } });
+      finish(v.vault.id);
+    } catch (e) { err(e); } finally { setBusy(false); }
+  }
+
+  const common = (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field label={t("name")} htmlFor="v-name"><Input id="v-name" value={name} maxLength={64} onChange={(e) => setName(e.target.value)} /></Field>
+      <Field label={t("kind")} htmlFor="v-kind"><Select id="v-kind" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>{KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}</Select></Field>
+    </div>
+  );
+  return (
+    <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
+      <DialogContent title={t("add")} description={t("addDesc", { network })} className="max-w-xl">
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="mb-5"><TabsTrigger value="create">{t("tabCreate")}</TabsTrigger><TabsTrigger value="import">{t("tabImport")}</TabsTrigger><TabsTrigger value="watch">{t("tabWatch")}</TabsTrigger></TabsList>
+          <TabsContent value="create" className="grid gap-4">
+            {common}
+            <div>
+              <p className="mb-2 text-sm font-medium">{t("members")}</p>
+              <div className="space-y-2">
+                {me ? <div className="flex items-center gap-2 rounded-xl border border-border px-3 py-2 font-mono text-xs">{shortAddress(me, 8, 8)} <Badge tone="signal" className="ms-auto">{t("you")}</Badge></div> : <WalletButton fullWidth variant="secondary" />}
+                {members.map((m, i) => (
+                  <div key={i} className="flex gap-2">
+                    <Input value={m} onChange={(e) => setMembers(members.map((x, j) => (j === i ? e.target.value : x)))} placeholder={t("memberPh")} className="font-mono text-xs" aria-label={t("memberPh")} />
+                    <Button variant="ghost" size="icon" aria-label={tc("remove")} onClick={() => setMembers(members.filter((_, j) => j !== i))}><Trash2 /></Button>
+                  </div>
+                ))}
+                {members.length < 9 && <Button variant="ghost" size="sm" onClick={() => setMembers([...members, ""])}><Plus /> {t("addMember")}</Button>}
+              </div>
+            </div>
+            <Field label={t("threshold")} htmlFor="v-th" hint={t("thresholdHint", { m: threshold, n: allMembers.length })}>
+              <Select id="v-th" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))}>{allMembers.map((_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</Select>
+            </Field>
+            {threshold === 1 && allMembers.length > 1 && <Notice tone="warning">{t("thresholdOneWarn")}</Notice>}
+            <Notice tone="neutral">{t("createNote")}</Notice>
+            <Button variant="metal" loading={busy} disabled={!me || !name.trim() || invalid || threshold > allMembers.length} onClick={create}>{t("createVault")}</Button>
+          </TabsContent>
+          <TabsContent value="import" className="grid gap-4">
+            {common}
+            <Field label={t("multisigAddress")} htmlFor="v-ms" hint={t("importHint")}><Input id="v-ms" value={addr} onChange={(e) => setAddr(e.target.value)} className="font-mono text-xs" /></Field>
+            <Button loading={busy} disabled={!name.trim() || !isValidSolanaAddress(addr.trim())} onClick={() => register("SQUADS_V4")}>{t("verifyImport")}</Button>
+          </TabsContent>
+          <TabsContent value="watch" className="grid gap-4">
+            {common}
+            <Field label={tc("address")} htmlFor="v-addr"><Input id="v-addr" value={addr} onChange={(e) => setAddr(e.target.value)} className="font-mono text-xs" /></Field>
+            <Notice tone="warning">{t("watchNote")}</Notice>
+            <Button variant="secondary" loading={busy} disabled={!name.trim() || !isValidSolanaAddress(addr.trim())} onClick={() => register("WATCH_ONLY")}>{t("addWatch")}</Button>
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
+  );
+}
