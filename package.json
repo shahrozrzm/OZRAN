@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "cf:build": "OZRAN_TARGET=cloudflare opennextjs-cloudflare build",
+    "cf:build": "node scripts/cf-patch-next.mjs && OZRAN_TARGET=cloudflare opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
     "lint": "eslint .",
