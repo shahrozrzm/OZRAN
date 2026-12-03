@@ -1871,133 +1871,133 @@
             "body": "不得利用 OZRAN 诈骗他人、虚假陈述项目、冒充个人或组织、操纵市场、洗钱，或攻击平台及其用户。从事此类行为的项目可能会被拒绝或暂停。"
           },
           "projects": {
-            "h": "6. Third-party projects and tokens",
-            "body": "Projects, tokens and their descriptions are provided by third parties. Approval of a listing means it passed moderation for completeness and policy, not that OZRAN endorses it or that it is safe."
+            "h": "6. 第三方项目与代币",
+            "body": "项目、代币及其描述由第三方提供。项目通过审核仅表示其在完整性和政策方面通过了审查，并不代表 OZRAN 为其背书或其是安全的。"
           },
           "fees": {
-            "h": "7. Fees",
-            "body": "Platform fees are listed on the Platform Fees page and shown before you sign. Network fees are paid to Solana validators."
+            "h": "7. 费用",
+            "body": "平台费用列在“平台费用”页面上，并会在你签名前显示。网络费用支付给 Solana 验证者。"
           },
           "disclaimer": {
-            "h": "8. Disclaimers",
-            "body": "The service is provided \"as is\". Market data comes from third-party providers and may be delayed, incomplete or wrong. OZRAN does not guarantee availability or accuracy."
+            "h": "8. 免责声明",
+            "body": "本服务按“现状”提供。市场数据来自第三方提供方，可能存在延迟、不完整或错误。OZRAN 不保证可用性或准确性。"
           },
           "liability": {
-            "h": "9. Limitation of liability",
-            "body": "To the extent permitted by law, OZRAN is not liable for losses arising from market movements, smart-contract failures, third-party services, or transactions you sign."
+            "h": "9. 责任限制",
+            "body": "在法律允许的范围内，OZRAN 不对因市场波动、智能合约故障、第三方服务或你签署的交易而产生的损失承担责任。"
           },
           "changes": {
-            "h": "10. Changes",
-            "body": "These terms may be updated. Material changes will be announced on the official channels before they take effect."
+            "h": "10. 变更",
+            "body": "这些条款可能会更新。重大变更将在生效前通过官方渠道公布。"
           }
         }
       },
       "privacy": {
-        "title": "Privacy Policy",
-        "description": "What OZRAN collects, why, and what it never collects.",
+        "title": "隐私政策",
+        "description": "OZRAN 收集什么、为什么收集，以及绝不会收集什么。",
         "sections": {
           "never": {
-            "h": "What we never collect",
-            "body": "Seed phrases, private keys, or wallet passwords. OZRAN has no field, endpoint or log that accepts them."
+            "h": "我们绝不收集的内容",
+            "body": "助记词、私钥或钱包密码。OZRAN 没有任何字段、接口或日志会接收它们。"
           },
           "collect": {
-            "h": "What we collect",
-            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions."
+            "h": "我们收集的内容",
+            "body": "你提供的账户数据（显示名称、头像，以及使用 Google 登录时的 Google 账户邮箱）、你通过签署消息关联的公开钱包地址、你的设置，以及你通过 OZRAN 完成并经链上验证的交易记录。\n\n出于安全考虑，我们会保存登录事件、会话元数据（IP 地址、用户代理）以及敏感操作的审计日志。"
           },
           "use": {
-            "h": "How we use it",
-            "body": "To operate your account, show your activity, detect abuse and account takeover, meet legal obligations, and improve the service. We do not sell personal data."
+            "h": "我们如何使用",
+            "body": "用于运营你的账户、展示你的动态、发现滥用和账户盗用、履行法律义务以及改进服务。我们不出售个人数据。"
           },
           "public": {
-            "h": "Public blockchain data",
-            "body": "Wallet addresses and transactions are public on Solana. OZRAN's wallet scanner shows public activity for any address; it does not link addresses to real-world identities."
+            "h": "公开的区块链数据",
+            "body": "钱包地址和交易在 Solana 上是公开的。OZRAN 的钱包扫描会显示任意地址的公开活动；它不会将地址与现实身份关联。"
           },
           "providers": {
-            "h": "Service providers",
-            "body": "Market data requests go to providers such as Jupiter, DexScreener and CoinGecko, and blockchain reads to Solana RPC providers. Requests are made from OZRAN's servers where possible, so your IP address is not shared with them."
+            "h": "服务提供方",
+            "body": "市场数据请求发送给 Jupiter、DexScreener 和 CoinGecko 等提供方，区块链读取请求发送给 Solana RPC 提供方。在可能的情况下，请求由 OZRAN 的服务器发起，因此你的 IP 地址不会与它们共享。"
           },
           "retention": {
-            "h": "Retention and deletion",
-            "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required."
+            "h": "保留与删除",
+            "body": "你可以随时在设置中取消关联钱包和撤销会话。删除账户会移除你的资料和设置；在必要情况下，安全和审计记录会保留一段有限的时间。"
           },
           "contact": {
-            "h": "Contact",
-            "body": "Privacy questions can be sent through the channels on the Contact page."
+            "h": "联系方式",
+            "body": "隐私问题可通过“联系我们”页面上的渠道发送。"
           }
         }
       },
       "risk": {
-        "title": "Risk Disclosure",
-        "description": "Digital assets are risky. Read this before using OZRAN.",
+        "title": "风险披露",
+        "description": "数字资产存在风险。使用 OZRAN 前请阅读本文。",
         "sections": {
           "loss": {
-            "h": "You can lose everything",
-            "body": "Token prices can fall to zero. New tokens are especially prone to rapid collapse, abandoned projects and fraud."
+            "h": "你可能损失全部资金",
+            "body": "代币价格可能跌至零。新代币尤其容易迅速崩盘、项目被弃置或涉及欺诈。"
           },
           "final": {
-            "h": "Transactions are final",
-            "body": "Solana transactions cannot be reversed. Sending to a wrong address, signing a malicious transaction or approving a scam cannot be undone by OZRAN or anyone else."
+            "h": "交易不可撤销",
+            "body": "Solana 交易无法撤销。转账到错误地址、签署恶意交易或批准诈骗操作，OZRAN 或任何其他人都无法挽回。"
           },
           "indicators": {
-            "h": "Indicators are not guarantees",
-            "body": "Scanner indicators such as revoked authorities or holder concentration describe on-chain state at a point in time. They cannot prove a token is safe. Liquidity shown as present can be withdrawn; OZRAN does not verify liquidity locks."
+            "h": "指标不是保证",
+            "body": "扫描器指标（如已撤销的权限或持有人集中度）描述的是某一时间点的链上状态。它们无法证明代币是安全的。显示存在的流动性可能被撤出；OZRAN 不验证流动性锁定。"
           },
           "launchpad": {
-            "h": "Launchpad listings",
-            "body": "Project information is written by the projects. OZRAN does not run a sale contract and does not accept contributions. Never send funds to an address because it appears in a listing or a message."
+            "h": "Launchpad 项目",
+            "body": "项目信息由项目方撰写。OZRAN 不运行发售合约，也不接受认购资金。切勿因为某个地址出现在项目页面或消息中就向其转账。"
           },
           "trading": {
-            "h": "Trading and slippage",
-            "body": "Swap prices move between quote and execution. Slippage settings limit but do not remove this risk. Limit orders may never fill."
+            "h": "交易与滑点",
+            "body": "兑换价格在报价和执行之间会变动。滑点设置可以限制但无法消除这一风险。限价单可能永远不会成交。"
           },
           "multisig": {
-            "h": "Multisig vaults",
-            "body": "A Squads vault is only as safe as its members' keys and threshold. Losing enough member keys can lock funds permanently."
+            "h": "多签金库",
+            "body": "Squads 金库的安全性取决于其成员的密钥和阈值。丢失足够多的成员密钥可能导致资金被永久锁定。"
           },
           "data": {
-            "h": "Data can be wrong",
-            "body": "Third-party data may be delayed or incorrect. Verify important information on-chain before acting."
+            "h": "数据可能有误",
+            "body": "第三方数据可能存在延迟或错误。在采取行动前，请在链上核实重要信息。"
           },
           "advice": {
-            "h": "No advice",
-            "body": "Nothing on OZRAN is financial, investment, legal or tax advice."
+            "h": "不构成建议",
+            "body": "OZRAN 上的任何内容均不构成财务、投资、法律或税务建议。"
           }
         }
       }
     },
     "docs": {
-      "title": "Documentation",
-      "description": "How each part of OZRAN works, what it checks, and where its limits are.",
-      "apiRef": "OpenAPI specification",
+      "title": "文档",
+      "description": "OZRAN 各部分如何运作、会检查什么，以及局限在哪里。",
+      "apiRef": "OpenAPI 规范",
       "pages": {
         "getting-started": {
-          "title": "Getting started",
-          "summary": "Connect a wallet, choose a network and find your way around.",
+          "title": "快速开始",
+          "summary": "连接钱包、选择网络并熟悉界面。",
           "sections": {
             "connect": {
-              "h": "Sign in",
-              "body": "Sign in with a Solana wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet) by signing a one-time message, or with Google. Signing the message proves you control the address; it does not authorise any transaction and costs nothing."
+              "h": "登录",
+              "body": "使用 Solana 钱包（Phantom、Solflare、Backpack 或任何支持 Wallet Standard 的钱包）签署一次性消息登录，或使用 Google 登录。签署消息是为了证明你掌控该地址；它不会授权任何交易，也不收取任何费用。"
             },
             "network": {
-              "h": "Devnet and Mainnet",
-              "body": "Devnet is the default. It uses test SOL with no value and is the right place to try the Token Creator and vaults. Switching to Mainnet asks for confirmation, and the interface shows which network you are on at all times."
+              "h": "Devnet 与 Mainnet",
+              "body": "Devnet 是默认网络。它使用没有价值的测试 SOL，适合试用代币创建和金库功能。切换到 Mainnet 需要确认，界面也会始终显示你所在的网络。"
             },
             "signing": {
-              "h": "Before you sign",
-              "body": "OZRAN simulates transactions before asking your wallet to sign and shows what the transaction does. Your wallet shows the final details; read them. If anything differs from what you expected, reject it."
+              "h": "签名之前",
+              "body": "OZRAN 会在请求钱包签名前模拟交易，并展示交易的内容。你的钱包会显示最终详情，请务必阅读。如果与预期有任何不符，请拒绝。"
             }
           }
         },
         "wallets-security": {
-          "title": "Wallets and security",
-          "summary": "How OZRAN protects your account and what it never does.",
+          "title": "钱包与安全",
+          "summary": "OZRAN 如何保护你的账户，以及它绝不会做什么。",
           "sections": {
             "keys": {
-              "h": "Keys stay with you",
-              "body": "OZRAN never asks for seed phrases or private keys. Any site, message or person asking for them is a scam."
+              "h": "密钥始终在你手中",
+              "body": "OZRAN 绝不会索要助记词或私钥。任何索要它们的网站、消息或个人都是诈骗。"
             },
             "sessions": {
-              "h": "Sessions",
+              "h": "会话",
               "body": "Sessions are stored server-side and can be revoked from Settings. Sign-ins from new devices are recorded and notified."
             },
             "linking": {

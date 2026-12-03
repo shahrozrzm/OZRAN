@@ -1871,133 +1871,133 @@
             "body": "No uses OZRAN para defraudar a otros, tergiversar un proyecto, suplantar a personas u organizaciones, manipular mercados, blanquear fondos ni atacar la plataforma o a sus usuarios. Los proyectos que lo hagan pueden ser rechazados o suspendidos."
           },
           "projects": {
-            "h": "6. Third-party projects and tokens",
-            "body": "Projects, tokens and their descriptions are provided by third parties. Approval of a listing means it passed moderation for completeness and policy, not that OZRAN endorses it or that it is safe."
+            "h": "6. Proyectos y tokens de terceros",
+            "body": "Los proyectos, los tokens y sus descripciones los aportan terceros. Que un listado sea aprobado significa que superó la moderación de integridad y políticas, no que OZRAN lo respalde ni que sea seguro."
           },
           "fees": {
-            "h": "7. Fees",
-            "body": "Platform fees are listed on the Platform Fees page and shown before you sign. Network fees are paid to Solana validators."
+            "h": "7. Comisiones",
+            "body": "Las comisiones de la plataforma figuran en la página de Comisiones y se muestran antes de firmar. Las comisiones de red se pagan a los validadores de Solana."
           },
           "disclaimer": {
-            "h": "8. Disclaimers",
-            "body": "The service is provided \"as is\". Market data comes from third-party providers and may be delayed, incomplete or wrong. OZRAN does not guarantee availability or accuracy."
+            "h": "8. Exenciones de responsabilidad",
+            "body": "El servicio se ofrece \"tal cual\". Los datos de mercado provienen de terceros y pueden estar retrasados, incompletos o ser erróneos. OZRAN no garantiza la disponibilidad ni la exactitud."
           },
           "liability": {
-            "h": "9. Limitation of liability",
-            "body": "To the extent permitted by law, OZRAN is not liable for losses arising from market movements, smart-contract failures, third-party services, or transactions you sign."
+            "h": "9. Limitación de responsabilidad",
+            "body": "En la medida en que lo permita la ley, OZRAN no es responsable de pérdidas derivadas de movimientos del mercado, fallos de contratos inteligentes, servicios de terceros o transacciones que firmes."
           },
           "changes": {
-            "h": "10. Changes",
-            "body": "These terms may be updated. Material changes will be announced on the official channels before they take effect."
+            "h": "10. Cambios",
+            "body": "Estos términos pueden actualizarse. Los cambios importantes se anunciarán en los canales oficiales antes de entrar en vigor."
           }
         }
       },
       "privacy": {
-        "title": "Privacy Policy",
-        "description": "What OZRAN collects, why, and what it never collects.",
+        "title": "Política de privacidad",
+        "description": "Qué recopila OZRAN, por qué y qué no recopila nunca.",
         "sections": {
           "never": {
-            "h": "What we never collect",
-            "body": "Seed phrases, private keys, or wallet passwords. OZRAN has no field, endpoint or log that accepts them."
+            "h": "Lo que nunca recopilamos",
+            "body": "Frases semilla, claves privadas ni contraseñas de wallets. OZRAN no tiene ningún campo, endpoint ni registro que los acepte."
           },
           "collect": {
-            "h": "What we collect",
-            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions."
+            "h": "Lo que recopilamos",
+            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles."
           },
           "use": {
-            "h": "How we use it",
-            "body": "To operate your account, show your activity, detect abuse and account takeover, meet legal obligations, and improve the service. We do not sell personal data."
+            "h": "Cómo lo usamos",
+            "body": "Para operar tu cuenta, mostrar tu actividad, detectar abusos y robos de cuenta, cumplir obligaciones legales y mejorar el servicio. No vendemos datos personales."
           },
           "public": {
-            "h": "Public blockchain data",
-            "body": "Wallet addresses and transactions are public on Solana. OZRAN's wallet scanner shows public activity for any address; it does not link addresses to real-world identities."
+            "h": "Datos públicos de la blockchain",
+            "body": "Las direcciones de wallet y las transacciones son públicas en Solana. El escáner de wallets de OZRAN muestra la actividad pública de cualquier dirección; no vincula direcciones con identidades reales."
           },
           "providers": {
-            "h": "Service providers",
-            "body": "Market data requests go to providers such as Jupiter, DexScreener and CoinGecko, and blockchain reads to Solana RPC providers. Requests are made from OZRAN's servers where possible, so your IP address is not shared with them."
+            "h": "Proveedores de servicios",
+            "body": "Las solicitudes de datos de mercado van a proveedores como Jupiter, DexScreener y CoinGecko, y las lecturas de blockchain a proveedores RPC de Solana. Siempre que es posible, las solicitudes salen de los servidores de OZRAN, así que tu dirección IP no se comparte con ellos."
           },
           "retention": {
-            "h": "Retention and deletion",
-            "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required."
+            "h": "Conservación y eliminación",
+            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes. Eliminar tu cuenta borra tu perfil y tus ajustes; los registros de seguridad y auditoría se conservan durante un período limitado cuando es necesario."
           },
           "contact": {
-            "h": "Contact",
-            "body": "Privacy questions can be sent through the channels on the Contact page."
+            "h": "Contacto",
+            "body": "Puedes enviar tus preguntas sobre privacidad por los canales de la página de Contacto."
           }
         }
       },
       "risk": {
-        "title": "Risk Disclosure",
-        "description": "Digital assets are risky. Read this before using OZRAN.",
+        "title": "Divulgación de riesgos",
+        "description": "Los activos digitales son arriesgados. Lee esto antes de usar OZRAN.",
         "sections": {
           "loss": {
-            "h": "You can lose everything",
-            "body": "Token prices can fall to zero. New tokens are especially prone to rapid collapse, abandoned projects and fraud."
+            "h": "Puedes perderlo todo",
+            "body": "El precio de un token puede caer a cero. Los tokens nuevos son especialmente propensos al colapso rápido, al abandono del proyecto y al fraude."
           },
           "final": {
-            "h": "Transactions are final",
-            "body": "Solana transactions cannot be reversed. Sending to a wrong address, signing a malicious transaction or approving a scam cannot be undone by OZRAN or anyone else."
+            "h": "Las transacciones son definitivas",
+            "body": "Las transacciones de Solana no se pueden revertir. Enviar a una dirección equivocada, firmar una transacción maliciosa o aprobar una estafa no lo puede deshacer OZRAN ni nadie."
           },
           "indicators": {
-            "h": "Indicators are not guarantees",
-            "body": "Scanner indicators such as revoked authorities or holder concentration describe on-chain state at a point in time. They cannot prove a token is safe. Liquidity shown as present can be withdrawn; OZRAN does not verify liquidity locks."
+            "h": "Los indicadores no son garantías",
+            "body": "Los indicadores del escáner, como las autoridades revocadas o la concentración de holders, describen el estado on-chain en un momento dado. No pueden demostrar que un token sea seguro. La liquidez que aparece puede retirarse; OZRAN no verifica bloqueos de liquidez."
           },
           "launchpad": {
-            "h": "Launchpad listings",
-            "body": "Project information is written by the projects. OZRAN does not run a sale contract and does not accept contributions. Never send funds to an address because it appears in a listing or a message."
+            "h": "Listados del Launchpad",
+            "body": "La información de cada proyecto la redacta el propio proyecto. OZRAN no opera un contrato de venta ni acepta contribuciones. Nunca envíes fondos a una dirección porque aparezca en un listado o un mensaje."
           },
           "trading": {
-            "h": "Trading and slippage",
-            "body": "Swap prices move between quote and execution. Slippage settings limit but do not remove this risk. Limit orders may never fill."
+            "h": "Trading y slippage",
+            "body": "Los precios de los swaps cambian entre la cotización y la ejecución. El slippage limita este riesgo, pero no lo elimina. Las órdenes límite pueden no ejecutarse nunca."
           },
           "multisig": {
-            "h": "Multisig vaults",
-            "body": "A Squads vault is only as safe as its members' keys and threshold. Losing enough member keys can lock funds permanently."
+            "h": "Bóvedas multifirma",
+            "body": "Una bóveda de Squads es tan segura como las claves de sus miembros y su umbral. Perder suficientes claves de miembros puede bloquear los fondos para siempre."
           },
           "data": {
-            "h": "Data can be wrong",
-            "body": "Third-party data may be delayed or incorrect. Verify important information on-chain before acting."
+            "h": "Los datos pueden ser erróneos",
+            "body": "Los datos de terceros pueden estar retrasados o ser incorrectos. Verifica on-chain la información importante antes de actuar."
           },
           "advice": {
-            "h": "No advice",
-            "body": "Nothing on OZRAN is financial, investment, legal or tax advice."
+            "h": "Sin asesoramiento",
+            "body": "Nada en OZRAN es asesoramiento financiero, de inversión, legal ni fiscal."
           }
         }
       }
     },
     "docs": {
-      "title": "Documentation",
-      "description": "How each part of OZRAN works, what it checks, and where its limits are.",
-      "apiRef": "OpenAPI specification",
+      "title": "Documentación",
+      "description": "Cómo funciona cada parte de OZRAN, qué comprueba y dónde están sus límites.",
+      "apiRef": "Especificación OpenAPI",
       "pages": {
         "getting-started": {
-          "title": "Getting started",
-          "summary": "Connect a wallet, choose a network and find your way around.",
+          "title": "Primeros pasos",
+          "summary": "Conecta una wallet, elige una red y aprende a moverte.",
           "sections": {
             "connect": {
-              "h": "Sign in",
-              "body": "Sign in with a Solana wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet) by signing a one-time message, or with Google. Signing the message proves you control the address; it does not authorise any transaction and costs nothing."
+              "h": "Iniciar sesión",
+              "body": "Inicia sesión con una wallet de Solana (Phantom, Solflare, Backpack o cualquier wallet compatible con Wallet Standard) firmando un mensaje de un solo uso, o con Google. Firmar el mensaje demuestra que controlas la dirección; no autoriza ninguna transacción y no cuesta nada."
             },
             "network": {
-              "h": "Devnet and Mainnet",
-              "body": "Devnet is the default. It uses test SOL with no value and is the right place to try the Token Creator and vaults. Switching to Mainnet asks for confirmation, and the interface shows which network you are on at all times."
+              "h": "Devnet y Mainnet",
+              "body": "Devnet es la red predeterminada. Usa SOL de prueba sin valor y es el lugar adecuado para probar el Creador de tokens y las bóvedas. Cambiar a Mainnet pide confirmación, y la interfaz muestra siempre en qué red estás."
             },
             "signing": {
-              "h": "Before you sign",
-              "body": "OZRAN simulates transactions before asking your wallet to sign and shows what the transaction does. Your wallet shows the final details; read them. If anything differs from what you expected, reject it."
+              "h": "Antes de firmar",
+              "body": "OZRAN simula las transacciones antes de pedir la firma a tu wallet y muestra lo que hace la transacción. Tu wallet muestra los detalles finales; léelos. Si algo no coincide con lo que esperabas, recházala."
             }
           }
         },
         "wallets-security": {
-          "title": "Wallets and security",
-          "summary": "How OZRAN protects your account and what it never does.",
+          "title": "Wallets y seguridad",
+          "summary": "Cómo protege OZRAN tu cuenta y lo que nunca hace.",
           "sections": {
             "keys": {
-              "h": "Keys stay with you",
-              "body": "OZRAN never asks for seed phrases or private keys. Any site, message or person asking for them is a scam."
+              "h": "Las claves se quedan contigo",
+              "body": "OZRAN nunca pide frases semilla ni claves privadas. Cualquier sitio, mensaje o persona que las pida es una estafa."
             },
             "sessions": {
-              "h": "Sessions",
+              "h": "Sesiones",
               "body": "Sessions are stored server-side and can be revoked from Settings. Sign-ins from new devices are recorded and notified."
             },
             "linking": {
