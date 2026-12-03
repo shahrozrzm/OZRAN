@@ -1,0 +1,23 @@
+import { ok, parseJson, route, serialize, Errors } from "@/lib/server/api";
+import { db } from "@/lib/server/db";
+import { audit } from "@/lib/server/audit";
+import { loadProject } from "@/lib/server/projects";
+import { LaunchInput } from "@/lib/launchpad/schema";
+
+/**
+ * Save the planned sale parameters. These are informational: OZRAN does not accept contributions
+ * until an audited on-chain sale program exists (saleProgramId stays null and the UI says so).
+ */
+export const PUT = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
+  const { project, ctx } = await loadProject((await params).id, { forEdit: true });
+  const b = await parseJson(req, LaunchInput);
+  const existing = project.launches[0];
+  if (!existing && b.startsAt.getTime() < Date.now()) throw Errors.badRequest("Start time must be in the future");
+  const data = { ...b, softCap: b.softCap ?? null, vesting: b.vesting ?? undefined };
+  const launch = existing
+    ? await db.launch.update({ where: { id: existing.id }, data })
+    : await db.launch.create({ data: { ...data, projectId: project.id } });
+  if (project.status === "APPROVED") await db.project.update({ where: { id: project.id }, data: { status: "PENDING_REVIEW" } });
+  await audit({ action: existing ? "launch.updated" : "launch.created", category: "user", actorId: ctx!.user.id, targetType: "Launch", targetId: launch.id });
+  return ok({ launch: serialize(launch) });
+});
