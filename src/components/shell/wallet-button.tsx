@@ -31,6 +31,7 @@ export function WalletPicker({ open, onOpenChange }: { open: boolean; onOpenChan
   const detected = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   const missing = KNOWN.filter((k) => !detected.some((d) => d.adapter.name === k.name));
   const mobile = isMobile();
+  const { network } = useNetwork();
 
   useEffect(() => {
     if (pending && wallet?.adapter.connected) {
@@ -86,6 +87,7 @@ export function WalletPicker({ open, onOpenChange }: { open: boolean; onOpenChan
             </div>
           ))}
           {mobile && <p className="pt-1 text-xs text-fg-subtle">{t("mobileHint")}</p>}
+          {network === "devnet" && <p className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-fg-muted" data-testid="devnet-wallet-hint">{t("devnetHint")}</p>}
           <p className="flex items-center gap-2 pt-2 text-xs text-fg-subtle"><KeyRound className="size-3.5" /> {t("chooseWalletDesc")}</p>
         </div>
       </DialogContent>

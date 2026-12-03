@@ -162,7 +162,8 @@
     "rejected": "Solicitud rechazada en la wallet",
     "copyAddress": "Copiar dirección",
     "connected": "Conectada",
-    "balance": "Saldo"
+    "balance": "Saldo",
+    "devnetHint": "¿Usas Devnet? En Phantom abre Configuración → Configuración de desarrollador → Modo Testnet y elige Solana Devnet para que los saldos y las vistas previas coincidan."
   },
   "auth": {
     "title": "Bienvenido a OZRAN",

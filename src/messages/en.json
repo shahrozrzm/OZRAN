@@ -162,7 +162,8 @@
     "rejected": "Request rejected in wallet",
     "copyAddress": "Copy address",
     "connected": "Connected",
-    "balance": "Balance"
+    "balance": "Balance",
+    "devnetHint": "Using Devnet? In Phantom open Settings → Developer Settings → Testnet Mode and choose Solana Devnet, so balances and transaction previews match."
   },
   "auth": {
     "title": "Welcome to OZRAN",

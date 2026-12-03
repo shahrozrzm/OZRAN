@@ -162,7 +162,8 @@
     "rejected": "请求已在钱包中被拒绝",
     "copyAddress": "复制地址",
     "connected": "已连接",
-    "balance": "余额"
+    "balance": "余额",
+    "devnetHint": "使用 Devnet？在 Phantom 中打开 设置 → 开发者设置 → 测试网模式，并选择 Solana Devnet，以便余额和交易预览一致。"
   },
   "auth": {
     "title": "欢迎来到 OZRAN",
