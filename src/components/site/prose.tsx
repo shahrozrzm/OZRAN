@@ -1,7 +1,12 @@
+import { Children, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Notice } from "@/components/ui/misc";
 
-/** Renders a message-defined document: { title, description, sections: { key: { h, body } } }. Body paragraphs are separated by blank lines. */
+/**
+ * Renders a message-defined document: { title, description, sections: { key: { h, body } } }.
+ * Body paragraphs are separated by blank lines. `<code>…</code>` in a body renders as left-to-right
+ * code, so paths and JSON stay readable inside right-to-left text.
+ */
 export async function ProseDoc({ ns, sections, legal, updated, descriptionKey = "description", compact }: { ns: string; sections: string[]; legal?: boolean; updated?: string; descriptionKey?: string; compact?: boolean }) {
   const t = await getTranslations(ns);
   const s = await getTranslations("site");
@@ -22,13 +27,23 @@ export async function ProseDoc({ ns, sections, legal, updated, descriptionKey = 
           {sections.map((k) => (
             <section key={k} id={k} className="scroll-mt-24">
               <h2 className="font-display text-xl font-semibold">{t(`sections.${k}.h`)}</h2>
-              {t(`sections.${k}.body`).split("\n\n").map((para, i) => <p key={i} className="mt-3 leading-relaxed text-fg-muted">{para}</p>)}
+              {paragraphs(t.rich(`sections.${k}.body`, { code: (c) => <code dir="ltr" className="whitespace-nowrap rounded bg-surface-2 px-1 py-0.5 font-mono text-[0.9em] text-fg">{c}</code> })).map((para, i) => <p key={i} className="mt-3 leading-relaxed text-fg-muted">{para}</p>)}
             </section>
           ))}
         </div>
       </article>
     </div>
   );
+}
+
+/** Splits rich-text output into paragraphs at blank lines inside its string chunks. */
+function paragraphs(node: ReactNode): ReactNode[][] {
+  const out: ReactNode[][] = [[]];
+  Children.toArray(node).forEach((part) => {
+    if (typeof part !== "string") { out[out.length - 1].push(part); return; }
+    part.split("\n\n").forEach((piece, i) => { if (i > 0) out.push([]); if (piece) out[out.length - 1].push(piece); });
+  });
+  return out.filter((p) => p.length > 0);
 }
 
 export function sectionKeys(messages: Record<string, unknown>, path: string[]) {

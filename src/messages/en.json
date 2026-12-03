@@ -2138,11 +2138,11 @@
           "sections": {
             "overview": {
               "h": "Overview",
-              "body": "The app uses a JSON API under /api. Responses use an envelope: '{ ok: true, data }' or '{ ok: false, error: { code, message } }'. Authenticated endpoints use the session cookie and reject cross-site requests."
+              "body": "The app uses a JSON API under <code>/api</code>. Responses use an envelope: <code>'{ ok: true, data }'</code> or <code>'{ ok: false, error: { code, message } }'</code>. Authenticated endpoints use the session cookie and reject cross-site requests."
             },
             "spec": {
               "h": "Specification",
-              "body": "The OpenAPI 3.1 document is published at /api/openapi.json. Public API keys for third-party developers are planned and not yet available."
+              "body": "The OpenAPI 3.1 document is published at <code>/api/openapi.json</code>. Public API keys for third-party developers are planned and not yet available."
             }
           }
         }

@@ -2138,11 +2138,11 @@
           "sections": {
             "overview": {
               "h": "Descripción general",
-              "body": "La aplicación usa una API JSON bajo /api. Las respuestas usan un sobre: '{ ok: true, data }' o '{ ok: false, error: { code, message } }'. Los endpoints autenticados usan la cookie de sesión y rechazan las solicitudes entre sitios."
+              "body": "La aplicación usa una API JSON bajo <code>/api</code>. Las respuestas usan un sobre: <code>'{ ok: true, data }'</code> o <code>'{ ok: false, error: { code, message } }'</code>. Los endpoints autenticados usan la cookie de sesión y rechazan las solicitudes entre sitios."
             },
             "spec": {
               "h": "Especificación",
-              "body": "El documento OpenAPI 3.1 se publica en /api/openapi.json. Las claves de API públicas para desarrolladores externos están planificadas y aún no están disponibles."
+              "body": "El documento OpenAPI 3.1 se publica en <code>/api/openapi.json</code>. Las claves de API públicas para desarrolladores externos están planificadas y aún no están disponibles."
             }
           }
         }

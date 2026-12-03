@@ -2138,11 +2138,11 @@
           "sections": {
             "overview": {
               "h": "概述",
-              "body": "应用使用位于 /api 下的 JSON API。响应采用统一封装：'{ ok: true, data }' 或 '{ ok: false, error: { code, message } }'。需要身份验证的接口使用会话 Cookie，并拒绝跨站请求。"
+              "body": "应用使用位于 <code>/api</code> 下的 JSON API。响应采用统一封装：<code>'{ ok: true, data }'</code> 或 <code>'{ ok: false, error: { code, message } }'</code>。需要身份验证的接口使用会话 Cookie，并拒绝跨站请求。"
             },
             "spec": {
               "h": "规范",
-              "body": "OpenAPI 3.1 文档发布于 /api/openapi.json。面向第三方开发者的公开 API 密钥已在计划中，目前尚不可用。"
+              "body": "OpenAPI 3.1 文档发布于 <code>/api/openapi.json</code>。面向第三方开发者的公开 API 密钥已在计划中，目前尚不可用。"
             }
           }
         }

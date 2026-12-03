@@ -15,9 +15,9 @@ Nothing in the product presents a *Partial* or *Not built* item as live.
 |---|---|
 | `npm run typecheck` | passes |
 | `npm run lint` | 0 errors, 0 warnings |
-| `npm test` (Vitest: unit + LiteSVM integration) | 33 tests pass |
+| `npm test` (Vitest: unit + LiteSVM integration) | 34 tests pass |
 | `npm run test:e2e` (Playwright: desktop + mobile) | 35 tests pass |
-| `npm run i18n:check` | key and placeholder parity across en/zh/es/ar |
+| `npm run i18n:check` | key, placeholder and ICU-syntax checks across en/zh/es/ar; 0 problems |
 | OpenAPI spec | generated from routes; a test enforces sync |
 
 The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squads v4 program binaries, downloaded from mainnet by `scripts/fetch-programs.ts`.
@@ -49,7 +49,7 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 | **Admin Control Center** | Complete | Overview, users (restrict/suspend), RBAC roles, fee schedule with limits, moderation queue, reports with CSV, audit log with CSV. Safeguards were tested through the API |
 | **Fees** | Complete | Server-side, zero by default. Only the token-creation fee is wired. The public `/fees` page reads the live configuration |
 | **Public pages** | Complete | About, Docs (10 guides), Roadmap, FAQ, Contact, Terms/Privacy/Risk (**drafts pending legal review**), Fees, Status (live checks) |
-| **i18n** (en / zh / es / ar) | Partial | All locales have every key and RTL works. Translation quality: see `npm run i18n:check` and the translation note below |
+| **i18n** (en / zh / es / ar) | Complete* | All 1,612 keys translated into Chinese, Spanish and Arabic; only brand and technical terms (Launchpad, Devnet, SPL Token…) stay in English. Arabic is RTL, with code fragments isolated as LTR. A Vitest test enforces key, placeholder and ICU validity. *AI-translated: needs native-speaker review before launch |
 | **Public developer API** (API keys, webhooks) | Not built | The internal API is documented in OpenAPI. Public keys are on the roadmap |
 
 ## Decisions made where the brief was silent
