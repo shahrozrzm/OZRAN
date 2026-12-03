@@ -129,8 +129,8 @@ export function AuthScreen({ error, next, googleEnabled }: { error?: string; nex
 
             <p className="mt-8 text-center text-xs leading-relaxed text-fg-subtle">
               {t.rich("terms", {
-                terms: <Link key="t" href="/legal/terms" className="underline hover:text-fg">{tn("terms")}</Link>,
-                risk: <Link key="r" href="/legal/risk" className="underline hover:text-fg">{tn("risk")}</Link>,
+                terms: (c) => <Link href="/legal/terms" className="underline hover:text-fg">{c}</Link>,
+                risk: (c) => <Link href="/legal/risk" className="underline hover:text-fg">{c}</Link>,
               })}
             </p>
           </motion.div>

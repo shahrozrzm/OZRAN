@@ -1,0 +1,355 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useTheme } from "next-themes";
+import { useSearchParams } from "next/navigation";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { toast } from "sonner";
+import { Trash2, Star, Link2, LogOut, Monitor, ShieldAlert, KeyRound } from "lucide-react";
+import { useRouter } from "@/i18n/navigation";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { Address, Notice, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useAuth } from "@/components/providers/auth-provider";
+import { usePreferences } from "@/components/providers/preferences-provider";
+import { useNetwork } from "@/components/providers/network-provider";
+import { useWalletSignIn } from "@/components/shell/wallet-button";
+import { LANGUAGE_NAMES, useChangeLocale } from "@/components/shell/controls";
+import { locales } from "@/i18n/routing";
+import { api } from "@/lib/client/api";
+import { useApi } from "@/lib/client/use-fetch";
+import { timeAgo, cn } from "@/lib/utils";
+
+type Settings = Record<string, string | number | boolean>;
+
+function useServerSettings() {
+  const { user } = useAuth();
+  const { data, setData } = useApi<{ settings: Settings }>(user ? "/api/me/settings" : null);
+  const t = useTranslations("settings");
+  const save = async (patch: Settings) => {
+    if (!user) return;
+    setData((d) => (d ? { settings: { ...d.settings, ...patch } } : d));
+    try {
+      await api("/api/me/settings", { method: "PATCH", json: patch });
+      toast.success(t("saved"));
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+  return { settings: data?.settings ?? null, save, signedIn: !!user };
+}
+
+function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-6 border-b border-border py-4 last:border-0">
+      <div className="min-w-0"><p className="text-sm font-medium">{title}</p>{hint && <p className="mt-0.5 text-xs text-fg-muted">{hint}</p>}</div>
+      <div className="shrink-0">{children}</div>
+    </div>
+  );
+}
+
+function AccountTab() {
+  const t = useTranslations("settings.account");
+  const tc = useTranslations("common");
+  const { user, refresh } = useAuth();
+  const router = useRouter();
+  const { data: me } = useApi<{ accounts: { provider: string; email: string | null }[] }>(user ? "/api/me" : null);
+  const [form, setForm] = useState({ displayName: "", username: "", bio: "", avatarUrl: "" });
+  const [busy, setBusy] = useState(false);
+  const [del, setDel] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (user) setForm({ displayName: user.displayName ?? "", username: user.username ?? "", bio: user.bio ?? "", avatarUrl: user.avatarUrl ?? "" });
+  }, [user]);
+  if (!user) return null;
+  const google = me?.accounts.find((a) => a.provider === "google");
+
+  const save = async () => {
+    setBusy(true);
+    setErrors({});
+    try {
+      await api("/api/me/profile", { method: "PATCH", json: form });
+      await refresh();
+      toast.success(tc("saved"));
+    } catch (e) {
+      const d = (e as { details?: { path: string; message: string }[] }).details;
+      if (Array.isArray(d)) setErrors(Object.fromEntries(d.map((x) => [x.path, x.message])));
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader><CardTitle>{t("profile")}</CardTitle></CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("displayName")} htmlFor="dn" error={errors.displayName}><Input id="dn" value={form.displayName} maxLength={64} onChange={(e) => setForm({ ...form, displayName: e.target.value })} /></Field>
+          <Field label={t("username")} htmlFor="un" hint={t("usernameHint")} error={errors.username}><Input id="un" value={form.username} maxLength={24} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase() })} dir="ltr" /></Field>
+          <Field label={t("avatar")} htmlFor="av" hint={t("avatarHint")} error={errors.avatarUrl} className="sm:col-span-2"><Input id="av" value={form.avatarUrl} onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })} placeholder="https://" dir="ltr" /></Field>
+          <Field label={t("bio")} htmlFor="bio" error={errors.bio} className="sm:col-span-2"><Textarea id="bio" value={form.bio} maxLength={280} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></Field>
+          <div className="sm:col-span-2"><Button onClick={save} loading={busy}>{tc("save")}</Button></div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><div><CardTitle>{t("connected")}</CardTitle><CardDescription className="mt-1">{t("recoveryBody")}</CardDescription></div></CardHeader>
+        <CardContent className="space-y-2">
+          <div className="flex items-center justify-between rounded-xl border border-border px-4 py-3">
+            <div><p className="text-sm font-medium">{t("email")}</p><p className="text-xs text-fg-muted">{user.email ?? t("noEmail")}</p></div>
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-border px-4 py-3">
+            <div><p className="text-sm font-medium">{t("google")}</p><p className="text-xs text-fg-muted">{google ? google.email : t("notLinked")}</p></div>
+            {google ? <Badge tone="positive">{t("linked")}</Badge> : <Button size="sm" variant="secondary" asChild><a href="/api/auth/google?mode=link"><Link2 /> {t("linkGoogle")}</a></Button>}
+          </div>
+        </CardContent>
+      </Card>
+      <Card className="border-negative/30">
+        <CardHeader><div><CardTitle className="text-negative">{t("danger")}</CardTitle><CardDescription className="mt-1">{t("dangerBody")}</CardDescription></div></CardHeader>
+        <CardContent><Button variant="danger" onClick={() => setDel(true)}><Trash2 /> {t("deleteAccount")}</Button></CardContent>
+      </Card>
+      <Dialog open={del} onOpenChange={setDel}>
+        <DialogContent title={t("deleteAccount")} description={t("deleteConfirm")}>
+          <Input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="DELETE" dir="ltr" />
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setDel(false)}>{tc("cancel")}</Button>
+            <Button variant="danger" disabled={confirm !== "DELETE"} onClick={async () => {
+              try { await api("/api/me", { method: "DELETE", json: { confirm } }); await refresh(); router.replace("/"); } catch (e) { toast.error((e as Error).message); }
+            }}>{tc("delete")}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function WalletTab({ settings, save }: { settings: Settings | null; save: (p: Settings) => void }) {
+  const t = useTranslations("settings.wallet");
+  const tc = useTranslations("common");
+  const { user, refresh } = useAuth();
+  const { publicKey } = useWallet();
+  const { network, setNetwork, mainnetEnabled } = useNetwork();
+  const link = useWalletSignIn();
+  if (!user) return null;
+  const current = publicKey?.toBase58();
+  const alreadyLinked = !!current && user.wallets.some((w) => w.address === current);
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader><div><CardTitle>{t("title")}</CardTitle><CardDescription className="mt-1">{t("linkHint")}</CardDescription></div>
+          <Button size="sm" variant="secondary" disabled={!current || alreadyLinked} loading={link.busy} onClick={async () => { if (await link.run("link")) await refresh(); }}>
+            <Link2 /> {alreadyLinked ? t("alreadyLinked") : t("linkCurrent")}
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {user.wallets.length === 0 && <p className="text-sm text-fg-muted">{t("noWallets")}</p>}
+          {user.wallets.map((w) => (
+            <div key={w.id} className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <input defaultValue={w.label ?? ""} placeholder={t("label")} maxLength={48} className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-fg-subtle"
+                  onBlur={async (e) => { if (e.target.value !== (w.label ?? "")) { await api(`/api/me/wallets/${w.id}`, { method: "PATCH", json: { label: e.target.value } }); toast.success(tc("saved")); void refresh(); } }} />
+                <Address value={w.address} head={6} tail={6} />
+              </div>
+              <div className="flex gap-2">
+                {w.isDefault ? <Badge tone="accent"><Star /> Default</Badge> : (
+                  <Button size="sm" variant="ghost" onClick={async () => { await api(`/api/me/wallets/${w.id}`, { method: "PATCH", json: { isDefault: true } }); void refresh(); }}>{t("makeDefault")}</Button>
+                )}
+                <Button size="sm" variant="ghost" className="text-negative" onClick={async () => {
+                  try { await api(`/api/me/wallets/${w.id}`, { method: "DELETE" }); void refresh(); } catch (e) { toast.error((e as Error).message); }
+                }}>{t("unlink")}</Button>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent>
+          <Row title={t("defaultNetwork")}>
+            <Select value={(settings?.defaultNetwork as string) ?? network} onChange={(e) => { const v = e.target.value as "devnet" | "mainnet"; save({ defaultNetwork: v }); if (v === "devnet") setNetwork("devnet"); }} className="w-40">
+              <option value="devnet">Devnet</option>
+              <option value="mainnet" disabled={!mainnetEnabled}>Mainnet</option>
+            </Select>
+          </Row>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function SecurityTab() {
+  const t = useTranslations("settings.security");
+  const locale = useLocale();
+  const { refresh: refreshAuth } = useAuth();
+  const sessions = useApi<{ sessions: { id: string; method: string; userAgent: string | null; ipAddress: string | null; lastSeenAt: string; current: boolean }[] }>("/api/me/sessions");
+  const history = useApi<{ events: { id: string; method: string; success: boolean; reason: string | null; ipAddress: string | null; userAgent: string | null; newDevice: boolean; createdAt: string }[] }>("/api/me/login-history");
+  const ua = (s: string | null) => (s ?? "").replace(/\(.*?\)/g, "").split(" ").filter((x) => /Chrome|Firefox|Safari|Edg/.test(x)).slice(-1)[0] ?? (s ?? "—").slice(0, 40);
+
+  return (
+    <div className="space-y-4">
+      <Notice tone="signal" icon={<KeyRound />}>{t("keys")}</Notice>
+      <Card>
+        <CardHeader><CardTitle>{t("sessions")}</CardTitle>
+          <Button size="sm" variant="secondary" onClick={async () => { await api("/api/me/sessions", { method: "DELETE" }); void sessions.refresh(); }}><LogOut /> {t("endOthers")}</Button>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {sessions.loading && <Skeleton className="h-16" />}
+          {sessions.data?.sessions.map((s) => (
+            <div key={s.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
+              <Monitor className="size-5 text-fg-muted" />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 text-sm font-medium">{ua(s.userAgent)} {s.current && <Badge tone="positive">{t("current")}</Badge>}</p>
+                <p className="text-xs text-fg-muted">{t("method", { method: s.method })} · {s.ipAddress ?? "—"} · {t("lastSeen", { time: timeAgo(s.lastSeenAt, locale) })}</p>
+              </div>
+              <Button size="sm" variant="ghost" onClick={async () => { const r = await api<{ current: boolean }>(`/api/me/sessions/${s.id}`, { method: "DELETE" }); if (r.current) void refreshAuth(); else void sessions.refresh(); }}>{t("endSession")}</Button>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><div><CardTitle>{t("history")}</CardTitle><CardDescription className="mt-1">{t("alertsBody")}</CardDescription></div></CardHeader>
+        <CardContent className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-sm">
+            <tbody>
+              {history.data?.events.map((e) => (
+                <tr key={e.id} className="border-b border-border last:border-0">
+                  <td className="py-2.5">{e.success ? <Badge tone="positive">{t("success")}</Badge> : <Badge tone="negative">{t("failed")}</Badge>} {e.newDevice && <Badge tone="warning"><ShieldAlert />{t("newDevice")}</Badge>}</td>
+                  <td className="py-2.5 text-fg-muted">{e.method}{e.reason ? ` · ${e.reason}` : ""}</td>
+                  <td className="py-2.5 font-mono text-xs text-fg-muted" dir="ltr">{e.ipAddress ?? "—"}</td>
+                  <td className="py-2.5 text-end text-xs text-fg-subtle">{new Date(e.createdAt).toLocaleString(locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function AppearanceTab({ save }: { save: (p: Settings) => void }) {
+  const t = useTranslations("settings.appearance");
+  const tn = useTranslations("nav");
+  const { theme, setTheme } = useTheme();
+  const { reduceMotion, density, setPref } = usePreferences();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return (
+    <Card>
+      <CardContent>
+        <Row title={t("theme")}>
+          <div className="flex gap-1 rounded-xl border border-border p-1">
+            {(["dark", "light", "system"] as const).map((v) => (
+              <button key={v} onClick={() => { setTheme(v); save({ theme: v }); }} className={cn("rounded-lg px-3 py-1.5 text-sm", mounted && theme === v ? "bg-surface-3 text-fg" : "text-fg-muted")} data-testid={`theme-${v}`}>
+                {tn(v === "dark" ? "themeDark" : v === "light" ? "themeLight" : "themeSystem")}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <Row title={t("density")}>
+          <Select value={density} onChange={(e) => { const v = e.target.value as "comfortable" | "compact"; setPref("density", v); save({ density: v }); }} className="w-44">
+            <option value="comfortable">{t("comfortable")}</option><option value="compact">{t("compact")}</option>
+          </Select>
+        </Row>
+        <Row title={t("motion")} hint={t("motionHint")}>
+          <Switch checked={reduceMotion} onCheckedChange={(v) => { setPref("reduceMotion", v); save({ reduceMotion: v }); }} aria-label={t("motion")} />
+        </Row>
+      </CardContent>
+    </Card>
+  );
+}
+
+function LanguageTab({ save }: { save: (p: Settings) => void }) {
+  const t = useTranslations("settings.language");
+  const locale = useLocale();
+  const change = useChangeLocale();
+  return (
+    <Card>
+      <CardHeader><div><CardTitle>{t("title")}</CardTitle><CardDescription className="mt-1">{t("hint")}</CardDescription></div></CardHeader>
+      <CardContent className="grid gap-2 sm:grid-cols-2">
+        {locales.map((l) => (
+          <button key={l} lang={l} onClick={() => { save({ locale: l }); change(l); }} className={cn("flex items-center justify-between rounded-xl border px-4 py-3 text-start", l === locale ? "border-accent bg-accent/5" : "border-border hover:bg-surface-2")} data-testid={`lang-${l}`}>
+            <span className="font-medium">{LANGUAGE_NAMES[l]}</span>{l === locale && <span className="size-2 rounded-full bg-accent" />}
+          </button>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+function NotificationsTab({ settings, save }: { settings: Settings | null; save: (p: Settings) => void }) {
+  const t = useTranslations("settings.notifications");
+  if (!settings) return <Skeleton className="h-64" />;
+  const rows: [string, string][] = [["notifyPriceAlerts", "priceAlerts"], ["notifyWalletActivity", "walletActivity"], ["notifyProjectUpdates", "projectUpdates"], ["notifyLaunchpad", "launchpad"], ["notifyTxStatus", "txStatus"], ["notifySecurity", "security"]];
+  return (
+    <Card>
+      <CardContent>
+        {rows.map(([k, label]) => <Row key={k} title={t(label)}><Switch checked={!!settings[k]} onCheckedChange={(v) => save({ [k]: v })} aria-label={t(label)} /></Row>)}
+        <Row title={t("email")} hint={t("emailHint")}><Switch checked={!!settings.emailNotifications} onCheckedChange={(v) => save({ emailNotifications: v })} aria-label={t("email")} /></Row>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TradingTab({ settings, save }: { settings: Settings | null; save: (p: Settings) => void }) {
+  const t = useTranslations("settings.trading");
+  if (!settings) return <Skeleton className="h-64" />;
+  const bps = Number(settings.defaultSlippageBps);
+  return (
+    <Card>
+      <CardContent>
+        <Row title={t("slippage")} hint={t("slippageHint")}>
+          <div className="flex gap-1">
+            {[10, 50, 100, 300].map((v) => (
+              <button key={v} onClick={() => save({ defaultSlippageBps: v })} className={cn("rounded-lg border px-2.5 py-1.5 text-xs tabular", bps === v ? "border-accent text-accent" : "border-border text-fg-muted")}>{v / 100}%</button>
+            ))}
+          </div>
+        </Row>
+        <Row title={t("priority")}>
+          <Select value={String(settings.priorityFee)} onChange={(e) => save({ priorityFee: e.target.value })} className="w-36">
+            {["auto", "low", "medium", "high"].map((v) => <option key={v} value={v}>{t(v)}</option>)}
+          </Select>
+        </Row>
+        <Row title={t("confirm")}><Switch checked={!!settings.confirmTransactions} onCheckedChange={(v) => save({ confirmTransactions: v })} aria-label={t("confirm")} /></Row>
+      </CardContent>
+    </Card>
+  );
+}
+
+const TABS = ["account", "wallet", "security", "appearance", "language", "notifications", "trading"] as const;
+const PUBLIC_TABS = new Set(["appearance", "language"]);
+
+export function SettingsCenter() {
+  const t = useTranslations("settings");
+  const params = useSearchParams();
+  const initial = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? params.get("tab")! : "account";
+  const [tab, setTab] = useState(initial);
+  const { settings, save, signedIn } = useServerSettings();
+  const { loading } = useAuth();
+
+  const needsAuth = !PUBLIC_TABS.has(tab) && !signedIn && !loading;
+
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="space-y-6">
+      <TabsList className="w-full sm:w-auto">
+        {TABS.map((k) => <TabsTrigger key={k} value={k}>{t(`tabs.${k}`)}</TabsTrigger>)}
+      </TabsList>
+      {!signedIn && !loading && <Notice tone="signal">{t("signInHint")}</Notice>}
+      {needsAuth ? null : (
+        <>
+          <TabsContent value="account"><AccountTab /></TabsContent>
+          <TabsContent value="wallet"><WalletTab settings={settings} save={save} /></TabsContent>
+          <TabsContent value="security">{signedIn && <SecurityTab />}</TabsContent>
+          <TabsContent value="appearance"><AppearanceTab save={save} /></TabsContent>
+          <TabsContent value="language"><LanguageTab save={save} /></TabsContent>
+          <TabsContent value="notifications"><NotificationsTab settings={settings} save={save} /></TabsContent>
+          <TabsContent value="trading"><TradingTab settings={settings} save={save} /></TabsContent>
+        </>
+      )}
+    </Tabs>
+  );
+}

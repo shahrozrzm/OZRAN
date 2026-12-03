@@ -170,7 +170,7 @@
     "wallet": "Connect Wallet",
     "supported": "Phantom · Solflare · Backpack",
     "securityNote": "Non-custodial by design. OZRAN will never request your seed phrase or private keys.",
-    "terms": "By continuing you agree to the {terms} and acknowledge the {risk}.",
+    "terms": "By continuing you agree to the <terms>Terms of Service</terms> and acknowledge the <risk>Risk Disclosure</risk>.",
     "alreadySignedIn": "You are signed in",
     "goToApp": "Go to dashboard",
     "errors": {
@@ -272,6 +272,9 @@
     "statusChanged": {
       "title": "Account status updated",
       "body": "Your account status is now {status}."
+    },
+    "page": {
+      "description": "Everything that happened on your account."
     }
   },
   "search": {
@@ -590,5 +593,121 @@
       "unsupported": "Only timeframes offered by the configured provider are shown.",
       "loadFailed": "Chart data could not be loaded."
     }
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "Your public identity on OZRAN and your activity.",
+    "memberSince": "Member since {date}",
+    "verified": "Verified",
+    "unverified": "Not verified",
+    "editProfile": "Edit profile",
+    "wallets": "Connected wallets",
+    "createdTokens": "Created tokens",
+    "projects": "Launched projects",
+    "tradingHistory": "Trading history",
+    "activity": "Activity history",
+    "noTokens": "No tokens created yet",
+    "noProjects": "No projects yet",
+    "noTrades": "No trades recorded yet",
+    "noActivity": "No activity yet",
+    "default": "Default",
+    "portfolio": "Portfolio overview",
+    "signInToView": "Sign in to view your profile"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Account, wallets, security, appearance, language, notifications and trading preferences.",
+    "tabs": {
+      "account": "Account",
+      "wallet": "Wallet",
+      "security": "Security",
+      "appearance": "Appearance",
+      "language": "Language",
+      "notifications": "Notifications",
+      "trading": "Trading"
+    },
+    "account": {
+      "profile": "Profile information",
+      "displayName": "Display name",
+      "username": "Username",
+      "usernameHint": "3–24 characters: a–z, 0–9, underscore",
+      "bio": "Bio",
+      "avatar": "Profile image URL",
+      "avatarHint": "HTTPS image URL",
+      "email": "Email",
+      "noEmail": "No email linked",
+      "connected": "Connected accounts",
+      "google": "Google",
+      "linkGoogle": "Link Google account",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "recovery": "Account recovery",
+      "recoveryBody": "Link a Google account or a second wallet so you can still sign in if you lose access to one method.",
+      "danger": "Delete account",
+      "dangerBody": "Deletes your profile, sessions, wallets links, watchlists and notifications. Public on-chain records cannot be deleted.",
+      "deleteAccount": "Delete my account",
+      "deleteConfirm": "Type DELETE to permanently delete your account."
+    },
+    "wallet": {
+      "title": "Connected wallets",
+      "linkCurrent": "Link connected wallet",
+      "linkHint": "Connect another wallet in the header, then link it here by signing a message.",
+      "label": "Label",
+      "makeDefault": "Make default",
+      "unlink": "Unlink",
+      "defaultNetwork": "Default network",
+      "noWallets": "No wallets linked",
+      "alreadyLinked": "The connected wallet is already linked"
+    },
+    "security": {
+      "sessions": "Active sessions",
+      "current": "This device",
+      "endSession": "End session",
+      "endOthers": "End all other sessions",
+      "lastSeen": "Last active {time}",
+      "method": "Signed in with {method}",
+      "history": "Login history",
+      "success": "Success",
+      "failed": "Failed",
+      "newDevice": "New device",
+      "alerts": "Security alerts",
+      "alertsBody": "Security notifications are sent for new-device sign-ins and repeated failed attempts.",
+      "keys": "OZRAN never stores private keys or seed phrases. No support agent will ever ask for them."
+    },
+    "appearance": {
+      "theme": "Theme",
+      "density": "Interface density",
+      "comfortable": "Comfortable",
+      "compact": "Compact",
+      "motion": "Reduce animations",
+      "motionHint": "Disables nonessential motion. Your system's reduced-motion setting is always respected."
+    },
+    "language": {
+      "title": "Interface language",
+      "hint": "Applies to every page, including notifications and documentation."
+    },
+    "notifications": {
+      "priceAlerts": "Price alerts",
+      "walletActivity": "Wallet activity",
+      "projectUpdates": "Project updates",
+      "launchpad": "Launchpad notifications",
+      "txStatus": "Transaction status",
+      "security": "Security alerts",
+      "email": "Email notifications",
+      "emailHint": "Requires a linked email and email delivery configured on this deployment."
+    },
+    "trading": {
+      "slippage": "Default slippage",
+      "slippageHint": "Maximum price movement you accept between quote and execution.",
+      "priority": "Priority fee",
+      "auto": "Auto",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "confirm": "Always show confirmation screen before signing",
+      "network": "Default trading network"
+    },
+    "saved": "Settings saved",
+    "signInHint": "Sign in to save preferences to your account. Appearance and language are also stored on this device."
   }
 }
