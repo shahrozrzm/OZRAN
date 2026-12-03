@@ -74,6 +74,7 @@ docs/                      architecture, deployment, security, feature report, c
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module map, data model and decisions (ADRs).
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): production setup and operations.
+- [docs/CLOUDFLARE.fa.md](docs/CLOUDFLARE.fa.md): Cloudflare Workers deployment (Persian). English steps are in DEPLOYMENT.md §9.
 - [docs/SECURITY.md](docs/SECURITY.md): threat model and controls.
 - [docs/FEATURE_REPORT.md](docs/FEATURE_REPORT.md): what is complete, what is partial and what is not built.
 - [docs/COSTS.md](docs/COSTS.md): running-cost notes.

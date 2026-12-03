@@ -71,3 +71,45 @@ if (plugin.includes("__ozranRequireChunk")) {
   writeFileSync(onPlugin, plugin);
   console.log("patched OpenNext turbopack plugin (requireChunk -> __ozranRequireChunk)");
 }
+
+/*
+ * Next 16.5 emits the wasm compile helper as an anonymous function expression
+ * (`async function(b){ ... return await WebAssembly.compileStreaming(c) }`), which OpenNext's
+ * `replaceCompileModuleRule` (function declarations only) does not match. workerd has no
+ * `WebAssembly.compileStreaming`, so Prisma's query compiler fails to load. Add a rule for the
+ * anonymous form that loads the chunk with OpenNext's `loadWasmChunk` instead.
+ */
+plugin = readFileSync(onPlugin, "utf8");
+if (plugin.includes("ozranAnonCompileRule = `\nrule:\n  all:\n    - pattern:\n        context: (async")) {
+  console.log("OpenNext wasm anonymous-compile rule already present");
+} else {
+  const anchor = "        ...applyRule(replaceInstantiateModuleRule, root).edits,\n";
+  if (!plugin.includes(anchor)) {
+    console.error("cf-patch-next: OpenNext wasm patch changed; check whether the anonymous compile rule is still needed.");
+    process.exit(1);
+  }
+  const rule = `const ozranAnonCompileRule = \`
+rule:
+  all:
+    - pattern:
+        context: (async function($PATH) { $$$BODY })
+        selector: function_expression
+    - has:
+        field: body
+        has:
+          kind: return_statement
+          has:
+            pattern: WebAssembly.compileStreaming($$$)
+            stopBy: end
+fix: |-
+  async function($PATH) {
+    return loadWasmChunk($PATH);
+  }
+\`;
+`;
+  plugin = plugin
+    .replace(anchor, () => `${anchor}        ...applyRule(ozranAnonCompileRule, root).edits,\n`)
+    .replace("export function patchTurbopackWasmChunkCode(", () => `${rule}export function patchTurbopackWasmChunkCode(`);
+  writeFileSync(onPlugin, plugin);
+  console.log("patched OpenNext wasm plugin (anonymous compileStreaming helper)");
+}

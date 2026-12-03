@@ -101,3 +101,61 @@ Hosts that route outbound traffic through an HTTP proxy need `NODE_USE_ENV_PROXY
 - [ ] Database backups enabled.
 - [ ] Legal pages reviewed by counsel. They are marked as drafts until then: remove the notice in `src/components/site/prose.tsx`.
 - [ ] Real devnet end-to-end token creation run: `DEVNET_SECRET=<funded devnet key> npx tsx scripts/devnet-create-token.ts`.
+
+## 9. Cloudflare Workers (optional target)
+
+The app also runs on Cloudflare Workers through [OpenNext](https://opennext.js.org/cloudflare). The Node/Docker setup above stays the reference deployment. Persian walkthrough: [CLOUDFLARE.fa.md](CLOUDFLARE.fa.md).
+
+**Requirements**
+- **Workers Paid plan.** The compressed worker is about 4.8 MB, and the Free plan limit is 3 MB.
+- **A PostgreSQL database reachable from the internet**, such as Neon, Supabase or your own server with TLS. Workers reach it through **Hyperdrive**.
+- **An R2 bucket for uploads.** Workers have no disk, so `STORAGE_DRIVER=s3` is mandatory. It is set in `wrangler.jsonc`.
+
+**One-time setup**
+
+Run these from your machine with Node 20+.
+
+```bash
+npx wrangler login
+npx wrangler hyperdrive create ozran-db --connection-string="postgres://USER:PASSWORD@HOST:5432/DB?sslmode=require"
+```
+Put the returned id into `wrangler.jsonc` → `hyperdrive[0].id`, replacing `REPLACE_WITH_HYPERDRIVE_ID`.
+
+```bash
+npx wrangler r2 bucket create ozran-uploads
+```
+Create an R2 API token (Dashboard → R2 → Manage API tokens) with Object Read & Write on that bucket. Then set the secrets. Each command prompts for the value, which is never stored in git:
+
+```bash
+for k in SESSION_SECRET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY HELIUS_API_KEY SOLANA_RPC_MAINNET SOLANA_RPC_DEVNET; do npx wrangler secret put $k; done
+```
+
+The remaining non-secret variables are `APP_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_DEFAULT_NETWORK`, `NEXT_PUBLIC_ENABLE_MAINNET`, `ADMIN_WALLETS`, `ADMIN_EMAILS`, `PLATFORM_FEE_TREASURY`, `S3_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, `S3_REGION=auto`, `S3_BUCKET=ozran-uploads` and `S3_PREFIX=uploads/`.
+- Add them to `vars` in `wrangler.jsonc`.
+- `NEXT_PUBLIC_*` values are inlined at build time, so also put them in `.env` before building.
+
+**Migrations.** Workers do not run migrations. From any machine that can reach the database, run:
+
+```bash
+DATABASE_URL="postgres://..." npx prisma migrate deploy
+```
+
+**Deploy**
+
+```bash
+npm ci
+npm run cf:deploy
+```
+- `cf:deploy` runs `prisma generate`, then `scripts/cf-patch-next.mjs`, which makes idempotent compatibility patches for Next 16.5 + OpenNext 1.20 and documents each one. It then builds with `OZRAN_TARGET=cloudflare` and uploads.
+- Attach your domain in Dashboard → Workers → ozran → Settings → Domains & Routes.
+
+**Local check on workerd**
+
+```bash
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="postgres://..." npm run cf:preview
+```
+
+**How it differs from Node**
+- Each request gets its own Prisma client (`src/lib/server/db.ts`), because Workers do not allow I/O objects to be shared between requests.
+- Middleware is `src/middleware.ts` (edge runtime). OpenNext does not support Next's Node middleware yet.
+- `STORAGE_DRIVER=local` throws a clear error on Workers.
