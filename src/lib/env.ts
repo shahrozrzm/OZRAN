@@ -1,0 +1,56 @@
+/**
+ * Central, typed access to configuration. Server-only values must never be
+ * imported from client components (they are read lazily here and never
+ * prefixed with NEXT_PUBLIC_).
+ */
+export type NetworkId = "devnet" | "mainnet";
+
+export const publicEnv = {
+  appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  defaultNetwork: (process.env.NEXT_PUBLIC_DEFAULT_NETWORK === "mainnet" ? "mainnet" : "devnet") as NetworkId,
+  mainnetEnabled: process.env.NEXT_PUBLIC_ENABLE_MAINNET === "true",
+  googleEnabled: process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true",
+};
+
+export function serverEnv() {
+  return {
+    appUrl: process.env.APP_URL ?? publicEnv.appUrl,
+    sessionSecret: process.env.SESSION_SECRET ?? "",
+    googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
+    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+    adminWallets: splitList(process.env.ADMIN_WALLETS),
+    adminEmails: splitList(process.env.ADMIN_EMAILS).map((e) => e.toLowerCase()),
+    rpcDevnet: process.env.SOLANA_RPC_DEVNET ?? "https://api.devnet.solana.com",
+    rpcMainnet: process.env.SOLANA_RPC_MAINNET ?? "https://api.mainnet-beta.solana.com",
+    heliusApiKey: process.env.HELIUS_API_KEY ?? "",
+    coingeckoApiKey: process.env.COINGECKO_API_KEY ?? "",
+    coingeckoPro: process.env.COINGECKO_PRO === "true",
+    birdeyeApiKey: process.env.BIRDEYE_API_KEY ?? "",
+    jupiterApiKey: process.env.JUPITER_API_KEY ?? "",
+    feeTreasury: process.env.PLATFORM_FEE_TREASURY ?? "",
+    redisUrl: process.env.REDIS_URL ?? "",
+    r2: {
+      accountId: process.env.R2_ACCOUNT_ID ?? "",
+      accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
+      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
+      bucket: process.env.R2_BUCKET ?? "",
+      publicUrl: process.env.R2_PUBLIC_URL ?? "",
+    },
+    resendApiKey: process.env.RESEND_API_KEY ?? "",
+    emailFrom: process.env.EMAIL_FROM ?? "",
+  };
+}
+
+function splitList(v?: string) {
+  return (v ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+}
+
+export function rpcUrlFor(network: NetworkId) {
+  const env = serverEnv();
+  if (env.heliusApiKey) {
+    return network === "mainnet"
+      ? `https://mainnet.helius-rpc.com/?api-key=${env.heliusApiKey}`
+      : `https://devnet.helius-rpc.com/?api-key=${env.heliusApiKey}`;
+  }
+  return network === "mainnet" ? env.rpcMainnet : env.rpcDevnet;
+}

@@ -1,0 +1,104 @@
+import "server-only";
+import { NextResponse, type NextRequest } from "next/server";
+import { ZodError, type ZodType } from "zod";
+import { serverEnv } from "@/lib/env";
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string, public details?: unknown) {
+    super(message);
+  }
+}
+
+export const Errors = {
+  unauthorized: () => new ApiError(401, "UNAUTHORIZED", "Sign in required"),
+  forbidden: (msg = "You do not have permission to perform this action") => new ApiError(403, "FORBIDDEN", msg),
+  notFound: (what = "Resource") => new ApiError(404, "NOT_FOUND", `${what} not found`),
+  badRequest: (msg: string, details?: unknown) => new ApiError(400, "BAD_REQUEST", msg, details),
+  conflict: (msg: string) => new ApiError(409, "CONFLICT", msg),
+  rateLimited: (retryAfter: number) => new ApiError(429, "RATE_LIMITED", `Too many requests. Retry in ${retryAfter}s`),
+  unavailable: (msg: string) => new ApiError(503, "FEATURE_UNAVAILABLE", msg),
+  upstream: (msg: string) => new ApiError(502, "UPSTREAM_ERROR", msg),
+};
+
+export function ok<T>(data: T, init?: ResponseInit) {
+  return NextResponse.json({ ok: true, data }, init);
+}
+
+export function fail(err: unknown) {
+  if (err instanceof ApiError) {
+    return NextResponse.json(
+      { ok: false, error: { code: err.code, message: err.message, details: err.details } },
+      { status: err.status },
+    );
+  }
+  if (err instanceof ZodError) {
+    return NextResponse.json(
+      { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid input", details: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })) } },
+      { status: 400 },
+    );
+  }
+  console.error("[api] unhandled error", err);
+  return NextResponse.json({ ok: false, error: { code: "INTERNAL", message: "Unexpected server error" } }, { status: 500 });
+}
+
+type Handler<C> = (req: NextRequest, ctx: C) => Promise<Response>;
+
+/** Wraps a route handler with error mapping and, for mutations, an Origin (CSRF) check. */
+export function route<C = { params: Promise<Record<string, string>> }>(handler: Handler<C>): Handler<C> {
+  return async (req, ctx) => {
+    try {
+      if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) assertSameOrigin(req);
+      return await handler(req, ctx);
+    } catch (err) {
+      return fail(err);
+    }
+  };
+}
+
+export function assertSameOrigin(req: NextRequest) {
+  const origin = req.headers.get("origin");
+  if (!origin) {
+    // Non-browser clients (no Origin) must not carry a cookie session; the session layer
+    // still requires a cookie, so cross-site form posts without Origin are rejected below.
+    if (req.headers.get("sec-fetch-site") === "cross-site") throw Errors.forbidden("Cross-site request blocked");
+    return;
+  }
+  const allowed = new Set([new URL(serverEnv().appUrl).origin, req.nextUrl.origin]);
+  if (!allowed.has(origin)) throw Errors.forbidden("Cross-origin request blocked");
+}
+
+export async function parseJson<T>(req: NextRequest, schema: ZodType<T>): Promise<T> {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    throw Errors.badRequest("Body must be valid JSON");
+  }
+  return schema.parse(body);
+}
+
+export function parseQuery<T>(req: NextRequest, schema: ZodType<T>): T {
+  return schema.parse(Object.fromEntries(req.nextUrl.searchParams.entries()));
+}
+
+export function clientIp(req: Request) {
+  return (
+    req.headers.get("cf-connecting-ip") ??
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown"
+  );
+}
+
+/** JSON.stringify replacement for BigInt / Decimal values. */
+export function serialize<T>(value: T): T {
+  return JSON.parse(
+    JSON.stringify(value, (_k, v) => {
+      if (typeof v === "bigint") return v.toString();
+      if (v && typeof v === "object" && typeof (v as { toFixed?: unknown }).toFixed === "function" && "d" in v && "e" in v) {
+        return (v as { toFixed: () => string }).toFixed();
+      }
+      return v;
+    }),
+  );
+}
