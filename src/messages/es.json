@@ -1998,151 +1998,151 @@
             },
             "sessions": {
               "h": "Sesiones",
-              "body": "Sessions are stored server-side and can be revoked from Settings. Sign-ins from new devices are recorded and notified."
+              "body": "Las sesiones se guardan en el servidor y pueden revocarse desde Ajustes. Los inicios de sesión desde dispositivos nuevos se registran y se notifican."
             },
             "linking": {
-              "h": "Linking wallets",
-              "body": "You can link several wallets to one account. Each link requires a fresh signed message from that wallet."
+              "h": "Vincular wallets",
+              "body": "Puedes vincular varias wallets a una cuenta. Cada vínculo requiere un mensaje nuevo firmado por esa wallet."
             }
           }
         },
         "market": {
-          "title": "Market data",
-          "summary": "Where prices and charts come from.",
+          "title": "Datos de mercado",
+          "summary": "De dónde salen los precios y los gráficos.",
           "sections": {
             "sources": {
-              "h": "Sources",
-              "body": "Solana token prices and metadata come from Jupiter, trading pairs from DexScreener and major non-Solana assets from CoinGecko. Each value shows its provider when relevant."
+              "h": "Fuentes",
+              "body": "Los precios y metadatos de tokens de Solana provienen de Jupiter, los pares de trading de DexScreener y los principales activos fuera de Solana de CoinGecko. Cada valor indica su proveedor cuando corresponde."
             },
             "charts": {
-              "h": "Charts",
-              "body": "Only timeframes the provider actually supports for an asset are offered. Missing candles are not filled in."
+              "h": "Gráficos",
+              "body": "Solo se ofrecen los períodos que el proveedor admite realmente para cada activo. Las velas que faltan no se rellenan."
             },
             "freshness": {
-              "h": "Freshness",
-              "body": "Responses are cached briefly to respect provider limits. When a provider fails, the affected section says so instead of showing stale numbers as live."
+              "h": "Actualidad de los datos",
+              "body": "Las respuestas se almacenan brevemente en caché para respetar los límites de los proveedores. Cuando un proveedor falla, la sección afectada lo indica en lugar de mostrar cifras antiguas como si fueran en vivo."
             }
           }
         },
         "scanner": {
-          "title": "Token and wallet scanner",
-          "summary": "What the indicators mean and what they cannot tell you.",
+          "title": "Escáner de tokens y wallets",
+          "summary": "Qué significan los indicadores y qué no pueden decirte.",
           "sections": {
             "token": {
-              "h": "Token scanner",
-              "body": "Reads the mint account directly from Solana: program (SPL or Token-2022), supply, decimals, mint and freeze authorities, Token-2022 extensions, metadata and the largest holders. Market and pool data are added where available."
+              "h": "Escáner de tokens",
+              "body": "Lee la cuenta del mint directamente de Solana: programa (SPL o Token-2022), suministro, decimales, autoridades de mint y freeze, extensiones de Token-2022, metadatos y los mayores holders. Se añaden datos de mercado y de pools cuando están disponibles."
             },
             "indicators": {
-              "h": "Indicators, not verdicts",
-              "body": "Indicators are labelled as informational, caution or high-attention. OZRAN never labels a token safe or unsafe. A revoked mint authority, for example, does not prevent a team from selling."
+              "h": "Indicadores, no veredictos",
+              "body": "Los indicadores se etiquetan como informativos, de precaución o de alta atención. OZRAN nunca califica un token como seguro o inseguro. Por ejemplo, una autoridad de mint revocada no impide que el equipo venda."
             },
             "wallet": {
-              "h": "Wallet scanner",
-              "body": "Shows public balances, token holdings and recent activity for any address. It does not identify the person behind an address."
+              "h": "Escáner de wallets",
+              "body": "Muestra los saldos públicos, los tokens y la actividad reciente de cualquier dirección. No identifica a la persona que hay detrás."
             }
           }
         },
         "token-creator": {
-          "title": "Token Creator",
-          "summary": "Create SPL or Token-2022 tokens from your own wallet.",
+          "title": "Creador de tokens",
+          "summary": "Crea tokens SPL o Token-2022 desde tu propia wallet.",
           "sections": {
             "flow": {
-              "h": "How it works",
-              "body": "The six-step wizard collects details, metadata, supply and authority choices, then builds one transaction in your browser. The mint keypair is generated in your browser and used once to sign; it is never sent to the server. You sign with your wallet; OZRAN then verifies the result on-chain before recording the token."
+              "h": "Cómo funciona",
+              "body": "El asistente de seis pasos reúne datos, metadatos, suministro y la elección de autoridades, y luego construye una transacción en tu navegador. El par de claves del mint se genera en tu navegador y se usa una sola vez para firmar; nunca se envía al servidor. Firmas con tu wallet y OZRAN verifica el resultado on-chain antes de registrar el token."
             },
             "authorities": {
-              "h": "Authorities",
-              "body": "Mint and freeze authorities are never revoked automatically. You choose explicitly, and can revoke later from the token's management page. Revoking is permanent."
+              "h": "Autoridades",
+              "body": "Las autoridades de mint y freeze nunca se revocan automáticamente. Eliges tú de forma explícita y puedes revocarlas más tarde desde la página de gestión del token. Revocar es permanente."
             },
             "metadata": {
-              "h": "Metadata",
-              "body": "Token-2022 tokens store metadata in the mint itself; SPL tokens use Metaplex metadata. The off-chain JSON is served by OZRAN. Making metadata immutable is permanent."
+              "h": "Metadatos",
+              "body": "Los tokens Token-2022 guardan los metadatos en el propio mint; los tokens SPL usan metadatos de Metaplex. OZRAN sirve el JSON off-chain. Hacer inmutables los metadatos es permanente."
             },
             "fees": {
-              "h": "Costs",
-              "body": "You pay rent for the new accounts, the network fee and, if configured, the platform creation fee shown on the review step."
+              "h": "Costes",
+              "body": "Pagas la renta de las cuentas nuevas, la comisión de red y, si está configurada, la comisión de creación de la plataforma que se muestra en el paso de revisión."
             }
           }
         },
         "launchpad": {
           "title": "Launchpad",
-          "summary": "A moderated registry of projects and their launch plans.",
+          "summary": "Un registro moderado de proyectos y sus planes de lanzamiento.",
           "sections": {
             "submit": {
-              "h": "Submitting a project",
-              "body": "Create a draft, link the token mint, add tokenomics, roadmap and team, then submit for review. The mint is checked on-chain at submission."
+              "h": "Enviar un proyecto",
+              "body": "Crea un borrador, vincula el mint del token, añade tokenomics, hoja de ruta y equipo, y envíalo a revisión. El mint se comprueba on-chain al enviarlo."
             },
             "review": {
-              "h": "Review",
-              "body": "Moderators check listings for completeness and policy. Approval is not an endorsement. Editing an approved listing sends it back to review."
+              "h": "Revisión",
+              "body": "Los moderadores revisan que los listados estén completos y cumplan las políticas. La aprobación no es un respaldo. Editar un listado aprobado lo devuelve a revisión."
             },
             "sales": {
-              "h": "Contributions",
-              "body": "OZRAN does not operate a sale contract yet, so contributions, claims and refunds are disabled. Launch parameters on a listing are the project's published plan. A sale program will be enabled only after an independent audit."
+              "h": "Contribuciones",
+              "body": "OZRAN todavía no opera un contrato de venta, así que las contribuciones, los reclamos y los reembolsos están desactivados. Los parámetros de lanzamiento de un listado son el plan publicado por el proyecto. Un programa de venta solo se habilitará tras una auditoría independiente."
             },
             "liquidity": {
-              "h": "Liquidity",
-              "body": "Pools are read from DexScreener. OZRAN does not verify liquidity locks; every pool shows its lock status as not verified."
+              "h": "Liquidez",
+              "body": "Los pools se leen de DexScreener. OZRAN no verifica bloqueos de liquidez; cada pool muestra su estado de bloqueo como no verificado."
             }
           }
         },
         "trading": {
           "title": "Trading",
-          "summary": "Swaps and limit orders through Jupiter.",
+          "summary": "Swaps y órdenes límite mediante Jupiter.",
           "sections": {
             "swaps": {
               "h": "Swaps",
-              "body": "Quotes come from Jupiter and are fetched again on the server before the transaction is built. You set slippage; the transaction fails rather than executing outside it. The transaction is simulated before your wallet is asked to sign."
+              "body": "Las cotizaciones vienen de Jupiter y el servidor las vuelve a obtener antes de construir la transacción. Tú fijas el slippage; la transacción falla en lugar de ejecutarse fuera de él. La transacción se simula antes de pedir la firma a tu wallet."
             },
             "limit": {
-              "h": "Limit orders",
-              "body": "Limit orders use Jupiter's trigger program. Your tokens move into an order account you control and can cancel at any time. Orders fill only if the market reaches your price."
+              "h": "Órdenes límite",
+              "body": "Las órdenes límite usan el programa Trigger de Jupiter. Tus tokens pasan a una cuenta de orden que controlas y que puedes cancelar en cualquier momento. Las órdenes solo se ejecutan si el mercado alcanza tu precio."
             },
             "history": {
-              "h": "History",
-              "body": "Completed swaps are recorded after OZRAN verifies the transaction on-chain, and can be exported as CSV."
+              "h": "Historial",
+              "body": "Los swaps completados se registran cuando OZRAN verifica la transacción on-chain y pueden exportarse en CSV."
             }
           }
         },
         "vaults": {
-          "title": "Vaults",
-          "summary": "Shared treasuries secured by Squads multisig.",
+          "title": "Bóvedas",
+          "summary": "Tesorerías compartidas protegidas por multifirma de Squads.",
           "sections": {
             "squads": {
               "h": "Squads v4",
-              "body": "Vaults are Squads v4 multisig accounts on Solana. Creating one is an on-chain transaction signed by your wallet; OZRAN records it only after reading the multisig account from the chain."
+              "body": "Las bóvedas son cuentas multifirma de Squads v4 en Solana. Crear una es una transacción on-chain firmada por tu wallet; OZRAN solo la registra después de leer la cuenta del multisig en la cadena."
             },
             "proposals": {
-              "h": "Proposals",
-              "body": "Members propose transfers, vote, and execute once the threshold is reached — all signed in each member's own wallet."
+              "h": "Propuestas",
+              "body": "Los miembros proponen transferencias, votan y las ejecutan al alcanzar el umbral, siempre firmando cada uno en su propia wallet."
             },
             "watch": {
-              "h": "Watch-only",
-              "body": "You can also track any address read-only. Watch-only entries are clearly labelled and are not vaults."
+              "h": "Solo observación",
+              "body": "También puedes seguir cualquier dirección en modo de solo lectura. Las entradas de solo observación están claramente etiquetadas y no son bóvedas."
             }
           }
         },
         "portfolio": {
-          "title": "Portfolio",
-          "summary": "Balances and value across your linked wallets.",
+          "title": "Portafolio",
+          "summary": "Saldos y valor en todas tus wallets vinculadas.",
           "sections": {
             "how": {
-              "h": "How it is calculated",
-              "body": "Balances are read from Solana for each linked wallet and valued with current provider prices. Tokens without a price are listed without a value rather than estimated."
+              "h": "Cómo se calcula",
+              "body": "Los saldos de cada wallet vinculada se leen de Solana y se valoran con los precios actuales de los proveedores. Los tokens sin precio se listan sin valor en lugar de estimarse."
             }
           }
         },
         "api": {
           "title": "API",
-          "summary": "The HTTP API behind the app.",
+          "summary": "La API HTTP que usa la aplicación.",
           "sections": {
             "overview": {
-              "h": "Overview",
-              "body": "The app uses a JSON API under /api. Responses use an envelope: { ok: true, data } or { ok: false, error: { code, message } }. Authenticated endpoints use the session cookie and reject cross-site requests."
+              "h": "Descripción general",
+              "body": "La aplicación usa una API JSON bajo /api. Las respuestas usan un sobre: '{ ok: true, data }' o '{ ok: false, error: { code, message } }'. Los endpoints autenticados usan la cookie de sesión y rechazan las solicitudes entre sitios."
             },
             "spec": {
-              "h": "Specification",
-              "body": "The OpenAPI 3.1 document is published at /api/openapi.json. Public API keys for third-party developers are planned and not yet available."
+              "h": "Especificación",
+              "body": "El documento OpenAPI 3.1 se publica en /api/openapi.json. Las claves de API públicas para desarrolladores externos están planificadas y aún no están disponibles."
             }
           }
         }

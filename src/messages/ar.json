@@ -1998,151 +1998,151 @@
             },
             "sessions": {
               "h": "الجلسات",
-              "body": "Sessions are stored server-side and can be revoked from Settings. Sign-ins from new devices are recorded and notified."
+              "body": "تُخزَّن الجلسات على الخادم ويمكن إبطالها من الإعدادات. يُسجَّل تسجيل الدخول من الأجهزة الجديدة ويُرسل إشعار به."
             },
             "linking": {
-              "h": "Linking wallets",
-              "body": "You can link several wallets to one account. Each link requires a fresh signed message from that wallet."
+              "h": "ربط المحافظ",
+              "body": "يمكنك ربط عدة محافظ بحساب واحد. يتطلب كل ربط رسالة جديدة موقّعة من تلك المحفظة."
             }
           }
         },
         "market": {
-          "title": "Market data",
-          "summary": "Where prices and charts come from.",
+          "title": "بيانات السوق",
+          "summary": "من أين تأتي الأسعار والرسوم البيانية.",
           "sections": {
             "sources": {
-              "h": "Sources",
-              "body": "Solana token prices and metadata come from Jupiter, trading pairs from DexScreener and major non-Solana assets from CoinGecko. Each value shows its provider when relevant."
+              "h": "المصادر",
+              "body": "تأتي أسعار رموز Solana وبياناتها الوصفية من Jupiter، وأزواج التداول من DexScreener، والأصول الرئيسية خارج Solana من CoinGecko. تُظهر كل قيمة مزوّدها عند الحاجة."
             },
             "charts": {
-              "h": "Charts",
-              "body": "Only timeframes the provider actually supports for an asset are offered. Missing candles are not filled in."
+              "h": "الرسوم البيانية",
+              "body": "لا تُعرض إلا الأطر الزمنية التي يدعمها المزوّد فعلًا للأصل. لا تُملأ الشموع المفقودة."
             },
             "freshness": {
-              "h": "Freshness",
-              "body": "Responses are cached briefly to respect provider limits. When a provider fails, the affected section says so instead of showing stale numbers as live."
+              "h": "حداثة البيانات",
+              "body": "تُخزَّن الاستجابات مؤقتًا لفترة قصيرة احترامًا لحدود المزوّدين. عند تعطّل مزوّد، يوضح القسم المتأثر ذلك بدل عرض أرقام قديمة على أنها مباشرة."
             }
           }
         },
         "scanner": {
-          "title": "Token and wallet scanner",
-          "summary": "What the indicators mean and what they cannot tell you.",
+          "title": "ماسح الرموز والمحافظ",
+          "summary": "ماذا تعني المؤشرات وما الذي لا يمكنها إخبارك به.",
           "sections": {
             "token": {
-              "h": "Token scanner",
-              "body": "Reads the mint account directly from Solana: program (SPL or Token-2022), supply, decimals, mint and freeze authorities, Token-2022 extensions, metadata and the largest holders. Market and pool data are added where available."
+              "h": "ماسح الرموز",
+              "body": "يقرأ حساب السكّ مباشرة من Solana: البرنامج (SPL أو Token-2022)، والمعروض، والخانات العشرية، وصلاحيتي السكّ والتجميد، وامتدادات Token-2022، والبيانات الوصفية، وكبار الحائزين. وتُضاف بيانات السوق والمجمّعات عند توفرها."
             },
             "indicators": {
-              "h": "Indicators, not verdicts",
-              "body": "Indicators are labelled as informational, caution or high-attention. OZRAN never labels a token safe or unsafe. A revoked mint authority, for example, does not prevent a team from selling."
+              "h": "مؤشرات لا أحكام",
+              "body": "تُصنَّف المؤشرات إلى معلوماتية أو تستدعي الحذر أو تستدعي انتباهًا عاليًا. لا يصف OZRAN أي رمز بأنه آمن أو غير آمن. فمثلًا، إلغاء صلاحية السكّ لا يمنع الفريق من البيع."
             },
             "wallet": {
-              "h": "Wallet scanner",
-              "body": "Shows public balances, token holdings and recent activity for any address. It does not identify the person behind an address."
+              "h": "ماسح المحافظ",
+              "body": "يعرض الأرصدة العامة ومقتنيات الرموز والنشاط الأخير لأي عنوان. ولا يحدد هوية الشخص الذي يقف وراءه."
             }
           }
         },
         "token-creator": {
-          "title": "Token Creator",
-          "summary": "Create SPL or Token-2022 tokens from your own wallet.",
+          "title": "منشئ الرموز",
+          "summary": "أنشئ رموز SPL أو Token-2022 من محفظتك.",
           "sections": {
             "flow": {
-              "h": "How it works",
-              "body": "The six-step wizard collects details, metadata, supply and authority choices, then builds one transaction in your browser. The mint keypair is generated in your browser and used once to sign; it is never sent to the server. You sign with your wallet; OZRAN then verifies the result on-chain before recording the token."
+              "h": "كيف يعمل",
+              "body": "يجمع المعالج المكوّن من ست خطوات التفاصيل والبيانات الوصفية والمعروض وخيارات الصلاحيات، ثم يبني معاملة واحدة في متصفحك. يُولَّد زوج مفاتيح السكّ في متصفحك ويُستخدم مرة واحدة للتوقيع، ولا يُرسل إلى الخادم أبدًا. توقّع بمحفظتك، ثم يتحقق OZRAN من النتيجة على السلسلة قبل تسجيل الرمز."
             },
             "authorities": {
-              "h": "Authorities",
-              "body": "Mint and freeze authorities are never revoked automatically. You choose explicitly, and can revoke later from the token's management page. Revoking is permanent."
+              "h": "الصلاحيات",
+              "body": "لا تُلغى صلاحيتا السكّ والتجميد تلقائيًا أبدًا. أنت تختار صراحةً، ويمكنك إلغاؤهما لاحقًا من صفحة إدارة الرمز. الإلغاء دائم."
             },
             "metadata": {
-              "h": "Metadata",
-              "body": "Token-2022 tokens store metadata in the mint itself; SPL tokens use Metaplex metadata. The off-chain JSON is served by OZRAN. Making metadata immutable is permanent."
+              "h": "البيانات الوصفية",
+              "body": "تخزّن رموز Token-2022 بياناتها الوصفية في حساب السكّ نفسه، بينما تستخدم رموز SPL بيانات Metaplex الوصفية. يستضيف OZRAN ملف JSON خارج السلسلة. جعل البيانات الوصفية غير قابلة للتعديل أمر دائم."
             },
             "fees": {
-              "h": "Costs",
-              "body": "You pay rent for the new accounts, the network fee and, if configured, the platform creation fee shown on the review step."
+              "h": "التكاليف",
+              "body": "تدفع إيجار الحسابات الجديدة ورسوم الشبكة، ورسوم الإنشاء الخاصة بالمنصة إن كانت مُعدّة، وتظهر في خطوة المراجعة."
             }
           }
         },
         "launchpad": {
-          "title": "Launchpad",
-          "summary": "A moderated registry of projects and their launch plans.",
+          "title": "منصة الإطلاق",
+          "summary": "سجل خاضع للإشراف للمشاريع وخطط إطلاقها.",
           "sections": {
             "submit": {
-              "h": "Submitting a project",
-              "body": "Create a draft, link the token mint, add tokenomics, roadmap and team, then submit for review. The mint is checked on-chain at submission."
+              "h": "إرسال مشروع",
+              "body": "أنشئ مسودة، واربط عنوان سكّ الرمز، وأضف اقتصاديات الرمز وخارطة الطريق والفريق، ثم أرسلها للمراجعة. يُتحقق من عنوان السكّ على السلسلة عند الإرسال."
             },
             "review": {
-              "h": "Review",
-              "body": "Moderators check listings for completeness and policy. Approval is not an endorsement. Editing an approved listing sends it back to review."
+              "h": "المراجعة",
+              "body": "يتحقق المشرفون من اكتمال المشاريع والتزامها بالسياسات. الاعتماد ليس تزكية. تعديل مشروع معتمد يعيده إلى المراجعة."
             },
             "sales": {
-              "h": "Contributions",
-              "body": "OZRAN does not operate a sale contract yet, so contributions, claims and refunds are disabled. Launch parameters on a listing are the project's published plan. A sale program will be enabled only after an independent audit."
+              "h": "المساهمات",
+              "body": "لا يشغّل OZRAN عقد بيع حتى الآن، لذا فالمساهمات والمطالبات والاستردادات معطّلة. معايير الإطلاق في صفحة المشروع هي الخطة التي نشرها المشروع. لن يُفعَّل برنامج بيع إلا بعد تدقيق مستقل."
             },
             "liquidity": {
-              "h": "Liquidity",
-              "body": "Pools are read from DexScreener. OZRAN does not verify liquidity locks; every pool shows its lock status as not verified."
+              "h": "السيولة",
+              "body": "تُقرأ المجمّعات من DexScreener. لا يتحقق OZRAN من قفل السيولة؛ ويظهر كل مجمّع بحالة قفل «غير موثّق»."
             }
           }
         },
         "trading": {
-          "title": "Trading",
-          "summary": "Swaps and limit orders through Jupiter.",
+          "title": "التداول",
+          "summary": "المبادلات والأوامر المحددة عبر Jupiter.",
           "sections": {
             "swaps": {
-              "h": "Swaps",
-              "body": "Quotes come from Jupiter and are fetched again on the server before the transaction is built. You set slippage; the transaction fails rather than executing outside it. The transaction is simulated before your wallet is asked to sign."
+              "h": "المبادلات",
+              "body": "تأتي عروض الأسعار من Jupiter ويعيد الخادم جلبها قبل بناء المعاملة. أنت تحدد الانزلاق؛ وتفشل المعاملة بدل أن تُنفَّذ خارجه. تُحاكى المعاملة قبل أن يُطلب من محفظتك التوقيع."
             },
             "limit": {
-              "h": "Limit orders",
-              "body": "Limit orders use Jupiter's trigger program. Your tokens move into an order account you control and can cancel at any time. Orders fill only if the market reaches your price."
+              "h": "الأوامر المحددة",
+              "body": "تستخدم الأوامر المحددة برنامج Trigger التابع لـ Jupiter. تنتقل رموزك إلى حساب أمر تتحكم فيه ويمكنك إلغاؤه في أي وقت. لا تُنفَّذ الأوامر إلا إذا بلغ السوق سعرك."
             },
             "history": {
-              "h": "History",
-              "body": "Completed swaps are recorded after OZRAN verifies the transaction on-chain, and can be exported as CSV."
+              "h": "السجل",
+              "body": "تُسجَّل المبادلات المكتملة بعد أن يتحقق OZRAN من المعاملة على السلسلة، ويمكن تصديرها بصيغة CSV."
             }
           }
         },
         "vaults": {
-          "title": "Vaults",
-          "summary": "Shared treasuries secured by Squads multisig.",
+          "title": "الخزائن",
+          "summary": "خزائن مشتركة يحميها Squads متعدد التوقيع.",
           "sections": {
             "squads": {
               "h": "Squads v4",
-              "body": "Vaults are Squads v4 multisig accounts on Solana. Creating one is an on-chain transaction signed by your wallet; OZRAN records it only after reading the multisig account from the chain."
+              "body": "الخزائن حسابات Squads v4 متعددة التوقيع على Solana. إنشاء خزينة معاملة على السلسلة توقّعها محفظتك؛ ولا يسجّلها OZRAN إلا بعد قراءة حساب الخزينة من السلسلة."
             },
             "proposals": {
-              "h": "Proposals",
-              "body": "Members propose transfers, vote, and execute once the threshold is reached — all signed in each member's own wallet."
+              "h": "المقترحات",
+              "body": "يقترح الأعضاء التحويلات ويصوّتون عليها وينفّذونها عند بلوغ العتبة — ويوقّع كل عضو في محفظته الخاصة."
             },
             "watch": {
-              "h": "Watch-only",
-              "body": "You can also track any address read-only. Watch-only entries are clearly labelled and are not vaults."
+              "h": "المراقبة فقط",
+              "body": "يمكنك أيضًا تتبّع أي عنوان للقراءة فقط. تُوسم إدخالات المراقبة فقط بوضوح وليست خزائن."
             }
           }
         },
         "portfolio": {
-          "title": "Portfolio",
-          "summary": "Balances and value across your linked wallets.",
+          "title": "المحفظة الاستثمارية",
+          "summary": "الأرصدة والقيمة عبر محافظك المرتبطة.",
           "sections": {
             "how": {
-              "h": "How it is calculated",
-              "body": "Balances are read from Solana for each linked wallet and valued with current provider prices. Tokens without a price are listed without a value rather than estimated."
+              "h": "طريقة الحساب",
+              "body": "تُقرأ أرصدة كل محفظة مرتبطة من Solana وتُقيَّم بأسعار المزوّدين الحالية. تُدرج الرموز التي لا سعر لها بلا قيمة بدل تقديرها."
             }
           }
         },
         "api": {
-          "title": "API",
-          "summary": "The HTTP API behind the app.",
+          "title": "واجهة API",
+          "summary": "واجهة HTTP API التي يستخدمها التطبيق.",
           "sections": {
             "overview": {
-              "h": "Overview",
-              "body": "The app uses a JSON API under /api. Responses use an envelope: { ok: true, data } or { ok: false, error: { code, message } }. Authenticated endpoints use the session cookie and reject cross-site requests."
+              "h": "نظرة عامة",
+              "body": "يستخدم التطبيق واجهة JSON API ضمن ‎/api. تستخدم الاستجابات غلافًا موحّدًا: '{ ok: true, data }' أو '{ ok: false, error: { code, message } }'. تستخدم نقاط النهاية المصادَق عليها ملف تعريف ارتباط الجلسة وترفض الطلبات عبر المواقع."
             },
             "spec": {
-              "h": "Specification",
-              "body": "The OpenAPI 3.1 document is published at /api/openapi.json. Public API keys for third-party developers are planned and not yet available."
+              "h": "المواصفات",
+              "body": "يُنشر مستند OpenAPI 3.1 على ‎/api/openapi.json. مفاتيح API العامة للمطورين الخارجيين مخطط لها وغير متاحة بعد."
             }
           }
         }

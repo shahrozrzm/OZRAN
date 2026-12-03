@@ -1998,151 +1998,151 @@
             },
             "sessions": {
               "h": "会话",
-              "body": "Sessions are stored server-side and can be revoked from Settings. Sign-ins from new devices are recorded and notified."
+              "body": "会话存储在服务器端，可在设置中撤销。新设备登录会被记录并通知你。"
             },
             "linking": {
-              "h": "Linking wallets",
-              "body": "You can link several wallets to one account. Each link requires a fresh signed message from that wallet."
+              "h": "关联钱包",
+              "body": "你可以将多个钱包关联到一个账户。每次关联都需要该钱包重新签署一条消息。"
             }
           }
         },
         "market": {
-          "title": "Market data",
-          "summary": "Where prices and charts come from.",
+          "title": "市场数据",
+          "summary": "价格和图表来自哪里。",
           "sections": {
             "sources": {
-              "h": "Sources",
-              "body": "Solana token prices and metadata come from Jupiter, trading pairs from DexScreener and major non-Solana assets from CoinGecko. Each value shows its provider when relevant."
+              "h": "数据来源",
+              "body": "Solana 代币价格和元数据来自 Jupiter，交易对来自 DexScreener，非 Solana 主流资产来自 CoinGecko。相关数值会标明其提供方。"
             },
             "charts": {
-              "h": "Charts",
-              "body": "Only timeframes the provider actually supports for an asset are offered. Missing candles are not filled in."
+              "h": "图表",
+              "body": "只提供数据提供方对该资产实际支持的时间范围。缺失的 K 线不会被填补。"
             },
             "freshness": {
-              "h": "Freshness",
-              "body": "Responses are cached briefly to respect provider limits. When a provider fails, the affected section says so instead of showing stale numbers as live."
+              "h": "数据时效",
+              "body": "为遵守提供方的限制，响应会被短暂缓存。当某个提供方出现故障时，受影响的部分会如实说明，而不是把过时的数字当作实时数据展示。"
             }
           }
         },
         "scanner": {
-          "title": "Token and wallet scanner",
-          "summary": "What the indicators mean and what they cannot tell you.",
+          "title": "代币与钱包扫描",
+          "summary": "各项指标的含义，以及它们无法告诉你的内容。",
           "sections": {
             "token": {
-              "h": "Token scanner",
-              "body": "Reads the mint account directly from Solana: program (SPL or Token-2022), supply, decimals, mint and freeze authorities, Token-2022 extensions, metadata and the largest holders. Market and pool data are added where available."
+              "h": "代币扫描",
+              "body": "直接从 Solana 读取铸造账户：程序（SPL 或 Token-2022）、供应量、小数位、铸造和冻结权限、Token-2022 扩展、元数据以及最大持有人。在可用时还会补充市场和流动性池数据。"
             },
             "indicators": {
-              "h": "Indicators, not verdicts",
-              "body": "Indicators are labelled as informational, caution or high-attention. OZRAN never labels a token safe or unsafe. A revoked mint authority, for example, does not prevent a team from selling."
+              "h": "是指标，不是结论",
+              "body": "指标分为参考信息、需注意和高度关注三类。OZRAN 绝不会将代币标为安全或不安全。例如，铸造权限已撤销并不能阻止团队抛售。"
             },
             "wallet": {
-              "h": "Wallet scanner",
-              "body": "Shows public balances, token holdings and recent activity for any address. It does not identify the person behind an address."
+              "h": "钱包扫描",
+              "body": "显示任意地址的公开余额、代币持仓和近期动态。它不会识别地址背后的人。"
             }
           }
         },
         "token-creator": {
-          "title": "Token Creator",
-          "summary": "Create SPL or Token-2022 tokens from your own wallet.",
+          "title": "代币创建",
+          "summary": "从你自己的钱包创建 SPL 或 Token-2022 代币。",
           "sections": {
             "flow": {
-              "h": "How it works",
-              "body": "The six-step wizard collects details, metadata, supply and authority choices, then builds one transaction in your browser. The mint keypair is generated in your browser and used once to sign; it is never sent to the server. You sign with your wallet; OZRAN then verifies the result on-chain before recording the token."
+              "h": "工作原理",
+              "body": "六步向导会收集基本信息、元数据、供应量和权限选择，然后在你的浏览器中构建一笔交易。铸造密钥对在你的浏览器中生成，仅用于签名一次，绝不会发送到服务器。你用钱包签名后，OZRAN 会先在链上验证结果，再记录该代币。"
             },
             "authorities": {
-              "h": "Authorities",
-              "body": "Mint and freeze authorities are never revoked automatically. You choose explicitly, and can revoke later from the token's management page. Revoking is permanent."
+              "h": "权限",
+              "body": "铸造和冻结权限绝不会被自动撤销。由你明确选择，之后也可以在代币管理页面中撤销。撤销是永久性的。"
             },
             "metadata": {
-              "h": "Metadata",
-              "body": "Token-2022 tokens store metadata in the mint itself; SPL tokens use Metaplex metadata. The off-chain JSON is served by OZRAN. Making metadata immutable is permanent."
+              "h": "元数据",
+              "body": "Token-2022 代币将元数据存储在铸造账户本身；SPL 代币使用 Metaplex 元数据。链下 JSON 由 OZRAN 托管。将元数据设为不可变是永久性的。"
             },
             "fees": {
-              "h": "Costs",
-              "body": "You pay rent for the new accounts, the network fee and, if configured, the platform creation fee shown on the review step."
+              "h": "费用",
+              "body": "你需要支付新账户的租金、网络费用，以及（若已配置）在审阅步骤中显示的平台创建费。"
             }
           }
         },
         "launchpad": {
           "title": "Launchpad",
-          "summary": "A moderated registry of projects and their launch plans.",
+          "summary": "经过审核的项目及其发行计划目录。",
           "sections": {
             "submit": {
-              "h": "Submitting a project",
-              "body": "Create a draft, link the token mint, add tokenomics, roadmap and team, then submit for review. The mint is checked on-chain at submission."
+              "h": "提交项目",
+              "body": "创建草稿，关联代币铸造地址，添加代币经济、路线图和团队，然后提交审核。提交时会在链上核验铸造地址。"
             },
             "review": {
-              "h": "Review",
-              "body": "Moderators check listings for completeness and policy. Approval is not an endorsement. Editing an approved listing sends it back to review."
+              "h": "审核",
+              "body": "审核员会检查项目的完整性和是否符合政策。审核通过不代表背书。编辑已通过的项目会使其重新进入审核。"
             },
             "sales": {
-              "h": "Contributions",
-              "body": "OZRAN does not operate a sale contract yet, so contributions, claims and refunds are disabled. Launch parameters on a listing are the project's published plan. A sale program will be enabled only after an independent audit."
+              "h": "认购",
+              "body": "OZRAN 目前尚未运行发售合约，因此认购、领取和退款功能均已停用。项目页面上的发行参数是项目方发布的计划。发售程序只会在通过独立审计后启用。"
             },
             "liquidity": {
-              "h": "Liquidity",
-              "body": "Pools are read from DexScreener. OZRAN does not verify liquidity locks; every pool shows its lock status as not verified."
+              "h": "流动性",
+              "body": "流动性池数据读取自 DexScreener。OZRAN 不验证流动性锁定；每个流动性池的锁定状态都显示为“未验证”。"
             }
           }
         },
         "trading": {
-          "title": "Trading",
-          "summary": "Swaps and limit orders through Jupiter.",
+          "title": "交易",
+          "summary": "通过 Jupiter 进行兑换和限价单。",
           "sections": {
             "swaps": {
-              "h": "Swaps",
-              "body": "Quotes come from Jupiter and are fetched again on the server before the transaction is built. You set slippage; the transaction fails rather than executing outside it. The transaction is simulated before your wallet is asked to sign."
+              "h": "兑换",
+              "body": "报价来自 Jupiter，并会在构建交易前由服务器重新获取。滑点由你设定；超出范围时交易会失败，而不是照常执行。在请求钱包签名之前，交易会先经过模拟。"
             },
             "limit": {
-              "h": "Limit orders",
-              "body": "Limit orders use Jupiter's trigger program. Your tokens move into an order account you control and can cancel at any time. Orders fill only if the market reaches your price."
+              "h": "限价单",
+              "body": "限价单使用 Jupiter 的 Trigger 程序。你的代币会转入一个由你控制、可随时取消的订单账户。只有市场达到你的价格时订单才会成交。"
             },
             "history": {
-              "h": "History",
-              "body": "Completed swaps are recorded after OZRAN verifies the transaction on-chain, and can be exported as CSV."
+              "h": "历史记录",
+              "body": "已完成的兑换会在 OZRAN 于链上验证交易后记录，并可导出为 CSV。"
             }
           }
         },
         "vaults": {
-          "title": "Vaults",
-          "summary": "Shared treasuries secured by Squads multisig.",
+          "title": "金库",
+          "summary": "由 Squads 多签保护的共享资金库。",
           "sections": {
             "squads": {
               "h": "Squads v4",
-              "body": "Vaults are Squads v4 multisig accounts on Solana. Creating one is an on-chain transaction signed by your wallet; OZRAN records it only after reading the multisig account from the chain."
+              "body": "金库是 Solana 上的 Squads v4 多签账户。创建金库是一笔由你的钱包签名的链上交易；OZRAN 只有在从链上读取到该多签账户后才会记录它。"
             },
             "proposals": {
-              "h": "Proposals",
-              "body": "Members propose transfers, vote, and execute once the threshold is reached — all signed in each member's own wallet."
+              "h": "提案",
+              "body": "成员发起转账提案、投票，并在达到阈值后执行——每一步都在各成员自己的钱包中签名。"
             },
             "watch": {
-              "h": "Watch-only",
-              "body": "You can also track any address read-only. Watch-only entries are clearly labelled and are not vaults."
+              "h": "仅观察",
+              "body": "你也可以只读地跟踪任意地址。仅观察条目会被清楚标注，它们不是金库。"
             }
           }
         },
         "portfolio": {
-          "title": "Portfolio",
-          "summary": "Balances and value across your linked wallets.",
+          "title": "资产组合",
+          "summary": "你关联的所有钱包中的余额和价值。",
           "sections": {
             "how": {
-              "h": "How it is calculated",
-              "body": "Balances are read from Solana for each linked wallet and valued with current provider prices. Tokens without a price are listed without a value rather than estimated."
+              "h": "计算方式",
+              "body": "每个关联钱包的余额从 Solana 读取，并按数据提供方的当前价格计价。没有价格的代币只列出数量，不做估值。"
             }
           }
         },
         "api": {
           "title": "API",
-          "summary": "The HTTP API behind the app.",
+          "summary": "应用背后的 HTTP API。",
           "sections": {
             "overview": {
-              "h": "Overview",
-              "body": "The app uses a JSON API under /api. Responses use an envelope: { ok: true, data } or { ok: false, error: { code, message } }. Authenticated endpoints use the session cookie and reject cross-site requests."
+              "h": "概述",
+              "body": "应用使用位于 /api 下的 JSON API。响应采用统一封装：'{ ok: true, data }' 或 '{ ok: false, error: { code, message } }'。需要身份验证的接口使用会话 Cookie，并拒绝跨站请求。"
             },
             "spec": {
-              "h": "Specification",
-              "body": "The OpenAPI 3.1 document is published at /api/openapi.json. Public API keys for third-party developers are planned and not yet available."
+              "h": "规范",
+              "body": "OpenAPI 3.1 文档发布于 /api/openapi.json。面向第三方开发者的公开 API 密钥已在计划中，目前尚不可用。"
             }
           }
         }

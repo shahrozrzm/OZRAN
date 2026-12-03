@@ -2138,7 +2138,7 @@
           "sections": {
             "overview": {
               "h": "Overview",
-              "body": "The app uses a JSON API under /api. Responses use an envelope: { ok: true, data } or { ok: false, error: { code, message } }. Authenticated endpoints use the session cookie and reject cross-site requests."
+              "body": "The app uses a JSON API under /api. Responses use an envelope: '{ ok: true, data }' or '{ ok: false, error: { code, message } }'. Authenticated endpoints use the session cookie and reject cross-site requests."
             },
             "spec": {
               "h": "Specification",
