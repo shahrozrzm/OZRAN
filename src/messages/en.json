@@ -275,6 +275,10 @@
     },
     "page": {
       "description": "Everything that happened on your account."
+    },
+    "accountStatus": {
+      "title": "Account status changed",
+      "body": "Your account status is now {status}. Contact support if you think this is a mistake."
     }
   },
   "search": {
@@ -1539,6 +1543,178 @@
       "empty": "Look up a token",
       "emptyDesc": "Enter a mainnet mint address to see its DEX pools.",
       "providerDown": "The pool data provider is unavailable right now. Try again later."
+    }
+  },
+  "admin": {
+    "title": "Admin Control Center",
+    "description": "Users, roles, moderation, fees, reports and the audit trail. Every action here is logged.",
+    "noAccess": "Admin access required",
+    "noAccessDesc": "Your account does not have an administrative role.",
+    "tabs": {
+      "overview": "Overview",
+      "users": "Users",
+      "roles": "Roles",
+      "projects": "Projects",
+      "fees": "Fees",
+      "reports": "Reports",
+      "audit": "Audit log"
+    },
+    "exportCsv": "Export CSV",
+    "pageOf": "Page {page} of {pages}",
+    "prev": "Previous",
+    "next": "Next",
+    "none": "Nothing to show",
+    "all": "All",
+    "saved": "Saved",
+    "save": "Save",
+    "ov": {
+      "users": "Users",
+      "new7d": "{n} new in 7 days",
+      "sessions": "Active sessions",
+      "restricted": "{n} restricted or suspended",
+      "pending": "Projects pending review",
+      "approved": "{n} approved",
+      "tokens": "Tokens created",
+      "tx7d": "Recorded transactions (7 days)",
+      "kind": "Kind",
+      "status": "Status",
+      "count": "Count",
+      "feeRevenue": "Platform fee revenue (all time)",
+      "feeHidden": "Requires fee or report permissions.",
+      "noFees": "No platform fees have been collected.",
+      "payments": "{n} payments",
+      "feeNote": "Only platform fees verified on-chain as paid to the treasury are counted. User balances, swaps and vault funds are never revenue.",
+      "failedLogins": "Failed sign-ins (7 days)"
+    },
+    "userStatus": {
+      "ACTIVE": "Active",
+      "RESTRICTED": "Restricted",
+      "SUSPENDED": "Suspended",
+      "DELETED": "Deleted"
+    },
+    "users": {
+      "search": "Search name, email, wallet or ID",
+      "status": "Status",
+      "user": "User",
+      "wallet": "Wallet",
+      "role": "Role",
+      "activity": "Activity",
+      "joined": "Joined",
+      "unnamed": "Unnamed",
+      "emailOnly": "Email only",
+      "counts": "{tokens} tokens · {projects} projects · {trades} trades",
+      "wallets": "Linked wallets",
+      "reason": "Reason (recorded in the audit log)",
+      "reactivate": "Reactivate",
+      "restrict": "Restrict",
+      "suspend": "Suspend",
+      "confirmSuspend": "Suspend this account? All of its sessions will be signed out.",
+      "statusNote": "Restricted accounts can sign in but cannot create projects or tokens. Suspended accounts cannot sign in. No action here can move a user's funds.",
+      "confirmRole": "Change this user's admin role?",
+      "noRole": "No admin role",
+      "sessions": "Active sessions ({n})",
+      "logins": "Recent sign-ins",
+      "ok": "OK",
+      "failed": "Failed",
+      "newDevice": "new device"
+    },
+    "roles": {
+      "create": "Create role",
+      "members": "{n} members",
+      "locked": "Super Admin always has every permission.",
+      "delete": "Delete role",
+      "confirmDelete": "Delete this role?",
+      "deleted": "Role deleted",
+      "name": "Name",
+      "description": "Description"
+    },
+    "perm": {
+      "admin_access": "Open the Admin Center",
+      "admin_users_view": "View users",
+      "admin_users_manage": "Restrict or suspend users",
+      "admin_roles_manage": "Manage roles and assign them",
+      "admin_projects_view": "View all projects",
+      "admin_projects_moderate": "Approve, reject, feature or suspend projects",
+      "admin_launches_manage": "Manage launches",
+      "admin_fees_view": "View fees",
+      "admin_fees_manage": "Change fees",
+      "admin_reports_view": "View and export reports",
+      "admin_settings_manage": "Manage platform settings and administrative vaults",
+      "admin_audit_view": "View and export the audit log"
+    },
+    "fees": {
+      "note": "Fees are charged only in flows that implement them and are always computed on the server. A fee with no treasury, or disabled, is zero.",
+      "names": {
+        "token_creation": "Token creation",
+        "trading_bps": "Trading (swap) fee",
+        "launchpad_listing": "Launchpad listing",
+        "launchpad_raise_bps": "Launchpad raise fee",
+        "treasury_service_bps": "Treasury service fee"
+      },
+      "implemented": "Active in product",
+      "notImplemented": "Not implemented",
+      "set": "Set fee",
+      "edit": "Edit",
+      "noRows": "Not configured — this fee is zero.",
+      "scope": "Scope",
+      "amount": "Amount",
+      "treasury": "Treasury",
+      "state": "State",
+      "updated": "Updated",
+      "allNetworks": "All networks",
+      "noTreasury": "No treasury",
+      "on": "On",
+      "off": "Off",
+      "dialogDesc": "A network-specific row overrides the all-networks row.",
+      "percent": "Fee (%)",
+      "sol": "Fee (SOL)",
+      "maxPct": "Maximum 5%",
+      "maxSol": "Maximum 10 SOL",
+      "treasuryHint": "Leave empty to use the FEE_TREASURY environment value.",
+      "enabled": "Enabled",
+      "confirm": "Change this fee? The change applies to new transactions immediately and is logged."
+    },
+    "projects": {
+      "project": "Project",
+      "owner": "Owner",
+      "network": "Network",
+      "updated": "Updated"
+    },
+    "reports": {
+      "kind": "Report",
+      "range": "Range",
+      "days": "{n} days",
+      "total": "in the last {n} days",
+      "day": "Day",
+      "value": "Value",
+      "kinds": {
+        "signups": "Sign-ups",
+        "tokens": "Tokens created",
+        "transactions": "Recorded transactions",
+        "trades": "Swaps",
+        "projects": "Projects submitted",
+        "fees": "Platform fees"
+      },
+      "desc": {
+        "signups": "New accounts per day (UTC).",
+        "tokens": "Token creations confirmed on-chain.",
+        "transactions": "All transactions recorded after on-chain verification.",
+        "trades": "User swap activity recorded through OZRAN. This is user volume, not revenue.",
+        "projects": "Projects created.",
+        "fees": "Platform fees verified on-chain as paid to the treasury."
+      }
+    },
+    "audit": {
+      "category": "Category",
+      "severity": "Severity",
+      "action": "Action",
+      "allCategories": "All categories",
+      "allSeverities": "All severities",
+      "time": "Time",
+      "actor": "Actor",
+      "target": "Target",
+      "details": "Details",
+      "system": "System"
     }
   }
 }
