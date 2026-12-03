@@ -10,10 +10,14 @@
   // Create it with: npx wrangler hyperdrive create ozran-db --connection-string="postgres://…"
   // then put the returned id here. For `npm run cf:preview`, set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
   // to your local database URL instead.
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "f1e252ace8dc41cd9764b518c9cb007e" }],
   // Non-secret settings. Secrets (SESSION_SECRET, S3_SECRET_ACCESS_KEY, RPC keys, …) go in with `npx wrangler secret put NAME`.
   "vars": {
     "NODE_ENV": "production",
-    "STORAGE_DRIVER": "s3"
+    "STORAGE_DRIVER": "s3",
+    "APP_URL": "https://ozran.nova-eb45ca.workers.dev",
+    "NEXT_PUBLIC_APP_URL": "https://ozran.nova-eb45ca.workers.dev",
+    "NEXT_PUBLIC_DEFAULT_NETWORK": "devnet",
+    "NEXT_PUBLIC_ENABLE_MAINNET": "true"
   }
 }
