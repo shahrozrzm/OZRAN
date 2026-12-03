@@ -17,7 +17,10 @@ export function flatten(t: Tree, prefix = "", out: Record<string, string> = {}) 
   }
   return out;
 }
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort().join(",");
+// ICU arguments only: `{name}` or `{name, plural|select|number…`. Plural branch
+// text such as `{One wallet}` is message text, not an argument.
+const placeholders = (s: string) =>
+  [...new Set([...s.matchAll(/\{\s*(\w+)\s*(?=[,}])/g)].map((m) => m[1]))].sort().join(",");
 const load = (l: string) => JSON.parse(readFileSync(path.join(DIR, `${l}.json`), "utf8")) as Tree;
 
 export function checkLocales() {
