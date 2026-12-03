@@ -1719,156 +1719,156 @@
     }
   },
   "analytics": {
-    "title": "Analytics",
-    "description": "Market structure from live provider data, and your own activity on OZRAN.",
-    "market": "Market",
-    "mine": "My activity",
-    "signIn": "Sign in to see your activity",
-    "signInDesc": "Your analytics are built from swaps and transactions you recorded through OZRAN.",
-    "noData": "Market data is unavailable right now",
-    "degraded": "Some market providers are degraded. Figures may be incomplete.",
-    "trackedTokens": "Tokens in snapshot",
-    "topSnapshot": "Top Solana tokens by the provider",
-    "combinedMcap": "Combined market cap",
-    "combinedVolume": "Combined 24h volume",
-    "breadth": "Advancing tokens (24h)",
-    "breadthSub": "Tokens up vs. tokens with 24h data",
-    "mcapShare": "Market cap share",
-    "changeDist": "24h change distribution",
-    "changeDistSub": "Number of tokens per price-change range",
-    "gainers": "Top gainers (24h)",
-    "losers": "Top decliners (24h)",
-    "turnover": "Highest turnover",
-    "turnoverSub": "24h volume as % of market cap (market cap above $1M)",
-    "marketNote": "Computed in your browser from the latest provider snapshot. Not investment advice; high turnover or price change says nothing about a token's safety.",
-    "range": "Range",
-    "days": "{n} days",
+    "title": "Analítica",
+    "description": "Estructura del mercado a partir de datos en vivo de proveedores y tu propia actividad en OZRAN.",
+    "market": "Mercado",
+    "mine": "Mi actividad",
+    "signIn": "Inicia sesión para ver tu actividad",
+    "signInDesc": "Tu analítica se basa en los swaps y transacciones que registraste a través de OZRAN.",
+    "noData": "Los datos de mercado no están disponibles ahora",
+    "degraded": "Algunos proveedores de mercado están degradados. Las cifras pueden estar incompletas.",
+    "trackedTokens": "Tokens en la instantánea",
+    "topSnapshot": "Principales tokens de Solana según el proveedor",
+    "combinedMcap": "Capitalización combinada",
+    "combinedVolume": "Volumen combinado 24 h",
+    "breadth": "Tokens al alza (24 h)",
+    "breadthSub": "Tokens al alza frente a tokens con datos de 24 h",
+    "mcapShare": "Cuota de capitalización",
+    "changeDist": "Distribución del cambio en 24 h",
+    "changeDistSub": "Número de tokens por rango de variación de precio",
+    "gainers": "Mayores subidas (24 h)",
+    "losers": "Mayores caídas (24 h)",
+    "turnover": "Mayor rotación",
+    "turnoverSub": "Volumen de 24 h como % de la capitalización (capitalización superior a $1M)",
+    "marketNote": "Calculado en tu navegador a partir de la última instantánea del proveedor. No es asesoramiento de inversión; una rotación alta o un cambio de precio no dicen nada sobre la seguridad de un token.",
+    "range": "Rango",
+    "days": "{n} días",
     "swaps": "Swaps",
-    "swapVolume": "Swap volume",
-    "atRecord": "USD value at time of recording",
-    "tokensCreated": "Tokens created",
-    "successRate": "Transaction success",
-    "ofTx": "of {n} recorded",
-    "noActivity": "No activity in this range",
-    "noActivityDesc": "Swaps, token creations and vault actions you complete through OZRAN appear here.",
-    "swapsPerDay": "Swaps per day (UTC)",
-    "txByKind": "Transactions by type",
-    "topTokens": "Most traded tokens",
+    "swapVolume": "Volumen de swaps",
+    "atRecord": "Valor en USD en el momento del registro",
+    "tokensCreated": "Tokens creados",
+    "successRate": "Éxito de transacciones",
+    "ofTx": "de {n} registradas",
+    "noActivity": "No hay actividad en este rango",
+    "noActivityDesc": "Aquí aparecen los swaps, creaciones de tokens y acciones de bóvedas que completes a través de OZRAN.",
+    "swapsPerDay": "Swaps por día (UTC)",
+    "txByKind": "Transacciones por tipo",
+    "topTokens": "Tokens más negociados",
     "timesTraded": "{n} swaps",
-    "mineNote": "Only activity verified on-chain and recorded through OZRAN is included. Activity from other apps using the same wallet is not counted."
+    "mineNote": "Solo se incluye la actividad verificada on-chain y registrada a través de OZRAN. No se cuenta la actividad de otras apps con la misma wallet."
   },
   "site": {
-    "updated": "Last updated {date}",
-    "draftLegal": "This document is a working draft provided for transparency. It has not yet been reviewed by legal counsel and may change before public launch.",
-    "onThisPage": "On this page",
+    "updated": "Última actualización: {date}",
+    "draftLegal": "Este documento es un borrador de trabajo publicado por transparencia. Aún no ha sido revisado por asesores legales y puede cambiar antes del lanzamiento público.",
+    "onThisPage": "En esta página",
     "about": {
-      "title": "About OZRAN",
-      "description": "No empty promises. Just the vision.",
+      "title": "Acerca de OZRAN",
+      "description": "Sin promesas vacías. Solo la visión.",
       "sections": {
         "mission": {
-          "h": "What OZRAN is",
-          "body": "OZRAN is a non-custodial Solana platform that brings market data, token tooling, a project registry, trading and multisig treasury management into one interface.\n\nEvery transaction is built in the open, shown to you before signing, and signed only in your own wallet. OZRAN never asks for, receives or stores seed phrases or private keys."
+          "h": "Qué es OZRAN",
+          "body": "OZRAN es una plataforma no custodial de Solana que reúne en una sola interfaz datos de mercado, herramientas para tokens, un registro de proyectos, trading y gestión de tesorerías multifirma.\n\nCada transacción se construye a la vista, se te muestra antes de firmar y solo se firma en tu propia wallet. OZRAN nunca pide, recibe ni almacena frases semilla ni claves privadas."
         },
         "principles": {
-          "h": "Principles",
-          "body": "Evidence over claims: indicators come from on-chain data or named providers, and their limits are stated next to them.\n\nNo silent defaults: platform fees are configured explicitly, shown before you sign, and zero when not configured.\n\nHonest status: features that are planned or not yet audited are labelled that way. Nothing is shown as live until it is."
+          "h": "Principios",
+          "body": "Pruebas antes que afirmaciones: los indicadores provienen de datos on-chain o de proveedores identificados, y sus límites se indican junto a ellos.\n\nSin valores ocultos por defecto: las comisiones de la plataforma se configuran de forma explícita, se muestran antes de firmar y son cero si no están configuradas.\n\nEstado honesto: las funciones planificadas o aún no auditadas se etiquetan como tales. Nada se muestra como activo hasta que lo está."
         },
         "notDo": {
-          "h": "What OZRAN does not do",
-          "body": "OZRAN does not hold user funds, does not run a token sale contract today, does not lock or verify liquidity locks, and does not rate tokens as safe or unsafe. Wallet analysis describes public on-chain activity and does not identify people."
+          "h": "Lo que OZRAN no hace",
+          "body": "OZRAN no custodia fondos de usuarios, hoy no opera un contrato de venta de tokens, no bloquea liquidez ni verifica bloqueos de liquidez y no califica tokens como seguros o inseguros. El análisis de wallets describe actividad pública on-chain y no identifica a personas."
         },
         "community": {
-          "h": "Community",
-          "body": "Follow announcements on X (@THEOZRAN) and join the Telegram community (OZRANOfficial). These are the only official channels; OZRAN staff will never message you first asking for funds or wallet access."
+          "h": "Comunidad",
+          "body": "Sigue los anuncios en X (@THEOZRAN) y únete a la comunidad de Telegram (OZRANOfficial). Son los únicos canales oficiales; el equipo de OZRAN nunca te escribirá primero para pedirte fondos o acceso a tu wallet."
         }
       }
     },
     "contact": {
-      "title": "Contact",
-      "description": "How to reach the OZRAN team.",
-      "community": "Community and announcements",
-      "x": "Follow @THEOZRAN on X",
-      "telegram": "Join the Telegram community",
-      "support": "Support",
-      "supportBody": "For account issues, post in the Telegram community or email the support address below. Never share your seed phrase or private key — no one from OZRAN will ever ask for it.",
-      "email": "Email",
-      "noEmail": "A support email address has not been published yet. Use the community channels above.",
-      "security": "Security disclosures",
-      "securityBody": "Found a vulnerability? Report it privately to the security address. Please do not test against other users' accounts or funds.",
-      "scam": "Scam warning",
-      "scamBody": "OZRAN will never DM you first, offer airdrops in private messages, or ask you to \"validate\" or \"sync\" your wallet. Treat any such message as a scam."
+      "title": "Contacto",
+      "description": "Cómo contactar con el equipo de OZRAN.",
+      "community": "Comunidad y anuncios",
+      "x": "Sigue a @THEOZRAN en X",
+      "telegram": "Únete a la comunidad de Telegram",
+      "support": "Soporte",
+      "supportBody": "Para problemas con tu cuenta, escribe en la comunidad de Telegram o envía un correo a la dirección de soporte de abajo. Nunca compartas tu frase semilla ni tu clave privada: nadie de OZRAN te la pedirá jamás.",
+      "email": "Correo electrónico",
+      "noEmail": "Aún no se ha publicado una dirección de correo de soporte. Usa los canales de la comunidad indicados arriba.",
+      "security": "Divulgación de seguridad",
+      "securityBody": "¿Encontraste una vulnerabilidad? Repórtala en privado a la dirección de seguridad. No hagas pruebas contra cuentas o fondos de otros usuarios.",
+      "scam": "Aviso sobre estafas",
+      "scamBody": "OZRAN nunca te escribirá primero por mensaje directo, ni ofrecerá airdrops por mensajes privados, ni te pedirá que \"valides\" o \"sincronices\" tu wallet. Considera estafa cualquier mensaje así."
     },
     "fees": {
-      "title": "Platform fees",
-      "description": "Every fee OZRAN can charge, and its current value. Read directly from the live fee configuration.",
-      "networkFees": "Solana network fees and priority fees are paid to the network validators, not to OZRAN. They are shown in your wallet before you sign.",
-      "fee": "Fee",
+      "title": "Comisiones de la plataforma",
+      "description": "Cada comisión que OZRAN puede cobrar y su valor actual, leídos directamente de la configuración de comisiones en vivo.",
+      "networkFees": "Las comisiones de red y de prioridad de Solana se pagan a los validadores de la red, no a OZRAN. Tu wallet las muestra antes de firmar.",
+      "fee": "Comisión",
       "devnet": "Devnet",
       "mainnet": "Mainnet",
-      "notCharged": "Not charged",
-      "notImplemented": "Not implemented",
+      "notCharged": "No se cobra",
+      "notImplemented": "No implementada",
       "names": {
-        "token_creation": "Token creation",
-        "trading_bps": "Swaps and limit orders",
-        "launchpad_listing": "Launchpad listing",
-        "launchpad_raise_bps": "Launchpad raise",
-        "treasury_service_bps": "Vault (treasury) service"
+        "token_creation": "Creación de tokens",
+        "trading_bps": "Swaps y órdenes límite",
+        "launchpad_listing": "Listado en el Launchpad",
+        "launchpad_raise_bps": "Recaudación en el Launchpad",
+        "treasury_service_bps": "Servicio de bóvedas (tesorería)"
       },
       "notes": {
-        "token_creation": "A fixed SOL amount added as a separate transfer instruction to the creation transaction. Shown before you sign.",
-        "trading_bps": "No OZRAN fee is added to Jupiter swaps or limit orders. Route and DEX fees set by Jupiter and the pools still apply.",
-        "launchpad_listing": "Submitting a project is free.",
-        "launchpad_raise_bps": "No sale contract is active, so no raise fee exists.",
-        "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing."
+        "token_creation": "Un importe fijo en SOL que se añade como instrucción de transferencia independiente a la transacción de creación. Se muestra antes de firmar.",
+        "trading_bps": "OZRAN no añade ninguna comisión a los swaps ni a las órdenes límite de Jupiter. Siguen aplicándose las comisiones de ruta y DEX que fijan Jupiter y los pools.",
+        "launchpad_listing": "Enviar un proyecto es gratis.",
+        "launchpad_raise_bps": "No hay ningún contrato de venta activo, así que no existe comisión de recaudación.",
+        "treasury_service_bps": "Las bóvedas multifirma de Squads no tienen comisión de OZRAN. El programa de Squads puede cobrar su propia comisión de creación, que se muestra antes de firmar."
       },
-      "rentNote": "Creating accounts on Solana requires a refundable or non-refundable rent deposit depending on the account. Rent is paid to the account, not to OZRAN."
+      "rentNote": "Crear cuentas en Solana requiere un depósito de renta, reembolsable o no según la cuenta. La renta se paga a la cuenta, no a OZRAN."
     },
     "status": {
-      "title": "Network status",
-      "description": "Live health of the services OZRAN depends on.",
-      "checking": "Checking…",
-      "operational": "Operational",
-      "degraded": "Degraded",
-      "down": "Unavailable",
-      "notConfigured": "Not configured",
+      "title": "Estado de la red",
+      "description": "Estado en vivo de los servicios de los que depende OZRAN.",
+      "checking": "Comprobando…",
+      "operational": "Operativo",
+      "degraded": "Degradado",
+      "down": "No disponible",
+      "notConfigured": "No configurado",
       "services": {
-        "database": "Platform database",
-        "rpcDevnet": "Solana RPC (Devnet)",
-        "rpcMainnet": "Solana RPC (Mainnet)",
-        "jupiter": "Jupiter (prices and swaps)",
-        "dexscreener": "DexScreener (pairs)",
-        "coingecko": "CoinGecko (majors)"
+        "database": "Base de datos de la plataforma",
+        "rpcDevnet": "RPC de Solana (Devnet)",
+        "rpcMainnet": "RPC de Solana (Mainnet)",
+        "jupiter": "Jupiter (precios y swaps)",
+        "dexscreener": "DexScreener (pares)",
+        "coingecko": "CoinGecko (principales)"
       },
       "latency": "{ms} ms",
       "slot": "Slot {slot}",
-      "checkedAt": "Checked {time}",
-      "refresh": "Refresh",
-      "note": "Checks run from OZRAN's servers when this page loads and every 30 seconds. An outage of a third-party provider affects only the features that use it."
+      "checkedAt": "Comprobado {time}",
+      "refresh": "Actualizar",
+      "note": "Las comprobaciones se ejecutan desde los servidores de OZRAN al cargar esta página y cada 30 segundos. Una caída de un proveedor externo solo afecta a las funciones que lo usan."
     },
     "legal": {
       "terms": {
-        "title": "Terms of Service",
-        "description": "The rules for using OZRAN.",
+        "title": "Términos del servicio",
+        "description": "Las reglas para usar OZRAN.",
         "sections": {
           "acceptance": {
-            "h": "1. Acceptance",
-            "body": "By accessing OZRAN you agree to these terms. If you do not agree, do not use the platform."
+            "h": "1. Aceptación",
+            "body": "Al acceder a OZRAN aceptas estos términos. Si no estás de acuerdo, no uses la plataforma."
           },
           "service": {
-            "h": "2. The service",
-            "body": "OZRAN provides software interfaces for reading public blockchain data and for building Solana transactions that you sign yourself. OZRAN is not a broker, exchange, custodian, investment adviser or bank."
+            "h": "2. El servicio",
+            "body": "OZRAN ofrece interfaces de software para leer datos públicos de blockchain y para construir transacciones de Solana que firmas tú. OZRAN no es un bróker, exchange, custodio, asesor de inversiones ni banco."
           },
           "noncustodial": {
-            "h": "3. Non-custodial use",
-            "body": "You control your wallet and keys. OZRAN cannot access, freeze, recover or reverse your assets or transactions. Signed transactions on Solana are final."
+            "h": "3. Uso no custodial",
+            "body": "Tú controlas tu wallet y tus claves. OZRAN no puede acceder, congelar, recuperar ni revertir tus activos o transacciones. Las transacciones firmadas en Solana son definitivas."
           },
           "eligibility": {
-            "h": "4. Eligibility",
-            "body": "You are responsible for ensuring your use is lawful where you live. OZRAN may restrict access in jurisdictions where offering the service is not permitted."
+            "h": "4. Elegibilidad",
+            "body": "Eres responsable de asegurarte de que tu uso sea legal donde vives. OZRAN puede restringir el acceso en jurisdicciones donde no esté permitido ofrecer el servicio."
           },
           "conduct": {
-            "h": "5. Prohibited conduct",
-            "body": "Do not use OZRAN to defraud others, misrepresent a project, impersonate people or organisations, manipulate markets, launder funds, or attack the platform or its users. Projects that do so may be rejected or suspended."
+            "h": "5. Conductas prohibidas",
+            "body": "No uses OZRAN para defraudar a otros, tergiversar un proyecto, suplantar a personas u organizaciones, manipular mercados, blanquear fondos ni atacar la plataforma o a sus usuarios. Los proyectos que lo hagan pueden ser rechazados o suspendidos."
           },
           "projects": {
             "h": "6. Third-party projects and tokens",

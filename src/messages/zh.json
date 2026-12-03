@@ -1719,156 +1719,156 @@
     }
   },
   "analytics": {
-    "title": "Analytics",
-    "description": "Market structure from live provider data, and your own activity on OZRAN.",
-    "market": "Market",
-    "mine": "My activity",
-    "signIn": "Sign in to see your activity",
-    "signInDesc": "Your analytics are built from swaps and transactions you recorded through OZRAN.",
-    "noData": "Market data is unavailable right now",
-    "degraded": "Some market providers are degraded. Figures may be incomplete.",
-    "trackedTokens": "Tokens in snapshot",
-    "topSnapshot": "Top Solana tokens by the provider",
-    "combinedMcap": "Combined market cap",
-    "combinedVolume": "Combined 24h volume",
-    "breadth": "Advancing tokens (24h)",
-    "breadthSub": "Tokens up vs. tokens with 24h data",
-    "mcapShare": "Market cap share",
-    "changeDist": "24h change distribution",
-    "changeDistSub": "Number of tokens per price-change range",
-    "gainers": "Top gainers (24h)",
-    "losers": "Top decliners (24h)",
-    "turnover": "Highest turnover",
-    "turnoverSub": "24h volume as % of market cap (market cap above $1M)",
-    "marketNote": "Computed in your browser from the latest provider snapshot. Not investment advice; high turnover or price change says nothing about a token's safety.",
-    "range": "Range",
-    "days": "{n} days",
-    "swaps": "Swaps",
-    "swapVolume": "Swap volume",
-    "atRecord": "USD value at time of recording",
-    "tokensCreated": "Tokens created",
-    "successRate": "Transaction success",
-    "ofTx": "of {n} recorded",
-    "noActivity": "No activity in this range",
-    "noActivityDesc": "Swaps, token creations and vault actions you complete through OZRAN appear here.",
-    "swapsPerDay": "Swaps per day (UTC)",
-    "txByKind": "Transactions by type",
-    "topTokens": "Most traded tokens",
-    "timesTraded": "{n} swaps",
-    "mineNote": "Only activity verified on-chain and recorded through OZRAN is included. Activity from other apps using the same wallet is not counted."
+    "title": "数据分析",
+    "description": "基于实时数据的市场结构，以及你在 OZRAN 上的动态。",
+    "market": "市场",
+    "mine": "我的动态",
+    "signIn": "登录以查看你的动态",
+    "signInDesc": "你的分析数据基于你通过 OZRAN 记录的兑换和交易。",
+    "noData": "市场数据当前不可用",
+    "degraded": "部分市场数据提供方服务降级。数据可能不完整。",
+    "trackedTokens": "快照中的代币",
+    "topSnapshot": "数据提供方列出的头部 Solana 代币",
+    "combinedMcap": "合计市值",
+    "combinedVolume": "合计 24h 成交量",
+    "breadth": "上涨代币（24h）",
+    "breadthSub": "上涨代币数 / 有 24h 数据的代币数",
+    "mcapShare": "市值占比",
+    "changeDist": "24h 涨跌分布",
+    "changeDistSub": "各涨跌幅区间的代币数量",
+    "gainers": "涨幅榜（24h）",
+    "losers": "跌幅榜（24h）",
+    "turnover": "换手率最高",
+    "turnoverSub": "24h 成交量占市值的百分比（市值超过 100 万美元）",
+    "marketNote": "基于最新的数据快照在你的浏览器中计算。不构成投资建议；高换手率或价格变动并不能说明代币是否安全。",
+    "range": "时间范围",
+    "days": "{n} 天",
+    "swaps": "兑换",
+    "swapVolume": "兑换量",
+    "atRecord": "记录时的美元价值",
+    "tokensCreated": "已创建代币",
+    "successRate": "交易成功率",
+    "ofTx": "共记录 {n} 笔",
+    "noActivity": "此时间范围内没有动态",
+    "noActivityDesc": "你通过 OZRAN 完成的兑换、代币创建和金库操作会显示在这里。",
+    "swapsPerDay": "每日兑换次数（UTC）",
+    "txByKind": "按类型统计的交易",
+    "topTokens": "交易最多的代币",
+    "timesTraded": "{n} 次兑换",
+    "mineNote": "仅包含经链上验证并通过 OZRAN 记录的动态。使用同一钱包在其他应用中的动态不计入。"
   },
   "site": {
-    "updated": "Last updated {date}",
-    "draftLegal": "This document is a working draft provided for transparency. It has not yet been reviewed by legal counsel and may change before public launch.",
-    "onThisPage": "On this page",
+    "updated": "最后更新于 {date}",
+    "draftLegal": "本文件是出于透明目的提供的工作草案。它尚未经过法律顾问审阅，在公开上线前可能会变更。",
+    "onThisPage": "本页内容",
     "about": {
-      "title": "About OZRAN",
-      "description": "No empty promises. Just the vision.",
+      "title": "关于 OZRAN",
+      "description": "不画大饼，只有愿景。",
       "sections": {
         "mission": {
-          "h": "What OZRAN is",
-          "body": "OZRAN is a non-custodial Solana platform that brings market data, token tooling, a project registry, trading and multisig treasury management into one interface.\n\nEvery transaction is built in the open, shown to you before signing, and signed only in your own wallet. OZRAN never asks for, receives or stores seed phrases or private keys."
+          "h": "OZRAN 是什么",
+          "body": "OZRAN 是一个非托管的 Solana 平台，将市场数据、代币工具、项目库、交易和多签资金库管理整合到同一个界面中。\n\n每笔交易都公开构建，在签名前向你展示，并且只在你自己的钱包中签名。OZRAN 绝不会索要、接收或存储助记词或私钥。"
         },
         "principles": {
-          "h": "Principles",
-          "body": "Evidence over claims: indicators come from on-chain data or named providers, and their limits are stated next to them.\n\nNo silent defaults: platform fees are configured explicitly, shown before you sign, and zero when not configured.\n\nHonest status: features that are planned or not yet audited are labelled that way. Nothing is shown as live until it is."
+          "h": "原则",
+          "body": "证据重于说法：指标来自链上数据或具名的数据提供方，其局限会一并注明。\n\n没有隐性默认：平台费用需明确配置，在你签名前展示，未配置时为零。\n\n如实标注状态：计划中或尚未审计的功能会如实标注。在真正上线之前，任何功能都不会显示为已上线。"
         },
         "notDo": {
-          "h": "What OZRAN does not do",
-          "body": "OZRAN does not hold user funds, does not run a token sale contract today, does not lock or verify liquidity locks, and does not rate tokens as safe or unsafe. Wallet analysis describes public on-chain activity and does not identify people."
+          "h": "OZRAN 不做什么",
+          "body": "OZRAN 不持有用户资金，目前不运行代币发售合约，不锁定流动性也不验证流动性锁定，也不会将代币评为安全或不安全。钱包分析描述的是公开的链上活动，不识别具体个人。"
         },
         "community": {
-          "h": "Community",
-          "body": "Follow announcements on X (@THEOZRAN) and join the Telegram community (OZRANOfficial). These are the only official channels; OZRAN staff will never message you first asking for funds or wallet access."
+          "h": "社区",
+          "body": "在 X 上关注公告（@THEOZRAN），并加入 Telegram 社区（OZRANOfficial）。这是仅有的官方渠道；OZRAN 工作人员绝不会主动私信你索要资金或钱包访问权限。"
         }
       }
     },
     "contact": {
-      "title": "Contact",
-      "description": "How to reach the OZRAN team.",
-      "community": "Community and announcements",
-      "x": "Follow @THEOZRAN on X",
-      "telegram": "Join the Telegram community",
-      "support": "Support",
-      "supportBody": "For account issues, post in the Telegram community or email the support address below. Never share your seed phrase or private key — no one from OZRAN will ever ask for it.",
-      "email": "Email",
-      "noEmail": "A support email address has not been published yet. Use the community channels above.",
-      "security": "Security disclosures",
-      "securityBody": "Found a vulnerability? Report it privately to the security address. Please do not test against other users' accounts or funds.",
-      "scam": "Scam warning",
-      "scamBody": "OZRAN will never DM you first, offer airdrops in private messages, or ask you to \"validate\" or \"sync\" your wallet. Treat any such message as a scam."
+      "title": "联系我们",
+      "description": "如何联系 OZRAN 团队。",
+      "community": "社区与公告",
+      "x": "在 X 上关注 @THEOZRAN",
+      "telegram": "加入 Telegram 社区",
+      "support": "支持",
+      "supportBody": "如有账户问题，请在 Telegram 社区发帖或发送邮件至下方的支持邮箱。切勿分享你的助记词或私钥——OZRAN 的任何人都不会向你索要。",
+      "email": "邮箱",
+      "noEmail": "尚未公布支持邮箱。请使用上方的社区渠道。",
+      "security": "安全漏洞披露",
+      "securityBody": "发现漏洞？请私下报告至安全邮箱。请勿针对其他用户的账户或资金进行测试。",
+      "scam": "防诈骗提醒",
+      "scamBody": "OZRAN 绝不会主动私信你、在私信中提供空投，或要求你“验证”或“同步”钱包。任何此类消息都应视为诈骗。"
     },
     "fees": {
-      "title": "Platform fees",
-      "description": "Every fee OZRAN can charge, and its current value. Read directly from the live fee configuration.",
-      "networkFees": "Solana network fees and priority fees are paid to the network validators, not to OZRAN. They are shown in your wallet before you sign.",
-      "fee": "Fee",
+      "title": "平台费用",
+      "description": "OZRAN 可能收取的每一项费用及其当前数值，直接读取自实时费用配置。",
+      "networkFees": "Solana 网络费和优先费支付给网络验证者，而不是 OZRAN。它们会在你签名前显示在钱包中。",
+      "fee": "费用",
       "devnet": "Devnet",
       "mainnet": "Mainnet",
-      "notCharged": "Not charged",
-      "notImplemented": "Not implemented",
+      "notCharged": "不收取",
+      "notImplemented": "未实现",
       "names": {
-        "token_creation": "Token creation",
-        "trading_bps": "Swaps and limit orders",
-        "launchpad_listing": "Launchpad listing",
-        "launchpad_raise_bps": "Launchpad raise",
-        "treasury_service_bps": "Vault (treasury) service"
+        "token_creation": "代币创建",
+        "trading_bps": "兑换与限价单",
+        "launchpad_listing": "Launchpad 上架",
+        "launchpad_raise_bps": "Launchpad 募资",
+        "treasury_service_bps": "金库（资金库）服务"
       },
       "notes": {
-        "token_creation": "A fixed SOL amount added as a separate transfer instruction to the creation transaction. Shown before you sign.",
-        "trading_bps": "No OZRAN fee is added to Jupiter swaps or limit orders. Route and DEX fees set by Jupiter and the pools still apply.",
-        "launchpad_listing": "Submitting a project is free.",
-        "launchpad_raise_bps": "No sale contract is active, so no raise fee exists.",
-        "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing."
+        "token_creation": "一笔固定的 SOL 金额，以单独的转账指令加入创建交易中。签名前会显示。",
+        "trading_bps": "OZRAN 不会对 Jupiter 兑换或限价单额外收费。Jupiter 和各流动性池设定的路由及 DEX 费用仍然适用。",
+        "launchpad_listing": "提交项目是免费的。",
+        "launchpad_raise_bps": "目前没有生效的发售合约，因此不存在募资费。",
+        "treasury_service_bps": "Squads 多签金库不收取 OZRAN 费用。Squads 程序可能收取其自身的创建费用，签名前会显示。"
       },
-      "rentNote": "Creating accounts on Solana requires a refundable or non-refundable rent deposit depending on the account. Rent is paid to the account, not to OZRAN."
+      "rentNote": "在 Solana 上创建账户需要缴纳租金押金，根据账户类型可退还或不可退还。租金支付给账户本身，而不是 OZRAN。"
     },
     "status": {
-      "title": "Network status",
-      "description": "Live health of the services OZRAN depends on.",
-      "checking": "Checking…",
-      "operational": "Operational",
-      "degraded": "Degraded",
-      "down": "Unavailable",
-      "notConfigured": "Not configured",
+      "title": "网络状态",
+      "description": "OZRAN 所依赖服务的实时健康状况。",
+      "checking": "检查中…",
+      "operational": "运行正常",
+      "degraded": "服务降级",
+      "down": "不可用",
+      "notConfigured": "未配置",
       "services": {
-        "database": "Platform database",
-        "rpcDevnet": "Solana RPC (Devnet)",
-        "rpcMainnet": "Solana RPC (Mainnet)",
-        "jupiter": "Jupiter (prices and swaps)",
-        "dexscreener": "DexScreener (pairs)",
-        "coingecko": "CoinGecko (majors)"
+        "database": "平台数据库",
+        "rpcDevnet": "Solana RPC（Devnet）",
+        "rpcMainnet": "Solana RPC（Mainnet）",
+        "jupiter": "Jupiter（价格与兑换）",
+        "dexscreener": "DexScreener（交易对）",
+        "coingecko": "CoinGecko（主流资产）"
       },
-      "latency": "{ms} ms",
+      "latency": "{ms} 毫秒",
       "slot": "Slot {slot}",
-      "checkedAt": "Checked {time}",
-      "refresh": "Refresh",
-      "note": "Checks run from OZRAN's servers when this page loads and every 30 seconds. An outage of a third-party provider affects only the features that use it."
+      "checkedAt": "检查于 {time}",
+      "refresh": "刷新",
+      "note": "检查在页面加载时以及之后每 30 秒从 OZRAN 服务器发起。第三方提供方的故障只影响使用该服务的功能。"
     },
     "legal": {
       "terms": {
-        "title": "Terms of Service",
-        "description": "The rules for using OZRAN.",
+        "title": "服务条款",
+        "description": "使用 OZRAN 的规则。",
         "sections": {
           "acceptance": {
-            "h": "1. Acceptance",
-            "body": "By accessing OZRAN you agree to these terms. If you do not agree, do not use the platform."
+            "h": "1. 接受条款",
+            "body": "访问 OZRAN 即表示你同意这些条款。如果你不同意，请不要使用本平台。"
           },
           "service": {
-            "h": "2. The service",
-            "body": "OZRAN provides software interfaces for reading public blockchain data and for building Solana transactions that you sign yourself. OZRAN is not a broker, exchange, custodian, investment adviser or bank."
+            "h": "2. 服务内容",
+            "body": "OZRAN 提供用于读取公开区块链数据以及构建由你自己签名的 Solana 交易的软件界面。OZRAN 不是经纪商、交易所、托管机构、投资顾问或银行。"
           },
           "noncustodial": {
-            "h": "3. Non-custodial use",
-            "body": "You control your wallet and keys. OZRAN cannot access, freeze, recover or reverse your assets or transactions. Signed transactions on Solana are final."
+            "h": "3. 非托管使用",
+            "body": "你掌控自己的钱包和密钥。OZRAN 无法访问、冻结、找回或撤销你的资产或交易。Solana 上已签名的交易是最终的。"
           },
           "eligibility": {
-            "h": "4. Eligibility",
-            "body": "You are responsible for ensuring your use is lawful where you live. OZRAN may restrict access in jurisdictions where offering the service is not permitted."
+            "h": "4. 使用资格",
+            "body": "你有责任确保自己在所在地的使用是合法的。在不允许提供本服务的司法辖区，OZRAN 可能会限制访问。"
           },
           "conduct": {
-            "h": "5. Prohibited conduct",
-            "body": "Do not use OZRAN to defraud others, misrepresent a project, impersonate people or organisations, manipulate markets, launder funds, or attack the platform or its users. Projects that do so may be rejected or suspended."
+            "h": "5. 禁止行为",
+            "body": "不得利用 OZRAN 诈骗他人、虚假陈述项目、冒充个人或组织、操纵市场、洗钱，或攻击平台及其用户。从事此类行为的项目可能会被拒绝或暂停。"
           },
           "projects": {
             "h": "6. Third-party projects and tokens",
