@@ -698,7 +698,8 @@
       "txStatus": "Transaction status",
       "security": "Security alerts",
       "email": "Email notifications",
-      "emailHint": "Requires a linked email and email delivery configured on this deployment."
+      "emailHint": "Requires a linked email and email delivery configured on this deployment.",
+      "notYetAvailable": "Not yet available. This notification type is planned and is not sent today."
     },
     "trading": {
       "slippage": "Default slippage",

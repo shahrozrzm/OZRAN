@@ -289,7 +289,11 @@ function NotificationsTab({ settings, save }: { settings: Settings | null; save:
   return (
     <Card>
       <CardContent>
-        {rows.map(([k, label]) => <Row key={k} title={t(label)}><Switch checked={!!settings[k]} onCheckedChange={(v) => save({ [k]: v })} aria-label={t(label)} /></Row>)}
+        {rows.map(([k, label]) => {
+          // These notification types have no sender yet; the switch is shown disabled instead of implying they work.
+          const unavailable = k === "notifyPriceAlerts" || k === "notifyLaunchpad";
+          return <Row key={k} title={t(label)} hint={unavailable ? t("notYetAvailable") : undefined}><Switch checked={!unavailable && !!settings[k]} disabled={unavailable} onCheckedChange={(v) => save({ [k]: v })} aria-label={t(label)} /></Row>;
+        })}
         <Row title={t("email")} hint={t("emailHint")}><Switch checked={!!settings.emailNotifications} onCheckedChange={(v) => save({ emailNotifications: v })} aria-label={t("email")} /></Row>
       </CardContent>
     </Card>

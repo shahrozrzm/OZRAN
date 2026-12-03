@@ -1,0 +1,77 @@
+# OZRAN
+
+**No empty promises. Just the vision.** · $OZRN
+
+OZRAN is a non-custodial, all-in-one Solana platform: live market data and scanners, a token creator, a moderated launchpad registry, Jupiter trading, Squads multisig vaults, portfolio and analytics, and an admin control center. It ships in English, 中文, Español and العربية (right-to-left), with dark and light themes.
+
+- X: <https://x.com/THEOZRAN>
+- Telegram: <https://t.me/OZRANOfficial>
+
+## Ground rules the code enforces
+
+- **Keys stay in the wallet.** No endpoint, form or log accepts a seed phrase or a private key. The server returns *unsigned* transactions; the user's wallet signs them.
+- **The chain is the source of truth.** Token creations, swaps, authority changes and vault registrations are recorded only after the server reads the confirmed transaction or account from Solana.
+- **No browser-supplied money values.** Quotes are fetched again on the server, and fees are computed on the server from the admin fee table. With no fee configured, the fee is zero.
+- **No fabricated data.** No hardcoded prices, sample charts or invented signatures. When a provider is down, the UI says so.
+- **No safety verdicts.** Scanners show indicators with their limits. Liquidity locks are always shown as *not verified*. Wallet analysis never claims to identify people.
+- **Unfinished means unavailable.** Launchpad contributions are disabled until an audited sale program exists. Roadmap items stay *in progress* until they are released.
+
+## Stack
+
+- **App:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, next-intl, next-themes, Motion, Radix UI.
+- **Data:** PostgreSQL with Prisma 7 (`@prisma/adapter-pg`).
+- **Solana:** `@solana/web3.js`, SPL Token / Token-2022, Metaplex Token Metadata, Wallet Standard adapters, Squads v4 (`@sqds/multisig`), Jupiter Swap and Trigger APIs.
+- **Market data:** Jupiter, DexScreener, GeckoTerminal and CoinGecko, plus optional Birdeye and Helius.
+- **Tests:** Vitest, LiteSVM (real program binaries, in process) and Playwright.
+
+## Quick start
+
+Requirements: Node.js 22+ and PostgreSQL 14+.
+
+```bash
+cp .env.example .env            # fill DATABASE_URL and SESSION_SECRET at minimum
+npm install                     # also runs prisma generate
+npx prisma migrate deploy       # create the schema
+npm run db:seed                 # built-in admin roles (grants nothing)
+npm run dev                     # http://localhost:3000
+```
+
+To become an administrator, put your wallet address in `ADMIN_WALLETS` before you sign in.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js development, production build, production server |
+| `npm run lint` · `npm run typecheck` | ESLint (zero warnings) · `tsc --noEmit` |
+| `npm test` | Unit and LiteSVM integration tests (Vitest) |
+| `npm run test:e2e` | Playwright end-to-end tests (desktop and mobile) |
+| `npm run i18n:check` | Key, placeholder and emptiness parity across all locales |
+| `npx tsx scripts/fetch-programs.ts` | Download program binaries for the LiteSVM tests into `.cache/` |
+| `npx tsx scripts/gen-openapi.ts` | Regenerate `src/openapi/openapi.json`; a test fails if it is stale |
+| `npx tsx scripts/devnet-create-token.ts` | Real devnet token creation end to end (needs a funded `DEVNET_SECRET`) |
+
+The LiteSVM integration tests run against the real Metaplex Token Metadata and Squads v4 program binaries. Download them once with `npx tsx scripts/fetch-programs.ts` (read-only mainnet RPC). Without them, those tests are skipped.
+
+## Layout
+
+```
+src/app/[locale]/(site)    public pages: landing, about, docs, roadmap, faq, contact, legal, fees, status
+src/app/[locale]/app       the application (market, scanner, create, tokens, launchpad, trade, vaults, portfolio, analytics, admin, settings)
+src/app/api                JSON API (envelope { ok, data } / { ok:false, error })
+src/lib/solana             pure transaction builders and verifiers (tested in LiteSVM)
+src/lib/server             session, RBAC, audit, fees, rate limits, RPC, upstream wrappers
+src/lib/market             provider clients, caching, health
+src/messages               en / zh / es / ar
+prisma/schema.prisma       data model
+docs/                      architecture, deployment, security, feature report, costs
+```
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module map, data model and decisions (ADRs).
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): production setup and operations.
+- [docs/SECURITY.md](docs/SECURITY.md): threat model and controls.
+- [docs/FEATURE_REPORT.md](docs/FEATURE_REPORT.md): what is complete, what is partial and what is not built.
+- [docs/COSTS.md](docs/COSTS.md): running-cost notes.
+- In-app docs at `/docs`, and the OpenAPI document at `/api/openapi.json`.

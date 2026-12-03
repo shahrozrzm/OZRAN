@@ -1,0 +1,69 @@
+# Feature completion report
+
+Status as of 2026-12-03, branch `claude/ozran-build`.
+
+**Legend**
+- **Complete:** implemented, wired to real data or real on-chain programs, and verified (see the *Evidence* column).
+- **Partial:** usable, with stated limits.
+- **Not built:** intentionally unavailable and labelled as such in the UI.
+
+Nothing in the product presents a *Partial* or *Not built* item as live.
+
+## Verification summary
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | passes |
+| `npm run lint` | 0 errors, 0 warnings |
+| `npm test` (Vitest: unit + LiteSVM integration) | 33 tests pass |
+| `npm run test:e2e` (Playwright: desktop + mobile) | 35 tests pass |
+| `npm run i18n:check` | key and placeholder parity across en/zh/es/ar |
+| OpenAPI spec | generated from routes; a test enforces sync |
+
+The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squads v4 program binaries, downloaded from mainnet by `scripts/fetch-programs.ts`.
+
+## Modules
+
+| Module | Status | Evidence / notes |
+|---|---|---|
+| **Brand, design system, themes** | Complete | Dark-first metallic system, light theme, reduced motion, RTL; the chart palette passed the dataviz validator |
+| **Auth: wallet (SIWS) and Google** | Complete | Single-use nonce, hashed sessions, PKCE. Wallet linking, session management and login history. e2e sign-in test |
+| **Overview dashboard** | Complete | Live SOL balance and price, recent activity |
+| **Market data** | Complete | Jupiter, DexScreener, GeckoTerminal and CoinGecko, with provider health. Charts offer only provider-supported timeframes; 1m–1M needs Birdeye |
+| **Token scanner** | Complete | Mint, authorities, Token-2022 extensions, metadata, holders, pools. Indicators carry no safe/unsafe verdict. Checked against Bonk on mainnet |
+| **Wallet scanner** | Complete | Holdings, value, activity, frequency. Makes no identity claims. Matched a live wallet (about $58.8k) |
+| **Watchlists and tracked wallets** | Partial | Lists and tracking work. Activity *alerts* for tracked wallets are not built, and the UI says so |
+| **Token Creator** (6-step wizard, SPL / Token-2022) | Complete* | Builder passes 6 LiteSVM tests against real Metaplex; verification is unit-tested. Authorities are never auto-revoked. *A real devnet run still needs a funded key (`DEVNET_SECRET`): the public faucet was closed during development |
+| **Token management** | Complete | Revoke mint/freeze, make immutable, edit mutable metadata. All verified on-chain before recording |
+| **Launchpad registry** | Complete | Drafts, tokenomics/roadmap/team, on-chain mint check at submit, moderation, featuring, live token and pool data. Exercised end to end on the dev server |
+| **Launchpad sales** (contribute / claim / refund) | Not built | Disabled until an *audited* sale program exists. Launch parameters are informational and labelled as such |
+| **Liquidity** | Partial | Read-only DexScreener pools. Lock status is always "not verified". OZRAN does not create or lock pools |
+| **Trading: swaps** | Complete | Jupiter quote → server re-quote → unsigned transaction → simulation → wallet signature → on-chain verification. Delta parsing tested on a real swap fixture |
+| **Trading: limit orders** | Complete | Jupiter Trigger create, cancel and list. The server only relays transactions the user has already signed |
+| **Trade history** | Complete | Verified records, CSV export |
+| **Vaults** (Squads v4) | Complete | Create, propose, vote, execute. LiteSVM test: 2-of-3 flow, outsider vote rejected. A real mainnet multisig was imported read-only; a non-member import is refused |
+| **Portfolio** | Complete | Aggregated across linked wallets; unpriced tokens are not estimated |
+| **Analytics** | Complete | Market structure from live data; personal activity from verified records |
+| **Notifications** | Partial | In-app: transactions, token creation, security, project and vault events. Email via Resend when configured. Price alerts and launchpad notifications are **not built** (their toggles are disabled) |
+| **Settings and profile** | Complete | Profile, wallets, sessions, security, appearance, language, notifications, trading defaults |
+| **Admin Control Center** | Complete | Overview, users (restrict/suspend), RBAC roles, fee schedule with limits, moderation queue, reports with CSV, audit log with CSV. Safeguards were tested through the API |
+| **Fees** | Complete | Server-side, zero by default. Only the token-creation fee is wired. The public `/fees` page reads the live configuration |
+| **Public pages** | Complete | About, Docs (10 guides), Roadmap, FAQ, Contact, Terms/Privacy/Risk (**drafts pending legal review**), Fees, Status (live checks) |
+| **i18n** (en / zh / es / ar) | Partial | All locales have every key and RTL works. Translation quality: see `npm run i18n:check` and the translation note below |
+| **Public developer API** (API keys, webhooks) | Not built | The internal API is documented in OpenAPI. Public keys are on the roadmap |
+
+## Decisions made where the brief was silent
+
+1. **No sale contract.** Launches store planned parameters only. Accepting contributions without an audited program would put user funds at risk.
+2. **Fees.** No fee row means zero. Only fees wired into a flow are editable, with guard rails (10 SOL / 5%).
+3. **Roadmap.** Built-but-unreleased work stays *in progress*; *done* means released to production users.
+4. **Uploads** are stored on local disk. Object storage is out of scope; see DEPLOYMENT.md.
+5. **Rate limiting** is in-memory per instance; edge or shared limiting is recommended for multi-instance deployments.
+
+## Outstanding before a production launch
+
+- Real devnet token-creation run with a funded key, then a small mainnet test.
+- External security audit; a full CSP at the edge.
+- Legal review of Terms, Privacy and Risk.
+- Persistent storage for uploads.
+- Native-speaker review of the zh/es/ar translations.
