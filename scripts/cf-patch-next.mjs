@@ -43,7 +43,9 @@ if (cls.includes(MARK)) {
   cls = cls
     .replace(rt, "getRuntime: async () => __ozranQcRuntime,")
     .replace(wasm, "const module = __ozranQcWasm");
-  cls = `${MARK}\nimport * as __ozranQcRuntime from "./query_compiler_fast_bg.js"\nimport __ozranQcWasm from "./query_compiler_fast_bg.wasm?module"\n${cls}`;
+  // Insert after the generated header so its `// @ts-nocheck` stays at the top of the file.
+  const at = cls.indexOf("\nimport ");
+  cls = `${cls.slice(0, at)}\n${MARK}\nimport * as __ozranQcRuntime from "./query_compiler_fast_bg.js"\nimport __ozranQcWasm from "./query_compiler_fast_bg.wasm?module"${cls.slice(at)}`;
   writeFileSync(prismaClass, cls);
   console.log("patched prisma-workerd client to static imports");
 }
