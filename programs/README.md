@@ -1,0 +1,61 @@
+# On-chain programs
+
+## `ozran-launchpad` — escrowed token sales
+
+> **Status: written and tested, not audited, not deployed.** The app keeps Launchpad contributions
+> disabled. Do not deploy to mainnet or point real users at it before an independent security audit.
+
+A fixed-price sale with escrow. Everything a contributor pays sits in a vault owned by the sale's PDA.
+There is no admin key, no fee and no instruction that sends funds anywhere other than the places listed below.
+
+| Instruction | Who | What it does |
+|---|---|---|
+| `initialize_sale` | creator | Validates parameters and moves `hard_cap × rate` sale tokens into the token vault. Fixes the treasury wallet for good. |
+| `contribute` | anyone | Between `start_ts` and `end_ts`: enforces minimum, per-wallet maximum and hard cap; moves quote tokens into the quote vault. |
+| `finalize` | anyone | After the end (or once sold out) **and** at or above the soft cap: raised funds go to the treasury's associated token account, unsold tokens go back to the creator. |
+| `claim` | contributor | After finalisation: sends the vested, unclaimed part of the contributor's tokens. |
+| `refund` | contributor | If the soft cap was missed or the sale was cancelled: returns the full contribution, once. |
+| `cancel` | creator | Before the end and before finalisation only. Contributors can then refund. |
+| `reclaim_deposit` | creator | After a failed or cancelled sale: returns the token deposit, once. |
+
+**Price** is a rational rate: `tokens = floor(quote × rate_num / rate_den)` in base units. Rounding is always down and
+per contributor, so the vault can never owe more than it holds (proved in `math.rs` and checked by the tests).
+
+**Vesting**: `tge_bps` unlocks at finalisation; the rest unlocks linearly over `vesting_seconds` after `cliff_seconds`.
+Limits: sale ≤ 90 days, cliff + vesting ≤ 4 years, and some unlock must eventually happen.
+
+**Safety choices**
+- The sale token must have **no freeze authority**: otherwise the creator could freeze the vault and block claims.
+  (The quote mint may have one, e.g. USDC; that risk sits with the stablecoin issuer.)
+- Payouts go to **associated token accounts** created on demand, so nobody can block `finalize` by closing a destination.
+- The treasury can be any wallet or PDA, including a Squads vault (recommended).
+- Only the classic SPL Token program is supported for both mints (no Token-2022 transfer fees or hooks).
+- Program ID `35KvvHfoap8upxXE9KHgEowTNitT1QNSP4EprMDHUjjU`. Its keypair is **not** in the repository. To use your own,
+  run `anchor keys sync` (updates `declare_id!` and `Anchor.toml`).
+
+## Tests
+
+```bash
+cargo test -p ozran-launchpad
+```
+
+- `src/math.rs`: unit tests for price, rounding, limits and vesting.
+- `tests/sale.rs`: full flows against the real SPL Token and Associated Token programs in `solana-program-test`
+  (success with vesting, failed sale with refunds and deposit return, cancellation, sell-out, invalid and malicious inputs),
+  each rejection checked against its exact error code.
+
+The program runs natively on the host in these tests. Anchor 0.32 sends CPIs through `solana-invoke`, which has no host
+path, so `vendor/solana-invoke` is a copy of version 0.4.0 that forwards host CPIs to the program-test stubs. The on-chain
+(`target_os = "solana"`) code of that crate is unchanged.
+
+## Build and deploy (devnet)
+
+Requires the Solana/Agave CLI (`cargo-build-sbf`) and Anchor CLI 0.32.1:
+
+```bash
+anchor build                       # produces target/deploy/ozran_launchpad.so and the IDL
+anchor deploy --provider.cluster devnet
+```
+
+Before mainnet: independent audit, `solana-verify` reproducible build, upgrade authority moved to a Squads multisig (or
+made immutable), and a review of the parameter limits above.

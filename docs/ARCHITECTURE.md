@@ -153,7 +153,7 @@ Input is validated with Zod on the server. The full contract is in `/api/openapi
 3. Landing, app shell, overview, profile, settings, notifications
 4. Market data, token scanner, wallet scanner, charts
 5. Token Creator (devnet-tested)
-6. Launchpad (registry, moderation, configuration; on-chain sale program is a separate audited deliverable)
+6. Launchpad (registry, moderation, configuration; on-chain sale program in `programs/ozran-launchpad`, see programs/README.md; enabled only after audit)
 7. Vaults (Squads)
 8. Trading (Jupiter)
 9. Admin center

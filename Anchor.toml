@@ -1,0 +1,21 @@
+[toolchain]
+anchor_version = "0.32.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+ozran_launchpad = "35KvvHfoap8upxXE9KHgEowTNitT1QNSP4EprMDHUjjU"
+
+[programs.localnet]
+ozran_launchpad = "35KvvHfoap8upxXE9KHgEowTNitT1QNSP4EprMDHUjjU"
+
+# No mainnet entry on purpose: the program is not audited. Add one only after an independent audit.
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test -p ozran-launchpad"

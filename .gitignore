@@ -11,3 +11,6 @@ src/generated
 /playwright-report
 coverage
 /.cache
+/target
+/programs/**/target
+/.anchor

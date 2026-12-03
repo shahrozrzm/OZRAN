@@ -1,0 +1,18 @@
+[workspace]
+members = ["programs/*"]
+exclude = ["vendor/*"]
+resolver = "2"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[profile.release.build-override]
+opt-level = 3
+incremental = false
+codegen-units = 1
+
+# Native (host) test support for Anchor 0.32 CPI; on-chain code is unchanged. See vendor/solana-invoke.
+[patch.crates-io]
+solana-invoke = { path = "vendor/solana-invoke" }

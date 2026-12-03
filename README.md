@@ -14,7 +14,7 @@ OZRAN is a non-custodial, all-in-one Solana platform: live market data and scann
 - **No browser-supplied money values.** Quotes are fetched again on the server, and fees are computed on the server from the admin fee table. With no fee configured, the fee is zero.
 - **No fabricated data.** No hardcoded prices, sample charts or invented signatures. When a provider is down, the UI says so.
 - **No safety verdicts.** Scanners show indicators with their limits. Liquidity locks are always shown as *not verified*. Wallet analysis never claims to identify people.
-- **Unfinished means unavailable.** Launchpad contributions are disabled until an audited sale program exists. Roadmap items stay *in progress* until they are released.
+- **Unfinished means unavailable.** Launchpad contributions are disabled until the sale program (`programs/ozran-launchpad`, written and tested) is audited and deployed. Roadmap items stay *in progress* until they are released.
 
 ## Stack
 
@@ -46,6 +46,7 @@ To become an administrator, put your wallet address in `ADMIN_WALLETS` before yo
 | `npm run lint` · `npm run typecheck` | ESLint (zero warnings) · `tsc --noEmit` |
 | `npm test` | Unit and LiteSVM integration tests (Vitest) |
 | `npm run test:e2e` | Playwright end-to-end tests (desktop and mobile) |
+| `npm run test:program` | Rust tests of the Launchpad sale program (`programs/ozran-launchpad`, see `programs/README.md`) |
 | `npm run i18n:check` | Key, placeholder, ICU-syntax and emptiness checks across all locales |
 | `npx tsx scripts/fetch-programs.ts` | Download program binaries for the LiteSVM tests into `.cache/` |
 | `npx tsx scripts/gen-openapi.ts` | Regenerate `src/openapi/openapi.json`; a test fails if it is stale |

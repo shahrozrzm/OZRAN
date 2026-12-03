@@ -36,7 +36,7 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 | **Token Creator** (6-step wizard, SPL / Token-2022) | Complete* | Builder passes 6 LiteSVM tests against real Metaplex; verification is unit-tested. Authorities are never auto-revoked. *A real devnet run still needs a funded key (`DEVNET_SECRET`): the public faucet was closed during development |
 | **Token management** | Complete | Revoke mint/freeze, make immutable, edit mutable metadata. All verified on-chain before recording |
 | **Launchpad registry** | Complete | Drafts, tokenomics/roadmap/team, on-chain mint check at submit, moderation, featuring, live token and pool data. Exercised end to end on the dev server |
-| **Launchpad sales** (contribute / claim / refund) | Not built | Disabled until an *audited* sale program exists. Launch parameters are informational and labelled as such |
+| **Launchpad sales** (contribute / claim / refund) | Partial | On-chain sale program written and tested (`programs/ozran-launchpad`: escrow, soft/hard caps, per-wallet limits, refunds, vesting; 11 Rust tests against the real SPL Token program). **Not audited, not deployed**, so contributions stay disabled in the app and launch parameters remain informational |
 | **Liquidity** | Partial | Read-only DexScreener pools. Lock status is always "not verified". OZRAN does not create or lock pools |
 | **Trading: swaps** | Complete | Jupiter quote → server re-quote → unsigned transaction → simulation → wallet signature → on-chain verification. Delta parsing tested on a real swap fixture |
 | **Trading: limit orders** | Complete | Jupiter Trigger create, cancel and list. The server only relays transactions the user has already signed |
@@ -55,7 +55,7 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 
 ## Decisions made where the brief was silent
 
-1. **No sale contract.** Launches store planned parameters only. Accepting contributions without an audited program would put user funds at risk.
+1. **Sale contract before audit.** The sale program exists but is not deployed or wired into the app. Launches store planned parameters only until an independent audit is done; accepting contributions without one would put user funds at risk.
 2. **Fees.** No fee row means zero. Only fees wired into a flow are editable, with guard rails (10 SOL / 5%).
 3. **Roadmap.** Built-but-unreleased work stays *in progress*; *done* means released to production users.
 4. **Uploads** keep one stable URL (`/api/uploads/{name}`, embedded on-chain) whatever the storage: local disk by default, or any S3-compatible bucket (S3, R2, MinIO). The bucket stays private and the app serves the files.
@@ -66,6 +66,7 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 ## Outstanding before a production launch
 
 - Real devnet token-creation run with a funded key, then a small mainnet test.
+- Build the sale program to SBF (`anchor build`), deploy it to devnet, wire the Launchpad UI to it, then an independent audit before any mainnet use.
 - External security audit; a full CSP at the edge.
 - Legal review of all legal documents (Terms, Privacy, Risk, Launchpad Project Terms, Acceptable Use, Cookies).
 - Choose upload storage for production (an S3/R2 bucket or a persistent volume).

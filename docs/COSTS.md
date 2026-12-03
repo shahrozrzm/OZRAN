@@ -53,5 +53,5 @@ OZRAN caches provider responses for 20 s–5 min per instance, which keeps reque
 ## 5. One-off costs before mainnet
 
 - **Independent security audit** of the application. Strongly recommended before handling significant value.
-- **Audit of any future sale program.** Required before enabling launchpad contributions.
+- **Audit of the sale program** (`programs/ozran-launchpad`, ~600 lines of Anchor). Required before enabling launchpad contributions.
 - **Legal review** of the Terms, Privacy and Risk pages.
