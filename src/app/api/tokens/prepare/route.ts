@@ -1,0 +1,58 @@
+import { z } from "zod";
+import { ok, parseJson, route, Errors } from "@/lib/server/api";
+import { db } from "@/lib/server/db";
+import { requireActiveUser } from "@/lib/server/session";
+import { enforceRateLimit } from "@/lib/server/rate-limit";
+import { getFee } from "@/lib/server/fees";
+import { metadataUri } from "@/lib/server/token-creations";
+import { publicEnv } from "@/lib/env";
+import { zAddress, zNetwork, zOptUrl, zText } from "@/lib/server/validators";
+
+const bytes = (max: number) => z.string().trim().min(1).refine((s) => Buffer.byteLength(s, "utf8") <= max, `At most ${max} bytes`);
+const Body = z.object({
+  network: zNetwork,
+  program: z.enum(["SPL_TOKEN", "TOKEN_2022"]),
+  wallet: zAddress,
+  name: bytes(32),
+  symbol: bytes(10).refine((s) => /^[\p{L}\p{N}$._-]+$/u.test(s), "Letters, numbers and $ . _ - only"),
+  decimals: z.number().int().min(0).max(9),
+  supply: z.string().regex(/^[1-9]\d{0,19}$/, "Supply must be a positive integer in base units").refine((s) => BigInt(s) <= 18_446_744_073_709_551_615n, "Supply exceeds the u64 maximum"),
+  description: zText(1000).optional(),
+  image: z.string().trim().max(300).refine((u) => u === "" || /^https:\/\//.test(u) || /^\/api\/uploads\/[a-f0-9]{32}\.(png|jpg|webp|gif)$/.test(u), "Invalid image").optional(),
+  website: zOptUrl,
+  twitter: zOptUrl,
+  telegram: zOptUrl,
+  discord: zOptUrl,
+  category: zText(32).optional(),
+  revokeMint: z.boolean(),
+  revokeFreeze: z.boolean(),
+  immutableMeta: z.boolean(),
+  mainnetAcknowledged: z.boolean().optional(),
+});
+
+/** Step 1 of creation: store the draft and metadata, and return the server-computed fee and metadata URI. */
+export const POST = route(async (req) => {
+  const { user } = await requireActiveUser();
+  enforceRateLimit(`token-prepare:${user.id}`, 20, 60 * 60_000);
+  const b = await parseJson(req, Body);
+  if (b.network === "mainnet" && !publicEnv.mainnetEnabled) throw Errors.forbidden("Mainnet is disabled on this deployment");
+  if (b.network === "mainnet" && !b.mainnetAcknowledged) throw Errors.badRequest("Mainnet creation must be acknowledged");
+  const owns = await db.wallet.findFirst({ where: { userId: user.id, address: b.wallet } });
+  if (!owns) throw Errors.forbidden("This wallet is not linked to your account. Link it in Settings → Wallet first.");
+
+  const fee = await getFee("token_creation", b.network);
+  const creation = await db.$transaction(async (tx) => {
+    const meta = await tx.tokenMetadata.create({
+      data: { name: b.name, symbol: b.symbol, description: b.description || null, image: b.image || null, website: b.website || null, twitter: b.twitter || null, telegram: b.telegram || null, discord: b.discord || null, category: b.category || null },
+    });
+    return tx.tokenCreation.create({
+      data: {
+        userId: user.id, network: b.network, program: b.program, wallet: b.wallet,
+        decimals: b.decimals, totalSupply: b.supply, initialMint: b.supply,
+        revokeMint: b.revokeMint, revokeFreeze: b.revokeFreeze, immutableMeta: b.immutableMeta,
+        feeLamports: fee.lamports, feeTreasury: fee.treasury, metadataId: meta.id,
+      },
+    });
+  });
+  return ok({ creationId: creation.id, uri: metadataUri(creation.metadataId), fee: { lamports: fee.lamports.toString(), treasury: fee.treasury } }, { status: 201 });
+});

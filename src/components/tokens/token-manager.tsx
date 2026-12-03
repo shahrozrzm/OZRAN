@@ -1,0 +1,199 @@
+"use client";
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { PublicKey } from "@solana/web3.js";
+import { toast } from "sonner";
+import { ExternalLink, KeyRound, Lock, ScanSearch, ShieldCheck, Snowflake, FileLock2 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { PageHeader } from "@/components/shell/page-header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Field, Input, Textarea } from "@/components/ui/input";
+import { Address, ErrorState, Notice, Skeleton } from "@/components/ui/misc";
+import { TokenIcon } from "@/components/market/token-icon";
+import { WalletButton } from "@/components/shell/wallet-button";
+import { useNetwork } from "@/components/providers/network-provider";
+import { useApi } from "@/lib/client/use-fetch";
+import { api } from "@/lib/client/api";
+import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { buildMakeImmutableInstruction, buildRevokeAuthorityInstruction } from "@/lib/solana/token-builder";
+import { explorerUrl } from "@/lib/solana/constants";
+import { fromBaseUnits, timeAgo } from "@/lib/utils";
+
+type Meta = { description: string | null; image: string | null; website: string | null; twitter: string | null; telegram: string | null; discord: string | null };
+type TokenRes = {
+  token: { id: string; mint: string; network: "devnet" | "mainnet"; program: "SPL_TOKEN" | "TOKEN_2022"; decimals: number; name: string; symbol: string; creatorWallet: string; createSignature: string; createdAt: string; metadata: Meta | null };
+  history: { id: string; signature: string; kind: string; status: string; createdAt: string }[];
+};
+type State = { mintAuthority: string | null; freezeAuthority: string | null; supply: string; decimals: number; updateAuthority: string | null; isMutable: boolean };
+type Action = "revoke_mint" | "revoke_freeze" | "make_immutable";
+
+export function TokenManager({ id }: { id: string }) {
+  const t = useTranslations("tokens");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const { network, setNetwork } = useNetwork();
+  const { connection } = useConnection();
+  const wallet = useWallet();
+  const { data, error, loading, refresh } = useApi<TokenRes>(`/api/tokens/${id}`);
+  const st = useApi<{ state: State; readAt: string }>(`/api/tokens/${id}/state`);
+  const [confirm, setConfirm] = useState<Action | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  if (error) return <ErrorState message={error.message} onRetry={refresh} />;
+  if (loading || !data) return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-72" /></div>;
+  const { token, history } = data;
+  const s = st.data?.state;
+  const me = wallet.publicKey?.toBase58();
+  const wrongNetwork = network !== token.network;
+
+  async function run(action: Action) {
+    if (!wallet.publicKey) return;
+    setBusy(true);
+    try {
+      const mint = new PublicKey(token.mint);
+      const ix = action === "make_immutable" ? buildMakeImmutableInstruction(token.program, mint, wallet.publicKey) : buildRevokeAuthorityInstruction(token.program, mint, wallet.publicKey, action === "revoke_mint" ? "mint" : "freeze");
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, [ix]);
+      await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
+      await api(`/api/tokens/${token.id}/actions`, { method: "POST", json: { action, signature } });
+      toast.success(t("actionDone"));
+      setConfirm(null);
+      void st.refresh();
+      void refresh();
+    } catch (e) {
+      const m = (e as Error).message;
+      toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const rows: { key: Action; icon: React.ReactNode; title: string; holder: string | null; revokedLabel: string }[] = [
+    { key: "revoke_mint", icon: <KeyRound className="size-4" />, title: t("mintAuthority"), holder: s?.mintAuthority ?? null, revokedLabel: t("revokedFixed") },
+    { key: "revoke_freeze", icon: <Snowflake className="size-4" />, title: t("freezeAuthority"), holder: s?.freezeAuthority ?? null, revokedLabel: t("revokedNoFreeze") },
+    { key: "make_immutable", icon: <FileLock2 className="size-4" />, title: t("updateAuthority"), holder: s?.isMutable ? s.updateAuthority : null, revokedLabel: t("immutable") },
+  ];
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={t("manageEyebrow")}
+        title={<span className="flex items-center gap-3"><TokenIcon src={token.metadata?.image} symbol={token.symbol} size={40} />{token.name} <span className="text-fg-muted">{token.symbol}</span></span>}
+        actions={<div className="flex flex-wrap gap-2">
+          <Button asChild variant="secondary" size="sm"><Link href={`/app/scanner/token?address=${token.mint}&network=${token.network}`}><ScanSearch /> {t("scan")}</Link></Button>
+          <Button asChild variant="secondary" size="sm"><a href={explorerUrl("address", token.mint, token.network)} target="_blank" rel="noreferrer"><ExternalLink /> {tc("openExplorer")}</a></Button>
+        </div>}
+      />
+      <div className="mb-6 flex flex-wrap items-center gap-3 text-sm">
+        <Badge tone={token.network === "mainnet" ? "warning" : "neutral"}>{token.network === "mainnet" ? tc("mainnet") : tc("devnet")}</Badge>
+        <Badge>{token.program === "TOKEN_2022" ? "Token-2022" : "SPL Token"}</Badge>
+        <Address value={token.mint} head={8} tail={8} />
+      </div>
+
+      {wrongNetwork && <Notice tone="warning" className="mb-6">{t("wrongNetwork", { network: token.network })} <Button size="sm" variant="secondary" className="ms-2" onClick={() => setNetwork(token.network)}>{t("switchTo", { network: token.network })}</Button></Notice>}
+
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <Card>
+          <CardHeader><CardTitle>{t("authorities")}</CardTitle>{st.data && <span className="text-xs text-fg-subtle">{t("readOnChain", { time: timeAgo(st.data.readAt, locale) })}</span>}</CardHeader>
+          <CardContent className="space-y-3">
+            {st.error ? <ErrorState message={st.error.message} onRetry={st.refresh} /> : !s ? <Skeleton className="h-48" /> : rows.map((r) => {
+              const canAct = !!r.holder && r.holder === me && !wrongNetwork;
+              return (
+                <div key={r.key} className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4">
+                  <span className="grid size-9 place-items-center rounded-lg bg-surface-2 text-fg-muted">{r.icon}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{r.title}</p>
+                    {r.holder ? <p className="flex items-center gap-1 text-xs text-fg-muted">{t("heldBy")} <Address value={r.holder} className="text-xs" />{r.holder === me && <Badge tone="signal" className="ms-1">{t("you")}</Badge>}</p>
+                      : <p className="flex items-center gap-1 text-xs text-positive"><ShieldCheck className="size-3.5" /> {r.revokedLabel}</p>}
+                  </div>
+                  {r.holder && (me ? <Button size="sm" variant="secondary" disabled={!canAct} title={!canAct ? t("notHolder") : undefined} onClick={() => setConfirm(r.key)}><Lock /> {r.key === "make_immutable" ? t("lock") : t("revoke")}</Button> : null)}
+                </div>
+              );
+            })}
+            {!me && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border p-4 text-sm"><span className="text-fg-muted">{t("connectToManage")}</span><WalletButton variant="secondary" /></div>}
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6">
+          <Card>
+            <CardHeader><CardTitle>{t("supply")}</CardTitle></CardHeader>
+            <CardContent>
+              <p className="font-display text-2xl font-semibold tabular">{s ? formatBase(s.supply, s.decimals, locale) : "—"} <span className="text-base text-fg-muted">{token.symbol}</span></p>
+              <p className="mt-1 text-xs text-fg-subtle">{t("decimals", { n: token.decimals })}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>{t("metadata")}</CardTitle>{s?.isMutable && s.updateAuthority === me && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>{tc("edit")}</Button>}</CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              <p className="text-fg-muted">{token.metadata?.description || "—"}</p>
+              {(["website", "twitter", "telegram", "discord"] as const).map((k) => token.metadata?.[k] && <a key={k} href={token.metadata[k]!} target="_blank" rel="noreferrer nofollow" className="block truncate text-accent hover:underline">{token.metadata[k]}</a>)}
+              {s && !s.isMutable && <p className="text-xs text-fg-subtle">{t("metadataLocked")}</p>}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <Card className="mt-6">
+        <CardHeader><CardTitle>{t("history")}</CardTitle></CardHeader>
+        <div className="divide-y divide-border">
+          {history.map((h) => (
+            <div key={h.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
+              <span className="flex-1">{t(`kinds.${h.kind}`)}</span>
+              <Badge tone={h.status === "CONFIRMED" ? "positive" : h.status === "FAILED" ? "negative" : "neutral"}>{t(`txStatus.${h.status}`)}</Badge>
+              <a href={explorerUrl("tx", h.signature, token.network)} target="_blank" rel="noreferrer" className="font-mono text-xs text-fg-muted hover:text-accent">{h.signature.slice(0, 10)}…</a>
+              <span className="text-xs text-fg-subtle">{timeAgo(h.createdAt, locale)}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>
+        {confirm && (
+          <DialogContent title={t(`confirm.${confirm}.title`)} description={t(`confirm.${confirm}.desc`)}>
+            <Notice tone="warning">{t("permanent")}</Notice>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="secondary" disabled={busy} onClick={() => setConfirm(null)}>{tc("cancel")}</Button>
+              <Button variant="danger" loading={busy} onClick={() => run(confirm)}>{t(`confirm.${confirm}.cta`)}</Button>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
+      {editing && token.metadata && <MetadataEditor id={token.id} initial={token.metadata} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); void refresh(); }} />}
+    </>
+  );
+}
+
+function MetadataEditor({ id, initial, onClose, onSaved }: { id: string; initial: Meta; onClose: () => void; onSaved: () => void }) {
+  const t = useTranslations("tokens");
+  const tc = useTranslations("common");
+  const tcr = useTranslations("creator");
+  const [m, setM] = useState({ description: initial.description ?? "", image: initial.image ?? "", website: initial.website ?? "", twitter: initial.twitter ?? "", telegram: initial.telegram ?? "", discord: initial.discord ?? "" });
+  const [busy, setBusy] = useState(false);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title={t("editMetadata")} description={t("editMetadataDesc")}>
+        <div className="grid gap-4">
+          <Field label={tcr("descriptionLabel")} htmlFor="md-desc"><Textarea id="md-desc" rows={3} maxLength={1000} value={m.description} onChange={(e) => setM({ ...m, description: e.target.value })} /></Field>
+          {(["image", "website", "twitter", "telegram", "discord"] as const).map((k) => (
+            <Field key={k} label={k === "image" ? tcr("imageUrl").replace(/^…/, "") : tcr(k)} htmlFor={`md-${k}`}><Input id={`md-${k}`} value={m[k]} onChange={(e) => setM({ ...m, [k]: e.target.value })} placeholder="https://…" /></Field>
+          ))}
+        </div>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc("cancel")}</Button>
+          <Button loading={busy} onClick={async () => { setBusy(true); try { await api(`/api/tokens/${id}/metadata`, { method: "PATCH", json: m }); toast.success(tc("saved")); onSaved(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); } }}>{tc("save")}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Exact, locale-grouped display of a base-unit amount (no float rounding). */
+function formatBase(amount: string, decimals: number, locale: string) {
+  const [int, frac] = fromBaseUnits(amount, decimals).split(".");
+  const sep = new Intl.NumberFormat(locale).formatToParts(1.1).find((p) => p.type === "decimal")?.value ?? ".";
+  return BigInt(int).toLocaleString(locale) + (frac ? sep + frac : "");
+}

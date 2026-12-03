@@ -920,5 +920,216 @@
     "noWalletsDesc": "Add a public address or use “Track wallet” in the wallet scanner.",
     "scan": "Scan",
     "walletsNote": "Tracking a wallet stores its public address with your label. It does not reveal who owns the wallet, and activity alerts for tracked wallets are not yet available."
+  },
+  "creator": {
+    "title": "Create a token",
+    "description": "Launch an SPL or Token-2022 token from your own wallet. You sign every transaction; OZRAN never holds your keys.",
+    "stepsLabel": "Creation steps",
+    "steps": {
+      "basics": "Basics",
+      "supply": "Supply",
+      "metadata": "Metadata",
+      "authorities": "Authorities",
+      "network": "Network & cost",
+      "review": "Review & create"
+    },
+    "stepDesc": {
+      "basics": "Choose the token standard and its identity.",
+      "supply": "Set the total supply minted to your wallet.",
+      "metadata": "Describe the token. This information is public.",
+      "authorities": "Decide which on-chain powers to give up. Nothing is revoked unless you switch it on.",
+      "network": "Confirm where the token is created and what it costs.",
+      "review": "Check every detail. Your wallet will ask you to approve the transaction."
+    },
+    "program": "Token standard",
+    "programs": {
+      "SPL_TOKEN": {
+        "title": "SPL Token",
+        "desc": "The classic standard with Metaplex metadata. Supported by every wallet and DEX."
+      },
+      "TOKEN_2022": {
+        "title": "Token-2022",
+        "desc": "Newer program with on-mint metadata. Some older tools and venues support it partially."
+      }
+    },
+    "name": "Name",
+    "namePh": "My Token",
+    "symbol": "Symbol",
+    "decimals": "Decimals",
+    "decimalsHint": "How divisible one token is. 6 is common for fungible tokens.",
+    "recommended": "recommended",
+    "standard": "Standard",
+    "supply": "Total supply",
+    "supplyHint": "In whole tokens. Decimals are applied automatically.",
+    "supplyDisplay": "Display supply",
+    "supplyBase": "Base units on-chain",
+    "supplyNote": "The full supply is minted once to your connected wallet. If you keep the mint authority you can mint more later; if you revoke it, the supply is fixed forever.",
+    "uploadImage": "Upload image",
+    "imageUrl": "…or image URL",
+    "imageHint": "PNG, JPEG, WebP or GIF, up to 2 MB. Square images work best.",
+    "imagePreview": "Token image preview",
+    "website": "Website",
+    "twitter": "X (Twitter)",
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "category": "Category",
+    "metadataHosting": "The on-chain metadata points to a JSON document hosted by this OZRAN deployment. If you keep metadata mutable you can edit the description, image and links later.",
+    "auth": {
+      "mint": {
+        "title": "Revoke mint authority",
+        "desc": "No one, including you, will ever be able to mint more tokens.",
+        "on": "Will be revoked in the creation transaction — permanent.",
+        "off": "Kept by your wallet. You can revoke it later from token management."
+      },
+      "freeze": {
+        "title": "Revoke freeze authority",
+        "desc": "No one will be able to freeze holders' token accounts. Many DEXs and holders expect this.",
+        "on": "Will not be set — permanent.",
+        "off": "Kept by your wallet. You can revoke it later."
+      },
+      "immutable": {
+        "title": "Make metadata immutable",
+        "desc": "Name, symbol, image and links can never change.",
+        "on": "Metadata will be locked — permanent.",
+        "off": "Your wallet stays the update authority."
+      }
+    },
+    "authIrreversible": "Revoking an authority cannot be undone. OZRAN never revokes anything automatically — only the options you switch on are applied.",
+    "realFunds": "Real funds",
+    "testOnly": "Test network",
+    "switchHint": "Change the network from the selector in the top bar.",
+    "mainnetDisabled": "Mainnet is disabled on this deployment.",
+    "mainnetAck": "I understand this creates a real token on Solana Mainnet, costs real SOL, and that a token's existence implies nothing about its value or legitimacy.",
+    "cost": {
+      "title": "Estimated cost",
+      "rent": "Account rent (refundable only if accounts are closed)",
+      "network": "Network fee",
+      "platform": "OZRAN platform fee",
+      "none": "None",
+      "metaplex": "Metaplex may charge its own protocol fee for metadata creation; your wallet shows the final total.",
+      "note": "Estimates. Your wallet displays the exact amount before you approve."
+    },
+    "revoked": "Revoked",
+    "kept": "Kept",
+    "immutable": "Immutable",
+    "mutable": "Mutable",
+    "needSignIn": "Sign in to create a token.",
+    "needLink": "This wallet is not linked to your account yet.",
+    "linkWallet": "Link wallet",
+    "signingWith": "Signing with",
+    "create": "Create token",
+    "failed": "Creation did not complete",
+    "viewTx": "View transaction",
+    "viewMint": "View mint",
+    "phase": {
+      "preparing": "Preparing metadata",
+      "signing": "Waiting for your wallet approval",
+      "confirming": "Confirming on Solana",
+      "verifying": "Verifying on-chain state"
+    },
+    "status": {
+      "SUBMITTED": "Still waiting for confirmation. Check My tokens in a minute.",
+      "FAILED": "The transaction failed.",
+      "EXPIRED": "The transaction expired before it was confirmed."
+    },
+    "errors": {
+      "required": "Required",
+      "tooLong": "Too long (max {max} bytes)",
+      "symbolChars": "Use letters, numbers and $ . _ - only",
+      "supplyFormat": "Enter a number with at most the chosen decimals",
+      "supplyPositive": "Must be greater than zero",
+      "supplyMax": "Exceeds the maximum supply for this many decimals",
+      "httpsUrl": "Must be an https:// URL",
+      "imageSize": "Image must be 2 MB or smaller",
+      "rejected": "You rejected the request in your wallet.",
+      "insufficient": "Not enough SOL in this wallet to pay for rent and fees."
+    },
+    "preview": "Preview",
+    "badges": {
+      "fixedSupply": "Fixed supply",
+      "mintable": "Mintable",
+      "noFreeze": "No freeze",
+      "freezable": "Freezable"
+    },
+    "successTitle": "{symbol} is live",
+    "successDesc": "The token was created and its on-chain state was verified by OZRAN.",
+    "mintAddress": "Mint address",
+    "manage": "Manage token",
+    "scanIt": "Scan token",
+    "another": "Create another",
+    "descriptionLabel": "Description"
+  },
+  "tokens": {
+    "title": "My tokens",
+    "description": "Tokens you created with OZRAN, verified on-chain.",
+    "empty": "No tokens yet",
+    "emptyDesc": "Tokens you create appear here after OZRAN verifies them on-chain.",
+    "createFirst": "Create your first token",
+    "attempts": "Recent creation attempts",
+    "status": {
+      "PREPARED": "Draft",
+      "SUBMITTED": "Confirming",
+      "CONFIRMED": "Confirmed",
+      "FAILED": "Failed",
+      "EXPIRED": "Expired"
+    },
+    "manageEyebrow": "Token management",
+    "scan": "Scan",
+    "wrongNetwork": "This token lives on {network}. Switch networks to sign management transactions.",
+    "switchTo": "Switch to {network}",
+    "authorities": "On-chain authorities",
+    "readOnChain": "Read from chain {time}",
+    "heldBy": "Held by",
+    "you": "You",
+    "notHolder": "Only the authority holder's wallet can do this",
+    "revoke": "Revoke",
+    "lock": "Lock",
+    "mintAuthority": "Mint authority",
+    "freezeAuthority": "Freeze authority",
+    "updateAuthority": "Metadata update authority",
+    "revokedFixed": "Revoked — supply is fixed",
+    "revokedNoFreeze": "Revoked — accounts cannot be frozen",
+    "immutable": "Immutable",
+    "connectToManage": "Connect the authority wallet to manage this token.",
+    "supply": "Current supply",
+    "decimals": "{n} decimals",
+    "metadata": "Metadata",
+    "metadataLocked": "Metadata is immutable on-chain, so these details are locked.",
+    "history": "Transactions",
+    "kinds": {
+      "token_create": "Token created",
+      "authority_update": "Authority revoked",
+      "metadata_update": "Metadata locked",
+      "swap": "Swap",
+      "limit_order": "Limit order"
+    },
+    "txStatus": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "FAILED": "Failed"
+    },
+    "confirm": {
+      "revoke_mint": {
+        "title": "Revoke mint authority?",
+        "desc": "No more tokens can ever be minted.",
+        "cta": "Revoke mint authority"
+      },
+      "revoke_freeze": {
+        "title": "Revoke freeze authority?",
+        "desc": "Holders' accounts can never be frozen.",
+        "cta": "Revoke freeze authority"
+      },
+      "make_immutable": {
+        "title": "Make metadata immutable?",
+        "desc": "Name, symbol, image and links can never be changed again.",
+        "cta": "Make immutable"
+      }
+    },
+    "permanent": "This is permanent and cannot be undone. Your wallet will ask you to approve the transaction.",
+    "actionDone": "Done — verified on-chain",
+    "rejected": "You rejected the request in your wallet.",
+    "insufficient": "Not enough SOL to pay the network fee.",
+    "editMetadata": "Edit metadata",
+    "editMetadataDesc": "Updates the off-chain JSON your token's metadata URI points to. Name and symbol are on-chain and not changed here."
   }
 }

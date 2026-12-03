@@ -1,0 +1,65 @@
+import "server-only";
+import { db } from "./db";
+import { notify } from "./notify";
+import { audit } from "./audit";
+import { serverEnv } from "@/lib/env";
+import { verifyTokenCreation } from "@/lib/solana/verify-token";
+import type { TokenCreation } from "@/generated/prisma/client";
+
+export function metadataUri(metadataId: string) {
+  return `${serverEnv().appUrl.replace(/\/$/, "")}/api/tokens/metadata/${metadataId}`;
+}
+
+/** Re-checks a submitted creation on-chain and records the outcome. Idempotent. */
+export async function finalizeCreation(c: TokenCreation, opts: { attempts?: number } = {}) {
+  if (c.status !== "SUBMITTED" || !c.signature || !c.mint) return c;
+  const attempts = opts.attempts ?? 1;
+  let result: Awaited<ReturnType<typeof verifyTokenCreation>> = { status: "pending" };
+  for (let i = 0; i < attempts; i++) {
+    result = await verifyTokenCreation(c.signature, {
+      network: c.network,
+      wallet: c.wallet,
+      mint: c.mint,
+      program: c.program,
+      decimals: c.decimals,
+      supply: BigInt(c.totalSupply.toFixed(0)),
+      uri: metadataUri(c.metadataId),
+      revokeMint: c.revokeMint,
+      revokeFreeze: c.revokeFreeze,
+      immutableMeta: c.immutableMeta,
+      fee: c.feeLamports > 0n && c.feeTreasury ? { lamports: c.feeLamports, treasury: c.feeTreasury } : null,
+    });
+    if (result.status !== "pending") break;
+    if (i < attempts - 1) await new Promise((r) => setTimeout(r, 2500));
+  }
+  if (result.status === "pending") {
+    // Blockhashes expire after ~150 slots; after 5 minutes a still-missing tx will never land.
+    if (Date.now() - c.updatedAt.getTime() > 5 * 60_000) {
+      return db.tokenCreation.update({ where: { id: c.id }, data: { status: "EXPIRED", error: "Transaction was not found on-chain" } });
+    }
+    return c;
+  }
+  const network = c.network;
+  const netLabel = network;
+  if (result.status === "failed") {
+    const updated = await db.tokenCreation.update({ where: { id: c.id }, data: { status: "FAILED", error: result.reason } });
+    await db.transaction.upsert({ where: { signature_network: { signature: c.signature, network } }, update: { status: "FAILED", error: result.reason }, create: { userId: c.userId, network, signature: c.signature, kind: "token_create", status: "FAILED", wallet: c.wallet, error: result.reason } });
+    await notify(c.userId, "TX_FAILED", { title: "notifications.txFailed.title", body: "notifications.txFailed.body", data: { kind: "token_create" }, href: `/app/create?resume=${c.id}` });
+    await audit({ action: "token.create_failed", category: "tx", actorId: c.userId, targetType: "TokenCreation", targetId: c.id, meta: { reason: result.reason, signature: c.signature } });
+    return updated;
+  }
+  const meta = await db.tokenMetadata.findUniqueOrThrow({ where: { id: c.metadataId } });
+  const updated = await db.$transaction(async (tx) => {
+    const token = await tx.token.upsert({
+      where: { mint_network: { mint: c.mint!, network } },
+      update: {},
+      create: { mint: c.mint!, network, program: c.program, decimals: c.decimals, name: result.name || meta.name, symbol: result.symbol || meta.symbol, creatorId: c.userId, creatorWallet: c.wallet, createSignature: c.signature!, verifiedAt: new Date() },
+    });
+    await tx.tokenMetadata.update({ where: { id: meta.id }, data: { tokenId: token.id } });
+    await tx.transaction.upsert({ where: { signature_network: { signature: c.signature!, network } }, update: { status: "CONFIRMED" }, create: { userId: c.userId, network, signature: c.signature!, kind: "token_create", status: "CONFIRMED", wallet: c.wallet, feeLamports: BigInt(result.feeLamports), meta: { mint: c.mint, platformFeeLamports: c.feeLamports.toString() } } });
+    return tx.tokenCreation.update({ where: { id: c.id }, data: { status: "CONFIRMED", tokenId: token.id, error: null } });
+  });
+  await notify(c.userId, "TOKEN_CREATED", { title: "notifications.tokenCreated.title", body: "notifications.tokenCreated.body", data: { symbol: meta.symbol, network: netLabel }, href: `/app/tokens/${updated.tokenId}` });
+  await audit({ action: "token.created", category: "tx", actorId: c.userId, targetType: "Token", targetId: updated.tokenId ?? undefined, meta: { mint: c.mint, network: netLabel, signature: c.signature, program: c.program } });
+  return updated;
+}

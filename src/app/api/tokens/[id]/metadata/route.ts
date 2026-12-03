@@ -1,0 +1,33 @@
+import { z } from "zod";
+import { ok, parseJson, route, Errors } from "@/lib/server/api";
+import { db } from "@/lib/server/db";
+import { requireActiveUser } from "@/lib/server/session";
+import { audit } from "@/lib/server/audit";
+import { readMintState } from "@/lib/server/token-onchain";
+import { zOptUrl, zText } from "@/lib/server/validators";
+
+/**
+ * Edit off-chain metadata (description, image, links) served from the token's metadata URI.
+ * Allowed only while the on-chain metadata is mutable and its update authority is one of the
+ * user's wallets — an "immutable" token must not have silently changing metadata.
+ */
+export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
+  const { user } = await requireActiveUser();
+  const { id } = await params;
+  const b = await parseJson(req, z.object({
+    description: zText(1000).optional(),
+    image: z.string().trim().max(300).refine((u) => u === "" || /^https:\/\//.test(u) || /^\/api\/uploads\/[a-f0-9]{32}\.(png|jpg|webp|gif)$/.test(u), "Invalid image").optional(),
+    website: zOptUrl, twitter: zOptUrl, telegram: zOptUrl, discord: zOptUrl,
+  }));
+  const token = await db.token.findFirst({ where: { id, creatorId: user.id }, include: { metadata: true } });
+  if (!token?.metadata) throw Errors.notFound("Token");
+  const state = await readMintState(token.network, token.mint, token.program);
+  if (!state?.isMutable || !state.updateAuthority) throw Errors.forbidden("Metadata is immutable on-chain");
+  if (!(await db.wallet.findFirst({ where: { userId: user.id, address: state.updateAuthority } }))) throw Errors.forbidden("The metadata update authority is not one of your wallets");
+  const metadata = await db.tokenMetadata.update({
+    where: { id: token.metadata.id },
+    data: { description: b.description ?? token.metadata.description, image: b.image === undefined ? token.metadata.image : b.image || null, website: b.website ?? null, twitter: b.twitter ?? null, telegram: b.telegram ?? null, discord: b.discord ?? null },
+  });
+  await audit({ action: "token.metadata_updated", category: "user", actorId: user.id, targetType: "Token", targetId: token.id });
+  return ok({ metadata });
+});

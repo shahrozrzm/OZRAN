@@ -59,6 +59,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.0",
+    "litesvm": "^1.6.3",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
