@@ -25,7 +25,6 @@ function GoogleIcon() {
 export function AuthScreen({ error, next, googleEnabled }: { error?: string; next?: string; googleEnabled: boolean }) {
   const t = useTranslations("auth");
   const tw = useTranslations("wallet");
-  const tn = useTranslations("nav");
   const router = useRouter();
   const { user, loading } = useAuth();
   const { connected, publicKey } = useWallet();

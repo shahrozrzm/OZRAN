@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useMounted } from "@/lib/client/use-mounted";
+import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useLocale, useTranslations } from "next-intl";
 import { Moon, Sun, Monitor, Languages, Globe2, ChevronDown } from "lucide-react";
@@ -16,8 +17,7 @@ export const LANGUAGE_NAMES: Record<string, string> = { en: "English", zh: "ç®€ä
 export function ThemeSelector({ compact }: { compact?: boolean }) {
   const t = useTranslations("nav");
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
   const Icon = !mounted ? Moon : theme === "system" ? Monitor : resolvedTheme === "dark" ? Moon : Sun;
   const change = (v: string) => {
     document.documentElement.classList.add("theme-transition");

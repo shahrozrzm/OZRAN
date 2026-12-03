@@ -38,7 +38,9 @@ function Activity({ address, network }: { address: string; network: "devnet" | "
   const [pages, setPages] = useState<TxRes[]>([]);
   const [before, setBefore] = useState<string | null>(null);
   const { data, error, loading, refresh } = useApi<TxRes>(`/api/scanner/wallet/${address}/transactions?network=${network}${before ? `&before=${before}` : ""}`);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- pagination state resets when the scanned address or network changes
   useEffect(() => { setPages([]); setBefore(null); }, [address, network]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- accumulates fetched pages (external data) into the list
   useEffect(() => { if (data) setPages((p) => (p.some((x) => x.items[0]?.signature === data.items[0]?.signature) ? p : [...p, data])); }, [data]);
   const items = pages.flatMap((p) => p.items);
 

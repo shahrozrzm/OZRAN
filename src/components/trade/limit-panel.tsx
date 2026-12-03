@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
 import { toast } from "sonner";
 import { ExternalLink, X } from "lucide-react";
@@ -32,7 +32,6 @@ export function LimitPanel() {
   const locale = useLocale();
   const { network, setNetwork, mainnetEnabled } = useNetwork();
   const wallet = useWallet();
-  const { connection } = useConnection();
   const [sell, setSell] = useState<TradeToken>(SOL);
   const [buy, setBuy] = useState<TradeToken>(USDC);
   const [amount, setAmount] = useState("");

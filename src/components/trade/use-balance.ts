@@ -17,6 +17,7 @@ export function useTokenBalance(mint: string | null | undefined) {
       setBalance(r.value.reduce((s, a) => s + BigInt((a.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n));
     } catch { setBalance(null); }
   }, [connection, publicKey, mint]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- balance is read from the RPC (external system)
   useEffect(() => { void load(); }, [load]);
   return { balance, refresh: load };
 }

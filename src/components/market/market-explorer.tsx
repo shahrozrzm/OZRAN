@@ -25,6 +25,7 @@ function FavoritesView({ favorites, toggle }: { favorites: Set<string>; toggle: 
   const [err, setErr] = useState<string | null>(null);
   const ids = useMemo(() => [...favorites], [favorites]);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears favorites results when the list empties; the fetch branch sets state asynchronously
     if (!ids.length) return setItems([]);
     let off = false;
     Promise.all(ids.map((id) => api<{ token: MarketToken }>(`/api/market/token/${encodeURIComponent(id)}`).then((d) => d.token).catch(() => null)))
@@ -54,6 +55,7 @@ export function MarketExplorer() {
   const { favorites, toggle } = useFavorites();
 
   useEffect(() => { const id = setTimeout(() => setDebounced(q), 250); return () => clearTimeout(id); }, [q]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- pagination resets whenever filters change
   useEffect(() => setPage(1), [category, debounced, interval, verifiedOnly, minLiq, sort]);
 
   const qs = new URLSearchParams({ category, interval, page: String(page), pageSize: "25" });

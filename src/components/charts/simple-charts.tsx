@@ -18,11 +18,10 @@ export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; forma
   const big = total >= 1e6;
   const fmt = (v: number) => (format === "usd" ? formatUsd(v, locale, { compact: big }) : format === "pct" ? `${formatNumber(v, locale, { maxFrac: 2 })}%` : formatNumber(v, locale));
   const R = 70, r = 48, C = 90;
-  let acc = 0;
+  const ends = data.map((_, i) => data.slice(0, i + 1).reduce((sum, x) => sum + x.value, 0));
   const arcs = data.map((d, i) => {
-    const a0 = (acc / total) * Math.PI * 2;
-    acc += d.value;
-    const a1 = (acc / total) * Math.PI * 2;
+    const a0 = ((ends[i] - d.value) / total) * Math.PI * 2;
+    const a1 = (ends[i] / total) * Math.PI * 2;
     const gap = data.length > 1 ? 0.012 : 0; // 2px surface gap between segments
     const s = a0 + gap, e = Math.max(s, a1 - gap);
     const p = (ang: number, rad: number) => `${C + rad * Math.sin(ang)} ${C - rad * Math.cos(ang)}`;

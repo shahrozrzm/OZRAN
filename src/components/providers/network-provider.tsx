@@ -17,6 +17,7 @@ export function NetworkProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem(KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount to avoid an SSR mismatch
     if (saved === "devnet" || (saved === "mainnet" && publicEnv.mainnetEnabled)) setNet(saved);
   }, []);
 

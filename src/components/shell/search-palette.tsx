@@ -23,11 +23,13 @@ export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenCha
   const [cursor, setCursor] = useState(0);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- palette state resets each time it closes
     if (!open) { setQ(""); setHits([]); setCursor(0); }
   }, [open]);
 
   useEffect(() => {
     const query = q.trim();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- search results come from the network; clearing on short queries is part of that sync
     if (query.length < 2) { setHits([]); return; }
     setLoading(true);
     const ctl = new AbortController();

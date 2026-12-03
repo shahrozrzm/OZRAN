@@ -59,6 +59,7 @@ function WalletCard() {
   const { data: prices } = useApi<{ prices: Record<string, { usdPrice: number }> }>(publicKey ? "/api/market/prices?ids=So11111111111111111111111111111111111111112" : null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears wallet data on disconnect; the fetch branch sets state asynchronously
     if (!publicKey) return setState(null);
     let off = false;
     (async () => {

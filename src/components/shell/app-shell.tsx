@@ -26,6 +26,7 @@ function SidebarItem({ item, collapsed, onNavigate }: { item: NavItem; collapsed
   const pathname = usePathname();
   const active = isActive(pathname, item.href) || !!item.children?.some((c) => isActive(pathname, c.href));
   const [open, setOpen] = useState(active);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- group auto-expands when navigation makes one of its items active
   useEffect(() => { if (active) setOpen(true); }, [active]);
   const Icon = item.icon;
 
@@ -134,8 +135,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate sidebar state from localStorage after mount to avoid an SSR mismatch
     setCollapsed(localStorage.getItem("ozran.sidebar") === "collapsed");
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- mobile drawer closes on navigation
   useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

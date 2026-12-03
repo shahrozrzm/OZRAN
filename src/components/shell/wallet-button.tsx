@@ -34,6 +34,7 @@ export function WalletPicker({ open, onOpenChange }: { open: boolean; onOpenChan
 
   useEffect(() => {
     if (pending && wallet?.adapter.connected) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reacts to the wallet adapter (external system) finishing its connection
       setPending(null);
       onOpenChange(false);
     }
@@ -129,6 +130,7 @@ export function WalletButton({ className, fullWidth, variant = "metal" }: { clas
   const linked = useMemo(() => !!user?.wallets.some((w) => w.address === address), [user, address]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- balance is read from the RPC (external system) for the connected key
     if (!publicKey) return setBalance(null);
     let cancelled = false;
     connection.getBalance(publicKey).then((b) => !cancelled && setBalance(b / LAMPORTS_PER_SOL)).catch(() => !cancelled && setBalance(null));

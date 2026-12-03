@@ -1,4 +1,5 @@
 "use client";
+import { useMounted } from "@/lib/client/use-mounted";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
@@ -63,6 +64,7 @@ function AccountTab() {
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- form is re-seeded when the server user record changes (after save/refresh)
     if (user) setForm({ displayName: user.displayName ?? "", username: user.username ?? "", bio: user.bio ?? "", avatarUrl: user.avatarUrl ?? "" });
   }, [user]);
   if (!user) return null;
@@ -236,8 +238,7 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
   const tn = useTranslations("nav");
   const { theme, setTheme } = useTheme();
   const { reduceMotion, density, setPref } = usePreferences();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
   return (
     <Card>
       <CardContent>

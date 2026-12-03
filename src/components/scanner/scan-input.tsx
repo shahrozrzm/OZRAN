@@ -13,6 +13,7 @@ export function ScanInput({ initial, network, onNetwork, onScan, placeholder, bu
   const tc = useTranslations("common");
   const [value, setValue] = useState(initial ?? "");
   const [err, setErr] = useState<string | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- input follows the address in the URL when it changes
   useEffect(() => { if (initial) setValue(initial); }, [initial]);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

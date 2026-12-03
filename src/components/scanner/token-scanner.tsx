@@ -26,6 +26,8 @@ const LEVEL_STYLE: Record<IndicatorLevel, { icon: typeof Info; tone: "positive" 
 };
 
 export function TokenScanner() {
+  // Captured once per mount: rendering stays pure while "age" reflects when the page was opened.
+  const [nowSec] = useState(() => Math.floor(Date.now() / 1000));
   const t = useTranslations("scanner.token");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -116,7 +118,7 @@ export function TokenScanner() {
                     [t("updateAuthority"), data.metadata?.updateAuthority ? <Address key="u" value={data.metadata.updateAuthority} /> : "—"],
                     [t("metadataUri"), data.metadata?.uri ? <a key="m" href={data.metadata.uri} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex max-w-[220px] items-center gap-1 truncate text-accent" dir="ltr">{data.metadata.uri.replace(/^https?:\/\//, "")}<ExternalLink className="size-3 shrink-0" /></a> : "—"],
                     [t("extensions"), data.extensions.length ? <span key="e" className="flex flex-wrap justify-end gap-1">{data.extensions.map((e) => <Badge key={e}>{e}</Badge>)}</span> : "—"],
-                    [t("created"), data.creation?.blockTime ? (data.creation.exact ? new Date(data.creation.blockTime * 1000).toLocaleString(locale) : (Date.now() / 1000 - data.creation.blockTime > 86400 ? t("createdAtLeast", { date: new Date(data.creation.blockTime * 1000).toLocaleDateString(locale) }) : t("createdHighActivity"))) : "—"],
+                    [t("created"), data.creation?.blockTime ? (data.creation.exact ? new Date(data.creation.blockTime * 1000).toLocaleString(locale) : (nowSec - data.creation.blockTime > 86400 ? t("createdAtLeast", { date: new Date(data.creation.blockTime * 1000).toLocaleDateString(locale) }) : t("createdHighActivity"))) : "—"],
                   ].map(([k, v], idx) => (
                     <div key={idx} className="flex items-center justify-between gap-4 py-2.5"><dt className="text-fg-muted">{k}</dt><dd className="text-end">{v}</dd></div>
                   ))}

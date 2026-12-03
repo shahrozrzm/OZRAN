@@ -13,6 +13,7 @@ export function useFavorites() {
   const [ids, setIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- favorites are loaded from the server for the signed-in user
     if (!user) return setIds(new Set());
     api<{ lists: List[] }>("/api/watchlists")
       .then((d) => setIds(new Set(d.lists.find((l) => l.name === "Favorites")?.items.map((i) => i.assetId) ?? [])))

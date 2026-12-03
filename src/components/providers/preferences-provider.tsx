@@ -13,6 +13,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount to avoid an SSR mismatch
       setPrefs((p) => ({ ...p, ...saved }));
     } catch {}
   }, []);

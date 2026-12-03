@@ -22,6 +22,7 @@ export function TokenSelect({ value, onChange, exclude }: { value: TradeToken | 
   const defaults = useApi<{ items: MarketToken[] }>(open ? "/api/market/tokens?category=verified&pageSize=30&sort=volume24h" : null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- debounced remote search; clears results for short queries
     if (q.trim().length < 2) { setResults(null); return; }
     const h = setTimeout(() => {
       api<{ items: MarketToken[] }>(`/api/market/search?q=${encodeURIComponent(q.trim())}`)

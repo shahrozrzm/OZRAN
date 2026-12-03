@@ -28,6 +28,7 @@ export function useApi<T>(path: string | null, opts: { refreshMs?: number } = {}
 
   useEffect(() => {
     if (!path) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- data-fetching hook: state mirrors the remote resource for the current path
       setData(null);
       setLoading(false);
       return;
