@@ -13,6 +13,7 @@ export type ProjectView = {
   roadmap: { title: string; description?: string; quarter?: string }[] | null;
   team: { name: string; role?: string; link?: string }[] | null;
   tokenomics: { label: string; percent: number }[] | null;
+  termsVersion?: string | null; termsAcceptedAt?: string | null;
   status: ProjectStatus; featured: boolean; reviewNote: string | null; reviewedAt: string | null;
   launches: LaunchView[]; createdAt: string; updatedAt: string;
 };

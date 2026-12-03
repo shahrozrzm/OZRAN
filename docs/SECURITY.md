@@ -52,6 +52,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - Stored: profile, settings, linked public addresses, verified transaction records, security events and the audit log. No keys, no seed phrases, no wallet passwords.
 - Market requests are proxied through the server, so user IP addresses are not shared with data providers.
 - Wallet analysis shows public on-chain data only and makes no identity claims.
+- Launchpad submissions record which version of the Launchpad Project Terms the owner accepted, and when (`Project.termsVersion`, `termsAcceptedAt`, audit meta).
 - The installable app (service worker) caches only hashed static build files, icons and an offline page. It ignores `/api/*`, non-GET requests and every other origin (RPC, Jupiter, wallets), so no balances, quotes, sessions or transactions are ever stored in the browser cache.
 
 ## 6. Administration

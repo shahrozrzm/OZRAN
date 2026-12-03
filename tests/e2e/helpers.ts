@@ -16,3 +16,17 @@ export async function signIn(request: APIRequestContext, context: BrowserContext
   await context.addCookies([{ name, value, url: baseURL }]);
   return { address, cookie };
 }
+
+/**
+ * Deletes a test project directly in the database (owners cannot delete a project once it is under review).
+ * Uses DATABASE_URL from the environment or from .env; only ever called for projects the test itself created.
+ */
+export async function removeProject(id: string) {
+  const { readFileSync } = await import("node:fs");
+  const url = process.env.DATABASE_URL ?? /^DATABASE_URL="?([^"\n]+)"?/m.exec(readFileSync(".env", "utf8"))?.[1];
+  if (!url) throw new Error("DATABASE_URL is not set");
+  const { Client } = await import("pg");
+  const c = new Client({ connectionString: url });
+  await c.connect();
+  try { await c.query('DELETE FROM "Project" WHERE id = $1', [id]); } finally { await c.end(); }
+}

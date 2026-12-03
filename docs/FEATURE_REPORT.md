@@ -48,8 +48,8 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 | **Settings and profile** | Complete | Profile, wallets, sessions, security, appearance, language, notifications, trading defaults |
 | **Admin Control Center** | Complete | Overview, users (restrict/suspend), RBAC roles, fee schedule with limits, moderation queue, reports with CSV, audit log with CSV. Safeguards were tested through the API |
 | **Fees** | Complete | Server-side, zero by default. Only the token-creation fee is wired. The public `/fees` page reads the live configuration |
-| **Public pages** | Complete | About, Docs (10 guides), Roadmap, FAQ, Contact, Terms/Privacy/Risk (**drafts pending legal review**), Fees, Status (live checks) |
-| **i18n** (en / zh / es / ar) | Complete* | All 1,621 keys translated into Chinese, Spanish and Arabic; only brand and technical terms (Launchpad, Devnet, SPL Token…) stay in English. Arabic is RTL, with code fragments isolated as LTR. A Vitest test enforces key, placeholder and ICU validity. *AI-translated: needs native-speaker review before launch |
+| **Public pages** | Complete | About, Docs (10 guides), Roadmap, FAQ, Contact, Terms/Privacy/Risk, Launchpad Project Terms, Acceptable Use, Cookies and Local Storage (**drafts pending legal review**), Fees, Status (live checks) |
+| **i18n** (en / zh / es / ar) | Complete* | All 1,692 keys translated into Chinese, Spanish and Arabic; only brand and technical terms (Launchpad, Devnet, SPL Token…) stay in English. Arabic is RTL, with code fragments isolated as LTR. A Vitest test enforces key, placeholder and ICU validity. *AI-translated: needs native-speaker review before launch |
 | **Installable app (PWA)** | Complete | Web manifest with any/maskable icons and shortcuts; iOS home-screen meta and icon; Install button (Android/Chrome prompt, iOS instructions) in 4 languages; safe-area padding for notches and home bars; service worker caches only static build files and an offline page, never `/api` or wallet/RPC traffic. Tested offline against a production build |
 | **Public developer API** (API keys, webhooks) | Not built | The internal API is documented in OpenAPI. Public keys are on the roadmap |
 
@@ -60,12 +60,13 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 3. **Roadmap.** Built-but-unreleased work stays *in progress*; *done* means released to production users.
 4. **Uploads** keep one stable URL (`/api/uploads/{name}`, embedded on-chain) whatever the storage: local disk by default, or any S3-compatible bucket (S3, R2, MinIO). The bucket stays private and the app serves the files.
 5. **Rate limiting** is in-memory per instance; edge or shared limiting is recommended for multi-instance deployments.
-6. **Offline behaviour.** The installed app shows an offline page instead of cached prices or balances: stale financial numbers could mislead a trade.
+6. **Launchpad Project Terms acceptance.** Owners must tick acceptance of the current terms version at every submission; the API rejects submissions without it, and the accepted version and time are stored on the project and in the audit log. Bump `LAUNCHPAD_TERMS_VERSION` (`src/lib/launchpad/terms.ts`) when the text changes materially.
+7. **Offline behaviour.** The installed app shows an offline page instead of cached prices or balances: stale financial numbers could mislead a trade.
 
 ## Outstanding before a production launch
 
 - Real devnet token-creation run with a funded key, then a small mainnet test.
 - External security audit; a full CSP at the edge.
-- Legal review of Terms, Privacy and Risk.
+- Legal review of all legal documents (Terms, Privacy, Risk, Launchpad Project Terms, Acceptable Use, Cookies).
 - Choose upload storage for production (an S3/R2 bucket or a persistent volume).
 - Native-speaker review of the zh/es/ar translations.

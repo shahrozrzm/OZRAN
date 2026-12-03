@@ -16,7 +16,8 @@ export function SiteFooter() {
       { label: n("faq"), href: "/faq" }, { label: n("status"), href: "/status" }, { label: n("contact"), href: "/contact" },
     ] },
     { title: t("footerLegal"), links: [
-      { label: n("terms"), href: "/legal/terms" }, { label: n("privacy"), href: "/legal/privacy" }, { label: n("risk"), href: "/legal/risk" }, { label: n("fees"), href: "/fees" },
+      { label: n("terms"), href: "/legal/terms" }, { label: n("privacy"), href: "/legal/privacy" }, { label: n("risk"), href: "/legal/risk" },
+      { label: n("launchpadTerms"), href: "/legal/launchpad" }, { label: n("acceptableUse"), href: "/legal/acceptable-use" }, { label: n("cookies"), href: "/legal/cookies" }, { label: n("fees"), href: "/fees" },
     ] },
     { title: t("footerCommunity"), links: [
       { label: "X — @THEOZRAN", href: SOCIAL.x, external: true }, { label: "Telegram", href: SOCIAL.telegram, external: true },

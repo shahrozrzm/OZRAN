@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { ProseDoc, sectionKeys } from "@/components/site/prose";
 
-const DOCS = ["terms", "privacy", "risk"] as const;
+const DOCS = ["terms", "privacy", "risk", "launchpad", "acceptable-use", "cookies"] as const;
 const UPDATED = "2026-12-03";
 export const generateStaticParams = () => DOCS.map((doc) => ({ doc }));
 

@@ -20,6 +20,7 @@ import type { MarketPair, MarketToken } from "@/lib/market/types";
 import { PhaseBadge, ProjectLogo } from "./project-card";
 import { LaunchEditor } from "./launch-editor";
 import { acceptedInfo, STATUS_TONE, type ProjectView } from "./types";
+import { LAUNCHPAD_TERMS_VERSION } from "@/lib/launchpad/terms";
 
 type Detail = {
   project: ProjectView & { owner: { id: string } };
@@ -35,6 +36,8 @@ export function ProjectDetail({ id }: { id: string }) {
   const { data, error, loading, refresh } = useApi<Detail>(`/api/projects/${encodeURIComponent(id)}`);
   const [launchOpen, setLaunchOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [termsOk, setTermsOk] = useState(false);
 
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
   if (loading && !data) return <Skeleton className="h-96" />;
@@ -47,7 +50,7 @@ export function ProjectDetail({ id }: { id: string }) {
     if (kind === "delete" && !confirm(t("confirmDelete"))) return;
     setBusy(kind);
     try {
-      if (kind === "submit") { await api(`/api/projects/${p.id}/submit`, { method: "POST" }); toast.success(t("submitted")); void refresh(); }
+      if (kind === "submit") { await api(`/api/projects/${p.id}/submit`, { method: "POST", json: { acceptTerms: LAUNCHPAD_TERMS_VERSION } }); toast.success(t("submitted")); setTermsOpen(false); setTermsOk(false); void refresh(); }
       else { await api(`/api/projects/${p.id}`, { method: "DELETE" }); toast.success(t("deleted")); router.push("/app/launchpad/mine"); }
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   }
@@ -77,7 +80,7 @@ export function ProjectDetail({ id }: { id: string }) {
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="secondary" size="sm"><Link href={`/app/launchpad/${p.slug}/edit`}><Pencil /> {tc("edit")}</Link></Button>
               <Button variant="secondary" size="sm" onClick={() => setLaunchOpen(true)}><CalendarClock /> {launch ? t("editLaunch") : t("planLaunch")}</Button>
-              {["DRAFT", "REJECTED"].includes(p.status) && <Button variant="metal" size="sm" loading={busy === "submit"} onClick={() => act("submit")}><Send /> {t("submitReview")}</Button>}
+              {["DRAFT", "REJECTED"].includes(p.status) && <Button variant="metal" size="sm" onClick={() => setTermsOpen(true)} data-testid="submit-review"><Send /> {t("submitReview")}</Button>}
               {["DRAFT", "REJECTED"].includes(p.status) && <Button variant="ghost" size="sm" loading={busy === "delete"} onClick={() => act("delete")} aria-label={tc("delete")}><Trash2 /></Button>}
             </div>
           )}
@@ -86,6 +89,20 @@ export function ProjectDetail({ id }: { id: string }) {
         {isOwner && p.status === "PENDING_REVIEW" && <div className="px-5 pb-5"><Notice tone="signal">{t("pendingNote")}</Notice></div>}
         {isOwner && p.status === "SUSPENDED" && <div className="px-5 pb-5"><Notice tone="warning" title={t("status.SUSPENDED")}>{p.reviewNote ?? t("suspendedNote")}</Notice></div>}
       </Card>
+
+      <Dialog open={termsOpen} onOpenChange={(o) => { setTermsOpen(o); if (!o) setTermsOk(false); }}>
+        <DialogContent title={t("termsTitle")} description={t("termsIntro")} data-testid="terms-dialog">
+          <p className="rounded-xl border border-border bg-surface-2/50 p-3 text-sm leading-relaxed text-fg-muted">{t("termsPoints")}</p>
+          <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]" checked={termsOk} onChange={(e) => setTermsOk(e.target.checked)} data-testid="accept-terms" />
+            <span>{t.rich("termsAccept", {
+              terms: (c) => <Link href="/legal/launchpad" target="_blank" className="underline hover:text-fg">{c}</Link>,
+              aup: (c) => <Link href="/legal/acceptable-use" target="_blank" className="underline hover:text-fg">{c}</Link>,
+            })}</span>
+          </label>
+          <Button className="mt-5 w-full" variant="metal" disabled={!termsOk} loading={busy === "submit"} onClick={() => act("submit")} data-testid="confirm-submit"><Send /> {t("termsConfirm")}</Button>
+        </DialogContent>
+      </Dialog>
 
       {canModerate && <ModerationBar project={p} onDone={refresh} />}
 
@@ -247,6 +264,7 @@ export function PoolsCard({ pairs, network }: { pairs: MarketPair[]; network: "d
 
 function ModerationBar({ project: p, onDone }: { project: ProjectView; onDone: () => void }) {
   const t = useTranslations("launchpad");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const [dlg, setDlg] = useState<null | "reject" | "suspend">(null);
   const [note, setNote] = useState("");
@@ -258,7 +276,10 @@ function ModerationBar({ project: p, onDone }: { project: ProjectView; onDone: (
   }
   return (
     <Card className="flex flex-wrap items-center gap-3 border-signal/30 p-4">
-      <p className="me-auto text-sm font-medium">{t("moderation.title")}</p>
+      <div className="me-auto">
+        <p className="text-sm font-medium">{t("moderation.title")}</p>
+        {p.termsAcceptedAt && <p className="text-xs text-fg-subtle">{t("termsAccepted", { date: new Date(p.termsAcceptedAt).toLocaleString(locale) })} · v{p.termsVersion}</p>}
+      </div>
       {p.status === "PENDING_REVIEW" && <Button size="sm" variant="metal" disabled={busy} onClick={() => decide("approve")}>{t("moderation.approve")}</Button>}
       {p.status === "PENDING_REVIEW" && <Button size="sm" variant="secondary" disabled={busy} onClick={() => setDlg("reject")}>{t("moderation.reject")}</Button>}
       {p.status === "APPROVED" && <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide(p.featured ? "unfeature" : "feature")}>{p.featured ? t("moderation.unfeature") : t("moderation.feature")}</Button>}

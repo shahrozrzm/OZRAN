@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { removeProject, signIn } from "./helpers";
 
 test.describe("app (signed out)", () => {
   test("launchpad states that contributions are disabled", async ({ page }) => {
@@ -56,6 +56,37 @@ test.describe("app (signed in)", () => {
 
     const del = await page.request.delete(`/api/projects/${project.id}`, { headers: { Origin: baseURL! } });
     expect(del.ok()).toBeTruthy();
+  });
+
+  test("submitting a project requires accepting the current Launchpad Project Terms, and the acceptance is recorded", async ({ page, request, context, baseURL }) => {
+    await signIn(request, context, baseURL!);
+    const headers = { Origin: baseURL! };
+    const create = await page.request.post("/api/projects", {
+      headers,
+      data: { name: "E2E Terms", tokenName: "E2ET", tokenSymbol: "E2ET", network: "devnet", description: "An end-to-end test project for the terms acceptance flow; removed when the test ends." },
+    });
+    const { project } = (await create.json()).data;
+    try {
+      // The API refuses a submission without acceptance, or with an outdated terms version.
+      expect((await page.request.post(`/api/projects/${project.id}/submit`, { headers, data: {} })).status()).toBe(400);
+      expect((await page.request.post(`/api/projects/${project.id}/submit`, { headers, data: { acceptTerms: "2000-01-01" } })).status()).toBe(400);
+
+      await page.goto(`/app/launchpad/${project.slug}`);
+      await page.getByTestId("submit-review").click();
+      const dialog = page.getByTestId("terms-dialog");
+      await expect(dialog.getByRole("link", { name: "Launchpad Project Terms" })).toHaveAttribute("href", "/legal/launchpad");
+      await expect(page.getByTestId("confirm-submit")).toBeDisabled();
+      await page.getByTestId("accept-terms").check();
+      await page.getByTestId("confirm-submit").click();
+      await expect(page.getByText("Pending review", { exact: true })).toBeVisible();
+
+      const detail = (await (await page.request.get(`/api/projects/${project.id}`)).json()).data.project;
+      expect(detail.status).toBe("PENDING_REVIEW");
+      expect(detail.termsVersion).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Date.now() - new Date(detail.termsAcceptedAt).getTime()).toBeLessThan(60_000);
+    } finally {
+      await removeProject(project.id);
+    }
   });
 
   test("mutations from another origin are rejected", async ({ page, request, context, baseURL }) => {

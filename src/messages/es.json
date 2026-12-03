@@ -126,7 +126,10 @@
     "privacy": "Política de privacidad",
     "risk": "Divulgación de riesgos",
     "launchApp": "Abrir la app",
-    "more": "Más"
+    "more": "Más",
+    "launchpadTerms": "Términos del Launchpad",
+    "acceptableUse": "Uso aceptable",
+    "cookies": "Cookies"
   },
   "network": {
     "title": "Red",
@@ -1544,7 +1547,13 @@
       "empty": "Consulta un token",
       "emptyDesc": "Introduce una dirección de mint de Mainnet para ver sus pools DEX.",
       "providerDown": "El proveedor de datos de pools no está disponible ahora. Inténtalo más tarde."
-    }
+    },
+    "termsTitle": "Enviar a revisión",
+    "termsIntro": "Antes de que tu proyecto pase a revisión, confirma que aceptas los Términos de proyectos del Launchpad.",
+    "termsPoints": "Estás autorizado a actuar en nombre de este proyecto. Todo lo que aparece en la página es exacto. La aprobación no es un respaldo ni una auditoría. Eres responsable de la legalidad de tu token y de cualquier venta.",
+    "termsAccept": "He leído y acepto los <terms>Términos de proyectos del Launchpad</terms> y la <aup>Política de uso aceptable</aup>.",
+    "termsConfirm": "Aceptar y enviar",
+    "termsAccepted": "Términos aceptados el {date}"
   },
   "admin": {
     "title": "Centro de administración",
@@ -1921,6 +1930,10 @@
             "h": "Conservación y eliminación",
             "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes. Eliminar tu cuenta borra tu perfil y tus ajustes; los registros de seguridad y auditoría se conservan durante un período limitado cuando es necesario."
           },
+          "device": {
+            "h": "Almacenamiento en el dispositivo",
+            "body": "Lo que OZRAN guarda en tu navegador, como la cookie de sesión, tu idioma, los ajustes de visualización y los archivos estáticos de la app instalada, se describe en la política de Cookies y almacenamiento local. Nada de ello es una clave ni una frase semilla."
+          },
           "contact": {
             "h": "Contacto",
             "body": "Puedes enviar tus preguntas sobre privacidad por los canales de la página de Contacto."
@@ -1962,6 +1975,132 @@
           "advice": {
             "h": "Sin asesoramiento",
             "body": "Nada en OZRAN es asesoramiento financiero, de inversión, legal ni fiscal."
+          }
+        }
+      },
+      "launchpad": {
+        "title": "Términos de proyectos del Launchpad",
+        "description": "El acuerdo entre OZRAN y los equipos que publican un proyecto en el Launchpad.",
+        "sections": {
+          "scope": {
+            "h": "1. Alcance",
+            "body": "Estos términos se aplican a quien cree, edite o envíe un proyecto o un lanzamiento en el Launchpad de OZRAN (el Equipo del Proyecto). Complementan los Términos del servicio y la Política de uso aceptable. Los aceptas cada vez que envías un proyecto a revisión; la versión aceptada y la hora quedan registradas con el proyecto."
+          },
+          "authority": {
+            "h": "2. Autorización",
+            "body": "Confirmas que estás autorizado a actuar en nombre del proyecto, que controlas el mint del token y las billeteras que indicas, y que tienes los derechos de cada nombre, logotipo, imagen y texto que subes."
+          },
+          "accuracy": {
+            "h": "3. Información veraz",
+            "body": "Todo lo que publiques debe ser cierto, completo y estar actualizado: equipo, suministro del token, asignaciones, vesting, uso de los fondos, hoja de ruta y enlaces. No prometas rendimientos, precios objetivo, listados ni alianzas que no puedas demostrar. Señala los planes como planes. Si algo cambia, actualiza la página del proyecto antes de anunciarlo en otro lugar o al mismo tiempo."
+          },
+          "token": {
+            "h": "4. Información del token",
+            "body": "Indica si la autoridad de emisión y la autoridad de congelación siguen activas y quién las tiene, cualquier comisión de transferencia u otra extensión de Token-2022, y cualquier asignación en manos del equipo. No afirmes que la liquidez está bloqueada o quemada salvo que sea verificable en la cadena, e indica la transacción o la cuenta que lo demuestra."
+          },
+          "review": {
+            "h": "5. Revisar no es respaldar",
+            "body": "OZRAN revisa los envíos para comprobar que están completos y cumplen sus políticas. La aprobación significa que el proyecto superó esa revisión. No es una auditoría, un respaldo, una recomendación de inversión ni una afirmación de que el proyecto o el token sean seguros. No debes describir tu proyecto como aprobado, verificado, auditado o respaldado por OZRAN."
+          },
+          "compliance": {
+            "h": "6. Tus obligaciones legales",
+            "body": "Solo tú eres responsable de que tu token y cualquier venta sean legales en cada lugar donde se ofrezcan, incluidas las normas de valores, materias primas, protección del consumidor, impuestos, sanciones y prevención del blanqueo de capitales, y de las verificaciones de identidad que esas normas exijan. OZRAN no presta asesoramiento jurídico ni servicios de registro o KYC a los proyectos."
+          },
+          "sales": {
+            "h": "7. Ventas y aportaciones",
+            "body": "Hoy el Launchpad solo guarda los parámetros previstos del lanzamiento y no acepta aportaciones. Si en el futuro se habilita un programa de venta en la cadena, solo se hará tras una auditoría de seguridad independiente, y las aportaciones las custodiará ese programa, nunca OZRAN ni el Equipo del Proyecto. Los fondos solo se moverán según las reglas publicadas del programa: tokens para los participantes si la venta tiene éxito, reembolsos si no alcanza su soft cap o se cancela, y los fondos recaudados a la billetera declarada del proyecto tras una venta exitosa. OZRAN no puede desviar, congelar ni liberar los fondos aportados fuera de esas reglas. Nunca pidas a los participantes que envíen fondos directamente a una dirección."
+          },
+          "fees": {
+            "h": "8. Comisiones",
+            "body": "Cualquier comisión de la plataforma por publicar o por una venta aparece en la página de Comisiones de la plataforma y en el flujo antes de que firmes. Solo se cobra si figura allí en el momento en que actúas. Las comisiones de red van a los validadores de Solana. Los fondos aportados nunca se consideran ingresos de OZRAN."
+          },
+          "moderation": {
+            "h": "9. Moderación y retirada",
+            "body": "OZRAN puede rechazar, ocultar, suspender o retirar un proyecto, o exigir cambios, si incumple estos términos o la Política de uso aceptable, si la información resulta falsa o si los usuarios corren riesgo. Siempre que sea posible explicaremos el motivo. La suspensión no afecta a los activos en la cadena: OZRAN no puede mover tokens ni fondos."
+          },
+          "license": {
+            "h": "10. Licencia de publicación",
+            "body": "Concedes a OZRAN una licencia no exclusiva, mundial y gratuita para alojar, mostrar, traducir y promocionar el contenido del proyecto que envíes, en OZRAN y sus canales oficiales, mientras exista la publicación. Las imágenes subidas pueden seguir referenciadas en los metadatos del token en la cadena después de retirar la publicación."
+          },
+          "indemnity": {
+            "h": "11. Responsabilidad por reclamaciones",
+            "body": "En la medida en que lo permita la ley, eres responsable de las reclamaciones y pérdidas derivadas de tu proyecto, tu token, tus declaraciones o tu incumplimiento de estos términos, y mantendrás indemne a OZRAN frente a ellas."
+          },
+          "changes": {
+            "h": "12. Cambios",
+            "body": "Podemos actualizar estos términos. Una nueva versión se aplica a los envíos realizados después de su publicación; a los proyectos publicados se les pedirá que la acepten en su siguiente envío o cambio de lanzamiento."
+          }
+        }
+      },
+      "acceptable-use": {
+        "title": "Política de uso aceptable",
+        "description": "Lo que no puedes hacer en OZRAN.",
+        "sections": {
+          "fraud": {
+            "h": "Fraude y engaño",
+            "body": "Nada de estafas, rug pulls, proyectos falsos, phishing, airdrops o sorteos falsos, ni nombres, logotipos o tickers engañosos que imiten a otro proyecto, persona o empresa."
+          },
+          "manipulation": {
+            "h": "Manipulación del mercado",
+            "body": "Nada de wash trading, spoofing, esquemas de pump and dump, manipulación coordinada de precios ni declaraciones falsas para mover un precio."
+          },
+          "illegal": {
+            "h": "Actividad ilegal",
+            "body": "Nada de blanqueo de capitales, financiación del terrorismo, evasión de sanciones, ni tokens o proyectos vinculados a bienes o servicios ilegales."
+          },
+          "people": {
+            "h": "Otras personas",
+            "body": "Nada de suplantación de identidad, acoso, odio ni publicación de datos personales de otros. El análisis de billeteras de OZRAN muestra actividad pública en la cadena; no lo uses ni lo presentes como prueba de quién es el dueño de una dirección."
+          },
+          "secrets": {
+            "h": "Robo de credenciales",
+            "body": "Nunca pidas a nadie una frase semilla, una clave privada o la contraseña de una billetera, ni enlaces a sitios que lo hagan. OZRAN nunca las pide."
+          },
+          "platform": {
+            "h": "Ataques a la plataforma",
+            "body": "Sin permiso por escrito, no intentes romper, sobrecargar, extraer datos a gran escala, eludir límites de uso o controles de acceso, ni sondear los sistemas de OZRAN. Informa de problemas de seguridad a través de la página de Contacto."
+          },
+          "content": {
+            "h": "Contenido que subes",
+            "body": "Sube solo imágenes y textos sobre los que tengas derechos. Nada de malware, contenido sexual con menores ni contenido que infrinja derechos de terceros."
+          },
+          "enforcement": {
+            "h": "Aplicación",
+            "body": "Podemos retirar contenido, suspender proyectos, restringir o cerrar cuentas y denunciar actividades ilegales a las autoridades. Las acciones quedan registradas en el registro de auditoría. OZRAN no puede congelar ni incautar activos en la cadena."
+          },
+          "report": {
+            "h": "Denuncias",
+            "body": "Usa el botón de denuncia de un proyecto o la página de Contacto para informar de un incumplimiento. Incluye enlaces o firmas de transacciones siempre que puedas."
+          }
+        }
+      },
+      "cookies": {
+        "title": "Cookies y almacenamiento local",
+        "description": "Qué guarda OZRAN en tu navegador y por qué.",
+        "sections": {
+          "summary": {
+            "h": "En resumen",
+            "body": "OZRAN usa solo lo necesario para funcionar: una cookie de inicio de sesión, tu idioma y tus ajustes de visualización. Sin cookies publicitarias, sin seguimiento entre sitios y sin analítica de terceros."
+          },
+          "cookies": {
+            "h": "Cookies",
+            "body": "ozran_session mantiene tu sesión iniciada. Es HttpOnly, así que los scripts de la página no pueden leerla, y se elimina al cerrar sesión o revocarla. ozran_oauth existe solo unos minutos mientras inicias sesión con Google, para proteger ese inicio de sesión. NEXT_LOCALE recuerda el idioma elegido durante un año."
+          },
+          "storage": {
+            "h": "Almacenamiento local",
+            "body": "Tu tema, tus preferencias de visualización, la red seleccionada, el estado de la barra lateral y un borrador no guardado del creador de tokens se guardan en el almacenamiento local de tu navegador. Tu extensión de billetera también puede recordar qué billetera conectaste. Nada de esto se envía a los servidores de OZRAN y nada de ello es una clave ni una frase semilla."
+          },
+          "app": {
+            "h": "App instalada",
+            "body": "Si instalas OZRAN como app, un service worker guarda una copia de los archivos estáticos, los iconos y una página sin conexión para que abra rápido. Nunca guarda precios, saldos, cotizaciones, sesiones ni transacciones."
+          },
+          "fonts": {
+            "h": "Fuentes y terceros",
+            "body": "Las fuentes las sirve el propio OZRAN. Las solicitudes de datos de mercado y de blockchain las hacen los servidores de OZRAN, así que los proveedores no reciben las cookies ni la IP de tu navegador. Tu extensión de billetera y las llamadas RPC de Solana que haga siguen las políticas de la propia billetera."
+          },
+          "control": {
+            "h": "Tus opciones",
+            "body": "Puedes borrar las cookies y los datos del sitio en tu navegador cuando quieras; se cerrará tu sesión y se restablecerán tus preferencias. Si bloqueas la cookie de sesión no podrás iniciar sesión, pero las páginas públicas y los datos de mercado seguirán funcionando."
           }
         }
       }

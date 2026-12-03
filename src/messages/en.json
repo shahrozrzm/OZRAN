@@ -126,7 +126,10 @@
     "privacy": "Privacy Policy",
     "risk": "Risk Disclosure",
     "launchApp": "Launch App",
-    "more": "More"
+    "more": "More",
+    "launchpadTerms": "Launchpad Terms",
+    "acceptableUse": "Acceptable Use",
+    "cookies": "Cookies"
   },
   "network": {
     "title": "Network",
@@ -1544,7 +1547,13 @@
       "empty": "Look up a token",
       "emptyDesc": "Enter a mainnet mint address to see its DEX pools.",
       "providerDown": "The pool data provider is unavailable right now. Try again later."
-    }
+    },
+    "termsTitle": "Submit for review",
+    "termsIntro": "Before your project goes to review, confirm that you accept the Launchpad Project Terms.",
+    "termsPoints": "You are authorised to act for this project. Everything on the page is accurate. Approval is not an endorsement or audit. You are responsible for the legality of your token and any sale.",
+    "termsAccept": "I have read and accept the <terms>Launchpad Project Terms</terms> and the <aup>Acceptable Use Policy</aup>.",
+    "termsConfirm": "Accept and submit",
+    "termsAccepted": "Terms accepted {date}"
   },
   "admin": {
     "title": "Admin Control Center",
@@ -1921,6 +1930,10 @@
             "h": "Retention and deletion",
             "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required."
           },
+          "device": {
+            "h": "Device storage",
+            "body": "What OZRAN keeps in your browser, such as the sign-in cookie, your language, display settings and the installed app's static files, is described in the Cookies and Local Storage policy. None of it is a key or seed phrase."
+          },
           "contact": {
             "h": "Contact",
             "body": "Privacy questions can be sent through the channels on the Contact page."
@@ -1962,6 +1975,132 @@
           "advice": {
             "h": "No advice",
             "body": "Nothing on OZRAN is financial, investment, legal or tax advice."
+          }
+        }
+      },
+      "launchpad": {
+        "title": "Launchpad Project Terms",
+        "description": "The agreement between OZRAN and teams that list a project on the Launchpad.",
+        "sections": {
+          "scope": {
+            "h": "1. Scope",
+            "body": "These terms apply to anyone who creates, edits or submits a project or launch on the OZRAN Launchpad (the Project Team). They add to the Terms of Service and the Acceptable Use Policy. You accept them each time you submit a project for review; the version you accepted and the time are recorded with the project."
+          },
+          "authority": {
+            "h": "2. Authority",
+            "body": "You confirm that you are authorised to act for the project, that you control the token mint and the wallets you list, and that you hold the rights to every name, logo, image and text you upload."
+          },
+          "accuracy": {
+            "h": "3. Accurate information",
+            "body": "Everything you publish must be true, complete and kept up to date: team, token supply, allocations, vesting, use of funds, roadmap and links. Do not promise returns, price targets, listings or partnerships you cannot prove. Mark plans as plans. If something changes, update the project page before or at the same time as you announce it elsewhere."
+          },
+          "token": {
+            "h": "4. Token disclosures",
+            "body": "Disclose whether the mint authority and freeze authority are still active and who holds them, any transfer fees or other Token-2022 extensions, and any allocation held by the team. Do not say liquidity is locked or burned unless it is verifiable on-chain, and give the transaction or account that proves it."
+          },
+          "review": {
+            "h": "5. Review is not endorsement",
+            "body": "OZRAN reviews submissions for completeness and against its policies. Approval means a listing passed that review. It is not an audit, an endorsement, an investment recommendation or a statement that the project or token is safe. You must not describe your project as approved, verified, audited or backed by OZRAN."
+          },
+          "compliance": {
+            "h": "6. Your legal obligations",
+            "body": "You alone are responsible for whether your token and any sale are lawful in every place where they are offered, including securities, commodities, consumer-protection, tax, sanctions and anti-money-laundering rules, and for any identity checks those rules require. OZRAN does not provide legal advice, registration or KYC services for projects."
+          },
+          "sales": {
+            "h": "7. Sales and contributions",
+            "body": "Today the Launchpad stores planned launch parameters only and accepts no contributions. If an on-chain sale program is enabled in the future, it will be enabled only after an independent security audit, and contributions will be held by that program, never by OZRAN or the Project Team. Funds will move only under the program's published rules: tokens to contributors when a sale succeeds, refunds when it does not reach its soft cap or is cancelled, and raised funds to the project's stated wallet after a successful sale. OZRAN cannot redirect, freeze or release contributed funds outside those rules. Never ask contributors to send funds to any address directly."
+          },
+          "fees": {
+            "h": "8. Fees",
+            "body": "Any platform fee for listing or for a sale is shown on the Platform Fees page and in the flow before you sign. A fee is charged only if it is listed there when you act. Network fees go to Solana validators. Contributed funds are never treated as OZRAN revenue."
+          },
+          "moderation": {
+            "h": "9. Moderation and removal",
+            "body": "OZRAN may reject, hide, suspend or remove a project, or require changes, if it breaks these terms or the Acceptable Use Policy, if information turns out to be false, or if users are at risk. Where possible we explain why. Suspension does not touch on-chain assets: OZRAN cannot move tokens or funds."
+          },
+          "license": {
+            "h": "10. Licence to display",
+            "body": "You give OZRAN a non-exclusive, worldwide, royalty-free licence to host, display, translate and promote the project content you submit on OZRAN and its official channels for as long as the listing exists. Uploaded images may stay referenced by on-chain token metadata after a listing is removed."
+          },
+          "indemnity": {
+            "h": "11. Responsibility for claims",
+            "body": "To the extent permitted by law, you are responsible for, and will cover OZRAN against, claims and losses that arise from your project, your token, your statements or your breach of these terms."
+          },
+          "changes": {
+            "h": "12. Changes",
+            "body": "We may update these terms. A new version applies to submissions made after it is published; listed projects will be asked to accept it at their next submission or launch change."
+          }
+        }
+      },
+      "acceptable-use": {
+        "title": "Acceptable Use Policy",
+        "description": "What you may not do on OZRAN.",
+        "sections": {
+          "fraud": {
+            "h": "Fraud and deception",
+            "body": "No scams, rug pulls, fake projects, phishing, fake airdrops, fake giveaways or misleading token names, logos or tickers that imitate another project, person or company."
+          },
+          "manipulation": {
+            "h": "Market manipulation",
+            "body": "No wash trading, spoofing, pump-and-dump schemes, coordinated price manipulation or false statements made to move a price."
+          },
+          "illegal": {
+            "h": "Illegal activity",
+            "body": "No money laundering, terrorist financing, sanctions evasion, or tokens and projects linked to illegal goods or services."
+          },
+          "people": {
+            "h": "Other people",
+            "body": "No impersonation, harassment, hate, or publishing someone's personal information. Wallet analysis on OZRAN shows public on-chain activity; do not use it, or present it, as proof of who owns an address."
+          },
+          "secrets": {
+            "h": "Credential theft",
+            "body": "Never ask anyone for a seed phrase, private key or wallet password, and never link to sites that do. OZRAN never asks for them."
+          },
+          "platform": {
+            "h": "Attacks on the platform",
+            "body": "No attempts to break, overload, scrape at scale, bypass rate limits or access controls, or probe OZRAN's systems without written permission. Report security issues through the Contact page."
+          },
+          "content": {
+            "h": "Content you upload",
+            "body": "Only upload images and text you have the rights to. No malware, sexual content involving minors, or content that infringes someone else's rights."
+          },
+          "enforcement": {
+            "h": "Enforcement",
+            "body": "We may remove content, suspend projects, restrict or close accounts, and report illegal activity to the authorities. Actions are recorded in the audit log. OZRAN cannot freeze or seize on-chain assets."
+          },
+          "report": {
+            "h": "Reporting",
+            "body": "Use the report button on a project or the Contact page to report a breach. Include links or transaction signatures where you can."
+          }
+        }
+      },
+      "cookies": {
+        "title": "Cookies and Local Storage",
+        "description": "What OZRAN stores in your browser and why.",
+        "sections": {
+          "summary": {
+            "h": "In short",
+            "body": "OZRAN uses only what it needs to work: a sign-in cookie, your language, and your display settings. No advertising cookies, no cross-site tracking, no third-party analytics."
+          },
+          "cookies": {
+            "h": "Cookies",
+            "body": "ozran_session keeps you signed in. It is HttpOnly, so page scripts cannot read it, and it is removed when you sign out or revoke the session. ozran_oauth exists for a few minutes only while you sign in with Google, to protect that sign-in. NEXT_LOCALE remembers the language you chose, for one year."
+          },
+          "storage": {
+            "h": "Local storage",
+            "body": "Your theme, display preferences, selected network, sidebar state and an unsaved token-creator draft are kept in your browser's local storage. Your wallet extension may also remember which wallet you connected. None of this is sent to OZRAN servers, and none of it is a key or a seed phrase."
+          },
+          "app": {
+            "h": "Installed app",
+            "body": "If you install OZRAN as an app, a service worker keeps a copy of the app's static files, icons and an offline page so it opens quickly. It never stores prices, balances, quotes, sessions or transactions."
+          },
+          "fonts": {
+            "h": "Fonts and third parties",
+            "body": "Fonts are served by OZRAN itself. Market data and blockchain requests are made by OZRAN's servers, so providers do not receive your browser's cookies or IP address. Your wallet extension and Solana RPC calls it makes follow the wallet's own policies."
+          },
+          "control": {
+            "h": "Your choices",
+            "body": "You can clear cookies and site data in your browser at any time; you will be signed out and your preferences reset. Blocking the session cookie makes sign-in impossible, but public pages and market data still work."
           }
         }
       }

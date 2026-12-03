@@ -369,6 +369,9 @@ model Project {
   reviewNote   String?
   reviewedById String?
   reviewedAt   DateTime?
+  /// Version of the Launchpad Project Terms the owner accepted at their latest submission, and when.
+  termsVersion    String?
+  termsAcceptedAt DateTime?
   launches     Launch[]
   pools        LiquidityPool[]
   createdAt    DateTime      @default(now())

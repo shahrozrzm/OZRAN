@@ -9,7 +9,7 @@ test.describe("public site", () => {
     await expect(page.locator('a[href="https://t.me/OZRANOfficial"]').first()).toBeAttached();
   });
 
-  for (const path of ["/about", "/docs", "/docs/token-creator", "/roadmap", "/faq", "/contact", "/fees", "/status", "/legal/terms", "/legal/privacy", "/legal/risk"]) {
+  for (const path of ["/about", "/docs", "/docs/token-creator", "/roadmap", "/faq", "/contact", "/fees", "/status", "/legal/terms", "/legal/privacy", "/legal/risk", "/legal/launchpad", "/legal/acceptable-use", "/legal/cookies"]) {
     test(`${path} renders a heading`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status()).toBeLessThan(400);
