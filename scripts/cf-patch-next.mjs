@@ -24,3 +24,26 @@ if (src.includes(MARK)) {
   writeFileSync(file, src.replace(re, `$1if (process.env.NEXT_MINIMAL || ${MARK} globalThis.navigator?.userAgent === "Cloudflare-Workers") return;`));
   console.log("patched next-server.js getMiddlewareConfig for Workers");
 }
+
+/*
+ * Same reason for the Prisma client generated for Workers (src/generated/prisma-workerd): it loads its query
+ * compiler with `await import()`, which the Workers bundle cannot resolve at runtime. Turn both into static imports.
+ */
+const prismaClass = new URL("../src/generated/prisma-workerd/internal/class.ts", import.meta.url);
+let cls = readFileSync(prismaClass, "utf8");
+if (cls.includes(MARK)) {
+  console.log("prisma-workerd client already patched");
+} else {
+  const rt = 'getRuntime: async () => await import("./query_compiler_fast_bg.js"),';
+  const wasm = 'const { default: module } = await import("./query_compiler_fast_bg.wasm?module")';
+  if (!cls.includes(rt) || !cls.includes(wasm)) {
+    console.error("cf-patch-next: Prisma workerd client layout changed; check src/generated/prisma-workerd/internal/class.ts");
+    process.exit(1);
+  }
+  cls = cls
+    .replace(rt, "getRuntime: async () => __ozranQcRuntime,")
+    .replace(wasm, "const module = __ozranQcWasm");
+  cls = `${MARK}\nimport * as __ozranQcRuntime from "./query_compiler_fast_bg.js"\nimport __ozranQcWasm from "./query_compiler_fast_bg.wasm?module"\n${cls}`;
+  writeFileSync(prismaClass, cls);
+  console.log("patched prisma-workerd client to static imports");
+}
