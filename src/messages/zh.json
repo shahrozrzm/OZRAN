@@ -1670,7 +1670,7 @@
       "sol": "Fee (SOL)",
       "maxPct": "Maximum 5%",
       "maxSol": "Maximum 10 SOL",
-      "treasuryHint": "Leave empty to use the FEE_TREASURY environment value.",
+      "treasuryHint": "Leave empty to use the PLATFORM_FEE_TREASURY environment value.",
       "enabled": "Enabled",
       "confirm": "Change this fee? The change applies to new transactions immediately and is logged."
     },
@@ -1755,5 +1755,397 @@
     "topTokens": "Most traded tokens",
     "timesTraded": "{n} swaps",
     "mineNote": "Only activity verified on-chain and recorded through OZRAN is included. Activity from other apps using the same wallet is not counted."
+  },
+  "site": {
+    "updated": "Last updated {date}",
+    "draftLegal": "This document is a working draft provided for transparency. It has not yet been reviewed by legal counsel and may change before public launch.",
+    "onThisPage": "On this page",
+    "about": {
+      "title": "About OZRAN",
+      "description": "No empty promises. Just the vision.",
+      "sections": {
+        "mission": {
+          "h": "What OZRAN is",
+          "body": "OZRAN is a non-custodial Solana platform that brings market data, token tooling, a project registry, trading and multisig treasury management into one interface.\n\nEvery transaction is built in the open, shown to you before signing, and signed only in your own wallet. OZRAN never asks for, receives or stores seed phrases or private keys."
+        },
+        "principles": {
+          "h": "Principles",
+          "body": "Evidence over claims: indicators come from on-chain data or named providers, and their limits are stated next to them.\n\nNo silent defaults: platform fees are configured explicitly, shown before you sign, and zero when not configured.\n\nHonest status: features that are planned or not yet audited are labelled that way. Nothing is shown as live until it is."
+        },
+        "notDo": {
+          "h": "What OZRAN does not do",
+          "body": "OZRAN does not hold user funds, does not run a token sale contract today, does not lock or verify liquidity locks, and does not rate tokens as safe or unsafe. Wallet analysis describes public on-chain activity and does not identify people."
+        },
+        "community": {
+          "h": "Community",
+          "body": "Follow announcements on X (@THEOZRAN) and join the Telegram community (OZRANOfficial). These are the only official channels; OZRAN staff will never message you first asking for funds or wallet access."
+        }
+      }
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "How to reach the OZRAN team.",
+      "community": "Community and announcements",
+      "x": "Follow @THEOZRAN on X",
+      "telegram": "Join the Telegram community",
+      "support": "Support",
+      "supportBody": "For account issues, post in the Telegram community or email the support address below. Never share your seed phrase or private key — no one from OZRAN will ever ask for it.",
+      "email": "Email",
+      "noEmail": "A support email address has not been published yet. Use the community channels above.",
+      "security": "Security disclosures",
+      "securityBody": "Found a vulnerability? Report it privately to the security address. Please do not test against other users' accounts or funds.",
+      "scam": "Scam warning",
+      "scamBody": "OZRAN will never DM you first, offer airdrops in private messages, or ask you to \"validate\" or \"sync\" your wallet. Treat any such message as a scam."
+    },
+    "fees": {
+      "title": "Platform fees",
+      "description": "Every fee OZRAN can charge, and its current value. Read directly from the live fee configuration.",
+      "networkFees": "Solana network fees and priority fees are paid to the network validators, not to OZRAN. They are shown in your wallet before you sign.",
+      "fee": "Fee",
+      "devnet": "Devnet",
+      "mainnet": "Mainnet",
+      "notCharged": "Not charged",
+      "notImplemented": "Not implemented",
+      "names": {
+        "token_creation": "Token creation",
+        "trading_bps": "Swaps and limit orders",
+        "launchpad_listing": "Launchpad listing",
+        "launchpad_raise_bps": "Launchpad raise",
+        "treasury_service_bps": "Vault (treasury) service"
+      },
+      "notes": {
+        "token_creation": "A fixed SOL amount added as a separate transfer instruction to the creation transaction. Shown before you sign.",
+        "trading_bps": "No OZRAN fee is added to Jupiter swaps or limit orders. Route and DEX fees set by Jupiter and the pools still apply.",
+        "launchpad_listing": "Submitting a project is free.",
+        "launchpad_raise_bps": "No sale contract is active, so no raise fee exists.",
+        "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing."
+      },
+      "rentNote": "Creating accounts on Solana requires a refundable or non-refundable rent deposit depending on the account. Rent is paid to the account, not to OZRAN."
+    },
+    "status": {
+      "title": "Network status",
+      "description": "Live health of the services OZRAN depends on.",
+      "checking": "Checking…",
+      "operational": "Operational",
+      "degraded": "Degraded",
+      "down": "Unavailable",
+      "notConfigured": "Not configured",
+      "services": {
+        "database": "Platform database",
+        "rpcDevnet": "Solana RPC (Devnet)",
+        "rpcMainnet": "Solana RPC (Mainnet)",
+        "jupiter": "Jupiter (prices and swaps)",
+        "dexscreener": "DexScreener (pairs)",
+        "coingecko": "CoinGecko (majors)"
+      },
+      "latency": "{ms} ms",
+      "slot": "Slot {slot}",
+      "checkedAt": "Checked {time}",
+      "refresh": "Refresh",
+      "note": "Checks run from OZRAN's servers when this page loads and every 30 seconds. An outage of a third-party provider affects only the features that use it."
+    },
+    "legal": {
+      "terms": {
+        "title": "Terms of Service",
+        "description": "The rules for using OZRAN.",
+        "sections": {
+          "acceptance": {
+            "h": "1. Acceptance",
+            "body": "By accessing OZRAN you agree to these terms. If you do not agree, do not use the platform."
+          },
+          "service": {
+            "h": "2. The service",
+            "body": "OZRAN provides software interfaces for reading public blockchain data and for building Solana transactions that you sign yourself. OZRAN is not a broker, exchange, custodian, investment adviser or bank."
+          },
+          "noncustodial": {
+            "h": "3. Non-custodial use",
+            "body": "You control your wallet and keys. OZRAN cannot access, freeze, recover or reverse your assets or transactions. Signed transactions on Solana are final."
+          },
+          "eligibility": {
+            "h": "4. Eligibility",
+            "body": "You are responsible for ensuring your use is lawful where you live. OZRAN may restrict access in jurisdictions where offering the service is not permitted."
+          },
+          "conduct": {
+            "h": "5. Prohibited conduct",
+            "body": "Do not use OZRAN to defraud others, misrepresent a project, impersonate people or organisations, manipulate markets, launder funds, or attack the platform or its users. Projects that do so may be rejected or suspended."
+          },
+          "projects": {
+            "h": "6. Third-party projects and tokens",
+            "body": "Projects, tokens and their descriptions are provided by third parties. Approval of a listing means it passed moderation for completeness and policy, not that OZRAN endorses it or that it is safe."
+          },
+          "fees": {
+            "h": "7. Fees",
+            "body": "Platform fees are listed on the Platform Fees page and shown before you sign. Network fees are paid to Solana validators."
+          },
+          "disclaimer": {
+            "h": "8. Disclaimers",
+            "body": "The service is provided \"as is\". Market data comes from third-party providers and may be delayed, incomplete or wrong. OZRAN does not guarantee availability or accuracy."
+          },
+          "liability": {
+            "h": "9. Limitation of liability",
+            "body": "To the extent permitted by law, OZRAN is not liable for losses arising from market movements, smart-contract failures, third-party services, or transactions you sign."
+          },
+          "changes": {
+            "h": "10. Changes",
+            "body": "These terms may be updated. Material changes will be announced on the official channels before they take effect."
+          }
+        }
+      },
+      "privacy": {
+        "title": "Privacy Policy",
+        "description": "What OZRAN collects, why, and what it never collects.",
+        "sections": {
+          "never": {
+            "h": "What we never collect",
+            "body": "Seed phrases, private keys, or wallet passwords. OZRAN has no field, endpoint or log that accepts them."
+          },
+          "collect": {
+            "h": "What we collect",
+            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions."
+          },
+          "use": {
+            "h": "How we use it",
+            "body": "To operate your account, show your activity, detect abuse and account takeover, meet legal obligations, and improve the service. We do not sell personal data."
+          },
+          "public": {
+            "h": "Public blockchain data",
+            "body": "Wallet addresses and transactions are public on Solana. OZRAN's wallet scanner shows public activity for any address; it does not link addresses to real-world identities."
+          },
+          "providers": {
+            "h": "Service providers",
+            "body": "Market data requests go to providers such as Jupiter, DexScreener and CoinGecko, and blockchain reads to Solana RPC providers. Requests are made from OZRAN's servers where possible, so your IP address is not shared with them."
+          },
+          "retention": {
+            "h": "Retention and deletion",
+            "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required."
+          },
+          "contact": {
+            "h": "Contact",
+            "body": "Privacy questions can be sent through the channels on the Contact page."
+          }
+        }
+      },
+      "risk": {
+        "title": "Risk Disclosure",
+        "description": "Digital assets are risky. Read this before using OZRAN.",
+        "sections": {
+          "loss": {
+            "h": "You can lose everything",
+            "body": "Token prices can fall to zero. New tokens are especially prone to rapid collapse, abandoned projects and fraud."
+          },
+          "final": {
+            "h": "Transactions are final",
+            "body": "Solana transactions cannot be reversed. Sending to a wrong address, signing a malicious transaction or approving a scam cannot be undone by OZRAN or anyone else."
+          },
+          "indicators": {
+            "h": "Indicators are not guarantees",
+            "body": "Scanner indicators such as revoked authorities or holder concentration describe on-chain state at a point in time. They cannot prove a token is safe. Liquidity shown as present can be withdrawn; OZRAN does not verify liquidity locks."
+          },
+          "launchpad": {
+            "h": "Launchpad listings",
+            "body": "Project information is written by the projects. OZRAN does not run a sale contract and does not accept contributions. Never send funds to an address because it appears in a listing or a message."
+          },
+          "trading": {
+            "h": "Trading and slippage",
+            "body": "Swap prices move between quote and execution. Slippage settings limit but do not remove this risk. Limit orders may never fill."
+          },
+          "multisig": {
+            "h": "Multisig vaults",
+            "body": "A Squads vault is only as safe as its members' keys and threshold. Losing enough member keys can lock funds permanently."
+          },
+          "data": {
+            "h": "Data can be wrong",
+            "body": "Third-party data may be delayed or incorrect. Verify important information on-chain before acting."
+          },
+          "advice": {
+            "h": "No advice",
+            "body": "Nothing on OZRAN is financial, investment, legal or tax advice."
+          }
+        }
+      }
+    },
+    "docs": {
+      "title": "Documentation",
+      "description": "How each part of OZRAN works, what it checks, and where its limits are.",
+      "apiRef": "OpenAPI specification",
+      "pages": {
+        "getting-started": {
+          "title": "Getting started",
+          "summary": "Connect a wallet, choose a network and find your way around.",
+          "sections": {
+            "connect": {
+              "h": "Sign in",
+              "body": "Sign in with a Solana wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet) by signing a one-time message, or with Google. Signing the message proves you control the address; it does not authorise any transaction and costs nothing."
+            },
+            "network": {
+              "h": "Devnet and Mainnet",
+              "body": "Devnet is the default. It uses test SOL with no value and is the right place to try the Token Creator and vaults. Switching to Mainnet asks for confirmation, and the interface shows which network you are on at all times."
+            },
+            "signing": {
+              "h": "Before you sign",
+              "body": "OZRAN simulates transactions before asking your wallet to sign and shows what the transaction does. Your wallet shows the final details; read them. If anything differs from what you expected, reject it."
+            }
+          }
+        },
+        "wallets-security": {
+          "title": "Wallets and security",
+          "summary": "How OZRAN protects your account and what it never does.",
+          "sections": {
+            "keys": {
+              "h": "Keys stay with you",
+              "body": "OZRAN never asks for seed phrases or private keys. Any site, message or person asking for them is a scam."
+            },
+            "sessions": {
+              "h": "Sessions",
+              "body": "Sessions are stored server-side and can be revoked from Settings. Sign-ins from new devices are recorded and notified."
+            },
+            "linking": {
+              "h": "Linking wallets",
+              "body": "You can link several wallets to one account. Each link requires a fresh signed message from that wallet."
+            }
+          }
+        },
+        "market": {
+          "title": "Market data",
+          "summary": "Where prices and charts come from.",
+          "sections": {
+            "sources": {
+              "h": "Sources",
+              "body": "Solana token prices and metadata come from Jupiter, trading pairs from DexScreener and major non-Solana assets from CoinGecko. Each value shows its provider when relevant."
+            },
+            "charts": {
+              "h": "Charts",
+              "body": "Only timeframes the provider actually supports for an asset are offered. Missing candles are not filled in."
+            },
+            "freshness": {
+              "h": "Freshness",
+              "body": "Responses are cached briefly to respect provider limits. When a provider fails, the affected section says so instead of showing stale numbers as live."
+            }
+          }
+        },
+        "scanner": {
+          "title": "Token and wallet scanner",
+          "summary": "What the indicators mean and what they cannot tell you.",
+          "sections": {
+            "token": {
+              "h": "Token scanner",
+              "body": "Reads the mint account directly from Solana: program (SPL or Token-2022), supply, decimals, mint and freeze authorities, Token-2022 extensions, metadata and the largest holders. Market and pool data are added where available."
+            },
+            "indicators": {
+              "h": "Indicators, not verdicts",
+              "body": "Indicators are labelled as informational, caution or high-attention. OZRAN never labels a token safe or unsafe. A revoked mint authority, for example, does not prevent a team from selling."
+            },
+            "wallet": {
+              "h": "Wallet scanner",
+              "body": "Shows public balances, token holdings and recent activity for any address. It does not identify the person behind an address."
+            }
+          }
+        },
+        "token-creator": {
+          "title": "Token Creator",
+          "summary": "Create SPL or Token-2022 tokens from your own wallet.",
+          "sections": {
+            "flow": {
+              "h": "How it works",
+              "body": "The six-step wizard collects details, metadata, supply and authority choices, then builds one transaction in your browser. The mint keypair is generated in your browser and used once to sign; it is never sent to the server. You sign with your wallet; OZRAN then verifies the result on-chain before recording the token."
+            },
+            "authorities": {
+              "h": "Authorities",
+              "body": "Mint and freeze authorities are never revoked automatically. You choose explicitly, and can revoke later from the token's management page. Revoking is permanent."
+            },
+            "metadata": {
+              "h": "Metadata",
+              "body": "Token-2022 tokens store metadata in the mint itself; SPL tokens use Metaplex metadata. The off-chain JSON is served by OZRAN. Making metadata immutable is permanent."
+            },
+            "fees": {
+              "h": "Costs",
+              "body": "You pay rent for the new accounts, the network fee and, if configured, the platform creation fee shown on the review step."
+            }
+          }
+        },
+        "launchpad": {
+          "title": "Launchpad",
+          "summary": "A moderated registry of projects and their launch plans.",
+          "sections": {
+            "submit": {
+              "h": "Submitting a project",
+              "body": "Create a draft, link the token mint, add tokenomics, roadmap and team, then submit for review. The mint is checked on-chain at submission."
+            },
+            "review": {
+              "h": "Review",
+              "body": "Moderators check listings for completeness and policy. Approval is not an endorsement. Editing an approved listing sends it back to review."
+            },
+            "sales": {
+              "h": "Contributions",
+              "body": "OZRAN does not operate a sale contract yet, so contributions, claims and refunds are disabled. Launch parameters on a listing are the project's published plan. A sale program will be enabled only after an independent audit."
+            },
+            "liquidity": {
+              "h": "Liquidity",
+              "body": "Pools are read from DexScreener. OZRAN does not verify liquidity locks; every pool shows its lock status as not verified."
+            }
+          }
+        },
+        "trading": {
+          "title": "Trading",
+          "summary": "Swaps and limit orders through Jupiter.",
+          "sections": {
+            "swaps": {
+              "h": "Swaps",
+              "body": "Quotes come from Jupiter and are fetched again on the server before the transaction is built. You set slippage; the transaction fails rather than executing outside it. The transaction is simulated before your wallet is asked to sign."
+            },
+            "limit": {
+              "h": "Limit orders",
+              "body": "Limit orders use Jupiter's trigger program. Your tokens move into an order account you control and can cancel at any time. Orders fill only if the market reaches your price."
+            },
+            "history": {
+              "h": "History",
+              "body": "Completed swaps are recorded after OZRAN verifies the transaction on-chain, and can be exported as CSV."
+            }
+          }
+        },
+        "vaults": {
+          "title": "Vaults",
+          "summary": "Shared treasuries secured by Squads multisig.",
+          "sections": {
+            "squads": {
+              "h": "Squads v4",
+              "body": "Vaults are Squads v4 multisig accounts on Solana. Creating one is an on-chain transaction signed by your wallet; OZRAN records it only after reading the multisig account from the chain."
+            },
+            "proposals": {
+              "h": "Proposals",
+              "body": "Members propose transfers, vote, and execute once the threshold is reached — all signed in each member's own wallet."
+            },
+            "watch": {
+              "h": "Watch-only",
+              "body": "You can also track any address read-only. Watch-only entries are clearly labelled and are not vaults."
+            }
+          }
+        },
+        "portfolio": {
+          "title": "Portfolio",
+          "summary": "Balances and value across your linked wallets.",
+          "sections": {
+            "how": {
+              "h": "How it is calculated",
+              "body": "Balances are read from Solana for each linked wallet and valued with current provider prices. Tokens without a price are listed without a value rather than estimated."
+            }
+          }
+        },
+        "api": {
+          "title": "API",
+          "summary": "The HTTP API behind the app.",
+          "sections": {
+            "overview": {
+              "h": "Overview",
+              "body": "The app uses a JSON API under /api. Responses use an envelope: { ok: true, data } or { ok: false, error: { code, message } }. Authenticated endpoints use the session cookie and reject cross-site requests."
+            },
+            "spec": {
+              "h": "Specification",
+              "body": "The OpenAPI 3.1 document is published at /api/openapi.json. Public API keys for third-party developers are planned and not yet available."
+            }
+          }
+        }
+      }
+    }
   }
 }

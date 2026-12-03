@@ -1,0 +1,23 @@
+import { notFound } from "next/navigation";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { ProseDoc, sectionKeys } from "@/components/site/prose";
+
+const DOCS = ["terms", "privacy", "risk"] as const;
+const UPDATED = "2026-12-03";
+export const generateStaticParams = () => DOCS.map((doc) => ({ doc }));
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; doc: string }> }) {
+  const { locale, doc } = await params;
+  if (!DOCS.includes(doc as (typeof DOCS)[number])) return {};
+  const t = await getTranslations({ locale, namespace: `site.legal.${doc}` });
+  return { title: t("title"), description: t("description") };
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string; doc: string }> }) {
+  const { locale, doc } = await params;
+  if (!DOCS.includes(doc as (typeof DOCS)[number])) notFound();
+  setRequestLocale(locale);
+  const m = await getMessages();
+  const date = new Date(UPDATED).toLocaleDateString(locale, { dateStyle: "long" });
+  return <ProseDoc ns={`site.legal.${doc}`} sections={sectionKeys(m, ["site", "legal", doc, "sections"])} legal updated={date} />;
+}

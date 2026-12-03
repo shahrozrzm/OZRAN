@@ -42,7 +42,7 @@ export const PUT = route(async (req) => {
   const amount = BigInt(b.amount);
   if (spec.unit === "lamports" && amount > MAX_LAMPORTS) throw Errors.badRequest("Fee exceeds the 10 SOL safety limit");
   if (spec.unit === "bps" && amount > BigInt(MAX_BPS)) throw Errors.badRequest("Fee exceeds the 5% safety limit");
-  if (b.enabled && amount > 0n && !b.treasury && !serverEnv().feeTreasury) throw Errors.badRequest("Set a treasury address (or FEE_TREASURY) before enabling a fee");
+  if (b.enabled && amount > 0n && !b.treasury && !serverEnv().feeTreasury) throw Errors.badRequest("Set a treasury address (or PLATFORM_FEE_TREASURY) before enabling a fee");
   const key = b.network ? `${b.fee}:${b.network}` : b.fee;
   const before = await db.platformFee.findUnique({ where: { key } });
   const data = { network: b.network, lamports: spec.unit === "lamports" ? amount : null, bps: spec.unit === "bps" ? Number(amount) : null, treasury: b.treasury, enabled: b.enabled, updatedById: user.id };

@@ -1,0 +1,113 @@
+/**
+ * Generates the OpenAPI 3.1 document from the route files themselves: paths, methods, path params,
+ * and the auth each handler enforces (public / session / admin permission). Summaries come from SUMMARIES.
+ * Run: npx tsx scripts/gen-openapi.ts  (a unit test fails if the committed spec is stale)
+ */
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const API = path.join(ROOT, "src/app/api");
+const OUT = path.join(ROOT, "src/openapi/openapi.json");
+
+const SUMMARIES: Record<string, string> = {
+  "GET /auth/session": "Current session and user", "POST /auth/wallet/challenge": "Create a sign-in message (nonce) for a wallet",
+  "POST /auth/wallet/verify": "Verify a signed sign-in message and start a session (or link a wallet)", "POST /auth/logout": "End the current session",
+  "GET /auth/google": "Start Google sign-in", "GET /auth/google/callback": "Google OAuth callback",
+  "GET /market/tokens": "List tokens by category with sorting and filters", "GET /market/token/{id}": "Token market data and pairs",
+  "GET /market/chart/{id}": "OHLC candles for a supported timeframe", "GET /market/search": "Search tokens", "GET /market/trending": "Trending tokens",
+  "GET /market/prices": "Prices for up to 100 mints", "GET /market/batch": "Market data for up to 100 assets", "GET /market/status": "Market data provider health",
+  "GET /scanner/token/{address}": "On-chain token scan with indicators", "GET /scanner/wallet/{address}": "Public wallet holdings and indicators",
+  "GET /scanner/wallet/{address}/transactions": "Recent wallet transactions",
+  "POST /tokens/prepare": "Prepare a token creation (server-computed fee, metadata URI)", "GET /tokens/fees": "Current token creation fee for a network",
+  "GET /tokens": "My tokens and creation attempts", "GET /tokens/{id}": "One of my tokens", "GET /tokens/{id}/state": "Live on-chain mint state",
+  "POST /tokens/{id}/actions": "Record an authority change after on-chain verification", "PATCH /tokens/{id}/metadata": "Update off-chain metadata (mutable tokens only)",
+  "GET /tokens/creations/{id}": "Creation status (re-verified on-chain)", "POST /tokens/creations/{id}/submit": "Submit the creation transaction signature",
+  "GET /tokens/metadata/{id}": "Public token metadata JSON (the on-chain URI)",
+  "GET /projects": "Public directory of approved projects", "POST /projects": "Create a project draft", "GET /projects/mine": "My projects",
+  "GET /projects/{id}": "Project by id or slug with live token and pool data", "PATCH /projects/{id}": "Edit a project (approved projects return to review)",
+  "DELETE /projects/{id}": "Delete a draft or rejected project", "POST /projects/{id}/submit": "Submit for moderator review", "PUT /projects/{id}/launch": "Save planned launch parameters (informational)",
+  "GET /trade/quote": "Jupiter quote", "POST /trade/swap": "Build an unsigned swap transaction from a server-side quote", "POST /trade/record": "Record a swap after on-chain verification",
+  "GET /trade/history": "My swap history (JSON or CSV)", "POST /trade/limit/create": "Build an unsigned limit order", "POST /trade/limit/execute": "Relay a user-signed limit order transaction",
+  "POST /trade/limit/cancel": "Build an unsigned cancel transaction", "GET /trade/limit/orders": "Limit orders for a wallet",
+  "GET /vaults": "My vaults", "POST /vaults": "Register a Squads vault (membership verified on-chain) or a watch-only address", "GET /vaults/{id}": "Live vault state",
+  "DELETE /vaults/{id}": "Remove a vault from my list", "POST /vaults/build": "Build unsigned Squads transactions (create, propose, vote, execute)",
+  "GET /vaults/{id}/proposals": "Proposals with on-chain status", "POST /vaults/{id}/proposals": "Attach notes to a verified proposal",
+  "GET /portfolio": "Balances and value across my linked wallets", "GET /analytics/me": "My recorded activity over time",
+  "GET /status": "Live dependency health", "GET /platform/stats": "Public platform statistics",
+  "GET /admin/overview": "Admin overview counts", "GET /admin/users": "Search users (JSON or CSV)", "GET /admin/users/{id}": "User detail",
+  "PATCH /admin/users/{id}": "Change user status or admin role", "GET /admin/roles": "Roles and permissions", "POST /admin/roles": "Create a role",
+  "PATCH /admin/roles/{id}": "Replace a role's permissions", "DELETE /admin/roles/{id}": "Delete an unused role", "GET /admin/fees": "Fee schedule",
+  "PUT /admin/fees": "Set a fee (implemented fees only, with limits)", "GET /admin/projects": "Moderation queue", "POST /admin/projects/{id}/review": "Approve, reject, suspend or feature a project",
+  "GET /admin/reports": "Daily report series or CSV export", "GET /admin/audit": "Audit log (JSON or CSV)",
+  "POST /uploads": "Upload an image (PNG, JPEG, WebP, GIF; 2 MB)", "GET /uploads/{name}": "Serve an uploaded image",
+  "POST /rpc/{network}": "Allow-listed read-only Solana JSON-RPC proxy",
+  "GET /me": "My account", "DELETE /me": "Delete my account", "GET /me/activity": "My recent activity", "GET /me/login-history": "My sign-in history",
+  "PATCH /me/profile": "Update my profile", "GET /me/sessions": "My active sessions", "DELETE /me/sessions": "Sign out all other sessions", "DELETE /me/sessions/{id}": "Revoke a session",
+  "GET /me/settings": "My settings", "PATCH /me/settings": "Update my settings", "GET /me/summary": "Dashboard summary",
+  "PATCH /me/wallets/{id}": "Rename or set default wallet", "DELETE /me/wallets/{id}": "Unlink a wallet",
+  "GET /notifications": "My notifications", "PATCH /notifications": "Mark notifications read",
+  "GET /watched-wallets": "Tracked wallets", "POST /watched-wallets": "Track a wallet", "PATCH /watched-wallets/{id}": "Update a tracked wallet", "DELETE /watched-wallets/{id}": "Stop tracking a wallet",
+  "GET /watchlists": "My watchlists", "POST /watchlists": "Create a watchlist", "DELETE /watchlists/{id}": "Delete a watchlist",
+  "POST /watchlists/{id}/items": "Add an asset to a watchlist", "DELETE /watchlists/{id}/items": "Remove an asset from a watchlist",
+};
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((f) => { const p = path.join(dir, f); return statSync(p).isDirectory() ? walk(p) : f === "route.ts" ? [p] : []; });
+}
+
+type Op = { summary: string; tags: string[]; security?: object[]; "x-permission"?: string; parameters?: object[]; responses: object };
+
+export function buildSpec() {
+  const paths: Record<string, Record<string, Op>> = {};
+  for (const file of walk(API).sort()) {
+    if (file.includes("/openapi.json/")) continue;
+    const src = readFileSync(file, "utf8");
+    const rel = path.relative(API, path.dirname(file)).split(path.sep).join("/");
+    const p = "/" + rel.replace(/\[([^\]]+)\]/g, "{$1}");
+    const params = [...p.matchAll(/\{([^}]+)\}/g)].map((m) => ({ name: m[1], in: "path", required: true, schema: { type: "string" } }));
+    const exports = [...src.matchAll(/export const (GET|POST|PUT|PATCH|DELETE)\b/g)];
+    for (const [i, m] of exports.entries()) {
+      const method = m[1];
+      // Inspect only this handler's body (up to the next exported handler) so per-method auth is accurate.
+      const body = src.slice(m.index, exports[i + 1]?.index ?? src.length);
+      const perms = [...body.matchAll(/requirePermission\("([^"]+)"\)/g)].map((x) => x[1]);
+      const perm = perms.length ? perms.join(" | ") : undefined;
+      const auth = perm ? "admin" : /require(Active)?User\(\)|requirePermission\(|forEdit: true/.test(body) ? "session" : "public";
+      const key = `${method} ${p}`;
+      const op: Op = {
+        summary: SUMMARIES[key] ?? key,
+        tags: [p.split("/")[1]],
+        ...(params.length ? { parameters: params } : {}),
+        ...(auth !== "public" ? { security: [{ session: [] }] } : {}),
+        ...(perm ? { "x-permission": perm } : {}),
+        responses: {
+          "200": { description: "Success envelope", content: { "application/json": { schema: { $ref: "#/components/schemas/Ok" } } } },
+          ...(auth !== "public" ? { "401": { $ref: "#/components/responses/Error" }, "403": { $ref: "#/components/responses/Error" } } : {}),
+          "400": { $ref: "#/components/responses/Error" },
+          "429": { $ref: "#/components/responses/Error" },
+        },
+      };
+      (paths[p] ??= {})[method.toLowerCase()] = op;
+    }
+  }
+  return {
+    openapi: "3.1.0",
+    info: { title: "OZRAN API", version: "0.1.0", description: "Internal HTTP API used by the OZRAN app. Non-custodial: endpoints return unsigned transactions and verify signed ones on-chain; no endpoint accepts private keys. Mutating requests must be same-origin." },
+    servers: [{ url: "/api" }],
+    components: {
+      securitySchemes: { session: { type: "apiKey", in: "cookie", name: "ozran_session" } },
+      schemas: {
+        Ok: { type: "object", required: ["ok", "data"], properties: { ok: { const: true }, data: {} } },
+        Error: { type: "object", required: ["ok", "error"], properties: { ok: { const: false }, error: { type: "object", required: ["code", "message"], properties: { code: { type: "string" }, message: { type: "string" }, details: {} } } } },
+      },
+      responses: { Error: { description: "Error envelope", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } } },
+    },
+    paths,
+  };
+}
+
+if (process.argv[1]?.endsWith("gen-openapi.ts")) {
+  writeFileSync(OUT, JSON.stringify(buildSpec(), null, 2) + "\n");
+  console.log(`wrote ${path.relative(ROOT, OUT)}`);
+}

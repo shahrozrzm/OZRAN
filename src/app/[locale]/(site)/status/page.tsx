@@ -1,0 +1,19 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { StatusBoard } from "@/components/site/status-board";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const t = await getTranslations({ locale: (await params).locale, namespace: "site.status" });
+  return { title: t("title") };
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  setRequestLocale((await params).locale);
+  const t = await getTranslations("site.status");
+  return (
+    <div className="mx-auto max-w-3xl px-5 pb-16 pt-28">
+      <h1 className="font-display text-4xl font-semibold tracking-tight">{t("title")}</h1>
+      <p className="mt-3 text-lg text-fg-muted">{t("description")}</p>
+      <StatusBoard />
+    </div>
+  );
+}
