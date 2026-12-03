@@ -6,6 +6,7 @@ import { Inter, Space_Grotesk, JetBrains_Mono, IBM_Plex_Sans_Arabic } from "next
 import { routing, isRtl } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
 import { publicEnv } from "@/lib/env";
+import { SOCIAL } from "@/lib/roadmap";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("description"),
     applicationName: "OZRAN",
     openGraph: { title: t("title"), description: t("description"), siteName: "OZRAN", type: "website" },
-    twitter: { card: "summary_large_image", site: "@THEOZRAN" },
+    twitter: { card: "summary_large_image", site: "@THEOZRAN", creator: "@THEOZRAN" },
     icons: { icon: "/icon.svg" },
     alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, l === "en" ? "/" : `/${l}`])) },
   };
@@ -51,6 +52,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${arabic.variable}`}>
       <body className="min-h-dvh">
+        {/* Links the site to its official accounts for search engines. Static data only: no user input. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "OZRAN", url: publicEnv.appUrl, logo: `${publicEnv.appUrl}/icon.svg`, sameAs: [SOCIAL.x, SOCIAL.telegram] }) }} />
         <NextIntlClientProvider>
           <Providers dir={dir}>{children}</Providers>
         </NextIntlClientProvider>

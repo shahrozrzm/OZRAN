@@ -14,6 +14,7 @@ import { LanguageSelector, NetworkSelector, ThemeSelector } from "./controls";
 import { WalletButton } from "./wallet-button";
 import { NotificationBell } from "./notification-bell";
 import { SearchPalette } from "./search-palette";
+import { SocialLinks } from "@/components/brand/social-links";
 import { cn, shortAddress } from "@/lib/utils";
 
 function useVisibleNav() {
@@ -128,6 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("nav");
   const tn = useTranslations("network");
   const tc = useTranslations("common");
+  const tl = useTranslations("landing");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -175,13 +177,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <SidebarNav collapsed={collapsed} />
         <div className="border-t border-border p-3">
           {collapsed ? (
-            <button onClick={toggle} className="flex h-10 w-full items-center justify-center rounded-xl text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label={t("expand")}>
-              <PanelLeftOpen className="size-4 rtl:rotate-180" />
-            </button>
+            <div className="flex flex-col items-center gap-2">
+              <SocialLinks size="sm" vertical />
+              <button onClick={toggle} className="flex h-10 w-full items-center justify-center rounded-xl text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label={t("expand")}>
+                <PanelLeftOpen className="size-4 rtl:rotate-180" />
+              </button>
+            </div>
           ) : (
             <div className="rounded-xl border border-border bg-surface-2/50 p-3 text-xs text-fg-muted">
-              <p className="font-display font-semibold tracking-wide text-fg">$OZRN</p>
-              <p className="mt-1 leading-relaxed">No empty promises. Just the vision.</p>
+              <p className="font-display font-semibold tracking-wide text-fg"><bdi dir="ltr">$OZRN</bdi></p>
+              <p className="mt-1 leading-relaxed">{tl("philosophy")}</p>
+              <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-fg-subtle">{tl("footerCommunity")}</span>
+                <SocialLinks size="sm" />
+              </div>
             </div>
           )}
         </div>
@@ -209,6 +218,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div className="flex items-center justify-between">
                   <NetworkSelector />
                   <div className="flex gap-1"><LanguageSelector compact /><ThemeSelector compact /></div>
+                </div>
+                <div className="flex items-center justify-between border-t border-border pt-3">
+                  <span className="text-xs font-medium uppercase tracking-wider text-fg-subtle">{tl("footerCommunity")}</span>
+                  <SocialLinks size="sm" />
                 </div>
               </div>
             </motion.aside>

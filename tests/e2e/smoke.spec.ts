@@ -17,6 +17,25 @@ test.describe("public site", () => {
     });
   }
 
+  test("official X and Telegram links are reachable from the site header and the app", async ({ page, isMobile }) => {
+    const check = async () => {
+      const x = page.getByTestId("social-x").filter({ visible: true }).first();
+      const tg = page.getByTestId("social-telegram").filter({ visible: true }).first();
+      await expect(x).toHaveAttribute("href", "https://x.com/THEOZRAN");
+      await expect(tg).toHaveAttribute("href", "https://t.me/OZRANOfficial");
+      await expect(x).toHaveAttribute("target", "_blank");
+      await expect(x).toHaveAttribute("rel", /noopener/);
+    };
+    await page.goto("/about");
+    if (isMobile) await page.getByRole("button", { name: /menu/i }).click();
+    await check();
+    await page.goto("/app");
+    if (isMobile) await page.getByTestId("mobile-menu").click();
+    await check();
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
+    expect(ld.sameAs).toEqual(["https://x.com/THEOZRAN", "https://t.me/OZRANOfficial"]);
+  });
+
   test("Arabic is right-to-left", async ({ page }) => {
     await page.goto("/ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

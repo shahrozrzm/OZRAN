@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { LanguageSelector, ThemeSelector } from "@/components/shell/controls";
+import { SocialLinks } from "@/components/brand/social-links";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -38,6 +39,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1">
+          <SocialLinks size="sm" className="me-1 hidden lg:flex" />
           <div className="hidden sm:flex"><LanguageSelector /><ThemeSelector compact /></div>
           <Button variant="primary" size="sm" asChild className="ms-2 hidden sm:inline-flex">
             <Link href="/app">{t("launchApp")} <ArrowUpRight className="rtl:-scale-x-100" /></Link>
@@ -55,7 +57,7 @@ export function SiteHeader() {
                 <Link key={l.key} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-fg-muted hover:bg-surface-2 hover:text-fg">{t(l.key)}</Link>
               ))}
               <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
-                <div className="flex"><LanguageSelector /><ThemeSelector compact /></div>
+                <div className="flex items-center gap-2"><LanguageSelector /><ThemeSelector compact /><SocialLinks size="sm" /></div>
                 <Button size="sm" asChild><Link href="/app">{t("launchApp")}</Link></Button>
               </div>
             </nav>
