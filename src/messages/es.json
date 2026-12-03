@@ -897,5 +897,28 @@
       "labelPrompt": "Name this wallet",
       "compare": "Compare"
     }
+  },
+  "watchlists": {
+    "title": "Watchlists",
+    "description": "Track the tokens and public wallets you care about. Lists are private to your account.",
+    "tokenLists": "Token lists",
+    "favorites": "Favorites",
+    "newList": "New list",
+    "listName": "List name",
+    "deleteList": "Delete list",
+    "deleteListConfirm": "Delete the list \"{name}\"? Its items will be removed.",
+    "addPlaceholder": "Add a token by mint address",
+    "emptyList": "This list is empty",
+    "emptyListDesc": "Star tokens in Markets or add a mint address above.",
+    "browseMarkets": "Browse markets",
+    "noMarketData": "No market data was found for these assets. They may be new, illiquid or not indexed by our providers.",
+    "wallets": "Tracked wallets",
+    "walletsDesc": "Public addresses you want to revisit quickly. Labels are visible only to you.",
+    "walletAddress": "Wallet address",
+    "walletLabel": "Label",
+    "noWallets": "No tracked wallets",
+    "noWalletsDesc": "Add a public address or use “Track wallet” in the wallet scanner.",
+    "scan": "Scan",
+    "walletsNote": "Tracking a wallet stores its public address with your label. It does not reveal who owns the wallet, and activity alerts for tracked wallets are not yet available."
   }
 }

@@ -19,7 +19,7 @@ export function TabsList({ className, ...p }: React.ComponentProps<typeof T.List
   return <T.List className={cn("inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-surface-2/60 p-1 scrollbar-thin", className)} {...p} />;
 }
 export function TabsTrigger({ className, ...p }: React.ComponentProps<typeof T.Trigger>) {
-  return <T.Trigger className={cn("whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-fg-muted transition-colors hover:text-fg data-[state=active]:bg-surface data-[state=active]:text-fg data-[state=active]:shadow-sm", className)} {...p} />;
+  return <T.Trigger className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-fg-muted transition-colors hover:text-fg data-[state=active]:bg-surface data-[state=active]:text-fg data-[state=active]:shadow-sm", className)} {...p} />;
 }
 export const TabsContent = T.Content;
 

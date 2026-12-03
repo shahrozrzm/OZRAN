@@ -91,6 +91,18 @@ export async function getToken(id: string): Promise<MarketToken | null> {
   return list.find((t) => t.id === id) ?? null;
 }
 
+/** Market data for a set of asset ids (mints or cg:<id>), in input order; unknown ids are omitted. */
+export async function getTokensByIds(ids: string[]): Promise<MarketToken[]> {
+  const mints = [...new Set(ids.filter(isValidSolanaAddress))].sort();
+  const cgIds = [...new Set(ids.filter((i) => i.startsWith("cg:")).map((i) => i.slice(3)).filter((i) => /^[a-z0-9-]{1,64}$/.test(i)))].sort();
+  const [a, b] = await Promise.all([
+    mints.length ? cached(`jup:mints:${mints.join(",")}`, 60_000, () => jupTokensByMints(mints)) : Promise.resolve([] as MarketToken[]),
+    cgIds.length ? cached(`cg:ids:${cgIds.join(",")}`, 60_000, () => cgMarkets(cgIds)).catch(() => [] as MarketToken[]) : Promise.resolve([] as MarketToken[]),
+  ]);
+  const byId = new Map([...a, ...b].map((t) => [t.id, t]));
+  return ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
+}
+
 export async function getPairs(mint: string) {
   return cached(`ds:pairs:${mint}`, 60_000, () => dsPairsForToken(mint));
 }
