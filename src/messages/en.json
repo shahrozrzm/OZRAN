@@ -709,5 +709,193 @@
     },
     "saved": "Settings saved",
     "signInHint": "Sign in to save preferences to your account. Appearance and language are also stored on this device."
+  },
+  "scanner": {
+    "token": {
+      "title": "Token Scanner",
+      "description": "Analyze any Solana token mint: authorities, metadata, holder concentration, liquidity and market activity.",
+      "placeholder": "Paste a token mint address",
+      "scan": "Scan",
+      "scanning": "Reading on-chain data…",
+      "notMint": "This address is not a token mint on {network}.",
+      "tryOther": "Try the other network, or use the wallet scanner if this is a wallet.",
+      "summaryTitle": "Indicator summary",
+      "summaryNone": "No warning indicators found",
+      "summaryWarn": "{count, plural, one {# warning indicator} other {# warning indicators}}",
+      "summaryCaution": "{count, plural, one {# point to review} other {# points to review}}",
+      "disclaimer": "This is not a safety rating. Indicators describe on-chain facts and their usual implications; they cannot detect every risk, and the absence of warnings does not mean a token is safe.",
+      "info": "Token information",
+      "name": "Name",
+      "symbol": "Symbol",
+      "mint": "Mint address",
+      "decimals": "Decimals",
+      "supply": "Total supply",
+      "program": "Token program",
+      "updateAuthority": "Metadata update authority",
+      "metadataUri": "Metadata URI",
+      "extensions": "Extensions",
+      "created": "First seen",
+      "createdAtLeast": "Older than {date}",
+      "security": "Security analysis",
+      "holders": "Top holders",
+      "holder": "Holder",
+      "owner": "Owner",
+      "share": "Share",
+      "programOwned": "Program-owned (pool, escrow or vault)",
+      "marketTitle": "Market analysis",
+      "noMarket": "No market data found for this token.",
+      "pairs": "Trading pairs and routes",
+      "viewMarket": "Open market page",
+      "levels": {
+        "ok": "Indicator met",
+        "info": "Context",
+        "caution": "Review",
+        "warning": "Warning",
+        "unknown": "Unknown"
+      },
+      "ind": {
+        "mintAuthority": {
+          "title": "Mint authority",
+          "ok": "Revoked — no one can mint more tokens.",
+          "warning": "Active — the holder of this authority can mint unlimited new tokens."
+        },
+        "freezeAuthority": {
+          "title": "Freeze authority",
+          "ok": "Revoked — token accounts cannot be frozen.",
+          "warning": "Active — the holder can freeze any holder's token account."
+        },
+        "metadata": {
+          "title": "Metadata",
+          "caution": "No on-chain metadata found. Name and symbol cannot be verified."
+        },
+        "metadataMutable": {
+          "title": "Metadata mutability",
+          "ok": "Immutable — name, symbol and image cannot be changed.",
+          "caution": "Mutable — the update authority can change the name, symbol or image."
+        },
+        "ext_permanentDelegate": {
+          "title": "Permanent delegate",
+          "warning": "Token-2022 permanent delegate: an address can transfer or burn tokens from any account."
+        },
+        "ext_transferHook": {
+          "title": "Transfer hook",
+          "warning": "Every transfer calls an external program, which could restrict or block selling."
+        },
+        "ext_transferFeeConfig": {
+          "title": "Transfer fee",
+          "caution": "A fee is withheld on every transfer."
+        },
+        "ext_defaultAccountState": {
+          "title": "Default account state",
+          "caution": "New token accounts may start frozen."
+        },
+        "ext_nonTransferable": {
+          "title": "Non-transferable",
+          "caution": "Tokens cannot be transferred between wallets."
+        },
+        "ext_mintCloseAuthority": {
+          "title": "Mint close authority",
+          "caution": "The mint account can be closed by an authority."
+        },
+        "ext_confidentialTransferMint": {
+          "title": "Confidential transfers",
+          "info": "Balances and amounts may be encrypted."
+        },
+        "ext_interestBearingConfig": {
+          "title": "Interest-bearing",
+          "info": "Displayed balances accrue interest over time."
+        },
+        "concentration": {
+          "title": "Top 10 holder concentration",
+          "ok": "Top 10 accounts hold {value}% of supply.",
+          "caution": "Top 10 accounts hold {value}% of supply.",
+          "warning": "Top 10 accounts hold {value}% of supply — highly concentrated.",
+          "unknown": "Holder data could not be retrieved from the RPC provider."
+        },
+        "singleHolder": {
+          "title": "Largest single holder",
+          "warning": "One non-program account holds {value}% of supply."
+        },
+        "liquidity": {
+          "title": "Liquidity",
+          "ok": "${value} pooled liquidity.",
+          "caution": "${value} pooled liquidity — trades may move the price significantly.",
+          "warning": "${value} pooled liquidity — very thin; exits may be difficult.",
+          "unknown": "No liquidity data available."
+        },
+        "age": {
+          "title": "Token age",
+          "caution": "Created {value} days ago — very new.",
+          "info": "Created {value} days ago."
+        },
+        "ageAtLeast": {
+          "title": "Token age",
+          "info": "At least {value} days of activity (exact creation date not determined)."
+        },
+        "organic": {
+          "title": "Organic activity score",
+          "caution": "Jupiter organic score {value}/100 — much of the activity may be automated.",
+          "info": "Jupiter organic score {value}/100."
+        }
+      },
+      "limitationsTitle": "Limitations of this scan",
+      "lim": {
+        "holders": "Top holders could not be loaded (public RPCs often reject this call for large tokens). Configure a private RPC.",
+        "creation": "The token has more than 1000 transactions, so the exact creation time was not determined.",
+        "market": "Market data provider was unavailable.",
+        "pairs": "DexScreener pairs could not be loaded.",
+        "devnetMarket": "Market data exists only for Mainnet tokens.",
+        "programOwned": "Holder accounts owned by programs (pools, vaults, escrows) are marked but not identified.",
+        "general": "Off-chain risks — team behavior, contract upgrades of related programs, social engineering — are not covered."
+      },
+      "createdHighActivity": "Not determined (high on-chain activity)"
+    },
+    "wallet": {
+      "title": "Wallet Scanner",
+      "description": "Inspect any public Solana address: balances, token holdings, activity and program interactions.",
+      "placeholder": "Paste a wallet address",
+      "scan": "Scan",
+      "privacy": "Public on-chain data only. A wallet address does not reveal who owns it.",
+      "overview": "Overview",
+      "holdings": "Holdings",
+      "activity": "Activity",
+      "analytics": "Analytics",
+      "totalValue": "Estimated value",
+      "solBalance": "SOL balance",
+      "tokens": "Tokens",
+      "nfts": "Possible NFTs",
+      "firstActivity": "First seen",
+      "recentTx": "Recent transactions",
+      "unpriced": "{count} tokens have no price data and are excluded from the total.",
+      "pricingDevnet": "Devnet assets have no market value.",
+      "pricingUnavailable": "Price provider unavailable — values not shown.",
+      "asset": "Asset",
+      "balance": "Balance",
+      "price": "Price",
+      "value": "Value",
+      "allocation": "Allocation",
+      "largest": "Largest holdings",
+      "nftNote": "Detected as decimals-0 / supply-1 holdings. Set HELIUS_API_KEY for full NFT data.",
+      "kinds": {
+        "transfer_in": "Received",
+        "transfer_out": "Sent",
+        "swap": "Swap",
+        "program": "Program interaction",
+        "unknown": "Unknown"
+      },
+      "failed": "Failed",
+      "loadMore": "Load more",
+      "programs": "Programs",
+      "fee": "Fee",
+      "noTx": "No transactions found",
+      "empty": "This wallet holds no SOL or tokens on {network}.",
+      "frequency": "Transaction frequency",
+      "perDay": "Transactions per day (recent sample)",
+      "programUsage": "Most used programs",
+      "track": "Track wallet",
+      "tracked": "Tracking",
+      "labelPrompt": "Name this wallet",
+      "compare": "Compare"
+    }
   }
 }
