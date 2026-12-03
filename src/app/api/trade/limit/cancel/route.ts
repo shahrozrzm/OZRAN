@@ -1,0 +1,13 @@
+import { z } from "zod";
+import { ok, parseJson, route, clientIp } from "@/lib/server/api";
+import { enforceRateLimit } from "@/lib/server/rate-limit";
+import { upstream } from "@/lib/server/upstream";
+import { triggerCancel } from "@/lib/trade/jupiter";
+import { zAddress } from "@/lib/server/validators";
+
+/** Returns an UNSIGNED cancel transaction; the maker signs it in their wallet. */
+export const POST = route(async (req) => {
+  enforceRateLimit(`limit:${clientIp(req)}`, 20, 60_000);
+  const b = await parseJson(req, z.object({ wallet: zAddress, order: zAddress }));
+  return ok(await upstream(() => triggerCancel(b.wallet, b.order)));
+});

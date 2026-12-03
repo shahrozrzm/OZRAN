@@ -18,6 +18,12 @@ export async function fetchJson<T>(provider: ProviderId, url: string, init: Requ
     throw new ProviderError(provider, 0, msg);
   }
   if (!res.ok) {
+    // 4xx (other than 429) means the request was rejected (e.g. no route), not that the provider is down.
+    if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+      const body = (await res.json().catch(() => null)) as { error?: string; message?: string; errorCode?: string } | null;
+      markHealth(provider, true, null);
+      throw new ProviderError(provider, res.status, body?.error ?? body?.message ?? body?.errorCode ?? `HTTP ${res.status}`);
+    }
     const msg = res.status === 429 ? "rate limited" : `HTTP ${res.status}`;
     markHealth(provider, false, msg);
     throw new ProviderError(provider, res.status, msg);
