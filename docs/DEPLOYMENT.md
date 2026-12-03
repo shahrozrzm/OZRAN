@@ -1,6 +1,6 @@
 # Deployment
 
-OZRAN is a standard Next.js 16 server application with a PostgreSQL database. It runs on any Node.js 22+ host: a container, a VM, or a platform such as Railway, Render, Fly.io or Vercel (see the notes on uploads below).
+OZRAN is a standard Next.js 16 server application with a PostgreSQL database. It runs on any Node.js 22+ host: a container, a VM, or a platform such as Railway, Render, Fly.io or Vercel (on hosts without a persistent disk, use object storage for uploads: see section 4).
 
 ## 1. Prerequisites
 
@@ -46,10 +46,26 @@ Run `prisma migrate deploy` as a release step before new instances start.
 ## 4. Uploads and metadata durability
 
 - **Token metadata JSON** (the URI written on-chain) is served from the database at `/api/tokens/metadata/{id}`. It stays available as long as the database and `APP_URL` do.
-- **Uploaded images** (token logos and project banners) are written to `./uploads` on the server's disk and served at `/api/uploads/{name}`.
-  - In production, mount a **persistent volume** at `./uploads`. Hosts with ephemeral file systems (serverless platforms, containers without volumes) lose uploads on redeploy.
-  - If you must deploy on such a host, have users supply `https://` image URLs instead.
-  - Object-storage support (S3/R2) is **not implemented**.
+- **Uploaded images** (token logos and project banners) are always served by the app at `/api/uploads/{name}`. That URL is written into on-chain metadata, so it never changes; only the storage behind it is configurable.
+  - **Local disk (default, `STORAGE_DRIVER=local`).** Files go to `./uploads`. Mount a **persistent volume** there. Hosts with ephemeral file systems (serverless platforms, containers without volumes) lose uploads on redeploy.
+  - **Object storage (`STORAGE_DRIVER=s3`).** Any S3-compatible service: AWS S3, Cloudflare R2, Backblaze B2, MinIO and others. Recommended for multi-instance and ephemeral hosts.
+    - Keep the bucket **private**. The app reads objects with its own credentials and serves them with strict headers (`Content-Security-Policy: default-src 'none'; sandbox`, `nosniff`).
+    - Give the access key permission to read and write objects in that bucket only.
+    - If storage becomes unreachable, uploads return a clear error, existing images return `503`, and `/status` shows *Image storage* as down.
+
+  | Variable | Notes |
+  |---|---|
+  | `STORAGE_DRIVER` | `local` (default) or `s3` |
+  | `S3_ENDPOINT` | e.g. `https://<account>.r2.cloudflarestorage.com`, `https://s3.us-east-1.amazonaws.com`, `http://minio:9000` |
+  | `S3_REGION` | `auto` for R2 (default); the bucket's region for AWS |
+  | `S3_BUCKET` | Bucket name |
+  | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Server-only credentials |
+  | `S3_FORCE_PATH_STYLE` | `true` for MinIO and most self-hosted servers |
+  | `S3_PREFIX` | Optional key prefix, e.g. `uploads/` |
+
+  An incomplete S3 configuration fails loudly instead of silently falling back to disk.
+
+  **Moving from disk to a bucket:** set the variables, then run `npx tsx scripts/migrate-uploads.ts --dry-run`, then without `--dry-run`. It copies `./uploads` into the bucket, skips objects that already exist, and never deletes local files. Switch `STORAGE_DRIVER` to `s3` and redeploy.
 
 Because token metadata points at your domain, changing domains breaks existing tokens' images and metadata. Keep the old domain redirecting.
 
@@ -80,7 +96,7 @@ Hosts that route outbound traffic through an HTTP proxy need `NODE_USE_ENV_PROXY
 - [ ] Dedicated RPC endpoints configured.
 - [ ] `ADMIN_WALLETS` set, and an admin role confirmed in the Admin Center.
 - [ ] Fees reviewed in Admin Center → Fees. They are zero unless set, and the public `/fees` page reflects them live.
-- [ ] Persistent volume for `./uploads`, or a decision to accept only `https://` image URLs.
+- [ ] Uploads: `STORAGE_DRIVER=s3` with a private bucket, or a persistent volume for `./uploads`. `/status` shows *Image storage* as operational.
 - [ ] Database backups enabled.
 - [ ] Legal pages reviewed by counsel. They are marked as drafts until then: remove the notice in `src/components/site/prose.tsx`.
 - [ ] Real devnet end-to-end token creation run: `DEVNET_SECRET=<funded devnet key> npx tsx scripts/devnet-create-token.ts`.

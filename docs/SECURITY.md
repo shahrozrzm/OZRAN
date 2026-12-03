@@ -27,7 +27,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
   - The limiter is in-memory and per instance, which is enough for a single instance.
   - With several instances, add edge rate limiting (CDN or WAF) or a shared store.
 - **RPC proxy.** `/api/rpc/{network}` forwards only an allow-list of read methods. It cannot send transactions or sign anything, and RPC API keys stay on the server.
-- **Uploads.** File type is detected from magic bytes; only PNG, JPEG, WebP and GIF are accepted (no SVG). The limit is 2 MB, files get random names, and they are served with their sniffed content type.
+- **Uploads.** File type is detected from magic bytes; only PNG, JPEG, WebP and GIF are accepted (no SVG). The limit is 2 MB, files get random names, and they are served with their sniffed content type and `Content-Security-Policy: default-src 'none'; sandbox`. With object storage the bucket stays private and its keys are server-only.
 - **Headers.**
   - `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and HSTS.
   - A narrow CSP: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'`.
@@ -73,7 +73,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 
 - **Rate limiting** with multiple instances: add an edge or shared limiter.
 - **Full CSP** (`script-src`, `connect-src`): set it at the edge for your final provider list.
-- **Uploads** need a persistent volume. Object storage is not implemented.
+- **Uploads** need a persistent volume, or `STORAGE_DRIVER=s3` with a private bucket (see DEPLOYMENT.md).
 - **Launchpad contributions** are intentionally disabled. A sale program must be independently audited before it is enabled.
 - **Independent review.** The code has not had an external security audit. Commission one before handling significant mainnet value.
 - **Legal pages** are drafts pending counsel review.

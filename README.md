@@ -19,7 +19,7 @@ OZRAN is a non-custodial, all-in-one Solana platform: live market data and scann
 ## Stack
 
 - **App:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, next-intl, next-themes, Motion, Radix UI.
-- **Data:** PostgreSQL with Prisma 7 (`@prisma/adapter-pg`).
+- **Data:** PostgreSQL with Prisma 7 (`@prisma/adapter-pg`). Uploaded images on local disk or any S3-compatible bucket (S3, R2, MinIO).
 - **Solana:** `@solana/web3.js`, SPL Token / Token-2022, Metaplex Token Metadata, Wallet Standard adapters, Squads v4 (`@sqds/multisig`), Jupiter Swap and Trigger APIs.
 - **Market data:** Jupiter, DexScreener, GeckoTerminal and CoinGecko, plus optional Birdeye and Helius.
 - **Tests:** Vitest, LiteSVM (real program binaries, in process) and Playwright.
@@ -46,9 +46,10 @@ To become an administrator, put your wallet address in `ADMIN_WALLETS` before yo
 | `npm run lint` · `npm run typecheck` | ESLint (zero warnings) · `tsc --noEmit` |
 | `npm test` | Unit and LiteSVM integration tests (Vitest) |
 | `npm run test:e2e` | Playwright end-to-end tests (desktop and mobile) |
-| `npm run i18n:check` | Key, placeholder and emptiness parity across all locales |
+| `npm run i18n:check` | Key, placeholder, ICU-syntax and emptiness checks across all locales |
 | `npx tsx scripts/fetch-programs.ts` | Download program binaries for the LiteSVM tests into `.cache/` |
 | `npx tsx scripts/gen-openapi.ts` | Regenerate `src/openapi/openapi.json`; a test fails if it is stale |
+| `npx tsx scripts/migrate-uploads.ts` | Copy `./uploads` into the configured S3/R2 bucket (idempotent; `--dry-run` first) |
 | `npx tsx scripts/devnet-create-token.ts` | Real devnet token creation end to end (needs a funded `DEVNET_SECRET`) |
 
 The LiteSVM integration tests run against the real Metaplex Token Metadata and Squads v4 program binaries. Download them once with `npx tsx scripts/fetch-programs.ts` (read-only mainnet RPC). Without them, those tests are skipped.

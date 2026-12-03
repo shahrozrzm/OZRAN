@@ -15,7 +15,7 @@ Nothing in the product presents a *Partial* or *Not built* item as live.
 |---|---|
 | `npm run typecheck` | passes |
 | `npm run lint` | 0 errors, 0 warnings |
-| `npm test` (Vitest: unit + LiteSVM integration) | 34 tests pass |
+| `npm test` (Vitest: unit + LiteSVM integration) | 43 pass (1 skipped without a live S3 endpoint; passes against moto) |
 | `npm run test:e2e` (Playwright: desktop + mobile) | 35 tests pass |
 | `npm run i18n:check` | key, placeholder and ICU-syntax checks across en/zh/es/ar; 0 problems |
 | OpenAPI spec | generated from routes; a test enforces sync |
@@ -57,7 +57,7 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 1. **No sale contract.** Launches store planned parameters only. Accepting contributions without an audited program would put user funds at risk.
 2. **Fees.** No fee row means zero. Only fees wired into a flow are editable, with guard rails (10 SOL / 5%).
 3. **Roadmap.** Built-but-unreleased work stays *in progress*; *done* means released to production users.
-4. **Uploads** are stored on local disk. Object storage is out of scope; see DEPLOYMENT.md.
+4. **Uploads** keep one stable URL (`/api/uploads/{name}`, embedded on-chain) whatever the storage: local disk by default, or any S3-compatible bucket (S3, R2, MinIO). The bucket stays private and the app serves the files.
 5. **Rate limiting** is in-memory per instance; edge or shared limiting is recommended for multi-instance deployments.
 
 ## Outstanding before a production launch
@@ -65,5 +65,5 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 - Real devnet token-creation run with a funded key, then a small mainnet test.
 - External security audit; a full CSP at the edge.
 - Legal review of Terms, Privacy and Risk.
-- Persistent storage for uploads.
+- Choose upload storage for production (an S3/R2 bucket or a persistent volume).
 - Native-speaker review of the zh/es/ar translations.

@@ -1,0 +1,116 @@
+/**
+ * Storage for uploaded images (token logos, project banners).
+ *
+ * Images are always served by the app at /api/uploads/{name}; that URL is embedded in on-chain
+ * token metadata, so it must never change. Only the backing store is configurable:
+ *
+ *   STORAGE_DRIVER=local (default)  files in ./uploads (needs a persistent volume in production)
+ *   STORAGE_DRIVER=s3               any S3-compatible bucket: AWS S3, Cloudflare R2, MinIO, …
+ *
+ * The bucket can stay private: the app reads objects with its own credentials and serves them
+ * with its own security headers. Credentials are server-only and never reach the browser.
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { AwsClient } from "aws4fetch";
+
+export const UPLOAD_NAME = /^([a-f0-9]{32})\.(png|jpg|webp|gif)$/;
+export const UPLOAD_TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
+
+export interface UploadStore {
+  readonly driver: "local" | "s3";
+  put(name: string, body: Buffer, contentType: string): Promise<void>;
+  /** Returns null when the object does not exist. */
+  get(name: string): Promise<Buffer | null>;
+}
+
+export interface S3Config {
+  endpoint: string;
+  region: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  /** Path-style URLs (endpoint/bucket/key). Needed for MinIO and most self-hosted servers; R2 and S3 accept both. */
+  forcePathStyle: boolean;
+  /** Optional key prefix, e.g. "uploads/". */
+  prefix: string;
+}
+
+export function localStore(dir = path.join(process.cwd(), "uploads")): UploadStore {
+  return {
+    driver: "local",
+    async put(name, body) {
+      assertName(name);
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, name), body);
+    },
+    async get(name) {
+      assertName(name);
+      try { return await readFile(path.join(dir, name)); } catch { return null; }
+    },
+  };
+}
+
+export function s3Store(cfg: S3Config): UploadStore {
+  const client = new AwsClient({ accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey, region: cfg.region, service: "s3" });
+  const base = cfg.endpoint.replace(/\/+$/, "");
+  const objectUrl = (name: string) => {
+    const key = encodeURIComponent(cfg.prefix + name).replace(/%2F/g, "/");
+    if (cfg.forcePathStyle) return `${base}/${cfg.bucket}/${key}`;
+    const u = new URL(base);
+    u.hostname = `${cfg.bucket}.${u.hostname}`;
+    return `${u.origin}/${key}`;
+  };
+  return {
+    driver: "s3",
+    async put(name, body, contentType) {
+      assertName(name);
+      const res = await client.fetch(objectUrl(name), {
+        method: "PUT",
+        body: new Uint8Array(body),
+        headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=31536000, immutable" },
+      });
+      if (!res.ok) throw new Error(`Storage upload failed (${res.status})`);
+    },
+    async get(name) {
+      assertName(name);
+      const res = await client.fetch(objectUrl(name), { method: "GET" });
+      if (res.status === 404 || res.status === 403) return null; // private buckets answer 403 for missing keys without ListBucket
+      if (!res.ok) throw new Error(`Storage read failed (${res.status})`);
+      return Buffer.from(await res.arrayBuffer());
+    },
+  };
+}
+
+/** Reads STORAGE_* / S3_* settings. Throws on an incomplete S3 configuration rather than silently falling back. */
+export function storageConfigFromEnv(env: Record<string, string | undefined> = process.env): { driver: "local" } | { driver: "s3"; s3: S3Config } {
+  const driver = (env.STORAGE_DRIVER ?? "local").trim().toLowerCase();
+  if (driver === "local" || driver === "") return { driver: "local" };
+  if (driver !== "s3") throw new Error(`Unknown STORAGE_DRIVER "${driver}" (expected "local" or "s3")`);
+  const s3: S3Config = {
+    endpoint: env.S3_ENDPOINT ?? "",
+    region: env.S3_REGION || "auto",
+    bucket: env.S3_BUCKET ?? "",
+    accessKeyId: env.S3_ACCESS_KEY_ID ?? "",
+    secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? "",
+    forcePathStyle: env.S3_FORCE_PATH_STYLE === "true",
+    prefix: env.S3_PREFIX ?? "",
+  };
+  const missing = (["endpoint", "bucket", "accessKeyId", "secretAccessKey"] as const).filter((k) => !s3[k]);
+  if (missing.length) throw new Error(`STORAGE_DRIVER=s3 is missing: ${missing.map((k) => ({ endpoint: "S3_ENDPOINT", bucket: "S3_BUCKET", accessKeyId: "S3_ACCESS_KEY_ID", secretAccessKey: "S3_SECRET_ACCESS_KEY" })[k]).join(", ")}`);
+  if (!/^https?:\/\//.test(s3.endpoint)) throw new Error("S3_ENDPOINT must be an http(s) URL");
+  if (s3.prefix && !/^[A-Za-z0-9!_.*'()/-]+$/.test(s3.prefix)) throw new Error("S3_PREFIX contains unsupported characters");
+  return { driver: "s3", s3 };
+}
+
+let cached: UploadStore | null = null;
+export function uploadStore(): UploadStore {
+  if (cached) return cached;
+  const cfg = storageConfigFromEnv();
+  cached = cfg.driver === "s3" ? s3Store(cfg.s3) : localStore();
+  return cached;
+}
+
+function assertName(name: string) {
+  if (!UPLOAD_NAME.test(name)) throw new Error("Invalid upload name");
+}

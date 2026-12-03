@@ -1833,6 +1833,7 @@
       "notConfigured": "未配置",
       "services": {
         "database": "平台数据库",
+        "storage": "图片存储",
         "rpcDevnet": "Solana RPC（Devnet）",
         "rpcMainnet": "Solana RPC（Mainnet）",
         "jupiter": "Jupiter（价格与兑换）",

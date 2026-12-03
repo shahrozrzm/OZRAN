@@ -1833,6 +1833,7 @@
       "notConfigured": "No configurado",
       "services": {
         "database": "Base de datos de la plataforma",
+        "storage": "Almacenamiento de imágenes",
         "rpcDevnet": "RPC de Solana (Devnet)",
         "rpcMainnet": "RPC de Solana (Mainnet)",
         "jupiter": "Jupiter (precios y swaps)",

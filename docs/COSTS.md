@@ -24,7 +24,8 @@ The token wizard shows the exact rent for the chosen configuration (fetched live
 
 | Item | Small launch | Notes |
 |---|---|---|
-| App hosting (1–2 Node instances) | ~$10–50 / month | Any Node 22 host. Needs a persistent volume for uploads |
+| App hosting (1–2 Node instances) | ~$10–50 / month | Any Node 22 host. Uploads need a persistent volume or object storage |
+| Object storage for uploads (optional) | ~$0–1 / month at small scale | Images are at most 2 MB. Cloudflare R2 has no egress fees and a free tier; S3 bills storage, requests and egress |
 | Managed PostgreSQL | ~$15–50 / month | Small instance with backups. Data volume is modest (records, not chain data) |
 | Dedicated Solana RPC | ~$0–50 / month free/developer tier; ~$50–500 / month at production traffic | **The main cost driver.** Public RPC endpoints are not suitable for production |
 | Domain + TLS | ~$1–2 / month | TLS usually free (e.g. Let's Encrypt or the host) |

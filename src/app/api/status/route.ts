@@ -4,6 +4,7 @@ import { rpc } from "@/lib/server/rpc";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { cached } from "@/lib/market/cache";
 import { getPairs, getPrices, getTokensByIds } from "@/lib/market";
+import { uploadStore } from "@/lib/server/storage";
 
 const SOL = "So11111111111111111111111111111111111111112";
 type Check = { key: string; state: "operational" | "degraded" | "down"; latencyMs: number | null; detail?: string };
@@ -24,6 +25,8 @@ export const GET = route(async (req) => {
   enforceRateLimit(`status:${clientIp(req)}`, 30, 60_000);
   const checks = await cached("status:checks", 20_000, () => Promise.all([
     probe("database", () => db.$queryRaw`select 1`),
+    // Reads a name that never exists: a reachable store answers "not found"; auth or network errors mark it down.
+    probe("storage", () => uploadStore().get("00000000000000000000000000000000.png"), (v) => v === null),
     probe("rpcDevnet", () => rpc<number>("devnet", "getSlot"), (v) => typeof v === "number"),
     probe("rpcMainnet", () => rpc<number>("mainnet", "getSlot"), (v) => typeof v === "number"),
     // Provider probes may hit OZRAN's short cache, so their latency is not meaningful and is not shown.
