@@ -19,6 +19,7 @@ import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl } from "@/lib/solana/constants";
 import { useTokenBalance } from "./use-balance";
+import { CopyBot } from "./copy-bot";
 import { cn, fromBaseUnits, shortAddress, timeAgo } from "@/lib/utils";
 
 type Follow = { id: string; address: string; label: string; network: "devnet" | "mainnet"; sizing: "fixed" | "ratio"; fixedLamports: string; ratioBps: number; maxLamports: string; slippageBps: number; copySells: boolean; enabled: boolean };
@@ -31,7 +32,8 @@ export function CopyTrade() {
   const t = useTranslations("copyTrade");
   const { network } = useNetwork();
   const follows = useApi<{ follows: Follow[] }>("/api/copy-trade/follows");
-  const signals = useApi<{ signals: Signal[]; following: number }>(`/api/copy-trade/signals?network=${network}`, { refreshMs: 25_000 });
+  const [botOn, setBotOn] = useState(false);
+  const signals = useApi<{ signals: Signal[]; following: number }>(`/api/copy-trade/signals?network=${network}`, { refreshMs: botOn ? 15_000 : 25_000, background: botOn });
   const [editing, setEditing] = useState<Follow | "new" | null>(null);
   const [copying, setCopying] = useState<Signal | null>(null);
   const seen = useRef<Set<string> | null>(null);
@@ -46,9 +48,9 @@ export function CopyTrade() {
     added.forEach((s) => seen.current!.add(s.signature));
     if (added.length) {
       setFresh(new Set(added.map((s) => s.signature)));
-      toast.info(t("newSignals", { count: added.length }));
+      if (!botOn) toast.info(t("newSignals", { count: added.length }));
     }
-  }, [signals.data, t]);
+  }, [signals.data, t, botOn]);
 
   const mine = follows.data?.follows.filter((f) => f.network === network) ?? [];
 
@@ -56,6 +58,7 @@ export function CopyTrade() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] [&>*]:min-w-0">
       <section>
         <Notice tone="signal" className="mb-4" title={t("howTitle")}>{t("how")}</Notice>
+        <CopyBot signals={signals.data?.signals} network={network} running={botOn} onRunningChange={setBotOn} />
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Radio className="size-4 text-accent" /> {t("feed")}</h2>
           {signals.loading && <span className="text-xs text-fg-subtle">{t("refreshing")}</span>}

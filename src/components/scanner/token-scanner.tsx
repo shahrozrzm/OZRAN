@@ -14,7 +14,7 @@ import { ScanInput } from "./scan-input";
 import { useApi } from "@/lib/client/use-fetch";
 import { useNetwork } from "@/components/providers/network-provider";
 import { explorerUrl } from "@/lib/solana/constants";
-import { cn, formatNumber, formatUsd, fromBaseUnits } from "@/lib/utils";
+import { cn, formatNumber, formatUsd, fromBaseUnits, safeHref } from "@/lib/utils";
 import type { TokenScan, IndicatorLevel } from "@/lib/solana/scan-token";
 
 const LEVEL_STYLE: Record<IndicatorLevel, { icon: typeof Info; tone: "positive" | "signal" | "warning" | "negative" | "neutral"; text: string }> = {
@@ -118,7 +118,7 @@ export function TokenScanner() {
                     [t("decimals"), data.decimals],
                     [t("supply"), <span key="s" dir="ltr" className="tabular">{formatNumber(Number(fromBaseUnits(data.supply, data.decimals)), locale)}</span>],
                     [t("updateAuthority"), data.metadata?.updateAuthority ? <Address key="u" value={data.metadata.updateAuthority} /> : "—"],
-                    [t("metadataUri"), data.metadata?.uri ? <a key="m" href={data.metadata.uri} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex max-w-[220px] items-center gap-1 truncate text-accent" dir="ltr">{data.metadata.uri.replace(/^https?:\/\//, "")}<ExternalLink className="size-3 shrink-0" /></a> : "—"],
+                    [t("metadataUri"), safeHref(data.metadata?.uri) ? <a key="m" href={safeHref(data.metadata?.uri)!} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex max-w-[220px] items-center gap-1 truncate text-accent" dir="ltr">{data.metadata!.uri!.replace(/^https?:\/\//, "")}<ExternalLink className="size-3 shrink-0" /></a> : "—"],
                     [t("extensions"), data.extensions.length ? <span key="e" className="flex flex-wrap justify-end gap-1">{data.extensions.map((e) => <Badge key={e}>{e}</Badge>)}</span> : "—"],
                     [t("created"), data.creation?.blockTime ? (data.creation.exact ? new Date(data.creation.blockTime * 1000).toLocaleString(locale) : (nowSec - data.creation.blockTime > 86400 ? t("createdAtLeast", { date: new Date(data.creation.blockTime * 1000).toLocaleDateString(locale) }) : t("createdHighActivity"))) : "—"],
                   ].map(([k, v], idx) => (
@@ -172,7 +172,7 @@ export function TokenScanner() {
                   <p className="mb-2 text-xs font-medium text-fg-subtle">{t("pairs")}</p>
                   <div className="flex flex-wrap gap-2">
                     {data.pairs.slice(0, 10).map((p) => (
-                      <a key={p.pairAddress} href={p.url} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border px-3 py-2 text-xs hover:bg-surface-2">
+                      <a key={p.pairAddress} href={safeHref(p.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border px-3 py-2 text-xs hover:bg-surface-2">
                         <span className="capitalize">{p.dex}</span> · <span dir="ltr">{p.baseSymbol}/{p.quoteSymbol}</span> · <span className="tabular" dir="ltr">{formatUsd(p.liquidityUsd, locale, { compact: true })}</span>
                       </a>
                     ))}

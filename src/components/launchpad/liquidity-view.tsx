@@ -10,13 +10,16 @@ import { useApi } from "@/lib/client/use-fetch";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import type { MarketPair } from "@/lib/market/types";
 import { PoolsCard } from "./project-detail";
+import { useAuth } from "@/components/providers/auth-provider";
 
 type MyToken = { id: string; mint: string; network: "devnet" | "mainnet"; symbol: string };
 
 /** Read-only liquidity view: real DEX pools from DexScreener. OZRAN neither creates pools nor locks liquidity. */
 export function LiquidityView() {
   const t = useTranslations("launchpad");
-  const mine = useApi<{ tokens: MyToken[] }>("/api/tokens");
+  const { user } = useAuth();
+  // The "my tokens" shortcut needs an account; signed-out visitors can still look up any mint.
+  const mine = useApi<{ tokens: MyToken[] }>(user ? "/api/tokens" : null);
   const [input, setInput] = useState("");
   const [mint, setMint] = useState<string | null>(null);
   const pools = useApi<{ pairs: MarketPair[]; pairsAvailable: boolean }>(mint ? `/api/market/token/${mint}` : null);

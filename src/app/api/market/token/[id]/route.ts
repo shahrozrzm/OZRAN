@@ -4,7 +4,7 @@ import { upstream } from "@/lib/server/upstream";
 import { getPairs, getToken, supportedTimeframes } from "@/lib/market";
 
 export const GET = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
-  enforceRateLimit(`market:${clientIp(req)}`, 120, 60_000);
+  enforceRateLimit(`market:${clientIp(req)}`, 300, 60_000);
   const { id } = await params;
   const token = await upstream(() => getToken(decodeURIComponent(id)));
   if (!token) throw Errors.notFound("Token");

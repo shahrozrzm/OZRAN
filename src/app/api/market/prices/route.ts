@@ -4,7 +4,7 @@ import { upstream } from "@/lib/server/upstream";
 import { getPrices } from "@/lib/market";
 
 export const GET = route(async (req) => {
-  enforceRateLimit(`market:${clientIp(req)}`, 120, 60_000);
+  enforceRateLimit(`market:${clientIp(req)}`, 300, 60_000);
   const ids = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
   if (ids.length > 200) throw Errors.badRequest("At most 200 ids");
   return ok({ prices: await upstream(() => getPrices(ids)), source: "jupiter" });

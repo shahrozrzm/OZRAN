@@ -79,3 +79,5 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Launchpad contributions** are intentionally disabled. A sale program must be independently audited before it is enabled.
 - **Independent review.** The code has not had an external security audit. Commission one before handling significant mainnet value.
 - **Legal pages** are drafts pending counsel review.
+- **Dependency advisories.** `npm audit` reports advisories only in transitive packages (`bigint-buffer` via `@solana/spl-token`, `uuid`/`jayson` via `@solana/web3.js`, wallet-adapter sub-packages, `effect` via the Prisma CLI). The "fixes" npm suggests are major downgrades, so they are tracked rather than forced. None of these packages receives user-controlled buffers on the server; re-check after each Solana SDK release.
+- **Untrusted links.** Every URL that comes from token metadata, DEX pairs or project pages goes through `safeHref` (http/https only) before it is rendered as a link.

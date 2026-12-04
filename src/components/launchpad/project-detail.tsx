@@ -14,7 +14,7 @@ import { AllocationDonut } from "@/components/charts/simple-charts";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { explorerUrl } from "@/lib/solana/constants";
-import { formatNumber, formatUsd, fromBaseUnits } from "@/lib/utils";
+import { formatNumber, formatUsd, fromBaseUnits, safeHref } from "@/lib/utils";
 import { launchPhase } from "@/lib/launchpad/schema";
 import type { MarketPair, MarketToken } from "@/lib/market/types";
 import { PhaseBadge, ProjectLogo } from "./project-card";
@@ -191,7 +191,7 @@ export function ProjectDetail({ id }: { id: string }) {
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {p.team.map((m, i) => (
                 <li key={i} className="rounded-xl border border-border p-3">
-                  <p className="font-medium">{m.link ? <a href={m.link} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-accent">{m.name}</a> : m.name}</p>
+                  <p className="font-medium">{safeHref(m.link) ? <a href={safeHref(m.link)!} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-accent">{m.name}</a> : m.name}</p>
                   {m.role && <p className="text-xs text-fg-muted">{m.role}</p>}
                 </li>
               ))}
@@ -248,7 +248,7 @@ export function PoolsCard({ pairs, network }: { pairs: MarketPair[]; network: "d
             <tbody>
               {pairs.slice(0, 15).map((x) => (
                 <tr key={x.pairAddress} className="border-b border-border/60 last:border-0">
-                  <td className="px-5 py-2.5"><a href={x.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{x.baseSymbol}/{x.quoteSymbol}</a></td>
+                  <td className="px-5 py-2.5"><a href={safeHref(x.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{x.baseSymbol}/{x.quoteSymbol}</a></td>
                   <td className="px-3 py-2.5 capitalize text-fg-muted">{x.dex}</td>
                   <td className="px-3 py-2.5 text-end tabular">{formatUsd(x.liquidityUsd, locale, { compact: true })}</td>
                   <td className="px-3 py-2.5 text-end tabular">{formatUsd(x.volume24h, locale, { compact: true })}</td>

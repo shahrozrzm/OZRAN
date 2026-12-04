@@ -4,7 +4,7 @@ import { api } from "./api";
 import { scaleRefresh, usePrefsOptional } from "@/components/providers/preferences-provider";
 
 /** Minimal data hook with loading/error/refresh and optional polling. */
-export function useApi<T>(path: string | null, opts: { refreshMs?: number } = {}) {
+export function useApi<T>(path: string | null, opts: { refreshMs?: number; /** Keep polling while the tab is hidden (used by the copy bot). */ background?: boolean } = {}) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState<boolean>(!!path);
@@ -39,10 +39,10 @@ export function useApi<T>(path: string | null, opts: { refreshMs?: number } = {}
     void load();
     if (!every) return;
     const t = setInterval(() => {
-      if (document.visibilityState === "visible") void load(true);
+      if (opts.background || document.visibilityState === "visible") void load(true);
     }, every);
     return () => clearInterval(t);
-  }, [path, load, every]);
+  }, [path, load, every, opts.background]);
 
   return { data, error, loading, refresh: () => load(), setData };
 }

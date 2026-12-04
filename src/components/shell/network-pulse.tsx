@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function NetworkPulse({ className }: { className?: string }) {
   const t = useTranslations("landing.network");
   const locale = useLocale();
-  const { data, error } = useApi<{ slot: number }>("/api/platform/network", { refreshMs: 15_000 });
+  const { data, error } = useApi<{ slot: number }>("/api/platform/network", { refreshMs: 30_000 });
   const down = !!error && !data;
   return (
     <Link href="/status" className={cn("flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-[11px] text-fg-muted transition-colors hover:border-border-strong hover:text-fg", className)} data-testid="network-pulse">

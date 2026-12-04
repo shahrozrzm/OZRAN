@@ -20,7 +20,7 @@ const Q = z.object({
 });
 
 export const GET = route(async (req) => {
-  enforceRateLimit(`market:${clientIp(req)}`, 120, 60_000);
+  enforceRateLimit(`market:${clientIp(req)}`, 300, 60_000);
   const p = parseQuery(req, Q);
   let degraded = false;
   const all = await upstream(async () => {

@@ -179,7 +179,8 @@ export function CreateWizard() {
   if (phase === "done" && result) return <Success result={result} network={network} symbol={form.symbol} paidFee={feeLamports > 0n} onAnother={() => { setForm(EMPTY); setStep(0); setPhase("idle"); setResult(null); }} />;
 
   const busy = phase !== "idle" && phase !== "error";
-  const motionProps = reduce ? {} : { initial: { opacity: 0, x: 12 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -12 }, transition: { duration: 0.2 } };
+  // Same props on server and client (reduced motion only zeroes the duration), so hydration matches.
+  const motionProps = { initial: { opacity: 0, x: 12 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -12 }, transition: { duration: reduce ? 0 : 0.2 } };
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr_300px] [&>*]:min-w-0">

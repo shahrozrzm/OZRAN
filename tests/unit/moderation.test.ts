@@ -9,3 +9,14 @@ describe("isOffensiveName", () => {
     for (const n of ["Nigeria Coin", "Bonk", "Jupiter", "Raccoon", "Spice", "Fagus", "Pump", "Coinbase Wrapped BTC", "Snigglet"]) expect(isOffensiveName(n), n).toBe(false);
   });
 });
+
+import { safeHref } from "@/lib/utils";
+describe("safeHref", () => {
+  it("keeps http(s) and drops everything else", () => {
+    expect(safeHref("https://ozran.xyz/a")).toBe("https://ozran.xyz/a");
+    expect(safeHref("javascript:alert(1)")).toBeNull();
+    expect(safeHref("data:text/html,x")).toBeNull();
+    expect(safeHref("not a url")).toBeNull();
+    expect(safeHref(null)).toBeNull();
+  });
+});

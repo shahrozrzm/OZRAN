@@ -12,7 +12,7 @@ import { PriceChart } from "./price-chart";
 import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { explorerUrl, solscanUrl, TOKEN_2022_PROGRAM_ID } from "@/lib/solana/constants";
-import { cn, formatNumber, formatUsd, timeAgo } from "@/lib/utils";
+import { cn, formatNumber, formatUsd, safeHref, timeAgo } from "@/lib/utils";
 import type { MarketPair, MarketToken, Timeframe } from "@/lib/market/types";
 
 type Res = { token: MarketToken; pairs: MarketPair[]; pairsAvailable: boolean; links: { websites?: { url: string }[]; socials?: { type: string; url: string }[] } | null; timeframes: Timeframe[] };
@@ -105,8 +105,8 @@ export function TokenDetail({ id }: { id: string }) {
             <Card>
               <CardHeader><CardTitle>{td("links")}</CardTitle></CardHeader>
               <CardContent className="flex flex-wrap gap-2">
-                {data.links?.websites?.map((w) => <Button key={w.url} size="sm" variant="secondary" asChild><a href={w.url} target="_blank" rel="noopener noreferrer nofollow"><Globe /> {new URL(w.url).hostname}</a></Button>)}
-                {data.links?.socials?.map((s) => <Button key={s.url} size="sm" variant="secondary" asChild><a href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.type}</a></Button>)}
+                {data.links?.websites?.map((w) => { const href = safeHref(w.url); return href ? <Button key={w.url} size="sm" variant="secondary" asChild><a href={href} target="_blank" rel="noopener noreferrer nofollow"><Globe /> {new URL(href).hostname}</a></Button> : null; })}
+                {data.links?.socials?.map((s) => { const href = safeHref(s.url); return href ? <Button key={s.url} size="sm" variant="secondary" asChild><a href={href} target="_blank" rel="noopener noreferrer nofollow">{s.type}</a></Button> : null; })}
                 {sol && <Button size="sm" variant="ghost" asChild><a href={solscanUrl("token", tk.id, "mainnet")} target="_blank" rel="noopener noreferrer">Solscan <ExternalLink /></a></Button>}
               </CardContent>
             </Card>
@@ -128,7 +128,7 @@ export function TokenDetail({ id }: { id: string }) {
                 <tbody>
                   {pairs.slice(0, 12).map((p) => (
                     <tr key={p.pairAddress} className="border-b border-border last:border-0 hover:bg-surface-2/60">
-                      <td className="px-5 py-2.5 capitalize"><a href={p.url} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{p.dex}</a></td>
+                      <td className="px-5 py-2.5 capitalize"><a href={safeHref(p.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{p.dex}</a></td>
                       <td className="px-3 py-2.5" dir="ltr">{p.baseSymbol}/{p.quoteSymbol}</td>
                       <td className="px-3 py-2.5 text-end tabular" dir="ltr">{formatUsd(p.priceUsd, locale)}</td>
                       <td className="px-3 py-2.5 text-end tabular" dir="ltr">{formatUsd(p.liquidityUsd, locale, { compact: true })}</td>

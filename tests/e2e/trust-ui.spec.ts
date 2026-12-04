@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers";
 
 test.describe("in-app trust UI", () => {
   test("token scanner explains its checks and scans a known token in one tap", async ({ page }) => {
@@ -47,5 +48,21 @@ test.describe("transparency and look-alike check", () => {
     expect(body.data.verifiedCount).toBeGreaterThanOrEqual(1);
     const short = await (await request.get("/api/tokens/similar?symbol=B&network=mainnet")).json();
     expect(short.data.matches).toEqual([]);
+  });
+});
+
+test.describe("copy bot", () => {
+  test("signed-in user sees the bot, its settings and the no-auto-sign note (fa, phone)", async ({ page, context, baseURL }) => {
+    await signIn(page.request, context, baseURL!);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/fa/app/trade/copy");
+    const bot = page.getByTestId("copy-bot");
+    await expect(bot).toBeVisible();
+    await expect(bot).toContainText("ربات کپی");
+    await expect(bot).toContainText("نمی‌تواند امضا کند");
+    await bot.getByRole("button", { name: "تنظیمات ربات" }).click();
+    await expect(bot.getByLabel("سقف روزانه (SOL)")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 });

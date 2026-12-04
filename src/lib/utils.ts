@@ -63,3 +63,14 @@ export function timeAgo(date: Date | string | number, locale = "en") {
   for (const [unit, sec] of units) if (Math.abs(diff) >= sec || unit === "second") return rtf.format(Math.round(diff / sec), unit);
   return "";
 }
+
+/** An http(s) URL from untrusted data (chain metadata, provider feeds), or null. Never javascript:, data: and the like. */
+export function safeHref(u: string | null | undefined): string | null {
+  if (!u) return null;
+  try {
+    const url = new URL(u.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
