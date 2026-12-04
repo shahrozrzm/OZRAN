@@ -13,6 +13,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
@@ -73,22 +74,31 @@ function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenC
   const [threshold, setThreshold] = useState(1);
   const [addr, setAddr] = useState("");
   const [busy, setBusy] = useState(false);
+  const { linked, ensureLinked } = useLinkedWallet();
   const me = wallet.publicKey?.toBase58();
   const allMembers = [...new Set([me, ...members.map((m) => m.trim())].filter((m): m is string => !!m))];
   const invalid = members.some((m) => m.trim() && !isValidSolanaAddress(m.trim()));
 
   const finish = (id: string) => { onOpenChange(false); onDone(); router.push(`/app/vaults/${id}`); };
-  const err = (e: unknown) => { const m = (e as Error).message; toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m); };
+  const err = (e: unknown) => { const m = (e as Error).message; toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : /linked to your account/i.test(m) ? t("linkFirst") : m); };
 
   async function create() {
     if (!me) return;
     setBusy(true);
     try {
+      await ensureLinked();
       const createKey = Keypair.generate();
-      const r = await api<{ transaction: string; lastValidBlockHeight: number; multisig: string }>("/api/vaults/build", { method: "POST", json: { action: "create", network, creator: me, createKey: createKey.publicKey.toBase58(), members: allMembers, threshold } });
+      const r = await api<{ transaction: string; lastValidBlockHeight: number; multisig: string; creationFeeLamports: string }>("/api/vaults/build", { method: "POST", json: { action: "create", network, creator: me, createKey: createKey.publicKey.toBase58(), members: allMembers, threshold } });
       const sig = await sendSerializedWithWallet(connection, wallet, r.transaction, [createKey]);
-      await waitForConfirmation(connection, sig, r.lastValidBlockHeight);
-      const v = await api<{ vault: { id: string } }>("/api/vaults", { method: "POST", json: { network, name, kind, custody: "SQUADS_V4", multisig: r.multisig } });
+      const confirmed = await waitForConfirmation(connection, sig, r.lastValidBlockHeight, 120_000).catch(() => false);
+      if (!confirmed) toast.info(t("stillConfirming"));
+      // The multisig now exists on-chain: keep trying to register it so it is never lost from the list.
+      let v: { vault: { id: string } } | null = null;
+      for (let i = 0; i < 6 && !v; i++) {
+        try { v = await api<{ vault: { id: string } }>("/api/vaults", { method: "POST", json: { network, name, kind, custody: "SQUADS_V4", multisig: r.multisig } }); }
+        catch (e) { if (i === 5) throw new Error(t("registerLater", { address: r.multisig })); await new Promise((res) => setTimeout(res, 5000)); void e; }
+      }
+      if (!v) return;
       toast.success(t("created"));
       finish(v.vault.id);
     } catch (e) { err(e); } finally { setBusy(false); }
@@ -132,6 +142,7 @@ function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenC
             </Field>
             {threshold === 1 && allMembers.length > 1 && <Notice tone="warning">{t("thresholdOneWarn")}</Notice>}
             <Notice tone="neutral">{t("createNote")}</Notice>
+            {me && !linked && <Notice tone="signal">{t("linkNote")}</Notice>}
             <Button variant="metal" loading={busy} disabled={!me || !name.trim() || invalid || threshold > allMembers.length} onClick={create}>{t("createVault")}</Button>
           </TabsContent>
           <TabsContent value="import" className="grid gap-4">

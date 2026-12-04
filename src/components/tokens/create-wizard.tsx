@@ -1,4 +1,5 @@
 "use client";
+import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
@@ -60,6 +61,7 @@ export function CreateWizard() {
   const reduce = useReducedMotion();
   const { user, refresh } = useAuth();
   const wallet = useWallet();
+  const { ensureLinked } = useLinkedWallet();
   const { connection } = useConnection();
   const { network, mainnetEnabled } = useNetwork();
   const link = useWalletSignIn();
@@ -124,6 +126,7 @@ export function CreateWizard() {
     setErr(null);
     setPhase("preparing");
     try {
+      await ensureLinked();
       const prep = await api<{ creationId: string; uri: string; fee: { lamports: string; treasury: string | null } }>("/api/tokens/prepare", {
         method: "POST",
         json: { network, program: form.program, wallet: wallet.publicKey.toBase58(), name: form.name.trim(), symbol: form.symbol.trim(), decimals: form.decimals, supply: baseSupply.toString(), description: form.description, image: form.image, website: form.website, twitter: form.twitter, telegram: form.telegram, discord: form.discord, category: form.category, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMeta: form.immutableMeta, mainnetAcknowledged: network === "mainnet" ? ack : undefined },

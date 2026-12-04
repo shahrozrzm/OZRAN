@@ -1357,7 +1357,11 @@
     "castApproval": "Also cast my approval",
     "proposalNote": "Your wallet signs the proposal transaction and pays its rent. Category and memo are stored by OZRAN; the transfer itself is on-chain.",
     "submitProposal": "Create proposal",
-    "proposalCreated": "Proposal created on-chain"
+    "proposalCreated": "Proposal created on-chain",
+    "linkFirst": "Link this wallet to your account first: your wallet will ask you to sign a short message.",
+    "linkNote": "This wallet is not linked to your account yet. When you continue, your wallet first asks you to sign a short link message (not a transaction).",
+    "stillConfirming": "The network is slow; still waiting for confirmation…",
+    "registerLater": "The vault was created on-chain at {address}, but saving it to your list failed. Add it later with Import using this address."
   },
   "launchpad": {
     "pages": {

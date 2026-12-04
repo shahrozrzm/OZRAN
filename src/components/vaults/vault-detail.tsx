@@ -17,6 +17,7 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { sendSerializedWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
@@ -40,6 +41,7 @@ export function VaultDetail({ id }: { id: string }) {
   const { network, setNetwork } = useNetwork();
   const { connection } = useConnection();
   const wallet = useWallet();
+  const { ensureLinked } = useLinkedWallet();
   const { data, error, loading, refresh } = useApi<Res>(`/api/vaults/${id}`, { refreshMs: 30_000 });
   const [proposing, setProposing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -56,6 +58,7 @@ export function VaultDetail({ id }: { id: string }) {
     if (!me || !vault.multisig) return;
     setBusy(`${action}:${index}`);
     try {
+      await ensureLinked();
       const r = await api<{ transaction: string; lastValidBlockHeight: number }>("/api/vaults/build", { method: "POST", json: { action, network: vault.network, multisig: vault.multisig, member: me, index } });
       const sig = await sendSerializedWithWallet(connection, wallet, r.transaction);
       await waitForConfirmation(connection, sig, r.lastValidBlockHeight);
@@ -156,6 +159,7 @@ function ProposeDialog({ vault, holdings, onClose, onDone }: { vault: Res["vault
   const tc = useTranslations("common");
   const { connection } = useConnection();
   const wallet = useWallet();
+  const { ensureLinked } = useLinkedWallet();
   const [asset, setAsset] = useState(NATIVE_MINT);
   const [recipient, setRecipient] = useState("");
   const [amount, setAmount] = useState("");
@@ -175,6 +179,7 @@ function ProposeDialog({ vault, holdings, onClose, onDone }: { vault: Res["vault
     setBusy(true);
     try {
       const mint = asset === NATIVE_MINT ? undefined : asset;
+      await ensureLinked();
       const r = await api<{ transaction: string; lastValidBlockHeight: number; transactionIndex: string }>("/api/vaults/build", { method: "POST", json: { action: "propose", network: vault.network, multisig: vault.multisig, member: me, recipient: recipient.trim(), amount: base.toString(), mint, approve, memo: memo || undefined } });
       const sig = await sendSerializedWithWallet(connection, wallet, r.transaction);
       await waitForConfirmation(connection, sig, r.lastValidBlockHeight);

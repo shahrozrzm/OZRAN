@@ -1357,7 +1357,11 @@
     "castApproval": "Emitir también mi aprobación",
     "proposalNote": "Tu wallet firma la transacción de la propuesta y paga su renta. OZRAN guarda la categoría y la nota; la transferencia en sí es on-chain.",
     "submitProposal": "Crear propuesta",
-    "proposalCreated": "Propuesta creada on-chain"
+    "proposalCreated": "Propuesta creada on-chain",
+    "linkFirst": "Primero vincula esta wallet a tu cuenta: tu wallet te pedirá firmar un mensaje breve.",
+    "linkNote": "Esta wallet aún no está vinculada a tu cuenta. Al continuar, tu wallet te pedirá primero firmar un breve mensaje de vinculación (no es una transacción).",
+    "stillConfirming": "La red va lenta; seguimos esperando la confirmación…",
+    "registerLater": "La bóveda se creó on-chain en {address}, pero no se pudo guardar en tu lista. Añádela más tarde con Importar usando esta dirección."
   },
   "launchpad": {
     "pages": {

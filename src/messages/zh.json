@@ -1357,7 +1357,11 @@
     "castApproval": "同时投出我的批准票",
     "proposalNote": "你的钱包签署提案交易并支付其租金。类别和备注由 OZRAN 存储；转账本身在链上进行。",
     "submitProposal": "创建提案",
-    "proposalCreated": "提案已在链上创建"
+    "proposalCreated": "提案已在链上创建",
+    "linkFirst": "请先将此钱包关联到你的账户：钱包会请你签署一条简短消息。",
+    "linkNote": "此钱包尚未关联到你的账户。继续后，钱包会先请你签署一条简短的关联消息（不是交易）。",
+    "stillConfirming": "网络较慢，仍在等待确认…",
+    "registerLater": "金库已在链上创建，地址为 {address}，但保存到列表失败。稍后可通过“导入”使用此地址添加。"
   },
   "launchpad": {
     "pages": {
