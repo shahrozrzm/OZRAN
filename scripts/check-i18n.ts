@@ -9,7 +9,7 @@ import path from "node:path";
 import { parse } from "@formatjs/icu-messageformat-parser";
 
 const DIR = path.resolve(import.meta.dirname, "../src/messages");
-const LOCALES = ["zh", "es", "ar"];
+const LOCALES = ["zh", "es", "ar", "fa", "ru"];
 type Tree = { [k: string]: string | Tree };
 
 export function flatten(t: Tree, prefix = "", out: Record<string, string> = {}) {

@@ -12,7 +12,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const LANGUAGE_NAMES: Record<string, string> = { en: "English", zh: "简体中文", es: "Español", ar: "العربية" };
+export const LANGUAGE_NAMES: Record<string, string> = { en: "English", zh: "简体中文", es: "Español", ar: "العربية", fa: "فارسی", ru: "Русский" };
 
 export function ThemeSelector({ compact }: { compact?: boolean }) {
   const t = useTranslations("nav");

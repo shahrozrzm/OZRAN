@@ -17,7 +17,7 @@ Nothing in the product presents a *Partial* or *Not built* item as live.
 | `npm run lint` | 0 errors, 0 warnings |
 | `npm test` (Vitest: unit + LiteSVM integration) | 43 pass (1 skipped without a live S3 endpoint; passes against moto) |
 | `npm run test:e2e` (Playwright: desktop + mobile, incl. 360/390px layout audit of 22 routes in 4 locales) | 99 tests pass |
-| `npm run i18n:check` | key, placeholder and ICU-syntax checks across en/zh/es/ar; 0 problems |
+| `npm run i18n:check` | key, placeholder and ICU-syntax checks across en/zh/es/ar/fa/ru; 0 problems |
 | OpenAPI spec | generated from routes; a test enforces sync |
 
 The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squads v4 program binaries, downloaded from mainnet by `scripts/fetch-programs.ts`.
@@ -49,7 +49,7 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 | **Admin Control Center** | Complete | Overview, users (restrict/suspend), RBAC roles, fee schedule with limits, moderation queue, reports with CSV, audit log with CSV. Safeguards were tested through the API |
 | **Fees** | Complete | Server-side, zero by default. Only the token-creation fee is wired. The public `/fees` page reads the live configuration |
 | **Public pages** | Complete | About, Docs (10 guides), Roadmap, FAQ, Contact, Terms/Privacy/Risk, Launchpad Project Terms, Acceptable Use, Cookies and Local Storage (**drafts pending legal review**), Fees, Status (live checks) |
-| **i18n** (en / zh / es / ar) | Complete* | All 1,692 keys translated into Chinese, Spanish and Arabic; only brand and technical terms (Launchpad, Devnet, SPL Token…) stay in English. Arabic is RTL, with code fragments isolated as LTR. A Vitest test enforces key, placeholder and ICU validity. *AI-translated: needs native-speaker review before launch |
+| **i18n** (en / zh / es / ar / fa / ru) | Complete* | All keys translated into Chinese, Spanish and Arabic; Persian (RTL) and Russian translate everything except the legal documents, which are shown in English, marked `lang="en"` and left-to-right, with a notice; only brand and technical terms (Launchpad, Devnet, SPL Token…) stay in English. Arabic is RTL, with code fragments isolated as LTR. A Vitest test enforces key, placeholder and ICU validity. *AI-translated: needs native-speaker review before launch |
 | **Installable app (PWA)** | Complete | Web manifest with any/maskable icons and shortcuts; iOS home-screen meta and icon; Install button (Android/Chrome prompt, iOS instructions) in 4 languages; safe-area padding for notches and home bars; service worker caches only static build files and an offline page, never `/api` or wallet/RPC traffic. Tested offline against a production build |
 | **Public developer API** (API keys, webhooks) | Not built | The internal API is documented in OpenAPI. Public keys are on the roadmap |
 
@@ -70,4 +70,4 @@ The LiteSVM integration tests run the **real** Metaplex Token Metadata and Squad
 - External security audit; a full CSP at the edge.
 - Legal review of all legal documents (Terms, Privacy, Risk, Launchpad Project Terms, Acceptable Use, Cookies).
 - Choose upload storage for production (an S3/R2 bucket or a persistent volume).
-- Native-speaker review of the zh/es/ar translations.
+- Native-speaker review of the zh/es/ar/fa/ru translations; translate the legal documents into Persian and Russian.

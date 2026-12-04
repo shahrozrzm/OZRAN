@@ -42,6 +42,20 @@ test.describe("public site", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   });
 
+  test("Persian is right-to-left and Russian left-to-right", async ({ page }) => {
+    await page.goto("/fa");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fa");
+    await page.goto("/ru");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  });
+
+  test("untranslated legal text is marked as English", async ({ page }) => {
+    await page.goto("/fa/legal/terms");
+    await expect(page.locator('div[lang="en"][dir="ltr"] h1')).toBeVisible();
+  });
+
   test("unknown docs page is a 404", async ({ page }) => {
     const res = await page.goto("/docs/does-not-exist");
     expect(res?.status()).toBe(404);

@@ -2101,6 +2101,7 @@
   "site": {
     "updated": "最后更新于 {date}",
     "draftLegal": "本文件是出于透明目的提供的工作草案。它尚未经过法律顾问审阅，在公开上线前可能会变更。",
+    "legalEnglishOnly": "本文件目前仅提供英文版本。",
     "onThisPage": "本页内容",
     "about": {
       "title": "关于 OZRAN",

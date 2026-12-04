@@ -2,9 +2,10 @@ import { z } from "zod";
 import { ok, parseJson, route } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/session";
+import { locales } from "@/i18n/routing";
 
 const Body = z.object({
-  locale: z.enum(["en", "zh", "es", "ar"]),
+  locale: z.enum(locales),
   theme: z.enum(["dark", "light", "system"]),
   density: z.enum(["comfortable", "compact"]),
   reduceMotion: z.boolean(),

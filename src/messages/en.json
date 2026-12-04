@@ -2101,6 +2101,7 @@
   "site": {
     "updated": "Last updated {date}",
     "draftLegal": "This document is a working draft provided for transparency. It has not yet been reviewed by legal counsel and may change before public launch.",
+    "legalEnglishOnly": "This document is currently available in English only.",
     "onThisPage": "On this page",
     "about": {
       "title": "About OZRAN",

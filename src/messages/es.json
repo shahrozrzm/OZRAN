@@ -2101,6 +2101,7 @@
   "site": {
     "updated": "Última actualización: {date}",
     "draftLegal": "Este documento es un borrador de trabajo publicado por transparencia. Aún no ha sido revisado por asesores legales y puede cambiar antes del lanzamiento público.",
+    "legalEnglishOnly": "Este documento solo está disponible en inglés por ahora.",
     "onThisPage": "En esta página",
     "about": {
       "title": "Acerca de OZRAN",

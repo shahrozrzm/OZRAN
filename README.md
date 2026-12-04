@@ -2,7 +2,7 @@
 
 **No empty promises. Just the vision.** · $OZRN
 
-OZRAN is a non-custodial, all-in-one Solana platform: live market data and scanners, a token creator, a moderated launchpad registry, Jupiter trading, Squads multisig vaults, portfolio and analytics, and an admin control center. It ships in English, 中文, Español and العربية (right-to-left), with dark and light themes, and installs on phones and desktops as an app (PWA): Android/Chrome shows an **Install app** button, and iPhone/iPad users get Share → Add to Home Screen steps.
+OZRAN is a non-custodial, all-in-one Solana platform: live market data and scanners, a token creator, a moderated launchpad registry, Jupiter trading, Squads multisig vaults, portfolio and analytics, and an admin control center. It ships in English, 中文, Español, العربية and فارسی (both right-to-left) and Русский, with dark and light themes, and installs on phones and desktops as an app (PWA): Android/Chrome shows an **Install app** button, and iPhone/iPad users get Share → Add to Home Screen steps.
 
 - X: <https://x.com/THEOZRAN>
 - Telegram: <https://t.me/OZRANOfficial>
