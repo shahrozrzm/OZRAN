@@ -1,14 +1,17 @@
 import nacl from "tweetnacl";
 import bs58 from "bs58";
 
-/** Sign-In-With-Solana style message. Pure functions — shared by client, server and tests. */
+/**
+ * Sign-In-With-Solana style message. Pure functions — shared by client, server and tests.
+ * No "Chain ID" line: signing in is not tied to a network, and wallets such as Phantom refuse to show
+ * the request when that line differs from the network the wallet is set to.
+ */
 export interface SiwsFields {
   domain: string;
   address: string;
   nonce: string;
   issuedAt: string;
   expirationTime: string;
-  chainId: string; // "solana:devnet" | "solana:mainnet"
   statement: string;
 }
 
@@ -24,7 +27,6 @@ export function buildSiwsMessage(f: SiwsFields) {
     "",
     `URI: https://${f.domain}`,
     "Version: 1",
-    `Chain ID: ${f.chainId}`,
     `Nonce: ${f.nonce}`,
     `Issued At: ${f.issuedAt}`,
     `Expiration Time: ${f.expirationTime}`,

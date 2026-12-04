@@ -123,6 +123,18 @@ export const getSession = cache(async () => {
       data: { lastSeenAt: new Date(), expiresAt: new Date(Date.now() + SESSION_TTL_MS) },
     });
   }
+  // ADMIN_WALLETS / ADMIN_EMAILS also apply to accounts that were already signed in, or that linked the
+  // listed wallet later, so the owner does not have to sign out and in again after setting them.
+  if (!session.user.adminRoleId) {
+    const env = serverEnv();
+    const wallet = session.user.wallets.find((w) => env.adminWallets.includes(w.address))?.address;
+    const email = session.user.email && env.adminEmails.includes(session.user.email.toLowerCase()) ? session.user.email : undefined;
+    if (wallet || email) {
+      await bootstrapAdmin(session.user.id, { wallet, email });
+      const role = await db.user.findUnique({ where: { id: session.user.id }, select: { adminRoleId: true, adminRole: { include: { permissions: true } } } });
+      if (role?.adminRole) Object.assign(session.user, role);
+    }
+  }
   const permissions = session.user.adminRole?.permissions.map((p) => p.permission) ?? [];
   return { session, user: session.user, permissions };
 });

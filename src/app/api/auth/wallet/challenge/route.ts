@@ -9,14 +9,15 @@ import { serverEnv } from "@/lib/env";
 const Body = z.object({
   address: z.string().refine(isValidSolanaAddress, "Invalid Solana address"),
   purpose: z.enum(["login", "link"]).default("login"),
-  network: z.enum(["devnet", "mainnet"]).default("devnet"),
+  // Accepted for older clients; the sign-in message no longer names a network.
+  network: z.enum(["devnet", "mainnet"]).optional(),
 });
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 
 export const POST = route(async (req) => {
   enforceRateLimit(`challenge:${clientIp(req)}`, 20, 60_000);
-  const { address, purpose, network } = await parseJson(req, Body);
+  const { address, purpose } = await parseJson(req, Body);
   enforceRateLimit(`challenge-addr:${address}`, 10, 60_000);
 
   const domain = new URL(serverEnv().appUrl).host;
@@ -29,7 +30,6 @@ export const POST = route(async (req) => {
     nonce,
     issuedAt: issuedAt.toISOString(),
     expirationTime: expiresAt.toISOString(),
-    chainId: `solana:${network}`,
     statement: SIWS_STATEMENT,
   });
   if (!message) throw Errors.badRequest("Could not build challenge");
