@@ -123,7 +123,10 @@ export function Stat({ label, value, sub, className }: { label: React.ReactNode;
   return (
     <div className={cn("min-w-0", className)}>
       <p className="text-xs text-fg-muted">{label}</p>
-      <p className="mt-1 truncate font-display text-xl font-semibold tracking-tight tabular">{value}</p>
+      <p className="mt-1 truncate font-display text-xl font-semibold tracking-tight tabular">
+        {/* Re-keyed on change so a new value plays a short tick-in. */}
+        <span key={typeof value === "string" || typeof value === "number" ? String(value) : undefined} className="value-tick inline-block max-w-full truncate align-bottom">{value}</span>
+      </p>
       {sub && <div className="mt-0.5 text-xs">{sub}</div>}
     </div>
   );

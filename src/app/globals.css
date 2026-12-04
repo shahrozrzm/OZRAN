@@ -94,6 +94,14 @@
   --animate-spin-slow: spin 18s linear infinite;
 }
 
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheetDown { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes popIn { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes tick { from { opacity: 0.2; transform: translateY(35%); } to { opacity: 1; transform: none; } }
+@keyframes glowPulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(214 183 127 / 0); } 50% { box-shadow: 0 0 0 6px rgb(214 183 127 / 0.12); } }
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -177,5 +185,32 @@
 html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, html[data-reduce-motion="true"] *::after {
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
 }
+
+/* ---------- Motion (respects the Animations setting and the OS reduced-motion flag) ---------- */
+.dialog-content[data-state="open"] { animation: sheetUp 0.32s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.dialog-content[data-state="closed"] { animation: sheetDown 0.2s ease-in forwards; }
+@media (min-width: 640px) {
+  .dialog-content[data-state="open"] { animation: popIn 0.22s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .dialog-content[data-state="closed"] { animation: fadeOut 0.15s ease forwards; }
+}
+/* Cards rise in, staggered inside grids (first 12 children). */
+main .card { animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(2), main .grid > *:nth-child(2) > .card { animation-delay: 40ms; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(3), main .grid > *:nth-child(3) > .card { animation-delay: 80ms; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(4), main .grid > *:nth-child(4) > .card { animation-delay: 120ms; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(5), main .grid > *:nth-child(5) > .card { animation-delay: 160ms; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(n+6), main .grid > *:nth-child(n+6) > .card { animation-delay: 200ms; }
+main tbody tr { animation: fadeIn 0.35s ease both; }
+.value-tick { animation: tick 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pulse-glow { animation: glowPulse 2.4s ease-in-out infinite; }
+/* Lift on hover for interactive cards (links/buttons wrapping a card). */
+@media (hover: hover) {
+  a > .card, button > .card { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+  a:hover > .card, button:hover > .card { transform: translateY(-2px); }
+}
+/* Subtle: fades only, no movement. */
+html[data-motion="subtle"] main .card, html[data-motion="subtle"] .value-tick { animation-name: fadeIn; }
+html[data-motion="subtle"] .dialog-content[data-state="open"] { animation: fadeIn 0.2s ease; }
+html[data-motion="subtle"] a:hover > .card { transform: none; }
 
 /* Wallet adapter UI is not used; our own picker is. */

@@ -10,10 +10,10 @@ export const DialogClose = D.Close;
 export function DialogContent({ className, children, title, description, hideClose, ...p }: React.ComponentProps<typeof D.Content> & { title: React.ReactNode; description?: React.ReactNode; hideClose?: boolean }) {
   return (
     <D.Portal>
-      <D.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-[fadeIn_.2s_ease]" />
+      <D.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-[fadeIn_.2s_ease] data-[state=closed]:animate-[fadeOut_.15s_ease_forwards]" />
       <D.Content
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-3xl border border-border bg-bg-elevated p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:pb-6 outline-none sm:inset-auto sm:start-1/2 sm:top-1/2 sm:w-full sm:max-w-lg sm:-translate-y-1/2 sm:rounded-3xl ltr:sm:-translate-x-1/2 rtl:sm:translate-x-1/2",
+          "dialog-content fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-3xl border border-border bg-bg-elevated p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:pb-6 outline-none sm:inset-auto sm:start-1/2 sm:top-1/2 sm:w-full sm:max-w-lg sm:-translate-y-1/2 sm:rounded-3xl ltr:sm:-translate-x-1/2 rtl:sm:translate-x-1/2",
           className,
         )}
         {...p}

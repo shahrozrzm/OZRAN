@@ -282,8 +282,9 @@ function MobileTabBar() {
           const Icon = tab.icon;
           const on = isActive(pathname, tab.href) || !!tab.children?.some((c) => isActive(pathname, c.href));
           return (
-            <Link key={tab.key} href={tab.href} className={cn("flex flex-col items-center gap-1 py-2.5 text-[10px]", on ? "text-accent" : "text-fg-muted")}>
-              <Icon className="size-5" />
+            <Link key={tab.key} href={tab.href} aria-current={on ? "page" : undefined} className={cn("relative flex flex-col items-center gap-1 py-2.5 text-[10px] transition-colors active:scale-95", on ? "text-accent" : "text-fg-muted")}>
+              {on && <motion.span layoutId="tab-indicator" className="absolute inset-x-5 top-0 h-[2px] rounded-full bg-metal" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+              <motion.span animate={on ? { y: -1, scale: 1.08 } : { y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 24 }}><Icon className="size-5" /></motion.span>
               <span className="max-w-full truncate px-1">{t(tab.key === "marketScanner" ? "market" : tab.key)}</span>
             </Link>
           );
