@@ -1,0 +1,51 @@
+"use client";
+import { PublicKey, VersionedTransaction, type Connection } from "@solana/web3.js";
+import type { WalletContextState } from "@solana/wallet-adapter-react";
+import { api } from "@/lib/client/api";
+import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { buildSwapIxs, findSolPools, quoteExactIn } from "@/lib/solana/cpmm";
+import { NATIVE_MINT } from "@/lib/solana/constants";
+
+type Wallet = Pick<WalletContextState, "publicKey" | "sendTransaction">;
+export type CopyPlan = { network: "devnet" | "mainnet"; side: "buy" | "sell"; mint: string; amountIn: bigint; slippageBps: number };
+export type CopyPreview = { amountIn: bigint; out: bigint; minOut: bigint; route: string };
+
+function b64ToBytes(b64: string) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** Quote for the copy, from Jupiter (Mainnet) or the deepest Raydium CPMM SOL pool (Devnet). */
+export async function previewCopy(connection: Connection, p: CopyPlan): Promise<CopyPreview> {
+  if (p.network === "mainnet") {
+    const [inputMint, outputMint] = p.side === "buy" ? [NATIVE_MINT, p.mint] : [p.mint, NATIVE_MINT];
+    const r = await api<{ quote: { inAmount: string; outAmount: string; otherAmountThreshold: string; routePlan: { swapInfo: { label: string } }[] } }>(`/api/trade/quote?inputMint=${inputMint}&outputMint=${outputMint}&amount=${p.amountIn}&slippageBps=${p.slippageBps}`);
+    return { amountIn: BigInt(r.quote.inAmount), out: BigInt(r.quote.outAmount), minOut: BigInt(r.quote.otherAmountThreshold), route: r.quote.routePlan.map((x) => x.swapInfo.label).join(" → ") || "Jupiter" };
+  }
+  const [pool] = await findSolPools(connection, new PublicKey(p.mint));
+  if (!pool) throw new Error("NO_DEVNET_POOL");
+  const q = quoteExactIn(pool, p.side, p.amountIn, p.slippageBps);
+  if (!q) throw new Error("NO_QUOTE");
+  return { amountIn: q.amountIn, out: q.out, minOut: q.minOut, route: "Raydium CPMM (Devnet)" };
+}
+
+/** Builds the copy transaction for the user's own wallet, simulates it, and asks the wallet to sign. */
+export async function executeCopy(connection: Connection, wallet: Wallet, p: CopyPlan) {
+  if (!wallet.publicKey) throw new Error("WALLET_NOT_CONNECTED");
+  if (p.network === "mainnet") {
+    const [inputMint, outputMint] = p.side === "buy" ? [NATIVE_MINT, p.mint] : [p.mint, NATIVE_MINT];
+    const r = await api<{ transaction: string; lastValidBlockHeight: number }>("/api/trade/swap", { method: "POST", json: { inputMint, outputMint, amount: p.amountIn.toString(), slippageBps: p.slippageBps, wallet: wallet.publicKey.toBase58() } });
+    const signature = await wallet.sendTransaction(VersionedTransaction.deserialize(b64ToBytes(r.transaction)), connection, { maxRetries: 3 });
+    const ok = await waitForConfirmation(connection, signature, r.lastValidBlockHeight);
+    if (ok) await api("/api/trade/record", { method: "POST", json: { signature } }).catch(() => {});
+    return { signature, confirmed: ok };
+  }
+  const [pool] = await findSolPools(connection, new PublicKey(p.mint));
+  if (!pool) throw new Error("NO_DEVNET_POOL");
+  const q = quoteExactIn(pool, p.side, p.amountIn, p.slippageBps);
+  if (!q) throw new Error("NO_QUOTE");
+  const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, buildSwapIxs({ owner: wallet.publicKey, state: pool, side: p.side, amountIn: q.amountIn, minOut: q.minOut }));
+  return { signature, confirmed: await waitForConfirmation(connection, signature, lastValidBlockHeight) };
+}

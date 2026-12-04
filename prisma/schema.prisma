@@ -139,6 +139,7 @@ model User {
   trades           TradingHistory[]
   watchlists       Watchlist[]
   watchedWallets   WatchedWallet[]
+  copyFollows      CopyFollow[]
   vaultsCreated    Vault[]           @relation("VaultCreator")
   vaultMemberships VaultMember[]
   vaultProposals   VaultTransaction[]
@@ -554,6 +555,30 @@ model WatchedWallet {
   createdAt   DateTime  @default(now())
 
   @@unique([userId, address])
+}
+
+// ---------- Copy trading ----------
+// A wallet the user follows. Signals are read from the chain; copies are always signed by the user.
+model CopyFollow {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address        String
+  label          String   @db.VarChar(48)
+  network        String   @default("mainnet") @db.VarChar(8)
+  // "fixed": buy a fixed SOL amount per signal. "ratio": a share of the leader's SOL size.
+  sizing         String   @default("fixed") @db.VarChar(8)
+  fixedLamports  BigInt   @default(100000000)
+  ratioBps       Int      @default(1000)
+  maxLamports    BigInt   @default(1000000000)
+  slippageBps    Int      @default(100)
+  copySells      Boolean  @default(true)
+  enabled        Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, address, network])
+  @@index([userId])
 }
 
 // ---------- Vaults ----------

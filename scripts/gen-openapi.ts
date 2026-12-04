@@ -48,6 +48,9 @@ const SUMMARIES: Record<string, string> = {
   "PATCH /me/wallets/{id}": "Rename or set default wallet", "DELETE /me/wallets/{id}": "Unlink a wallet",
   "GET /notifications": "My notifications", "PATCH /notifications": "Mark notifications read",
   "GET /watched-wallets": "Tracked wallets", "POST /watched-wallets": "Track a wallet", "PATCH /watched-wallets/{id}": "Update a tracked wallet", "DELETE /watched-wallets/{id}": "Stop tracking a wallet",
+  "GET /copy-trade/follows": "Wallets I copy-trade", "POST /copy-trade/follows": "Follow a wallet for copy trading",
+  "PATCH /copy-trade/follows/{id}": "Update copy-trading settings", "DELETE /copy-trade/follows/{id}": "Stop following a wallet",
+  "GET /copy-trade/signals": "Recent SOL swaps by followed wallets (signals only, never auto-executed)",
   "GET /watchlists": "My watchlists", "POST /watchlists": "Create a watchlist", "DELETE /watchlists/{id}": "Delete a watchlist",
   "POST /watchlists/{id}/items": "Add an asset to a watchlist", "DELETE /watchlists/{id}/items": "Remove an asset from a watchlist",
 };
