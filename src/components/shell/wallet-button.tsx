@@ -23,23 +23,40 @@ function isMobile() {
   return typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
-export function WalletPicker({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: { open: boolean; onOpenChange: (v: boolean) => void; signInAfterConnect?: boolean }) {
   const t = useTranslations("wallet");
-  const { wallets, select, wallet, connecting } = useWallet();
+  const { wallets, select, wallet, connecting, connected } = useWallet();
+  const { user } = useAuth();
+  const signIn = useWalletSignIn();
   const [pending, setPending] = useState<string | null>(null);
 
   const detected = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   const missing = KNOWN.filter((k) => !detected.some((d) => d.adapter.name === k.name));
   const mobile = isMobile();
   const { network } = useNetwork();
+  const [primary, ...others] = missing;
 
   useEffect(() => {
-    if (pending && wallet?.adapter.connected) {
+    if (!pending) return;
+    if (wallet?.adapter.connected) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reacts to the wallet adapter (external system) finishing its connection
       setPending(null);
       onOpenChange(false);
+      // The user just chose to connect: ask the wallet to sign the sign-in message right away (a message, never a transaction).
+      if (signInAfterConnect && !user) void signIn.run("login");
+    } else if (!connecting && wallet?.adapter.name === pending && !connected) {
+      // The wallet closed without connecting (dismissed or rejected): release the button.
+      const id = setTimeout(() => setPending((p) => (p === wallet?.adapter.name && !wallet?.adapter.connected ? null : p)), 1500);
+      return () => clearTimeout(id);
     }
-  }, [pending, wallet?.adapter.connected, onOpenChange]);
+  }, [pending, wallet?.adapter.connected, wallet?.adapter.name, connecting, connected, onOpenChange, signInAfterConnect, user, signIn]);
+
+  const openInApp = (k: (typeof KNOWN)[number], big = false) =>
+    k.deepLink ? (
+      <Button size={big ? "lg" : "sm"} variant={big ? "metal" : "secondary"} className={cn(big && "w-full")} asChild>
+        <a href={k.deepLink(window.location.href)} data-testid={big ? "open-in-wallet-primary" : undefined}><Smartphone /> {t("openInApp", { wallet: k.name })}</a>
+      </Button>
+    ) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -48,6 +65,7 @@ export function WalletPicker({ open, onOpenChange }: { open: boolean; onOpenChan
           {detected.map((w) => (
             <button
               key={w.adapter.name}
+              disabled={!!pending && connecting}
               onClick={async () => {
                 setPending(w.adapter.name);
                 try {
@@ -55,10 +73,11 @@ export function WalletPicker({ open, onOpenChange }: { open: boolean; onOpenChan
                   else select(w.adapter.name as WalletName);
                 } catch (e) {
                   setPending(null);
-                  toast.error((e as Error).message);
+                  const m = (e as Error).message;
+                  if (!/reject/i.test(m)) toast.error(m || t("connectFailed"));
                 }
               }}
-              className="flex w-full items-center gap-3 rounded-xl border border-border bg-surface-2/50 p-3 text-start transition-colors hover:border-border-strong hover:bg-surface-2"
+              className="flex w-full items-center gap-3 rounded-xl border border-border bg-surface-2/50 p-3 text-start transition-colors hover:border-border-strong hover:bg-surface-2 active:scale-[0.99] disabled:opacity-60"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={w.adapter.icon} alt="" className="size-8 rounded-lg" />
@@ -66,29 +85,32 @@ export function WalletPicker({ open, onOpenChange }: { open: boolean; onOpenChan
               <span className="text-xs text-positive">{pending === w.adapter.name && connecting ? t("connecting") : t("detected")}</span>
             </button>
           ))}
-          {detected.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-fg-muted">{t("noWallets")}</p>}
 
-          {missing.map((k) => (
+          {/* Phones: no extension exists, so the wallet's own in-app browser is the way in. */}
+          {mobile && detected.length === 0 && primary?.deepLink && (
+            <div className="rounded-xl border border-accent/30 bg-accent/5 p-4">
+              <p className="mb-3 text-sm text-fg-muted">{t("mobileHint")}</p>
+              {openInApp(primary, true)}
+            </div>
+          )}
+          {!mobile && detected.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-fg-muted">{t("noWallets")}</p>}
+
+          {(mobile && detected.length === 0 ? others : missing).map((k) => (
             <div key={k.name} className="flex items-center gap-3 rounded-xl border border-border p-3">
               <span className="flex size-8 items-center justify-center rounded-lg bg-surface-3"><WalletIcon className="size-4 text-fg-muted" /></span>
               <span className="flex-1">
                 <span className="block font-medium">{k.name}</span>
                 <span className="text-xs text-fg-subtle">{t("notInstalled")}</span>
               </span>
-              {mobile && k.deepLink ? (
-                <Button size="sm" variant="secondary" asChild>
-                  <a href={k.deepLink(window.location.href)}><Smartphone /> {t("openInApp", { wallet: k.name })}</a>
-                </Button>
-              ) : (
+              {mobile && k.deepLink ? openInApp(k) : (
                 <Button size="sm" variant="ghost" asChild>
                   <a href={k.install} target="_blank" rel="noopener noreferrer">{t("install")} <ExternalLink /></a>
                 </Button>
               )}
             </div>
           ))}
-          {mobile && <p className="pt-1 text-xs text-fg-subtle">{t("mobileHint")}</p>}
           {network === "devnet" && <p className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-fg-muted" data-testid="devnet-wallet-hint">{t("devnetHint")}</p>}
-          <p className="flex items-center gap-2 pt-2 text-xs text-fg-subtle"><KeyRound className="size-3.5" /> {t("chooseWalletDesc")}</p>
+          <p className="flex items-center gap-2 pt-2 text-xs text-fg-subtle"><KeyRound className="size-3.5" /> {t("signInNote")}</p>
         </div>
       </DialogContent>
     </Dialog>

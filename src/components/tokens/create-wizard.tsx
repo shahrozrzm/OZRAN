@@ -164,7 +164,7 @@ export function CreateWizard() {
   const motionProps = reduce ? {} : { initial: { opacity: 0, x: 12 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -12 }, transition: { duration: 0.2 } };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[220px_1fr_300px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr_300px] [&>*]:min-w-0">
       <nav aria-label={t("stepsLabel")} className="lg:sticky lg:top-24 lg:self-start">
         <ol className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1 scrollbar-thin">
           {STEPS.map((s, i) => (

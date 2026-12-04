@@ -163,7 +163,9 @@
     "copyAddress": "Copy address",
     "connected": "Connected",
     "balance": "Balance",
-    "devnetHint": "Using Devnet? In Phantom open Settings → Developer Settings → Testnet Mode and choose Solana Devnet, so balances and transaction previews match."
+    "devnetHint": "Using Devnet? In Phantom open Settings → Developer Settings → Testnet Mode and choose Solana Devnet, so balances and transaction previews match.",
+    "connectFailed": "Could not connect to the wallet. Try again.",
+    "signInNote": "After connecting, your wallet asks you to sign a short sign-in message. It is not a transaction and costs nothing."
   },
   "auth": {
     "title": "Welcome to OZRAN",
