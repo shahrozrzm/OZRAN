@@ -2,38 +2,74 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 
-type Prefs = { reduceMotion: boolean; density: "comfortable" | "compact" };
-type Ctx = Prefs & { setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void };
+/** Device-local interface preferences (kept in localStorage; nothing here is sensitive). */
+export type Prefs = {
+  reduceMotion: boolean;
+  /** full = all animations; subtle = fades only, no movement; off = no animation at all. */
+  motion: "full" | "subtle" | "off";
+  density: "comfortable" | "compact";
+  fontScale: "sm" | "md" | "lg";
+  accent: "gold" | "blue" | "emerald" | "violet";
+  /** Blur balances and portfolio values on screen (shoulder-surfing privacy). */
+  hideBalances: boolean;
+  toastPosition: "bottom" | "top";
+  /** How often live data refreshes: fast, normal, saver (3× slower), paused (manual only). */
+  refreshRate: "fast" | "normal" | "saver" | "paused";
+  /** Short vibration on confirmed transactions (phones that support it). */
+  haptics: boolean;
+};
+export const DEFAULT_PREFS: Prefs = {
+  reduceMotion: false, motion: "full", density: "comfortable", fontScale: "md", accent: "gold",
+  hideBalances: false, toastPosition: "bottom", refreshRate: "normal", haptics: true,
+};
+type Ctx = Prefs & { setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void; resetPrefs: () => void };
 const PrefContext = createContext<Ctx | null>(null);
-const KEY = "ozran.prefs";
+export const PREFS_KEY = "ozran.prefs";
+
+export function readStoredPrefs(): Prefs {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") as Partial<Prefs>;
+    const p = { ...DEFAULT_PREFS, ...saved };
+    // Older saves only had reduceMotion.
+    if (saved.motion == null && saved.reduceMotion) p.motion = "off";
+    return p;
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
 
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
-  const [prefs, setPrefs] = useState<Prefs>({ reduceMotion: false, density: "comfortable" });
+  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount to avoid an SSR mismatch
-      setPrefs((p) => ({ ...p, ...saved }));
-    } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount to avoid an SSR mismatch
+    setPrefs(readStoredPrefs());
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.reduceMotion = String(prefs.reduceMotion);
-    document.documentElement.dataset.density = prefs.density;
+    const d = document.documentElement.dataset;
+    d.reduceMotion = String(prefs.motion === "off");
+    d.motion = prefs.motion;
+    d.density = prefs.density;
+    d.fontScale = prefs.fontScale;
+    d.accent = prefs.accent;
+    d.hideBalances = String(prefs.hideBalances);
   }, [prefs]);
 
   const setPref = useCallback<Ctx["setPref"]>((k, v) => {
     setPrefs((p) => {
       const next = { ...p, [k]: v };
-      localStorage.setItem(KEY, JSON.stringify(next));
+      if (k === "motion") next.reduceMotion = v === "off";
+      if (k === "reduceMotion") next.motion = v ? "off" : "full";
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
       return next;
     });
   }, []);
+  const resetPrefs = useCallback(() => { localStorage.removeItem(PREFS_KEY); setPrefs(DEFAULT_PREFS); }, []);
 
   return (
-    <PrefContext.Provider value={{ ...prefs, setPref }}>
-      <MotionConfig reducedMotion={prefs.reduceMotion ? "always" : "user"}>{children}</MotionConfig>
+    <PrefContext.Provider value={{ ...prefs, setPref, resetPrefs }}>
+      <MotionConfig reducedMotion={prefs.motion === "full" ? "user" : "always"}>{children}</MotionConfig>
     </PrefContext.Provider>
   );
 }
@@ -42,4 +78,26 @@ export function usePreferences() {
   const c = useContext(PrefContext);
   if (!c) throw new Error("usePreferences must be used inside PreferencesProvider");
   return c;
+}
+
+/** Like usePreferences, but safe outside the provider (returns defaults). */
+export function usePrefsOptional(): Prefs {
+  return useContext(PrefContext) ?? DEFAULT_PREFS;
+}
+
+const RATE: Record<Prefs["refreshRate"], number> = { fast: 0.5, normal: 1, saver: 3, paused: 0 };
+/** Scale a polling interval by the user's refresh-rate preference; 0 means "do not poll". */
+export function scaleRefresh(ms: number | undefined, rate: Prefs["refreshRate"]): number {
+  if (!ms) return 0;
+  const f = RATE[rate];
+  return f === 0 ? 0 : Math.max(5_000, Math.round(ms * f));
+}
+
+/** Brief vibration after a confirmed transaction, if the user allows it and the device supports it. */
+export function haptic(pattern: number | number[] = 18) {
+  try {
+    if (typeof navigator === "undefined" || !("vibrate" in navigator)) return;
+    if (!readStoredPrefs().haptics) return;
+    navigator.vibrate(pattern);
+  } catch {}
 }

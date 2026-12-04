@@ -49,8 +49,8 @@ export function PortfolioView() {
       {data.errors.length > 0 && <Notice tone="warning">{t("partial", { n: data.errors.length })}</Notice>}
       {network === "devnet" && <Notice tone="signal">{t("devnetNote")}</Notice>}
       <Card className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("totalValue")} value={network === "mainnet" && total != null ? formatUsd(total, locale) : "—"} sub={data.totals?.unpriced ? t("unpriced", { n: data.totals.unpriced }) : undefined} />
-        <Stat label={t("change24h")} value={data.totals?.change24hUsd != null && wallet === "all" ? <span className="flex items-center gap-2">{formatUsd(data.totals.change24hUsd, locale)} <ChangePill value={data.totals.change24hPct} locale={locale} /></span> : "—"} />
+        <Stat label={t("totalValue")} value={<span className="sensitive">{network === "mainnet" && total != null ? formatUsd(total, locale) : "—"}</span>} sub={data.totals?.unpriced ? t("unpriced", { n: data.totals.unpriced }) : undefined} />
+        <Stat label={t("change24h")} value={data.totals?.change24hUsd != null && wallet === "all" ? <span className="sensitive flex items-center gap-2">{formatUsd(data.totals.change24hUsd, locale)} <ChangePill value={data.totals.change24hPct} locale={locale} /></span> : "—"} />
         <Stat label={t("assets")} value={formatNumber(rows.length, locale)} />
         <Stat label={t("wallets")} value={data.wallets.length} sub={data.readAt ? t("readAt", { time: timeAgo(data.readAt, locale) }) : undefined} />
       </Card>
@@ -76,10 +76,10 @@ export function PortfolioView() {
                 {rows.map((p) => (
                   <tr key={p.mint}>
                     <td className="px-5 py-3"><Link href={`/app/market/${p.mint}`} className="flex items-center gap-3 hover:text-accent"><TokenIcon src={p.icon} symbol={p.symbol ?? "?"} size={28} /><span><span className="block font-medium">{p.symbol ?? shortAddress(p.mint, 4, 4)}</span>{p.name && <span className="block text-xs text-fg-muted">{p.name}</span>}</span></Link></td>
-                    <td className="px-3 py-3 text-end tabular">{formatNumber(p.uiAmount, locale, { compact: true })}</td>
+                    <td className="sensitive px-3 py-3 text-end tabular">{formatNumber(p.uiAmount, locale, { compact: true })}</td>
                     <td className="px-3 py-3 text-end tabular">{p.priceUsd != null ? formatUsd(p.priceUsd, locale) : "—"}</td>
                     <td className="px-3 py-3 text-end"><ChangePill value={p.change24h} locale={locale} /></td>
-                    <td className="px-5 py-3 text-end font-medium tabular">{p.valueUsd != null ? formatUsd(p.valueUsd, locale) : <span className="text-fg-subtle">{t("noPrice")}</span>}</td>
+                    <td className="sensitive px-5 py-3 text-end font-medium tabular">{p.valueUsd != null ? formatUsd(p.valueUsd, locale) : <span className="text-fg-subtle">{t("noPrice")}</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -94,7 +94,7 @@ export function PortfolioView() {
               {data.wallets.map((w) => (
                 <div key={w.address} className="flex items-center justify-between gap-3 text-sm">
                   <div className="min-w-0"><p className="truncate">{w.label || t("wallet")}</p><Address value={w.address} className="text-xs text-fg-muted" /></div>
-                  <span className="tabular">{w.error ? t("unavailable") : network === "mainnet" && w.valueUsd != null ? formatUsd(w.valueUsd, locale) : "—"}</span>
+                  <span className="sensitive tabular">{w.error ? t("unavailable") : network === "mainnet" && w.valueUsd != null ? formatUsd(w.valueUsd, locale) : "—"}</span>
                 </div>
               ))}
             </CardContent>

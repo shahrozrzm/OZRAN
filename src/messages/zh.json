@@ -635,7 +635,8 @@
       "appearance": "外观",
       "language": "语言",
       "notifications": "通知",
-      "trading": "交易"
+      "trading": "交易",
+      "privacy": "隐私与数据"
     },
     "account": {
       "profile": "个人信息",
@@ -691,7 +692,27 @@
       "comfortable": "宽松",
       "compact": "紧凑",
       "motion": "减少动画",
-      "motionHint": "关闭非必要的动画效果。系统的“减少动态效果”设置始终会被遵循。"
+      "motionHint": "关闭非必要的动画效果。系统的“减少动态效果”设置始终会被遵循。",
+      "accent": "强调色",
+      "accentHint": "用于高亮、焦点环和选中项。",
+      "accents": {
+        "gold": "金色",
+        "blue": "蓝色",
+        "emerald": "翡翠绿",
+        "violet": "紫色"
+      },
+      "fontSize": "文字大小",
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "animations": "动画",
+      "animationsHint": "\"柔和\"保留淡入淡出但去除移动效果。始终遵循系统的减少动态效果设置。",
+      "animFull": "完整",
+      "animSubtle": "柔和",
+      "animOff": "关闭",
+      "toastPosition": "通知位置",
+      "top": "顶部",
+      "bottom": "底部"
     },
     "language": {
       "title": "界面语言",
@@ -717,10 +738,38 @@
       "medium": "中",
       "high": "高",
       "confirm": "签名前始终显示确认页面",
-      "network": "默认交易网络"
+      "network": "默认交易网络",
+      "custom": "自定义",
+      "customSlippage": "自定义滑点（百分比）",
+      "set": "设置",
+      "highSlippage": "滑点高于 5% 会让你面临较大价格波动和三明治攻击。请仅在了解风险时使用。",
+      "priorityHint": "向验证者支付的额外费用，使主网交易更快上链。自定义单位为 lamports（最多 0.01 SOL）。",
+      "lamports": "优先费（lamports）",
+      "confirmHint": "钱包始终会请求你批准；此选项会先显示 OZRAN 的确认页面。"
     },
     "saved": "设置已保存",
-    "signInHint": "登录后可将偏好保存到你的账户。外观和语言也会保存在此设备上。"
+    "signInHint": "登录后可将偏好保存到你的账户。外观和语言也会保存在此设备上。",
+    "privacy": {
+      "hideBalances": "隐藏余额",
+      "hideBalancesHint": "模糊显示金额和资产价值，悬停或轻点后显示。适合在公共场合使用。",
+      "refresh": "实时数据刷新",
+      "refreshHint": "价格、信号和余额的更新频率。省流模式更省电、省移动数据。",
+      "rate": {
+        "fast": "快速",
+        "normal": "正常",
+        "saver": "省流",
+        "paused": "暂停（手动）"
+      },
+      "haptics": "确认时振动",
+      "hapticsHint": "交易确认时短暂振动。",
+      "hapticsUnsupported": "此设备或浏览器不支持振动。",
+      "localData": "本设备上的数据",
+      "localDataHint": "这些设置仅保存在此浏览器中，不涉及你的钱包或密钥。",
+      "resetPrefs": "重置界面设置",
+      "resetDone": "界面设置已重置",
+      "clearCache": "清除离线缓存",
+      "cacheCleared": "离线缓存已清除"
+    }
   },
   "scanner": {
     "token": {

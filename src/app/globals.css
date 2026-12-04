@@ -119,6 +119,17 @@
   ::selection { background: rgb(214 183 127 / 0.3); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
   [data-density="compact"] { --density: 0.8; }
+  html[data-font-scale="sm"] { font-size: 93.75%; }
+  html[data-font-scale="lg"] { font-size: 106.25%; }
+  html[data-accent="blue"] { --accent: #2f6fe0; --accent-fg: #fff; --ring: rgb(47 111 224 / 0.45); }
+  html.dark[data-accent="blue"] { --accent: #6ea8ff; --accent-fg: #0b0c0f; --ring: rgb(110 168 255 / 0.45); }
+  html[data-accent="emerald"] { --accent: #0f8a5f; --accent-fg: #fff; --ring: rgb(15 138 95 / 0.45); }
+  html.dark[data-accent="emerald"] { --accent: #34d399; --accent-fg: #0b0c0f; --ring: rgb(52 211 153 / 0.45); }
+  html[data-accent="violet"] { --accent: #6a4ce2; --accent-fg: #fff; --ring: rgb(106 76 226 / 0.45); }
+  html.dark[data-accent="violet"] { --accent: #a996f5; --accent-fg: #0b0c0f; --ring: rgb(169 150 245 / 0.45); }
+  /* Privacy: blur amounts marked .sensitive until hovered/focused. */
+  html[data-hide-balances="true"] .sensitive { filter: blur(7px); transition: filter 0.2s; user-select: none; }
+  html[data-hide-balances="true"] .sensitive:hover, html[data-hide-balances="true"] .sensitive:focus-within { filter: none; }
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
 }
 

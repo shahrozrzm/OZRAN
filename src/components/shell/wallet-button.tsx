@@ -189,7 +189,7 @@ export function WalletButton({ className, fullWidth, variant = "metal" }: { clas
           <DropdownLabel>{wallet?.adapter.name} · {t("connected")}</DropdownLabel>
           <div className="px-2.5 pb-2">
             <p className="font-mono text-xs text-fg-muted" dir="ltr">{shortAddress(address, 8, 8)}</p>
-            <p className="mt-1 text-sm tabular">{t("balance")}: {balance == null ? "—" : `${balance.toLocaleString(undefined, { maximumFractionDigits: 4 })} SOL`}</p>
+            <p className="sensitive mt-1 text-sm tabular">{t("balance")}: {balance == null ? "—" : `${balance.toLocaleString(undefined, { maximumFractionDigits: 4 })} SOL`}</p>
           </div>
           <DropdownSeparator />
           {!user && (

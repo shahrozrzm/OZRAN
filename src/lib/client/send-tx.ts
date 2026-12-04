@@ -1,6 +1,7 @@
 "use client";
 import { Transaction, type Connection, type Keypair, type PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import type { WalletContextState } from "@solana/wallet-adapter-react";
+import { haptic } from "@/components/providers/preferences-provider";
 
 /**
  * Builds a transaction, asks the connected wallet to sign and send it (the user approves in their
@@ -28,7 +29,7 @@ export async function waitForConfirmation(connection: Connection, signature: str
     const { value } = await connection.getSignatureStatuses([signature]);
     const s = value[0];
     if (s?.err) throw new Error("TX_FAILED");
-    if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) return true;
+    if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) { haptic([12, 40, 12]); return true; }
     if ((await connection.getBlockHeight("confirmed")) > lastValidBlockHeight) throw new Error("TX_EXPIRED");
     await new Promise((r) => setTimeout(r, 1500));
   }

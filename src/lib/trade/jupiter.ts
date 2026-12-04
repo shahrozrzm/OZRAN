@@ -15,6 +15,14 @@ export interface JupQuote {
 }
 
 const PRIORITY: Record<string, number | "auto"> = { auto: "auto", low: 10_000, medium: 100_000, high: 1_000_000 };
+/** Upper bound for a user-chosen priority fee: 0.01 SOL. */
+export const MAX_CUSTOM_PRIORITY_LAMPORTS = 10_000_000;
+
+export function priorityLamports(priority: string): number | "auto" {
+  const m = /^custom:(\d{1,10})$/.exec(priority);
+  if (m) return Math.min(Number(m[1]), MAX_CUSTOM_PRIORITY_LAMPORTS) || "auto";
+  return PRIORITY[priority] ?? "auto";
+}
 
 export async function jupQuote(p: { inputMint: string; outputMint: string; amount: string; slippageBps: number; platformFeeBps?: number }) {
   const q = new URLSearchParams({ inputMint: p.inputMint, outputMint: p.outputMint, amount: p.amount, slippageBps: String(p.slippageBps), restrictIntermediateTokens: "true" });
@@ -23,7 +31,7 @@ export async function jupQuote(p: { inputMint: string; outputMint: string; amoun
 }
 
 export async function jupSwapTransaction(quote: JupQuote, user: string, priority: string, feeAccount?: string | null) {
-  const level = PRIORITY[priority] ?? "auto";
+  const level = priorityLamports(priority);
   const body = {
     quoteResponse: quote,
     userPublicKey: user,

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { scaleRefresh, usePrefsOptional } from "@/components/providers/preferences-provider";
 
 /** Minimal data hook with loading/error/refresh and optional polling. */
 export function useApi<T>(path: string | null, opts: { refreshMs?: number } = {}) {
@@ -8,6 +9,8 @@ export function useApi<T>(path: string | null, opts: { refreshMs?: number } = {}
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState<boolean>(!!path);
   const reqId = useRef(0);
+  const { refreshRate } = usePrefsOptional();
+  const every = scaleRefresh(opts.refreshMs, refreshRate);
 
   const load = useCallback(async (silent = false) => {
     if (!path) return;
@@ -34,12 +37,12 @@ export function useApi<T>(path: string | null, opts: { refreshMs?: number } = {}
       return;
     }
     void load();
-    if (!opts.refreshMs) return;
+    if (!every) return;
     const t = setInterval(() => {
       if (document.visibilityState === "visible") void load(true);
-    }, opts.refreshMs);
+    }, every);
     return () => clearInterval(t);
-  }, [path, load, opts.refreshMs]);
+  }, [path, load, every]);
 
   return { data, error, loading, refresh: () => load(), setData };
 }

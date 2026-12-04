@@ -45,9 +45,9 @@ function useServerSettings() {
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-border py-4 last:border-0">
-      <div className="min-w-0"><p className="text-sm font-medium">{title}</p>{hint && <p className="mt-0.5 text-xs text-fg-muted">{hint}</p>}</div>
-      <div className="shrink-0">{children}</div>
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border py-4 last:border-0">
+      <div className="min-w-[min(14rem,100%)] flex-1"><p className="text-sm font-medium">{title}</p>{hint && <p className="mt-0.5 text-xs text-fg-muted">{hint}</p>}</div>
+      <div className="max-w-full">{children}</div>
     </div>
   );
 }
@@ -233,11 +233,24 @@ function SecurityTab() {
   );
 }
 
+function Segmented<T extends string>({ value, options, onChange, label, testid }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void; label: string; testid?: string }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 rounded-xl border border-border p-1">
+      {options.map((o) => (
+        <button key={o.v} role="radio" aria-checked={value === o.v} onClick={() => onChange(o.v)} data-testid={testid ? `${testid}-${o.v}` : undefined}
+          className={cn("rounded-lg px-3 py-1.5 text-sm transition-colors", value === o.v ? "bg-surface-3 text-fg" : "text-fg-muted hover:text-fg")}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+const ACCENTS = { gold: "#d6b77f", blue: "#6ea8ff", emerald: "#34d399", violet: "#a996f5" } as const;
+
 function AppearanceTab({ save }: { save: (p: Settings) => void }) {
   const t = useTranslations("settings.appearance");
   const tn = useTranslations("nav");
   const { theme, setTheme } = useTheme();
-  const { reduceMotion, density, setPref } = usePreferences();
+  const { motion, density, fontScale, accent, toastPosition, setPref } = usePreferences();
   const mounted = useMounted();
   return (
     <Card>
@@ -251,16 +264,73 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
             ))}
           </div>
         </Row>
+        <Row title={t("accent")} hint={t("accentHint")}>
+          <div role="radiogroup" aria-label={t("accent")} className="flex gap-2">
+            {(Object.keys(ACCENTS) as (keyof typeof ACCENTS)[]).map((k) => (
+              <button key={k} role="radio" aria-checked={accent === k} aria-label={t(`accents.${k}`)} title={t(`accents.${k}`)} onClick={() => setPref("accent", k)} data-testid={`accent-${k}`}
+                className={cn("size-8 rounded-full border-2 transition-transform hover:scale-110", accent === k ? "border-fg scale-110" : "border-transparent")} style={{ background: ACCENTS[k] }} />
+            ))}
+          </div>
+        </Row>
+        <Row title={t("fontSize")}>
+          <Segmented label={t("fontSize")} value={fontScale} onChange={(v) => setPref("fontScale", v)} testid="font"
+            options={[{ v: "sm", label: t("small") }, { v: "md", label: t("medium") }, { v: "lg", label: t("large") }]} />
+        </Row>
         <Row title={t("density")}>
           <Select value={density} onChange={(e) => { const v = e.target.value as "comfortable" | "compact"; setPref("density", v); save({ density: v }); }} className="w-44">
             <option value="comfortable">{t("comfortable")}</option><option value="compact">{t("compact")}</option>
           </Select>
         </Row>
-        <Row title={t("motion")} hint={t("motionHint")}>
-          <Switch checked={reduceMotion} onCheckedChange={(v) => { setPref("reduceMotion", v); save({ reduceMotion: v }); }} aria-label={t("motion")} />
+        <Row title={t("animations")} hint={t("animationsHint")}>
+          <Segmented label={t("animations")} value={motion} onChange={(v) => { setPref("motion", v); save({ reduceMotion: v === "off" }); }} testid="motion"
+            options={[{ v: "full", label: t("animFull") }, { v: "subtle", label: t("animSubtle") }, { v: "off", label: t("animOff") }]} />
+        </Row>
+        <Row title={t("toastPosition")}>
+          <Segmented label={t("toastPosition")} value={toastPosition} onChange={(v) => setPref("toastPosition", v)}
+            options={[{ v: "top", label: t("top") }, { v: "bottom", label: t("bottom") }]} />
         </Row>
       </CardContent>
     </Card>
+  );
+}
+
+function PrivacyTab() {
+  const t = useTranslations("settings.privacy");
+  const { hideBalances, refreshRate, haptics, setPref, resetPrefs } = usePreferences();
+  const [canVibrate, setCanVibrate] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- feature detection after mount
+  useEffect(() => setCanVibrate(typeof navigator !== "undefined" && "vibrate" in navigator), []);
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardContent>
+          <Row title={t("hideBalances")} hint={t("hideBalancesHint")}>
+            <Switch checked={hideBalances} onCheckedChange={(v) => setPref("hideBalances", v)} aria-label={t("hideBalances")} data-testid="hide-balances" />
+          </Row>
+          <Row title={t("refresh")} hint={t("refreshHint")}>
+            <Select value={refreshRate} onChange={(e) => setPref("refreshRate", e.target.value as typeof refreshRate)} className="w-44" aria-label={t("refresh")}>
+              {(["fast", "normal", "saver", "paused"] as const).map((v) => <option key={v} value={v}>{t(`rate.${v}`)}</option>)}
+            </Select>
+          </Row>
+          <Row title={t("haptics")} hint={canVibrate ? t("hapticsHint") : t("hapticsUnsupported")}>
+            <Switch checked={haptics && canVibrate} disabled={!canVibrate} onCheckedChange={(v) => setPref("haptics", v)} aria-label={t("haptics")} />
+          </Row>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><div><CardTitle>{t("localData")}</CardTitle><CardDescription className="mt-1">{t("localDataHint")}</CardDescription></div></CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => { resetPrefs(); toast.success(t("resetDone")); }}>{t("resetPrefs")}</Button>
+          <Button variant="secondary" onClick={async () => {
+            try {
+              if ("caches" in window) for (const k of await caches.keys()) await caches.delete(k);
+              for (const k of Object.keys(localStorage)) if (k.startsWith("ozran.cache")) localStorage.removeItem(k);
+              toast.success(t("cacheCleared"));
+            } catch (e) { toast.error((e as Error).message); }
+          }}>{t("clearCache")}</Button>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
@@ -302,31 +372,51 @@ function NotificationsTab({ settings, save }: { settings: Settings | null; save:
 
 function TradingTab({ settings, save }: { settings: Settings | null; save: (p: Settings) => void }) {
   const t = useTranslations("settings.trading");
+  const [customSlip, setCustomSlip] = useState("");
+  const [customFee, setCustomFee] = useState("");
   if (!settings) return <Skeleton className="h-64" />;
   const bps = Number(settings.defaultSlippageBps);
+  const fee = String(settings.priorityFee);
+  const isCustomFee = fee.startsWith("custom:");
+  const slipOk = /^\d{1,2}(\.\d{1,2})?$/.test(customSlip) && Number(customSlip) > 0 && Number(customSlip) <= 50;
+  const feeOk = /^\d{1,8}$/.test(customFee) && Number(customFee) > 0 && Number(customFee) <= 10_000_000;
   return (
     <Card>
       <CardContent>
         <Row title={t("slippage")} hint={t("slippageHint")}>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap items-center justify-end gap-1">
             {[10, 50, 100, 300].map((v) => (
               <button key={v} onClick={() => save({ defaultSlippageBps: v })} className={cn("rounded-lg border px-2.5 py-1.5 text-xs tabular", bps === v ? "border-accent text-accent" : "border-border text-fg-muted")}>{v / 100}%</button>
             ))}
+            <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); if (slipOk) { save({ defaultSlippageBps: Math.round(Number(customSlip) * 100) }); setCustomSlip(""); } }}>
+              <Input value={customSlip} onChange={(e) => setCustomSlip(e.target.value.replace(",", "."))} inputMode="decimal" placeholder={![10, 50, 100, 300].includes(bps) ? `${bps / 100}%` : t("custom")} aria-label={t("customSlippage")} className="h-8 w-20 text-xs" dir="ltr" />
+              <Button size="sm" variant="ghost" type="submit" disabled={!slipOk}>{t("set")}</Button>
+            </form>
           </div>
         </Row>
-        <Row title={t("priority")}>
-          <Select value={String(settings.priorityFee)} onChange={(e) => save({ priorityFee: e.target.value })} className="w-36">
-            {["auto", "low", "medium", "high"].map((v) => <option key={v} value={v}>{t(v)}</option>)}
-          </Select>
+        {bps > 500 && <Notice tone="warning">{t("highSlippage")}</Notice>}
+        <Row title={t("priority")} hint={t("priorityHint")}>
+          <div className="flex flex-wrap items-center justify-end gap-1">
+            <Select value={isCustomFee ? "custom" : fee} onChange={(e) => { if (e.target.value !== "custom") save({ priorityFee: e.target.value }); else setCustomFee(isCustomFee ? fee.slice(7) : "10000"); }} className="w-36">
+              {["auto", "low", "medium", "high"].map((v) => <option key={v} value={v}>{t(v)}</option>)}
+              <option value="custom">{t("custom")}</option>
+            </Select>
+            {(isCustomFee || customFee) && (
+              <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); if (feeOk) { save({ priorityFee: `custom:${customFee}` }); setCustomFee(""); } }}>
+                <Input value={customFee} onChange={(e) => setCustomFee(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={isCustomFee ? fee.slice(7) : "10000"} aria-label={t("lamports")} className="h-8 w-28 text-xs" dir="ltr" />
+                <Button size="sm" variant="ghost" type="submit" disabled={!feeOk}>{t("set")}</Button>
+              </form>
+            )}
+          </div>
         </Row>
-        <Row title={t("confirm")}><Switch checked={!!settings.confirmTransactions} onCheckedChange={(v) => save({ confirmTransactions: v })} aria-label={t("confirm")} /></Row>
+        <Row title={t("confirm")} hint={t("confirmHint")}><Switch checked={!!settings.confirmTransactions} onCheckedChange={(v) => save({ confirmTransactions: v })} aria-label={t("confirm")} /></Row>
       </CardContent>
     </Card>
   );
 }
 
-const TABS = ["account", "wallet", "security", "appearance", "language", "notifications", "trading"] as const;
-const PUBLIC_TABS = new Set(["appearance", "language"]);
+const TABS = ["account", "wallet", "security", "appearance", "privacy", "language", "notifications", "trading"] as const;
+const PUBLIC_TABS = new Set(["appearance", "privacy", "language"]);
 
 export function SettingsCenter() {
   const t = useTranslations("settings");
@@ -350,6 +440,7 @@ export function SettingsCenter() {
           <TabsContent value="wallet"><WalletTab settings={settings} save={save} /></TabsContent>
           <TabsContent value="security">{signedIn && <SecurityTab />}</TabsContent>
           <TabsContent value="appearance"><AppearanceTab save={save} /></TabsContent>
+          <TabsContent value="privacy"><PrivacyTab /></TabsContent>
           <TabsContent value="language"><LanguageTab save={save} /></TabsContent>
           <TabsContent value="notifications"><NotificationsTab settings={settings} save={save} /></TabsContent>
           <TabsContent value="trading"><TradingTab settings={settings} save={save} /></TabsContent>

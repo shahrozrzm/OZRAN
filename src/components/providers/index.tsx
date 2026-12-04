@@ -5,7 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { NetworkProvider } from "./network-provider";
 import { SolanaWalletProvider } from "./wallet-provider";
 import { AuthProvider } from "./auth-provider";
-import { PreferencesProvider } from "./preferences-provider";
+import { PreferencesProvider, usePrefsOptional } from "./preferences-provider";
 import { ServiceWorkerRegistrar } from "@/components/pwa/pwa";
 
 export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {
@@ -18,7 +18,7 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
               <TooltipProvider>
                 {children}
                 <ServiceWorkerRegistrar />
-                <Toaster position={dir === "rtl" ? "bottom-left" : "bottom-right"} theme="system" richColors closeButton dir={dir} />
+                <PrefToaster dir={dir} />
               </TooltipProvider>
             </AuthProvider>
           </SolanaWalletProvider>
@@ -26,4 +26,11 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
       </PreferencesProvider>
     </ThemeProvider>
   );
+}
+
+function PrefToaster({ dir }: { dir: "ltr" | "rtl" }) {
+  const { toastPosition } = usePrefsOptional();
+  const side = dir === "rtl" ? "left" : "right";
+  // On phones a top toast is easier to see above the bottom navigation.
+  return <Toaster position={`${toastPosition}-${side}`} theme="system" richColors closeButton dir={dir} />;
 }

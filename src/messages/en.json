@@ -635,7 +635,8 @@
       "appearance": "Appearance",
       "language": "Language",
       "notifications": "Notifications",
-      "trading": "Trading"
+      "trading": "Trading",
+      "privacy": "Privacy & data"
     },
     "account": {
       "profile": "Profile information",
@@ -691,7 +692,27 @@
       "comfortable": "Comfortable",
       "compact": "Compact",
       "motion": "Reduce animations",
-      "motionHint": "Disables nonessential motion. Your system's reduced-motion setting is always respected."
+      "motionHint": "Disables nonessential motion. Your system's reduced-motion setting is always respected.",
+      "accent": "Accent color",
+      "accentHint": "Used for highlights, focus rings and active items.",
+      "accents": {
+        "gold": "Gold",
+        "blue": "Blue",
+        "emerald": "Emerald",
+        "violet": "Violet"
+      },
+      "fontSize": "Text size",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "animations": "Animations",
+      "animationsHint": "Subtle keeps fades but removes movement. Your system reduced-motion setting is always respected.",
+      "animFull": "Full",
+      "animSubtle": "Subtle",
+      "animOff": "Off",
+      "toastPosition": "Notification position",
+      "top": "Top",
+      "bottom": "Bottom"
     },
     "language": {
       "title": "Interface language",
@@ -717,10 +738,38 @@
       "medium": "Medium",
       "high": "High",
       "confirm": "Always show confirmation screen before signing",
-      "network": "Default trading network"
+      "network": "Default trading network",
+      "custom": "Custom",
+      "customSlippage": "Custom slippage in percent",
+      "set": "Set",
+      "highSlippage": "Slippage above 5% exposes you to large price movement and sandwich attacks. Use it only if you understand the risk.",
+      "priorityHint": "Extra fee paid to validators to land a mainnet swap faster. Custom is in lamports (max 0.01 SOL).",
+      "lamports": "Priority fee in lamports",
+      "confirmHint": "Your wallet always asks you to approve; this adds OZRAN’s review screen first."
     },
     "saved": "Settings saved",
-    "signInHint": "Sign in to save preferences to your account. Appearance and language are also stored on this device."
+    "signInHint": "Sign in to save preferences to your account. Appearance and language are also stored on this device.",
+    "privacy": {
+      "hideBalances": "Hide balances",
+      "hideBalancesHint": "Blurs amounts and portfolio values until you hover or tap them. Useful in public.",
+      "refresh": "Live data refresh",
+      "refreshHint": "How often prices, signals and balances update. Data saver uses less battery and mobile data.",
+      "rate": {
+        "fast": "Fast",
+        "normal": "Normal",
+        "saver": "Data saver",
+        "paused": "Paused (manual)"
+      },
+      "haptics": "Vibrate on confirmation",
+      "hapticsHint": "A short vibration when a transaction confirms.",
+      "hapticsUnsupported": "This device or browser does not support vibration.",
+      "localData": "Data on this device",
+      "localDataHint": "These settings are stored only in this browser. Nothing here touches your wallet or keys.",
+      "resetPrefs": "Reset interface settings",
+      "resetDone": "Interface settings reset",
+      "clearCache": "Clear offline cache",
+      "cacheCleared": "Offline cache cleared"
+    }
   },
   "scanner": {
     "token": {

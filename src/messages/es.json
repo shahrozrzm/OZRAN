@@ -635,7 +635,8 @@
       "appearance": "Apariencia",
       "language": "Idioma",
       "notifications": "Notificaciones",
-      "trading": "Trading"
+      "trading": "Trading",
+      "privacy": "Privacidad y datos"
     },
     "account": {
       "profile": "Información del perfil",
@@ -691,7 +692,27 @@
       "comfortable": "Cómoda",
       "compact": "Compacta",
       "motion": "Reducir animaciones",
-      "motionHint": "Desactiva el movimiento no esencial. Siempre se respeta la opción de reducir movimiento de tu sistema."
+      "motionHint": "Desactiva el movimiento no esencial. Siempre se respeta la opción de reducir movimiento de tu sistema.",
+      "accent": "Color de acento",
+      "accentHint": "Se usa en resaltados, anillos de foco y elementos activos.",
+      "accents": {
+        "gold": "Dorado",
+        "blue": "Azul",
+        "emerald": "Esmeralda",
+        "violet": "Violeta"
+      },
+      "fontSize": "Tamaño del texto",
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande",
+      "animations": "Animaciones",
+      "animationsHint": "Sutil mantiene los fundidos pero quita el movimiento. Siempre se respeta la reducción de movimiento del sistema.",
+      "animFull": "Completas",
+      "animSubtle": "Sutiles",
+      "animOff": "Desactivadas",
+      "toastPosition": "Posición de las notificaciones",
+      "top": "Arriba",
+      "bottom": "Abajo"
     },
     "language": {
       "title": "Idioma de la interfaz",
@@ -717,10 +738,38 @@
       "medium": "Media",
       "high": "Alta",
       "confirm": "Mostrar siempre una pantalla de confirmación antes de firmar",
-      "network": "Red de trading predeterminada"
+      "network": "Red de trading predeterminada",
+      "custom": "Personalizado",
+      "customSlippage": "Deslizamiento personalizado en porcentaje",
+      "set": "Aplicar",
+      "highSlippage": "Un deslizamiento superior al 5 % te expone a grandes movimientos de precio y ataques sándwich. Úsalo solo si entiendes el riesgo.",
+      "priorityHint": "Comisión extra a los validadores para que un swap en mainnet entre antes. El valor personalizado va en lamports (máx. 0,01 SOL).",
+      "lamports": "Comisión de prioridad en lamports",
+      "confirmHint": "Tu billetera siempre te pide aprobación; esto añade antes la pantalla de revisión de OZRAN."
     },
     "saved": "Ajustes guardados",
-    "signInHint": "Inicia sesión para guardar tus preferencias en tu cuenta. La apariencia y el idioma también se guardan en este dispositivo."
+    "signInHint": "Inicia sesión para guardar tus preferencias en tu cuenta. La apariencia y el idioma también se guardan en este dispositivo.",
+    "privacy": {
+      "hideBalances": "Ocultar saldos",
+      "hideBalancesHint": "Difumina importes y valores de cartera hasta que pases el cursor o los toques. Útil en público.",
+      "refresh": "Actualización de datos en vivo",
+      "refreshHint": "Con qué frecuencia se actualizan precios, señales y saldos. El ahorro de datos gasta menos batería y datos móviles.",
+      "rate": {
+        "fast": "Rápida",
+        "normal": "Normal",
+        "saver": "Ahorro de datos",
+        "paused": "Pausada (manual)"
+      },
+      "haptics": "Vibrar al confirmar",
+      "hapticsHint": "Una vibración corta cuando se confirma una transacción.",
+      "hapticsUnsupported": "Este dispositivo o navegador no admite vibración.",
+      "localData": "Datos en este dispositivo",
+      "localDataHint": "Estos ajustes se guardan solo en este navegador. Nada aquí afecta a tu billetera ni a tus claves.",
+      "resetPrefs": "Restablecer ajustes de interfaz",
+      "resetDone": "Ajustes de interfaz restablecidos",
+      "clearCache": "Borrar caché sin conexión",
+      "cacheCleared": "Caché sin conexión borrada"
+    }
   },
   "scanner": {
     "token": {
