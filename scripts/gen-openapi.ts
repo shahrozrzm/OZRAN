@@ -34,7 +34,7 @@ const SUMMARIES: Record<string, string> = {
   "DELETE /vaults/{id}": "Remove a vault from my list", "POST /vaults/build": "Build unsigned Squads transactions (create, propose, vote, execute)",
   "GET /vaults/{id}/proposals": "Proposals with on-chain status", "POST /vaults/{id}/proposals": "Attach notes to a verified proposal",
   "GET /portfolio": "Balances and value across my linked wallets", "GET /analytics/me": "My recorded activity over time",
-  "GET /status": "Live dependency health", "GET /platform/stats": "Public platform statistics", "GET /platform/network": "Live Solana mainnet slot, epoch and throughput",
+  "GET /status": "Live dependency health", "GET /platform/stats": "Public platform statistics", "GET /platform/network": "Live Solana mainnet slot, epoch and throughput", "GET /platform/transparency": "Public on-chain-verified activity, fee revenue and addresses", "GET /tokens/similar": "Existing tokens that already use a ticker or name (advisory)",
   "GET /admin/overview": "Admin overview counts", "GET /admin/users": "Search users (JSON or CSV)", "GET /admin/users/{id}": "User detail",
   "PATCH /admin/users/{id}": "Change user status or admin role", "GET /admin/roles": "Roles and permissions", "POST /admin/roles": "Create a role",
   "PATCH /admin/roles/{id}": "Replace a role's permissions", "DELETE /admin/roles/{id}": "Delete an unused role", "GET /admin/fees": "Fee schedule",

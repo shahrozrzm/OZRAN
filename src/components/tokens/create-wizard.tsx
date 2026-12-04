@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Address, Notice, Switch } from "@/components/ui/misc";
+import { LookalikeCheck } from "./lookalike-check";
 import { WalletButton, useWalletSignIn } from "@/components/shell/wallet-button";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
@@ -220,6 +221,7 @@ export function CreateWizard() {
                   <Field label={t("name")} htmlFor="tk-name" error={errMsg("name")} hint={`${bytes(form.name)}/${LIMITS.name}`}><Input id="tk-name" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("namePh")} /></Field>
                   <Field label={t("symbol")} htmlFor="tk-symbol" error={errMsg("symbol")} hint={`${bytes(form.symbol)}/${LIMITS.symbol}`}><Input id="tk-symbol" value={form.symbol} onChange={(e) => set("symbol", e.target.value.toUpperCase())} placeholder="OZRN" className="font-mono uppercase" /></Field>
                 </div>
+                <LookalikeCheck name={form.name} symbol={form.symbol} network={network} />
                 <Field label={t("decimals")} htmlFor="tk-dec" hint={t("decimalsHint")}>
                   <Select id="tk-dec" value={form.decimals} onChange={(e) => set("decimals", Number(e.target.value))}>
                     {Array.from({ length: 10 }, (_, i) => <option key={i} value={i}>{i}{i === 6 ? ` · ${t("recommended")}` : i === 9 ? " · SOL" : ""}</option>)}

@@ -16,7 +16,7 @@ const LINKS = [
   { key: "ozrn", href: "/ozrn" },
   { key: "documentation", href: "/docs" },
   { key: "roadmap", href: "/roadmap" },
-  { key: "fees", href: "/fees" },
+  { key: "transparency", href: "/transparency" },
   { key: "faq", href: "/faq" },
 ];
 

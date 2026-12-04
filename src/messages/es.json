@@ -142,7 +142,8 @@
     "cookies": "Cookies",
     "copyTrading": "Copy trading",
     "ozrn": "$OZRN",
-    "receipts": "Recibos"
+    "receipts": "Recibos",
+    "transparency": "Transparencia"
   },
   "network": {
     "title": "Red",
@@ -1290,7 +1291,12 @@
       "changed": "La tarifa de la plataforma cambió mientras revisabas. Revisa el nuevo importe y acéptalo de nuevo. No se firmó ni se envió nada.",
       "receipt": "Ver recibo"
     },
-    "makeTradable": "Hacerlo negociable"
+    "makeTradable": "Hacerlo negociable",
+    "lookalike": {
+      "title": "{n} token(s) ya usan este ticker o nombre",
+      "titleVerified": "Un token verificado ya usa este ticker o nombre",
+      "body": "Puedes continuar, pero los compradores podrían confundirlos. Un nombre y ticker distintos te protegen a ti y a ellos."
+    }
   },
   "tokens": {
     "title": "Mis tokens",
@@ -3042,5 +3048,37 @@
     "refund": "Las tarifas no son reembolsables una vez prestado el servicio. Si una transacción falla, no se cobra la tarifa, porque la tarifa y el servicio van en la misma transacción.",
     "noIssuer": "Este recibo registra un pago on-chain. No es una factura fiscal; los datos legales del operador se añadirán cuando se publiquen.",
     "issuedBy": "Generado por OZRAN el {date}"
+  },
+  "transparency": {
+    "eyebrow": "Cuentas abiertas",
+    "title": "Transparencia",
+    "description": "Lo que ocurre en OZRAN, leído de registros que verificamos en la cadena antes de guardarlos. Cada cifra enlaza a la cadena para que la compruebes tú mismo.",
+    "tokensMainnet": "Tokens creados · Mainnet",
+    "tokensDevnet": "{n} más en Devnet (prueba)",
+    "feesTotal": "Comisiones cobradas · Mainnet",
+    "feesCount": "{n} transacciones pagadas",
+    "projects": "Proyectos aprobados del launchpad",
+    "vaults": "Bóvedas Squads verificadas",
+    "users": "{n} cuentas",
+    "countsNote": "Los tokens y bóvedas solo se cuentan después de que OZRAN los relee de la cadena. La actividad en Devnet usa SOL de prueba sin valor.",
+    "dailyTitle": "Tokens creados por día",
+    "dailyNote": "Últimos 30 días · Mainnet y Devnet",
+    "tokensN": "{n} tokens",
+    "recentTitle": "Creados recientemente en OZRAN",
+    "recentNote": "Cada creación enlaza a la transacción que la hizo. Aparecer aquí no es un respaldo.",
+    "recentEmpty": "Aún no se han creado tokens",
+    "feesTitle": "Comisiones de la plataforma",
+    "feesNote": "Hoy el único ingreso de OZRAN es la comisión por crear tokens. Cada pago es un recibo verificado en la cadena. Los fondos de los usuarios nunca pasan por OZRAN.",
+    "last30": "Últimos 30 días",
+    "treasury": "Receptor de comisiones",
+    "noTreasury": "Sin configurar: no se cobra comisión",
+    "feesEmpty": "Aún no se han cobrado comisiones en Mainnet",
+    "tx": "Tx",
+    "programsTitle": "Programas y direcciones",
+    "programsNote": "Todos los programas on-chain para los que OZRAN construye transacciones. Tu wallet los muestra al firmar; compáralos aquí.",
+    "program": "Programa",
+    "address": "Dirección",
+    "network": "Red",
+    "generated": "Cifras generadas {time} y actualizadas cada minuto."
   }
 }

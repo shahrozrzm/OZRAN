@@ -142,7 +142,8 @@
     "cookies": "Cookie",
     "copyTrading": "跟单交易",
     "ozrn": "$OZRN",
-    "receipts": "收据"
+    "receipts": "收据",
+    "transparency": "透明度"
   },
   "network": {
     "title": "网络",
@@ -1290,7 +1291,12 @@
       "changed": "你在核对期间平台费用发生了变化。请查看新金额并重新确认。没有签名或发送任何内容。",
       "receipt": "查看收据"
     },
-    "makeTradable": "让它可交易"
+    "makeTradable": "让它可交易",
+    "lookalike": {
+      "title": "已有 {n} 个代币使用此代码或名称",
+      "titleVerified": "已有经过验证的代币使用此代码或名称",
+      "body": "你仍可继续，但买家可能会混淆。独特的名称和代码能保护你，也保护他们。"
+    }
   },
   "tokens": {
     "title": "我的代币",
@@ -3042,5 +3048,37 @@
     "refund": "服务交付后费用不予退还。交易失败时不收取费用，因为费用与服务在同一笔交易中。",
     "noIssuer": "此收据记录了一笔链上付款，不是税务发票；运营方法律信息公布后将补充显示。",
     "issuedBy": "OZRAN 于 {date} 生成"
+  },
+  "transparency": {
+    "eyebrow": "公开账本",
+    "title": "透明度",
+    "description": "OZRAN 上发生的一切，均来自我们在链上验证后才保存的记录。每个数字都链接到链上，你可以自行核查。",
+    "tokensMainnet": "已创建代币 · 主网",
+    "tokensDevnet": "另有 {n} 个在 Devnet（测试）",
+    "feesTotal": "已收取费用 · 主网",
+    "feesCount": "{n} 笔付费交易",
+    "projects": "已批准的 Launchpad 项目",
+    "vaults": "已验证的 Squads 金库",
+    "users": "{n} 个账户",
+    "countsNote": "代币和金库只有在 OZRAN 从链上回读确认后才会计入。Devnet 活动使用无价值的测试 SOL。",
+    "dailyTitle": "每日创建的代币",
+    "dailyNote": "最近 30 天 · 主网与 Devnet",
+    "tokensN": "{n} 个代币",
+    "recentTitle": "最近在 OZRAN 上创建",
+    "recentNote": "每次创建都链接到对应交易。在此列出不代表背书。",
+    "recentEmpty": "尚未创建任何代币",
+    "feesTitle": "平台费用",
+    "feesNote": "OZRAN 目前唯一的收入是代币创建费。每笔付款都是经过链上核验的收据。用户资金从不经过 OZRAN。",
+    "last30": "最近 30 天",
+    "treasury": "费用接收地址",
+    "noTreasury": "未配置：不收取费用",
+    "feesEmpty": "主网尚未收取任何费用",
+    "tx": "交易",
+    "programsTitle": "程序与地址",
+    "programsNote": "OZRAN 为其构建交易的全部链上程序。签名时钱包会显示这些地址，可在此对照。",
+    "program": "程序",
+    "address": "地址",
+    "network": "网络",
+    "generated": "数据生成于 {time}，每分钟刷新。"
   }
 }

@@ -29,3 +29,23 @@ test.describe("in-app trust UI", () => {
     await expect(page.getByTestId("network-pulse")).toContainText(/#[\d,]+|—/, { timeout: 30_000 });
   });
 });
+
+test.describe("transparency and look-alike check", () => {
+  test("transparency page lists verified activity and every program address", async ({ page }) => {
+    await page.goto("/transparency");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Transparency");
+    const programs = page.getByTestId("transparency-programs");
+    await expect(programs).toContainText("Raydium CPMM");
+    await expect(programs.locator('a[href*="explorer.solana.com/address/9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3?cluster=devnet"]')).toBeAttached();
+    await expect(page.getByTestId("transparency-fees")).toBeVisible();
+  });
+
+  test("look-alike API reports tokens that already use a ticker", async ({ request }) => {
+    const res = await request.get("/api/tokens/similar?symbol=BONK&network=mainnet");
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(body.data.verifiedCount).toBeGreaterThanOrEqual(1);
+    const short = await (await request.get("/api/tokens/similar?symbol=B&network=mainnet")).json();
+    expect(short.data.matches).toEqual([]);
+  });
+});

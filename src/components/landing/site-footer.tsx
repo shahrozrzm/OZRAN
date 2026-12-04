@@ -13,7 +13,7 @@ export function SiteFooter() {
     ] },
     { title: t("footerResources"), links: [
       { label: n("documentation"), href: "/docs" }, { label: n("about"), href: "/about" }, { label: n("ozrn"), href: "/ozrn" }, { label: n("roadmap"), href: "/roadmap" },
-      { label: n("faq"), href: "/faq" }, { label: n("status"), href: "/status" }, { label: n("contact"), href: "/contact" },
+      { label: n("faq"), href: "/faq" }, { label: n("transparency"), href: "/transparency" }, { label: n("status"), href: "/status" }, { label: n("contact"), href: "/contact" },
     ] },
     { title: t("footerLegal"), links: [
       { label: n("terms"), href: "/legal/terms" }, { label: n("privacy"), href: "/legal/privacy" }, { label: n("risk"), href: "/legal/risk" },
