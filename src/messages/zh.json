@@ -131,7 +131,8 @@
     "launchpadTerms": "Launchpad 条款",
     "acceptableUse": "可接受使用",
     "cookies": "Cookie",
-    "copyTrading": "跟单交易"
+    "copyTrading": "跟单交易",
+    "ozrn": "$OZRN"
   },
   "network": {
     "title": "网络",
@@ -2720,5 +2721,89 @@
     "notFoundBody": "你要找的页面不存在或已移动。",
     "markets": "市场",
     "docs": "文档"
+  },
+  "ozrn": {
+    "metaTitle": "$OZRN — OZRAN 代币",
+    "metaDescription": "$OZRN 是 OZRAN 的社区代币。尚未发行，将在 pump.fun 上发行。官方 mint 地址、发行进度与安全提示。",
+    "statusPre": "未发行 · 尚未上线",
+    "statusLive": "已上线",
+    "onPump": "将在 pump.fun 发行",
+    "tagline": "OZRAN 代币。",
+    "intro": "$OZRN 是 OZRAN 平台的社区代币，目前尚未发行。它将在 pump.fun 上公开发行，所有人都在同一条公开曲线上买入：没有预售、没有私募、也没有白名单。",
+    "viewOnPump": "在 pump.fun 查看",
+    "followX": "关注 X",
+    "joinTelegram": "加入 Telegram",
+    "mintTitle": "官方 mint 地址",
+    "mintPending": "尚未公布。发行时，真实地址会同时出现在此页面、X 和 Telegram 上。在此之前，任何名为 OZRAN 或 OZRN 的代币都不是我们的。",
+    "copyMint": "复制",
+    "official": "官方",
+    "howTitle": "pump.fun 发行如何运作",
+    "howIntro": "以下是在 pump.fun 上创建的代币所具备的特性，而不是 OZRAN 的承诺。",
+    "facts": {
+      "supply": {
+        "h": "固定供应量：{supply}",
+        "body": "每个 pump.fun 代币的总供应量相同。创建时没有任何人获得特殊分配。"
+      },
+      "noMint": {
+        "h": "无增发权限",
+        "body": "任何人（包括 OZRAN）之后都无法增发代币。"
+      },
+      "noFreeze": {
+        "h": "无冻结权限",
+        "body": "任何人都无法冻结你钱包中的代币。"
+      },
+      "curve": {
+        "h": "联合曲线定价",
+        "body": "价格随买卖沿公开曲线变动。所有人（包括团队）都在同一条曲线上买入。"
+      },
+      "graduation": {
+        "h": "毕业进入公开池",
+        "body": "曲线填满后，流动性会自动转入 pump.fun 自有交易所上的公开交易池。"
+      }
+    },
+    "verifyYourself": "mint 地址公布后，请用 OZRAN 代币扫描器亲自核实以上内容，不要只听我们说。",
+    "statusTitle": "发行进度",
+    "done": "已完成",
+    "notYet": "尚未",
+    "steps": {
+      "page": {
+        "h": "代币页面",
+        "body": "本页面与官方渠道。"
+      },
+      "launch": {
+        "h": "在 pump.fun 发行",
+        "body": "公开、开放的发行。"
+      },
+      "mint": {
+        "h": "公布 mint 地址",
+        "body": "同时在此页面、X 和 Telegram 公布。"
+      },
+      "data": {
+        "h": "OZRAN 实时数据",
+        "body": "价格、图表、持有人和扫描检查。"
+      }
+    },
+    "utilityTitle": "$OZRN 将用于什么？",
+    "utility": "不做空洞承诺。$OZRN 在 OZRAN 中的任何用途，只有在开发完成并上线后才会公布，并列在此处。目前它是一个社区代币，不承诺任何收益、权利或奖励。",
+    "safetyTitle": "注意安全",
+    "safety": {
+      "fakes": "任何人都可以创建同名代币。请核对 mint 地址，而不是名称或图标。",
+      "noPresale": "没有预售、私募或白名单。任何提供这些的人都是骗子。",
+      "noDm": "OZRAN 团队绝不会主动私信你、索要助记词或要求你转账。",
+      "risk": "新代币波动极大，可能损失全部价值。请只使用你能承受损失的资金。"
+    },
+    "disclaimer": "本页面仅为信息，不构成投资建议或销售要约。$OZRN 不代表对 OZRAN 的所有权、利润分成、分红或任何权利。购买任何代币前，请了解你所在地的相关规定。",
+    "noData": "市场数据暂不可用，通常会在发行后几分钟内出现。",
+    "stats": {
+      "price": "价格",
+      "marketCap": "市值",
+      "liquidity": "流动性",
+      "volume": "24 小时成交量",
+      "holders": "持有人"
+    },
+    "openMarket": "图表与行情",
+    "scan": "扫描代币",
+    "dataSource": "实时数据来自公开市场来源，可能有延迟或不完整。",
+    "teaser": "OZRAN 社区代币，尚未发行。了解发行方式、官方渠道以及如何避免假币。"
   }
 }

@@ -47,3 +47,13 @@ test.describe("launch readiness", () => {
     await expect(page.getByTestId("market-filters")).toBeVisible();
   });
 });
+
+test("$OZRN page: pre-launch status, no mint shown, official channels, linked from home", async ({ page }) => {
+  await page.goto("/ozrn");
+  await expect(page.getByTestId("ozrn-status")).toHaveText(/Pre-launch/);
+  await expect(page.getByTestId("ozrn-no-mint")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Follow on X", exact: true })).toHaveAttribute("href", "https://x.com/THEOZRAN");
+  await expect(page.getByRole("link", { name: /Join Telegram/ }).first()).toHaveAttribute("href", "https://t.me/OZRANOfficial");
+  await page.goto("/");
+  await expect(page.getByTestId("ozrn-teaser")).toHaveAttribute("href", "/ozrn");
+});

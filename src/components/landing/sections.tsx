@@ -360,3 +360,24 @@ export function Community() {
     </section>
   );
 }
+
+/** Home-page teaser for the $OZRN token page (status comes from the configured mint, never assumed). */
+export function OzrnTeaser({ live }: { live: boolean }) {
+  const t = useTranslations("ozrn");
+  return (
+    <section className="py-12">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <Reveal>
+          <Link href="/ozrn" className="group flex flex-col gap-4 rounded-[24px] border border-border bg-surface p-6 transition-colors hover:border-border-strong sm:flex-row sm:items-center sm:p-8" data-testid="ozrn-teaser">
+            <span className="font-display text-3xl font-semibold"><bdi dir="ltr" className="text-metal">$OZRN</bdi></span>
+            <span className="flex-1">
+              <span className="block font-medium">{live ? t("statusLive") : t("statusPre")} · {t("onPump")}</span>
+              <span className="mt-1 block text-sm text-fg-muted">{t("teaser")}</span>
+            </span>
+            <ArrowUpRight className="size-5 text-fg-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
+          </Link>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

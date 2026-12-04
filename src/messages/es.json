@@ -131,7 +131,8 @@
     "launchpadTerms": "Términos del Launchpad",
     "acceptableUse": "Uso aceptable",
     "cookies": "Cookies",
-    "copyTrading": "Copy trading"
+    "copyTrading": "Copy trading",
+    "ozrn": "$OZRN"
   },
   "network": {
     "title": "Red",
@@ -2720,5 +2721,89 @@
     "notFoundBody": "La página que buscas no existe o se ha movido.",
     "markets": "Mercados",
     "docs": "Documentación"
+  },
+  "ozrn": {
+    "metaTitle": "$OZRN — el token de OZRAN",
+    "metaDescription": "$OZRN es el token de la comunidad de OZRAN. Aún no se ha lanzado; se lanzará en pump.fun. Mint oficial, estado del lanzamiento y consejos de seguridad.",
+    "statusPre": "Prelanzamiento · aún no disponible",
+    "statusLive": "Disponible",
+    "onPump": "Se lanza en pump.fun",
+    "tagline": "El token de OZRAN.",
+    "intro": "$OZRN es el token de la comunidad de la plataforma OZRAN. Aún no se ha lanzado. Se lanzará públicamente en pump.fun, donde todos compran en la misma curva abierta: no hay preventa, ni ronda privada, ni whitelist.",
+    "viewOnPump": "Ver en pump.fun",
+    "followX": "Seguir en X",
+    "joinTelegram": "Unirse a Telegram",
+    "mintTitle": "Dirección mint oficial",
+    "mintPending": "Aún no publicada. La dirección real aparecerá aquí, en X y en Telegram en el lanzamiento. Hasta entonces, ningún token llamado OZRAN u OZRN es nuestro.",
+    "copyMint": "Copiar",
+    "official": "Oficial",
+    "howTitle": "Cómo funciona un lanzamiento en pump.fun",
+    "howIntro": "Son propiedades de los tokens creados en pump.fun, no promesas de OZRAN.",
+    "facts": {
+      "supply": {
+        "h": "Suministro fijo: {supply}",
+        "body": "Todos los tokens de pump.fun empiezan con el mismo suministro total. Nadie recibe una asignación especial al crearlo."
+      },
+      "noMint": {
+        "h": "Sin autoridad de emisión",
+        "body": "Nadie, ni siquiera OZRAN, puede crear más tokens después."
+      },
+      "noFreeze": {
+        "h": "Sin autoridad de congelación",
+        "body": "Nadie puede congelar los tokens de tu wallet."
+      },
+      "curve": {
+        "h": "Precio por curva de vinculación",
+        "body": "El precio se mueve con las compras y ventas a lo largo de una curva pública. Todos, incluido el equipo, compran en la misma curva."
+      },
+      "graduation": {
+        "h": "Graduación a un pool abierto",
+        "body": "Cuando la curva se completa, la liquidez pasa automáticamente a un pool público en el exchange propio de pump.fun."
+      }
+    },
+    "verifyYourself": "Cuando se publique el mint, compruébalo todo tú mismo con el escáner de tokens de OZRAN. No te fíes solo de nuestra palabra.",
+    "statusTitle": "Estado del lanzamiento",
+    "done": "Hecho",
+    "notYet": "Aún no",
+    "steps": {
+      "page": {
+        "h": "Página del token",
+        "body": "Esta página y los canales oficiales."
+      },
+      "launch": {
+        "h": "Lanzamiento en pump.fun",
+        "body": "Lanzamiento público y abierto."
+      },
+      "mint": {
+        "h": "Dirección mint publicada",
+        "body": "Aquí, en X y en Telegram, a la vez."
+      },
+      "data": {
+        "h": "Datos en vivo en OZRAN",
+        "body": "Precio, gráfico, holders y análisis del escáner."
+      }
+    },
+    "utilityTitle": "¿Para qué se usará $OZRN?",
+    "utility": "Sin promesas vacías. Cualquier uso de $OZRN dentro de OZRAN se anunciará solo cuando esté construido y en funcionamiento, y se listará aquí. Hoy es un token de comunidad sin rendimientos, derechos ni recompensas prometidos.",
+    "safetyTitle": "Mantente seguro",
+    "safety": {
+      "fakes": "Cualquiera puede crear un token con el mismo nombre. Comprueba la dirección mint, no el nombre ni el logo.",
+      "noPresale": "No hay preventa, venta privada ni whitelist. Quien te ofrezca una es un estafador.",
+      "noDm": "El equipo de OZRAN nunca te escribirá primero, ni te pedirá tu frase semilla, ni que envíes fondos.",
+      "risk": "Los tokens nuevos son extremadamente volátiles y pueden perder todo su valor. Usa solo dinero que puedas permitirte perder."
+    },
+    "disclaimer": "Esta página es informativa; no es asesoramiento de inversión ni una oferta de venta. $OZRN no otorga propiedad, participación en beneficios, dividendos ni derechos sobre OZRAN. Revisa las normas de tu país antes de comprar cualquier token.",
+    "noData": "Los datos de mercado aún no están disponibles. Suelen aparecer unos minutos después del lanzamiento.",
+    "stats": {
+      "price": "Precio",
+      "marketCap": "Capitalización",
+      "liquidity": "Liquidez",
+      "volume": "Volumen 24h",
+      "holders": "Holders"
+    },
+    "openMarket": "Gráfico y mercado",
+    "scan": "Escanear token",
+    "dataSource": "Datos en vivo de fuentes de mercado públicas. Pueden llegar con retraso o incompletos.",
+    "teaser": "El token de la comunidad de OZRAN. Aún no se ha lanzado: mira cómo funciona el lanzamiento, los canales oficiales y cómo evitar falsificaciones."
   }
 }

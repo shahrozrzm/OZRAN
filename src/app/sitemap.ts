@@ -4,7 +4,7 @@ import { locales } from "@/i18n/routing";
 import { DOC_SLUGS } from "@/lib/docs";
 
 const LEGAL = ["terms", "privacy", "risk", "launchpad", "acceptable-use", "cookies"];
-const PAGES = ["", "/about", "/docs", "/faq", "/fees", "/roadmap", "/contact", "/status", ...DOC_SLUGS.map((s) => `/docs/${s}`), ...LEGAL.map((d) => `/legal/${d}`)];
+const PAGES = ["", "/about", "/ozrn", "/docs", "/faq", "/fees", "/roadmap", "/contact", "/status", ...DOC_SLUGS.map((s) => `/docs/${s}`), ...LEGAL.map((d) => `/legal/${d}`)];
 
 /** Every public page in every language, with hreflang alternates ("en" has no prefix). */
 export default function sitemap(): MetadataRoute.Sitemap {

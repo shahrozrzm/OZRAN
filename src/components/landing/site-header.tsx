@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   { key: "about", href: "/about" },
+  { key: "ozrn", href: "/ozrn" },
   { key: "documentation", href: "/docs" },
   { key: "roadmap", href: "/roadmap" },
   { key: "fees", href: "/fees" },

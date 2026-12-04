@@ -12,7 +12,7 @@ export function SiteFooter() {
       { label: n("trading"), href: "/app/trade" }, { label: n("vaults"), href: "/app/vaults" },
     ] },
     { title: t("footerResources"), links: [
-      { label: n("documentation"), href: "/docs" }, { label: n("about"), href: "/about" }, { label: n("roadmap"), href: "/roadmap" },
+      { label: n("documentation"), href: "/docs" }, { label: n("about"), href: "/about" }, { label: n("ozrn"), href: "/ozrn" }, { label: n("roadmap"), href: "/roadmap" },
       { label: n("faq"), href: "/faq" }, { label: n("status"), href: "/status" }, { label: n("contact"), href: "/contact" },
     ] },
     { title: t("footerLegal"), links: [

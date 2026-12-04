@@ -60,6 +60,9 @@ jobs:
           NEXT_PUBLIC_APP_URL: https://ozran.nova-eb45ca.workers.dev
           NEXT_PUBLIC_DEFAULT_NETWORK: devnet
           NEXT_PUBLIC_ENABLE_MAINNET: "true"
+          # Set the repository variable OZRN_MINT to the official $OZRN mint once it is launched; empty = pre-launch.
+          NEXT_PUBLIC_OZRN_MINT: ${{ vars.OZRN_MINT }}
+          NEXT_PUBLIC_LAUNCHPAD_MAINNET: ${{ vars.LAUNCHPAD_MAINNET || 'false' }}
           SESSION_SECRET: build-only-not-used-at-runtime
         run: |
           npx prisma migrate deploy
