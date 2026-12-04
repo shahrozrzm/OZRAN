@@ -22,7 +22,7 @@ pub mod state;
 use errors::LaunchpadError;
 use state::*;
 
-declare_id!("35KvvHfoap8upxXE9KHgEowTNitT1QNSP4EprMDHUjjU");
+declare_id!("9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3");
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct InitSaleArgs {

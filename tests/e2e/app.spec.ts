@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 import { removeProject, signIn } from "./helpers";
 
 test.describe("app (signed out)", () => {
-  test("launchpad states that contributions are disabled", async ({ page }) => {
+  test("launchpad states that on-chain sales are Devnet-only", async ({ page }) => {
     await page.goto("/app/launchpad");
-    await expect(page.getByText("Contributions are not enabled").first()).toBeVisible();
+    await expect(page.getByText("On-chain sales are on Devnet only").first()).toBeVisible();
   });
 
   test("protected pages ask for sign-in", async ({ page }) => {
@@ -47,6 +47,13 @@ test.describe("app (signed in)", () => {
     const { project } = (await create.json()).data;
 
     await page.goto(`/app/launchpad/${project.slug}`);
+    // Sale tab: the on-chain sale API answers, and a draft owner is told what is needed first.
+    const sale = (await (await page.request.get(`/api/projects/${project.id}/sale`)).json()).data;
+    expect(sale.network).toBe("devnet");
+    expect(sale.enabled).toBe(true);
+    expect(sale.sale).toBeNull();
+    await page.getByRole("tab", { name: /launch plan/i }).click();
+    await expect(page.getByText(sale.deployed ? "No on-chain sale" : "Sale program is not live yet")).toBeVisible();
     await expect(page.getByRole("heading", { name: "E2E Draft" })).toBeVisible();
     await expect(page.getByText("Draft", { exact: true })).toBeVisible();
 

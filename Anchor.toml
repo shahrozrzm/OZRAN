@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-ozran_launchpad = "35KvvHfoap8upxXE9KHgEowTNitT1QNSP4EprMDHUjjU"
+ozran_launchpad = "9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3"
 
 [programs.localnet]
-ozran_launchpad = "35KvvHfoap8upxXE9KHgEowTNitT1QNSP4EprMDHUjjU"
+ozran_launchpad = "9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3"
 
 # No mainnet entry on purpose: the program is not audited. Add one only after an independent audit.
 

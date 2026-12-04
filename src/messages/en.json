@@ -502,7 +502,7 @@
       },
       "q6": {
         "q": "Can I contribute to launches today?",
-        "a": "Project discovery and launch information are live. On-chain contributions, claims and refunds stay disabled until the sale program has been independently audited."
+        "a": "Project discovery and launch information are live. On-chain sales (contribute, claim, refund) work on Devnet for testing. On Mainnet they stay closed until the sale program has been independently audited."
       }
     }
   },
@@ -1519,8 +1519,8 @@
         "description": "Look up live DEX pools for a Solana token."
       }
     },
-    "noSalesTitle": "Contributions are not enabled",
-    "noSales": "OZRAN does not run a token sale contract yet, so no funds can be sent through OZRAN. Launch details shown here are plans published by each project. Never send funds to an address because it appears in a listing.",
+    "noSalesTitle": "On-chain sales are on Devnet only",
+    "noSales": "Project sales run on the OZRAN launchpad program, currently on Devnet only. On Mainnet nothing can be sent through OZRAN until the program is independently audited. Never send funds to an address because it appears in a listing.",
     "search": "Search by name or symbol",
     "network": "Network",
     "allNetworks": "All networks",
@@ -1693,7 +1693,123 @@
     "termsPoints": "You are authorised to act for this project. Everything on the page is accurate. Approval is not an endorsement or audit. You are responsible for the legality of your token and any sale.",
     "termsAccept": "I have read and accept the <terms>Launchpad Project Terms</terms> and the <aup>Acceptable Use Policy</aup>.",
     "termsConfirm": "Accept and submit",
-    "termsAccepted": "Terms accepted {date}"
+    "termsAccepted": "Terms accepted {date}",
+    "sale": {
+      "title": "Token sale",
+      "price": "1 SOL = {n} {symbol}",
+      "raised": "Raised",
+      "softCap": "Soft cap",
+      "softCapAt": "Soft cap: {v} SOL. Below it at the end, everyone can take a full refund.",
+      "contributors": "Contributors",
+      "limits": "Per wallet",
+      "startsIn": "Starts in",
+      "endsIn": "Ends in",
+      "dhm": "{d}d {h}h {m}m",
+      "hm": "{h}h {m}m {s}s",
+      "vesting": "Unlock",
+      "vestingShort": "{tge}% at TGE · cliff {cliff}d · {days}d linear",
+      "connectToJoin": "Connect a wallet to take part. You sign every step yourself in your wallet.",
+      "yourContribution": "Your contribution",
+      "yourTokens": "Your {symbol}",
+      "claimable": "Claimable now",
+      "claimed": "Claimed: {v}",
+      "refunded": "Refunded",
+      "amount": "Amount (SOL)",
+      "amountHint": "Min {min} SOL · you can still add up to {max} SOL",
+      "youGet": "You get about {n} {symbol}",
+      "amountErr": {
+        "min": "Below the minimum contribution",
+        "room": "More than what is left in the sale",
+        "wallet": "More than your per-wallet limit"
+      },
+      "contribute": "Contribute",
+      "finalize": "Finalize sale",
+      "finalizeNote": "The sale has ended successfully. Anyone can finalize it: raised SOL goes to the project treasury and claims open.",
+      "claim": "Claim tokens",
+      "refund": "Get refund",
+      "cancel": "Cancel sale",
+      "cancelConfirm": "Cancel this sale? Every contributor will be able to take a full refund, and you can reclaim your deposited tokens. This cannot be undone.",
+      "reclaim": "Reclaim deposit",
+      "confirmTitle": "Confirm contribution",
+      "confirmDesc": "Check the details. Your wallet will show the exact transaction before you approve.",
+      "youPay": "You pay",
+      "youReceive": "Your allocation",
+      "escrow": "Where funds go",
+      "escrowDesc": "Held by the sale program until it ends, not by OZRAN or the project",
+      "confirmRisk": "This program has not been independently audited yet. Only use amounts you can afford to lose. OZRAN does not vouch for any project.",
+      "approveInWallet": "Approve in wallet",
+      "back": "Back",
+      "view": "View",
+      "pending": "Sent. Waiting for confirmation…",
+      "done": {
+        "contribute": "Contribution confirmed",
+        "finalize": "Sale finalized",
+        "claim": "Tokens claimed",
+        "refund": "Refund sent to your wallet",
+        "cancel": "Sale cancelled",
+        "reclaim": "Deposit returned",
+        "created": "Sale created and attached to the project"
+      },
+      "err": {
+        "rejected": "You rejected the request in your wallet.",
+        "insufficient": "Not enough SOL for this amount plus fees.",
+        "priceRange": "Price is out of range. Try fewer decimals.",
+        "token2022": "This sale program supports classic SPL tokens only (not Token-2022).",
+        "freeze": "The mint still has a freeze authority. Revoke it before creating a sale.",
+        "deposit": "Your wallet must hold {n} {symbol} to fund the sale (hard cap × price).",
+        "attachLater": "The sale was created on-chain ({address}) but could not be attached yet. Reload the page and try again."
+      },
+      "invalid": {
+        "price": "Enter a valid price",
+        "priceRange": "Price is out of range",
+        "caps": "Hard cap must be above zero and at least the soft cap",
+        "limits": "Check the per-wallet limits (min ≤ max ≤ hard cap)",
+        "schedule": "End must be after start, in the future, and within 90 days",
+        "vesting": "Check the unlock: TGE 0–100%; if below 100%, set a cliff or vesting period"
+      },
+      "phase": {
+        "upcoming": "Upcoming",
+        "live": "Live",
+        "soldOut": "Sold out",
+        "succeeded": "Ended, successful",
+        "failed": "Ended, soft cap missed",
+        "cancelled": "Cancelled",
+        "finalized": "Finalized"
+      },
+      "riskTitle": "Test network, unaudited program",
+      "risk": "Sales run on the OZRAN launchpad program on {network}. Every transaction is signed by you in your wallet. The program has no admin key, but it has not been audited yet.",
+      "mainnetOffTitle": "Sales are not open on Mainnet yet",
+      "mainnetOff": "On-chain sales will open on Mainnet only after an independent audit of the program. Until then nothing can be sent through OZRAN on Mainnet.",
+      "notDeployedTitle": "Sale program is not live yet",
+      "notDeployed": "The launchpad program has not been deployed on {network} yet, so no sale can run. Program address:",
+      "noneTitle": "No on-chain sale",
+      "none": "This project has not opened an on-chain sale. Never send funds to an address because it appears in a listing.",
+      "ownerNeedsMint": "Add your token's mint address and get the project approved to create a sale.",
+      "ownerNeedsApproval": "Your project must be approved before you can create a sale.",
+      "createTitle": "Create on-chain sale",
+      "createDesc": "Fixed-price sale in SOL on {network}. Tokens are locked in the program; buyers get a full refund if the soft cap is missed.",
+      "createFormDesc": "These parameters are written on-chain and cannot be changed later.",
+      "create": "Set up sale",
+      "createSign": "Create & sign",
+      "createNote": "The deposit is moved from your wallet into the sale vault. Unsold tokens can be reclaimed only if the sale is cancelled or misses its soft cap.",
+      "depositPreview": "Deposit needed: {n} {symbol}",
+      "f": {
+        "price": "Tokens per 1 SOL ({symbol})",
+        "softCap": "Soft cap (SOL)",
+        "hardCap": "Hard cap (SOL)",
+        "min": "Min per wallet (SOL)",
+        "max": "Max per wallet (SOL)",
+        "maxHint": "Empty = hard cap",
+        "start": "Start",
+        "end": "End",
+        "endHint": "Max 90 days",
+        "tge": "Unlocked at TGE (%)",
+        "cliff": "Cliff (days)",
+        "vesting": "Vesting (days)",
+        "treasury": "Treasury wallet",
+        "treasuryHint": "Receives the raised SOL. Empty = your connected wallet. A Squads vault is recommended."
+      }
+    }
   },
   "admin": {
     "title": "Admin Control Center",
@@ -1924,7 +2040,7 @@
         },
         "notDo": {
           "h": "What OZRAN does not do",
-          "body": "OZRAN does not hold user funds, does not run a token sale contract today, does not lock or verify liquidity locks, and does not rate tokens as safe or unsafe. Wallet analysis describes public on-chain activity and does not identify people."
+          "body": "OZRAN does not hold user funds, does not lock or verify liquidity locks, and does not rate tokens as safe or unsafe. Project sales run only through the OZRAN sale program, which is on Devnet until an independent audit. Wallet analysis describes public on-chain activity and does not identify people."
         },
         "community": {
           "h": "Community",
@@ -1967,7 +2083,7 @@
         "token_creation": "A fixed SOL amount added as a separate transfer instruction to the creation transaction. Shown before you sign.",
         "trading_bps": "No OZRAN fee is added to Jupiter swaps or limit orders. Route and DEX fees set by Jupiter and the pools still apply.",
         "launchpad_listing": "Submitting a project is free.",
-        "launchpad_raise_bps": "No sale contract is active, so no raise fee exists.",
+        "launchpad_raise_bps": "The sale program charges no fee. OZRAN takes nothing from raised funds.",
         "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing."
       },
       "rentNote": "Creating accounts on Solana requires a refundable or non-refundable rent deposit depending on the account. Rent is paid to the account, not to OZRAN."
@@ -2098,7 +2214,7 @@
           },
           "launchpad": {
             "h": "Launchpad listings",
-            "body": "Project information is written by the projects. OZRAN does not run a sale contract and does not accept contributions. Never send funds to an address because it appears in a listing or a message."
+            "body": "Project information is written by the projects. Sales run only through the OZRAN sale program, currently on Devnet (test tokens with no value); Mainnet sales stay closed until an independent audit. Never send funds to an address because it appears in a listing or a message."
           },
           "trading": {
             "h": "Trading and slippage",
@@ -2358,7 +2474,7 @@
             },
             "sales": {
               "h": "Contributions",
-              "body": "OZRAN does not operate a sale contract yet, so contributions, claims and refunds are disabled. Launch parameters on a listing are the project's published plan. A sale program will be enabled only after an independent audit."
+              "body": "Approved projects can open a fixed-price sale in SOL on the OZRAN sale program. The creator deposits hard cap × price in tokens; contributions are held by the program, not by OZRAN or the project. If the soft cap is reached, anyone can finalize: SOL goes to the project treasury and buyers claim tokens on the published unlock schedule. If the soft cap is missed or the sale is cancelled, every buyer can take a full refund. The program has no admin key and charges no fee. It runs on Devnet only; Mainnet sales open only after an independent audit."
             },
             "liquidity": {
               "h": "Liquidity",

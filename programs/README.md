@@ -30,7 +30,7 @@ Limits: sale ≤ 90 days, cliff + vesting ≤ 4 years, and some unlock must even
 - Payouts go to **associated token accounts** created on demand, so nobody can block `finalize` by closing a destination.
 - The treasury can be any wallet or PDA, including a Squads vault (recommended).
 - Only the classic SPL Token program is supported for both mints (no Token-2022 transfer fees or hooks).
-- Program ID `35KvvHfoap8upxXE9KHgEowTNitT1QNSP4EprMDHUjjU`. Its keypair is **not** in the repository. To use your own,
+- Program ID `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3`. Its keypair is **not** in the repository. To use your own,
   run `anchor keys sync` (updates `declare_id!` and `Anchor.toml`).
 
 ## Tests

@@ -502,7 +502,7 @@
       },
       "q6": {
         "q": "¿Puedo contribuir hoy en los lanzamientos?",
-        "a": "El descubrimiento de proyectos y la información de lanzamientos ya están disponibles. Las contribuciones, reclamos y reembolsos on-chain seguirán desactivados hasta que el programa de venta haya sido auditado de forma independiente."
+        "a": "El descubrimiento de proyectos y la información de lanzamiento ya están activos. Las ventas on-chain (aportar, reclamar, reembolsar) funcionan en Devnet para pruebas. En Mainnet siguen cerradas hasta que el programa de venta tenga una auditoría independiente."
       }
     }
   },
@@ -1519,8 +1519,8 @@
         "description": "Consulta los pools DEX en vivo de un token de Solana."
       }
     },
-    "noSalesTitle": "Las contribuciones no están habilitadas",
-    "noSales": "OZRAN todavía no opera un contrato de venta de tokens, así que no se pueden enviar fondos a través de OZRAN. Los detalles de lanzamiento que ves son planes publicados por cada proyecto. Nunca envíes fondos a una dirección solo porque aparezca en un listado.",
+    "noSalesTitle": "Las ventas on-chain solo están en Devnet",
+    "noSales": "Las ventas de proyectos usan el programa de launchpad de OZRAN, por ahora solo en Devnet. En Mainnet no se puede enviar nada a través de OZRAN hasta que el programa tenga una auditoría independiente. Nunca envíes fondos a una dirección solo porque aparece en un listado.",
     "search": "Busca por nombre o símbolo",
     "network": "Red",
     "allNetworks": "Todas las redes",
@@ -1693,7 +1693,123 @@
     "termsPoints": "Estás autorizado a actuar en nombre de este proyecto. Todo lo que aparece en la página es exacto. La aprobación no es un respaldo ni una auditoría. Eres responsable de la legalidad de tu token y de cualquier venta.",
     "termsAccept": "He leído y acepto los <terms>Términos de proyectos del Launchpad</terms> y la <aup>Política de uso aceptable</aup>.",
     "termsConfirm": "Aceptar y enviar",
-    "termsAccepted": "Términos aceptados el {date}"
+    "termsAccepted": "Términos aceptados el {date}",
+    "sale": {
+      "title": "Venta de tokens",
+      "price": "1 SOL = {n} {symbol}",
+      "raised": "Recaudado",
+      "softCap": "Soft cap",
+      "softCapAt": "Soft cap: {v} SOL. Si no se alcanza al final, todos pueden pedir un reembolso completo.",
+      "contributors": "Participantes",
+      "limits": "Por wallet",
+      "startsIn": "Empieza en",
+      "endsIn": "Termina en",
+      "dhm": "{d}d {h}h {m}m",
+      "hm": "{h}h {m}m {s}s",
+      "vesting": "Desbloqueo",
+      "vestingShort": "{tge}% en TGE · cliff {cliff}d · {days}d lineal",
+      "connectToJoin": "Conecta una wallet para participar. Tú firmas cada paso en tu wallet.",
+      "yourContribution": "Tu aporte",
+      "yourTokens": "Tus {symbol}",
+      "claimable": "Reclamable ahora",
+      "claimed": "Reclamado: {v}",
+      "refunded": "Reembolsado",
+      "amount": "Cantidad (SOL)",
+      "amountHint": "Mín. {min} SOL · aún puedes aportar hasta {max} SOL",
+      "youGet": "Recibes unos {n} {symbol}",
+      "amountErr": {
+        "min": "Por debajo del aporte mínimo",
+        "room": "Más de lo que queda en la venta",
+        "wallet": "Más que tu límite por wallet"
+      },
+      "contribute": "Aportar",
+      "finalize": "Finalizar venta",
+      "finalizeNote": "La venta terminó con éxito. Cualquiera puede finalizarla: el SOL recaudado va a la tesorería del proyecto y se abren los reclamos.",
+      "claim": "Reclamar tokens",
+      "refund": "Pedir reembolso",
+      "cancel": "Cancelar venta",
+      "cancelConfirm": "¿Cancelar esta venta? Todos los participantes podrán pedir un reembolso completo y tú podrás recuperar tus tokens depositados. No se puede deshacer.",
+      "reclaim": "Recuperar depósito",
+      "confirmTitle": "Confirmar aporte",
+      "confirmDesc": "Revisa los datos. Tu wallet mostrará la transacción exacta antes de aprobar.",
+      "youPay": "Pagas",
+      "youReceive": "Tu asignación",
+      "escrow": "Dónde van los fondos",
+      "escrowDesc": "Los guarda el programa de venta hasta que termina, no OZRAN ni el proyecto",
+      "confirmRisk": "Este programa aún no tiene una auditoría independiente. Usa solo montos que puedas permitirte perder. OZRAN no respalda ningún proyecto.",
+      "approveInWallet": "Aprobar en la wallet",
+      "back": "Atrás",
+      "view": "Ver",
+      "pending": "Enviado. Esperando confirmación…",
+      "done": {
+        "contribute": "Aporte confirmado",
+        "finalize": "Venta finalizada",
+        "claim": "Tokens reclamados",
+        "refund": "Reembolso enviado a tu wallet",
+        "cancel": "Venta cancelada",
+        "reclaim": "Depósito devuelto",
+        "created": "Venta creada y vinculada al proyecto"
+      },
+      "err": {
+        "rejected": "Rechazaste la solicitud en tu wallet.",
+        "insufficient": "No hay SOL suficiente para esta cantidad más comisiones.",
+        "priceRange": "El precio está fuera de rango. Prueba con menos decimales.",
+        "token2022": "Este programa solo admite tokens SPL clásicos (no Token-2022).",
+        "freeze": "El mint aún tiene autoridad de congelación. Revócala antes de crear una venta.",
+        "deposit": "Tu wallet debe tener {n} {symbol} para financiar la venta (hard cap × precio).",
+        "attachLater": "La venta se creó on-chain ({address}) pero aún no se pudo vincular. Recarga la página y vuelve a intentarlo."
+      },
+      "invalid": {
+        "price": "Introduce un precio válido",
+        "priceRange": "El precio está fuera de rango",
+        "caps": "El hard cap debe ser mayor que cero y al menos igual al soft cap",
+        "limits": "Revisa los límites por wallet (mín ≤ máx ≤ hard cap)",
+        "schedule": "El fin debe ser posterior al inicio, en el futuro y dentro de 90 días",
+        "vesting": "Revisa el desbloqueo: TGE 0–100%; si es menor de 100%, define un cliff o un vesting"
+      },
+      "phase": {
+        "upcoming": "Próxima",
+        "live": "En curso",
+        "soldOut": "Agotada",
+        "succeeded": "Terminada con éxito",
+        "failed": "Terminada sin soft cap",
+        "cancelled": "Cancelada",
+        "finalized": "Finalizada"
+      },
+      "riskTitle": "Red de prueba, programa sin auditar",
+      "risk": "Las ventas usan el programa de launchpad de OZRAN en {network}. Tú firmas cada transacción en tu wallet. El programa no tiene clave de administrador, pero aún no está auditado.",
+      "mainnetOffTitle": "Las ventas aún no están abiertas en Mainnet",
+      "mainnetOff": "Las ventas on-chain se abrirán en Mainnet solo después de una auditoría independiente del programa. Hasta entonces no se puede enviar nada a través de OZRAN en Mainnet.",
+      "notDeployedTitle": "El programa de venta aún no está activo",
+      "notDeployed": "El programa de launchpad aún no se ha desplegado en {network}, así que no puede haber ventas. Dirección del programa:",
+      "noneTitle": "Sin venta on-chain",
+      "none": "Este proyecto no ha abierto una venta on-chain. Nunca envíes fondos a una dirección solo porque aparece en un listado.",
+      "ownerNeedsMint": "Añade la dirección mint de tu token y consigue la aprobación del proyecto para crear una venta.",
+      "ownerNeedsApproval": "Tu proyecto debe estar aprobado para crear una venta.",
+      "createTitle": "Crear venta on-chain",
+      "createDesc": "Venta a precio fijo en SOL en {network}. Los tokens quedan bloqueados en el programa; si no se alcanza el soft cap, los compradores reciben un reembolso completo.",
+      "createFormDesc": "Estos parámetros se escriben on-chain y no se pueden cambiar después.",
+      "create": "Configurar venta",
+      "createSign": "Crear y firmar",
+      "createNote": "El depósito pasa de tu wallet a la bóveda de la venta. Los tokens no vendidos solo se recuperan si la venta se cancela o no alcanza el soft cap.",
+      "depositPreview": "Depósito necesario: {n} {symbol}",
+      "f": {
+        "price": "Tokens por 1 SOL ({symbol})",
+        "softCap": "Soft cap (SOL)",
+        "hardCap": "Hard cap (SOL)",
+        "min": "Mín. por wallet (SOL)",
+        "max": "Máx. por wallet (SOL)",
+        "maxHint": "Vacío = hard cap",
+        "start": "Inicio",
+        "end": "Fin",
+        "endHint": "Máx. 90 días",
+        "tge": "Desbloqueado en TGE (%)",
+        "cliff": "Cliff (días)",
+        "vesting": "Vesting (días)",
+        "treasury": "Wallet de tesorería",
+        "treasuryHint": "Recibe el SOL recaudado. Vacío = tu wallet conectada. Se recomienda una bóveda Squads."
+      }
+    }
   },
   "admin": {
     "title": "Centro de administración",
@@ -1924,7 +2040,7 @@
         },
         "notDo": {
           "h": "Lo que OZRAN no hace",
-          "body": "OZRAN no custodia fondos de usuarios, hoy no opera un contrato de venta de tokens, no bloquea liquidez ni verifica bloqueos de liquidez y no califica tokens como seguros o inseguros. El análisis de wallets describe actividad pública on-chain y no identifica a personas."
+          "body": "OZRAN no custodia fondos de usuarios, no bloquea ni verifica bloqueos de liquidez y no califica tokens como seguros o inseguros. Las ventas de proyectos solo usan el programa de venta de OZRAN, que está en Devnet hasta una auditoría independiente. El análisis de wallets describe actividad pública on-chain y no identifica personas."
         },
         "community": {
           "h": "Comunidad",
@@ -1967,7 +2083,7 @@
         "token_creation": "Un importe fijo en SOL que se añade como instrucción de transferencia independiente a la transacción de creación. Se muestra antes de firmar.",
         "trading_bps": "OZRAN no añade ninguna comisión a los swaps ni a las órdenes límite de Jupiter. Siguen aplicándose las comisiones de ruta y DEX que fijan Jupiter y los pools.",
         "launchpad_listing": "Enviar un proyecto es gratis.",
-        "launchpad_raise_bps": "No hay ningún contrato de venta activo, así que no existe comisión de recaudación.",
+        "launchpad_raise_bps": "El programa de venta no cobra comisión. OZRAN no toma nada de los fondos recaudados.",
         "treasury_service_bps": "Las bóvedas multifirma de Squads no tienen comisión de OZRAN. El programa de Squads puede cobrar su propia comisión de creación, que se muestra antes de firmar."
       },
       "rentNote": "Crear cuentas en Solana requiere un depósito de renta, reembolsable o no según la cuenta. La renta se paga a la cuenta, no a OZRAN."
@@ -2098,7 +2214,7 @@
           },
           "launchpad": {
             "h": "Listados del Launchpad",
-            "body": "La información de cada proyecto la redacta el propio proyecto. OZRAN no opera un contrato de venta ni acepta contribuciones. Nunca envíes fondos a una dirección porque aparezca en un listado o un mensaje."
+            "body": "La información de los proyectos la escriben los propios proyectos. Las ventas solo usan el programa de venta de OZRAN, por ahora en Devnet (tokens de prueba sin valor); las ventas en Mainnet siguen cerradas hasta una auditoría independiente. Nunca envíes fondos a una dirección solo porque aparece en un listado o un mensaje."
           },
           "trading": {
             "h": "Trading y slippage",
@@ -2358,7 +2474,7 @@
             },
             "sales": {
               "h": "Contribuciones",
-              "body": "OZRAN todavía no opera un contrato de venta, así que las contribuciones, los reclamos y los reembolsos están desactivados. Los parámetros de lanzamiento de un listado son el plan publicado por el proyecto. Un programa de venta solo se habilitará tras una auditoría independiente."
+              "body": "Los proyectos aprobados pueden abrir una venta a precio fijo en SOL con el programa de venta de OZRAN. El creador deposita hard cap × precio en tokens; los aportes los guarda el programa, no OZRAN ni el proyecto. Si se alcanza el soft cap, cualquiera puede finalizar: el SOL va a la tesorería del proyecto y los compradores reclaman tokens según el calendario de desbloqueo publicado. Si no se alcanza el soft cap o se cancela la venta, cada comprador puede pedir un reembolso completo. El programa no tiene clave de administrador ni cobra comisión. Funciona solo en Devnet; las ventas en Mainnet se abrirán solo tras una auditoría independiente."
             },
             "liquidity": {
               "h": "Liquidez",

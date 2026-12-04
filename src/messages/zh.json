@@ -502,7 +502,7 @@
       },
       "q6": {
         "q": "现在可以参与项目发行吗？",
-        "a": "项目发现和发行信息已上线。在发售程序通过独立审计之前，链上认购、领取和退款功能保持停用。"
+        "a": "项目发现和发行信息已上线。链上销售（出资、领取、退款）可在 Devnet 上测试。在销售程序通过独立审计之前，主网上保持关闭。"
       }
     }
   },
@@ -1519,8 +1519,8 @@
         "description": "查询 Solana 代币的实时 DEX 流动性池。"
       }
     },
-    "noSalesTitle": "认购功能未启用",
-    "noSales": "OZRAN 目前尚未运行代币发售合约，因此无法通过 OZRAN 发送任何资金。这里显示的发行详情是各项目自行发布的计划。切勿因为某个地址出现在项目页面上就向其转账。",
+    "noSalesTitle": "链上销售目前仅在 Devnet",
+    "noSales": "项目销售通过 OZRAN 发射台程序进行，目前仅在 Devnet 上。在程序通过独立审计之前，主网上无法通过 OZRAN 发送任何资金。切勿因为某个地址出现在列表中就向其转账。",
     "search": "按名称或代号搜索",
     "network": "网络",
     "allNetworks": "全部网络",
@@ -1693,7 +1693,123 @@
     "termsPoints": "你有权代表该项目行事。页面上的所有内容均准确无误。获批不代表背书或审计。你需对代币及任何销售的合法性负责。",
     "termsAccept": "我已阅读并接受<terms>《Launchpad 项目条款》</terms>和<aup>《可接受使用政策》</aup>。",
     "termsConfirm": "接受并提交",
-    "termsAccepted": "已于 {date} 接受条款"
+    "termsAccepted": "已于 {date} 接受条款",
+    "sale": {
+      "title": "代币销售",
+      "price": "1 SOL = {n} {symbol}",
+      "raised": "已募集",
+      "softCap": "软顶",
+      "softCapAt": "软顶：{v} SOL。结束时未达到软顶，所有人可全额退款。",
+      "contributors": "参与者",
+      "limits": "每个钱包",
+      "startsIn": "距开始",
+      "endsIn": "距结束",
+      "dhm": "{d}天 {h}时 {m}分",
+      "hm": "{h}时 {m}分 {s}秒",
+      "vesting": "解锁",
+      "vestingShort": "TGE {tge}% · 锁定 {cliff} 天 · {days} 天线性",
+      "connectToJoin": "连接钱包即可参与。每一步都由你在钱包中亲自签名。",
+      "yourContribution": "你的出资",
+      "yourTokens": "你的 {symbol}",
+      "claimable": "当前可领取",
+      "claimed": "已领取：{v}",
+      "refunded": "已退款",
+      "amount": "金额（SOL）",
+      "amountHint": "最少 {min} SOL · 你还可追加最多 {max} SOL",
+      "youGet": "你将获得约 {n} {symbol}",
+      "amountErr": {
+        "min": "低于最低出资额",
+        "room": "超过销售剩余额度",
+        "wallet": "超过每个钱包上限"
+      },
+      "contribute": "参与",
+      "finalize": "完成销售",
+      "finalizeNote": "销售已成功结束。任何人都可以完成它：募集的 SOL 转入项目金库，并开放领取。",
+      "claim": "领取代币",
+      "refund": "申请退款",
+      "cancel": "取消销售",
+      "cancelConfirm": "确定取消此销售？所有参与者都可全额退款，你可以取回存入的代币。此操作无法撤销。",
+      "reclaim": "取回存入代币",
+      "confirmTitle": "确认出资",
+      "confirmDesc": "请核对信息。批准前，你的钱包会显示具体交易。",
+      "youPay": "你支付",
+      "youReceive": "你的分配",
+      "escrow": "资金去向",
+      "escrowDesc": "在结束前由销售程序托管，而非 OZRAN 或项目方",
+      "confirmRisk": "该程序尚未经过独立审计。请仅使用你能承受损失的金额。OZRAN 不为任何项目背书。",
+      "approveInWallet": "在钱包中批准",
+      "back": "返回",
+      "view": "查看",
+      "pending": "已发送，等待确认…",
+      "done": {
+        "contribute": "出资已确认",
+        "finalize": "销售已完成",
+        "claim": "代币已领取",
+        "refund": "退款已发送到你的钱包",
+        "cancel": "销售已取消",
+        "reclaim": "存入代币已退回",
+        "created": "销售已创建并关联到项目"
+      },
+      "err": {
+        "rejected": "你在钱包中拒绝了请求。",
+        "insufficient": "SOL 不足以支付此金额和手续费。",
+        "priceRange": "价格超出范围，请减少小数位。",
+        "token2022": "此销售程序仅支持经典 SPL 代币（不支持 Token-2022）。",
+        "freeze": "该代币仍有冻结权限。请先撤销后再创建销售。",
+        "deposit": "你的钱包需持有 {n} {symbol} 用于销售（硬顶 × 价格）。",
+        "attachLater": "销售已在链上创建（{address}），但暂未关联。请刷新页面重试。"
+      },
+      "invalid": {
+        "price": "请输入有效价格",
+        "priceRange": "价格超出范围",
+        "caps": "硬顶必须大于零且不低于软顶",
+        "limits": "请检查每个钱包限额（最小 ≤ 最大 ≤ 硬顶）",
+        "schedule": "结束时间须晚于开始时间、在未来且不超过 90 天",
+        "vesting": "请检查解锁：TGE 0–100%；低于 100% 时需设置锁定期或线性期"
+      },
+      "phase": {
+        "upcoming": "即将开始",
+        "live": "进行中",
+        "soldOut": "已售罄",
+        "succeeded": "已结束（成功）",
+        "failed": "已结束（未达软顶）",
+        "cancelled": "已取消",
+        "finalized": "已完成"
+      },
+      "riskTitle": "测试网络，程序未审计",
+      "risk": "销售通过 {network} 上的 OZRAN 发射台程序运行。每笔交易都由你在钱包中签名。该程序没有管理员密钥，但尚未经过审计。",
+      "mainnetOffTitle": "主网暂未开放销售",
+      "mainnetOff": "链上销售只有在程序通过独立审计后才会在主网开放。在此之前，主网上无法通过 OZRAN 发送任何资金。",
+      "notDeployedTitle": "销售程序尚未上线",
+      "notDeployed": "发射台程序尚未部署到 {network}，因此无法进行销售。程序地址：",
+      "noneTitle": "暂无链上销售",
+      "none": "该项目尚未开启链上销售。切勿因为某个地址出现在列表中就向其转账。",
+      "ownerNeedsMint": "请添加代币的 mint 地址并通过项目审核后创建销售。",
+      "ownerNeedsApproval": "项目需通过审核后才能创建销售。",
+      "createTitle": "创建链上销售",
+      "createDesc": "{network} 上以 SOL 计价的固定价格销售。代币锁定在程序中；若未达软顶，买家可全额退款。",
+      "createFormDesc": "这些参数将写入链上，之后无法修改。",
+      "create": "设置销售",
+      "createSign": "创建并签名",
+      "createNote": "存入的代币会从你的钱包转入销售金库。只有在销售取消或未达软顶时，才能取回未售出的代币。",
+      "depositPreview": "需存入：{n} {symbol}",
+      "f": {
+        "price": "每 1 SOL 兑换代币数（{symbol}）",
+        "softCap": "软顶（SOL）",
+        "hardCap": "硬顶（SOL）",
+        "min": "每钱包最少（SOL）",
+        "max": "每钱包最多（SOL）",
+        "maxHint": "留空 = 硬顶",
+        "start": "开始",
+        "end": "结束",
+        "endHint": "最长 90 天",
+        "tge": "TGE 解锁（%）",
+        "cliff": "锁定期（天）",
+        "vesting": "线性解锁（天）",
+        "treasury": "金库钱包",
+        "treasuryHint": "接收募集的 SOL。留空 = 当前连接的钱包。建议使用 Squads 金库。"
+      }
+    }
   },
   "admin": {
     "title": "管理中心",
@@ -1924,7 +2040,7 @@
         },
         "notDo": {
           "h": "OZRAN 不做什么",
-          "body": "OZRAN 不持有用户资金，目前不运行代币发售合约，不锁定流动性也不验证流动性锁定，也不会将代币评为安全或不安全。钱包分析描述的是公开的链上活动，不识别具体个人。"
+          "body": "OZRAN 不托管用户资金，不锁定也不验证流动性锁定，也不会将代币评为安全或不安全。项目销售仅通过 OZRAN 销售程序进行，在独立审计之前仅在 Devnet 上运行。钱包分析描述的是公开的链上活动，不识别个人身份。"
         },
         "community": {
           "h": "社区",
@@ -1967,7 +2083,7 @@
         "token_creation": "一笔固定的 SOL 金额，以单独的转账指令加入创建交易中。签名前会显示。",
         "trading_bps": "OZRAN 不会对 Jupiter 兑换或限价单额外收费。Jupiter 和各流动性池设定的路由及 DEX 费用仍然适用。",
         "launchpad_listing": "提交项目是免费的。",
-        "launchpad_raise_bps": "目前没有生效的发售合约，因此不存在募资费。",
+        "launchpad_raise_bps": "销售程序不收取任何费用。OZRAN 不从募集资金中收取任何款项。",
         "treasury_service_bps": "Squads 多签金库不收取 OZRAN 费用。Squads 程序可能收取其自身的创建费用，签名前会显示。"
       },
       "rentNote": "在 Solana 上创建账户需要缴纳租金押金，根据账户类型可退还或不可退还。租金支付给账户本身，而不是 OZRAN。"
@@ -2098,7 +2214,7 @@
           },
           "launchpad": {
             "h": "Launchpad 项目",
-            "body": "项目信息由项目方撰写。OZRAN 不运行发售合约，也不接受认购资金。切勿因为某个地址出现在项目页面或消息中就向其转账。"
+            "body": "项目信息由项目方撰写。销售仅通过 OZRAN 销售程序进行，目前仅在 Devnet（无价值的测试代币）；在独立审计之前，主网销售保持关闭。切勿因为某个地址出现在列表或消息中就向其转账。"
           },
           "trading": {
             "h": "交易与滑点",
@@ -2358,7 +2474,7 @@
             },
             "sales": {
               "h": "认购",
-              "body": "OZRAN 目前尚未运行发售合约，因此认购、领取和退款功能均已停用。项目页面上的发行参数是项目方发布的计划。发售程序只会在通过独立审计后启用。"
+              "body": "通过审核的项目可以在 OZRAN 销售程序上开启以 SOL 计价的固定价格销售。项目方存入“硬顶 × 价格”的代币；出资由程序托管，而非 OZRAN 或项目方。达到软顶后，任何人都可以完成销售：SOL 转入项目金库，买家按公布的解锁计划领取代币。未达软顶或销售被取消时，每位买家都可全额退款。该程序没有管理员密钥，也不收取费用。目前仅在 Devnet 运行；主网销售只有在独立审计后才会开放。"
             },
             "liquidity": {
               "h": "流动性",

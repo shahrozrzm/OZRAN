@@ -19,6 +19,7 @@ import { launchPhase } from "@/lib/launchpad/schema";
 import type { MarketPair, MarketToken } from "@/lib/market/types";
 import { PhaseBadge, ProjectLogo } from "./project-card";
 import { LaunchEditor } from "./launch-editor";
+import { OnchainSale } from "./onchain-sale";
 import { acceptedInfo, STATUS_TONE, type ProjectView } from "./types";
 import { LAUNCHPAD_TERMS_VERSION } from "@/lib/launchpad/terms";
 
@@ -130,7 +131,7 @@ export function ProjectDetail({ id }: { id: string }) {
         </TabsContent>
 
         <TabsContent value="sale" className="mt-4 grid gap-4">
-          <Notice tone="signal" title={t("noSalesTitle")}>{t("noSales")}</Notice>
+          <OnchainSale project={p} isOwner={!!isOwner} tokenDecimals={token?.mint?.decimals ?? null} />
           {!launch ? <EmptyState icon={<CalendarClock className="size-5" />} title={t("noLaunch")} /> : <LaunchSummary launch={launch} tokenDecimals={token?.mint?.decimals ?? null} symbol={p.tokenSymbol} locale={locale} />}
         </TabsContent>
 

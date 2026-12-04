@@ -1,0 +1,326 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { PublicKey } from "@solana/web3.js";
+import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { toast } from "sonner";
+import { Ban, Coins, Flag, Gift, Rocket, ShieldAlert, Undo2, Wallet as WalletIcon } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Field, Input } from "@/components/ui/input";
+import { Address, Notice, Skeleton, Stat } from "@/components/ui/misc";
+import { WalletButton } from "@/components/shell/wallet-button";
+import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
+import { useApi } from "@/lib/client/use-fetch";
+import { api } from "@/lib/client/api";
+import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { explorerUrl } from "@/lib/solana/constants";
+import { cn, formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
+import {
+  buildCancel, buildClaim, buildContribute, buildFinalize, buildInitializeSale, buildReclaimDeposit, buildRefund,
+  canFinalize, canRefund, contributionPda, salePhase, decodeContribution, tokensFor, validateParams, vested,
+  type ContributionState, type SalePhase, type SaleState,
+} from "@/lib/launchpad/program";
+import type { ProjectView } from "./types";
+
+type SaleJson = Record<string, string | number | boolean> & { phase: SalePhase };
+type SaleRes = { programId: string; network: "devnet" | "mainnet"; enabled: boolean; deployed: boolean; sale: SaleJson | null; now: number };
+const SOL = 9;
+
+/** Rebuild typed sale state from the API's JSON (bigints arrive as strings). */
+function fromJson(j: SaleJson): SaleState {
+  const k = (x: unknown) => new PublicKey(String(x));
+  const b = (x: unknown) => BigInt(String(x));
+  return {
+    address: k(j.address), creator: k(j.creator), saleId: b(j.saleId), tokenMint: k(j.tokenMint), quoteMint: k(j.quoteMint), treasury: k(j.treasury),
+    rateNum: b(j.rateNum), rateDen: b(j.rateDen), softCap: b(j.softCap), hardCap: b(j.hardCap), minContribution: b(j.minContribution), maxPerWallet: b(j.maxPerWallet),
+    startTs: Number(j.startTs), endTs: Number(j.endTs), tgeBps: Number(j.tgeBps), cliffSeconds: Number(j.cliffSeconds), vestingSeconds: Number(j.vestingSeconds),
+    tokensDeposited: b(j.tokensDeposited), totalRaised: b(j.totalRaised), contributors: Number(j.contributors), finalized: !!j.finalized, finalizedTs: Number(j.finalizedTs),
+    cancelled: !!j.cancelled, depositReclaimed: !!j.depositReclaimed,
+  };
+}
+
+function useNow(ms = 1000) {
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => { const id = setInterval(() => setNow(Math.floor(Date.now() / 1000)), ms); return () => clearInterval(id); }, [ms]);
+  return now;
+}
+
+function errKey(m: string) {
+  if (/reject/i.test(m)) return "rejected";
+  if (m === "INSUFFICIENT_FUNDS") return "insufficient";
+  return null;
+}
+
+export function OnchainSale({ project, isOwner, tokenDecimals }: { project: ProjectView; isOwner: boolean; tokenDecimals: number | null }) {
+  const t = useTranslations("launchpad.sale");
+  const { data, loading, refresh } = useApi<SaleRes>(`/api/projects/${project.id}/sale`, { refreshMs: 20_000 });
+  if (loading && !data) return <Skeleton className="h-56" />;
+  if (!data) return null;
+  if (!data.enabled) return <Notice tone="warning" icon={<ShieldAlert />} title={t("mainnetOffTitle")}>{t("mainnetOff")}</Notice>;
+  const risk = <Notice tone="warning" icon={<ShieldAlert />} title={t("riskTitle")}>{t("risk", { network: data.network })}</Notice>;
+  if (data.sale) return <>{risk}<SaleCard json={data.sale} network={data.network} symbol={project.tokenSymbol} decimals={tokenDecimals} onChanged={refresh} /></>;
+  if (!data.deployed) return <Notice tone="signal" title={t("notDeployedTitle")}>{t("notDeployed", { network: data.network })} <span className="font-mono text-xs" dir="ltr">{data.programId}</span></Notice>;
+  if (isOwner && project.status === "APPROVED" && project.tokenMint && tokenDecimals != null)
+    return <>{risk}<CreateSale project={project} decimals={tokenDecimals} network={data.network} onDone={refresh} /></>;
+  return <Notice tone="signal" title={t("noneTitle")}>{isOwner ? t(project.tokenMint ? "ownerNeedsApproval" : "ownerNeedsMint") : t("none")}</Notice>;
+}
+
+function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJson; network: "devnet" | "mainnet"; symbol: string; decimals: number | null; onChanged: () => void }) {
+  const t = useTranslations("launchpad.sale");
+  const locale = useLocale();
+  const { connection } = useConnection();
+  const wallet = useWallet();
+  const now = useNow();
+  const s = fromJson(json);
+  const phase = salePhase(s, now);
+  const dec = decimals ?? 0;
+  const [mine, setMine] = useState<ContributionState | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [amount, setAmount] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const me = wallet.publicKey;
+  const sol = (x: bigint) => formatNumber(Number(fromBaseUnits(x, SOL)), locale, { maxFrac: 4 });
+  const tok = (x: bigint) => formatNumber(Number(fromBaseUnits(x, dec)), locale, { compact: x > 10n ** BigInt(dec + 6), maxFrac: 2 });
+
+  useEffect(() => {
+    let off = false;
+    if (!me) { Promise.resolve().then(() => { if (!off) setMine(null); }); return () => { off = true; }; }
+    connection.getAccountInfo(contributionPda(s.address, me), "confirmed").then((a) => { if (!off) setMine(a ? decodeContribution(a.data) : null); }).catch(() => {});
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch when the sale's raised total changes (after any action)
+  }, [me?.toBase58(), json.totalRaised, json.finalized, json.cancelled, connection]);
+
+  const pct = s.hardCap > 0n ? Number((s.totalRaised * 10_000n) / s.hardCap) / 100 : 0;
+  const softPct = s.hardCap > 0n ? Number((s.softCap * 10_000n) / s.hardCap) / 100 : 0;
+  const entitlement = mine ? tokensFor(mine.amount, s.rateNum, s.rateDen) : 0n;
+  const unlocked = mine && s.finalized ? vested(entitlement, s.tgeBps, s.finalizedTs, s.cliffSeconds, s.vestingSeconds, now) : 0n;
+  const claimable = mine ? unlocked - mine.claimed : 0n;
+  const isCreator = !!me && me.equals(s.creator);
+  const perSol = tokensFor(10n ** BigInt(SOL), s.rateNum, s.rateDen);
+  const left = (secs: number) => {
+    const d = Math.floor(secs / 86_400), h = Math.floor((secs % 86_400) / 3600), mnt = Math.floor((secs % 3600) / 60);
+    return d ? t("dhm", { d, h, m: mnt }) : t("hm", { h, m: mnt, s: secs % 60 });
+  };
+
+  let lamports: bigint | null = null;
+  try { lamports = amount ? toBaseUnits(amount, SOL) : null; } catch { lamports = null; }
+  const room = s.hardCap - s.totalRaised;
+  const walletRoom = s.maxPerWallet - (mine?.amount ?? 0n);
+  const amountErr = lamports == null ? null : lamports <= 0n ? "min" : lamports > room ? "room" : lamports > walletRoom ? "wallet" : lamports < s.minContribution && lamports !== room ? "min" : null;
+
+  async function run(kind: string, ixs: Parameters<typeof sendWithWallet>[2]) {
+    setBusy(kind);
+    try {
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
+      const ok = await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
+      toast.success(t(ok ? `done.${kind}` : "pending"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, network), "_blank", "noopener") } });
+      setConfirmOpen(false);
+      setAmount("");
+      onChanged();
+    } catch (e) {
+      const m = (e as Error).message;
+      const k = errKey(m);
+      toast.error(k ? t(`err.${k}`) : m.slice(0, 240));
+    } finally { setBusy(null); }
+  }
+
+  const PHASE_TONE: Record<SalePhase, "neutral" | "signal" | "positive" | "negative" | "warning"> = { upcoming: "signal", live: "positive", soldOut: "positive", succeeded: "positive", failed: "negative", cancelled: "warning", finalized: "neutral" };
+
+  return (
+    <Card data-testid="onchain-sale">
+      <CardHeader>
+        <div>
+          <CardTitle className="flex items-center gap-2">{t("title")} <Badge tone={PHASE_TONE[phase]}>{t(`phase.${phase}`)}</Badge></CardTitle>
+          <CardDescription className="mt-1">{t("price", { n: tok(perSol), symbol })}</CardDescription>
+        </div>
+        <Address value={s.address.toBase58()} href={explorerUrl("address", s.address.toBase58(), network)} />
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div>
+          <div className="mb-2 flex items-end justify-between gap-3">
+            <p className="font-display text-2xl font-semibold tabular" dir="ltr">{sol(s.totalRaised)} <span className="text-sm text-fg-muted">/ {sol(s.hardCap)} SOL</span></p>
+            <p className="text-sm tabular text-fg-muted">{pct.toFixed(1)}%</p>
+          </div>
+          <div className="relative h-2.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("raised")}>
+            <div className="h-full rounded-full bg-metal transition-[width] duration-700" style={{ width: `${Math.min(pct, 100)}%` }} />
+            {s.softCap > 0n && <span className="absolute inset-y-0 w-0.5 bg-fg/70" style={{ insetInlineStart: `${softPct}%` }} title={t("softCap")} />}
+          </div>
+          <p className="mt-1.5 text-xs text-fg-subtle">{t("softCapAt", { v: sol(s.softCap) })}</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Stat label={t("contributors")} value={formatNumber(s.contributors, locale)} />
+          <Stat label={t("limits")} value={<span className="text-base" dir="ltr">{sol(s.minContribution)}–{sol(s.maxPerWallet)} SOL</span>} />
+          <Stat label={phase === "upcoming" ? t("startsIn") : t("endsIn")} value={<span className="text-base">{phase === "upcoming" ? left(s.startTs - now) : phase === "live" ? left(s.endTs - now) : "—"}</span>} />
+          <Stat label={t("vesting")} value={<span className="text-base">{t("vestingShort", { tge: s.tgeBps / 100, cliff: Math.round(s.cliffSeconds / 86_400), days: Math.round(s.vestingSeconds / 86_400) })}</span>} />
+        </div>
+
+        {!me ? (
+          <div className="rounded-2xl border border-border p-4"><p className="mb-3 text-sm text-fg-muted">{t("connectToJoin")}</p><WalletButton /></div>
+        ) : (
+          <div className="space-y-4 rounded-2xl border border-border p-4">
+            {mine && mine.amount > 0n && (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <Stat label={t("yourContribution")} value={<span className="text-base tabular" dir="ltr">{sol(mine.amount)} SOL</span>} />
+                <Stat label={t("yourTokens", { symbol })} value={<span className="text-base tabular">{tok(entitlement)}</span>} />
+                {s.finalized && <Stat label={t("claimable")} value={<span className="text-base tabular">{tok(claimable > 0n ? claimable : 0n)}</span>} sub={<span className="text-fg-subtle">{t("claimed", { v: tok(mine.claimed) })}</span>} />}
+                {mine.refunded && <Badge tone="neutral">{t("refunded")}</Badge>}
+              </div>
+            )}
+
+            {phase === "live" && (
+              <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                <Field label={t("amount")} htmlFor="sale-amt" hint={amountErr ? undefined : lamports ? t("youGet", { n: tok(tokensFor(lamports, s.rateNum, s.rateDen)), symbol }) : t("amountHint", { min: sol(s.minContribution), max: sol(walletRoom > 0n ? walletRoom : 0n) })} error={amountErr ? t(`amountErr.${amountErr}`) : undefined}>
+                  <Input id="sale-amt" value={amount} onChange={(e) => setAmount(e.target.value.replace(",", "."))} inputMode="decimal" placeholder="0.5" dir="ltr" data-testid="sale-amount" />
+                </Field>
+                <Button variant="metal" disabled={!lamports || !!amountErr} onClick={() => setConfirmOpen(true)}><Coins /> {t("contribute")}</Button>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {canFinalize(phase) && <Button loading={busy === "finalize"} onClick={() => run("finalize", buildFinalize({ payer: me, sale: s }))}><Flag /> {t("finalize")}</Button>}
+              {s.finalized && claimable > 0n && <Button variant="metal" loading={busy === "claim"} onClick={() => run("claim", buildClaim({ contributor: me, sale: s }))}><Gift /> {t("claim")}</Button>}
+              {canRefund(phase) && mine && mine.amount > 0n && !mine.refunded && <Button loading={busy === "refund"} onClick={() => run("refund", buildRefund({ contributor: me, sale: s }))}><Undo2 /> {t("refund")}</Button>}
+              {isCreator && !s.finalized && !s.cancelled && now < s.endTs && (
+                <Button variant="ghost" className="text-negative" loading={busy === "cancel"} onClick={() => { if (confirm(t("cancelConfirm"))) void run("cancel", buildCancel({ creator: me, sale: s.address })); }}><Ban /> {t("cancel")}</Button>
+              )}
+              {isCreator && canRefund(phase) && !s.depositReclaimed && <Button variant="secondary" loading={busy === "reclaim"} onClick={() => run("reclaim", buildReclaimDeposit({ creator: me, sale: s }))}><WalletIcon /> {t("reclaim")}</Button>}
+            </div>
+            {canFinalize(phase) && <p className="text-xs text-fg-subtle">{t("finalizeNote")}</p>}
+          </div>
+        )}
+      </CardContent>
+
+      <Dialog open={confirmOpen} onOpenChange={(o) => !busy && setConfirmOpen(o)}>
+        <DialogContent title={t("confirmTitle")} description={t("confirmDesc")}>
+          {lamports != null && (
+            <dl className="grid gap-2 rounded-2xl border border-border p-4 text-sm">
+              <div className="flex justify-between"><dt className="text-fg-muted">{t("youPay")}</dt><dd className="tabular" dir="ltr">{sol(lamports)} SOL</dd></div>
+              <div className="flex justify-between"><dt className="text-fg-muted">{t("youReceive")}</dt><dd className="tabular">{tok(tokensFor(lamports, s.rateNum, s.rateDen))} {symbol}</dd></div>
+              <div className="flex justify-between"><dt className="text-fg-muted">{t("escrow")}</dt><dd className="text-end text-xs text-fg-subtle">{t("escrowDesc")}</dd></div>
+            </dl>
+          )}
+          <Notice tone="warning" className="mt-4">{t("confirmRisk")}</Notice>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setConfirmOpen(false)} disabled={!!busy}>{t("back")}</Button>
+            <Button variant="metal" loading={busy === "contribute"} onClick={() => me && lamports && run("contribute", buildContribute({ contributor: me, sale: s.address, lamports }))} data-testid="sale-confirm">{t("approveInWallet")}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+}
+
+function gcd(a: bigint, b: bigint): bigint { while (b) [a, b] = [b, a % b]; return a; }
+const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
+function CreateSale({ project, decimals, network, onDone }: { project: ProjectView; decimals: number; network: "devnet" | "mainnet"; onDone: () => void }) {
+  const t = useTranslations("launchpad.sale");
+  const { connection } = useConnection();
+  const wallet = useWallet();
+  const { ensureLinked } = useLinkedWallet();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [f, setF] = useState(() => ({
+    price: "", softCap: "", hardCap: "", min: "0.1", max: "", tge: "100", cliff: "0", vesting: "0", treasury: "",
+    start: localInput(new Date(Date.now() + 10 * 60_000)), end: localInput(new Date(Date.now() + 3 * 86_400_000)),
+  }));
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value.replace(",", ".") });
+  const me = wallet.publicKey;
+  const now = useNow(30_000);
+
+  /** Converts the form into program parameters. Price is "tokens per 1 SOL" with up to 6 decimals. */
+  function params() {
+    const p = toBaseUnits(f.price || "0", 6); // price × 1e6
+    let num = p * 10n ** BigInt(decimals);
+    let den = 10n ** BigInt(SOL) * 1_000_000n;
+    const g = gcd(num, den) || 1n;
+    num /= g; den /= g;
+    const MAX = 0xffff_ffff_ffff_ffffn;
+    if (num > MAX || den > MAX) throw new Error(t("err.priceRange"));
+    return {
+      rateNum: num, rateDen: den,
+      softCap: toBaseUnits(f.softCap || "0", SOL), hardCap: toBaseUnits(f.hardCap || "0", SOL),
+      minContribution: toBaseUnits(f.min || "0", SOL), maxPerWallet: toBaseUnits(f.max || f.hardCap || "0", SOL),
+      startTs: Math.floor(new Date(f.start).getTime() / 1000), endTs: Math.floor(new Date(f.end).getTime() / 1000),
+      tgeBps: Math.round(Number(f.tge) * 100), cliffSeconds: Math.round(Number(f.cliff) * 86_400), vestingSeconds: Math.round(Number(f.vesting) * 86_400),
+    };
+  }
+  let preview: { deposit: bigint; err: string | null } = { deposit: 0n, err: null };
+  try {
+    const p = params();
+    preview = { deposit: tokensFor(p.hardCap, p.rateNum, p.rateDen), err: validateParams(p, now) };
+  } catch (e) { preview = { deposit: 0n, err: (e as Error).message === t("err.priceRange") ? "priceRange" : "price" }; }
+
+  async function create() {
+    if (!me || !project.tokenMint) return;
+    setBusy(true);
+    try {
+      await ensureLinked();
+      const mint = new PublicKey(project.tokenMint);
+      const info = await connection.getParsedAccountInfo(mint);
+      if (!info.value || !info.value.owner.equals(TOKEN_PROGRAM_ID)) throw new Error(t("err.token2022"));
+      const parsed = (info.value.data as { parsed?: { info?: { freezeAuthority?: string | null } } }).parsed;
+      if (parsed?.info?.freezeAuthority) throw new Error(t("err.freeze"));
+      const bal = await connection.getTokenAccountBalance(getAssociatedTokenAddressSync(mint, me)).catch(() => null);
+      if (!bal || BigInt(bal.value.amount) < preview.deposit) throw new Error(t("err.deposit", { n: fromBaseUnits(preview.deposit, decimals), symbol: project.tokenSymbol }));
+      const treasury = f.treasury.trim() ? new PublicKey(f.treasury.trim()) : me;
+      const rand = crypto.getRandomValues(new Uint8Array(8));
+      const saleId = new DataView(rand.buffer).getBigUint64(0, true);
+      const { sale, ixs } = buildInitializeSale({ creator: me, tokenMint: mint, treasury, saleId, params: params() });
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
+      await waitForConfirmation(connection, signature, lastValidBlockHeight, 120_000).catch(() => false);
+      for (let i = 0; i < 6; i++) {
+        try { await api(`/api/projects/${project.id}/sale`, { method: "POST", json: { saleAccount: sale.toBase58() } }); break; }
+        catch (e) { if (i === 5) throw new Error(t("err.attachLater", { address: sale.toBase58() })); await new Promise((r) => setTimeout(r, 4000)); void e; }
+      }
+      toast.success(t("done.created"));
+      setOpen(false);
+      onDone();
+    } catch (e) {
+      const m = (e as Error).message;
+      const k = errKey(m);
+      toast.error(k ? t(`err.${k}`) : m.slice(0, 260));
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <Card>
+      <CardHeader><div><CardTitle>{t("createTitle")}</CardTitle><CardDescription className="mt-1">{t("createDesc", { network })}</CardDescription></div></CardHeader>
+      <CardContent>
+        {me ? <Button variant="metal" onClick={() => setOpen(true)} data-testid="create-sale"><Rocket /> {t("create")}</Button> : <WalletButton />}
+      </CardContent>
+      <Dialog open={open} onOpenChange={(o) => !busy && setOpen(o)}>
+        <DialogContent title={t("createTitle")} description={t("createFormDesc")} className="max-w-2xl">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("f.price", { symbol: project.tokenSymbol })} htmlFor="cs-price" className="sm:col-span-2"><Input id="cs-price" value={f.price} onChange={set("price")} inputMode="decimal" placeholder="10000" dir="ltr" /></Field>
+            <Field label={t("f.softCap")} htmlFor="cs-soft"><Input id="cs-soft" value={f.softCap} onChange={set("softCap")} inputMode="decimal" placeholder="5" dir="ltr" /></Field>
+            <Field label={t("f.hardCap")} htmlFor="cs-hard"><Input id="cs-hard" value={f.hardCap} onChange={set("hardCap")} inputMode="decimal" placeholder="20" dir="ltr" /></Field>
+            <Field label={t("f.min")} htmlFor="cs-min"><Input id="cs-min" value={f.min} onChange={set("min")} inputMode="decimal" dir="ltr" /></Field>
+            <Field label={t("f.max")} htmlFor="cs-max" hint={t("f.maxHint")}><Input id="cs-max" value={f.max} onChange={set("max")} inputMode="decimal" placeholder={f.hardCap || "2"} dir="ltr" /></Field>
+            <Field label={t("f.start")} htmlFor="cs-start"><Input id="cs-start" type="datetime-local" value={f.start} onChange={set("start")} /></Field>
+            <Field label={t("f.end")} htmlFor="cs-end" hint={t("f.endHint")}><Input id="cs-end" type="datetime-local" value={f.end} onChange={set("end")} /></Field>
+            <Field label={t("f.tge")} htmlFor="cs-tge"><Input id="cs-tge" value={f.tge} onChange={set("tge")} inputMode="decimal" dir="ltr" /></Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t("f.cliff")} htmlFor="cs-cliff"><Input id="cs-cliff" value={f.cliff} onChange={set("cliff")} inputMode="numeric" dir="ltr" /></Field>
+              <Field label={t("f.vesting")} htmlFor="cs-vest"><Input id="cs-vest" value={f.vesting} onChange={set("vesting")} inputMode="numeric" dir="ltr" /></Field>
+            </div>
+            <Field label={t("f.treasury")} htmlFor="cs-tr" hint={t("f.treasuryHint")} className="sm:col-span-2"><Input id="cs-tr" value={f.treasury} onChange={set("treasury")} placeholder={me?.toBase58()} className="font-mono text-xs" dir="ltr" /></Field>
+          </div>
+          <div className={cn("mt-4 rounded-2xl border p-4 text-sm", preview.err ? "border-warning/40" : "border-border")}>
+            {preview.err ? <p className="text-warning">{t(`invalid.${preview.err}`)}</p> : <p>{t("depositPreview", { n: formatNumber(Number(fromBaseUnits(preview.deposit, decimals)), "en"), symbol: project.tokenSymbol })}</p>}
+            <p className="mt-1 text-xs text-fg-subtle">{t("createNote")}</p>
+          </div>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setOpen(false)} disabled={busy}>{t("back")}</Button>
+            <Button variant="metal" loading={busy} disabled={!!preview.err || !f.price || !f.hardCap} onClick={create}>{t("createSign")}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+}
