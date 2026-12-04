@@ -41,6 +41,15 @@ jobs:
       - name: Install
         if: env.HAS_TOKEN == 'true'
         run: npm ci
+      - name: Migrate production database (optional)
+        # Applies pending Prisma migrations to the live database before the new code goes out.
+        # Set the PRODUCTION_DATABASE_URL secret to the direct (non-pooler) connection string to enable.
+        if: env.HAS_TOKEN == 'true'
+        env:
+          PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          if [ -z "$PRODUCTION_DATABASE_URL" ]; then echo "PRODUCTION_DATABASE_URL not set; skipping."; exit 0; fi
+          DATABASE_URL="$PRODUCTION_DATABASE_URL" npx prisma migrate deploy
       - name: Build and deploy
         if: env.HAS_TOKEN == 'true'
         env:
