@@ -13,6 +13,7 @@ import { AdminRevenue } from "./revenue";
 import { AdminProjects } from "./projects";
 import { AdminReports } from "./reports";
 import { AdminAudit } from "./audit";
+import { AdminErrors } from "./errors";
 
 const TABS = [
   { key: "overview", perm: "admin.access", C: AdminOverview },
@@ -23,6 +24,7 @@ const TABS = [
   { key: "revenue", perm: "admin.reports.view", C: AdminRevenue },
   { key: "reports", perm: "admin.reports.view", C: AdminReports },
   { key: "audit", perm: "admin.audit.view", C: AdminAudit },
+  { key: "errors", perm: "admin.audit.view", C: AdminErrors },
 ] as const;
 
 /** Tabs are hidden without the matching permission; every API behind them enforces the same permission server-side. */

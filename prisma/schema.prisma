@@ -707,6 +707,23 @@ model FeeReceipt {
   @@index([userId, paidAt])
 }
 
+/// Grouped error reports (server and browser). Messages are scrubbed before storage: no keys, signatures,
+/// addresses, emails or query strings. One row per distinct error; `count` grows on repeats.
+model ErrorEvent {
+  id          String    @id @default(cuid())
+  fingerprint String    @unique
+  source      String // server | client
+  message     String
+  stack       String?
+  path        String?
+  count       Int       @default(1)
+  firstSeen   DateTime  @default(now())
+  lastSeen    DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  @@index([resolvedAt, lastSeen])
+}
+
 model AdminRole {
   id          String            @id @default(cuid())
   name        String            @unique

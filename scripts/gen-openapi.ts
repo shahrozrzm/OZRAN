@@ -39,7 +39,7 @@ const SUMMARIES: Record<string, string> = {
   "PATCH /admin/users/{id}": "Change user status or admin role", "GET /admin/roles": "Roles and permissions", "POST /admin/roles": "Create a role",
   "PATCH /admin/roles/{id}": "Replace a role's permissions", "DELETE /admin/roles/{id}": "Delete an unused role", "GET /admin/fees": "Fee schedule",
   "PUT /admin/fees": "Set a fee (implemented fees only, with limits)", "GET /admin/projects": "Moderation queue", "POST /admin/projects/{id}/review": "Approve, reject, suspend or feature a project",
-  "GET /admin/reports": "Daily report series or CSV export", "GET /admin/audit": "Audit log (JSON or CSV)",
+  "GET /admin/reports": "Daily report series or CSV export", "GET /admin/audit": "Audit log (JSON or CSV)", "POST /errors": "Report a scrubbed client-side error (rate limited)", "GET /admin/errors": "Grouped error reports", "PATCH /admin/errors/{id}": "Resolve or reopen an error group",
   "POST /uploads": "Upload an image (PNG, JPEG, WebP, GIF; 2 MB)", "GET /uploads/{name}": "Serve an uploaded image",
   "POST /rpc/{network}": "Allow-listed read-only Solana JSON-RPC proxy",
   "GET /me": "My account", "DELETE /me": "Delete my account", "GET /me/activity": "My recent activity", "GET /me/login-history": "My sign-in history",

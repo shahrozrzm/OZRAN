@@ -24,7 +24,7 @@ export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json({ ok: true, data }, init);
 }
 
-export function fail(err: unknown) {
+export function fail(err: unknown, path?: string) {
   if (err instanceof ApiError) {
     return NextResponse.json(
       { ok: false, error: { code: err.code, message: err.message, details: err.details } },
@@ -38,6 +38,8 @@ export function fail(err: unknown) {
     );
   }
   console.error("[api] unhandled error", err);
+  const e = err instanceof Error ? err : new Error(String(err));
+  void import("./errors").then((m) => m.recordError({ source: "server", message: e.message, stack: e.stack, path })).catch(() => {});
   return NextResponse.json({ ok: false, error: { code: "INTERNAL", message: "Unexpected server error" } }, { status: 500 });
 }
 
@@ -50,7 +52,7 @@ export function route<C = { params: Promise<Record<string, string>> }>(handler: 
       if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) assertSameOrigin(req);
       return await handler(req, ctx);
     } catch (err) {
-      return fail(err);
+      return fail(err, req.nextUrl?.pathname);
     }
   };
 }

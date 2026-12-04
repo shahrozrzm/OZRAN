@@ -1835,7 +1835,8 @@
       "fees": "Comisiones",
       "reports": "Informes",
       "audit": "Registro de auditoría",
-      "revenue": "Ingresos"
+      "revenue": "Ingresos",
+      "errors": "Errores"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -2027,6 +2028,24 @@
       "service": "Servicio",
       "payer": "Pagador",
       "tx": "Transacción"
+    },
+    "errors": {
+      "open": "Abiertos",
+      "resolved": "Resueltos",
+      "last24h": "{n} nuevos en las últimas 24 h",
+      "note": "Los errores se registran automáticamente desde el servidor y los navegadores de los visitantes. Antes de guardarlos se eliminan direcciones de wallet, firmas, correos, tokens y parámetros de URL.",
+      "none": "No hay errores abiertos.",
+      "noneResolved": "Aún no hay errores resueltos.",
+      "source": {
+        "server": "Servidor",
+        "client": "Navegador"
+      },
+      "times": "{n}×",
+      "lastSeen": "último {date}",
+      "resolve": "Resolver",
+      "reopen": "Reabrir",
+      "resolvedToast": "Marcado como resuelto",
+      "reopened": "Reabierto"
     }
   },
   "analytics": {
@@ -2226,7 +2245,7 @@
           },
           "collect": {
             "h": "Lo que recopilamos",
-            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles."
+            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles.\n\nInformes técnicos de errores: cuando algo falla, guardamos el mensaje de error, la ruta de la página y la traza para poder corregirlo. Antes se eliminan direcciones de wallet, firmas, correos, claves y parámetros de URL, y no se guarda ninguna IP con el informe."
           },
           "use": {
             "h": "Cómo lo usamos",

@@ -4,11 +4,12 @@ import { useTranslations } from "next-intl";
 import { AlertTriangle, Home, RotateCcw } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { reportError } from "@/components/providers/error-reporter";
 
 /** Friendly fallback for unexpected errors. Shows only the opaque digest, never error details. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useTranslations("errors");
-  useEffect(() => { console.error("[ui] unhandled error", error.digest ?? ""); }, [error]);
+  useEffect(() => { console.error("[ui] unhandled error", error.digest ?? ""); reportError(error); }, [error]);
   return (
     <main className="grid min-h-[70dvh] place-items-center px-6 py-16 text-center">
       <div className="max-w-md">

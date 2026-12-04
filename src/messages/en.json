@@ -1835,7 +1835,8 @@
       "fees": "Fees",
       "reports": "Reports",
       "audit": "Audit log",
-      "revenue": "Revenue"
+      "revenue": "Revenue",
+      "errors": "Errors"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -2027,6 +2028,24 @@
       "service": "Service",
       "payer": "Payer",
       "tx": "Transaction"
+    },
+    "errors": {
+      "open": "Open",
+      "resolved": "Resolved",
+      "last24h": "{n} new in the last 24h",
+      "note": "Errors are reported automatically by the server and by visitors' browsers. Wallet addresses, signatures, emails, tokens and query strings are removed before storage.",
+      "none": "No open errors.",
+      "noneResolved": "No resolved errors yet.",
+      "source": {
+        "server": "Server",
+        "client": "Browser"
+      },
+      "times": "{n}×",
+      "lastSeen": "last {date}",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "resolvedToast": "Marked as resolved",
+      "reopened": "Reopened"
     }
   },
   "analytics": {
@@ -2226,7 +2245,7 @@
           },
           "collect": {
             "h": "What we collect",
-            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions."
+            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions.\n\nTechnical error reports: when something breaks, we store the error message, the page path and a stack trace so we can fix it. Wallet addresses, signatures, emails, keys and URL parameters are removed first, and no IP address is stored with the report."
           },
           "use": {
             "h": "How we use it",

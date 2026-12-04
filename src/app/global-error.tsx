@@ -1,7 +1,10 @@
 "use client";
+import { useEffect } from "react";
+import { reportError } from "@/components/providers/error-reporter";
 
 /** Last-resort error page if the root layout itself fails. No providers are available here, so it is plain and English. */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => { reportError(error); }, [error]);
   return (
     <html lang="en">
       <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeItems: "center", background: "#07080a", color: "#eceef2", fontFamily: "system-ui, sans-serif", textAlign: "center", padding: 24 }}>
