@@ -429,7 +429,8 @@ function Success({ result, network, symbol, onAnother, paidFee }: { paidFee?: bo
         {links.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">{l.label} <ExternalLink className="size-3.5" /></a>)}
       </div>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        {result.tokenId && <Button asChild variant="metal"><Link href={`/app/tokens/${result.tokenId}`}>{t("manage")}</Link></Button>}
+        <Button asChild variant="metal"><Link href={`/app/trade?mint=${result.mint}&network=${network}`} data-testid="make-tradable">{t("makeTradable")}</Link></Button>
+        {result.tokenId && <Button asChild variant="secondary"><Link href={`/app/tokens/${result.tokenId}`}>{t("manage")}</Link></Button>}
         <Button asChild variant="secondary"><Link href={`/app/scanner/token?address=${result.mint}&network=${network}`}>{t("scanIt")}</Link></Button>
         {paidFee && <Button asChild variant="secondary"><Link href="/app/receipts">{t("fee.receipt")}</Link></Button>}
         <Button variant="ghost" onClick={onAnother}>{t("another")}</Button>

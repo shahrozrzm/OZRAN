@@ -158,7 +158,8 @@ export function ProjectDetail({ id }: { id: string }) {
                   </CardContent>
                 )}
                 <CardContent className="flex flex-wrap gap-3 border-t border-border pt-4 text-sm">
-                  <Link href={`/app/scanner/token?address=${p.tokenMint}`} className="text-accent hover:underline">{t("openScanner")}</Link>
+                  <Link href={`/app/trade?mint=${p.tokenMint}&network=${p.network}`} className="text-accent hover:underline" data-testid="project-trade">{t("tradeOrPool")}</Link>
+                  <Link href={`/app/scanner/token?address=${p.tokenMint}&network=${p.network}`} className="text-accent hover:underline">{t("openScanner")}</Link>
                   {p.network === "mainnet" && <Link href={`/app/market/${p.tokenMint}`} className="text-accent hover:underline">{t("openMarket")}</Link>}
                 </CardContent>
               </Card>

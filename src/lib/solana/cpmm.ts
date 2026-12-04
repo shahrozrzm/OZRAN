@@ -1,11 +1,12 @@
 /**
- * Raydium CPMM (constant-product AMM) on Solana **Devnet**: pool lookup, quotes, and instruction
- * builders for creating a SOL/token pool and swapping against it.
+ * Raydium CPMM (constant-product AMM) on Solana Devnet and Mainnet: pool lookup, quotes, and
+ * instruction builders for creating a SOL/token pool, swapping against it and burning LP tokens.
  *
  * Only builds unsigned instructions. The connected wallet signs, after the user reviews and
  * confirms. Addresses and account layouts are those of Raydium's public `raydium-cp-swap` program,
- * as published in `@raydium-io/raydium-sdk-v2` (DEVNET_PROGRAM_ID). Jupiter has no Devnet
- * liquidity, which is why Devnet trading goes straight to the pool program.
+ * as published in `@raydium-io/raydium-sdk-v2` (ALL_PROGRAM_ID / DEVNET_PROGRAM_ID). Jupiter has no
+ * Devnet liquidity, so Devnet trading goes straight to the pool program; on Mainnet a new pool is
+ * also tradable here before aggregators index it.
  */
 import {
   ComputeBudgetProgram,
@@ -20,16 +21,27 @@ import {
   NATIVE_MINT as WSOL,
   TOKEN_PROGRAM_ID,
   createAssociatedTokenAccountIdempotentInstruction,
+  createBurnCheckedInstruction,
   createCloseAccountInstruction,
   createSyncNativeInstruction,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 
-export const CPMM_DEVNET = {
-  programId: new PublicKey("DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb"),
-  /** Receives the one-time pool creation fee set in the AMM config (paid in Devnet SOL). */
-  createPoolFeeAccount: new PublicKey("3oE58BKVt8KuYkGxx8zBojugnymWmBiyafWgMrnb6eYy"),
+export type CpmmNetwork = "devnet" | "mainnet";
+export const CPMM: Record<CpmmNetwork, { programId: PublicKey; createPoolFeeAccount: PublicKey }> = {
+  devnet: {
+    programId: new PublicKey("DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb"),
+    /** Receives the one-time pool creation fee set in the AMM config. */
+    createPoolFeeAccount: new PublicKey("3oE58BKVt8KuYkGxx8zBojugnymWmBiyafWgMrnb6eYy"),
+  },
+  mainnet: {
+    programId: new PublicKey("CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C"),
+    createPoolFeeAccount: new PublicKey("DNXgeM9EiiaAbaWvwjHj9fQQLAX5ZsfHyvmYUNRAdNC8"),
+  },
 };
+/** @deprecated use CPMM.devnet */
+export const CPMM_DEVNET = CPMM.devnet;
+const netOf = (programId: PublicKey): CpmmNetwork => (programId.equals(CPMM.mainnet.programId) ? "mainnet" : "devnet");
 
 const FEE_DENOMINATOR = 1_000_000n;
 const DISC = {
@@ -37,27 +49,28 @@ const DISC = {
   swapBaseInput: Uint8Array.from([143, 190, 90, 218, 196, 30, 51, 222]),
 };
 
-const pda = (seeds: (Buffer | Uint8Array)[]) => PublicKey.findProgramAddressSync(seeds, CPMM_DEVNET.programId)[0];
-export const cpmmAuthority = () => pda([Buffer.from("vault_and_lp_mint_auth_seed")]);
-export function cpmmConfigAddress(index: number) {
+const pda = (seeds: (Buffer | Uint8Array)[], net: CpmmNetwork) => PublicKey.findProgramAddressSync(seeds, CPMM[net].programId)[0];
+export const cpmmAuthority = (net: CpmmNetwork = "devnet") => pda([Buffer.from("vault_and_lp_mint_auth_seed")], net);
+export function cpmmConfigAddress(index: number, net: CpmmNetwork = "devnet") {
   const b = Buffer.alloc(2);
   b.writeUInt16BE(index);
-  return pda([Buffer.from("amm_config"), b]);
+  return pda([Buffer.from("amm_config"), b], net);
 }
-export const cpmmPoolAddress = (config: PublicKey, mint0: PublicKey, mint1: PublicKey) => pda([Buffer.from("pool"), config.toBuffer(), mint0.toBuffer(), mint1.toBuffer()]);
-export const cpmmLpMint = (pool: PublicKey) => pda([Buffer.from("pool_lp_mint"), pool.toBuffer()]);
-export const cpmmVault = (pool: PublicKey, mint: PublicKey) => pda([Buffer.from("pool_vault"), pool.toBuffer(), mint.toBuffer()]);
-export const cpmmObservation = (pool: PublicKey) => pda([Buffer.from("observation"), pool.toBuffer()]);
+export const cpmmPoolAddress = (config: PublicKey, mint0: PublicKey, mint1: PublicKey, net: CpmmNetwork = "devnet") => pda([Buffer.from("pool"), config.toBuffer(), mint0.toBuffer(), mint1.toBuffer()], net);
+export const cpmmLpMint = (pool: PublicKey, net: CpmmNetwork = "devnet") => pda([Buffer.from("pool_lp_mint"), pool.toBuffer()], net);
+export const cpmmVault = (pool: PublicKey, mint: PublicKey, net: CpmmNetwork = "devnet") => pda([Buffer.from("pool_vault"), pool.toBuffer(), mint.toBuffer()], net);
+export const cpmmObservation = (pool: PublicKey, net: CpmmNetwork = "devnet") => pda([Buffer.from("observation"), pool.toBuffer()], net);
 
 /** The program requires token_0 < token_1, compared byte-wise. */
 export function sortMints(a: PublicKey, b: PublicKey): [PublicKey, PublicKey] {
   return Buffer.compare(a.toBuffer(), b.toBuffer()) < 0 ? [a, b] : [b, a];
 }
 
-export type CpmmConfig = { address: PublicKey; tradeFeeRate: bigint; protocolFeeRate: bigint; fundFeeRate: bigint; createPoolFee: bigint; creatorFeeRate: bigint; disableCreatePool: boolean };
-export function decodeConfig(address: PublicKey, d: Uint8Array): CpmmConfig {
+export type CpmmConfig = { network: CpmmNetwork; address: PublicKey; tradeFeeRate: bigint; protocolFeeRate: bigint; fundFeeRate: bigint; createPoolFee: bigint; creatorFeeRate: bigint; disableCreatePool: boolean };
+export function decodeConfig(address: PublicKey, d: Uint8Array, network: CpmmNetwork = "devnet"): CpmmConfig {
   const b = Buffer.from(d);
   return {
+    network,
     address,
     disableCreatePool: b[9] !== 0,
     tradeFeeRate: b.readBigUInt64LE(12),
@@ -69,7 +82,9 @@ export function decodeConfig(address: PublicKey, d: Uint8Array): CpmmConfig {
 }
 
 export type CpmmPool = {
+  network: CpmmNetwork;
   address: PublicKey;
+  creator: PublicKey;
   config: PublicKey;
   vault0: PublicKey;
   vault1: PublicKey;
@@ -82,6 +97,9 @@ export type CpmmPool = {
   status: number;
   decimals0: number;
   decimals1: number;
+  lpDecimals: number;
+  /** LP tokens the program has issued (minus withdrawals). LP burned with the token program is not subtracted. */
+  lpSupply: bigint;
   /** Fees owed to the protocol, fund and creator sit in the vaults but are not tradable liquidity. */
   reservedFees0: bigint;
   reservedFees1: bigint;
@@ -90,14 +108,16 @@ export type CpmmPool = {
 };
 
 /** PoolState is `repr(C, packed)`, so fields are read at fixed byte offsets. */
-export function decodePool(address: PublicKey, d: Uint8Array): CpmmPool {
+export function decodePool(address: PublicKey, d: Uint8Array, network: CpmmNetwork = "devnet"): CpmmPool {
   const b = Buffer.from(d);
   const pk = (o: number) => new PublicKey(b.subarray(o, o + 32));
   const u64 = (o: number) => b.readBigUInt64LE(o);
   const hasCreatorFees = b.length >= 413;
   return {
+    network,
     address,
     config: pk(8),
+    creator: pk(40),
     vault0: pk(72),
     vault1: pk(104),
     lpMint: pk(136),
@@ -109,6 +129,8 @@ export function decodePool(address: PublicKey, d: Uint8Array): CpmmPool {
     status: b[329],
     decimals0: b[331],
     decimals1: b[332],
+    lpDecimals: b[330],
+    lpSupply: u64(333),
     reservedFees0: u64(341) + u64(357) + (hasCreatorFees ? u64(397) : 0n),
     reservedFees1: u64(349) + u64(365) + (hasCreatorFees ? u64(405) : 0n),
     openTime: u64(373),
@@ -116,14 +138,14 @@ export function decodePool(address: PublicKey, d: Uint8Array): CpmmPool {
   };
 }
 
-/** All Devnet CPMM pools pairing `mint` with wrapped SOL, deepest first. */
-export async function findSolPools(connection: Connection, mint: PublicKey) {
+/** All CPMM pools pairing `mint` with wrapped SOL on the given network, deepest first. */
+export async function findSolPools(connection: Connection, mint: PublicKey, net: CpmmNetwork = "devnet") {
   const [m0, m1] = sortMints(mint, WSOL);
-  const accounts = await connection.getProgramAccounts(CPMM_DEVNET.programId, {
+  const accounts = await connection.getProgramAccounts(CPMM[net].programId, {
     commitment: "confirmed",
     filters: [{ memcmp: { offset: 168, bytes: m0.toBase58() } }, { memcmp: { offset: 200, bytes: m1.toBase58() } }],
   });
-  const pools = accounts.map((a) => decodePool(a.pubkey, a.account.data));
+  const pools = accounts.map((a) => decodePool(a.pubkey, a.account.data, net));
   if (!pools.length) return [];
   const states = await Promise.all(pools.map((p) => loadPoolState(connection, p)));
   return states.filter((s) => s !== null).sort((a, b) => (b.reserveSol > a.reserveSol ? 1 : -1));
@@ -140,7 +162,7 @@ export async function loadPoolState(connection: Connection, pool: CpmmPool): Pro
   const solIs0 = pool.mint0.equals(WSOL);
   return {
     pool,
-    config: decodeConfig(pool.config, cfg.data),
+    config: decodeConfig(pool.config, cfg.data, pool.network),
     reserve0,
     reserve1,
     reserveSol: solIs0 ? reserve0 : reserve1,
@@ -203,10 +225,10 @@ export function buildSwapIxs(args: { owner: PublicKey; state: PoolState; side: "
       : [tokenAta, wsolAta, tokenVault, solVault, tokenProgram, TOKEN_PROGRAM_ID, tokenMint, WSOL];
   ixs.push(
     new TransactionInstruction({
-      programId: CPMM_DEVNET.programId,
+      programId: CPMM[pool.network].programId,
       keys: [
         { pubkey: owner, isSigner: true, isWritable: false },
-        { pubkey: cpmmAuthority(), isSigner: false, isWritable: false },
+        { pubkey: cpmmAuthority(pool.network), isSigner: false, isWritable: false },
         { pubkey: pool.config, isSigner: false, isWritable: false },
         { pubkey: pool.address, isSigner: false, isWritable: true },
         { pubkey: inAcc, isSigner: false, isWritable: true },
@@ -237,8 +259,9 @@ export function buildCreatePoolIxs(args: { owner: PublicKey; config: CpmmConfig;
   const solIs0 = mint0.equals(WSOL);
   const program0 = solIs0 ? TOKEN_PROGRAM_ID : tokenProgram;
   const program1 = solIs0 ? tokenProgram : TOKEN_PROGRAM_ID;
-  const pool = cpmmPoolAddress(config.address, mint0, mint1);
-  const lpMint = cpmmLpMint(pool);
+  const net = config.network;
+  const pool = cpmmPoolAddress(config.address, mint0, mint1, net);
+  const lpMint = cpmmLpMint(pool, net);
   const wsolAta = getAssociatedTokenAddressSync(WSOL, owner, false, TOKEN_PROGRAM_ID);
   const tokenAta = getAssociatedTokenAddressSync(tokenMint, owner, false, tokenProgram);
   const lpAta = getAssociatedTokenAddressSync(lpMint, owner, false, TOKEN_PROGRAM_ID);
@@ -251,11 +274,11 @@ export function buildCreatePoolIxs(args: { owner: PublicKey; config: CpmmConfig;
     SystemProgram.transfer({ fromPubkey: owner, toPubkey: wsolAta, lamports: solAmount }),
     createSyncNativeInstruction(wsolAta),
     new TransactionInstruction({
-      programId: CPMM_DEVNET.programId,
+      programId: CPMM[net].programId,
       keys: [
         { pubkey: owner, isSigner: true, isWritable: true },
         { pubkey: config.address, isSigner: false, isWritable: false },
-        { pubkey: cpmmAuthority(), isSigner: false, isWritable: false },
+        { pubkey: cpmmAuthority(net), isSigner: false, isWritable: false },
         { pubkey: pool, isSigner: false, isWritable: true },
         { pubkey: mint0, isSigner: false, isWritable: false },
         { pubkey: mint1, isSigner: false, isWritable: false },
@@ -263,10 +286,10 @@ export function buildCreatePoolIxs(args: { owner: PublicKey; config: CpmmConfig;
         { pubkey: user0, isSigner: false, isWritable: true },
         { pubkey: user1, isSigner: false, isWritable: true },
         { pubkey: lpAta, isSigner: false, isWritable: true },
-        { pubkey: cpmmVault(pool, mint0), isSigner: false, isWritable: true },
-        { pubkey: cpmmVault(pool, mint1), isSigner: false, isWritable: true },
-        { pubkey: CPMM_DEVNET.createPoolFeeAccount, isSigner: false, isWritable: true },
-        { pubkey: cpmmObservation(pool), isSigner: false, isWritable: true },
+        { pubkey: cpmmVault(pool, mint0, net), isSigner: false, isWritable: true },
+        { pubkey: cpmmVault(pool, mint1, net), isSigner: false, isWritable: true },
+        { pubkey: CPMM[net].createPoolFeeAccount, isSigner: false, isWritable: true },
+        { pubkey: cpmmObservation(pool, net), isSigner: false, isWritable: true },
         { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
         { pubkey: program0, isSigner: false, isWritable: false },
         { pubkey: program1, isSigner: false, isWritable: false },
@@ -281,8 +304,44 @@ export function buildCreatePoolIxs(args: { owner: PublicKey; config: CpmmConfig;
   return { ixs, pool };
 }
 
-export async function loadConfig(connection: Connection, index = 0) {
-  const address = cpmmConfigAddress(index);
+export async function loadConfig(connection: Connection, index = 0, net: CpmmNetwork = "devnet") {
+  const address = cpmmConfigAddress(index, net);
   const info = await connection.getAccountInfo(address, "confirmed");
-  return info ? decodeConfig(address, info.data) : null;
+  return info ? decodeConfig(address, info.data, net) : null;
 }
+
+/** First AMM config that allows pool creation and has no pool for this pair yet. Fees come from the chain, never hardcoded. */
+export async function pickCreateConfig(connection: Connection, tokenMint: PublicKey, net: CpmmNetwork) {
+  const [m0, m1] = sortMints(tokenMint, WSOL);
+  for (let i = 0; i < 6; i++) {
+    const addr = cpmmConfigAddress(i, net);
+    const [cfgInfo, poolInfo] = await connection.getMultipleAccountsInfo([addr, cpmmPoolAddress(addr, m0, m1, net)], "confirmed");
+    if (!cfgInfo) continue;
+    const c = decodeConfig(addr, cfgInfo.data, net);
+    if (!poolInfo && !c.disableCreatePool) return c;
+  }
+  return null;
+}
+
+/**
+ * Liquidity status read from the chain: LP the program issued vs LP still in circulation.
+ * The difference was destroyed with the token program's burn, so that share of the pool's
+ * liquidity can never be withdrawn by anyone.
+ */
+export async function lpStatus(connection: Connection, pool: CpmmPool) {
+  const supply = await connection.getTokenSupply(pool.lpMint, "confirmed");
+  const circulating = BigInt(supply.value.amount);
+  // The program keeps 100 LP units unminted at creation as permanent minimum liquidity; that is not a burn.
+  const MIN_LOCKED = 100n;
+  const burned = pool.lpSupply > circulating + MIN_LOCKED ? pool.lpSupply - circulating - MIN_LOCKED : 0n;
+  const burnedPct = pool.lpSupply > 0n ? Number((burned * 10_000n) / pool.lpSupply) / 100 : 0;
+  return { issued: pool.lpSupply, circulating, burned, burnedPct };
+}
+
+/** Permanently destroys LP tokens held by `owner`, so that share of the liquidity can never be withdrawn. */
+export function buildBurnLpIxs(args: { owner: PublicKey; pool: CpmmPool; amount: bigint }) {
+  const lpAta = getAssociatedTokenAddressSync(args.pool.lpMint, args.owner, false, TOKEN_PROGRAM_ID);
+  return [createBurnCheckedInstruction(lpAta, args.pool.lpMint, args.owner, args.amount, args.pool.lpDecimals, [], TOKEN_PROGRAM_ID)];
+}
+
+export { netOf as cpmmNetworkOf };

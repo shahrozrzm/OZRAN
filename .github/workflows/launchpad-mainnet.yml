@@ -1,0 +1,83 @@
+name: Launchpad program (Mainnet)
+
+# Deploys the ozran-launchpad program to Solana MAINNET. Manual only, never on push.
+#
+# Before running:
+#   1. Have the program independently audited (see programs/README.md). Real funds will sit in it.
+#   2. Add the repository secret LAUNCHPAD_MAINNET_DEPLOYER_KEYPAIR: keypair JSON of a NEW wallet used only
+#      for this, funded with about 4 real SOL (program rent + fees). Never reuse the Devnet deployer.
+#      LAUNCHPAD_PROGRAM_KEYPAIR (already used for Devnet) fixes the program ID, so it is the same on both networks.
+#   3. Run this workflow and type DEPLOY TO MAINNET in the confirmation box.
+#   4. Optionally give a Squads multisig address as the new upgrade authority, so no single key can change the program.
+#      Or leave it empty and decide later. Users can always see who holds that authority on-chain.
+#   5. Set the repository variable LAUNCHPAD_MAINNET=true and redeploy the site to open Mainnet sales.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type DEPLOY TO MAINNET to confirm"
+        required: true
+      upgrade_authority:
+        description: "Optional: move the upgrade authority to this address (e.g. a Squads vault)"
+        required: false
+        default: ""
+
+concurrency: { group: launchpad-mainnet, cancel-in-progress: false }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p ozran-launchpad
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    # A GitHub environment lets you require a reviewer's approval before this job runs (Settings → Environments → mainnet).
+    environment: mainnet
+    steps:
+      - name: Check confirmation and keys
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          HAS_PROGRAM: ${{ secrets.LAUNCHPAD_PROGRAM_KEYPAIR != '' }}
+          HAS_DEPLOYER: ${{ secrets.LAUNCHPAD_MAINNET_DEPLOYER_KEYPAIR != '' }}
+        run: |
+          if [ "$CONFIRM" != "DEPLOY TO MAINNET" ]; then echo "::error::Confirmation text did not match. Nothing was deployed."; exit 1; fi
+          if [ "$HAS_PROGRAM" != "true" ] || [ "$HAS_DEPLOYER" != "true" ]; then echo "::error::Set LAUNCHPAD_PROGRAM_KEYPAIR and LAUNCHPAD_MAINNET_DEPLOYER_KEYPAIR first."; exit 1; fi
+      - uses: actions/checkout@v4
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build (SBF)
+        run: cargo build-sbf --manifest-path programs/ozran-launchpad/Cargo.toml --sbf-out-dir target/deploy
+      - name: Deploy to Mainnet
+        env:
+          PROGRAM_KEYPAIR: ${{ secrets.LAUNCHPAD_PROGRAM_KEYPAIR }}
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_MAINNET_DEPLOYER_KEYPAIR }}
+          RPC_URL: ${{ secrets.MAINNET_RPC_URL || 'https://api.mainnet-beta.solana.com' }}
+          NEW_AUTHORITY: ${{ inputs.upgrade_authority }}
+        run: |
+          umask 077
+          printf '%s' "$PROGRAM_KEYPAIR" > /tmp/program.json
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
+          trap 'rm -f /tmp/program.json /tmp/deployer.json' EXIT
+          solana config set --url "$RPC_URL" --keypair /tmp/deployer.json >/dev/null
+          PROGRAM_ID=$(solana-keygen pubkey /tmp/program.json)
+          DECLARED=$(grep -oP 'declare_id!\("\K[^"]+' programs/ozran-launchpad/src/lib.rs)
+          if [ "$PROGRAM_ID" != "$DECLARED" ]; then echo "::error::program keypair ($PROGRAM_ID) does not match declare_id ($DECLARED)"; exit 1; fi
+          SIZE=$(stat -c %s target/deploy/ozran_launchpad.so)
+          NEED=$(solana rent $((SIZE * 2)) --lamports | grep -oP '\d+' | head -1)
+          HAVE=$(solana balance --lamports | grep -oP '\d+' | head -1)
+          echo "Deployer: $(solana address)  balance: $HAVE lamports  program size: $SIZE bytes  rent needed: ~$NEED lamports"
+          if [ "$HAVE" -lt "$NEED" ]; then echo "::error::Deployer needs at least $NEED lamports (about $((NEED / 1000000000 + 1)) SOL). Nothing was deployed."; exit 1; fi
+          solana program deploy target/deploy/ozran_launchpad.so --program-id /tmp/program.json --max-len $((SIZE * 2)) --max-sign-attempts 50 --with-compute-unit-price 20000
+          if [ -n "$NEW_AUTHORITY" ]; then
+            solana program set-upgrade-authority "$PROGRAM_ID" --new-upgrade-authority "$NEW_AUTHORITY" --skip-new-upgrade-authority-signer-check
+          fi
+          solana program show "$PROGRAM_ID"
+          # Leftover SOL in failed-deploy buffers is returned to the deployer.
+          solana program close --buffers >/dev/null 2>&1 || true

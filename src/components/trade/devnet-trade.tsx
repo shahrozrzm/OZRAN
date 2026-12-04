@@ -1,11 +1,11 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { toast } from "sonner";
-import { ExternalLink, FlaskConical, RefreshCw, Search } from "lucide-react";
+import { ExternalLink, FlaskConical, Flame, Layers, RefreshCw, ScanSearch, Search } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,9 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
-import { buildCreatePoolIxs, buildSwapIxs, cpmmConfigAddress, cpmmPoolAddress, decodeConfig, findSolPools, quoteExactIn, sortMints, type PoolState } from "@/lib/solana/cpmm";
+import { buildBurnLpIxs, buildCreatePoolIxs, buildSwapIxs, cpmmConfigAddress, decodeConfig, findSolPools, lpStatus, pickCreateConfig, quoteExactIn, type PoolState } from "@/lib/solana/cpmm";
+import { useNetwork } from "@/components/providers/network-provider";
+import { Link } from "@/i18n/navigation";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
 import { fromBaseUnits, shortAddress, cn } from "@/lib/utils";
@@ -30,15 +32,27 @@ const fmt = (v: bigint, decimals: number, locale: string) => {
 };
 
 /**
- * Devnet trading against Raydium CPMM pools: find a SOL pool for a token, buy or sell, or create the
- * pool when none exists. Test tokens only. Every transaction is simulated, reviewed and signed by the user.
+ * Trading against Raydium CPMM pools on the selected network: find a SOL pool for any token, buy or
+ * sell, create the pool when none exists, and burn LP tokens to make liquidity permanent.
+ * Every transaction is simulated, reviewed and signed by the user. Nothing is custodied.
  */
-export function DevnetTrade() {
+export function DevnetTrade(props: { initialMint?: string }) {
+  return <PoolTrade {...props} />;
+}
+
+const HIGH_IMPACT = 15;
+
+export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const t = useTranslations("devnetTrade");
   const locale = useLocale();
+  const { network } = useNetwork();
+  const net = network === "mainnet" ? "mainnet" : "devnet";
+  const netName = net === "mainnet" ? "Solana Mainnet" : "Solana Devnet";
   const wallet = useWallet();
   const { connection } = useConnection();
-  const [mintInput, setMintInput] = useState("");
+  const [mintInput, setMintInput] = useState(initialMint ?? "");
+  const [lp, setLp] = useState<{ burnedPct: number; mine: bigint } | null>(null);
+  const [burnAck, setBurnAck] = useState(false);
   const [mint, setMint] = useState<MintInfo | null>(null);
   const [pools, setPools] = useState<PoolState[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -47,7 +61,7 @@ export function DevnetTrade() {
   const [side, setSide] = useState<Side>("buy");
   const [amount, setAmount] = useState("");
   const [slippage, setSlippage] = useState(100);
-  const [review, setReview] = useState<"swap" | "create" | null>(null);
+  const [review, setReview] = useState<"swap" | "create" | "burn" | null>(null);
   const [busy, setBusy] = useState(false);
   const [lastSig, setLastSig] = useState<string | null>(null);
   const [createSol, setCreateSol] = useState("");
@@ -85,27 +99,58 @@ export function DevnetTrade() {
     setLoading(true);
     try {
       const info = await connection.getAccountInfo(key, "confirmed");
-      if (!info || (!info.owner.equals(TOKEN_PROGRAM_ID) && !info.owner.equals(TOKEN_2022_PROGRAM_ID)) || info.data.length < 82) { setError(t("notAMint")); return; }
+      if (!info || (!info.owner.equals(TOKEN_PROGRAM_ID) && !info.owner.equals(TOKEN_2022_PROGRAM_ID)) || info.data.length < 82) { setError(t("notAMint", { network: netName })); return; }
       setMint({ mint: key, program: info.owner, decimals: info.data[44] });
-      setPools(await findSolPools(connection, key));
+      setPools(await findSolPools(connection, key, net));
     } catch (e) {
       setError(t("loadFailed", { reason: (e as Error).message.slice(0, 120) }));
     } finally { setLoading(false); }
-  }, [connection, t]);
+  }, [connection, t, net, netName]);
+
+  // A mint passed in the URL (e.g. from the token page) is loaded once the wallet is connected.
+  const autoLoaded = useRef(false);
+  useEffect(() => {
+    if (!initialMint || autoLoaded.current || !wallet.publicKey) return;
+    autoLoaded.current = true;
+    void load(initialMint);
+  }, [initialMint, wallet.publicKey, load]);
+
+  // Switching network invalidates the loaded pool.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the external network changes
+  useEffect(() => { setPools(null); setMint(null); setLp(null); }, [net]);
 
   const refreshPool = useCallback(async () => {
-    if (mint) setPools(await findSolPools(connection, mint.mint));
+    if (mint) setPools(await findSolPools(connection, mint.mint, net));
     void solBal.refresh();
     void tokBal.refresh();
-  }, [connection, mint, solBal, tokBal]);
+  }, [connection, mint, solBal, tokBal, net]);
+
+  // LP status (share burned, and the user's own LP) is read from the chain.
+  useEffect(() => {
+    if (!pool) return;
+    let live = true;
+    void (async () => {
+      try {
+        const st = await lpStatus(connection, pool.pool);
+        let mine = 0n;
+        if (wallet.publicKey) {
+          const r = await connection.getParsedTokenAccountsByOwner(wallet.publicKey, { mint: pool.pool.lpMint }, "confirmed");
+          mine = r.value.reduce((s, a) => s + BigInt((a.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n);
+        }
+        if (live) setLp({ burnedPct: st.burnedPct, mine });
+      } catch { if (live) setLp(null); }
+    })();
+    return () => { live = false; };
+  }, [connection, pool, wallet.publicKey]);
 
   // Pool creation fee comes from the on-chain AMM config, not a hardcoded value.
   useEffect(() => {
     if (!mint || (pools && pools.length)) return;
     let live = true;
-    void connection.getAccountInfo(cpmmConfigAddress(0), "confirmed").then((i) => { if (live && i) setCreateFee(decodeConfig(cpmmConfigAddress(0), i.data).createPoolFee); });
+    const addr = cpmmConfigAddress(0, net);
+    void connection.getAccountInfo(addr, "confirmed").then((i) => { if (live && i) setCreateFee(decodeConfig(addr, i.data, net).createPoolFee); });
     return () => { live = false; };
-  }, [connection, mint, pools]);
+  }, [connection, mint, pools, net]);
 
   const inDecimals = side === "buy" ? 9 : mint?.decimals ?? 0;
   const amountIn = useMemo(() => (amount ? parseAmount(amount, inDecimals) : null), [amount, inDecimals]);
@@ -132,7 +177,7 @@ export function DevnetTrade() {
     setBusy(true);
     try {
       // Re-read the pool right before signing so the minimum output reflects current reserves.
-      const fresh = (await findSolPools(connection, pool.pool.mint0.toBase58() === NATIVE_MINT ? pool.pool.mint1 : pool.pool.mint0)).find((p) => p.pool.address.equals(pool.pool.address)) ?? pool;
+      const fresh = (await findSolPools(connection, pool.pool.mint0.toBase58() === NATIVE_MINT ? pool.pool.mint1 : pool.pool.mint0, net)).find((p) => p.pool.address.equals(pool.pool.address)) ?? pool;
       const q = quoteExactIn(fresh, side, quote.amountIn, slippage);
       if (!q) throw new Error(t("noQuote"));
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, buildSwapIxs({ owner: wallet.publicKey, state: fresh, side, amountIn: q.amountIn, minOut: q.minOut }));
@@ -140,7 +185,7 @@ export function DevnetTrade() {
       toast.info(t("submitted"));
       const ok = await waitForConfirmation(connection, signature, lastValidBlockHeight);
       setLastSig(signature);
-      if (ok) toast.success(side === "buy" ? t("bought") : t("sold"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, "devnet"), "_blank") } });
+      if (ok) toast.success(side === "buy" ? t("bought") : t("sold"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, net), "_blank") } });
       else toast.warning(t("pending"));
       setAmount("");
       await refreshPool();
@@ -154,16 +199,7 @@ export function DevnetTrade() {
     setBusy(true);
     try {
       // First AMM config whose pool for this pair does not exist yet and that allows pool creation.
-      const [m0, m1] = sortMints(mint.mint, new PublicKey(NATIVE_MINT));
-      let config = null;
-      for (let i = 0; i < 4 && !config; i++) {
-        const addr = cpmmConfigAddress(i);
-        const [cfgInfo, poolInfo] = await connection.getMultipleAccountsInfo([addr, cpmmPoolAddress(addr, m0, m1)], "confirmed");
-        if (cfgInfo && !poolInfo) {
-          const c = decodeConfig(addr, cfgInfo.data);
-          if (!c.disableCreatePool) config = c;
-        }
-      }
+      const config = await pickCreateConfig(connection, mint.mint, net);
       if (!config) throw new Error(t("noConfig"));
       const { ixs } = buildCreatePoolIxs({ owner: wallet.publicKey, config, tokenMint: mint.mint, tokenProgram: mint.program, solAmount: createSolAmt, tokenAmount: createTokAmt });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
@@ -171,10 +207,28 @@ export function DevnetTrade() {
       toast.info(t("submitted"));
       const ok = await waitForConfirmation(connection, signature, lastValidBlockHeight);
       setLastSig(signature);
-      if (ok) toast.success(t("poolCreated"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, "devnet"), "_blank") } });
+      if (ok) toast.success(t("poolCreated"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, net), "_blank") } });
       else toast.warning(t("pending"));
       setCreateSol("");
       setCreateTok("");
+      await refreshPool();
+    } catch (e) {
+      toast.error(errorText((e as Error).message));
+    } finally { setBusy(false); }
+  }
+
+  async function executeBurn() {
+    if (!wallet.publicKey || !pool || !lp?.mine) return;
+    setBusy(true);
+    try {
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, buildBurnLpIxs({ owner: wallet.publicKey, pool: pool.pool, amount: lp.mine }));
+      setReview(null);
+      setBurnAck(false);
+      toast.info(t("submitted"));
+      const ok = await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      setLastSig(signature);
+      if (ok) toast.success(t("lpBurnedToast"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, net), "_blank") } });
+      else toast.warning(t("pending"));
       await refreshPool();
     } catch (e) {
       toast.error(errorText((e as Error).message));
@@ -186,20 +240,20 @@ export function DevnetTrade() {
   const initialPrice = createSolAmt && createTokAmt && mint ? Number(fromBaseUnits(createSolAmt, 9)) / Number(fromBaseUnits(createTokAmt, mint.decimals)) : null;
 
   return (
-    <Card className="mx-auto w-full max-w-lg p-4 sm:p-5" data-testid="devnet-trade">
+    <Card className="mx-auto w-full max-w-lg p-4 sm:p-5" data-testid="devnet-trade" data-network={net}>
       <div className="mb-4 flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-signal/15 text-signal"><FlaskConical className="size-4" /></span>
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", net === "devnet" ? "bg-signal/15 text-signal" : "bg-accent/15 text-accent")}>{net === "devnet" ? <FlaskConical className="size-4" /> : <Layers className="size-4" />}</span>
         <div>
-          <h2 className="font-display text-lg font-semibold">{t("title")}</h2>
-          <p className="text-sm text-fg-muted">{t("desc")}</p>
+          <h2 className="font-display text-lg font-semibold">{net === "devnet" ? t("title") : t("titleMainnet")}</h2>
+          <p className="text-sm text-fg-muted">{net === "devnet" ? t("desc") : t("descMainnet")}</p>
         </div>
       </div>
-      <Notice tone="signal" className="mb-4">{t("testOnly")}</Notice>
+      {net === "devnet" ? <Notice tone="signal" className="mb-4">{t("testOnly")}</Notice> : <Notice tone="warning" className="mb-4">{t("mainnetRisk")}</Notice>}
 
       {!wallet.publicKey ? <WalletButton fullWidth /> : (
         <>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void load(mintInput); }}>
-            <Input value={mintInput} onChange={(e) => setMintInput(e.target.value)} placeholder={t("mintPlaceholder")} aria-label={t("mintLabel")} dir="ltr" className="font-mono text-xs" data-testid="devnet-mint-input" />
+            <Input value={mintInput} onChange={(e) => setMintInput(e.target.value)} placeholder={t("mintPlaceholderAny")} aria-label={t("mintLabel")} dir="ltr" className="font-mono text-xs" data-testid="devnet-mint-input" />
             <Button type="submit" variant="secondary" loading={loading} aria-label={t("find")}><Search /> <span className="hidden sm:inline">{t("find")}</span></Button>
           </form>
           {walletTokens.length > 0 && (
@@ -222,10 +276,20 @@ export function DevnetTrade() {
                 <span>{t("poolFound", { token: tokenLabel })}</span>
                 <button type="button" onClick={() => void refreshPool()} className="flex items-center gap-1 hover:text-fg"><RefreshCw className="size-3" /> {t("refresh")}</button>
               </div>
-              <dl className="mb-4 grid grid-cols-2 gap-2 text-sm">
+              <dl className="mb-3 grid grid-cols-2 gap-2 text-sm">
                 <div className="rounded-xl bg-surface-2/60 p-3"><dt className="text-xs text-fg-subtle">{t("price")}</dt><dd className="tabular">{price?.toLocaleString(locale, { maximumSignificantDigits: 6 })} SOL</dd></div>
                 <div className="rounded-xl bg-surface-2/60 p-3"><dt className="text-xs text-fg-subtle">{t("liquidity")}</dt><dd className="tabular">{fmt(pool.reserveSol, 9, locale)} SOL</dd></div>
               </dl>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-xs" data-testid="lp-status">
+                <span className={cn("flex items-center gap-1.5", lp && lp.burnedPct > 0 ? "text-positive" : "text-fg-muted")}>
+                  <Flame className="size-3.5" />
+                  {lp == null ? t("lpChecking") : lp.burnedPct > 0 ? t("lpBurned", { pct: lp.burnedPct.toLocaleString(locale, { maximumFractionDigits: 2 }) }) : t("lpNotBurned")}
+                </span>
+                <span className="flex items-center gap-3">
+                  <Link href={`/app/scanner/token?address=${mint.mint.toBase58()}&network=${net}`} className="flex items-center gap-1 text-fg-muted hover:text-accent"><ScanSearch className="size-3.5" /> {t("scan")}</Link>
+                  {lp && lp.mine > 0n && <button type="button" onClick={() => setReview("burn")} className="flex items-center gap-1 text-negative hover:underline" data-testid="burn-lp"><Flame className="size-3.5" /> {t("burnLp")}</button>}
+                </span>
+              </div>
 
               <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-surface-2/60 p-1">
                 {(["buy", "sell"] as const).map((s) => (
@@ -254,6 +318,7 @@ export function DevnetTrade() {
                   </div>
                 </dl>
               )}
+              {quote && quote.priceImpactPct > HIGH_IMPACT && <Notice tone="negative" className="mt-3">{t("highImpact", { pct: quote.priceImpactPct.toFixed(1) })}</Notice>}
               {insufficient && <Notice tone="warning" className="mt-3">{t("notEnough")}</Notice>}
               <Button variant="metal" size="lg" className="mt-5 w-full" disabled={!quote || insufficient || busy} loading={busy} onClick={() => setReview("swap")} data-testid="devnet-review">
                 {!amountIn ? t("enterAmount") : side === "buy" ? t("reviewBuy") : t("reviewSell")}
@@ -263,7 +328,8 @@ export function DevnetTrade() {
 
           {mint && pools && !pool && (
             <div className="mt-5 space-y-3" data-testid="devnet-create">
-              <Notice tone="neutral" title={t("noPoolTitle")}>{t("noPool")}</Notice>
+              <Notice tone="neutral" title={t("noPoolTitle")}>{t("noPool", { network: netName })}</Notice>
+              {net === "mainnet" && <Notice tone="warning">{t("createRiskMainnet")}</Notice>}
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-xs text-fg-muted">{t("depositSol")}
                   <Input inputMode="decimal" value={createSol} onChange={(e) => setCreateSol(e.target.value.replace(/[^\d.]/g, ""))} placeholder="1" className="mt-1" />
@@ -281,19 +347,27 @@ export function DevnetTrade() {
             </div>
           )}
 
-          {lastSig && <a href={explorerUrl("tx", lastSig, "devnet")} target="_blank" rel="noreferrer" className="mt-3 flex items-center justify-center gap-1 text-xs text-fg-muted hover:text-accent">{t("lastTx")} <ExternalLink className="size-3" /></a>}
+          {lastSig && <a href={explorerUrl("tx", lastSig, net)} target="_blank" rel="noreferrer" className="mt-3 flex items-center justify-center gap-1 text-xs text-fg-muted hover:text-accent">{t("lastTx")} <ExternalLink className="size-3" /></a>}
           <p className="mt-4 text-center text-[11px] leading-relaxed text-fg-subtle">{t("disclaimer")}</p>
         </>
       )}
 
       <Dialog open={review !== null} onOpenChange={(v) => !busy && !v && setReview(null)}>
-        <DialogContent title={review === "create" ? t("confirmCreateTitle") : side === "buy" ? t("confirmBuyTitle") : t("confirmSellTitle")} description={t("confirmDesc")}>
+        <DialogContent title={review === "burn" ? t("confirmBurnTitle") : review === "create" ? t("confirmCreateTitle") : side === "buy" ? t("confirmBuyTitle") : t("confirmSellTitle")} description={t("confirmDesc")}>
+          {review === "burn" && lp && pool && (
+            <div className="space-y-3 text-sm">
+              <Notice tone="negative">{t("burnLpDesc")}</Notice>
+              <div className="flex justify-between"><span className="text-fg-muted">{t("yourLp")}</span><span className="tabular">{fmt(lp.mine, pool.pool.lpDecimals, locale)} LP</span></div>
+              <div className="flex justify-between"><span className="text-fg-muted">{t("network")}</span><span>{netName}</span></div>
+              <label className="flex items-start gap-2 text-xs"><input type="checkbox" className="mt-0.5" checked={burnAck} onChange={(e) => setBurnAck(e.target.checked)} data-testid="burn-ack" /> {t("burnAck")}</label>
+            </div>
+          )}
           {review === "swap" && quote && mint && (
             <dl className="space-y-1.5 text-sm">
               <div className="flex justify-between"><dt className="text-fg-muted">{t("youPay")}</dt><dd className="tabular">{fmt(quote.amountIn, inDecimals, locale)} {side === "buy" ? "SOL" : tokenLabel}</dd></div>
               <div className="flex justify-between"><dt className="text-fg-muted">{t("youReceive")}</dt><dd className="tabular">≈ {fmt(quote.out, side === "buy" ? mint.decimals : 9, locale)} {side === "buy" ? tokenLabel : "SOL"}</dd></div>
               <div className="flex justify-between"><dt className="text-fg-muted">{t("minReceived")}</dt><dd className="tabular">{fmt(quote.minOut, side === "buy" ? mint.decimals : 9, locale)}</dd></div>
-              <div className="flex justify-between"><dt className="text-fg-muted">{t("network")}</dt><dd>Solana Devnet</dd></div>
+              <div className="flex justify-between"><dt className="text-fg-muted">{t("network")}</dt><dd>{netName}</dd></div>
             </dl>
           )}
           {review === "create" && createSolAmt && createTokAmt && (
@@ -301,13 +375,13 @@ export function DevnetTrade() {
               <div className="flex justify-between"><dt className="text-fg-muted">{t("depositSol")}</dt><dd className="tabular">{fmt(createSolAmt, 9, locale)} SOL</dd></div>
               <div className="flex justify-between"><dt className="text-fg-muted">{t("depositToken", { token: tokenLabel })}</dt><dd className="tabular">{fmt(createTokAmt, mint!.decimals, locale)}</dd></div>
               {createFee != null && <div className="flex justify-between"><dt className="text-fg-muted">{t("createFeeLabel")}</dt><dd className="tabular">{fmt(createFee, 9, locale)} SOL</dd></div>}
-              <div className="flex justify-between"><dt className="text-fg-muted">{t("network")}</dt><dd>Solana Devnet</dd></div>
+              <div className="flex justify-between"><dt className="text-fg-muted">{t("network")}</dt><dd>{netName}</dd></div>
             </dl>
           )}
           <p className="mt-3 text-xs text-fg-subtle">{t("walletWillAsk")}</p>
           <div className="mt-4 flex gap-2">
             <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => setReview(null)}>{t("cancel")}</Button>
-            <Button variant="metal" className="flex-1" loading={busy} onClick={() => void (review === "create" ? executeCreate() : executeSwap())} data-testid="devnet-confirm">{t("confirm")}</Button>
+            <Button variant={review === "burn" ? "danger" : "metal"} className="flex-1" loading={busy} disabled={review === "burn" && !burnAck} onClick={() => void (review === "burn" ? executeBurn() : review === "create" ? executeCreate() : executeSwap())} data-testid="devnet-confirm">{t("confirm")}</Button>
           </div>
         </DialogContent>
       </Dialog>

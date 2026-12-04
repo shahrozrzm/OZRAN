@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PublicKey } from "@solana/web3.js";
 import { NATIVE_MINT } from "@solana/spl-token";
-import { cpmmAuthority, quoteExactIn, sortMints, type PoolState } from "@/lib/solana/cpmm";
+import { buildBurnLpIxs, cpmmAuthority, cpmmConfigAddress, quoteExactIn, sortMints, type CpmmPool, type PoolState } from "@/lib/solana/cpmm";
 
 const state = (reserveSol: bigint, reserveToken: bigint, creator = false): PoolState => ({
   pool: { enableCreatorFee: creator } as PoolState["pool"],
@@ -16,6 +16,22 @@ const state = (reserveSol: bigint, reserveToken: bigint, creator = false): PoolS
 describe("Raydium CPMM (devnet)", () => {
   it("derives Raydium's published devnet authority", () => {
     expect(cpmmAuthority().toBase58()).toBe("CXniRufdq5xL8t8jZAPxsPZDpuudwuJSPWnbcD5Y5Nxq");
+  });
+
+  it("derives Raydium's published mainnet authority and fee config", () => {
+    expect(cpmmAuthority("mainnet").toBase58()).toBe("GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL");
+    // Config 0 on mainnet (0.25% trade fee), as read from the chain.
+    expect(cpmmConfigAddress(0, "mainnet").toBase58()).toBe("D4FPEruKEHrG5TenZ2mpDGEfu1iUvTiqBxvpU8HLBvC2");
+  });
+
+  it("burns LP from the owner's associated account with the LP decimals", () => {
+    const owner = new PublicKey("ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK");
+    const lpMint = new PublicKey("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
+    const [ix] = buildBurnLpIxs({ owner, pool: { lpMint, lpDecimals: 9 } as CpmmPool, amount: 5n });
+    expect(ix.keys[1].pubkey.equals(lpMint)).toBe(true);
+    expect(ix.keys[2].pubkey.equals(owner)).toBe(true);
+    expect(ix.data[0]).toBe(15); // BurnChecked
+    expect(ix.data[9]).toBe(9);
   });
 
   it("sorts mints byte-wise as the program requires", () => {

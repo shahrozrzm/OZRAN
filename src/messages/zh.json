@@ -1212,7 +1212,8 @@
       "terms": "条款第 7 节",
       "changed": "你在核对期间平台费用发生了变化。请查看新金额并重新确认。没有签名或发送任何内容。",
       "receipt": "查看收据"
-    }
+    },
+    "makeTradable": "让它可交易"
   },
   "tokens": {
     "title": "我的代币",
@@ -1285,7 +1286,8 @@
     "rejected": "你在钱包中拒绝了请求。",
     "insufficient": "SOL 不足以支付网络费用。",
     "editMetadata": "编辑元数据",
-    "editMetadataDesc": "更新代币元数据 URI 所指向的链下 JSON。名称和代号存储在链上，不会在此更改。"
+    "editMetadataDesc": "更新代币元数据 URI 所指向的链下 JSON。名称和代号存储在链上，不会在此更改。",
+    "tradePool": "交易 / 创建池"
   },
   "trade": {
     "swapTitle": "兑换",
@@ -1376,7 +1378,9 @@
     "valueAtRecord": "记录时价值",
     "time": "时间",
     "baseUnits": "基本单位",
-    "historyNote": "金额来自链上余额变化。美元价值使用每笔交易记录时的 Jupiter 价格。"
+    "historyNote": "金额来自链上余额变化。美元价值使用每笔交易记录时的 Jupiter 价格。",
+    "modeSwap": "兑换",
+    "modePool": "新代币与池"
   },
   "portfolio": {
     "title": "资产组合",
@@ -1819,8 +1823,11 @@
         "vesting": "线性解锁（天）",
         "treasury": "金库钱包",
         "treasuryHint": "接收募集的 SOL。留空 = 当前连接的钱包。建议使用 Squads 金库。"
-      }
-    }
+      },
+      "createPool": "创建流动性池",
+      "createPoolNote": "销售已完成：募集资金在金库中，未售出的代币已退回给你。若要让买家交易，请用 SOL 和代币创建 Raydium 池；之后销毁 LP 可以向买家证明流动性无法被撤走。"
+    },
+    "tradeOrPool": "交易 · 池与 LP 状态"
   },
   "admin": {
     "title": "管理中心",
@@ -2642,7 +2649,7 @@
     "yourTokens": "钱包中的代币",
     "invalidMint": "这不是有效的 Solana 地址。",
     "pickOtherThanSol": "请选择 SOL 以外的代币。",
-    "notAMint": "该地址在 Devnet 上不是 SPL 代币铸造账户。",
+    "notAMint": "{network} 上此地址不存在 SPL 代币铸造账户。",
     "loadFailed": "无法加载代币：{reason}",
     "poolFound": "SOL / {token} 池",
     "refresh": "刷新",
@@ -2663,11 +2670,11 @@
     "reviewSell": "确认卖出",
     "noQuote": "该数量无法报价。",
     "noPoolTitle": "尚无交易池",
-    "noPool": "该代币在 Devnet 上没有 SOL 池。用你自己的 SOL 和代币创建一个；存入的比例决定初始价格。你将获得 LP 代币作为凭证。",
+    "noPool": "此代币在 {network} 上还没有 SOL 池。用你自己的 SOL 和代币创建一个；你存入的比例决定初始价格。你会获得相应的 LP 代币。",
     "depositSol": "存入 SOL",
     "depositToken": "存入 {token}",
     "initialPrice": "初始价格：1 {token} = {price} SOL",
-    "createFee": "Raydium 收取一次性建池费 {fee} Devnet SOL（读取自链上配置）。",
+    "createFee": "Raydium 收取一次性建池费 {fee} SOL（读取自链上配置）。",
     "createFeeLabel": "建池费",
     "reviewCreate": "确认创建池",
     "noConfig": "没有可用于创建此池的 Raydium 配置。",
@@ -2680,9 +2687,9 @@
     "cancel": "取消",
     "confirm": "前往钱包",
     "submitted": "交易已发送，等待确认…",
-    "bought": "Devnet 买入已确认",
-    "sold": "Devnet 卖出已确认",
-    "poolCreated": "Devnet 交易池已创建",
+    "bought": "买入已确认",
+    "sold": "卖出已确认",
+    "poolCreated": "池已创建。该代币现在可以交易。",
     "pending": "已发送但尚未确认，请在浏览器中查看。",
     "view": "查看",
     "lastTx": "在 Solana Explorer 查看最近交易",
@@ -2690,7 +2697,23 @@
     "insufficientFunds": "SOL 不足以支付此交易及费用。",
     "txFailed": "交易在链上失败，仅收取了网络费用。",
     "txExpired": "交易在确认前过期，未发生兑换。",
-    "disclaimer": "非托管：OZRAN 构建交易，由你的钱包签名。Raydium 池为第三方合约。"
+    "disclaimer": "非托管：OZRAN 构建交易，由你的钱包签名。Raydium 池为第三方合约。",
+    "titleMainnet": "新代币与流动性池",
+    "descMainnet": "买入、卖出任意代币，或为其创建第一个 Raydium 池，包括刚在 OZRAN 上创建的代币。",
+    "mainnetRisk": "主网：真实的 SOL 和真实的代币。新代币风险很高，可能归零。请先扫描代币：其创建者可能仍能增发或冻结账户。",
+    "mintPlaceholderAny": "代币铸造地址",
+    "createRiskMainnet": "你存入的是真实 SOL。池一建立任何人都可以交易；如果初始价格与其他市场不同，套利者会拿走差价。",
+    "highImpact": "价格影响为 {pct}%。该池对这个数量来说太浅，你得到的会远低于当前价格。",
+    "lpChecking": "正在检查流动性…",
+    "lpBurned": "该池 {pct}% 的 LP 代币已销毁（读取自链上）",
+    "lpNotBurned": "没有 LP 被销毁：流动性提供者可以撤出。",
+    "scan": "扫描",
+    "burnLp": "销毁我的 LP",
+    "burnLpDesc": "这会永久销毁你的 LP 代币。它们代表的流动性将永远无法被任何人（包括你）撤出。买家可在链上验证。此操作无法撤销。",
+    "yourLp": "你的 LP 代币",
+    "burnAck": "我明白我将永远无法撤出这部分流动性。",
+    "confirmBurnTitle": "永久销毁 LP 代币？",
+    "lpBurnedToast": "LP 代币已销毁"
   },
   "copyTrade": {
     "title": "跟单交易",

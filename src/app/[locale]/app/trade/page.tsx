@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shell/page-header";
 
@@ -15,7 +16,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <PageHeader eyebrow={n("trading")} title={t("swapTitle")} description={t("swapDesc")} docsHref="/docs/trading" docsLabel={n("documentation")} />
-      <SwapPanel />
+      <Suspense><SwapPanel /></Suspense>
     </>
   );
 }

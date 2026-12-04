@@ -2,8 +2,13 @@
 
 ## `ozran-launchpad` — escrowed token sales
 
-> **Status: written and tested, not audited, not deployed.** The app keeps Launchpad contributions
-> disabled. Do not deploy to mainnet or point real users at it before an independent security audit.
+> **Status: written, tested and deployed on Devnet. Not audited.** Mainnet sales stay closed in the app
+> (`LAUNCHPAD_MAINNET` is false) until an independent security audit is done.
+>
+> **Going to Mainnet:** after the audit, add the `LAUNCHPAD_MAINNET_DEPLOYER_KEYPAIR` secret (a new wallet with ~4 SOL),
+> run the **Launchpad program (Mainnet)** workflow (it asks you to type `DEPLOY TO MAINNET` and can hand the upgrade
+> authority to a Squads multisig), then set the repository variable `LAUNCHPAD_MAINNET=true` and redeploy the site.
+> The program ID is the same on both networks.
 
 A fixed-price sale with escrow. Everything a contributor pays sits in a vault owned by the sale's PDA.
 There is no admin key, no fee and no instruction that sends funds anywhere other than the places listed below.

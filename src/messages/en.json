@@ -1212,7 +1212,8 @@
       "terms": "Terms, section 7",
       "changed": "The platform fee changed while you were reviewing. Check the new amount and agree again. Nothing was signed or sent.",
       "receipt": "View receipt"
-    }
+    },
+    "makeTradable": "Make it tradable"
   },
   "tokens": {
     "title": "My tokens",
@@ -1285,7 +1286,8 @@
     "rejected": "You rejected the request in your wallet.",
     "insufficient": "Not enough SOL to pay the network fee.",
     "editMetadata": "Edit metadata",
-    "editMetadataDesc": "Updates the off-chain JSON your token's metadata URI points to. Name and symbol are on-chain and not changed here."
+    "editMetadataDesc": "Updates the off-chain JSON your token's metadata URI points to. Name and symbol are on-chain and not changed here.",
+    "tradePool": "Trade / create pool"
   },
   "trade": {
     "swapTitle": "Swap",
@@ -1376,7 +1378,9 @@
     "valueAtRecord": "Value when recorded",
     "time": "Time",
     "baseUnits": "base units",
-    "historyNote": "Amounts come from on-chain balance changes. USD values use the Jupiter price at the time each trade was recorded."
+    "historyNote": "Amounts come from on-chain balance changes. USD values use the Jupiter price at the time each trade was recorded.",
+    "modeSwap": "Swap",
+    "modePool": "New tokens & pools"
   },
   "portfolio": {
     "title": "Portfolio",
@@ -1819,8 +1823,11 @@
         "vesting": "Vesting (days)",
         "treasury": "Treasury wallet",
         "treasuryHint": "Receives the raised SOL. Empty = your connected wallet. A Squads vault is recommended."
-      }
-    }
+      },
+      "createPool": "Create a liquidity pool",
+      "createPoolNote": "The sale is finalized: raised funds are in the treasury and unsold tokens are back with you. To let buyers trade, create a Raydium pool with SOL and tokens; burning the LP afterwards shows buyers the liquidity can't be pulled."
+    },
+    "tradeOrPool": "Trade · pool and LP status"
   },
   "admin": {
     "title": "Admin Control Center",
@@ -2642,7 +2649,7 @@
     "yourTokens": "Tokens in your wallet",
     "invalidMint": "That is not a valid Solana address.",
     "pickOtherThanSol": "Choose a token other than SOL.",
-    "notAMint": "No SPL token mint exists at this address on Devnet.",
+    "notAMint": "No SPL token mint exists at this address on {network}.",
     "loadFailed": "Could not load the token: {reason}",
     "poolFound": "SOL / {token} pool",
     "refresh": "Refresh",
@@ -2663,11 +2670,11 @@
     "reviewSell": "Review sell",
     "noQuote": "No quote available for this amount.",
     "noPoolTitle": "No pool yet",
-    "noPool": "This token has no SOL pool on Devnet. Create one with your own SOL and tokens; the ratio you deposit sets the starting price. You receive LP tokens for your deposit.",
+    "noPool": "This token has no SOL pool on {network} yet. Create one with your own SOL and tokens; the ratio you deposit sets the starting price. You receive LP tokens for your deposit.",
     "depositSol": "SOL to deposit",
     "depositToken": "{token} to deposit",
     "initialPrice": "Starting price: 1 {token} = {price} SOL",
-    "createFee": "Raydium charges a one-time pool creation fee of {fee} Devnet SOL (read from the on-chain config).",
+    "createFee": "Raydium charges a one-time pool creation fee of {fee} SOL (read from the on-chain config).",
     "createFeeLabel": "Pool creation fee",
     "reviewCreate": "Review pool creation",
     "noConfig": "No Raydium config is available to create this pool.",
@@ -2680,9 +2687,9 @@
     "cancel": "Cancel",
     "confirm": "Continue to wallet",
     "submitted": "Transaction sent. Waiting for confirmation…",
-    "bought": "Buy confirmed on Devnet",
-    "sold": "Sell confirmed on Devnet",
-    "poolCreated": "Pool created on Devnet",
+    "bought": "Buy confirmed",
+    "sold": "Sell confirmed",
+    "poolCreated": "Pool created. The token is now tradable.",
     "pending": "Sent, but not confirmed yet. Check the explorer.",
     "view": "View",
     "lastTx": "Last transaction on Solana Explorer",
@@ -2690,7 +2697,23 @@
     "insufficientFunds": "Not enough SOL for this transaction and its fees.",
     "txFailed": "The transaction failed on-chain. Only the network fee was charged.",
     "txExpired": "The transaction expired before confirmation. Nothing was exchanged.",
-    "disclaimer": "Non-custodial: OZRAN builds the transaction and your wallet signs it. Raydium pools are third-party contracts."
+    "disclaimer": "Non-custodial: OZRAN builds the transaction and your wallet signs it. Raydium pools are third-party contracts.",
+    "titleMainnet": "New tokens and pools",
+    "descMainnet": "Buy, sell, or create the first Raydium pool for any token, including tokens just created on OZRAN.",
+    "mainnetRisk": "Mainnet: real SOL and real tokens. New tokens are high risk and can go to zero. Scan the token first: its creator may still be able to mint more or freeze accounts.",
+    "mintPlaceholderAny": "Token mint address",
+    "createRiskMainnet": "You are depositing real SOL. Anyone can trade against the pool as soon as it exists, and if the starting price differs from other markets, arbitrage takes the difference.",
+    "highImpact": "Price impact is {pct}%. This pool is too thin for this amount; you would get much less than the current price.",
+    "lpChecking": "Checking liquidity…",
+    "lpBurned": "{pct}% of the pool's LP tokens are burned (read from the chain)",
+    "lpNotBurned": "No LP tokens burned: liquidity providers can withdraw.",
+    "scan": "Scan",
+    "burnLp": "Burn my LP",
+    "burnLpDesc": "This permanently destroys your LP tokens. The liquidity they represent can never be withdrawn again by anyone, including you. Buyers can verify it on-chain. This cannot be undone.",
+    "yourLp": "Your LP tokens",
+    "burnAck": "I understand I will never be able to withdraw this liquidity.",
+    "confirmBurnTitle": "Burn LP tokens permanently?",
+    "lpBurnedToast": "LP tokens burned"
   },
   "copyTrade": {
     "title": "Copy trading",

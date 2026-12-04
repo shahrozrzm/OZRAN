@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowDownUp, ExternalLink, RefreshCw, Settings2 } from "lucide-react";
+import { AlertTriangle, ArrowDownUp, ExternalLink, Layers, RefreshCw, Repeat, Settings2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { TokenSelect, type TradeToken } from "./token-select";
 import { useTokenBalance } from "./use-balance";
-import { DevnetTrade } from "./devnet-trade";
+import { DevnetTrade, PoolTrade } from "./devnet-trade";
 import { api } from "@/lib/client/api";
 import { waitForConfirmation } from "@/lib/client/send-tx";
 import { parseAmount } from "@/lib/solana/token-builder";
@@ -49,6 +50,17 @@ export function SwapPanel() {
   const { user } = useAuth();
   const wallet = useWallet();
   const { connection } = useConnection();
+  const params = useSearchParams();
+  const linkedMint = params.get("mint") ?? undefined;
+  const [mode, setMode] = useState<"swap" | "pool">(linkedMint ? "pool" : "swap");
+  // A link from a token page names the token's network; follow it once.
+  const linkedNet = params.get("network");
+  const followed = useRef(false);
+  useEffect(() => {
+    if (followed.current || (linkedNet !== "devnet" && linkedNet !== "mainnet")) return;
+    followed.current = true;
+    if (linkedNet !== network && (linkedNet === "devnet" || mainnetEnabled)) setNetwork(linkedNet);
+  }, [linkedNet, network, mainnetEnabled, setNetwork]);
   const [from, setFrom] = useState<TradeToken>(SOL);
   const [to, setTo] = useState<TradeToken>(USDC);
   const [amount, setAmount] = useState("");
@@ -124,16 +136,30 @@ export function SwapPanel() {
     // Jupiter has no Devnet liquidity: Devnet trading goes straight to Raydium CPMM pools.
     return (
       <div className="space-y-4">
-        <DevnetTrade />
+        <DevnetTrade initialMint={linkedMint} />
         {mainnetEnabled && <Button className="mx-auto flex w-full max-w-lg" variant="ghost" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
       </div>
     );
   }
 
+  // Mainnet: Jupiter routes established tokens; new tokens (e.g. just created on OZRAN) trade, or get
+  // their first pool, directly on Raydium CPMM until aggregators index them.
+  const modeTabs = (
+    <div className="mx-auto mb-3 grid w-full max-w-lg grid-cols-2 gap-1 rounded-xl border border-border bg-surface/60 p-1" role="tablist">
+      {([["swap", Repeat, t("modeSwap")], ["pool", Layers, t("modePool")]] as const).map(([k, Icon, label]) => (
+        <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)} data-testid={`mode-${k}`} className={cn("flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-medium", mode === k ? "bg-surface-3 text-fg" : "text-fg-muted hover:text-fg")}>
+          <Icon className="size-4" /> {label}
+        </button>
+      ))}
+    </div>
+  );
+  if (mode === "pool") return <div>{modeTabs}<PoolTrade initialMint={linkedMint} /></div>;
+
   const cta = !wallet.publicKey ? null : !validAmount ? t("enterAmount") : insufficient ? t("insufficient", { symbol: from.symbol }) : !quote ? (quoting ? t("fetchingQuote") : t("noQuote")) : t("review");
   const ctaDisabled = !validAmount || insufficient || !quote || !!busy;
 
   return (
+    <div>{modeTabs}
     <Card className="mx-auto w-full max-w-lg p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-display text-lg font-semibold">{t("swap")}</h2>
@@ -224,5 +250,6 @@ export function SwapPanel() {
         </DialogContent>
       </Dialog>
     </Card>
+    </div>
   );
 }

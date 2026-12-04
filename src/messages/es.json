@@ -1212,7 +1212,8 @@
       "terms": "Términos, sección 7",
       "changed": "La tarifa de la plataforma cambió mientras revisabas. Revisa el nuevo importe y acéptalo de nuevo. No se firmó ni se envió nada.",
       "receipt": "Ver recibo"
-    }
+    },
+    "makeTradable": "Hacerlo negociable"
   },
   "tokens": {
     "title": "Mis tokens",
@@ -1285,7 +1286,8 @@
     "rejected": "Rechazaste la solicitud en tu wallet.",
     "insufficient": "No hay suficiente SOL para pagar la comisión de red.",
     "editMetadata": "Editar metadatos",
-    "editMetadataDesc": "Actualiza el JSON off-chain al que apunta la URI de metadatos de tu token. El nombre y el símbolo están on-chain y no se cambian aquí."
+    "editMetadataDesc": "Actualiza el JSON off-chain al que apunta la URI de metadatos de tu token. El nombre y el símbolo están on-chain y no se cambian aquí.",
+    "tradePool": "Operar / crear pool"
   },
   "trade": {
     "swapTitle": "Swap",
@@ -1376,7 +1378,9 @@
     "valueAtRecord": "Valor al registrarse",
     "time": "Hora",
     "baseUnits": "unidades base",
-    "historyNote": "Los importes provienen de cambios de saldo on-chain. Los valores en USD usan el precio de Jupiter en el momento en que se registró cada operación."
+    "historyNote": "Los importes provienen de cambios de saldo on-chain. Los valores en USD usan el precio de Jupiter en el momento en que se registró cada operación.",
+    "modeSwap": "Intercambio",
+    "modePool": "Tokens nuevos y pools"
   },
   "portfolio": {
     "title": "Portafolio",
@@ -1819,8 +1823,11 @@
         "vesting": "Vesting (días)",
         "treasury": "Wallet de tesorería",
         "treasuryHint": "Recibe el SOL recaudado. Vacío = tu wallet conectada. Se recomienda una bóveda Squads."
-      }
-    }
+      },
+      "createPool": "Crear un pool de liquidez",
+      "createPoolNote": "La venta está finalizada: lo recaudado está en la tesorería y los tokens no vendidos volvieron a ti. Para que los compradores puedan operar, crea un pool de Raydium con SOL y tokens; quemar los LP después demuestra que la liquidez no se puede retirar."
+    },
+    "tradeOrPool": "Operar · pool y estado de LP"
   },
   "admin": {
     "title": "Centro de administración",
@@ -2642,7 +2649,7 @@
     "yourTokens": "Tokens en tu wallet",
     "invalidMint": "No es una dirección de Solana válida.",
     "pickOtherThanSol": "Elige un token distinto de SOL.",
-    "notAMint": "No existe un mint SPL en esta dirección en Devnet.",
+    "notAMint": "No existe un mint SPL en esta dirección en {network}.",
     "loadFailed": "No se pudo cargar el token: {reason}",
     "poolFound": "Pool SOL / {token}",
     "refresh": "Actualizar",
@@ -2663,11 +2670,11 @@
     "reviewSell": "Revisar venta",
     "noQuote": "No hay cotización para esta cantidad.",
     "noPoolTitle": "Aún no hay pool",
-    "noPool": "Este token no tiene pool con SOL en Devnet. Crea uno con tu propio SOL y tokens; la proporción que depositas fija el precio inicial. Recibes tokens LP por tu depósito.",
+    "noPool": "Este token aún no tiene pool con SOL en {network}. Crea uno con tu propio SOL y tokens; la proporción que depositas fija el precio inicial. Recibes tokens LP por tu depósito.",
     "depositSol": "SOL a depositar",
     "depositToken": "{token} a depositar",
     "initialPrice": "Precio inicial: 1 {token} = {price} SOL",
-    "createFee": "Raydium cobra una comisión única de creación de pool de {fee} SOL de Devnet (leída de la configuración on-chain).",
+    "createFee": "Raydium cobra una comisión única de creación de pool de {fee} SOL (leída de la configuración on-chain).",
     "createFeeLabel": "Comisión de creación",
     "reviewCreate": "Revisar creación del pool",
     "noConfig": "No hay configuración de Raydium disponible para crear este pool.",
@@ -2680,9 +2687,9 @@
     "cancel": "Cancelar",
     "confirm": "Continuar en la wallet",
     "submitted": "Transacción enviada. Esperando confirmación…",
-    "bought": "Compra confirmada en Devnet",
-    "sold": "Venta confirmada en Devnet",
-    "poolCreated": "Pool creado en Devnet",
+    "bought": "Compra confirmada",
+    "sold": "Venta confirmada",
+    "poolCreated": "Pool creado. El token ya se puede negociar.",
     "pending": "Enviada, pero aún sin confirmar. Revisa el explorador.",
     "view": "Ver",
     "lastTx": "Última transacción en Solana Explorer",
@@ -2690,7 +2697,23 @@
     "insufficientFunds": "No hay suficiente SOL para esta transacción y sus comisiones.",
     "txFailed": "La transacción falló on-chain. Solo se cobró la comisión de red.",
     "txExpired": "La transacción expiró antes de confirmarse. No se intercambió nada.",
-    "disclaimer": "Sin custodia: OZRAN construye la transacción y tu wallet la firma. Los pools de Raydium son contratos de terceros."
+    "disclaimer": "Sin custodia: OZRAN construye la transacción y tu wallet la firma. Los pools de Raydium son contratos de terceros.",
+    "titleMainnet": "Tokens nuevos y pools",
+    "descMainnet": "Compra, vende o crea el primer pool de Raydium para cualquier token, incluidos los recién creados en OZRAN.",
+    "mainnetRisk": "Mainnet: SOL real y tokens reales. Los tokens nuevos son de alto riesgo y pueden llegar a cero. Escanea el token primero: su creador aún podría emitir más o congelar cuentas.",
+    "mintPlaceholderAny": "Dirección del mint del token",
+    "createRiskMainnet": "Estás depositando SOL real. Cualquiera puede operar contra el pool en cuanto existe, y si el precio inicial difiere de otros mercados, el arbitraje se queda con la diferencia.",
+    "highImpact": "El impacto en el precio es {pct}%. El pool es demasiado pequeño para este monto; recibirías mucho menos que el precio actual.",
+    "lpChecking": "Comprobando liquidez…",
+    "lpBurned": "{pct}% de los tokens LP del pool están quemados (leído de la cadena)",
+    "lpNotBurned": "No hay tokens LP quemados: los proveedores de liquidez pueden retirar.",
+    "scan": "Escanear",
+    "burnLp": "Quemar mis LP",
+    "burnLpDesc": "Esto destruye para siempre tus tokens LP. La liquidez que representan nunca podrá ser retirada por nadie, tampoco por ti. Los compradores pueden verificarlo on-chain. No se puede deshacer.",
+    "yourLp": "Tus tokens LP",
+    "burnAck": "Entiendo que nunca podré retirar esta liquidez.",
+    "confirmBurnTitle": "¿Quemar los tokens LP para siempre?",
+    "lpBurnedToast": "Tokens LP quemados"
   },
   "copyTrade": {
     "title": "Copy trading",

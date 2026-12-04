@@ -5,7 +5,8 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { toast } from "sonner";
-import { Ban, Coins, Flag, Gift, Rocket, ShieldAlert, Undo2, Wallet as WalletIcon } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { Ban, Coins, Flag, Gift, Layers, Rocket, ShieldAlert, Undo2, Wallet as WalletIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -188,9 +189,11 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
               {isCreator && !s.finalized && !s.cancelled && now < s.endTs && (
                 <Button variant="ghost" className="text-negative" loading={busy === "cancel"} onClick={() => { if (confirm(t("cancelConfirm"))) void run("cancel", buildCancel({ creator: me, sale: s.address })); }}><Ban /> {t("cancel")}</Button>
               )}
+              {isCreator && s.finalized && <Button asChild variant="secondary"><Link href={`/app/trade?mint=${s.tokenMint.toBase58()}&network=${network}`} data-testid="sale-create-pool"><Layers /> {t("createPool")}</Link></Button>}
               {isCreator && canRefund(phase) && !s.depositReclaimed && <Button variant="secondary" loading={busy === "reclaim"} onClick={() => run("reclaim", buildReclaimDeposit({ creator: me, sale: s }))}><WalletIcon /> {t("reclaim")}</Button>}
             </div>
             {canFinalize(phase) && <p className="text-xs text-fg-subtle">{t("finalizeNote")}</p>}
+            {isCreator && s.finalized && <p className="text-xs text-fg-subtle">{t("createPoolNote")}</p>}
           </div>
         )}
       </CardContent>

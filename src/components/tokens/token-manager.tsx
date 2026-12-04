@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import { toast } from "sonner";
-import { ExternalLink, KeyRound, Lock, ScanSearch, ShieldCheck, Snowflake, FileLock2 } from "lucide-react";
+import { ExternalLink, KeyRound, Layers, Lock, ScanSearch, ShieldCheck, Snowflake, FileLock2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -84,6 +84,7 @@ export function TokenManager({ id }: { id: string }) {
         eyebrow={t("manageEyebrow")}
         title={<span className="flex items-center gap-3"><TokenIcon src={token.metadata?.image} symbol={token.symbol} size={40} />{token.name} <span className="text-fg-muted">{token.symbol}</span></span>}
         actions={<div className="flex flex-wrap gap-2">
+          <Button asChild variant="metal" size="sm"><Link href={`/app/trade?mint=${token.mint}&network=${token.network}`} data-testid="trade-token"><Layers /> {t("tradePool")}</Link></Button>
           <Button asChild variant="secondary" size="sm"><Link href={`/app/scanner/token?address=${token.mint}&network=${token.network}`}><ScanSearch /> {t("scan")}</Link></Button>
           <Button asChild variant="secondary" size="sm"><a href={explorerUrl("address", token.mint, token.network)} target="_blank" rel="noreferrer"><ExternalLink /> {tc("openExplorer")}</a></Button>
         </div>}
