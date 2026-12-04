@@ -104,11 +104,24 @@ function PreviewFrame({ children, label }: { children: React.ReactNode; label: s
   );
 }
 
+const Field = ({ label, value, className }: { label: string; value: React.ReactNode; className?: string }) => (
+  <div className={cn("rounded-xl border border-border bg-surface-2/50 p-3", className)}>
+    <p className="text-[11px] text-fg-subtle">{label}</p>
+    <p className="mt-1 truncate text-sm font-medium" dir="ltr">{value}</p>
+  </div>
+);
+
+function Toggle({ on }: { on: boolean }) {
+  return <span className={cn("relative inline-flex h-4 w-7 shrink-0 rounded-full transition-colors", on ? "bg-accent" : "bg-surface-3")}><span className={cn("absolute top-0.5 size-3 rounded-full bg-white transition-all", on ? "end-0.5" : "start-0.5")} /></span>;
+}
+
 function CreatorPreview() {
+  const c = useTranslations("creator");
+  const tk = useTranslations("tokens");
   const steps = ["1", "2", "3", "4", "5", "6"];
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" dir="ltr">
         {steps.map((s, i) => (
           <div key={s} className="flex flex-1 items-center gap-2">
             <span className={cn("flex size-7 items-center justify-center rounded-full border text-xs", i < 2 ? "border-accent bg-accent text-accent-fg" : i === 2 ? "border-accent text-accent" : "border-border text-fg-subtle")}>{i < 2 ? <Check className="size-3.5" /> : s}</span>
@@ -117,50 +130,80 @@ function CreatorPreview() {
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3">
-        {["Mint authority", "Freeze authority", "Metadata", "Supply"].map((l, i) => (
-          <div key={l} className="rounded-xl border border-border bg-surface-2/50 p-3">
-            <p className="text-[11px] text-fg-subtle">{l}</p>
-            <div className="mt-2 flex items-center justify-between"><span className="h-2 w-16 rounded bg-surface-3" /><span className={cn("h-4 w-7 rounded-full", i % 2 ? "bg-surface-3" : "bg-accent/70")} /></div>
-          </div>
+        <Field label={c("name")} value={c("namePh")} />
+        <Field label={c("symbol")} value="MYTKN" />
+        <Field label={c("decimals")} value="9" />
+        <Field label={c("supply")} value="1,000,000,000" />
+      </div>
+      <div className="space-y-2 rounded-xl border border-border p-3 text-sm">
+        {[tk("mintAuthority"), tk("freezeAuthority")].map((l) => (
+          <div key={l} className="flex items-center justify-between gap-3"><span className="text-fg-muted">{tk("revoke")} · {l}</span><Toggle on /></div>
         ))}
       </div>
-      <div className="h-10 rounded-xl bg-metal opacity-90" />
+      <div className="flex h-10 items-center justify-center rounded-xl bg-metal text-sm font-semibold text-accent-fg">{c("create")}</div>
     </div>
   );
 }
 
 function LaunchPreview() {
+  const lp = useTranslations("launchpad");
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3"><span className="size-11 rounded-2xl bg-surface-3" /><div className="space-y-1.5"><span className="block h-2.5 w-28 rounded bg-surface-3" /><span className="block h-2 w-20 rounded bg-surface-2" /></div><Badge tone="positive" className="ms-auto">Live</Badge></div>
-      <div className="h-2 overflow-hidden rounded-full bg-surface-3"><motion.div className="h-full rounded-full bg-metal" initial={{ width: "8%" }} whileInView={{ width: "62%" }} transition={{ duration: 1.6, ease: "easeOut" }} viewport={{ once: true }} /></div>
-      <div className="grid grid-cols-4 gap-2 text-center">
-        {["D", "H", "M", "S"].map((u) => (<div key={u} className="rounded-xl border border-border bg-surface-2/50 py-2"><span className="block h-3 w-6 mx-auto rounded bg-surface-3" /><span className="mt-1 block text-[10px] text-fg-subtle">{u}</span></div>))}
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 items-center justify-center rounded-2xl bg-metal font-display text-sm font-bold text-accent-fg">MP</span>
+        <div className="min-w-0"><p className="truncate font-medium">My Project</p><p className="text-xs text-fg-subtle"><bdi dir="ltr">$MYTKN</bdi> · {lp("models.FIXED_PRICE")}</p></div>
+        <Badge tone="positive" className="ms-auto">{lp("sale.phase.live")}</Badge>
+      </div>
+      <div>
+        <div className="mb-1.5 flex justify-between text-xs text-fg-muted"><span>{lp("sale.raised")}</span><span>{lp("sale.softCap")} ▸</span></div>
+        <div className="h-2 overflow-hidden rounded-full bg-surface-3"><motion.div className="h-full rounded-full bg-metal" initial={{ width: "8%" }} whileInView={{ width: "62%" }} transition={{ duration: 1.6, ease: "easeOut" }} viewport={{ once: true }} /></div>
+      </div>
+      <div className="grid grid-cols-4 gap-2 text-center" dir="ltr">
+        {[["02", "D"], ["14", "H"], ["36", "M"], ["09", "S"]].map(([v, u]) => (<div key={u} className="rounded-xl border border-border bg-surface-2/50 py-2"><span className="block font-display text-base font-semibold tabular">{v}</span><span className="block text-[10px] text-fg-subtle">{u}</span></div>))}
+      </div>
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        {[lp("mintAuthority"), lp("freezeAuthority")].map((l) => <div key={l} className="flex items-center justify-between rounded-xl border border-border px-3 py-2"><span className="text-fg-muted">{l}</span><span className="text-positive">{lp("revoked")}</span></div>)}
       </div>
     </div>
   );
 }
 
 function ScannerPreview() {
-  const rows = [{ l: "Mint authority", tone: "positive" as const }, { l: "Freeze authority", tone: "positive" as const }, { l: "Metadata", tone: "warning" as const }, { l: "Top 10 holders", tone: "neutral" as const }];
+  const m = useTranslations("market.detail");
+  const c = useTranslations("creator");
+  const tk = useTranslations("tokens");
+  const sc = useTranslations("scanner.token");
+  const rows = [
+    { l: m("mintAuthority"), v: m("revoked"), tone: "positive" as const },
+    { l: m("freezeAuthority"), v: m("revoked"), tone: "positive" as const },
+    { l: tk("metadata"), v: c("mutable"), tone: "warning" as const },
+    { l: sc("holders"), v: "Top 10", tone: "neutral" as const },
+  ];
   return (
     <div className="space-y-2.5">
-      <div className="flex h-10 items-center gap-2 rounded-xl border border-border bg-surface-2/50 px-3 text-xs text-fg-subtle"><ScanSearch className="size-4" /> Mint address…</div>
+      <div className="flex h-10 items-center gap-2 rounded-xl border border-border bg-surface-2/50 px-3 text-xs text-fg-subtle"><ScanSearch className="size-4 text-accent" /> {c("mintAddress")}…</div>
       {rows.map((r) => (
-        <div key={r.l} className="flex items-center justify-between rounded-xl border border-border px-3 py-2.5 text-sm"><span className="text-fg-muted">{r.l}</span><Badge tone={r.tone}>{r.tone === "positive" ? "Indicator" : r.tone === "warning" ? "Review" : "Context"}</Badge></div>
+        <div key={r.l} className="flex items-center justify-between rounded-xl border border-border px-3 py-2.5 text-sm"><span className="text-fg-muted">{r.l}</span><Badge tone={r.tone}>{r.v}</Badge></div>
       ))}
     </div>
   );
 }
 
 function VaultPreview() {
+  const v = useTranslations("vaults");
+  const rows = [
+    { what: "Payroll · 12 SOL", n: 2, state: v("execute") },
+    { what: "Grant · 500 USDC", n: 1, state: v("approve") },
+    { what: "Ops · 3 SOL", n: 0, state: v("approve") },
+  ];
   return (
     <div className="space-y-2.5">
-      {[2, 1, 0].map((n, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-xl border border-border px-3 py-3">
-          <span className="flex -space-x-2 rtl:space-x-reverse">{[0, 1, 2].map((j) => <span key={j} className={cn("size-6 rounded-full border-2 border-surface", j < n ? "bg-accent" : "bg-surface-3")} />)}</span>
-          <span className="h-2 w-24 rounded bg-surface-3" />
-          <span className="ms-auto text-xs tabular text-fg-muted">{n}/2</span>
+      <div className="flex items-center justify-between rounded-xl border border-border bg-surface-2/50 px-3 py-2.5 text-sm"><span className="font-medium">{v("squads")}</span><span className="text-xs text-fg-muted">{v("threshold")}: <span dir="ltr">{v("thresholdOf", { m: 2, n: 3 })}</span></span></div>
+      {rows.map((r) => (
+        <div key={r.what} className="flex items-center gap-3 rounded-xl border border-border px-3 py-3">
+          <span className="flex -space-x-2 rtl:space-x-reverse">{[0, 1, 2].map((j) => <span key={j} className={cn("size-6 rounded-full border-2 border-surface", j < r.n ? "bg-accent" : "bg-surface-3")} />)}</span>
+          <span className="min-w-0 truncate text-sm" dir="ltr">{r.what}</span>
+          <span className={cn("ms-auto shrink-0 rounded-full border px-2 py-0.5 text-[11px]", r.n >= 2 ? "border-positive/40 text-positive" : "border-border text-fg-muted")}>{r.state}</span>
         </div>
       ))}
     </div>
@@ -168,16 +211,21 @@ function VaultPreview() {
 }
 
 function TradePreview() {
+  const t = useTranslations("trade");
+  const chip = (sym: string, cls: string) => <span className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-sm font-medium"><span className={cn("size-4 rounded-full", cls)} />{sym}</span>;
   return (
     <div className="space-y-2">
-      {["You pay", "You receive"].map((l, i) => (
-        <div key={l} className="rounded-xl border border-border bg-surface-2/50 p-3">
-          <p className="text-[11px] text-fg-subtle">{l}</p>
-          <div className="mt-2 flex items-center justify-between"><span className="h-5 w-24 rounded bg-surface-3" /><span className={cn("h-7 w-20 rounded-full border border-border", i ? "bg-surface-3" : "bg-surface")} /></div>
-        </div>
-      ))}
+      <div className="rounded-xl border border-border bg-surface-2/50 p-3">
+        <p className="text-[11px] text-fg-subtle">{t("youPay")}</p>
+        <div className="mt-2 flex items-center justify-between" dir="ltr"><span className="font-display text-xl font-semibold tabular">1.00</span>{chip("SOL", "bg-[linear-gradient(135deg,#9945ff,#14f195)]")}</div>
+      </div>
+      <div className="rounded-xl border border-border bg-surface-2/50 p-3">
+        <p className="text-[11px] text-fg-subtle">{t("youReceive")}</p>
+        <div className="mt-2 flex items-center justify-between" dir="ltr"><span className="font-display text-xl font-semibold text-fg-muted">USDC</span>{chip("USDC", "bg-[#2775ca]")}</div>
+      </div>
       <div className="space-y-1.5 rounded-xl border border-border p-3 text-xs text-fg-muted">
-        {["Price impact", "Minimum received", "Route"].map((l) => <div key={l} className="flex justify-between"><span>{l}</span><span className="h-2 w-12 rounded bg-surface-3" /></div>)}
+        <div className="flex justify-between"><span>{t("route")}</span><span className="text-fg" dir="ltr">Jupiter</span></div>
+        <div className="flex justify-between"><span>{t("slippage")}</span><span className="text-fg" dir="ltr">0.5%</span></div>
       </div>
     </div>
   );

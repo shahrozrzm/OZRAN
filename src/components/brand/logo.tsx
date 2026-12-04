@@ -22,7 +22,7 @@ export function Logo({ className, withTicker }: { className?: string; withTicker
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)} dir="ltr">
       <LogoMark />
-      <span className="font-display text-[17px] font-semibold tracking-[0.22em]">OZRAN</span>
+      <span lang="en" className="font-display text-[17px] font-semibold tracking-[0.22em]">OZRAN</span>
       {withTicker && <span className="rounded-md border border-border px-1.5 py-0.5 font-mono text-[10px] text-fg-muted">$OZRN</span>}
     </span>
   );

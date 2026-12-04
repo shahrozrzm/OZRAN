@@ -461,7 +461,48 @@
     "footerLegal": "Legal",
     "footerCommunity": "Community",
     "rights": "© {year} OZRAN. All rights reserved.",
-    "disclaimer": "Digital assets are volatile and can lose all value. Nothing on OZRAN is financial advice."
+    "disclaimer": "Digital assets are volatile and can lose all value. Nothing on OZRAN is financial advice.",
+    "trust": {
+      "integrations": "Built on proven Solana programs and wallets",
+      "integrationsNote": "OZRAN prepares transactions for these widely used, independently audited programs, and you approve each one in your own wallet. Names are shown for reference; OZRAN is an independent project and is not affiliated with them."
+    },
+    "network": {
+      "eyebrow": "Live from Solana",
+      "title": "Wired to the real network, right now",
+      "body": "These figures are read directly from a Solana mainnet node and refresh every few seconds. Nothing on this card is simulated.",
+      "statusLink": "Full system status",
+      "mainnet": "Solana Mainnet",
+      "live": "Live",
+      "unavailable": "Unreachable, retrying",
+      "slot": "Current slot",
+      "blockHeight": "Block height",
+      "tps": "Transactions per second",
+      "epoch": "Epoch {epoch} progress",
+      "readAt": "Read from the chain at {time}",
+      "loading": "Reading from the chain…"
+    },
+    "verify": {
+      "eyebrow": "Don't trust. Verify.",
+      "title": "What matters is on-chain and checkable",
+      "body": "Open any of these in a public Solana explorer. If OZRAN ever disagrees with the chain, the chain is right.",
+      "explorer": "Explorer",
+      "program": "Launchpad program",
+      "programNote": "OZRAN's own sale contract. It runs on Devnet today and goes to Mainnet only after an independent security audit.",
+      "treasury": "Fee recipient",
+      "treasuryNote": "The only place the {fee} SOL token-creation fee is sent. Your wallet shows it before you sign.",
+      "treasuryNone": "No Mainnet fee recipient is configured, so no creation fee is charged.",
+      "feesLink": "All fees",
+      "stack": "Audited building blocks",
+      "stackNote": "Tokens, swaps, pools and multisig vaults use the standard SPL Token, Metaplex, Jupiter, Raydium and Squads programs: no custom code holds your assets.",
+      "docsLink": "How it works",
+      "neverTitle": "What OZRAN will never do",
+      "never": {
+        "seed": "Ask for your seed phrase or private key, anywhere, for any reason.",
+        "sign": "Sign or send a transaction without your approval in your wallet.",
+        "custody": "Hold your funds. Assets stay in your wallet or your own multisig.",
+        "invent": "Show invented prices, balances or confirmations. Every figure has a source."
+      }
+    }
   },
   "roadmap": {
     "title": "Roadmap",

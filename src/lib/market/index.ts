@@ -1,4 +1,5 @@
 import "server-only";
+import { featureable } from "./moderation";
 import { cached } from "./cache";
 import { getHealth } from "./health";
 import { jupCategory, jupPrices, jupRecent, jupSearch, jupTokensByMints, jupVerified, type JupCategory, type JupInterval } from "./providers/jupiter";
@@ -28,6 +29,10 @@ export async function getMajors(): Promise<{ items: MarketToken[]; degraded: boo
 }
 
 export async function getCategory(category: MarketCategory, interval: JupInterval = "24h"): Promise<MarketToken[]> {
+  return featureable(await rawCategory(category, interval));
+}
+
+async function rawCategory(category: MarketCategory, interval: JupInterval): Promise<MarketToken[]> {
   switch (category) {
     case "majors":
       return (await getMajors()).items;

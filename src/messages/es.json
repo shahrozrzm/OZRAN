@@ -461,7 +461,48 @@
     "footerLegal": "Legal",
     "footerCommunity": "Comunidad",
     "rights": "© {year} OZRAN. Todos los derechos reservados.",
-    "disclaimer": "Los activos digitales son volátiles y pueden perder todo su valor. Nada en OZRAN es asesoramiento financiero."
+    "disclaimer": "Los activos digitales son volátiles y pueden perder todo su valor. Nada en OZRAN es asesoramiento financiero.",
+    "trust": {
+      "integrations": "Construido sobre programas y wallets probados de Solana",
+      "integrationsNote": "OZRAN prepara transacciones para estos programas ampliamente usados y auditados de forma independiente, y tú apruebas cada una en tu propia wallet. Los nombres son solo referencia; OZRAN es un proyecto independiente y no está afiliado a ellos."
+    },
+    "network": {
+      "eyebrow": "En vivo desde Solana",
+      "title": "Conectado a la red real, ahora mismo",
+      "body": "Estas cifras se leen directamente de un nodo de Solana mainnet y se actualizan cada pocos segundos. Nada en esta tarjeta es simulado.",
+      "statusLink": "Estado completo del sistema",
+      "mainnet": "Solana Mainnet",
+      "live": "En vivo",
+      "unavailable": "Sin conexión, reintentando",
+      "slot": "Slot actual",
+      "blockHeight": "Altura de bloque",
+      "tps": "Transacciones por segundo",
+      "epoch": "Progreso de la época {epoch}",
+      "readAt": "Leído de la cadena a las {time}",
+      "loading": "Leyendo de la cadena…"
+    },
+    "verify": {
+      "eyebrow": "No confíes. Verifica.",
+      "title": "Lo importante está en la cadena y se puede comprobar",
+      "body": "Abre cualquiera de estas direcciones en un explorador público de Solana. Si OZRAN alguna vez difiere de la cadena, la cadena tiene razón.",
+      "explorer": "Explorador",
+      "program": "Programa del launchpad",
+      "programNote": "El contrato de venta propio de OZRAN. Hoy funciona en Devnet y solo pasará a Mainnet tras una auditoría de seguridad independiente.",
+      "treasury": "Receptor de comisiones",
+      "treasuryNote": "El único destino de la comisión de {fee} SOL por crear un token. Tu wallet la muestra antes de firmar.",
+      "treasuryNone": "No hay receptor de comisiones configurado en Mainnet, así que no se cobra comisión de creación.",
+      "feesLink": "Todas las comisiones",
+      "stack": "Componentes auditados",
+      "stackNote": "Tokens, swaps, pools y bóvedas multifirma usan los programas estándar SPL Token, Metaplex, Jupiter, Raydium y Squads: ningún código propio custodia tus activos.",
+      "docsLink": "Cómo funciona",
+      "neverTitle": "Lo que OZRAN nunca hará",
+      "never": {
+        "seed": "Pedirte tu frase semilla o clave privada, en ningún lugar ni por ningún motivo.",
+        "sign": "Firmar o enviar una transacción sin tu aprobación en tu wallet.",
+        "custody": "Custodiar tus fondos. Los activos permanecen en tu wallet o en tu propia multifirma.",
+        "invent": "Mostrar precios, saldos o confirmaciones inventados. Cada cifra tiene una fuente."
+      }
+    }
   },
   "roadmap": {
     "title": "Hoja de ruta",

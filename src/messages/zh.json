@@ -461,7 +461,48 @@
     "footerLegal": "法律",
     "footerCommunity": "社区",
     "rights": "© {year} OZRAN。保留所有权利。",
-    "disclaimer": "数字资产波动剧烈，可能完全失去价值。OZRAN 上的任何内容均不构成财务建议。"
+    "disclaimer": "数字资产波动剧烈，可能完全失去价值。OZRAN 上的任何内容均不构成财务建议。",
+    "trust": {
+      "integrations": "基于成熟的 Solana 程序与钱包构建",
+      "integrationsNote": "OZRAN 为这些广泛使用且经过独立审计的程序准备交易，每一笔都由你在自己的钱包中批准。名称仅供参考；OZRAN 是独立项目，与它们无关联。"
+    },
+    "network": {
+      "eyebrow": "来自 Solana 的实时数据",
+      "title": "此刻正连接着真实网络",
+      "body": "这些数据直接读取自 Solana 主网节点，每隔几秒刷新一次。卡片上没有任何模拟内容。",
+      "statusLink": "完整系统状态",
+      "mainnet": "Solana 主网",
+      "live": "实时",
+      "unavailable": "无法连接，正在重试",
+      "slot": "当前 Slot",
+      "blockHeight": "区块高度",
+      "tps": "每秒交易数",
+      "epoch": "第 {epoch} 纪元进度",
+      "readAt": "于 {time} 从链上读取",
+      "loading": "正在从链上读取…"
+    },
+    "verify": {
+      "eyebrow": "不要轻信，自行验证。",
+      "title": "关键信息都在链上，可随时核查",
+      "body": "在任意公共 Solana 浏览器中打开以下地址。如果 OZRAN 与链上数据不一致，以链上为准。",
+      "explorer": "浏览器",
+      "program": "Launchpad 程序",
+      "programNote": "OZRAN 自有的发售合约。目前运行在 Devnet，只有在独立安全审计后才会上线主网。",
+      "treasury": "费用接收地址",
+      "treasuryNote": "{fee} SOL 代币创建费的唯一去向。签名前你的钱包会显示它。",
+      "treasuryNone": "尚未配置主网费用接收地址，因此不收取创建费。",
+      "feesLink": "全部费用",
+      "stack": "经过审计的基础组件",
+      "stackNote": "代币、兑换、流动池和多签金库均使用标准的 SPL Token、Metaplex、Jupiter、Raydium 和 Squads 程序：没有任何自定义代码持有你的资产。",
+      "docsLink": "工作原理",
+      "neverTitle": "OZRAN 永远不会做的事",
+      "never": {
+        "seed": "以任何理由、在任何地方索要你的助记词或私钥。",
+        "sign": "未经你在钱包中批准就签名或发送交易。",
+        "custody": "保管你的资金。资产始终在你的钱包或你自己的多签中。",
+        "invent": "显示虚构的价格、余额或确认。每个数字都有来源。"
+      }
+    }
   },
   "roadmap": {
     "title": "路线图",

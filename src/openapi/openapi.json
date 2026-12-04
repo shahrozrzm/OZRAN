@@ -2092,6 +2092,32 @@
         }
       }
     },
+    "/platform/network": {
+      "get": {
+        "summary": "Live Solana mainnet slot, epoch and throughput",
+        "tags": [
+          "platform"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/platform/stats": {
       "get": {
         "summary": "Public platform statistics",

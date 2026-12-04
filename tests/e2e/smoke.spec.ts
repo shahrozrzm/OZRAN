@@ -56,6 +56,18 @@ test.describe("public site", () => {
     await expect(page.locator('div[lang="en"][dir="ltr"] h1')).toBeVisible();
   });
 
+  test("landing shows verifiable trust signals from the live chain", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("trust-strip")).toContainText("Jupiter");
+    const verify = page.getByTestId("verify-section");
+    await verify.scrollIntoViewIfNeeded();
+    await expect(verify.locator('a[href^="https://explorer.solana.com/address/"]').first()).toBeAttached();
+    const net = page.getByTestId("live-network");
+    await net.scrollIntoViewIfNeeded();
+    // Read from mainnet through OZRAN's API; if the RPC is unreachable the card says so instead of inventing numbers.
+    await expect(net.getByTestId("network-read-at").or(net.getByText(/Unreachable/))).toBeVisible({ timeout: 30_000 });
+  });
+
   test("unknown docs page is a 404", async ({ page }) => {
     const res = await page.goto("/docs/does-not-exist");
     expect(res?.status()).toBe(404);

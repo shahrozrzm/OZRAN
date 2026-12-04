@@ -396,3 +396,8 @@ html[data-motion="subtle"] a:hover > .card { transform: none; }
 @media (pointer: coarse) {
   input.text-sm, input.text-xs, select.text-sm, select.text-xs, textarea.text-sm, textarea.text-xs { font-size: 16px; }
 }
+
+/* Letter-spacing breaks the joined letters of Arabic-script text: keep its natural spacing. */
+:is(:lang(fa), :lang(ar))[class*="tracking-"] {
+  letter-spacing: normal;
+}
