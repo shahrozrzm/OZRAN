@@ -155,7 +155,7 @@
     "notInstalled": "Not installed",
     "openInApp": "Open in {wallet}",
     "mobileHint": "On mobile, open OZRAN inside your wallet's built-in browser to connect.",
-    "noWallets": "No Solana wallet detected in this browser.",
+    "noWallets": "No Solana wallet detected in this browser. Phantom, Solflare, Backpack, MetaMask, Trust, Coinbase, OKX and Bitget all work.",
     "signIn": "Sign in with wallet",
     "signInDesc": "Sign a message to prove you own this wallet. This is free and is not a transaction.",
     "signing": "Waiting for signature…",
@@ -167,7 +167,10 @@
     "balance": "Balance",
     "devnetHint": "Using Devnet? In Phantom open Settings → Developer Settings → Testnet Mode and choose Solana Devnet, so balances and transaction previews match.",
     "connectFailed": "Could not connect to the wallet. Try again.",
-    "signInNote": "After connecting, your wallet asks you to sign a short sign-in message. It is not a transaction and costs nothing."
+    "signInNote": "After connecting, your wallet asks you to sign a short sign-in message. It is not a transaction and costs nothing.",
+    "moreWallets": "More wallets ({n})",
+    "enableSolana": "Turn on Solana in the wallet",
+    "openShort": "Open"
   },
   "auth": {
     "title": "Welcome to OZRAN",

@@ -155,7 +155,7 @@
     "notInstalled": "未安装",
     "openInApp": "在 {wallet} 中打开",
     "mobileHint": "在手机上，请在钱包内置浏览器中打开 OZRAN 进行连接。",
-    "noWallets": "此浏览器中未检测到 Solana 钱包。",
+    "noWallets": "此浏览器未检测到 Solana 钱包。Phantom、Solflare、Backpack、MetaMask、Trust、Coinbase、OKX 和 Bitget 均可使用。",
     "signIn": "使用钱包登录",
     "signInDesc": "签署一条消息以证明你拥有此钱包。这是免费的，并不是一笔交易。",
     "signing": "等待签名…",
@@ -167,7 +167,10 @@
     "balance": "余额",
     "devnetHint": "使用 Devnet？在 Phantom 中打开 设置 → 开发者设置 → 测试网模式，并选择 Solana Devnet，以便余额和交易预览一致。",
     "connectFailed": "无法连接钱包，请重试。",
-    "signInNote": "连接后，钱包会请你签署一条简短的登录消息。这不是交易，也不收取任何费用。"
+    "signInNote": "连接后，钱包会请你签署一条简短的登录消息。这不是交易，也不收取任何费用。",
+    "moreWallets": "更多钱包（{n}）",
+    "enableSolana": "请在钱包中开启 Solana",
+    "openShort": "打开"
   },
   "auth": {
     "title": "欢迎来到 OZRAN",

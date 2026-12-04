@@ -13,11 +13,25 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { cn, shortAddress } from "@/lib/utils";
 
-const KNOWN = [
-  { name: "Phantom", install: "https://phantom.com/download", deepLink: (url: string) => `https://phantom.app/ul/browse/${encodeURIComponent(url)}?ref=${encodeURIComponent(new URL(url).origin)}` },
-  { name: "Solflare", install: "https://solflare.com/download", deepLink: (url: string) => `https://solflare.com/ul/v1/browse/${encodeURIComponent(url)}?ref=${encodeURIComponent(new URL(url).origin)}` },
-  { name: "Backpack", install: "https://backpack.app/download", deepLink: null },
+/** In-app-browser link of the form <base><encoded url>?ref=<origin> (Phantom, Solflare and Backpack universal links). */
+const browseLink = (base: string) => (url: string) => `${base}${encodeURIComponent(url)}?ref=${encodeURIComponent(new URL(url).origin)}`;
+
+/**
+ * Wallets we point people to when they are not installed. Any installed wallet that implements the Solana
+ * Wallet Standard (all of these do) is detected automatically and listed above; `match` pairs a detected
+ * wallet with its entry here. `multichain` wallets hold Solana next to other chains, so Solana must be enabled.
+ */
+const KNOWN: { name: string; match: RegExp; install: string; deepLink: ((url: string) => string) | null; multichain?: boolean }[] = [
+  { name: "Phantom", match: /phantom/i, install: "https://phantom.com/download", deepLink: browseLink("https://phantom.app/ul/browse/") },
+  { name: "Solflare", match: /solflare/i, install: "https://solflare.com/download", deepLink: browseLink("https://solflare.com/ul/v1/browse/") },
+  { name: "Backpack", match: /backpack/i, install: "https://backpack.app/download", deepLink: browseLink("https://backpack.app/ul/v1/browse/") },
+  { name: "MetaMask", match: /metamask/i, install: "https://metamask.io/download", deepLink: (url) => `https://metamask.app.link/dapp/${url.replace(/^https?:\/\//, "")}`, multichain: true },
+  { name: "Trust Wallet", match: /trust/i, install: "https://trustwallet.com/download", deepLink: (url) => `https://link.trustwallet.com/open_url?coin_id=501&url=${encodeURIComponent(url)}`, multichain: true },
+  { name: "Coinbase Wallet", match: /coinbase/i, install: "https://www.coinbase.com/wallet/downloads", deepLink: (url) => `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(url)}`, multichain: true },
+  { name: "OKX Wallet", match: /okx/i, install: "https://www.okx.com/web3", deepLink: (url) => `https://www.okx.com/download?deeplink=${encodeURIComponent(`okx://wallet/dapp/url?dappUrl=${encodeURIComponent(url)}`)}`, multichain: true },
+  { name: "Bitget Wallet", match: /bitget|bitkeep/i, install: "https://web3.bitget.com/en/wallet-download", deepLink: null, multichain: true },
 ];
+const SHOW_FIRST = 4;
 
 function isMobile() {
   return typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -31,10 +45,13 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
   const [pending, setPending] = useState<string | null>(null);
 
   const detected = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
-  const missing = KNOWN.filter((k) => !detected.some((d) => d.adapter.name === k.name));
+  const missing = KNOWN.filter((k) => !detected.some((d) => k.match.test(d.adapter.name)));
+  const [showAll, setShowAll] = useState(false);
   const mobile = isMobile();
   const { network } = useNetwork();
   const [primary, ...others] = missing;
+  const rest = mobile && detected.length === 0 ? others : missing;
+  const shown = showAll ? rest : rest.slice(0, SHOW_FIRST);
 
   useEffect(() => {
     if (!pending) return;
@@ -54,7 +71,7 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
   const openInApp = (k: (typeof KNOWN)[number], big = false) =>
     k.deepLink ? (
       <Button size={big ? "lg" : "sm"} variant={big ? "metal" : "secondary"} className={cn(big && "w-full")} asChild>
-        <a href={k.deepLink(window.location.href)} data-testid={big ? "open-in-wallet-primary" : undefined}><Smartphone /> {t("openInApp", { wallet: k.name })}</a>
+        <a href={k.deepLink(window.location.href)} data-testid={big ? "open-in-wallet-primary" : undefined} aria-label={t("openInApp", { wallet: k.name })}><Smartphone /> {big ? t("openInApp", { wallet: k.name }) : t("openShort")}</a>
       </Button>
     ) : null;
 
@@ -95,12 +112,12 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
           )}
           {!mobile && detected.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-fg-muted">{t("noWallets")}</p>}
 
-          {(mobile && detected.length === 0 ? others : missing).map((k) => (
+          {shown.map((k) => (
             <div key={k.name} className="flex items-center gap-3 rounded-xl border border-border p-3">
               <span className="flex size-8 items-center justify-center rounded-lg bg-surface-3"><WalletIcon className="size-4 text-fg-muted" /></span>
-              <span className="flex-1">
-                <span className="block font-medium">{k.name}</span>
-                <span className="text-xs text-fg-subtle">{t("notInstalled")}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{k.name}</span>
+                {(!mobile || k.multichain) && <span className="block text-xs text-fg-subtle">{mobile ? t("enableSolana") : t("notInstalled")}{!mobile && k.multichain && <> · {t("enableSolana")}</>}</span>}
               </span>
               {mobile && k.deepLink ? openInApp(k) : (
                 <Button size="sm" variant="ghost" asChild>
@@ -109,6 +126,11 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
               )}
             </div>
           ))}
+          {rest.length > shown.length && (
+            <button type="button" onClick={() => setShowAll(true)} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border p-2.5 text-sm text-fg-muted hover:border-border-strong hover:text-fg" data-testid="more-wallets">
+              {t("moreWallets", { n: rest.length - shown.length })} <ChevronDown className="size-4" />
+            </button>
+          )}
           {network === "devnet" && <p className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-fg-muted" data-testid="devnet-wallet-hint">{t("devnetHint")}</p>}
           <p className="flex items-center gap-2 pt-2 text-xs text-fg-subtle"><KeyRound className="size-3.5" /> {t("signInNote")}</p>
         </div>
