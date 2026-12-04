@@ -2590,5 +2590,16 @@
     "active": "Active",
     "fired": "Triggered",
     "delete": "Delete alert"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "This page hit an unexpected error. Nothing was signed or sent from your wallet. Try again, or go back home.",
+    "ref": "Reference: {id}",
+    "retry": "Try again",
+    "home": "Home",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist or has moved.",
+    "markets": "Markets",
+    "docs": "Documentation"
   }
 }

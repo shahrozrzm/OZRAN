@@ -2590,5 +2590,16 @@
     "active": "Activa",
     "fired": "Activada",
     "delete": "Eliminar alerta"
+  },
+  "errors": {
+    "title": "Algo salió mal",
+    "body": "Esta página tuvo un error inesperado. No se firmó ni se envió nada desde tu billetera. Inténtalo de nuevo o vuelve al inicio.",
+    "ref": "Referencia: {id}",
+    "retry": "Reintentar",
+    "home": "Inicio",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundBody": "La página que buscas no existe o se ha movido.",
+    "markets": "Mercados",
+    "docs": "Documentación"
   }
 }

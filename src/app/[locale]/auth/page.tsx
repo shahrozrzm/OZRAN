@@ -4,7 +4,7 @@ import { publicEnv } from "@/lib/env";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const t = await getTranslations({ locale: (await params).locale, namespace: "auth" });
-  return { title: t("title") };
+  return { title: t("title"), robots: { index: false, follow: true } };
 }
 
 export default async function AuthPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ error?: string; next?: string }> }) {
