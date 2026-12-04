@@ -73,7 +73,16 @@
     "sortBy": "Sort by",
     "export": "Export CSV",
     "skipToContent": "Skip to content",
-    "clear": "Clear"
+    "clear": "Clear",
+    "gate": {
+      "body": "Signing in proves you own your wallet: your wallet shows a short text message and you sign it. It is free, sends no transaction and cannot move funds.",
+      "points": [
+        "No fee, no transaction",
+        "Works with any Solana wallet",
+        "Sign out any time"
+      ],
+      "never": "OZRAN never asks for your seed phrase or private key."
+    }
   },
   "nav": {
     "overview": "Overview",
@@ -1062,7 +1071,10 @@
         "programOwned": "Holder accounts owned by programs (pools, vaults, escrows) are marked but not identified.",
         "general": "Off-chain risks — team behavior, contract upgrades of related programs, social engineering — are not covered."
       },
-      "createdHighActivity": "Not determined (high on-chain activity)"
+      "createdHighActivity": "Not determined (high on-chain activity)",
+      "introChecks": "What every scan checks",
+      "introTry": "Try a well-known token",
+      "introNote": "Every result is read live from the chain and shows where it came from. Indicators describe facts about the token; they are not a safety rating or advice."
     },
     "wallet": {
       "title": "Wallet Scanner",
@@ -1445,7 +1457,25 @@
     "baseUnits": "base units",
     "historyNote": "Amounts come from on-chain balance changes. USD values use the Jupiter price at the time each trade was recorded.",
     "modeSwap": "Swap",
-    "modePool": "New tokens & pools"
+    "modePool": "New tokens & pools",
+    "safety": {
+      "route": {
+        "title": "Best route from Jupiter",
+        "body": "Quotes come from Jupiter's live router across Solana liquidity."
+      },
+      "simulate": {
+        "title": "Simulated before you sign",
+        "body": "Each swap is checked against your wallet first; a failing route is stopped."
+      },
+      "impact": {
+        "title": "Nothing hidden",
+        "body": "Price impact, minimum received, slippage and fees are shown before you confirm."
+      },
+      "wallet": {
+        "title": "Signed only in your wallet",
+        "body": "OZRAN builds the transaction; only you can approve it. No custody, ever."
+      }
+    }
   },
   "portfolio": {
     "title": "Portfolio",
@@ -1892,7 +1922,28 @@
       "createPool": "Create a liquidity pool",
       "createPoolNote": "The sale is finalized: raised funds are in the treasury and unsold tokens are back with you. To let buyers trade, create a Raydium pool with SOL and tokens; burning the LP afterwards shows buyers the liquidity can't be pulled."
     },
-    "tradeOrPool": "Trade · pool and LP status"
+    "tradeOrPool": "Trade · pool and LP status",
+    "how": {
+      "title": "How the launchpad works",
+      "steps": {
+        "submit": {
+          "title": "Project submits a profile",
+          "body": "Team, tokenomics, roadmap, links and planned sale parameters, all public."
+        },
+        "review": {
+          "title": "Moderator review",
+          "body": "Only approved projects are listed. Approval is not an endorsement: always do your own research."
+        },
+        "sale": {
+          "title": "Sale runs on-chain",
+          "body": "Contributions go to the launchpad program's vault, not to OZRAN, with caps and a schedule anyone can read."
+        },
+        "settle": {
+          "title": "Claim or refund",
+          "body": "If the soft cap is reached you claim tokens; if not, every contributor can take their SOL back."
+        }
+      }
+    }
   },
   "admin": {
     "title": "Admin Control Center",

@@ -73,7 +73,16 @@
     "sortBy": "Ordenar por",
     "export": "Exportar CSV",
     "skipToContent": "Saltar al contenido",
-    "clear": "Borrar"
+    "clear": "Borrar",
+    "gate": {
+      "body": "Iniciar sesión demuestra que la wallet es tuya: tu wallet muestra un breve mensaje de texto y lo firmas. Es gratis, no envía ninguna transacción y no puede mover fondos.",
+      "points": [
+        "Sin comisión ni transacción",
+        "Funciona con cualquier wallet de Solana",
+        "Cierra sesión cuando quieras"
+      ],
+      "never": "OZRAN nunca te pedirá tu frase semilla ni tu clave privada."
+    }
   },
   "nav": {
     "overview": "Resumen",
@@ -1062,7 +1071,10 @@
         "programOwned": "Las cuentas de holders que pertenecen a programas (pools, bóvedas, escrows) se marcan, pero no se identifican.",
         "general": "No se cubren los riesgos off-chain: comportamiento del equipo, actualizaciones de programas relacionados o ingeniería social."
       },
-      "createdHighActivity": "No determinado (mucha actividad on-chain)"
+      "createdHighActivity": "No determinado (mucha actividad on-chain)",
+      "introChecks": "Qué revisa cada escaneo",
+      "introTry": "Prueba con un token conocido",
+      "introNote": "Cada resultado se lee en vivo de la cadena e indica su fuente. Los indicadores describen hechos sobre el token; no son una calificación de seguridad ni un consejo."
     },
     "wallet": {
       "title": "Escáner de wallets",
@@ -1445,7 +1457,25 @@
     "baseUnits": "unidades base",
     "historyNote": "Los importes provienen de cambios de saldo on-chain. Los valores en USD usan el precio de Jupiter en el momento en que se registró cada operación.",
     "modeSwap": "Intercambio",
-    "modePool": "Tokens nuevos y pools"
+    "modePool": "Tokens nuevos y pools",
+    "safety": {
+      "route": {
+        "title": "Mejor ruta de Jupiter",
+        "body": "Las cotizaciones vienen del router en vivo de Jupiter sobre la liquidez de Solana."
+      },
+      "simulate": {
+        "title": "Simulado antes de firmar",
+        "body": "Cada swap se comprueba primero con tu wallet; una ruta que fallaría se detiene."
+      },
+      "impact": {
+        "title": "Nada oculto",
+        "body": "Impacto en el precio, mínimo recibido, slippage y comisiones se muestran antes de confirmar."
+      },
+      "wallet": {
+        "title": "Firmado solo en tu wallet",
+        "body": "OZRAN construye la transacción; solo tú puedes aprobarla. Nunca custodia."
+      }
+    }
   },
   "portfolio": {
     "title": "Portafolio",
@@ -1892,7 +1922,28 @@
       "createPool": "Crear un pool de liquidez",
       "createPoolNote": "La venta está finalizada: lo recaudado está en la tesorería y los tokens no vendidos volvieron a ti. Para que los compradores puedan operar, crea un pool de Raydium con SOL y tokens; quemar los LP después demuestra que la liquidez no se puede retirar."
     },
-    "tradeOrPool": "Operar · pool y estado de LP"
+    "tradeOrPool": "Operar · pool y estado de LP",
+    "how": {
+      "title": "Cómo funciona el launchpad",
+      "steps": {
+        "submit": {
+          "title": "El proyecto envía su perfil",
+          "body": "Equipo, tokenómica, hoja de ruta, enlaces y parámetros de venta previstos, todo público."
+        },
+        "review": {
+          "title": "Revisión de moderación",
+          "body": "Solo se listan proyectos aprobados. La aprobación no es un respaldo: investiga siempre por tu cuenta."
+        },
+        "sale": {
+          "title": "La venta ocurre en la cadena",
+          "body": "Los aportes van a la bóveda del programa del launchpad, no a OZRAN, con límites y calendario que cualquiera puede leer."
+        },
+        "settle": {
+          "title": "Reclamar o reembolsar",
+          "body": "Si se alcanza el soft cap reclamas tus tokens; si no, cada participante puede recuperar su SOL."
+        }
+      }
+    }
   },
   "admin": {
     "title": "Centro de administración",

@@ -51,6 +51,8 @@ export function TokenScanner() {
     <div className="space-y-6">
       <ScanInput initial={address ?? ""} network={network} onNetwork={changeNet} onScan={scan} placeholder={t("placeholder")} busy={loading} label={t("scan")} />
 
+      {!address && <ScannerIntro onTry={(mint) => { setNetwork("mainnet"); router.replace(`${pathname}?address=${mint}&network=mainnet`); }} />}
+
       {loading && !data && (
         <div className="space-y-4" aria-live="polite"><p className="text-sm text-fg-muted">{t("scanning")}</p><Skeleton className="h-28" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-72" /><Skeleton className="h-72" /></div></div>
       )}
@@ -186,5 +188,47 @@ export function TokenScanner() {
         </motion.div>
       )}
     </div>
+  );
+}
+
+/** Well-known mainnet mints for a one-tap first scan. */
+const EXAMPLES = [
+  { symbol: "USDC", mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" },
+  { symbol: "JUP", mint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" },
+  { symbol: "BONK", mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
+  { symbol: "wSOL", mint: "So11111111111111111111111111111111111111112" },
+];
+const CHECKS = ["mintAuthority", "freezeAuthority", "metadataMutable", "concentration", "liquidity", "ext_permanentDelegate", "ext_transferHook", "age"];
+
+function ScannerIntro({ onTry }: { onTry: (mint: string) => void }) {
+  const t = useTranslations("scanner.token");
+  return (
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]" data-testid="scanner-intro">
+      <Card>
+        <CardHeader><CardTitle>{t("introChecks")}</CardTitle></CardHeader>
+        <CardContent>
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {CHECKS.map((k) => (
+              <li key={k} className="flex items-center gap-2.5 rounded-xl border border-border px-3 py-2.5 text-sm">
+                <ShieldCheck className="size-4 shrink-0 text-accent" />{t(`ind.${k}.title`)}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-xs leading-relaxed text-fg-subtle">{t("introNote")}</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle>{t("introTry")}</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          {EXAMPLES.map((e) => (
+            <button key={e.mint} type="button" onClick={() => onTry(e.mint)} className="group flex w-full items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-start transition-colors hover:border-border-strong hover:bg-surface-2" data-testid={`scan-example-${e.symbol}`}>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-3 font-display text-[10px] font-semibold text-fg-muted">{e.symbol.slice(0, 2).toUpperCase()}</span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{e.symbol}</span><span className="block truncate font-mono text-[11px] text-fg-subtle" dir="ltr">{e.mint}</span></span>
+              <Badge>Mainnet</Badge>
+            </button>
+          ))}
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }

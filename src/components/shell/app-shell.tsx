@@ -15,6 +15,7 @@ import { WalletButton } from "./wallet-button";
 import { NotificationBell } from "./notification-bell";
 import { SearchPalette } from "./search-palette";
 import { SocialLinks } from "@/components/brand/social-links";
+import { NetworkPulse } from "./network-pulse";
 import { InstallAppButton } from "@/components/pwa/pwa";
 import { cn, shortAddress } from "@/lib/utils";
 
@@ -187,6 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : (
             <div className="space-y-2">
+            <NetworkPulse />
             <InstallAppButton className="w-full justify-center" />
             <div className="rounded-xl border border-border bg-surface-2/50 p-3 text-xs text-fg-muted">
               <Link href="/ozrn" className="font-display font-semibold tracking-wide text-fg hover:text-accent"><bdi dir="ltr">$OZRN</bdi> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link>
@@ -224,6 +226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <NetworkSelector />
                   <div className="flex gap-1"><LanguageSelector compact /><ThemeSelector compact /></div>
                 </div>
+                <NetworkPulse />
                 <InstallAppButton className="w-full justify-center" />
                 <div className="flex items-center justify-between border-t border-border pt-3">
                   <span className="text-xs font-medium uppercase tracking-wider text-fg-subtle">{tl("footerCommunity")}</span>

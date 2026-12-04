@@ -73,7 +73,16 @@
     "sortBy": "排序方式",
     "export": "导出 CSV",
     "skipToContent": "跳到主要内容",
-    "clear": "清除"
+    "clear": "清除",
+    "gate": {
+      "body": "登录用于证明你拥有该钱包：钱包会显示一段简短文字，由你签名。它免费，不发送交易，也无法转移资金。",
+      "points": [
+        "无费用，无交易",
+        "支持任意 Solana 钱包",
+        "随时可退出"
+      ],
+      "never": "OZRAN 永远不会索要你的助记词或私钥。"
+    }
   },
   "nav": {
     "overview": "概览",
@@ -1062,7 +1071,10 @@
         "programOwned": "由程序持有的账户（池、金库、托管）会被标记，但不会识别具体是什么。",
         "general": "链下风险——团队行为、相关程序的合约升级、社会工程攻击——不在覆盖范围内。"
       },
-      "createdHighActivity": "未确定（链上活动频繁）"
+      "createdHighActivity": "未确定（链上活动频繁）",
+      "introChecks": "每次扫描检查的内容",
+      "introTry": "试试知名代币",
+      "introNote": "所有结果都实时读取自链上并注明来源。指标只描述代币的事实，不是安全评级或投资建议。"
     },
     "wallet": {
       "title": "钱包扫描",
@@ -1445,7 +1457,25 @@
     "baseUnits": "基本单位",
     "historyNote": "金额来自链上余额变化。美元价值使用每笔交易记录时的 Jupiter 价格。",
     "modeSwap": "兑换",
-    "modePool": "新代币与池"
+    "modePool": "新代币与池",
+    "safety": {
+      "route": {
+        "title": "Jupiter 最优路由",
+        "body": "报价来自 Jupiter 覆盖 Solana 流动性的实时路由。"
+      },
+      "simulate": {
+        "title": "签名前先模拟",
+        "body": "每笔兑换都会先针对你的钱包进行检查；失败的路由会被拦截。"
+      },
+      "impact": {
+        "title": "毫无隐藏",
+        "body": "确认前会显示价格影响、最少可得、滑点和费用。"
+      },
+      "wallet": {
+        "title": "仅在你的钱包中签名",
+        "body": "OZRAN 构建交易；只有你能批准。永不托管。"
+      }
+    }
   },
   "portfolio": {
     "title": "资产组合",
@@ -1892,7 +1922,28 @@
       "createPool": "创建流动性池",
       "createPoolNote": "销售已完成：募集资金在金库中，未售出的代币已退回给你。若要让买家交易，请用 SOL 和代币创建 Raydium 池；之后销毁 LP 可以向买家证明流动性无法被撤走。"
     },
-    "tradeOrPool": "交易 · 池与 LP 状态"
+    "tradeOrPool": "交易 · 池与 LP 状态",
+    "how": {
+      "title": "Launchpad 如何运作",
+      "steps": {
+        "submit": {
+          "title": "项目提交资料",
+          "body": "团队、代币经济、路线图、链接和计划的发售参数，全部公开。"
+        },
+        "review": {
+          "title": "审核员审核",
+          "body": "只有通过审核的项目才会上架。通过不代表背书：请务必自行研究。"
+        },
+        "sale": {
+          "title": "发售在链上进行",
+          "body": "认购资金进入 launchpad 程序的金库，而不是 OZRAN，上限和时间表任何人都可查看。"
+        },
+        "settle": {
+          "title": "领取或退款",
+          "body": "达到软顶则领取代币；未达到时，每位参与者都可取回自己的 SOL。"
+        }
+      }
+    }
   },
   "admin": {
     "title": "管理中心",
