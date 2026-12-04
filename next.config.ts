@@ -21,7 +21,18 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", "pg"],
   // Keep build tracing to the app itself (the Rust program, its build output and other tooling are not part of the server).
-  outputFileTracingExcludes: { "*": ["target/**", "programs/**", "vendor/**", ".open-next/**", ".wrangler/**", ".cache/**", "uploads/**", "tests/**", "scripts/**"] },
+  // Dev/build-only packages must never reach the server bundle: the Cloudflare build inlines every .wasm it finds,
+  // and the Prisma CLI, pglite, Tailwind, Playwright and Wrangler alone push the Worker past its size limit.
+  outputFileTracingExcludes: {
+    "*": [
+      "target/**", "programs/**", "vendor/**", ".open-next/**", ".wrangler/**", ".cache/**", "uploads/**", "tests/**", "scripts/**",
+      "node_modules/prisma/**", "node_modules/@prisma/dev/**", "node_modules/@prisma/studio-core/**", "node_modules/@prisma/engines/**",
+      "node_modules/@electric-sql/**", "node_modules/@tailwindcss/**", "node_modules/lightningcss*/**",
+      "node_modules/playwright*/**", "node_modules/@playwright/**", "node_modules/miniflare/**", "node_modules/wrangler/**",
+      "node_modules/@cloudflare/workerd-*/**", "node_modules/@next/swc-*/**", "node_modules/@swc/core*/**", "node_modules/@esbuild/**",
+      "node_modules/@rolldown/**", "node_modules/litesvm*/**", "node_modules/hermes-compiler/**", "node_modules/@ast-grep/**",
+    ],
+  },
   ...(cloudflare ? { turbopack: { resolveAlias: { "@/generated/prisma/client": "./src/generated/prisma-workerd/client.ts" } } } : {}),
   images: {
     remotePatterns: [
