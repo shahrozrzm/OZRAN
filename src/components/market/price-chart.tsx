@@ -1,16 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
 import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, type IChartApi, type UTCTimestamp } from "lightweight-charts";
 import { Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { cn } from "@/lib/utils";
 import type { ChartSeries, Timeframe } from "@/lib/market/types";
 
-function cssVar(name: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
+import { cssVar, useThemeKey, withAlpha } from "@/lib/client/theme-colors";
 
 export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: string; timeframes: Timeframe[]; height?: number }) {
   const t = useTranslations("market.chart");
@@ -19,14 +16,14 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
   const { data, error, loading } = useApi<ChartSeries>(timeframes.length ? `/api/market/chart/${encodeURIComponent(assetId)}?tf=${tf}` : null, { refreshMs: 60_000 });
   const el = useRef<HTMLDivElement>(null);
   const chart = useRef<IChartApi | null>(null);
-  const { resolvedTheme } = useTheme();
+  const themeKey = useThemeKey();
 
   useEffect(() => {
     if (!el.current || !data?.candles.length) return;
     const c = createChart(el.current, {
       height,
       autoSize: true,
-      layout: { background: { color: "transparent" }, textColor: cssVar("--fg-muted"), fontFamily: "var(--font-mono-jb), monospace", fontSize: 11, attributionLogo: false },
+      layout: { background: { color: "transparent" }, textColor: cssVar("--fg-muted"), fontFamily: cssVar("--font-mono") || "monospace", fontSize: 11, attributionLogo: false },
       grid: { vertLines: { color: cssVar("--grid-line") }, horzLines: { color: cssVar("--grid-line") } },
       rightPriceScale: { borderColor: cssVar("--border") },
       timeScale: { borderColor: cssVar("--border"), timeVisible: !["1d", "1w", "1M"].includes(tf) },
@@ -39,18 +36,19 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
     if (mode === "candles") {
       c.addSeries(CandlestickSeries, { upColor: pos, downColor: neg, borderVisible: false, wickUpColor: pos, wickDownColor: neg }).setData(candles);
     } else {
-      c.addSeries(AreaSeries, { lineColor: cssVar("--accent"), topColor: "rgba(209,176,122,0.25)", bottomColor: "rgba(209,176,122,0)", lineWidth: 2 })
+      const accent = cssVar("--accent");
+      c.addSeries(AreaSeries, { lineColor: accent, topColor: withAlpha(accent, 0.25), bottomColor: withAlpha(accent, 0), lineWidth: 2 })
         .setData(candles.map((k) => ({ time: k.time, value: k.close })));
     }
     if (candles.some((k) => k.volume)) {
       const vol = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" } });
       c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-      vol.setData(candles.map((k) => ({ time: k.time, value: k.volume ?? 0, color: k.close >= k.open ? `${pos}55` : `${neg}55` })));
+      vol.setData(candles.map((k) => ({ time: k.time, value: k.volume ?? 0, color: withAlpha(k.close >= k.open ? pos : neg, 0.33) })));
     }
     c.timeScale().fitContent();
     chart.current = c;
     return () => { c.remove(); chart.current = null; };
-  }, [data, mode, height, resolvedTheme, tf]);
+  }, [data, mode, height, themeKey, tf]);
 
   return (
     <div>

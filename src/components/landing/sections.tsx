@@ -73,7 +73,7 @@ export function Features() {
           {items.map((it, i) => (
             <Reveal key={it.k} delay={i * 0.05} className="bg-bg">
               <Link href={it.href} className="group relative block h-full overflow-hidden p-7 transition-colors hover:bg-surface">
-                <div className="pointer-events-none absolute -end-16 -top-16 size-48 rounded-full bg-[radial-gradient(circle,rgb(209_176_122/0.12),transparent_70%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                <div className="pointer-events-none absolute -end-16 -top-16 size-48 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--accent)_12%,transparent),transparent_70%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                 <div className="flex size-11 items-center justify-center rounded-2xl border border-border bg-surface-2 transition-transform duration-300 group-hover:-translate-y-0.5">
                   <it.icon className="size-5 text-accent" />
                 </div>
@@ -343,7 +343,7 @@ export function Community() {
         <Reveal>
           <div className="relative overflow-hidden rounded-[28px] border border-border bg-surface p-10 sm:p-16">
             <div className="absolute inset-0 grid-bg opacity-60" />
-            <div className="absolute -end-24 -top-24 size-96 rounded-full bg-[radial-gradient(circle,rgb(209_176_122/0.18),transparent_65%)]" />
+            <div className="absolute -end-24 -top-24 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--accent)_18%,transparent),transparent_65%)]" />
             <div className="relative max-w-xl">
               <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("communityTitle")}</h2>
               <p className="mt-3 text-fg-muted">{t("communityBody")}</p>

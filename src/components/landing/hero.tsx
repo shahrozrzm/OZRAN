@@ -103,7 +103,7 @@ export function Hero() {
   return (
     <section ref={ref} className="relative isolate overflow-hidden pt-28 pb-20 sm:pt-36 lg:pb-28">
       <motion.div style={{ y }} className="absolute inset-0 -z-10"><Lattice /></motion.div>
-      <div className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgb(209_176_122/0.16),transparent_70%)]" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,color-mix(in_oklab,var(--accent)_16%,transparent),transparent_70%)]" />
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
         <motion.div style={{ opacity }}>
           <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}

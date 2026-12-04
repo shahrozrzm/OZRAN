@@ -47,7 +47,7 @@ export function AuthScreen({ error, next, googleEnabled }: { error?: string; nex
       {/* Cinematic side panel */}
       <div className="relative hidden overflow-hidden border-e border-border bg-bg-elevated lg:block">
         <div className="absolute inset-0 grid-bg" />
-        <motion.div className="absolute -start-40 top-1/4 size-[640px] rounded-full bg-[radial-gradient(circle,rgb(209_176_122/0.16),transparent_60%)]" animate={{ x: [0, 40, 0], y: [0, -30, 0] }} transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.div className="absolute -start-40 top-1/4 size-[640px] rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--accent)_16%,transparent),transparent_60%)]" animate={{ x: [0, 40, 0], y: [0, -30, 0] }} transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }} />
         <div className="relative flex h-full flex-col justify-between p-12">
           <Link href="/"><Logo withTicker /></Link>
           <div>

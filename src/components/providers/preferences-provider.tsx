@@ -61,6 +61,16 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     d.style = prefs.style;
     d.accent = prefs.accent;
     d.hideBalances = String(prefs.hideBalances);
+    // Browser chrome (mobile address bar, PWA title bar) follows the active theme's background.
+    const sync = () => {
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+      if (!bg) return;
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", bg));
+    };
+    sync();
+    const o = new MutationObserver(sync);
+    o.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => o.disconnect();
   }, [prefs]);
 
   const setPref = useCallback<Ctx["setPref"]>((k, v) => {

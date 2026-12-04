@@ -132,7 +132,7 @@
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: rgb(214 183 127 / 0.3); }
+  ::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
   [data-density="compact"] { --density: 0.8; }
   html[data-font-scale="sm"] { font-size: 93.75%; }
@@ -203,25 +203,24 @@ html[data-style="cyber"] {
 }
 html.dark[data-style="cyber"] {
   --bg: #04050b; --bg-elevated: #080b16; --surface: #0a0e1c; --surface-2: #0f1528; --surface-3: #161e38;
-  --border: rgb(0 240 255 / 0.12); --border-strong: rgb(0 240 255 / 0.26);
+  --border: color-mix(in oklab, var(--accent) 12%, transparent); --border-strong: color-mix(in oklab, var(--accent) 26%, transparent);
   --fg: #e6fbff; --fg-muted: #8aa4c0; --fg-subtle: #5a6f8c;
   --metal-1: #00f0ff; --metal-2: #7b5cff; --metal-3: #ff2bd6; --metal-fg: #04050b; --metal-glow: rgb(0 240 255 / 0.55);
   --accent: #00f0ff; --accent-fg: #04050b; --signal: #ff2bd6; --positive: #39ff9e; --negative: #ff3b6b; --warning: #ffd23f;
   --ring: rgb(0 240 255 / 0.5);
-  --grid-line: rgb(0 240 255 / 0.06);
-  --shadow-card: 0 0 0 1px rgb(0 240 255 / 0.05), 0 0 28px -12px rgb(0 240 255 / 0.28);
+  --grid-line: color-mix(in oklab, var(--accent) 6%, transparent);
+  --shadow-card: 0 0 0 1px color-mix(in oklab, var(--accent) 5%, transparent), 0 0 28px -12px color-mix(in oklab, var(--accent) 28%, transparent);
   --glass: rgb(6 9 20 / 0.72);
 }
 html[data-style="cyber"] .font-display { letter-spacing: -0.01em; }
 html[data-style="cyber"] .card { position: relative; }
 html.dark[data-style="cyber"] .card::before {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1px;
-  background: linear-gradient(135deg, rgb(0 240 255 / 0.35), transparent 30%, transparent 70%, rgb(255 43 214 / 0.3));
+  background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 35%, transparent), transparent 30%, transparent 70%, color-mix(in oklab, var(--signal) 30%, transparent));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
 }
-html.dark[data-style="cyber"] .text-metal { text-shadow: 0 0 18px rgb(0 240 255 / 0.25); }
-html.dark[data-style="cyber"] body { background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgb(0 240 255 / 0.08), transparent), radial-gradient(ellipse 60% 40% at 100% 100%, rgb(255 43 214 / 0.06), transparent); background-attachment: fixed; }
-html.dark[data-style="cyber"] ::selection { background: rgb(0 240 255 / 0.3); }
+html.dark[data-style="cyber"] .text-metal { text-shadow: 0 0 18px color-mix(in oklab, var(--accent) 25%, transparent); }
+html.dark[data-style="cyber"] body { background-image: radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--accent) 8%, transparent), transparent), radial-gradient(ellipse 60% 40% at 100% 100%, color-mix(in oklab, var(--signal) 6%, transparent), transparent); background-attachment: fixed; }
 
 html[data-style="minimal"] {
   --font-grotesk: var(--font-inter);
@@ -246,7 +245,6 @@ html.dark[data-style="minimal"] {
   --glass: rgb(10 10 11 / 0.8);
 }
 html[data-style="minimal"] .text-metal { background: none; color: var(--fg); -webkit-text-fill-color: currentColor; }
-html[data-style="minimal"] ::selection { background: rgb(127 127 127 / 0.25); }
 
 /* Explicit accent choice (overrides the style's own accent; "auto" keeps it). */
 html[data-accent="gold"] { --accent: #8f6c32; --accent-fg: #fff; --ring: rgb(143 108 50 / 0.45); }
@@ -257,6 +255,16 @@ html[data-accent="emerald"] { --accent: #0f8a5f; --accent-fg: #fff; --ring: rgb(
 html.dark[data-accent="emerald"] { --accent: #34d399; --accent-fg: #0b0c0f; --ring: rgb(52 211 153 / 0.45); }
 html[data-accent="violet"] { --accent: #6a4ce2; --accent-fg: #fff; --ring: rgb(106 76 226 / 0.45); }
 html.dark[data-accent="violet"] { --accent: #a996f5; --accent-fg: #0b0c0f; --ring: rgb(169 150 245 / 0.45); }
+
+/* A chosen accent also drives the metal gradient, glows and selection, so buttons, headlines and bars follow it. */
+html[data-accent="blue"] { --metal-1: #1f56c4; --metal-2: #3d7ff0; --metal-3: #8fbaff; --metal-fg: #ffffff; --metal-glow: rgb(47 111 224 / 0.5); }
+html.dark[data-accent="blue"] { --metal-1: #3d7ff0; --metal-2: #6ea8ff; --metal-3: #c4dcff; --metal-fg: #08101f; --metal-glow: rgb(110 168 255 / 0.55); }
+html[data-accent="emerald"] { --metal-1: #0b6e4c; --metal-2: #12a370; --metal-3: #6ee7b7; --metal-fg: #ffffff; --metal-glow: rgb(15 138 95 / 0.5); }
+html.dark[data-accent="emerald"] { --metal-1: #10b981; --metal-2: #34d399; --metal-3: #a7f3d0; --metal-fg: #04140d; --metal-glow: rgb(52 211 153 / 0.55); }
+html[data-accent="violet"] { --metal-1: #5033c9; --metal-2: #7458ec; --metal-3: #b9a8ff; --metal-fg: #ffffff; --metal-glow: rgb(106 76 226 / 0.5); }
+html.dark[data-accent="violet"] { --metal-1: #7c63ee; --metal-2: #a996f5; --metal-3: #ddd4ff; --metal-fg: #0d0820; --metal-glow: rgb(169 150 245 / 0.55); }
+html[data-accent="gold"] { --metal-1: #8a6a33; --metal-2: #b8935a; --metal-3: #d9bf8c; --metal-fg: #0b0c0f; --metal-glow: rgb(209 176 122 / 0.6); }
+html.dark[data-accent="gold"] { --metal-1: #9c7b45; --metal-2: #d1b07a; --metal-3: #f1dfb6; --metal-fg: #0b0c0f; --metal-glow: rgb(209 176 122 / 0.6); }
 
 /* ---------- Motion (respects the Animations setting and the OS reduced-motion flag) ---------- */
 .dialog-content[data-state="open"] { animation: sheetUp 0.32s cubic-bezier(0.2, 0.9, 0.25, 1); }
