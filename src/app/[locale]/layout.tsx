@@ -8,6 +8,7 @@ import { Providers } from "@/components/providers";
 import { publicEnv } from "@/lib/env";
 import { SOCIAL } from "@/lib/roadmap";
 import "../globals.css";
+import { PREFS_BOOT_SCRIPT } from "@/lib/prefs-boot";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
@@ -58,6 +59,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${arabic.variable}`}>
+      <head>
+        {/* Applies the saved visual style before paint (static script, reads only this site's localStorage). */}
+        <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">
         {/* Links the site to its official accounts for search engines. Static data only: no user input. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "OZRAN", url: publicEnv.appUrl, logo: `${publicEnv.appUrl}/icon.svg`, sameAs: [SOCIAL.x, SOCIAL.telegram] }) }} />

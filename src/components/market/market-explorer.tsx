@@ -1,24 +1,54 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Search, ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { Search, ChevronLeft, ChevronRight, Star, SlidersHorizontal, LayoutList, LayoutGrid, Grid3x3, Columns3, Download, RefreshCw, X, TrendingUp, TrendingDown, BadgeCheck } from "lucide-react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
-import { EmptyState, ErrorState, Notice, Switch, Tabs, TabsList, TabsTrigger } from "@/components/ui/misc";
-import { MarketTable, type SortState } from "./market-table";
+import { Dropdown, DropdownContent, DropdownLabel, DropdownTrigger } from "@/components/ui/dropdown";
+import { EmptyState, ErrorState, Notice, Skeleton, Switch, Tabs, TabsList, TabsTrigger, ChangePill } from "@/components/ui/misc";
+import { MarketTable, DEFAULT_COLUMNS, OPTIONAL_COLUMNS, type OptionalColumn, type SortState } from "./market-table";
+import { TokenIcon } from "./token-icon";
 import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
+import { cn, formatUsd } from "@/lib/utils";
 import type { MarketToken } from "@/lib/market/types";
 
 const CATEGORIES = ["top", "trending", "majors", "new", "verified", "organic", "boosted", "favorites"] as const;
-type Res = { items: MarketToken[]; total: number; page: number; pageSize: number; degraded: boolean; fetchedAt: string };
+type Summary = {
+  count: number; gainers: number; losers: number; unknownChange: number; medianChange24h: number | null;
+  totalVolume24h: number | null; volumeReported: number;
+  topGainer: { id: string; symbol: string; icon: string | null; change24h: number | null } | null;
+  topLoser: { id: string; symbol: string; icon: string | null; change24h: number | null } | null;
+};
+type Res = { items: MarketToken[]; total: number; summary?: Summary; page: number; pageSize: number; degraded: boolean; fetchedAt: string };
+type View = "table" | "cards" | "heatmap";
+type Opts = { view: View; columns: OptionalColumn[]; pageSize: number };
+const OPTS_KEY = "ozran.market";
+const SORTS = ["marketCap", "volume24h", "change24h", "change1h", "liquidity", "priceUsd", "holders", "createdAt"] as const;
 
-function FavoritesView({ favorites, toggle }: { favorites: Set<string>; toggle: (id: string) => void }) {
+function useMarketOpts() {
+  const [opts, setOpts] = useState<Opts>({ view: "table", columns: DEFAULT_COLUMNS, pageSize: 25 });
+  useEffect(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(OPTS_KEY) ?? "{}") as Partial<Opts>;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate saved view options after mount
+      setOpts((o) => ({
+        view: s.view === "cards" || s.view === "heatmap" ? s.view : o.view,
+        columns: Array.isArray(s.columns) ? s.columns.filter((c): c is OptionalColumn => (OPTIONAL_COLUMNS as readonly string[]).includes(c)) : o.columns,
+        pageSize: [25, 50, 100].includes(Number(s.pageSize)) ? Number(s.pageSize) : o.pageSize,
+      }));
+    } catch {}
+  }, []);
+  const update = (p: Partial<Opts>) => setOpts((o) => { const n = { ...o, ...p }; localStorage.setItem(OPTS_KEY, JSON.stringify(n)); return n; });
+  return [opts, update] as const;
+}
+
+function FavoritesView({ favorites, toggle, columns }: { favorites: Set<string>; toggle: (id: string) => void; columns: OptionalColumn[] }) {
   const t = useTranslations("market");
   const { user } = useAuth();
   const [items, setItems] = useState<MarketToken[] | null>(null);
@@ -35,7 +65,142 @@ function FavoritesView({ favorites, toggle }: { favorites: Set<string>; toggle: 
   }, [ids]);
   if (!user || !ids.length) return <EmptyState icon={<Star className="size-5" />} title={t("emptyFavorites")} description={t("emptyFavoritesDesc")} className="m-5" />;
   if (err) return <ErrorState className="m-5" message={err} />;
-  return <MarketTable items={items} loading={!items} favorites={favorites} onToggleFavorite={toggle} rows={ids.length} />;
+  return <MarketTable items={items} loading={!items} favorites={favorites} onToggleFavorite={toggle} rows={ids.length} columns={columns} />;
+}
+
+/** Facts about the filtered list (all pages), from provider values only. */
+function SummaryStrip({ s, loading }: { s?: Summary; loading: boolean }) {
+  const t = useTranslations("market.summary");
+  const locale = useLocale();
+  if (!s) return loading ? <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[84px] rounded-2xl" />)}</div> : null;
+  const known = s.gainers + s.losers;
+  const upPct = known ? (s.gainers / known) * 100 : 0;
+  const mover = (m: Summary["topGainer"], label: string) => (
+    <Card className="p-4">
+      <p className="text-xs text-fg-muted">{label}</p>
+      {m ? (
+        <Link href={`/app/market/${m.id}`} className="mt-1.5 block min-w-0 hover:opacity-80">
+          <span className="flex min-w-0 items-center gap-2">
+            <TokenIcon src={m.icon} symbol={m.symbol} size={22} />
+            <span className="min-w-0 truncate font-display font-semibold">{m.symbol}</span>
+          </span>
+          <span className="mt-1 block text-sm"><ChangePill value={m.change24h} locale={locale} /></span>
+        </Link>
+      ) : <p className="mt-2 text-sm text-fg-subtle">—</p>}
+    </Card>
+  );
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="market-summary">
+      <Card className="p-4">
+        <p className="text-xs text-fg-muted">{t("breadth")}</p>
+        <p className="mt-1 flex items-baseline gap-2 font-display text-lg font-semibold tabular">
+          <span className="text-positive">{s.gainers}</span><span className="text-fg-subtle">/</span><span className="text-negative">{s.losers}</span>
+        </p>
+        {/* Gainers vs losers share; the numbers above carry the same information as text. */}
+        <div className="mt-2 flex h-1.5 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={t("breadthAria", { up: s.gainers, down: s.losers })}>
+          {known > 0 && <span className="rounded-full bg-positive" style={{ width: `${upPct}%` }} />}
+          {known > 0 && <span className="flex-1 rounded-full bg-negative" />}
+        </div>
+      </Card>
+      <Card className="p-4">
+        <p className="text-xs text-fg-muted">{t("median")}</p>
+        <p className="mt-1 font-display text-lg font-semibold"><ChangePill value={s.medianChange24h} locale={locale} /></p>
+        <p className="mt-1 text-[11px] text-fg-subtle">{t("ofTokens", { n: s.count - s.unknownChange })}</p>
+      </Card>
+      {mover(s.topGainer, t("topGainer"))}
+      {mover(s.topLoser, t("topLoser"))}
+      <p className="col-span-2 -mt-1 text-[11px] text-fg-subtle lg:col-span-4">
+        {t("volume", { v: s.totalVolume24h != null ? formatUsd(s.totalVolume24h, locale, { compact: true }) : "—", n: s.volumeReported, total: s.count })}
+      </p>
+    </div>
+  );
+}
+
+function TokenCards({ items, loading, favorites, toggle }: { items: MarketToken[] | null; loading: boolean; favorites: Set<string>; toggle: (id: string) => void }) {
+  const t = useTranslations("market");
+  const locale = useLocale();
+  if (loading && !items) return <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</div>;
+  return (
+    <ul className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="market-cards">
+      {items?.map((tk) => (
+        <li key={tk.id} className="relative rounded-2xl border border-border bg-surface-2/40 p-4 transition-colors hover:border-border-strong">
+          <Link href={`/app/market/${tk.id}`} className="block">
+            <div className="flex items-center gap-3">
+              <TokenIcon src={tk.icon} symbol={tk.symbol} size={36} />
+              <div className="min-w-0">
+                <p className="flex items-center gap-1 font-medium"><span className="truncate">{tk.symbol}</span>{tk.verified && <BadgeCheck className="size-3.5 shrink-0 text-signal" aria-label={t("verified")} />}</p>
+                <p className="truncate text-xs text-fg-subtle">{tk.name}</p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <span key={tk.priceUsd ?? ""} className="value-tick font-display text-xl font-semibold tabular" dir="ltr">{formatUsd(tk.priceUsd, locale)}</span>
+              <span className="text-sm"><ChangePill value={tk.change24h} locale={locale} /></span>
+            </div>
+            <dl className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+              <div><dt className="text-fg-subtle">{t("mcapShort")}</dt><dd className="tabular" dir="ltr">{formatUsd(tk.marketCap, locale, { compact: true })}</dd></div>
+              <div><dt className="text-fg-subtle">{t("volShort")}</dt><dd className="tabular" dir="ltr">{formatUsd(tk.volume24h, locale, { compact: true })}</dd></div>
+              <div><dt className="text-fg-subtle">{t("liqShort")}</dt><dd className="tabular" dir="ltr">{formatUsd(tk.liquidity, locale, { compact: true })}</dd></div>
+            </dl>
+          </Link>
+          <button onClick={() => toggle(tk.id)} aria-label={t("favorite")} aria-pressed={favorites.has(tk.id)} className="absolute end-3 top-3 rounded-md p-1.5 text-fg-subtle hover:text-accent">
+            <Star className={cn("size-4", favorites.has(tk.id) && "fill-accent text-accent")} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Heatmap: one tile per token, colored by 24h change (diverging: red ← gray → green, capped at ±10%).
+ * Every tile also prints its symbol and percentage, so color is never the only carrier.
+ */
+function Heatmap({ items, loading }: { items: MarketToken[] | null; loading: boolean }) {
+  const t = useTranslations("market");
+  const locale = useLocale();
+  if (loading && !items) return <div className="grid grid-cols-3 gap-1 p-4 sm:grid-cols-5 lg:grid-cols-8">{Array.from({ length: 24 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>;
+  const tone = (c: number | null) => {
+    if (c == null) return { background: "var(--surface-3)" };
+    const a = Math.min(Math.abs(c) / 10, 1);
+    if (a < 0.03) return { background: "var(--surface-3)" };
+    return { background: `color-mix(in oklab, ${c > 0 ? "var(--positive)" : "var(--negative)"} ${Math.round(18 + a * 62)}%, var(--surface-2))` };
+  };
+  return (
+    <div className="p-4">
+      <ul className="grid grid-cols-3 gap-[2px] overflow-hidden rounded-xl sm:grid-cols-5 lg:grid-cols-8" data-testid="market-heatmap">
+        {items?.map((tk, i) => (
+          <li key={tk.id} className={cn(i < 2 && "col-span-2 row-span-2 sm:col-span-2")}>
+            <Link href={`/app/market/${tk.id}`} title={`${tk.name} · ${tk.change24h?.toFixed(2) ?? "—"}%`}
+              className="flex h-full min-h-20 flex-col items-center justify-center p-2 text-center transition-[filter] hover:brightness-110" style={tone(tk.change24h)}>
+              <span className={cn("max-w-full truncate font-display font-semibold text-fg", i < 2 ? "text-xl" : "text-sm")}>{tk.symbol}</span>
+              <span className="text-xs tabular text-fg" dir="ltr">{tk.change24h == null ? "—" : `${tk.change24h > 0 ? "+" : ""}${tk.change24h.toFixed(2)}%`}</span>
+              {i < 2 && <span className="mt-1 text-xs tabular text-fg-muted" dir="ltr">{formatUsd(tk.priceUsd, locale)}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-fg-subtle" aria-label={t("heatLegend")}>
+        <span dir="ltr">≤ −10%</span>
+        <span className="h-2 w-40 rounded-full" style={{ background: "linear-gradient(90deg, var(--negative), var(--surface-3) 50%, var(--positive))" }} />
+        <span dir="ltr">≥ +10%</span>
+      </div>
+    </div>
+  );
+}
+
+function toCsv(items: MarketToken[]) {
+  const cols = ["symbol", "name", "id", "priceUsd", "change1h", "change24h", "volume24h", "liquidity", "marketCap", "fdv", "holders", "verified", "source"] as const;
+  const esc = (v: unknown) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return [cols.join(","), ...items.map((tk) => cols.map((c) => esc(tk[c])).join(","))].join("\n");
+}
+
+function Ago({ at }: { at?: string }) {
+  const t = useTranslations("market");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+  if (!at) return null;
+  const s = Math.max(0, Math.round((now - Date.parse(at)) / 1000));
+  return <span className="tabular">{t("updatedAgo", { s })}</span>;
 }
 
 export function MarketExplorer() {
@@ -50,25 +215,59 @@ export function MarketExplorer() {
   const [interval, setInterval_] = useState("24h");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [minLiq, setMinLiq] = useState("0");
+  const [minMcap, setMinMcap] = useState("0");
+  const [minVol, setMinVol] = useState("0");
+  const [change, setChange] = useState<"" | "gainers" | "losers">("");
   const [sort, setSort] = useState<SortState>(null);
   const [page, setPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
+  const [opts, setOpts] = useMarketOpts();
   const { favorites, toggle } = useFavorites();
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { const id = setTimeout(() => setDebounced(q), 250); return () => clearTimeout(id); }, [q]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- pagination resets whenever filters change
-  useEffect(() => setPage(1), [category, debounced, interval, verifiedOnly, minLiq, sort]);
+  useEffect(() => setPage(1), [category, debounced, interval, verifiedOnly, minLiq, minMcap, minVol, change, sort, opts.pageSize]);
+  // "/" focuses the search box (unless typing somewhere already).
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && !el.isContentEditable) { e.preventDefault(); searchRef.current?.focus(); }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
 
-  const qs = new URLSearchParams({ category, interval, page: String(page), pageSize: "25" });
+  const qs = new URLSearchParams({ category, interval, page: String(page), pageSize: String(opts.pageSize) });
   if (debounced) qs.set("q", debounced);
   if (verifiedOnly) qs.set("verified", "true");
   if (minLiq !== "0") qs.set("minLiquidity", minLiq);
+  if (minMcap !== "0") qs.set("minMarketCap", minMcap);
+  if (minVol !== "0") qs.set("minVolume", minVol);
+  if (change) qs.set("change", change);
   if (sort) { qs.set("sort", sort.key); qs.set("dir", sort.dir); }
-  const { data, error, loading, refresh } = useApi<Res>(category === "favorites" ? null : `/api/market/tokens?${qs}`, { refreshMs: 60_000 });
+  const { data, error, loading, refresh } = useApi<Res>(category === "favorites" ? null : `/api/market/tokens?${qs}`, { refreshMs: 30_000 });
 
   const setCategory = (c: string) => router.replace(`${pathname}?category=${c}`);
   const onSort = (key: string) => setSort((s) => (s?.key === key ? { key, dir: s.dir === "desc" ? "asc" : "desc" } : { key, dir: "desc" }));
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
   const supportsInterval = ["top", "trending", "organic"].includes(category);
+  const activeFilters = [verifiedOnly, minLiq !== "0", minMcap !== "0", minVol !== "0"].filter(Boolean).length;
+  const resetFilters = () => { setVerifiedOnly(false); setMinLiq("0"); setMinMcap("0"); setMinVol("0"); setChange(""); setQ(""); };
+  const exportCsv = () => {
+    if (!data?.items.length) return;
+    const url = URL.createObjectURL(new Blob([toCsv(data.items)], { type: "text/csv;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `ozran-market-${category}-p${page}.csv` });
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  const thresholds = (v: string, set: (v: string) => void, label: string, values: string[]) => (
+    <Select value={v} onChange={(e) => set(e.target.value)} aria-label={label} className="w-full">
+      <option value="0">{label}: —</option>
+      {values.map((x) => <option key={x} value={x}>≥ ${Number(x).toLocaleString()}</option>)}
+    </Select>
+  );
+  const views: { v: View; icon: React.ReactNode }[] = [{ v: "table", icon: <LayoutList /> }, { v: "cards", icon: <LayoutGrid /> }, { v: "heatmap", icon: <Grid3x3 /> }];
 
   return (
     <div className="space-y-4">
@@ -76,23 +275,83 @@ export function MarketExplorer() {
         <TabsList>{CATEGORIES.map((c) => <TabsTrigger key={c} value={c}>{t(`categories.${c}`)}</TabsTrigger>)}</TabsList>
       </Tabs>
 
+      {category !== "favorites" && <SummaryStrip s={data?.summary} loading={loading} />}
+
       {category !== "favorites" && (
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("filterPlaceholder")} className="ps-9" aria-label={t("filterPlaceholder")} />
+        <div className="space-y-3">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
+              <Input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("filterPlaceholder")} className="pe-9 ps-9" aria-label={t("filterPlaceholder")} data-testid="market-search" />
+              {q ? (
+                <button onClick={() => setQ("")} aria-label={tc("clear")} className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-1 text-fg-subtle hover:text-fg"><X className="size-4" /></button>
+              ) : <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 rounded border border-border px-1.5 text-[10px] text-fg-subtle sm:block">/</kbd>}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div role="radiogroup" aria-label={t("changeFilter")} className="flex rounded-xl border border-border p-0.5">
+                {([["", t("all")], ["gainers", t("gainers")], ["losers", t("losers")]] as const).map(([v, label]) => (
+                  <button key={v} role="radio" aria-checked={change === v} onClick={() => setChange(v)}
+                    className={cn("flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs transition-colors", change === v ? "bg-surface-3 text-fg" : "text-fg-muted hover:text-fg")}>
+                    {v === "gainers" && <TrendingUp className="size-3.5 text-positive" />}{v === "losers" && <TrendingDown className="size-3.5 text-negative" />}{label}
+                  </button>
+                ))}
+              </div>
+              {supportsInterval && (
+                <Select value={interval} onChange={(e) => setInterval_(e.target.value)} className="w-24" aria-label={t("interval")}>
+                  {["5m", "1h", "6h", "24h"].map((i) => <option key={i} value={i}>{i}</option>)}
+                </Select>
+              )}
+              <Button variant="secondary" size="sm" className="h-10" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} data-testid="market-filters-toggle">
+                <SlidersHorizontal /> {t("filters")}{activeFilters > 0 && <span className="rounded-full bg-accent px-1.5 text-[10px] text-accent-fg">{activeFilters}</span>}
+              </Button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {supportsInterval && (
-              <Select value={interval} onChange={(e) => setInterval_(e.target.value)} className="w-28" aria-label={t("interval")}>
-                {["5m", "1h", "6h", "24h"].map((i) => <option key={i} value={i}>{i}</option>)}
+
+          {showFilters && (
+            <Card className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="market-filters">
+              {thresholds(minLiq, setMinLiq, t("minLiquidity"), ["10000", "100000", "1000000"])}
+              {thresholds(minMcap, setMinMcap, t("minMarketCap"), ["1000000", "10000000", "100000000", "1000000000"])}
+              {thresholds(minVol, setMinVol, t("minVolume"), ["10000", "100000", "1000000", "10000000"])}
+              <div className="flex items-center justify-between gap-3">
+                <label className="flex items-center gap-2 text-sm text-fg-muted"><Switch checked={verifiedOnly} onCheckedChange={setVerifiedOnly} />{t("verifiedOnly")}</label>
+                <Button variant="ghost" size="sm" onClick={resetFilters}>{t("reset")}</Button>
+              </div>
+            </Card>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div role="radiogroup" aria-label={t("view")} className="flex rounded-xl border border-border p-0.5">
+                {views.map(({ v, icon }) => (
+                  <button key={v} role="radio" aria-checked={opts.view === v} aria-label={t(`views.${v}`)} title={t(`views.${v}`)} onClick={() => setOpts({ view: v })} data-testid={`view-${v}`}
+                    className={cn("rounded-lg p-2 transition-colors [&_svg]:size-4", opts.view === v ? "bg-surface-3 text-fg" : "text-fg-muted hover:text-fg")}>{icon}</button>
+                ))}
+              </div>
+              {/* Phones have no sortable table header, so sorting lives here too. */}
+              <Select value={sort ? `${sort.key}:${sort.dir}` : ""} onChange={(e) => { const [key, dir] = e.target.value.split(":"); setSort(key ? { key, dir: dir as "asc" | "desc" } : null); }} className="h-9 w-44 text-xs" aria-label={t("sortBy")}>
+                <option value="">{t("sortDefault")}</option>
+                {SORTS.flatMap((k) => [<option key={`${k}d`} value={`${k}:desc`}>{t(`sort.${k}`)} ↓</option>, <option key={`${k}a`} value={`${k}:asc`}>{t(`sort.${k}`)} ↑</option>])}
               </Select>
-            )}
-            <Select value={minLiq} onChange={(e) => setMinLiq(e.target.value)} className="w-40" aria-label={t("minLiquidity")}>
-              <option value="0">{t("minLiquidity")}: —</option>
-              {["10000", "100000", "1000000"].map((v) => <option key={v} value={v}>≥ ${Number(v).toLocaleString()}</option>)}
-            </Select>
-            <label className="flex items-center gap-2 text-sm text-fg-muted"><Switch checked={verifiedOnly} onCheckedChange={setVerifiedOnly} />{t("verifiedOnly")}</label>
+            </div>
+            <div className="flex items-center gap-1 text-xs text-fg-muted">
+              <span className="me-1 flex items-center gap-1.5"><span className={cn("size-1.5 rounded-full", error ? "bg-negative" : "bg-positive pulse-glow")} /><Ago at={data?.fetchedAt} /></span>
+              <Button variant="ghost" size="icon" onClick={() => refresh()} aria-label={t("refresh")} title={t("refresh")}><RefreshCw className={cn(loading && "animate-spin")} /></Button>
+              {opts.view === "table" && (
+                <Dropdown>
+                  <DropdownTrigger asChild><Button variant="ghost" size="icon" aria-label={t("columns")} title={t("columns")}><Columns3 /></Button></DropdownTrigger>
+                  <DropdownContent className="w-56">
+                    <DropdownLabel>{t("columns")}</DropdownLabel>
+                    {OPTIONAL_COLUMNS.map((c) => (
+                      <label key={c} className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2">
+                        {t(`col.${c}`)}
+                        <Switch checked={opts.columns.includes(c)} onCheckedChange={(on) => setOpts({ columns: on ? OPTIONAL_COLUMNS.filter((x) => x === c || opts.columns.includes(x)) : opts.columns.filter((x) => x !== c) })} />
+                      </label>
+                    ))}
+                  </DropdownContent>
+                </Dropdown>
+              )}
+              <Button variant="ghost" size="icon" onClick={exportCsv} disabled={!data?.items.length} aria-label={t("exportCsv")} title={t("exportCsv")}><Download /></Button>
+            </div>
           </div>
         </div>
       )}
@@ -100,16 +359,21 @@ export function MarketExplorer() {
       {data?.degraded && <Notice tone="warning">{t("degraded")}</Notice>}
 
       <Card className="overflow-hidden">
-        {category === "favorites" ? <FavoritesView favorites={favorites} toggle={toggle} /> :
+        {category === "favorites" ? <FavoritesView favorites={favorites} toggle={toggle} columns={opts.columns} /> :
           error ? <ErrorState className="m-5" message={error.message} onRetry={refresh} /> :
-          data && data.items.length === 0 ? <EmptyState className="m-5" title={t("empty")} /> :
-          <MarketTable items={data?.items ?? null} loading={loading} favorites={favorites} onToggleFavorite={toggle} sort={sort} onSort={onSort} rows={12} />}
+          data && data.items.length === 0 ? <EmptyState className="m-5" title={t("empty")} action={<Button variant="secondary" onClick={resetFilters}>{t("reset")}</Button>} /> :
+          opts.view === "cards" ? <TokenCards items={data?.items ?? null} loading={loading} favorites={favorites} toggle={toggle} /> :
+          opts.view === "heatmap" ? <Heatmap items={data?.items ?? null} loading={loading} /> :
+          <MarketTable items={data?.items ?? null} loading={loading} favorites={favorites} onToggleFavorite={toggle} sort={sort} onSort={onSort} rows={12} columns={opts.columns} />}
       </Card>
 
       {category !== "favorites" && data && data.total > 0 && (
         <div className="flex flex-col items-center justify-between gap-3 text-sm text-fg-muted sm:flex-row">
           <p>{t("showing", { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.page * data.pageSize, data.total), total: data.total })} · {t("source", { source: category === "majors" ? "CoinGecko" : category === "boosted" ? "DexScreener + Jupiter" : "Jupiter" })}</p>
           <div className="flex items-center gap-2">
+            <Select value={opts.pageSize} onChange={(e) => setOpts({ pageSize: Number(e.target.value) })} className="h-8 w-32 text-xs" aria-label={t("perPage")}>
+              {[25, 50, 100].map((n) => <option key={n} value={n}>{t("perPageN", { n })}</option>)}
+            </Select>
             <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label={tc("previous")}><ChevronLeft className="rtl:rotate-180" /></Button>
             <span className="tabular">{page} / {pages}</span>
             <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} aria-label={tc("next")}><ChevronRight className="rtl:rotate-180" /></Button>

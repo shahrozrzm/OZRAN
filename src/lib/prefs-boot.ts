@@ -1,0 +1,6 @@
+/** Shared by the server layout; keep the storage key in sync with PREFS_KEY in preferences-provider. */
+/**
+ * Inline script for <head>: applies saved style/accent/size before first paint, so a non-default theme never flashes.
+ * Static string, no user input.
+ */
+export const PREFS_BOOT_SCRIPT = `try{var p=JSON.parse(localStorage.getItem("ozran.prefs")||"{}"),d=document.documentElement.dataset;if(!p.style&&p.accent==="gold")p.accent="auto";d.style=p.style||"luxury";d.accent=p.accent||"auto";d.fontScale=p.fontScale||"md";d.density=p.density||"comfortable";d.motion=p.motion||(p.reduceMotion?"off":"full");d.reduceMotion=String(d.motion==="off");d.hideBalances=String(!!p.hideBalances)}catch(e){}`;

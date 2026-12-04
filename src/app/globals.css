@@ -27,6 +27,8 @@
   --grid-line: rgb(15 17 21 / 0.05);
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(15 17 21 / 0.04), 0 8px 24px -12px rgb(15 17 21 / 0.12);
   --glass: rgb(255 255 255 / 0.72);
+  --metal-fg: #0b0c0f;
+  --metal-glow: rgb(209 176 122 / 0.6);
   --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
   --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647; --series-other: #9aa0a6;
 }
@@ -85,13 +87,19 @@
   --font-display: var(--font-grotesk), var(--font-arabic), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
   --shadow-card: var(--shadow-card);
 
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
   --animate-drift: drift 24s ease-in-out infinite alternate;
   --animate-spin-slow: spin 18s linear infinite;
+}
+
+/* Radii live outside the inline theme so each visual style can change them. */
+@theme {
+  --radius-lg: 0.5rem;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 1.5rem;
 }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -129,12 +137,6 @@
   [data-density="compact"] { --density: 0.8; }
   html[data-font-scale="sm"] { font-size: 93.75%; }
   html[data-font-scale="lg"] { font-size: 106.25%; }
-  html[data-accent="blue"] { --accent: #2f6fe0; --accent-fg: #fff; --ring: rgb(47 111 224 / 0.45); }
-  html.dark[data-accent="blue"] { --accent: #6ea8ff; --accent-fg: #0b0c0f; --ring: rgb(110 168 255 / 0.45); }
-  html[data-accent="emerald"] { --accent: #0f8a5f; --accent-fg: #fff; --ring: rgb(15 138 95 / 0.45); }
-  html.dark[data-accent="emerald"] { --accent: #34d399; --accent-fg: #0b0c0f; --ring: rgb(52 211 153 / 0.45); }
-  html[data-accent="violet"] { --accent: #6a4ce2; --accent-fg: #fff; --ring: rgb(106 76 226 / 0.45); }
-  html.dark[data-accent="violet"] { --accent: #a996f5; --accent-fg: #0b0c0f; --ring: rgb(169 150 245 / 0.45); }
   /* Privacy: blur amounts marked .sensitive until hovered/focused. */
   html[data-hide-balances="true"] .sensitive { filter: blur(7px); transition: filter 0.2s; user-select: none; }
   html[data-hide-balances="true"] .sensitive:hover, html[data-hide-balances="true"] .sensitive:focus-within { filter: none; }
@@ -186,6 +188,76 @@ html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, ht
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
 }
 
+/* ---------- Visual styles: luxury (default), cyber, minimal. Each works in dark and light. ---------- */
+html[data-style="cyber"] {
+  --font-grotesk: var(--font-mono-jb);
+  --radius-lg: 0.25rem; --radius-xl: 6px; --radius-2xl: 8px; --radius-3xl: 0.75rem;
+  --bg: #eef2f8; --bg-elevated: #ffffff; --surface: #ffffff; --surface-2: #e8eef7; --surface-3: #dbe4f1;
+  --border: rgb(0 90 180 / 0.14); --border-strong: rgb(0 90 180 / 0.28);
+  --fg: #07111f; --fg-muted: #4a5a72; --fg-subtle: #7a8aa3;
+  --metal-1: #0077ff; --metal-2: #00b8d9; --metal-3: #d4008f; --metal-fg: #ffffff; --metal-glow: rgb(0 140 255 / 0.5);
+  --accent: #0077ff; --accent-fg: #ffffff; --signal: #c4007f; --ring: rgb(0 119 255 / 0.45);
+  --grid-line: rgb(0 90 180 / 0.07);
+  --shadow-card: 0 0 0 1px rgb(0 119 255 / 0.06), 0 8px 24px -14px rgb(0 60 140 / 0.25);
+  --glass: rgb(255 255 255 / 0.7);
+}
+html.dark[data-style="cyber"] {
+  --bg: #04050b; --bg-elevated: #080b16; --surface: #0a0e1c; --surface-2: #0f1528; --surface-3: #161e38;
+  --border: rgb(0 240 255 / 0.12); --border-strong: rgb(0 240 255 / 0.26);
+  --fg: #e6fbff; --fg-muted: #8aa4c0; --fg-subtle: #5a6f8c;
+  --metal-1: #00f0ff; --metal-2: #7b5cff; --metal-3: #ff2bd6; --metal-fg: #04050b; --metal-glow: rgb(0 240 255 / 0.55);
+  --accent: #00f0ff; --accent-fg: #04050b; --signal: #ff2bd6; --positive: #39ff9e; --negative: #ff3b6b; --warning: #ffd23f;
+  --ring: rgb(0 240 255 / 0.5);
+  --grid-line: rgb(0 240 255 / 0.06);
+  --shadow-card: 0 0 0 1px rgb(0 240 255 / 0.05), 0 0 28px -12px rgb(0 240 255 / 0.28);
+  --glass: rgb(6 9 20 / 0.72);
+}
+html[data-style="cyber"] .font-display { letter-spacing: -0.01em; }
+html[data-style="cyber"] .card { position: relative; }
+html.dark[data-style="cyber"] .card::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(135deg, rgb(0 240 255 / 0.35), transparent 30%, transparent 70%, rgb(255 43 214 / 0.3));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+html.dark[data-style="cyber"] .text-metal { text-shadow: 0 0 18px rgb(0 240 255 / 0.25); }
+html.dark[data-style="cyber"] body { background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgb(0 240 255 / 0.08), transparent), radial-gradient(ellipse 60% 40% at 100% 100%, rgb(255 43 214 / 0.06), transparent); background-attachment: fixed; }
+html.dark[data-style="cyber"] ::selection { background: rgb(0 240 255 / 0.3); }
+
+html[data-style="minimal"] {
+  --font-grotesk: var(--font-inter);
+  --radius-lg: 0.5rem; --radius-xl: 10px; --radius-2xl: 12px; --radius-3xl: 1rem;
+  --bg: #fafafa; --bg-elevated: #ffffff; --surface: #ffffff; --surface-2: #f4f4f5; --surface-3: #e9e9eb;
+  --border: rgb(0 0 0 / 0.08); --border-strong: rgb(0 0 0 / 0.16);
+  --fg: #111113; --fg-muted: #5f6068; --fg-subtle: #8e8f96;
+  --metal-1: #111113; --metal-2: #111113; --metal-3: #2a2a2e; --metal-fg: #ffffff; --metal-glow: rgb(0 0 0 / 0.18);
+  --accent: #111113; --accent-fg: #ffffff; --signal: #2563eb; --ring: rgb(17 17 19 / 0.35);
+  --grid-line: rgb(0 0 0 / 0.035);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --glass: rgb(255 255 255 / 0.8);
+}
+html.dark[data-style="minimal"] {
+  --bg: #0a0a0b; --bg-elevated: #111113; --surface: #111113; --surface-2: #18181b; --surface-3: #222226;
+  --border: rgb(255 255 255 / 0.07); --border-strong: rgb(255 255 255 / 0.14);
+  --fg: #f4f4f5; --fg-muted: #a1a1aa; --fg-subtle: #6b6b74;
+  --metal-1: #f4f4f5; --metal-2: #f4f4f5; --metal-3: #d4d4d8; --metal-fg: #0a0a0b; --metal-glow: rgb(255 255 255 / 0.1);
+  --accent: #f4f4f5; --accent-fg: #0a0a0b; --signal: #60a5fa; --ring: rgb(244 244 245 / 0.35);
+  --grid-line: rgb(255 255 255 / 0.025);
+  --shadow-card: none;
+  --glass: rgb(10 10 11 / 0.8);
+}
+html[data-style="minimal"] .text-metal { background: none; color: var(--fg); -webkit-text-fill-color: currentColor; }
+html[data-style="minimal"] ::selection { background: rgb(127 127 127 / 0.25); }
+
+/* Explicit accent choice (overrides the style's own accent; "auto" keeps it). */
+html[data-accent="gold"] { --accent: #8f6c32; --accent-fg: #fff; --ring: rgb(143 108 50 / 0.45); }
+html.dark[data-accent="gold"] { --accent: #d6b77f; --accent-fg: #0b0c0f; --ring: rgb(214 183 127 / 0.45); }
+html[data-accent="blue"] { --accent: #2f6fe0; --accent-fg: #fff; --ring: rgb(47 111 224 / 0.45); }
+html.dark[data-accent="blue"] { --accent: #6ea8ff; --accent-fg: #0b0c0f; --ring: rgb(110 168 255 / 0.45); }
+html[data-accent="emerald"] { --accent: #0f8a5f; --accent-fg: #fff; --ring: rgb(15 138 95 / 0.45); }
+html.dark[data-accent="emerald"] { --accent: #34d399; --accent-fg: #0b0c0f; --ring: rgb(52 211 153 / 0.45); }
+html[data-accent="violet"] { --accent: #6a4ce2; --accent-fg: #fff; --ring: rgb(106 76 226 / 0.45); }
+html.dark[data-accent="violet"] { --accent: #a996f5; --accent-fg: #0b0c0f; --ring: rgb(169 150 245 / 0.45); }
+
 /* ---------- Motion (respects the Animations setting and the OS reduced-motion flag) ---------- */
 .dialog-content[data-state="open"] { animation: sheetUp 0.32s cubic-bezier(0.2, 0.9, 0.25, 1); }
 .dialog-content[data-state="closed"] { animation: sheetDown 0.2s ease-in forwards; }
@@ -201,6 +273,10 @@ main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(4), main .grid > *:nth
 main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(5), main .grid > *:nth-child(5) > .card { animation-delay: 160ms; }
 main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(n+6), main .grid > *:nth-child(n+6) > .card { animation-delay: 200ms; }
 main tbody tr { animation: fadeIn 0.35s ease both; }
+@keyframes flashUp { from { background-color: rgb(52 211 153 / 0.22); } to { background-color: transparent; } }
+@keyframes flashDown { from { background-color: rgb(248 113 113 / 0.22); } to { background-color: transparent; } }
+.flash-up { animation: flashUp 1.2s ease-out; }
+.flash-down { animation: flashDown 1.2s ease-out; }
 .value-tick { animation: tick 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pulse-glow { animation: glowPulse 2.4s ease-in-out infinite; }
 /* Lift on hover for interactive cards (links/buttons wrapping a card). */

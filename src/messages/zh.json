@@ -72,7 +72,8 @@
     "filters": "筛选",
     "sortBy": "排序方式",
     "export": "导出 CSV",
-    "skipToContent": "跳到主要内容"
+    "skipToContent": "跳到主要内容",
+    "clear": "清除"
   },
   "nav": {
     "overview": "概览",
@@ -612,6 +613,60 @@
       "provider": "图表数据：{provider}",
       "unsupported": "仅显示已配置提供方支持的时间范围。",
       "loadFailed": "无法加载图表数据。"
+    },
+    "traders24h": "交易者",
+    "volShort": "量",
+    "liqShort": "流动性",
+    "all": "全部",
+    "gainers": "上涨",
+    "losers": "下跌",
+    "changeFilter": "24小时方向",
+    "filters": "筛选",
+    "minMarketCap": "最低市值",
+    "minVolume": "最低24小时成交量",
+    "reset": "重置筛选",
+    "view": "视图",
+    "views": {
+      "table": "表格",
+      "cards": "卡片",
+      "heatmap": "热力图"
+    },
+    "sortBy": "排序",
+    "sortDefault": "默认顺序",
+    "refresh": "立即刷新",
+    "columns": "列",
+    "exportCsv": "将本页导出为 CSV",
+    "updatedAgo": "{s} 秒前更新",
+    "perPage": "每页行数",
+    "perPageN": "{n} / 页",
+    "heatLegend": "颜色刻度：24小时涨跌 −10% 至 +10%",
+    "summary": {
+      "breadth": "上涨 / 下跌（24小时）",
+      "breadthAria": "{up} 个上涨，{down} 个下跌",
+      "median": "24小时涨跌中位数",
+      "ofTokens": "基于 {n} 个有数据的代币",
+      "topGainer": "涨幅最大",
+      "topLoser": "跌幅最大",
+      "volume": "24小时总成交量 {v} · 列表中 {total} 个代币里有 {n} 个提供数据 · 数据来自所示来源，非估算。"
+    },
+    "sort": {
+      "marketCap": "市值",
+      "volume24h": "24小时成交量",
+      "change24h": "24小时涨跌",
+      "change1h": "1小时涨跌",
+      "liquidity": "流动性",
+      "priceUsd": "价格",
+      "holders": "持有人",
+      "createdAt": "最新"
+    },
+    "col": {
+      "change1h": "1小时涨跌",
+      "volume24h": "24小时成交量",
+      "liquidity": "流动性",
+      "marketCap": "市值",
+      "fdv": "完全稀释估值",
+      "holders": "持有人",
+      "traders24h": "交易者（24小时）"
     }
   },
   "profile": {
@@ -708,7 +763,8 @@
         "gold": "金色",
         "blue": "蓝色",
         "emerald": "翡翠绿",
-        "violet": "紫色"
+        "violet": "紫色",
+        "auto": "主题默认"
       },
       "fontSize": "文字大小",
       "small": "小",
@@ -721,7 +777,23 @@
       "animOff": "关闭",
       "toastPosition": "通知位置",
       "top": "顶部",
-      "bottom": "底部"
+      "bottom": "底部",
+      "style": "主题风格",
+      "styleHint": "改变整个应用的颜色、字体、圆角和效果。支持深色和浅色。",
+      "styles": {
+        "luxury": {
+          "name": "奢华",
+          "desc": "深黑底色配金属金点缀。OZRAN 的标志风格。"
+        },
+        "cyber": {
+          "name": "赛博",
+          "desc": "霓虹青与洋红，锐利边角，等宽标题。"
+        },
+        "minimal": {
+          "name": "简约",
+          "desc": "安静的黑白单色。简洁优雅，没有多余。"
+        }
+      }
     },
     "language": {
       "title": "界面语言",

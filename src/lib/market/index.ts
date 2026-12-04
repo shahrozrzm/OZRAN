@@ -11,7 +11,8 @@ import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { serverEnv } from "@/lib/env";
 
 export type MarketCategory = "majors" | "trending" | "top" | "organic" | "new" | "verified" | "boosted";
-export type SortKey = "marketCap" | "volume24h" | "change24h" | "priceUsd" | "liquidity" | "holders" | "createdAt";
+export const SORT_KEYS = ["marketCap", "volume24h", "change24h", "change1h", "priceUsd", "liquidity", "holders", "fdv", "traders24h", "organicScore", "createdAt"] as const;
+export type SortKey = (typeof SORT_KEYS)[number];
 
 export async function getMajors(): Promise<{ items: MarketToken[]; degraded: boolean }> {
   try {
@@ -63,14 +64,40 @@ export function sortTokens(items: MarketToken[], sort: SortKey | undefined, dir:
   });
 }
 
-export function filterTokens(items: MarketToken[], f: { q?: string; verifiedOnly?: boolean; minLiquidity?: number }) {
+export type TokenFilter = { q?: string; verifiedOnly?: boolean; minLiquidity?: number; minMarketCap?: number; minVolume?: number; change?: "gainers" | "losers" };
+
+export function filterTokens(items: MarketToken[], f: TokenFilter) {
   const q = f.q?.trim().toLowerCase();
   return items.filter(
     (t) =>
       (!q || t.symbol.toLowerCase().includes(q) || t.name.toLowerCase().includes(q) || t.id.toLowerCase() === q) &&
       (!f.verifiedOnly || t.verified) &&
-      (!f.minLiquidity || (t.liquidity ?? 0) >= f.minLiquidity),
+      (!f.minLiquidity || (t.liquidity ?? 0) >= f.minLiquidity) &&
+      (!f.minMarketCap || (t.marketCap ?? 0) >= f.minMarketCap) &&
+      (!f.minVolume || (t.volume24h ?? 0) >= f.minVolume) &&
+      (!f.change || (t.change24h != null && (f.change === "gainers" ? t.change24h > 0 : t.change24h < 0))),
   );
+}
+
+/** Facts about a token list, computed only from provider values that are present (unknowns are counted, not guessed). */
+export function summarizeTokens(items: MarketToken[]) {
+  const withChange = items.filter((t) => t.change24h != null && Number.isFinite(t.change24h));
+  const sorted = [...withChange].sort((a, b) => b.change24h! - a.change24h!);
+  const changes = sorted.map((t) => t.change24h!).sort((a, b) => a - b);
+  const mid = changes.length ? (changes.length % 2 ? changes[(changes.length - 1) / 2] : (changes[changes.length / 2 - 1] + changes[changes.length / 2]) / 2) : null;
+  const pick = (t: MarketToken | undefined) => (t ? { id: t.id, symbol: t.symbol, icon: t.icon, change24h: t.change24h } : null);
+  const vols = items.filter((t) => t.volume24h != null);
+  return {
+    count: items.length,
+    gainers: withChange.filter((t) => t.change24h! > 0).length,
+    losers: withChange.filter((t) => t.change24h! < 0).length,
+    unknownChange: items.length - withChange.length,
+    medianChange24h: mid,
+    totalVolume24h: vols.length ? vols.reduce((a, t) => a + t.volume24h!, 0) : null,
+    volumeReported: vols.length,
+    topGainer: pick((sorted[0]?.change24h ?? 0) > 0 ? sorted[0] : undefined),
+    topLoser: pick((sorted.at(-1)?.change24h ?? 0) < 0 ? sorted.at(-1) : undefined),
+  };
 }
 
 export async function searchTokens(q: string) {

@@ -1,6 +1,7 @@
 "use client";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Star, BadgeCheck, ArrowUpDown } from "lucide-react";
+import { Star, BadgeCheck, ArrowUpDown, ArrowDown, ArrowUp } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TokenIcon } from "./token-icon";
 import { ChangePill, Skeleton } from "@/components/ui/misc";
@@ -8,8 +9,29 @@ import { cn, formatNumber, formatUsd } from "@/lib/utils";
 import type { MarketToken } from "@/lib/market/types";
 
 export type SortState = { key: string; dir: "asc" | "desc" } | null;
+/** Optional columns the user can show or hide (price and 24h are always shown). */
+export const OPTIONAL_COLUMNS = ["change1h", "volume24h", "liquidity", "marketCap", "fdv", "holders", "traders24h"] as const;
+export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
+export const DEFAULT_COLUMNS: OptionalColumn[] = ["change1h", "volume24h", "liquidity", "marketCap", "holders"];
 
-export function MarketTable({ items, loading, favorites, onToggleFavorite, sort, onSort, compact, rows = 10 }: {
+/** Returns "up"/"down" for rows whose price changed since the previous list (for a brief flash). Derived state, updated during render. */
+function usePriceFlash(items: MarketToken[] | null) {
+  const [st, setSt] = useState<{ items: MarketToken[] | null; prices: Map<string, number>; flash: Map<string, "up" | "down"> }>({ items: null, prices: new Map(), flash: new Map() });
+  if (items !== st.items) {
+    const flash = new Map<string, "up" | "down">();
+    const prices = new Map(st.prices);
+    for (const tk of items ?? []) {
+      const old = st.prices.get(tk.id);
+      if (old != null && tk.priceUsd != null && tk.priceUsd !== old) flash.set(tk.id, tk.priceUsd > old ? "up" : "down");
+      if (tk.priceUsd != null) prices.set(tk.id, tk.priceUsd);
+    }
+    setSt({ items, prices, flash });
+    return flash;
+  }
+  return st.flash;
+}
+
+export function MarketTable({ items, loading, favorites, onToggleFavorite, sort, onSort, compact, rows = 10, columns = DEFAULT_COLUMNS }: {
   items: MarketToken[] | null;
   loading?: boolean;
   favorites?: Set<string>;
@@ -18,25 +40,29 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
   onSort?: (key: string) => void;
   compact?: boolean;
   rows?: number;
+  columns?: readonly OptionalColumn[];
 }) {
   const t = useTranslations("market");
   const locale = useLocale();
-  const cols: { key: string; label: string; sortable?: boolean; hideCompact?: boolean; className?: string }[] = [
+  const cols: { key: string; label: string; sortable?: boolean; hideCompact?: boolean; optional?: boolean }[] = [
     { key: "priceUsd", label: t("price"), sortable: true },
-    { key: "change1h", label: "1h", hideCompact: true },
+    { key: "change1h", label: "1h", sortable: true, hideCompact: true, optional: true },
     { key: "change24h", label: "24h", sortable: true },
-    { key: "volume24h", label: t("volume24h"), sortable: true },
-    { key: "liquidity", label: t("liquidity"), sortable: true, hideCompact: true },
-    { key: "marketCap", label: t("marketCap"), sortable: true },
-    { key: "holders", label: t("holders"), sortable: true, hideCompact: true },
+    { key: "volume24h", label: t("volume24h"), sortable: true, optional: true },
+    { key: "liquidity", label: t("liquidity"), sortable: true, hideCompact: true, optional: true },
+    { key: "marketCap", label: t("marketCap"), sortable: true, optional: true },
+    { key: "fdv", label: t("fdv"), sortable: true, hideCompact: true, optional: true },
+    { key: "holders", label: t("holders"), sortable: true, hideCompact: true, optional: true },
+    { key: "traders24h", label: t("traders24h"), sortable: true, hideCompact: true, optional: true },
   ];
-  const visible = cols.filter((c) => !compact || !c.hideCompact);
+  const visible = cols.filter((c) => (!compact || !c.hideCompact) && (!c.optional || (columns as readonly string[]).includes(c.key)));
+  const flash = usePriceFlash(items);
 
   const head = (c: (typeof cols)[number]) => (
     <th key={c.key} scope="col" className="px-3 py-3 text-end text-xs font-medium text-fg-subtle">
       {c.sortable && onSort ? (
-        <button onClick={() => onSort(c.key)} className={cn("inline-flex items-center gap-1 hover:text-fg", sort?.key === c.key && "text-fg")}>
-          {c.label} <ArrowUpDown className="size-3" />
+        <button onClick={() => onSort(c.key)} aria-sort={sort?.key === c.key ? (sort.dir === "desc" ? "descending" : "ascending") : undefined} className={cn("inline-flex items-center gap-1 hover:text-fg", sort?.key === c.key && "text-fg")}>
+          {c.label} {sort?.key === c.key ? (sort.dir === "desc" ? <ArrowDown className="size-3" /> : <ArrowUp className="size-3" />) : <ArrowUpDown className="size-3 opacity-50" />}
         </button>
       ) : c.label}
     </th>
@@ -50,7 +76,9 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
       case "volume24h": return <span dir="ltr">{formatUsd(tk.volume24h, locale, { compact: true })}</span>;
       case "liquidity": return <span dir="ltr">{formatUsd(tk.liquidity, locale, { compact: true })}</span>;
       case "marketCap": return <span dir="ltr">{formatUsd(tk.marketCap, locale, { compact: true })}</span>;
+      case "fdv": return <span dir="ltr">{formatUsd(tk.fdv, locale, { compact: true })}</span>;
       case "holders": return formatNumber(tk.holders, locale, { compact: true, maxFrac: 1 });
+      case "traders24h": return formatNumber(tk.traders24h, locale, { compact: true, maxFrac: 1 });
     }
   };
 
@@ -91,7 +119,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
                     </span>
                   </Link>
                 </td>
-                {visible.map((c) => <td key={c.key} className="px-3 py-3 text-end tabular">{cell(tk, c.key)}</td>)}
+                {visible.map((c) => <td key={c.key} className={cn("px-3 py-3 text-end tabular", c.key === "priceUsd" && flash.get(tk.id) && `flash-${flash.get(tk.id)}`)}>{c.key === "priceUsd" ? <span key={tk.priceUsd ?? ""} className="inline-block">{cell(tk, c.key)}</span> : cell(tk, c.key)}</td>)}
                 {onToggleFavorite && (
                   <td className="px-2 py-3 text-end">
                     <button onClick={() => onToggleFavorite(tk.id)} aria-label={t("favorite")} aria-pressed={favorites?.has(tk.id)} className="rounded-md p-1.5 text-fg-subtle hover:text-accent">
@@ -119,7 +147,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
                 <span className="block text-xs text-fg-subtle" dir="ltr">{t("mcapShort")} {formatUsd(tk.marketCap, locale, { compact: true })}</span>
               </span>
               <span className="ms-auto text-end">
-                <span className="block text-sm tabular" dir="ltr">{formatUsd(tk.priceUsd, locale)}</span>
+                <span key={tk.priceUsd ?? ""} className={cn("block rounded text-sm tabular", flash.get(tk.id) && `flash-${flash.get(tk.id)}`)} dir="ltr">{formatUsd(tk.priceUsd, locale)}</span>
                 <span className="block text-xs"><ChangePill value={tk.change24h} locale={locale} /></span>
               </span>
             </Link>

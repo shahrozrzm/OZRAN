@@ -4,12 +4,15 @@ import { MotionConfig } from "motion/react";
 
 /** Device-local interface preferences (kept in localStorage; nothing here is sensitive). */
 export type Prefs = {
+  /** Visual style: luxury (gold, default), cyber (neon), minimal (monochrome). */
+  style: "luxury" | "cyber" | "minimal";
   reduceMotion: boolean;
   /** full = all animations; subtle = fades only, no movement; off = no animation at all. */
   motion: "full" | "subtle" | "off";
   density: "comfortable" | "compact";
   fontScale: "sm" | "md" | "lg";
-  accent: "gold" | "blue" | "emerald" | "violet";
+  /** "auto" uses the style's own accent. */
+  accent: "auto" | "gold" | "blue" | "emerald" | "violet";
   /** Blur balances and portfolio values on screen (shoulder-surfing privacy). */
   hideBalances: boolean;
   toastPosition: "bottom" | "top";
@@ -19,7 +22,7 @@ export type Prefs = {
   haptics: boolean;
 };
 export const DEFAULT_PREFS: Prefs = {
-  reduceMotion: false, motion: "full", density: "comfortable", fontScale: "md", accent: "gold",
+  style: "luxury", reduceMotion: false, motion: "full", density: "comfortable", fontScale: "md", accent: "auto",
   hideBalances: false, toastPosition: "bottom", refreshRate: "normal", haptics: true,
 };
 type Ctx = Prefs & { setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void; resetPrefs: () => void };
@@ -32,6 +35,9 @@ export function readStoredPrefs(): Prefs {
     const p = { ...DEFAULT_PREFS, ...saved };
     // Older saves only had reduceMotion.
     if (saved.motion == null && saved.reduceMotion) p.motion = "off";
+    // Before styles existed, "gold" was simply the default accent.
+    if (saved.style == null && saved.accent === "gold") p.accent = "auto";
+    if (!["luxury", "cyber", "minimal"].includes(p.style)) p.style = "luxury";
     return p;
   } catch {
     return DEFAULT_PREFS;
@@ -52,6 +58,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     d.motion = prefs.motion;
     d.density = prefs.density;
     d.fontScale = prefs.fontScale;
+    d.style = prefs.style;
     d.accent = prefs.accent;
     d.hideBalances = String(prefs.hideBalances);
   }, [prefs]);
@@ -101,3 +108,4 @@ export function haptic(pattern: number | number[] = 18) {
     navigator.vibrate(pattern);
   } catch {}
 }
+

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 const base = "w-full rounded-xl border border-border bg-surface-2/60 px-3.5 text-sm text-fg placeholder:text-fg-subtle transition-colors focus:border-accent/60 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-ring/20 disabled:opacity-60 aria-[invalid=true]:border-negative/70";
 
-export function Input({ className, ...p }: React.InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...p }: React.ComponentProps<"input">) {
   return <input className={cn(base, "h-10", className)} {...p} />;
 }
 export function Textarea({ className, ...p }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {

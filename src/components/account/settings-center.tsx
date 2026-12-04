@@ -246,6 +246,46 @@ function Segmented<T extends string>({ value, options, onChange, label, testid }
 
 const ACCENTS = { gold: "#d6b77f", blue: "#6ea8ff", emerald: "#34d399", violet: "#a996f5" } as const;
 
+/** Mini previews drawn with each style's own colors (dark variant), so the choice is visible before applying it. */
+const STYLES = {
+  luxury: { bg: "#07080a", card: "#0e1014", border: "rgb(255 255 255 / 0.08)", fg: "#eceef2", sub: "#626a78", bar: "linear-gradient(120deg,#9c7b45,#f1dfb6 50%,#d1b07a)", up: "#34d399", radius: 10, font: "var(--font-grotesk)" },
+  cyber: { bg: "#04050b", card: "#0a0e1c", border: "rgb(0 240 255 / 0.3)", fg: "#e6fbff", sub: "#5a6f8c", bar: "linear-gradient(120deg,#00f0ff,#7b5cff 50%,#ff2bd6)", up: "#39ff9e", radius: 3, font: "var(--font-mono-jb)" },
+  minimal: { bg: "#0a0a0b", card: "#111113", border: "rgb(255 255 255 / 0.09)", fg: "#f4f4f5", sub: "#6b6b74", bar: "#f4f4f5", up: "#34d399", radius: 7, font: "var(--font-inter)" },
+} as const;
+
+function StylePicker() {
+  const t = useTranslations("settings.appearance");
+  const { style, setPref } = usePreferences();
+  return (
+    <div role="radiogroup" aria-label={t("style")} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {(Object.keys(STYLES) as (keyof typeof STYLES)[]).map((k) => {
+        const s = STYLES[k];
+        const on = style === k;
+        return (
+          <button key={k} role="radio" aria-checked={on} onClick={() => setPref("style", k)} data-testid={`style-${k}`}
+            className={cn("group rounded-2xl border p-2 text-start transition-all", on ? "border-accent ring-2 ring-accent/30" : "border-border hover:border-border-strong")}>
+            <div aria-hidden className="overflow-hidden p-3" style={{ background: s.bg, borderRadius: s.radius + 4 }}>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold tracking-wide" style={{ color: s.fg, fontFamily: s.font }}>OZRAN</span>
+                <span className="h-1.5 w-8" style={{ background: s.bar, borderRadius: 99 }} />
+              </div>
+              <div className="mt-2.5 space-y-1.5 p-2" style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: s.radius }}>
+                <div className="flex items-center justify-between text-[10px]" style={{ fontFamily: s.font }}><span style={{ color: s.sub }}>SOL</span><span style={{ color: s.up }}>▲ 2.4%</span></div>
+                <div className="text-sm font-semibold" style={{ color: s.fg, fontFamily: s.font }}>$184.20</div>
+                <div className="h-5 w-full" style={{ background: s.bar, borderRadius: s.radius, opacity: 0.9 }} />
+              </div>
+            </div>
+            <div className="px-1.5 pb-1 pt-2.5">
+              <p className="flex items-center gap-2 text-sm font-medium">{t(`styles.${k}.name`)} {on && <span className="size-1.5 rounded-full bg-accent" />}</p>
+              <p className="mt-0.5 text-xs text-fg-muted">{t(`styles.${k}.desc`)}</p>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function AppearanceTab({ save }: { save: (p: Settings) => void }) {
   const t = useTranslations("settings.appearance");
   const tn = useTranslations("nav");
@@ -253,6 +293,11 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
   const { motion, density, fontScale, accent, toastPosition, setPref } = usePreferences();
   const mounted = useMounted();
   return (
+    <div className="space-y-4">
+    <Card>
+      <CardHeader><div><CardTitle>{t("style")}</CardTitle><CardDescription className="mt-1">{t("styleHint")}</CardDescription></div></CardHeader>
+      <CardContent><StylePicker /></CardContent>
+    </Card>
     <Card>
       <CardContent>
         <Row title={t("theme")}>
@@ -266,6 +311,8 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
         </Row>
         <Row title={t("accent")} hint={t("accentHint")}>
           <div role="radiogroup" aria-label={t("accent")} className="flex gap-2">
+            <button role="radio" aria-checked={accent === "auto"} aria-label={t("accents.auto")} title={t("accents.auto")} onClick={() => setPref("accent", "auto")} data-testid="accent-auto"
+              className={cn("grid size-8 place-items-center rounded-full border-2 bg-surface-2 text-[10px] font-semibold text-fg-muted transition-transform hover:scale-110", accent === "auto" ? "border-fg scale-110" : "border-border")}>A</button>
             {(Object.keys(ACCENTS) as (keyof typeof ACCENTS)[]).map((k) => (
               <button key={k} role="radio" aria-checked={accent === k} aria-label={t(`accents.${k}`)} title={t(`accents.${k}`)} onClick={() => setPref("accent", k)} data-testid={`accent-${k}`}
                 className={cn("size-8 rounded-full border-2 transition-transform hover:scale-110", accent === k ? "border-fg scale-110" : "border-transparent")} style={{ background: ACCENTS[k] }} />
@@ -291,6 +338,7 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
         </Row>
       </CardContent>
     </Card>
+    </div>
   );
 }
 

@@ -72,7 +72,8 @@
     "filters": "Filters",
     "sortBy": "Sort by",
     "export": "Export CSV",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "clear": "Clear"
   },
   "nav": {
     "overview": "Overview",
@@ -612,6 +613,60 @@
       "provider": "Chart data: {provider}",
       "unsupported": "Only timeframes offered by the configured provider are shown.",
       "loadFailed": "Chart data could not be loaded."
+    },
+    "traders24h": "Traders",
+    "volShort": "Vol",
+    "liqShort": "Liq",
+    "all": "All",
+    "gainers": "Gainers",
+    "losers": "Losers",
+    "changeFilter": "24h direction",
+    "filters": "Filters",
+    "minMarketCap": "Min. market cap",
+    "minVolume": "Min. 24h volume",
+    "reset": "Reset filters",
+    "view": "View",
+    "views": {
+      "table": "Table",
+      "cards": "Cards",
+      "heatmap": "Heatmap"
+    },
+    "sortBy": "Sort by",
+    "sortDefault": "Default order",
+    "refresh": "Refresh now",
+    "columns": "Columns",
+    "exportCsv": "Export this page as CSV",
+    "updatedAgo": "Updated {s}s ago",
+    "perPage": "Rows per page",
+    "perPageN": "{n} / page",
+    "heatLegend": "Color scale: 24h change from −10% to +10%",
+    "summary": {
+      "breadth": "Gainers / losers (24h)",
+      "breadthAria": "{up} rising, {down} falling",
+      "median": "Median 24h change",
+      "ofTokens": "across {n} tokens with data",
+      "topGainer": "Top gainer",
+      "topLoser": "Top loser",
+      "volume": "Combined 24h volume {v} · reported for {n} of {total} tokens in this list · figures come from the named source, not estimates."
+    },
+    "sort": {
+      "marketCap": "Market cap",
+      "volume24h": "24h volume",
+      "change24h": "24h change",
+      "change1h": "1h change",
+      "liquidity": "Liquidity",
+      "priceUsd": "Price",
+      "holders": "Holders",
+      "createdAt": "Newest"
+    },
+    "col": {
+      "change1h": "1h change",
+      "volume24h": "24h volume",
+      "liquidity": "Liquidity",
+      "marketCap": "Market cap",
+      "fdv": "FDV",
+      "holders": "Holders",
+      "traders24h": "Traders (24h)"
     }
   },
   "profile": {
@@ -708,7 +763,8 @@
         "gold": "Gold",
         "blue": "Blue",
         "emerald": "Emerald",
-        "violet": "Violet"
+        "violet": "Violet",
+        "auto": "Theme default"
       },
       "fontSize": "Text size",
       "small": "Small",
@@ -721,7 +777,23 @@
       "animOff": "Off",
       "toastPosition": "Notification position",
       "top": "Top",
-      "bottom": "Bottom"
+      "bottom": "Bottom",
+      "style": "Theme style",
+      "styleHint": "Changes colors, fonts, corners and effects across the whole app. Works with dark and light.",
+      "styles": {
+        "luxury": {
+          "name": "Luxury",
+          "desc": "Gold metal accents on deep black. The OZRAN signature."
+        },
+        "cyber": {
+          "name": "Cyber",
+          "desc": "Neon cyan and magenta, sharp corners, monospace headings."
+        },
+        "minimal": {
+          "name": "Minimal",
+          "desc": "Quiet monochrome. Clean, elegant, nothing extra."
+        }
+      }
     },
     "language": {
       "title": "Interface language",

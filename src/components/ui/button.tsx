@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-fg text-bg hover:bg-fg/90 shadow-[0_1px_0_rgb(255_255_255/0.15)_inset]",
-        metal: "bg-metal text-[#0b0c0f] hover:brightness-110 shadow-[0_1px_0_rgb(255_255_255/0.4)_inset,0_6px_20px_-8px_rgb(209_176_122/0.6)]",
+        metal: "bg-metal text-[var(--metal-fg)] hover:brightness-110 shadow-[0_1px_0_rgb(255_255_255/0.4)_inset,0_6px_20px_-8px_var(--metal-glow)]",
         secondary: "bg-surface-2 text-fg border border-border hover:bg-surface-3 hover:border-border-strong",
         outline: "border border-border-strong text-fg hover:bg-surface-2",
         ghost: "text-fg-muted hover:text-fg hover:bg-surface-2",

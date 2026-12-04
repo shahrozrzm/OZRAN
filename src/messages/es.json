@@ -72,7 +72,8 @@
     "filters": "Filtros",
     "sortBy": "Ordenar por",
     "export": "Exportar CSV",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "clear": "Borrar"
   },
   "nav": {
     "overview": "Resumen",
@@ -612,6 +613,60 @@
       "provider": "Datos del gráfico: {provider}",
       "unsupported": "Solo se muestran los períodos que ofrece el proveedor configurado.",
       "loadFailed": "No se pudieron cargar los datos del gráfico."
+    },
+    "traders24h": "Traders",
+    "volShort": "Vol",
+    "liqShort": "Liq",
+    "all": "Todos",
+    "gainers": "Al alza",
+    "losers": "A la baja",
+    "changeFilter": "Dirección 24h",
+    "filters": "Filtros",
+    "minMarketCap": "Capitalización mín.",
+    "minVolume": "Volumen 24h mín.",
+    "reset": "Restablecer filtros",
+    "view": "Vista",
+    "views": {
+      "table": "Tabla",
+      "cards": "Tarjetas",
+      "heatmap": "Mapa de calor"
+    },
+    "sortBy": "Ordenar por",
+    "sortDefault": "Orden por defecto",
+    "refresh": "Actualizar ahora",
+    "columns": "Columnas",
+    "exportCsv": "Exportar esta página como CSV",
+    "updatedAgo": "Actualizado hace {s} s",
+    "perPage": "Filas por página",
+    "perPageN": "{n} / página",
+    "heatLegend": "Escala de color: cambio 24h de −10% a +10%",
+    "summary": {
+      "breadth": "Al alza / a la baja (24h)",
+      "breadthAria": "{up} suben, {down} bajan",
+      "median": "Cambio 24h mediano",
+      "ofTokens": "de {n} tokens con datos",
+      "topGainer": "Mayor subida",
+      "topLoser": "Mayor caída",
+      "volume": "Volumen 24h combinado {v} · informado para {n} de {total} tokens de esta lista · cifras de la fuente indicada, no estimaciones."
+    },
+    "sort": {
+      "marketCap": "Capitalización",
+      "volume24h": "Volumen 24h",
+      "change24h": "Cambio 24h",
+      "change1h": "Cambio 1h",
+      "liquidity": "Liquidez",
+      "priceUsd": "Precio",
+      "holders": "Holders",
+      "createdAt": "Más recientes"
+    },
+    "col": {
+      "change1h": "Cambio 1h",
+      "volume24h": "Volumen 24h",
+      "liquidity": "Liquidez",
+      "marketCap": "Capitalización",
+      "fdv": "FDV",
+      "holders": "Holders",
+      "traders24h": "Traders (24h)"
     }
   },
   "profile": {
@@ -708,7 +763,8 @@
         "gold": "Dorado",
         "blue": "Azul",
         "emerald": "Esmeralda",
-        "violet": "Violeta"
+        "violet": "Violeta",
+        "auto": "Del tema"
       },
       "fontSize": "Tamaño del texto",
       "small": "Pequeño",
@@ -721,7 +777,23 @@
       "animOff": "Desactivadas",
       "toastPosition": "Posición de las notificaciones",
       "top": "Arriba",
-      "bottom": "Abajo"
+      "bottom": "Abajo",
+      "style": "Estilo del tema",
+      "styleHint": "Cambia colores, fuentes, esquinas y efectos en toda la app. Funciona en oscuro y claro.",
+      "styles": {
+        "luxury": {
+          "name": "Lujo",
+          "desc": "Acentos de metal dorado sobre negro profundo. La firma de OZRAN."
+        },
+        "cyber": {
+          "name": "Cyber",
+          "desc": "Cian y magenta neón, esquinas rectas, títulos monoespaciados."
+        },
+        "minimal": {
+          "name": "Minimalista",
+          "desc": "Monocromo sereno. Limpio, elegante, sin nada de más."
+        }
+      }
     },
     "language": {
       "title": "Idioma de la interfaz",
