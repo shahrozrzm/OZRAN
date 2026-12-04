@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Address, ChangePill, EmptyState, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
 import { TokenIcon } from "./token-icon";
+import { PriceAlertButton } from "@/components/alerts/price-alerts";
 import { PriceChart } from "./price-chart";
 import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
@@ -62,6 +63,7 @@ export function TokenDetail({ id }: { id: string }) {
           <div><p className="font-display text-3xl font-semibold tabular" dir="ltr">{formatUsd(tk.priceUsd, locale)}</p><p className="text-sm"><ChangePill value={tk.change24h} locale={locale} /> <span className="text-fg-subtle">24h</span></p></div>
           <div className="flex gap-2">
             <Button variant="secondary" size="icon" onClick={() => toggle(tk.id)} aria-label={t("favorite")} aria-pressed={favorites.has(tk.id)}><Star className={cn(favorites.has(tk.id) && "fill-accent text-accent")} /></Button>
+            <PriceAlertButton assetId={tk.id} symbol={tk.symbol} priceUsd={tk.priceUsd} />
             {sol && <Button variant="secondary" asChild><Link href={`/app/scanner/token?address=${tk.id}`}><ScanSearch /> {td("openScanner")}</Link></Button>}
             {sol && <Button variant="metal" asChild><Link href={`/app/trade?output=${tk.id}`}><ArrowLeftRight /> {td("trade")}</Link></Button>}
           </div>

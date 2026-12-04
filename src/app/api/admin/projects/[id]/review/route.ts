@@ -3,7 +3,7 @@ import { ok, parseJson, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { requirePermission } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
-import { notify } from "@/lib/server/notify";
+import { broadcast, notify } from "@/lib/server/notify";
 import { zText } from "@/lib/server/validators";
 
 export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
@@ -23,6 +23,8 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const updated = await db.project.update({ where: { id }, data: { ...data, reviewNote: b.note ?? p.reviewNote, reviewedById: user.id, reviewedAt: new Date() } });
   const key = { approve: "projectApproved", reject: "projectRejected", suspend: "projectSuspended" }[b.decision as "approve"];
   if (key) await notify(p.ownerId, "PROJECT_UPDATE", { title: `notifications.${key}.title`, body: `notifications.${key}.body`, data: { name: p.name, reason: b.note ?? "" }, href: `/app/launchpad/${p.slug}` });
+  // Tell opted-in users about a newly approved project, once (approval only happens from PENDING_REVIEW).
+  if (b.decision === "approve") await broadcast("NEW_LAUNCH", { title: "notifications.newLaunch.title", body: "notifications.newLaunch.body", data: { name: p.name }, href: `/app/launchpad/${p.slug}` }, { excludeUserId: p.ownerId });
   await audit({ action: `admin.project.${b.decision}`, category: "admin", actorId: user.id, targetType: "Project", targetId: id, severity: b.decision === "suspend" ? "warning" : "info", meta: { note: b.note ?? null } });
   return ok({ project: serialize(updated) });
 });

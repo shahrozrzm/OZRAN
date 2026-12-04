@@ -57,3 +57,28 @@ async function sendEmail(userId: string, type: NotificationType) {
     }),
   });
 }
+
+/**
+ * Announce something (e.g. a newly approved launch) to every user who has that notification type turned on.
+ * Users with no settings row use the defaults (on). Bounded per call; the owner is excluded.
+ */
+export async function broadcast(
+  type: NotificationType,
+  n: { title: string; body: string; href?: string; data?: Prisma.InputJsonValue },
+  opts: { excludeUserId?: string; limit?: number } = {},
+) {
+  const prefKey = PREF[type];
+  const users = await db.user.findMany({
+    where: {
+      status: "ACTIVE",
+      ...(opts.excludeUserId ? { id: { not: opts.excludeUserId } } : {}),
+      ...(prefKey ? { OR: [{ settings: null }, { settings: { [prefKey]: true } }] } : {}),
+    },
+    select: { id: true },
+    take: opts.limit ?? 10_000,
+  });
+  for (let i = 0; i < users.length; i += 1000) {
+    await db.notification.createMany({ data: users.slice(i, i + 1000).map((u) => ({ userId: u.id, type, title: n.title, body: n.body, href: n.href, data: n.data })) });
+  }
+  return users.length;
+}

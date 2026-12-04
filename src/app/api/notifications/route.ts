@@ -2,12 +2,15 @@ import { z } from "zod";
 import { ok, parseJson, parseQuery, route } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/session";
+import { checkPriceAlertsForUser } from "@/lib/alerts/check";
 
 const Q = z.object({ limit: z.coerce.number().int().min(1).max(100).default(30), unread: z.enum(["true", "false"]).optional(), before: z.string().optional() });
 
 export const GET = route(async (req) => {
   const { user } = await requireUser();
   const q = parseQuery(req, Q);
+  // Price alerts fire while the app is open too (throttled), not only on the 5-minute schedule.
+  await checkPriceAlertsForUser(user.id);
   const [items, unread] = await Promise.all([
     db.notification.findMany({
       where: { userId: user.id, ...(q.unread === "true" ? { readAt: null } : {}), ...(q.before ? { createdAt: { lt: new Date(q.before) } } : {}) },

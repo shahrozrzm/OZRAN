@@ -286,6 +286,15 @@
     "accountStatus": {
       "title": "Cambió el estado de la cuenta",
       "body": "El estado de tu cuenta ahora es {status}. Contacta con soporte si crees que es un error."
+    },
+    "priceAlert": {
+      "title": "Alerta de precio de {symbol}",
+      "bodyAbove": "{symbol} subió a {price}, por encima de tu objetivo de {target}.",
+      "bodyBelow": "{symbol} bajó a {price}, por debajo de tu objetivo de {target}."
+    },
+    "newLaunch": {
+      "title": "Nuevo proyecto en Launchpad",
+      "body": "{name} fue aprobado y ya está publicado. Revísalo antes de decidir nada."
     }
   },
   "search": {
@@ -727,7 +736,9 @@
       "security": "Alertas de seguridad",
       "email": "Notificaciones por correo",
       "emailHint": "Requiere un correo vinculado y que el envío de correos esté configurado en este despliegue.",
-      "notYetAvailable": "Aún no disponible. Este tipo de notificación está planificado y hoy no se envía."
+      "notYetAvailable": "Aún no disponible. Este tipo de notificación está planificado y hoy no se envía.",
+      "priceAlertsHint": "Cuando un activo cruza un objetivo que configuraste (Listas o página de un token).",
+      "launchpadHint": "Cuando se aprueba un proyecto nuevo en el Launchpad."
     },
     "trading": {
       "slippage": "Slippage predeterminado",
@@ -2484,5 +2495,28 @@
     "insufficient": "Saldo insuficiente para esta operación y sus comisiones.",
     "noDevnetPool": "No existe un pool en Devnet para este token, así que no se puede copiar en Devnet.",
     "noQuote": "No hay cotización para esta cantidad."
+  },
+  "alerts": {
+    "set": "Crear alerta de precio",
+    "setFor": "Alerta de precio de {symbol}",
+    "current": "Precio actual {price}. Recibirás una notificación cuando alcance tu objetivo.",
+    "target": "Precio objetivo (USD)",
+    "whenAbove": "Se activa cuando el precio sube un {pct}% hasta este nivel.",
+    "whenBelow": "Se activa cuando el precio baja un {pct}% hasta este nivel.",
+    "note": "Las alertas se comprueban cada 5 minutos con precios en vivo de los proveedores, y con más frecuencia mientras OZRAN está abierto. El precio puede superar el objetivo entre comprobaciones. Una alerta nunca opera por ti.",
+    "create": "Crear alerta",
+    "created": "Alerta creada",
+    "title": "Alertas de precio",
+    "desc": "Notificaciones únicas cuando un activo cruza tu precio objetivo.",
+    "empty": "Sin alertas de precio",
+    "emptyDesc": "Abre cualquier token en Mercados y toca la campana para crear una.",
+    "browse": "Ver mercados",
+    "above": "por encima de",
+    "below": "por debajo de",
+    "createdAt": "Creada a {price} · {time}",
+    "firedAt": "Alcanzó {price} · {time}",
+    "active": "Activa",
+    "fired": "Activada",
+    "delete": "Eliminar alerta"
   }
 }

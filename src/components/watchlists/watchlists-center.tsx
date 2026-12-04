@@ -14,6 +14,7 @@ import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import type { MarketToken } from "@/lib/market/types";
+import { PriceAlertsCard } from "@/components/alerts/price-alerts";
 
 type List = { id: string; name: string; items: { assetId: string; createdAt: string }[] };
 type Watched = { id: string; address: string; label: string; createdAt: string };
@@ -157,5 +158,5 @@ function WatchedWallets() {
 }
 
 export function WatchlistsCenter() {
-  return (<><TokenLists /><WatchedWallets /></>);
+  return (<><TokenLists /><PriceAlertsCard /><WatchedWallets /></>);
 }

@@ -286,6 +286,15 @@
     "accountStatus": {
       "title": "账户状态已变更",
       "body": "你的账户状态现为 {status}。如果你认为这是误操作，请联系支持团队。"
+    },
+    "priceAlert": {
+      "title": "{symbol} 价格提醒",
+      "bodyAbove": "{symbol} 已涨至 {price}，高于你的目标 {target}。",
+      "bodyBelow": "{symbol} 已跌至 {price}，低于你的目标 {target}。"
+    },
+    "newLaunch": {
+      "title": "Launchpad 新项目",
+      "body": "{name} 已通过审核并上线。做任何决定前请先自行审阅。"
     }
   },
   "search": {
@@ -727,7 +736,9 @@
       "security": "安全提醒",
       "email": "邮件通知",
       "emailHint": "需要已关联邮箱，并且此部署已配置邮件发送。",
-      "notYetAvailable": "暂不可用。此类通知已在计划中，目前不会发送。"
+      "notYetAvailable": "暂不可用。此类通知已在计划中，目前不会发送。",
+      "priceAlertsHint": "当资产越过你设置的目标价时（在关注列表或代币页面设置）。",
+      "launchpadHint": "当 Launchpad 上有新项目通过审核时。"
     },
     "trading": {
       "slippage": "默认滑点",
@@ -2484,5 +2495,28 @@
     "insufficient": "余额不足以支付此交易及费用。",
     "noDevnetPool": "该代币在 Devnet 上没有交易池，无法在 Devnet 上跟单。",
     "noQuote": "该数量无法报价。"
+  },
+  "alerts": {
+    "set": "设置价格提醒",
+    "setFor": "{symbol} 价格提醒",
+    "current": "当前价格 {price}。价格到达目标时你会收到通知。",
+    "target": "目标价格（美元）",
+    "whenAbove": "价格上涨 {pct}% 到此水平时触发。",
+    "whenBelow": "价格下跌 {pct}% 到此水平时触发。",
+    "note": "提醒每 5 分钟根据实时数据源价格检查一次，OZRAN 打开时检查更频繁。两次检查之间价格可能越过目标。提醒绝不会替你交易。",
+    "create": "创建提醒",
+    "created": "提醒已创建",
+    "title": "价格提醒",
+    "desc": "资产越过目标价格时的一次性通知。",
+    "empty": "暂无价格提醒",
+    "emptyDesc": "在市场中打开任一代币，点击铃铛即可设置。",
+    "browse": "浏览市场",
+    "above": "高于",
+    "below": "低于",
+    "createdAt": "设置时价格 {price} · {time}",
+    "firedAt": "已达到 {price} · {time}",
+    "active": "生效中",
+    "fired": "已触发",
+    "delete": "删除提醒"
   }
 }

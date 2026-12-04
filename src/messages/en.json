@@ -286,6 +286,15 @@
     "accountStatus": {
       "title": "Account status changed",
       "body": "Your account status is now {status}. Contact support if you think this is a mistake."
+    },
+    "priceAlert": {
+      "title": "{symbol} price alert",
+      "bodyAbove": "{symbol} rose to {price}, above your target of {target}.",
+      "bodyBelow": "{symbol} fell to {price}, below your target of {target}."
+    },
+    "newLaunch": {
+      "title": "New project on Launchpad",
+      "body": "{name} was approved and is now listed. Review it before you decide anything."
     }
   },
   "search": {
@@ -727,7 +736,9 @@
       "security": "Security alerts",
       "email": "Email notifications",
       "emailHint": "Requires a linked email and email delivery configured on this deployment.",
-      "notYetAvailable": "Not yet available. This notification type is planned and is not sent today."
+      "notYetAvailable": "Not yet available. This notification type is planned and is not sent today.",
+      "priceAlertsHint": "When an asset crosses a target you set (Watchlists or a token page).",
+      "launchpadHint": "When a new project is approved on the Launchpad."
     },
     "trading": {
       "slippage": "Default slippage",
@@ -2484,5 +2495,28 @@
     "insufficient": "Not enough balance for this trade and its fees.",
     "noDevnetPool": "No Devnet pool exists for this token, so it cannot be copied on Devnet.",
     "noQuote": "No quote is available for this amount."
+  },
+  "alerts": {
+    "set": "Set price alert",
+    "setFor": "Price alert for {symbol}",
+    "current": "Current price {price}. You get a notification when it reaches your target.",
+    "target": "Target price (USD)",
+    "whenAbove": "Fires when the price rises {pct}% to this level.",
+    "whenBelow": "Fires when the price falls {pct}% to this level.",
+    "note": "Alerts are checked every 5 minutes against live provider prices, and more often while OZRAN is open. Prices can move past a target between checks. An alert never trades for you.",
+    "create": "Create alert",
+    "created": "Alert created",
+    "title": "Price alerts",
+    "desc": "One-time notifications when an asset crosses your target price.",
+    "empty": "No price alerts",
+    "emptyDesc": "Open any token in Markets and tap the bell to set one.",
+    "browse": "Browse markets",
+    "above": "above",
+    "below": "below",
+    "createdAt": "Set at {price} · {time}",
+    "firedAt": "Reached {price} · {time}",
+    "active": "Active",
+    "fired": "Triggered",
+    "delete": "Delete alert"
   }
 }

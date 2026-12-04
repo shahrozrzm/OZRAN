@@ -139,12 +139,13 @@ model User {
   trades           TradingHistory[]
   watchlists       Watchlist[]
   watchedWallets   WatchedWallet[]
+  priceAlerts      PriceAlert[]
   copyFollows      CopyFollow[]
-  vaultsCreated    Vault[]           @relation("VaultCreator")
+  vaultsCreated    Vault[]             @relation("VaultCreator")
   vaultMemberships VaultMember[]
   vaultProposals   VaultTransaction[]
   vaultApprovals   VaultApproval[]
-  auditLogs        AuditLog[]        @relation("AuditActor")
+  auditLogs        AuditLog[]          @relation("AuditActor")
   apiKeys          ApiKey[]
 
   @@index([status])
@@ -176,18 +177,18 @@ model Account {
 }
 
 model Session {
-  id          String    @id @default(cuid())
-  tokenHash   String    @unique
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  method      String // "wallet" | "google"
-  userAgent   String?
-  ipAddress   String?
-  deviceHash  String?
-  createdAt   DateTime  @default(now())
-  lastSeenAt  DateTime  @default(now())
-  expiresAt   DateTime
-  revokedAt   DateTime?
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method     String // "wallet" | "google"
+  userAgent  String?
+  ipAddress  String?
+  deviceHash String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
 
   @@index([userId])
   @@index([expiresAt])
@@ -300,12 +301,12 @@ model Token {
 
 // Off-chain JSON metadata served at /api/tokens/metadata/:id (the on-chain URI)
 model TokenMetadata {
-  id          String   @id @default(cuid())
-  tokenId     String?  @unique
-  token       Token?   @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  id          String         @id @default(cuid())
+  tokenId     String?        @unique
+  token       Token?         @relation(fields: [tokenId], references: [id], onDelete: Cascade)
   name        String
   symbol      String
-  description String?  @db.VarChar(1000)
+  description String?        @db.VarChar(1000)
   image       String?
   banner      String?
   website     String?
@@ -314,35 +315,35 @@ model TokenMetadata {
   discord     String?
   category    String?
   creation    TokenCreation?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 }
 
 model TokenCreation {
-  id              String           @id @default(cuid())
-  userId          String
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  network         Network
-  program         TokenProgramKind
-  wallet          String
-  mint            String?
-  decimals        Int
-  totalSupply     Decimal          @db.Decimal(40, 0)
-  initialMint     Decimal          @db.Decimal(40, 0)
-  revokeMint      Boolean          @default(false)
-  revokeFreeze    Boolean          @default(false)
-  immutableMeta   Boolean          @default(false)
-  feeLamports     BigInt
-  feeTreasury     String?
-  metadataId      String           @unique
-  metadata        TokenMetadata    @relation(fields: [metadataId], references: [id])
-  status          CreationStatus   @default(PREPARED)
-  signature       String?
-  error           String?
-  tokenId         String?          @unique
-  token           Token?           @relation(fields: [tokenId], references: [id], onDelete: SetNull)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  id            String           @id @default(cuid())
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  network       Network
+  program       TokenProgramKind
+  wallet        String
+  mint          String?
+  decimals      Int
+  totalSupply   Decimal          @db.Decimal(40, 0)
+  initialMint   Decimal          @db.Decimal(40, 0)
+  revokeMint    Boolean          @default(false)
+  revokeFreeze  Boolean          @default(false)
+  immutableMeta Boolean          @default(false)
+  feeLamports   BigInt
+  feeTreasury   String?
+  metadataId    String           @unique
+  metadata      TokenMetadata    @relation(fields: [metadataId], references: [id])
+  status        CreationStatus   @default(PREPARED)
+  signature     String?
+  error         String?
+  tokenId       String?          @unique
+  token         Token?           @relation(fields: [tokenId], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   @@index([userId, createdAt])
   @@index([status])
@@ -351,74 +352,74 @@ model TokenCreation {
 // ---------- Launchpad ----------
 
 model Project {
-  id           String        @id @default(cuid())
-  slug         String        @unique
-  ownerId      String
-  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  name         String
-  tokenName    String
-  tokenSymbol  String
-  tokenMint    String?
-  network      Network       @default(devnet)
-  tokenId      String?
-  token        Token?        @relation(fields: [tokenId], references: [id], onDelete: SetNull)
-  description  String        @db.VarChar(5000)
-  logoUrl      String?
-  bannerUrl    String?
-  website      String?
-  twitter      String?
-  telegram     String?
-  discord      String?
-  whitepaper   String?
-  roadmap      Json? // [{title, description, quarter}]
-  team         Json? // [{name, role, link}]
-  tokenomics   Json? // [{label, percent}]
-  status       ProjectStatus @default(DRAFT)
-  featured     Boolean       @default(false)
-  reviewNote   String?
-  reviewedById String?
-  reviewedAt   DateTime?
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  ownerId         String
+  owner           User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name            String
+  tokenName       String
+  tokenSymbol     String
+  tokenMint       String?
+  network         Network         @default(devnet)
+  tokenId         String?
+  token           Token?          @relation(fields: [tokenId], references: [id], onDelete: SetNull)
+  description     String          @db.VarChar(5000)
+  logoUrl         String?
+  bannerUrl       String?
+  website         String?
+  twitter         String?
+  telegram        String?
+  discord         String?
+  whitepaper      String?
+  roadmap         Json? // [{title, description, quarter}]
+  team            Json? // [{name, role, link}]
+  tokenomics      Json? // [{label, percent}]
+  status          ProjectStatus   @default(DRAFT)
+  featured        Boolean         @default(false)
+  reviewNote      String?
+  reviewedById    String?
+  reviewedAt      DateTime?
   /// Version of the Launchpad Project Terms the owner accepted at their latest submission, and when.
   termsVersion    String?
   termsAcceptedAt DateTime?
-  launches     Launch[]
-  pools        LiquidityPool[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  launches        Launch[]
+  pools           LiquidityPool[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
   @@index([status, featured])
   @@index([ownerId])
 }
 
 model Launch {
-  id                 String       @id @default(cuid())
-  projectId          String
-  project            Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  model              LaunchModel
-  status             LaunchStatus @default(SCHEDULED)
-  acceptedMint       String // SOL = native mint, or USDC mint
-  hardCap            Decimal      @db.Decimal(40, 0)
-  softCap            Decimal?     @db.Decimal(40, 0)
-  minContribution    Decimal      @db.Decimal(40, 0)
-  maxContribution    Decimal      @db.Decimal(40, 0)
-  tokenAllocation    Decimal      @db.Decimal(40, 0)
-  priceNumerator     Decimal?     @db.Decimal(40, 0) // accepted base units per ...
-  priceDenominator   Decimal?     @db.Decimal(40, 0) // ... token base units
-  liquidityPercent   Int          @default(0)
-  startsAt           DateTime
-  endsAt             DateTime
-  whitelist          String[]     @default([])
-  vesting            Json? // {tgePercent, cliffDays, durationDays}
-  claimStartsAt      DateTime?
-  refundPolicy       String?      @db.VarChar(1000)
-  saleProgramId      String? // set only when an audited on-chain sale program is deployed
-  saleAccount        String?
-  totalRaised        Decimal      @default(0) @db.Decimal(40, 0) // derived from verified contributions only
-  participants       LaunchParticipant[]
-  contributions      Contribution[]
-  claims             Claim[]
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  id               String              @id @default(cuid())
+  projectId        String
+  project          Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  model            LaunchModel
+  status           LaunchStatus        @default(SCHEDULED)
+  acceptedMint     String // SOL = native mint, or USDC mint
+  hardCap          Decimal             @db.Decimal(40, 0)
+  softCap          Decimal?            @db.Decimal(40, 0)
+  minContribution  Decimal             @db.Decimal(40, 0)
+  maxContribution  Decimal             @db.Decimal(40, 0)
+  tokenAllocation  Decimal             @db.Decimal(40, 0)
+  priceNumerator   Decimal?            @db.Decimal(40, 0) // accepted base units per ...
+  priceDenominator Decimal?            @db.Decimal(40, 0) // ... token base units
+  liquidityPercent Int                 @default(0)
+  startsAt         DateTime
+  endsAt           DateTime
+  whitelist        String[]            @default([])
+  vesting          Json? // {tgePercent, cliffDays, durationDays}
+  claimStartsAt    DateTime?
+  refundPolicy     String?             @db.VarChar(1000)
+  saleProgramId    String? // set only when an audited on-chain sale program is deployed
+  saleAccount      String?
+  totalRaised      Decimal             @default(0) @db.Decimal(40, 0) // derived from verified contributions only
+  participants     LaunchParticipant[]
+  contributions    Contribution[]
+  claims           Claim[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
 
   @@index([status, startsAt])
   @@index([projectId])
@@ -486,18 +487,18 @@ model LiquidityPool {
 // ---------- Transactions & trading ----------
 
 model Transaction {
-  id        String   @id @default(cuid())
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  network   Network
-  signature String
-  kind      String // token_create | swap | vault_* | metadata_update | authority_update | limit_order
-  status    TxStatus
-  wallet    String
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  network     Network
+  signature   String
+  kind        String // token_create | swap | vault_* | metadata_update | authority_update | limit_order
+  status      TxStatus
+  wallet      String
   feeLamports BigInt?
-  error     String?
-  meta      Json?
-  createdAt DateTime @default(now())
+  error       String?
+  meta        Json?
+  createdAt   DateTime @default(now())
 
   @@unique([signature, network])
   @@index([userId, createdAt])
@@ -544,15 +545,15 @@ model WatchlistItem {
 }
 
 model WatchedWallet {
-  id          String    @id @default(cuid())
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  address     String
-  label       String    @db.VarChar(48)
-  notify      Boolean   @default(false)
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address       String
+  label         String    @db.VarChar(48)
+  notify        Boolean   @default(false)
   lastSignature String?
   lastCheckedAt DateTime?
-  createdAt   DateTime  @default(now())
+  createdAt     DateTime  @default(now())
 
   @@unique([userId, address])
 }
@@ -560,22 +561,22 @@ model WatchedWallet {
 // ---------- Copy trading ----------
 // A wallet the user follows. Signals are read from the chain; copies are always signed by the user.
 model CopyFollow {
-  id             String   @id @default(cuid())
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  address        String
-  label          String   @db.VarChar(48)
-  network        String   @default("mainnet") @db.VarChar(8)
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address       String
+  label         String   @db.VarChar(48)
+  network       String   @default("mainnet") @db.VarChar(8)
   // "fixed": buy a fixed SOL amount per signal. "ratio": a share of the leader's SOL size.
-  sizing         String   @default("fixed") @db.VarChar(8)
-  fixedLamports  BigInt   @default(100000000)
-  ratioBps       Int      @default(1000)
-  maxLamports    BigInt   @default(1000000000)
-  slippageBps    Int      @default(100)
-  copySells      Boolean  @default(true)
-  enabled        Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  sizing        String   @default("fixed") @db.VarChar(8)
+  fixedLamports BigInt   @default(100000000)
+  ratioBps      Int      @default(1000)
+  maxLamports   BigInt   @default(1000000000)
+  slippageBps   Int      @default(100)
+  copySells     Boolean  @default(true)
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@unique([userId, address, network])
   @@index([userId])
@@ -584,78 +585,78 @@ model CopyFollow {
 // ---------- Vaults ----------
 
 model Vault {
-  id          String       @id @default(cuid())
-  name        String       @db.VarChar(64)
-  kind        VaultKind
-  custody     VaultCustody
-  network     Network
-  multisig    String? // Squads multisig PDA (SQUADS_V4)
-  vaultIndex  Int          @default(0)
-  address     String // vault PDA (SQUADS_V4) or watched address
-  threshold   Int?
-  createdById String
-  createdBy   User         @relation("VaultCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  id                    String             @id @default(cuid())
+  name                  String             @db.VarChar(64)
+  kind                  VaultKind
+  custody               VaultCustody
+  network               Network
+  multisig              String? // Squads multisig PDA (SQUADS_V4)
+  vaultIndex            Int                @default(0)
+  address               String // vault PDA (SQUADS_V4) or watched address
+  threshold             Int?
+  createdById           String
+  createdBy             User               @relation("VaultCreator", fields: [createdById], references: [id], onDelete: Cascade)
   monthlyBudgetLamports BigInt?
   spendingLimitLamports BigInt?
-  verifiedAt  DateTime?
-  members     VaultMember[]
-  transactions VaultTransaction[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  verifiedAt            DateTime?
+  members               VaultMember[]
+  transactions          VaultTransaction[]
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
 
   @@unique([address, network])
   @@index([createdById])
 }
 
 model VaultMember {
-  id        String   @id @default(cuid())
-  vaultId   String
-  vault     Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
-  address   String
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  label     String?
-  canPropose Boolean @default(true)
-  canVote   Boolean  @default(true)
-  canExecute Boolean @default(true)
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  vaultId    String
+  vault      Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  address    String
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  label      String?
+  canPropose Boolean  @default(true)
+  canVote    Boolean  @default(true)
+  canExecute Boolean  @default(true)
+  createdAt  DateTime @default(now())
 
   @@unique([vaultId, address])
 }
 
 model VaultTransaction {
-  id               String         @id @default(cuid())
+  id               String          @id @default(cuid())
   vaultId          String
-  vault            Vault          @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  vault            Vault           @relation(fields: [vaultId], references: [id], onDelete: Cascade)
   transactionIndex BigInt
   proposerId       String?
-  proposer         User?          @relation(fields: [proposerId], references: [id], onDelete: SetNull)
+  proposer         User?           @relation(fields: [proposerId], references: [id], onDelete: SetNull)
   kind             String // sol_transfer | spl_transfer
   recipient        String
   mint             String?
-  amount           Decimal        @db.Decimal(40, 0)
-  category         String?        @db.VarChar(32)
-  memo             String?        @db.VarChar(200)
-  status           ProposalStatus @default(ACTIVE)
+  amount           Decimal         @db.Decimal(40, 0)
+  category         String?         @db.VarChar(32)
+  memo             String?         @db.VarChar(200)
+  status           ProposalStatus  @default(ACTIVE)
   createSignature  String?
   executeSignature String?
   approvals        VaultApproval[]
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
 
   @@unique([vaultId, transactionIndex])
 }
 
 model VaultApproval {
-  id            String           @id @default(cuid())
-  vaultTxId     String
-  vaultTx       VaultTransaction @relation(fields: [vaultTxId], references: [id], onDelete: Cascade)
-  member        String
-  userId        String?
-  user          User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
-  decision      String // approve | reject
-  signature     String?
-  createdAt     DateTime         @default(now())
+  id        String           @id @default(cuid())
+  vaultTxId String
+  vaultTx   VaultTransaction @relation(fields: [vaultTxId], references: [id], onDelete: Cascade)
+  member    String
+  userId    String?
+  user      User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  decision  String // approve | reject
+  signature String?
+  createdAt DateTime         @default(now())
 
   @@unique([vaultTxId, member])
 }
@@ -726,4 +727,23 @@ model SystemSetting {
   value       Json
   updatedById String?
   updatedAt   DateTime @updatedAt
+}
+
+/// A user's price alert. Checked on the server against live provider prices; fires once, then deactivates.
+model PriceAlert {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assetId     String // Solana mint or "cg:<coingecko id>"
+  symbol      String    @db.VarChar(24)
+  direction   String    @db.VarChar(5) // "above" | "below" (derived on the server from the price at creation)
+  targetUsd   Float
+  basePrice   Float // provider price when the alert was created
+  active      Boolean   @default(true)
+  triggeredAt DateTime?
+  firedPrice  Float?
+  createdAt   DateTime  @default(now())
+
+  @@index([active, assetId])
+  @@index([userId, createdAt])
 }
