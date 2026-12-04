@@ -102,7 +102,12 @@ export function CreateWizard() {
   const errMsg = (k: keyof Form) => (errors[k] ? t(`errors.${errors[k]}`, { max: k === "name" ? LIMITS.name : LIMITS.symbol }) : undefined);
   const baseSupply = parseAmount(form.supply, form.decimals);
   const linked = !!wallet.publicKey && !!user?.wallets.some((w) => w.address === wallet.publicKey!.toBase58());
-  const feeLamports = BigInt(fee?.lamports ?? "0");
+  // The treasury wallet creating a token pays itself nothing, so no fee is shown or charged (the server applies the same rule).
+  const feeLamports = fee?.treasury && wallet.publicKey?.toBase58() === fee.treasury ? 0n : BigInt(fee?.lamports ?? "0");
+  // Explicit consent to the exact fee shown; changing network or amount resets it.
+  const [feeOkFor, setFeeOkFor] = useState<string | null>(null);
+  const feeKey = `${network}:${feeLamports}`;
+  const feeOk = feeLamports === 0n || feeOkFor === feeKey;
 
   const next = () => {
     setTouched(true);
@@ -129,7 +134,7 @@ export function CreateWizard() {
       await ensureLinked();
       const prep = await api<{ creationId: string; uri: string; fee: { lamports: string; treasury: string | null } }>("/api/tokens/prepare", {
         method: "POST",
-        json: { network, program: form.program, wallet: wallet.publicKey.toBase58(), name: form.name.trim(), symbol: form.symbol.trim(), decimals: form.decimals, supply: baseSupply.toString(), description: form.description, image: form.image, website: form.website, twitter: form.twitter, telegram: form.telegram, discord: form.discord, category: form.category, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMeta: form.immutableMeta, mainnetAcknowledged: network === "mainnet" ? ack : undefined },
+        json: { network, program: form.program, wallet: wallet.publicKey.toBase58(), name: form.name.trim(), symbol: form.symbol.trim(), decimals: form.decimals, supply: baseSupply.toString(), description: form.description, image: form.image, website: form.website, twitter: form.twitter, telegram: form.telegram, discord: form.discord, category: form.category, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMeta: form.immutableMeta, mainnetAcknowledged: network === "mainnet" ? ack : undefined, acceptedFeeLamports: feeLamports > 0n ? feeLamports.toString() : undefined },
       });
       const mint = Keypair.generate();
       const plan: TokenPlan = { program: form.program, name: form.name.trim(), symbol: form.symbol.trim(), uri: prep.uri, decimals: form.decimals, supplyBaseUnits: baseSupply, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMetadata: form.immutableMeta, fee: prep.fee.treasury && prep.fee.lamports !== "0" ? { lamports: BigInt(prep.fee.lamports), treasury: prep.fee.treasury } : null };
@@ -156,12 +161,21 @@ export function CreateWizard() {
       }
     } catch (e) {
       const m = (e as Error).message;
+      if ((e as { code?: string }).code === "FEE_CHANGED") {
+        // Show the new amount and ask again; nothing was signed or sent.
+        const d = (e as { details?: { lamports?: string } }).details;
+        if (d?.lamports) setFee((f) => (f ? { ...f, lamports: d.lamports! } : f));
+        setFeeOkFor(null);
+        setErr(t("fee.changed"));
+        setPhase("error");
+        return;
+      }
       setErr(/reject/i.test(m) ? t("errors.rejected") : m === "INSUFFICIENT_FUNDS" ? t("errors.insufficient") : m);
       setPhase("error");
     }
   }
 
-  if (phase === "done" && result) return <Success result={result} network={network} symbol={form.symbol} onAnother={() => { setForm(EMPTY); setStep(0); setPhase("idle"); setResult(null); }} />;
+  if (phase === "done" && result) return <Success result={result} network={network} symbol={form.symbol} paidFee={feeLamports > 0n} onAnother={() => { setForm(EMPTY); setStep(0); setPhase("idle"); setResult(null); }} />;
 
   const busy = phase !== "idle" && phase !== "error";
   const motionProps = reduce ? {} : { initial: { opacity: 0, x: 12 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -12 }, transition: { duration: 0.2 } };
@@ -306,6 +320,15 @@ export function CreateWizard() {
                   ].map(([k, v]) => <div key={String(k)} className="flex justify-between gap-4 px-4 py-3"><dt className="text-fg-muted">{k}</dt><dd className="text-end font-medium">{v}</dd></div>)}
                 </dl>
                 <CostTable rent={rent} feeLamports={feeLamports} program={form.program} />
+                {feeLamports > 0n && (
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm" data-testid="fee-consent">
+                    <input type="checkbox" checked={feeOk} onChange={(e) => setFeeOkFor(e.target.checked ? feeKey : null)} className="mt-0.5 size-4 accent-[var(--accent)]" />
+                    <span>
+                      {t("fee.consent", { amount: (Number(feeLamports) / LAMPORTS_PER_SOL).toLocaleString(undefined, { maximumFractionDigits: 9 }) })}{" "}
+                      <Link href="/legal/terms#fees" className="text-accent underline" target="_blank">{t("fee.terms")}</Link>
+                    </span>
+                  </label>
+                )}
                 {!user ? <Notice tone="signal">{t("needSignIn")} <Link href="/auth?next=/app/create" className="ms-1 text-accent underline">{tc("signIn")}</Link></Notice>
                   : !wallet.publicKey ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4"><span className="text-sm">{tc("walletRequired")}</span><WalletButton /></div>
                   : !linked ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4"><span className="text-sm">{t("needLink")}</span><Button variant="secondary" size="sm" loading={link.busy} onClick={async () => { if (await link.run("link")) await refresh(); }}>{t("linkWallet")}</Button></div>
@@ -322,7 +345,7 @@ export function CreateWizard() {
           {step < STEPS.length - 1 ? (
             <Button onClick={next} disabled={step === 4 && network === "mainnet" && !ack}>{tc("continue")}</Button>
           ) : (
-            <Button variant="metal" size="lg" loading={busy} disabled={!linked || !baseSupply || (network === "mainnet" && !ack)} onClick={create}>{phase === "error" ? tc("retry") : t("create")}</Button>
+            <Button variant="metal" size="lg" loading={busy} disabled={!linked || !baseSupply || (network === "mainnet" && !ack) || !feeOk} onClick={create}>{phase === "error" ? tc("retry") : t("create")}</Button>
           )}
         </div>
       </Card>
@@ -387,7 +410,7 @@ function Progress({ phase, result, network }: { phase: Phase; result: { signatur
   );
 }
 
-function Success({ result, network, symbol, onAnother }: { result: { mint: string; signature: string; tokenId?: string | null }; network: "devnet" | "mainnet"; symbol: string; onAnother: () => void }) {
+function Success({ result, network, symbol, onAnother, paidFee }: { paidFee?: boolean; result: { mint: string; signature: string; tokenId?: string | null }; network: "devnet" | "mainnet"; symbol: string; onAnother: () => void }) {
   const t = useTranslations("creator");
   const links = useMemo(() => [
     { href: explorerUrl("tx", result.signature, network), label: t("viewTx") },
@@ -408,6 +431,7 @@ function Success({ result, network, symbol, onAnother }: { result: { mint: strin
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         {result.tokenId && <Button asChild variant="metal"><Link href={`/app/tokens/${result.tokenId}`}>{t("manage")}</Link></Button>}
         <Button asChild variant="secondary"><Link href={`/app/scanner/token?address=${result.mint}&network=${network}`}>{t("scanIt")}</Link></Button>
+        {paidFee && <Button asChild variant="secondary"><Link href="/app/receipts">{t("fee.receipt")}</Link></Button>}
         <Button variant="ghost" onClick={onAnother}>{t("another")}</Button>
       </div>
     </Card>

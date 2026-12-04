@@ -3,6 +3,8 @@ import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/misc";
 import { getFee } from "@/lib/server/fees";
 import { fromBaseUnits } from "@/lib/utils";
+import { db } from "@/lib/server/db";
+import { explorerUrl } from "@/lib/solana/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +20,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   setRequestLocale((await params).locale);
   const t = await getTranslations("site.fees");
   const creation = { devnet: await getFee("token_creation", "devnet"), mainnet: await getFee("token_creation", "mainnet") };
+  const lastChange = await db.platformFee.findFirst({ where: { key: { startsWith: "token_creation" } }, orderBy: { updatedAt: "desc" }, select: { updatedAt: true } }).catch(() => null);
   const cell = (f: { lamports: bigint; configured: boolean }) => f.configured && f.lamports > 0n ? <span className="tabular">{fromBaseUnits(f.lamports, 9)} SOL</span> : <span className="text-fg-muted">{t("notCharged")}</span>;
   return (
     <div className="mx-auto max-w-4xl px-5 pb-16 pt-28">
@@ -36,6 +39,20 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </tbody>
         </table>
       </div>
+      {lastChange && <p className="mt-3 text-xs text-fg-subtle">{t("lastChanged", { date: lastChange.updatedAt.toISOString().slice(0, 10) })}</p>}
+      {(["mainnet", "devnet"] as const).map((n) => creation[n].configured && creation[n].treasury ? (
+        <div key={n} className="mt-4 rounded-2xl border border-border p-5 text-sm">
+          <p className="font-medium">{t("recipientTitle", { network: n === "mainnet" ? t("mainnet") : t("devnet") })}</p>
+          <a href={explorerUrl("address", creation[n].treasury!, n)} target="_blank" rel="noopener noreferrer" className="mt-2 block break-all font-mono text-xs text-accent" dir="ltr" data-testid={`treasury-${n}`}>{creation[n].treasury}</a>
+          <p className="mt-2 text-xs leading-relaxed text-fg-muted">{t("recipientNote")}</p>
+        </div>
+      ) : null)}
+      <section className="mt-8">
+        <h2 className="font-display text-xl font-semibold">{t("howTitle")}</h2>
+        <ul className="mt-3 grid list-disc gap-2 ps-5 text-sm leading-relaxed text-fg-muted">
+          {(["shown", "consent", "atomic", "verified", "receipt", "noRetro"] as const).map((k) => <li key={k}>{t(`how.${k}`)}</li>)}
+        </ul>
+      </section>
       <Notice className="mt-6">{t("networkFees")}</Notice>
       <p className="mt-4 text-xs text-fg-subtle">{t("rentNote")}</p>
     </div>

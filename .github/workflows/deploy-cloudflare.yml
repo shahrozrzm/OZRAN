@@ -81,9 +81,16 @@ jobs:
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
           S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          # Public, non-secret settings live in repository *variables*; emails are personal data, so ADMIN_EMAILS is a secret.
+          ADMIN_WALLETS: ${{ vars.ADMIN_WALLETS }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          PLATFORM_FEE_TREASURY: ${{ vars.PLATFORM_FEE_TREASURY }}
+          LEGAL_ENTITY_NAME: ${{ vars.LEGAL_ENTITY_NAME }}
+          LEGAL_ENTITY_ADDRESS: ${{ vars.LEGAL_ENTITY_ADDRESS }}
+          LEGAL_ENTITY_REGISTRATION: ${{ vars.LEGAL_ENTITY_REGISTRATION }}
         # Only secrets that are set in GitHub are pushed; values never appear in the log.
         run: |
-          for name in HELIUS_API_KEY JUPITER_API_KEY COINGECKO_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY; do
+          for name in HELIUS_API_KEY JUPITER_API_KEY COINGECKO_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY ADMIN_WALLETS ADMIN_EMAILS PLATFORM_FEE_TREASURY LEGAL_ENTITY_NAME LEGAL_ENTITY_ADDRESS LEGAL_ENTITY_REGISTRATION; do
             if [ -n "${!name}" ]; then
               printf '%s' "${!name}" | npx wrangler secret put "$name" > /dev/null && echo "set $name"
             fi

@@ -130,6 +130,7 @@ model User {
   loginEvents      LoginEvent[]
   notifications    Notification[]
   tokenCreations   TokenCreation[]
+  feeReceipts      FeeReceipt[]
   tokens           Token[]
   projects         Project[]
   participations   LaunchParticipant[]
@@ -335,6 +336,10 @@ model TokenCreation {
   immutableMeta Boolean          @default(false)
   feeLamports   BigInt
   feeTreasury   String?
+  /// When the user explicitly agreed to the exact fee above, and the Terms version in force at that moment.
+  feeAcceptedAt DateTime?
+  termsVersion  String?
+  receipt       FeeReceipt?
   metadataId    String           @unique
   metadata      TokenMetadata    @relation(fields: [metadataId], references: [id])
   status        CreationStatus   @default(PREPARED)
@@ -673,6 +678,33 @@ model PlatformFee {
   enabled     Boolean  @default(true)
   updatedById String?
   updatedAt   DateTime @updatedAt
+}
+
+/// One row per platform fee actually received, written only after the payment is verified on-chain.
+/// This is the revenue ledger: user funds (swaps, sale contributions, vault balances) never appear here.
+model FeeReceipt {
+  id          String         @id @default(cuid())
+  /// Sequential receipt number shown to the payer (per database, gap-free under normal operation).
+  number      Int            @unique @default(autoincrement())
+  feeKey      String // token_creation
+  network     Network
+  userId      String?
+  user        User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  payerWallet String
+  treasury    String
+  lamports    BigInt
+  signature   String
+  /// Block time of the paying transaction (from the chain), not the server clock.
+  paidAt      DateTime
+  description String
+  mint        String?
+  creationId  String?        @unique
+  creation    TokenCreation? @relation(fields: [creationId], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+
+  @@unique([signature, network, feeKey])
+  @@index([network, paidAt])
+  @@index([userId, paidAt])
 }
 
 model AdminRole {

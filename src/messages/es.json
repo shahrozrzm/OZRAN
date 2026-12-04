@@ -132,7 +132,8 @@
     "acceptableUse": "Uso aceptable",
     "cookies": "Cookies",
     "copyTrading": "Copy trading",
-    "ozrn": "$OZRN"
+    "ozrn": "$OZRN",
+    "receipts": "Recibos"
   },
   "network": {
     "title": "Red",
@@ -1205,7 +1206,13 @@
     "manage": "Gestionar token",
     "scanIt": "Escanear token",
     "another": "Crear otro",
-    "descriptionLabel": "Descripción"
+    "descriptionLabel": "Descripción",
+    "fee": {
+      "consent": "Acepto pagar la tarifa de servicio de OZRAN de {amount} SOL por crear este token. Es una transferencia aparte dentro de la misma transacción, así que si la transacción falla no se cobra nada. Una vez creado el token, la tarifa no es reembolsable.",
+      "terms": "Términos, sección 7",
+      "changed": "La tarifa de la plataforma cambió mientras revisabas. Revisa el nuevo importe y acéptalo de nuevo. No se firmó ni se envió nada.",
+      "receipt": "Ver recibo"
+    }
   },
   "tokens": {
     "title": "Mis tokens",
@@ -1827,7 +1834,8 @@
       "projects": "Proyectos",
       "fees": "Comisiones",
       "reports": "Informes",
-      "audit": "Registro de auditoría"
+      "audit": "Registro de auditoría",
+      "revenue": "Ingresos"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -1942,7 +1950,13 @@
       "maxSol": "Máximo 10 SOL",
       "treasuryHint": "Déjalo vacío para usar el valor de entorno PLATFORM_FEE_TREASURY.",
       "enabled": "Activada",
-      "confirm": "¿Cambiar esta comisión? El cambio se aplica de inmediato a las nuevas transacciones y queda registrado."
+      "confirm": "¿Cambiar esta comisión? El cambio se aplica de inmediato a las nuevas transacciones y queda registrado.",
+      "history": "Historial de cambios",
+      "historyNote": "Cada cambio y quién lo hizo. Una nueva tarifa solo se aplica a las creaciones iniciadas después del cambio; las tarifas que los usuarios ya aceptaron nunca cambian.",
+      "noHistory": "Aún no hay cambios.",
+      "before": "Antes",
+      "after": "Después",
+      "by": "Por"
     },
     "projects": {
       "project": "Proyecto",
@@ -1985,6 +1999,34 @@
       "target": "Objetivo",
       "details": "Detalles",
       "system": "Sistema"
+    },
+    "revenue": {
+      "network": "Red",
+      "mainnet": "Mainnet (ingresos reales)",
+      "devnet": "Devnet (prueba)",
+      "noteMainnet": "Solo las tarifas de plataforma que la blockchain muestra llegando a la tesorería de OZRAN, en la misma transacción que prestó el servicio. Los fondos de los usuarios (swaps, aportes a ventas, bóvedas) nunca se cuentan.",
+      "noteDevnet": "El SOL de Devnet no tiene valor. Estas filas solo sirven para probar el flujo y no son ingresos.",
+      "total": "Total recibido",
+      "receipts": "{n} recibos",
+      "currentFee": "Tarifa actual por crear un token",
+      "perToken": "por token, se muestra antes de firmar",
+      "notCharged": "No se cobra",
+      "thisMonth": "Este mes (UTC)",
+      "treasury": "Wallet de tesorería",
+      "treasuryDesc": "Las tarifas llegan directamente a esta dirección on-chain. Los servidores de OZRAN nunca guardan ni mueven estos fondos.",
+      "noTreasury": "No hay tesorería configurada. Configúrala en la pestaña Tarifas antes de activar una tarifa.",
+      "current": "Actual",
+      "balanceNote": "Saldo on-chain en vivo. Puede incluir otros fondos enviados a esta dirección; para la contabilidad usa el libro, no el saldo.",
+      "monthly": "Por mes",
+      "month": "Mes",
+      "count": "Pagos",
+      "amount": "Importe",
+      "ledger": "Libro de ingresos",
+      "empty": "Aún no se han recibido tarifas.",
+      "date": "Fecha",
+      "service": "Servicio",
+      "payer": "Pagador",
+      "tx": "Transacción"
     }
   },
   "analytics": {
@@ -2090,7 +2132,19 @@
         "launchpad_raise_bps": "El programa de venta no cobra comisión. OZRAN no toma nada de los fondos recaudados.",
         "treasury_service_bps": "Las bóvedas multifirma de Squads no tienen comisión de OZRAN. El programa de Squads puede cobrar su propia comisión de creación, que se muestra antes de firmar."
       },
-      "rentNote": "Crear cuentas en Solana requiere un depósito de renta, reembolsable o no según la cuenta. La renta se paga a la cuenta, no a OZRAN."
+      "rentNote": "Crear cuentas en Solana requiere un depósito de renta, reembolsable o no según la cuenta. La renta se paga a la cuenta, no a OZRAN.",
+      "lastChanged": "Última modificación de la tarifa: {date}.",
+      "recipientTitle": "A dónde van las tarifas ({network})",
+      "recipientNote": "Esta es la wallet de tesorería de OZRAN. Todos los pagos de tarifas a ella son públicos en Solana, así que cualquiera puede comprobar las tarifas que ha recibido OZRAN.",
+      "howTitle": "Cómo funcionan las tarifas",
+      "how": {
+        "shown": "La tarifa exacta se muestra antes de firmar, aquí y en el creador.",
+        "consent": "Aceptas el importe exacto antes de que se construya la transacción. Si la tarifa cambia mientras tanto, se te vuelve a preguntar.",
+        "atomic": "La tarifa es una transferencia aparte y visible dentro de la misma transacción que el servicio. Si la transacción falla, no se cobra nada.",
+        "verified": "El servidor de OZRAN comprueba en la blockchain que el servicio se prestó y la tarifa llegó. No se confía en nada de lo que informa el navegador.",
+        "receipt": "Recibes un recibo numerado por cada tarifa que pagas, en Creador de tokens → Recibos.",
+        "noRetro": "Los cambios de tarifa solo se aplican a transacciones nuevas. Se registran y se fechan en esta página."
+      }
     },
     "status": {
       "title": "Estado de la red",
@@ -2146,7 +2200,7 @@
           },
           "fees": {
             "h": "7. Comisiones",
-            "body": "Las comisiones de la plataforma figuran en la página de Comisiones y se muestran antes de firmar. Las comisiones de red se pagan a los validadores de Solana."
+            "body": "OZRAN puede cobrar una tarifa fija por algunos servicios. Hoy solo se aplica a la creación de tokens, y el importe actual figura en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad y los depósitos de rent son aparte. Van a la red o a las cuentas creadas, no a OZRAN.\n\nEres responsable de los impuestos que te correspondan."
           },
           "disclaimer": {
             "h": "8. Exenciones de responsabilidad",
@@ -2188,7 +2242,7 @@
           },
           "retention": {
             "h": "Conservación y eliminación",
-            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes. Eliminar tu cuenta borra tu perfil y tus ajustes; los registros de seguridad y auditoría se conservan durante un período limitado cuando es necesario."
+            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes. Eliminar tu cuenta borra tu perfil y tus ajustes; los registros de seguridad y auditoría se conservan durante un período limitado cuando es necesario. Cuando pagas una tarifa de plataforma, conservamos su recibo (wallet pagadora, importe, transacción y fecha) para registros contables y legales, incluso si eliminas tu cuenta. El pago en sí es público en Solana."
           },
           "device": {
             "h": "Almacenamiento en el dispositivo",
@@ -2805,5 +2859,29 @@
     "scan": "Escanear token",
     "dataSource": "Datos en vivo de fuentes de mercado públicas. Pueden llegar con retraso o incompletos.",
     "teaser": "El token de la comunidad de OZRAN. Aún no se ha lanzado: mira cómo funciona el lanzamiento, los canales oficiales y cómo evitar falsificaciones."
+  },
+  "receipts": {
+    "title": "Recibos",
+    "description": "Recibos de las tarifas de plataforma que pagaste. Cada uno está respaldado por una transacción que cualquiera puede comprobar en Solana.",
+    "empty": "Aún no hay recibos",
+    "emptyDesc": "Recibes un recibo cada vez que pagas una tarifa de plataforma de OZRAN.",
+    "testNetwork": "red de prueba, sin valor",
+    "receipt": "Recibo",
+    "subtitle": "Tarifa por servicio de plataforma",
+    "all": "Todos los recibos",
+    "print": "Imprimir / guardar PDF",
+    "number": "N.º de recibo",
+    "date": "Pagado el",
+    "service": "Servicio",
+    "amount": "Importe",
+    "network": "Red",
+    "payer": "Pagado desde",
+    "recipient": "Pagado a (tesorería de OZRAN)",
+    "tx": "Transacción",
+    "verified": "El servidor de OZRAN confirmó este pago en la blockchain de Solana antes de emitir este recibo.",
+    "nature": "Es una tarifa por un servicio de software (preparar y verificar tu transacción de creación de token). No es una inversión, un depósito ni la compra de ningún token.",
+    "refund": "Las tarifas no son reembolsables una vez prestado el servicio. Si una transacción falla, no se cobra la tarifa, porque la tarifa y el servicio van en la misma transacción.",
+    "noIssuer": "Este recibo registra un pago on-chain. No es una factura fiscal; los datos legales del operador se añadirán cuando se publiquen.",
+    "issuedBy": "Generado por OZRAN el {date}"
   }
 }

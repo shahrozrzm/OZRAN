@@ -1,0 +1,61 @@
+import { z } from "zod";
+import { ok, parseQuery, route, serialize } from "@/lib/server/api";
+import { db } from "@/lib/server/db";
+import { requirePermission } from "@/lib/server/session";
+import { audit } from "@/lib/server/audit";
+import { csvResponse } from "@/lib/server/csv";
+import { rpc } from "@/lib/server/rpc";
+import { getFee } from "@/lib/server/fees";
+import { fromBaseUnits } from "@/lib/utils";
+
+/**
+ * Revenue ledger. Every row is a FeeReceipt: a platform fee the chain showed arriving in the treasury,
+ * inside the transaction that delivered the service. Mainnet rows are real revenue; Devnet rows are test SOL
+ * with no value and are always reported separately. User funds are never part of this report.
+ */
+export const GET = route(async (req) => {
+  const { user, permissions } = await requirePermission("admin.access");
+  if (!permissions.includes("admin.reports.view") && !permissions.includes("admin.fees.view")) {
+    await requirePermission("admin.reports.view");
+  }
+  const q = parseQuery(req, z.object({
+    network: z.enum(["devnet", "mainnet"]).default("mainnet"),
+    from: z.coerce.date().optional(), to: z.coerce.date().optional(),
+    page: z.coerce.number().int().min(1).max(5000).default(1),
+    format: z.enum(["json", "csv"]).default("json"),
+  }));
+  const where = { network: q.network, ...(q.from || q.to ? { paidAt: { ...(q.from ? { gte: q.from } : {}), ...(q.to ? { lte: q.to } : {}) } } : {}) } as const;
+
+  if (q.format === "csv") {
+    const rows = await db.feeReceipt.findMany({ where, orderBy: { paidAt: "asc" }, take: 100_000 });
+    await audit({ action: "admin.revenue.exported", category: "admin", actorId: user.id, meta: { rows: rows.length, network: q.network } });
+    return csvResponse(`ozran-revenue-${q.network}.csv`,
+      ["receipt_no", "paid_at_utc", "network", "fee", "amount_sol", "amount_lamports", "payer_wallet", "treasury", "signature", "description"],
+      rows.map((r) => [r.number, r.paidAt, r.network, r.feeKey, fromBaseUnits(r.lamports, 9), r.lamports.toString(), r.payerWallet, r.treasury, r.signature, r.description]));
+  }
+
+  const [items, total, sum, monthly, fee] = await Promise.all([
+    db.feeReceipt.findMany({ where, orderBy: { paidAt: "desc" }, take: 25, skip: (q.page - 1) * 25 }),
+    db.feeReceipt.count({ where }),
+    db.feeReceipt.aggregate({ where, _sum: { lamports: true } }),
+    db.$queryRaw<{ month: string; lamports: string; n: bigint }[]>`
+      select to_char(date_trunc('month', "paidAt"), 'YYYY-MM') as month, sum("lamports")::text as lamports, count(*) as n
+      from "FeeReceipt" where network = ${q.network}::"Network" group by 1 order by 1 desc limit 24`,
+    getFee("token_creation", q.network),
+  ]);
+
+  // Live on-chain balance of every treasury that has received fees, plus the one configured now.
+  const treasuries = [...new Set([...(await db.feeReceipt.findMany({ where: { network: q.network }, distinct: ["treasury"], select: { treasury: true } })).map((r) => r.treasury), ...(fee.treasury ? [fee.treasury] : [])])];
+  const balances = await Promise.all(treasuries.map(async (address) => {
+    try { return { address, lamports: String((await rpc<{ value: number }>(q.network, "getBalance", [address, { commitment: "confirmed" }])).value), current: address === fee.treasury }; }
+    catch { return { address, lamports: null, current: address === fee.treasury }; }
+  }));
+
+  return ok(serialize({
+    network: q.network, items, total, page: q.page, pageSize: 25,
+    totalLamports: (sum._sum.lamports ?? 0n).toString(),
+    monthly: monthly.map((m) => ({ month: m.month, lamports: m.lamports, count: Number(m.n) })),
+    treasuries: balances,
+    currentFee: { lamports: fee.lamports.toString(), treasury: fee.treasury, configured: fee.configured },
+  }));
+});

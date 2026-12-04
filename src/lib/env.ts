@@ -32,6 +32,10 @@ export function serverEnv() {
     emailFrom: process.env.EMAIL_FROM ?? "",
     supportEmail: process.env.SUPPORT_EMAIL ?? "",
     securityEmail: process.env.SECURITY_EMAIL ?? "",
+    /** The legal entity that operates OZRAN and issues fee receipts. Shown only when set; never invented. */
+    legalName: process.env.LEGAL_ENTITY_NAME ?? "",
+    legalAddress: process.env.LEGAL_ENTITY_ADDRESS ?? "",
+    legalRegistration: process.env.LEGAL_ENTITY_REGISTRATION ?? "",
   };
 }
 

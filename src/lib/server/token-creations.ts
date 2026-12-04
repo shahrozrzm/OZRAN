@@ -57,6 +57,18 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
     });
     await tx.tokenMetadata.update({ where: { id: meta.id }, data: { tokenId: token.id } });
     await tx.transaction.upsert({ where: { signature_network: { signature: c.signature!, network } }, update: { status: "CONFIRMED" }, create: { userId: c.userId, network, signature: c.signature!, kind: "token_create", status: "CONFIRMED", wallet: c.wallet, feeLamports: BigInt(result.feeLamports), meta: { mint: c.mint, platformFeeLamports: c.feeLamports.toString() } } });
+    // Revenue ledger: only a fee the chain shows as received by the treasury, in this very transaction.
+    if (c.feeTreasury && result.platformFeePaid > 0n) {
+      await tx.feeReceipt.upsert({
+        where: { creationId: c.id },
+        update: {},
+        create: {
+          feeKey: "token_creation", network, userId: c.userId, payerWallet: c.wallet, treasury: c.feeTreasury,
+          lamports: c.feeLamports, signature: c.signature!, paidAt: result.blockTime ? new Date(result.blockTime * 1000) : new Date(),
+          description: `Token creation service: ${meta.symbol} (${c.mint})`, mint: c.mint, creationId: c.id,
+        },
+      });
+    }
     return tx.tokenCreation.update({ where: { id: c.id }, data: { status: "CONFIRMED", tokenId: token.id, error: null } });
   });
   await notify(c.userId, "TOKEN_CREATED", { title: "notifications.tokenCreated.title", body: "notifications.tokenCreated.body", data: { symbol: meta.symbol, network: netLabel }, href: `/app/tokens/${updated.tokenId}` });

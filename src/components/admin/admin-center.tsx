@@ -9,6 +9,7 @@ import { AdminOverview } from "./overview";
 import { AdminUsers } from "./users";
 import { AdminRoles } from "./roles";
 import { AdminFees } from "./fees";
+import { AdminRevenue } from "./revenue";
 import { AdminProjects } from "./projects";
 import { AdminReports } from "./reports";
 import { AdminAudit } from "./audit";
@@ -19,6 +20,7 @@ const TABS = [
   { key: "roles", perm: "admin.users.view", C: AdminRoles },
   { key: "projects", perm: "admin.projects.view", C: AdminProjects },
   { key: "fees", perm: "admin.fees.view", C: AdminFees },
+  { key: "revenue", perm: "admin.reports.view", C: AdminRevenue },
   { key: "reports", perm: "admin.reports.view", C: AdminReports },
   { key: "audit", perm: "admin.audit.view", C: AdminAudit },
 ] as const;

@@ -166,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">{tc("skipToContent")}</a>
 
       {/* Desktop sidebar */}
-      <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-e border-border bg-bg-elevated transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", collapsed ? "w-[76px]" : "w-[264px]")}>
+      <aside className={cn("sticky top-0 hidden h-dvh print:!hidden shrink-0 flex-col border-e border-border bg-bg-elevated transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", collapsed ? "w-[76px]" : "w-[264px]")}>
         <div className={cn("flex h-16 items-center border-b border-border", collapsed ? "justify-center" : "justify-between px-5")}>
           <Link href="/" aria-label="OZRAN">{collapsed ? <LogoMark /> : <Logo />}</Link>
           {!collapsed && (
@@ -236,7 +236,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border pt-[env(safe-area-inset-top)] ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
+        <header className="glass sticky top-0 z-30 print:hidden flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-2 border-b border-border pt-[env(safe-area-inset-top)] ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
           <button className="rounded-lg p-2 text-fg-muted hover:bg-surface-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label={t("menu")} data-testid="mobile-menu">
             <Menu className="size-5" />
           </button>
@@ -256,7 +256,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {network === "devnet" && (
-          <div className="border-b border-warning/20 bg-warning/5 px-4 py-1.5 text-center text-xs text-warning sm:px-6">{tn("devnetBanner")}</div>
+          <div data-network-banner className="border-b border-warning/20 bg-warning/5 px-4 py-1.5 text-center text-xs text-warning sm:px-6">{tn("devnetBanner")}</div>
         )}
         <main id="main" className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-8 lg:pb-12">
           <motion.div key={pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>

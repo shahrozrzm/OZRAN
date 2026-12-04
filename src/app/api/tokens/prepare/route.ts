@@ -6,6 +6,8 @@ import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { getFee } from "@/lib/server/fees";
 import { metadataUri } from "@/lib/server/token-creations";
 import { publicEnv } from "@/lib/env";
+import { TERMS_VERSION } from "@/lib/legal";
+import { ApiError } from "@/lib/server/api";
 import { zAddress, zNetwork, zOptUrl, zText } from "@/lib/server/validators";
 
 const bytes = (max: number) => z.string().trim().min(1).refine((s) => Buffer.byteLength(s, "utf8") <= max, `At most ${max} bytes`);
@@ -28,6 +30,8 @@ const Body = z.object({
   revokeFreeze: z.boolean(),
   immutableMeta: z.boolean(),
   mainnetAcknowledged: z.boolean().optional(),
+  /** The exact fee (lamports) the user saw and agreed to. Required whenever a fee applies. */
+  acceptedFeeLamports: z.string().regex(/^\d{1,20}$/).optional(),
 });
 
 /** Step 1 of creation: store the draft and metadata, and return the server-computed fee and metadata URI. */
@@ -40,7 +44,13 @@ export const POST = route(async (req) => {
   const owns = await db.wallet.findFirst({ where: { userId: user.id, address: b.wallet } });
   if (!owns) throw Errors.forbidden("This wallet is not linked to your account. Link it in Settings → Wallet first.");
 
-  const fee = await getFee("token_creation", b.network);
+  const configured = await getFee("token_creation", b.network);
+  // The treasury paying itself is not a fee (and would not show as a balance increase on-chain).
+  const fee = configured.treasury === b.wallet ? { ...configured, lamports: 0n, treasury: null } : configured;
+  // Consent: the user must have agreed to this exact amount. If the fee changed since they saw it, stop and show the new one.
+  if (fee.lamports > 0n && b.acceptedFeeLamports !== fee.lamports.toString()) {
+    throw new ApiError(409, "FEE_CHANGED", "The platform fee changed. Review the new amount before continuing.", { lamports: fee.lamports.toString() });
+  }
   const creation = await db.$transaction(async (tx) => {
     const meta = await tx.tokenMetadata.create({
       data: { name: b.name, symbol: b.symbol, description: b.description || null, image: b.image || null, website: b.website || null, twitter: b.twitter || null, telegram: b.telegram || null, discord: b.discord || null, category: b.category || null },
@@ -51,6 +61,7 @@ export const POST = route(async (req) => {
         decimals: b.decimals, totalSupply: b.supply, initialMint: b.supply,
         revokeMint: b.revokeMint, revokeFreeze: b.revokeFreeze, immutableMeta: b.immutableMeta,
         feeLamports: fee.lamports, feeTreasury: fee.treasury, metadataId: meta.id,
+        feeAcceptedAt: fee.lamports > 0n ? new Date() : null, termsVersion: TERMS_VERSION,
       },
     });
   });

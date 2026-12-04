@@ -30,3 +30,14 @@ export async function removeProject(id: string) {
   await c.connect();
   try { await c.query('DELETE FROM "Project" WHERE id = $1', [id]); } finally { await c.end(); }
 }
+
+/** Runs SQL against the test database (test setup/cleanup only). */
+export async function sql<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
+  const { readFileSync } = await import("node:fs");
+  const url = process.env.DATABASE_URL ?? /^DATABASE_URL="?([^"\n]+)"?/m.exec(readFileSync(".env", "utf8"))?.[1];
+  if (!url) throw new Error("DATABASE_URL is not set");
+  const { Client } = await import("pg");
+  const c = new Client({ connectionString: url });
+  await c.connect();
+  try { return (await c.query(text, params)).rows as T[]; } finally { await c.end(); }
+}

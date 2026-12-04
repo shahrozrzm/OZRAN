@@ -20,12 +20,13 @@ export interface ExpectedToken {
 }
 
 type ParsedTx = {
+  blockTime?: number | null;
   meta: { err: unknown; fee: number; preBalances: number[]; postBalances: number[] } | null;
   transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[] } };
 };
 type MintInfo = { mintAuthority: string | null; freezeAuthority: string | null; decimals: number; supply: string; extensions?: { extension: string; state?: Record<string, unknown> }[] };
 
-export type VerifyResult = { status: "confirmed"; feeLamports: number; name: string; symbol: string } | { status: "pending" } | { status: "failed"; reason: string };
+export type VerifyResult = { status: "confirmed"; feeLamports: number; name: string; symbol: string; blockTime: number | null; platformFeePaid: bigint } | { status: "pending" } | { status: "failed"; reason: string };
 
 /**
  * Verifies a token-creation transaction against the chain — never against client-reported values.
@@ -40,10 +41,12 @@ export async function verifyTokenCreation(sig: string, e: ExpectedToken): Promis
   if (keys[0]?.pubkey !== e.wallet || !keys[0].signer) return { status: "failed", reason: "Transaction was not paid and signed by the creator wallet" };
   if (!keys.some((k) => k.pubkey === e.mint && k.signer)) return { status: "failed", reason: "Mint account was not created by this transaction" };
 
+  // The fee is a separate transfer in the same transaction, so "paid" is the treasury's balance increase in it.
+  let platformFeePaid = 0n;
   if (e.fee && e.fee.lamports > 0n) {
     const i = keys.findIndex((k) => k.pubkey === e.fee!.treasury);
-    const paid = i >= 0 && tx.meta ? BigInt(tx.meta.postBalances[i] - tx.meta.preBalances[i]) : 0n;
-    if (paid < e.fee.lamports) return { status: "failed", reason: "Platform fee was not paid" };
+    platformFeePaid = i >= 0 && tx.meta ? BigInt(tx.meta.postBalances[i] - tx.meta.preBalances[i]) : 0n;
+    if (platformFeePaid < e.fee.lamports) return { status: "failed", reason: "Platform fee was not paid" };
   }
 
   const acc = await rpc<{ value: { owner: string; data: { parsed?: { type: string; info: MintInfo } } } | null }>(e.network, "getAccountInfo", [e.mint, { encoding: "jsonParsed", commitment: "confirmed" }]);
@@ -71,5 +74,5 @@ export async function verifyTokenCreation(sig: string, e: ExpectedToken): Promis
     if (e.immutableMeta && md.isMutable) return { status: "failed", reason: "Metadata is not immutable as requested" };
     ({ name, symbol } = md);
   }
-  return { status: "confirmed", feeLamports: tx.meta?.fee ?? 0, name, symbol };
+  return { status: "confirmed", feeLamports: tx.meta?.fee ?? 0, name, symbol, blockTime: tx.blockTime ?? null, platformFeePaid };
 }

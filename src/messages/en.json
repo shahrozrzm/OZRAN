@@ -132,7 +132,8 @@
     "acceptableUse": "Acceptable Use",
     "cookies": "Cookies",
     "copyTrading": "Copy trading",
-    "ozrn": "$OZRN"
+    "ozrn": "$OZRN",
+    "receipts": "Receipts"
   },
   "network": {
     "title": "Network",
@@ -1205,7 +1206,13 @@
     "manage": "Manage token",
     "scanIt": "Scan token",
     "another": "Create another",
-    "descriptionLabel": "Description"
+    "descriptionLabel": "Description",
+    "fee": {
+      "consent": "I agree to pay the OZRAN service fee of {amount} SOL for creating this token. It is a separate transfer in the same transaction, so if the transaction fails nothing is charged. Once the token is created the fee is not refundable.",
+      "terms": "Terms, section 7",
+      "changed": "The platform fee changed while you were reviewing. Check the new amount and agree again. Nothing was signed or sent.",
+      "receipt": "View receipt"
+    }
   },
   "tokens": {
     "title": "My tokens",
@@ -1827,7 +1834,8 @@
       "projects": "Projects",
       "fees": "Fees",
       "reports": "Reports",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "revenue": "Revenue"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -1942,7 +1950,13 @@
       "maxSol": "Maximum 10 SOL",
       "treasuryHint": "Leave empty to use the PLATFORM_FEE_TREASURY environment value.",
       "enabled": "Enabled",
-      "confirm": "Change this fee? The change applies to new transactions immediately and is logged."
+      "confirm": "Change this fee? The change applies to new transactions immediately and is logged.",
+      "history": "Change history",
+      "historyNote": "Every change, with who made it. A new fee applies only to creations started after the change; fees users already agreed to are never changed.",
+      "noHistory": "No changes yet.",
+      "before": "Before",
+      "after": "After",
+      "by": "By"
     },
     "projects": {
       "project": "Project",
@@ -1985,6 +1999,34 @@
       "target": "Target",
       "details": "Details",
       "system": "System"
+    },
+    "revenue": {
+      "network": "Network",
+      "mainnet": "Mainnet (real revenue)",
+      "devnet": "Devnet (test)",
+      "noteMainnet": "Only platform fees the blockchain shows arriving in the OZRAN treasury, in the same transaction that delivered the service. User funds (swaps, sale contributions, vaults) are never counted.",
+      "noteDevnet": "Devnet SOL has no value. These rows exist only to test the flow and are not revenue.",
+      "total": "Total received",
+      "receipts": "{n} receipts",
+      "currentFee": "Current token creation fee",
+      "perToken": "per token, shown before signing",
+      "notCharged": "Not charged",
+      "thisMonth": "This month (UTC)",
+      "treasury": "Treasury wallet",
+      "treasuryDesc": "Fees go straight to this address on-chain. OZRAN's servers never hold or move these funds.",
+      "noTreasury": "No treasury set. Set one in the Fees tab before enabling a fee.",
+      "current": "Current",
+      "balanceNote": "Live on-chain balance. It can include anything else sent to this address, so use the ledger, not the balance, for accounting.",
+      "monthly": "By month",
+      "month": "Month",
+      "count": "Payments",
+      "amount": "Amount",
+      "ledger": "Ledger",
+      "empty": "No fees received yet.",
+      "date": "Date",
+      "service": "Service",
+      "payer": "Payer",
+      "tx": "Transaction"
     }
   },
   "analytics": {
@@ -2090,7 +2132,19 @@
         "launchpad_raise_bps": "The sale program charges no fee. OZRAN takes nothing from raised funds.",
         "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing."
       },
-      "rentNote": "Creating accounts on Solana requires a refundable or non-refundable rent deposit depending on the account. Rent is paid to the account, not to OZRAN."
+      "rentNote": "Creating accounts on Solana requires a refundable or non-refundable rent deposit depending on the account. Rent is paid to the account, not to OZRAN.",
+      "lastChanged": "Fee last changed on {date}.",
+      "recipientTitle": "Where fees go ({network})",
+      "recipientNote": "This is the OZRAN treasury wallet. Every fee payment to it is public on Solana, so anyone can check the fees OZRAN has received.",
+      "howTitle": "How fees work",
+      "how": {
+        "shown": "The exact fee is shown before you sign, both here and in the creator.",
+        "consent": "You agree to the exact amount before the transaction is built. If the fee changes in the meantime, you are asked again.",
+        "atomic": "The fee is a separate, visible transfer inside the same transaction as the service. If the transaction fails, nothing is charged.",
+        "verified": "OZRAN's server checks on the blockchain that the service was delivered and the fee arrived. Nothing the browser reports is trusted.",
+        "receipt": "You get a numbered receipt for every fee you pay, under Token Creator → Receipts.",
+        "noRetro": "Fee changes apply only to new transactions. Changes are logged and dated on this page."
+      }
     },
     "status": {
       "title": "Network status",
@@ -2146,7 +2200,7 @@
           },
           "fees": {
             "h": "7. Fees",
-            "body": "Platform fees are listed on the Platform Fees page and shown before you sign. Network fees are paid to Solana validators."
+            "body": "OZRAN may charge a fixed fee for some services. Currently this applies only to token creation, and the current amount is on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees and rent deposits are separate. They go to the network or to the accounts created, not to OZRAN.\n\nYou are responsible for any taxes that apply to you."
           },
           "disclaimer": {
             "h": "8. Disclaimers",
@@ -2188,7 +2242,7 @@
           },
           "retention": {
             "h": "Retention and deletion",
-            "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required."
+            "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required. When you pay a platform fee, we keep its receipt (paying wallet, amount, transaction and date) for accounting and legal record-keeping, even if you delete your account. The payment itself is public on Solana."
           },
           "device": {
             "h": "Device storage",
@@ -2805,5 +2859,29 @@
     "scan": "Scan token",
     "dataSource": "Live data from public market sources. It can be delayed or incomplete.",
     "teaser": "The OZRAN community token. Not launched yet: see how the launch works, the official channels and how to avoid fakes."
+  },
+  "receipts": {
+    "title": "Receipts",
+    "description": "Receipts for platform fees you paid. Each one is backed by a transaction anyone can check on Solana.",
+    "empty": "No receipts yet",
+    "emptyDesc": "You get a receipt each time you pay an OZRAN platform fee.",
+    "testNetwork": "test network, no value",
+    "receipt": "Receipt",
+    "subtitle": "Platform service fee",
+    "all": "All receipts",
+    "print": "Print / save PDF",
+    "number": "Receipt no.",
+    "date": "Paid on",
+    "service": "Service",
+    "amount": "Amount",
+    "network": "Network",
+    "payer": "Paid from",
+    "recipient": "Paid to (OZRAN treasury)",
+    "tx": "Transaction",
+    "verified": "OZRAN's server confirmed this payment on the Solana blockchain before issuing this receipt.",
+    "nature": "This is a fee for a software service (building and verifying your token-creation transaction). It is not an investment, deposit or purchase of any token.",
+    "refund": "Fees are not refundable once the service is delivered. If a transaction fails, no fee is taken, because the fee and the service are in the same transaction.",
+    "noIssuer": "This receipt records an on-chain payment. It is not a tax invoice; the operator's legal details will be added when they are published.",
+    "issuedBy": "Generated by OZRAN on {date}"
   }
 }

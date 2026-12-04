@@ -59,6 +59,7 @@ export function AdminFees({ permissions }: AdminTabProps) {
           </Card>
         );
       })}
+      <FeeHistory />
       {edit && <FeeDialog fee={edit.fee} unit={data.fees[edit.fee].unit} initialNetwork={edit.network} rows={data.rows} onClose={() => setEdit(null)} onDone={refresh} />}
     </div>
   );
@@ -91,5 +92,39 @@ function FeeDialog({ fee, unit, initialNetwork, rows, onClose, onDone }: { fee: 
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+type HistoryItem = { id: string; at: string; key: string; actor: string | null; meta: { before: { lamports: string | null; bps: number | null; treasury: string | null; enabled: boolean } | null; after: { lamports: string | null; bps: number | null; treasury: string | null; enabled: boolean } } | null };
+
+/** Who changed which fee, when, from what to what (audit log). Fees already agreed by users are never changed retroactively. */
+function FeeHistory() {
+  const t = useTranslations("admin");
+  const locale = useLocale();
+  const { data } = useApi<{ items: HistoryItem[] }>("/api/admin/fees/history");
+  const fmt = (v: { lamports: string | null; bps: number | null; treasury: string | null; enabled: boolean } | null | undefined) =>
+    !v ? "—" : `${v.enabled ? "" : `${t("fees.off")} · `}${v.bps != null ? `${(v.bps / 100).toFixed(2)}%` : `${fromBaseUnits(v.lamports ?? "0", 9)} SOL`}${v.treasury ? ` → ${shortAddress(v.treasury, 4, 4)}` : ""}`;
+  return (
+    <Card>
+      <CardHeader><div><CardTitle>{t("fees.history")}</CardTitle><p className="mt-1 text-xs text-fg-subtle">{t("fees.historyNote")}</p></div></CardHeader>
+      {!data ? <CardContent><Skeleton className="h-16" /></CardContent> : !data.items.length ? <CardContent><p className="text-sm text-fg-muted">{t("fees.noHistory")}</p></CardContent> : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead><tr className="border-b border-border"><th className={th}>{t("fees.updated")}</th><th className={th}>{t("fees.scope")}</th><th className={th}>{t("fees.before")}</th><th className={th}>{t("fees.after")}</th><th className={th}>{t("fees.by")}</th></tr></thead>
+            <tbody>
+              {data.items.map((h) => (
+                <tr key={h.id} className="border-b border-border/60 last:border-0">
+                  <td className={`${td} whitespace-nowrap text-xs`}>{new Date(h.at).toLocaleString(locale)}</td>
+                  <td className={`${td} font-mono text-xs`}>{h.key}</td>
+                  <td className={`${td} text-xs text-fg-muted`} dir="ltr">{fmt(h.meta?.before)}</td>
+                  <td className={`${td} text-xs`} dir="ltr">{fmt(h.meta?.after)}</td>
+                  <td className={`${td} text-xs`}>{h.actor ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   );
 }

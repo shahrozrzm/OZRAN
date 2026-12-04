@@ -298,3 +298,11 @@ html[data-motion="subtle"] .dialog-content[data-state="open"] { animation: fadeI
 html[data-motion="subtle"] a:hover > .card { transform: none; }
 
 /* Wallet adapter UI is not used; our own picker is. */
+
+/* Printing (receipts): plain black on white, no app chrome or decorations. */
+@media print {
+  html, body { background: #fff !important; color: #000 !important; background-image: none !important; }
+  .grid-bg, [data-network-banner], [data-print-hide] { display: none !important; }
+  .card { box-shadow: none !important; animation: none !important; }
+  .card::before { display: none !important; }
+}

@@ -3,7 +3,9 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { ProseDoc, sectionKeys } from "@/components/site/prose";
 
 const DOCS = ["terms", "privacy", "risk", "launchpad", "acceptable-use", "cookies"] as const;
-const UPDATED = "2026-12-03";
+import { TERMS_VERSION } from "@/lib/legal";
+
+const UPDATED = TERMS_VERSION;
 export const generateStaticParams = () => DOCS.map((doc) => ({ doc }));
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; doc: string }> }) {
