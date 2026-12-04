@@ -15,6 +15,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { TokenSelect, type TradeToken } from "./token-select";
 import { useTokenBalance } from "./use-balance";
+import { DevnetTrade } from "./devnet-trade";
 import { api } from "@/lib/client/api";
 import { waitForConfirmation } from "@/lib/client/send-tx";
 import { parseAmount } from "@/lib/solana/token-builder";
@@ -120,11 +121,12 @@ export function SwapPanel() {
   }
 
   if (network !== "mainnet") {
+    // Jupiter has no Devnet liquidity: Devnet trading goes straight to Raydium CPMM pools.
     return (
-      <Card className="mx-auto max-w-lg p-6">
-        <Notice tone="signal" title={t("mainnetOnlyTitle")}>{t("mainnetOnly")}</Notice>
-        {mainnetEnabled && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
-      </Card>
+      <div className="space-y-4">
+        <DevnetTrade />
+        {mainnetEnabled && <Button className="mx-auto flex w-full max-w-lg" variant="ghost" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
+      </div>
     );
   }
 
