@@ -128,11 +128,12 @@ function Activity_() {
 
 function NewTokens() {
   const t = useTranslations("overview");
+  const tn = useTranslations("nav");
   const locale = useLocale();
   const { data, loading, error } = useApi<ListRes>("/api/market/tokens?category=new&pageSize=6", { refreshMs: 60_000 });
   return (
     <Card>
-      <CardHeader><CardTitle>{t("newTokens")}</CardTitle><Link href="/app/market?category=new" className="text-xs text-fg-muted hover:text-fg">→</Link></CardHeader>
+      <CardHeader><CardTitle>{t("newTokens")}</CardTitle><Link href="/app/market?category=new" className="-my-2 py-2 text-xs text-fg-muted hover:text-fg">{tn("markets")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
       <CardContent className="space-y-1 pt-3">
         {loading && !data && Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="my-2 h-8" />)}
         {error && <p className="text-sm text-fg-muted">{error.message}</p>}
@@ -202,7 +203,7 @@ export function OverviewDashboard() {
 
       <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
         <Card className="overflow-hidden">
-          <CardHeader><CardTitle>{t("trending")}</CardTitle><Link href="/app/market?category=trending" className="text-xs text-fg-muted hover:text-fg">{tn("markets")} →</Link></CardHeader>
+          <CardHeader><CardTitle>{t("trending")}</CardTitle><Link href="/app/market?category=trending" className="-my-2 py-2 text-xs text-fg-muted hover:text-fg">{tn("markets")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
           <div className="mt-3">
             {trending.error ? <ErrorState className="m-5" message={trending.error.message} onRetry={trending.refresh} /> :
               <MarketTable items={trending.data?.items ?? null} loading={trending.loading} compact rows={8} favorites={favorites} onToggleFavorite={toggle} />}

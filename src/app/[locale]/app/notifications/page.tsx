@@ -21,7 +21,7 @@ function List() {
   const { data, error, loading, refresh } = useApi<{ items: NotificationRow[]; unread: number }>(`/api/notifications?limit=100${filter === "unread" ? "&unread=true" : ""}`);
   return (
     <>
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs value={filter} onValueChange={setFilter}>
           <TabsList><TabsTrigger value="all">{t("filterAll")}</TabsTrigger><TabsTrigger value="unread">{t("filterUnread")}{data?.unread ? ` · ${data.unread}` : ""}</TabsTrigger></TabsList>
         </Tabs>

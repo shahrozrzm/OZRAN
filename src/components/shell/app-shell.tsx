@@ -163,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">{tc("skipToContent")}</a>
+      <a href="#main" className="sr-only start-0 top-0 focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">{tc("skipToContent")}</a>
 
       {/* Desktop sidebar */}
       <aside className={cn("sticky top-0 hidden h-dvh print:!hidden shrink-0 flex-col border-e border-border bg-bg-elevated transition-[width] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:flex", collapsed ? "w-[76px]" : "w-[264px]")}>
@@ -189,7 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="space-y-2">
             <InstallAppButton className="w-full justify-center" />
             <div className="rounded-xl border border-border bg-surface-2/50 p-3 text-xs text-fg-muted">
-              <Link href="/ozrn" className="font-display font-semibold tracking-wide text-fg hover:text-accent"><bdi dir="ltr">$OZRN</bdi> <span aria-hidden>→</span></Link>
+              <Link href="/ozrn" className="font-display font-semibold tracking-wide text-fg hover:text-accent"><bdi dir="ltr">$OZRN</bdi> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link>
               <p className="mt-1 leading-relaxed">{tl("philosophy")}</p>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-fg-subtle">{tl("footerCommunity")}</span>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState, type WalletName } from "@solana/wallet-adapter-base";
@@ -37,36 +37,65 @@ function isMobile() {
   return typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
+/** Android's Mobile Wallet Adapter: it hands off to the wallet app, so every request needs a fresh tap. */
+const MWA = "Mobile Wallet Adapter";
+
+/** True inside a wallet's own browser (Phantom, Solflare, Backpack…): never offer a link that reopens the page there. */
+function inWalletBrowser() {
+  if (typeof window === "undefined") return false;
+  const w = window as unknown as Record<string, unknown>;
+  return /Phantom|Solflare|Backpack|Trust|OKApp|BitKeep|Bitget|CoinbaseWallet/i.test(navigator.userAgent) || !!w.phantom || !!w.solflare || !!w.backpack;
+}
+
 export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: { open: boolean; onOpenChange: (v: boolean) => void; signInAfterConnect?: boolean }) {
   const t = useTranslations("wallet");
-  const { wallets, select, wallet, connecting, connected } = useWallet();
+  const { wallets, select, wallet, connecting, connected, publicKey } = useWallet();
   const { user } = useAuth();
   const signIn = useWalletSignIn();
   const [pending, setPending] = useState<string | null>(null);
+  // Latest sign-in function (it closes over the newly connected wallet), read when the delayed sign-in fires.
+  const signInRef = useRef(signIn.run);
+  useEffect(() => { signInRef.current = signIn.run; });
 
   const detected = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
+  // Injected wallets (extension or the wallet's own browser). The Mobile Wallet Adapter alone does not count:
+  // on an Android phone the most reliable way in is still the wallet's in-app browser.
+  const injected = detected.filter((w) => w.adapter.name !== MWA);
   const missing = KNOWN.filter((k) => !detected.some((d) => k.match.test(d.adapter.name)));
   const [showAll, setShowAll] = useState(false);
   const mobile = isMobile();
+  const insideWallet = mobile && inWalletBrowser();
   const { network } = useNetwork();
+  const offerOpenIn = mobile && injected.length === 0 && !insideWallet;
   const [primary, ...others] = missing;
-  const rest = mobile && detected.length === 0 ? others : missing;
+  const rest = insideWallet ? [] : offerOpenIn ? others : missing;
   const shown = showAll ? rest : rest.slice(0, SHOW_FIRST);
 
   useEffect(() => {
     if (!pending) return;
-    if (wallet?.adapter.connected) {
+    if (connected && publicKey && wallet?.adapter.connected) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reacts to the wallet adapter (external system) finishing its connection
       setPending(null);
       onOpenChange(false);
-      // The user just chose to connect: ask the wallet to sign the sign-in message right away (a message, never a transaction).
-      if (signInAfterConnect && !user) void signIn.run("login");
+      if (!signInAfterConnect || user) return;
+      if (wallet.adapter.name === MWA) {
+        // The wallet app must be opened again to sign, and phones only allow that from a tap: ask for one.
+        toast(t("signInDesc"), { duration: 20_000, action: { label: t("signIn"), onClick: () => void signInRef.current("login") } });
+        return;
+      }
+      // The user just chose to connect: ask the wallet to sign the sign-in message (a message, never a transaction).
+      // A short pause lets mobile wallets finish closing their connect sheet first, or they may drop the request.
+      // Not cancelled on re-render: clearing `pending` above re-runs this effect straight away.
+      setTimeout(() => void signInRef.current("login"), mobile ? 450 : 0);
+      return;
     } else if (!connecting && wallet?.adapter.name === pending && !connected) {
       // The wallet closed without connecting (dismissed or rejected): release the button.
       const id = setTimeout(() => setPending((p) => (p === wallet?.adapter.name && !wallet?.adapter.connected ? null : p)), 1500);
       return () => clearTimeout(id);
     }
-  }, [pending, wallet?.adapter.connected, wallet?.adapter.name, connecting, connected, onOpenChange, signInAfterConnect, user, signIn]);
+    // signIn is recreated every render; listing it would re-run (and cancel) the delayed sign-in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending, wallet?.adapter.connected, wallet?.adapter.name, connecting, connected, publicKey, onOpenChange, signInAfterConnect, user, mobile]);
 
   const openInApp = (k: (typeof KNOWN)[number], big = false) =>
     k.deepLink ? (
@@ -79,6 +108,13 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t("chooseWallet")} description={t("chooseWalletDesc")}>
         <div className="space-y-2" data-testid="wallet-picker">
+          {/* Phones: no extension exists, so the wallet's own in-app browser is the way in. */}
+          {offerOpenIn && primary?.deepLink && (
+            <div className="rounded-xl border border-accent/30 bg-accent/5 p-4">
+              <p className="mb-3 text-sm text-fg-muted">{t("mobileHint")}</p>
+              {openInApp(primary, true)}
+            </div>
+          )}
           {detected.map((w) => (
             <button
               key={w.adapter.name}
@@ -98,18 +134,15 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={w.adapter.icon} alt="" className="size-8 rounded-lg" />
-              <span className="flex-1 font-medium">{w.adapter.name}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{w.adapter.name === MWA ? t("mwaName") : w.adapter.name}</span>
+                {w.adapter.name === MWA && <span className="block text-xs text-fg-subtle">{t("mwaDesc")}</span>}
+              </span>
               <span className="text-xs text-positive">{pending === w.adapter.name && connecting ? t("connecting") : t("detected")}</span>
             </button>
           ))}
 
-          {/* Phones: no extension exists, so the wallet's own in-app browser is the way in. */}
-          {mobile && detected.length === 0 && primary?.deepLink && (
-            <div className="rounded-xl border border-accent/30 bg-accent/5 p-4">
-              <p className="mb-3 text-sm text-fg-muted">{t("mobileHint")}</p>
-              {openInApp(primary, true)}
-            </div>
-          )}
+          {insideWallet && detected.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-fg-muted" data-testid="wallet-detecting">{t("detecting")}</p>}
           {!mobile && detected.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-fg-muted">{t("noWallets")}</p>}
 
           {shown.map((k) => (

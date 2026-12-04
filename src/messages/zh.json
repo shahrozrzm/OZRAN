@@ -172,7 +172,10 @@
     "signInNote": "连接后，钱包会请你签署一条简短的登录消息。这不是交易，也不收取任何费用。",
     "moreWallets": "更多钱包（{n}）",
     "enableSolana": "请在钱包中开启 Solana",
-    "openShort": "打开"
+    "openShort": "打开",
+    "mwaName": "手机钱包应用",
+    "mwaDesc": "打开已安装的钱包应用（Android）",
+    "detecting": "正在查找您的钱包…"
   },
   "auth": {
     "title": "欢迎来到 OZRAN",

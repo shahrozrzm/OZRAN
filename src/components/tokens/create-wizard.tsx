@@ -197,7 +197,7 @@ export function CreateWizard() {
       </nav>
 
       <Card className="p-5 sm:p-7">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div key={step} {...motionProps}>
             <h2 className="font-display text-xl font-semibold">{t(`steps.${STEPS[step]}`)}</h2>
             <p className="mb-6 mt-1 text-sm text-fg-muted">{t(`stepDesc.${STEPS[step]}`)}</p>

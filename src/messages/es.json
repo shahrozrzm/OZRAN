@@ -172,7 +172,10 @@
     "signInNote": "Tras conectar, tu wallet te pedirá firmar un breve mensaje de inicio de sesión. No es una transacción y no cuesta nada.",
     "moreWallets": "Más wallets ({n})",
     "enableSolana": "Activa Solana en la wallet",
-    "openShort": "Abrir"
+    "openShort": "Abrir",
+    "mwaName": "App de billetera del teléfono",
+    "mwaDesc": "Abre la app de billetera instalada (Android)",
+    "detecting": "Buscando tu billetera…"
   },
   "auth": {
     "title": "Bienvenido a OZRAN",

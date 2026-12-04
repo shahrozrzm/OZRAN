@@ -49,15 +49,15 @@ function MarketAnalytics() {
     <Link key={x.id} href={`/app/market/${x.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-accent"><span className="truncate">{x.symbol}<span className="ms-2 text-xs text-fg-subtle">{x.name}</span></span><span className="tabular">{v}</span></Link>
   );
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       {data.degraded && <Notice tone="warning">{t("degraded")}</Notice>}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-5"><Stat label={t("trackedTokens")} value={formatNumber(items.length, locale)} sub={t("topSnapshot")} /></Card>
         <Card className="p-5"><Stat label={t("combinedMcap")} value={formatUsd(totalMcap, locale, { compact: true })} /></Card>
         <Card className="p-5"><Stat label={t("combinedVolume")} value={formatUsd(totalVol, locale, { compact: true })} /></Card>
         <Card className="p-5"><Stat label={t("breadth")} value={`${up} / ${withChange.length}`} sub={t("breadthSub")} /></Card>
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card><CardHeader><CardTitle>{t("mcapShare")}</CardTitle></CardHeader><CardContent><AllocationDonut data={mcap} /></CardContent></Card>
         <Card><CardHeader><div><CardTitle>{t("changeDist")}</CardTitle><p className="mt-1 text-xs text-fg-subtle">{t("changeDistSub")}</p></div></CardHeader><CardContent><BarSeries data={hist} height={200} /></CardContent></Card>
       </div>
@@ -83,9 +83,9 @@ function MyAnalytics() {
   const all = data.transactions.reduce((s, x) => s + x.count, 0);
   const byKind = Object.entries(data.transactions.reduce<Record<string, number>>((a, x) => ({ ...a, [x.kind]: (a[x.kind] ?? 0) + x.count }), {})).map(([label, value]) => ({ label, value }));
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <div className="flex justify-end"><Select aria-label={t("range")} className="w-36" value={days} onChange={(e) => setDays(e.target.value)}>{["7", "30", "90", "365"].map((d) => <option key={d} value={d}>{t("days", { n: d })}</option>)}</Select></div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-5"><Stat label={t("swaps")} value={formatNumber(data.trades, locale)} /></Card>
         <Card className="p-5"><Stat label={t("swapVolume")} value={formatUsd(data.usdVolume, locale, { compact: true })} sub={t("atRecord")} /></Card>
         <Card className="p-5"><Stat label={t("tokensCreated")} value={formatNumber(data.tokensCreated, locale)} /></Card>
@@ -94,7 +94,7 @@ function MyAnalytics() {
       {!data.trades && !all ? <EmptyState icon={<Activity className="size-5" />} title={t("noActivity")} description={t("noActivityDesc")} /> : (
         <>
           <Card><CardHeader><CardTitle>{t("swapsPerDay")}</CardTitle></CardHeader><CardContent><BarSeries data={data.series.map((s) => ({ label: label(s.day), value: s.count }))} height={180} /></CardContent></Card>
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Card><CardHeader><CardTitle>{t("txByKind")}</CardTitle></CardHeader><CardContent>{byKind.length ? <AllocationDonut data={byKind} format="number" /> : <p className="text-sm text-fg-muted">—</p>}</CardContent></Card>
             <Card><CardHeader><CardTitle>{t("topTokens")}</CardTitle></CardHeader><CardContent className="divide-y divide-border/60">{data.topTokens.length ? data.topTokens.map((x) => <div key={x.mint} className="flex justify-between py-2 text-sm"><span>{x.symbol ?? shortAddress(x.mint)}</span><span className="tabular text-fg-muted">{t("timesTraded", { n: x.count })}</span></div>) : <p className="text-sm text-fg-muted">—</p>}</CardContent></Card>
           </div>

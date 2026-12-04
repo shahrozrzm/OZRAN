@@ -97,7 +97,7 @@ export function CopyButton({ value, className, label }: { value: string; classNa
         setDone(true);
         setTimeout(() => setDone(false), 1400);
       }}
-      className={cn("inline-flex items-center rounded-md p-1 text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg", className)}
+      className={cn("hit inline-flex items-center rounded-md p-1 text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg", className)}
       aria-label={label ?? t("copy")}
     >
       {done ? <Check className="size-3.5 text-positive" /> : <Copy className="size-3.5" />}
@@ -106,12 +106,13 @@ export function CopyButton({ value, className, label }: { value: string; classNa
 }
 
 export function Address({ value, href, head = 4, tail = 4, className }: { value: string; href?: string; head?: number; tail?: number; className?: string }) {
+  const t = useTranslations("common");
   return (
     <span className={cn("inline-flex items-center gap-1 font-mono text-[13px]", className)} dir="ltr">
       <span title={value}>{shortAddress(value, head, tail)}</span>
       <CopyButton value={value} />
       {href && (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="rounded-md p-1 text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label="Open in explorer">
+        <a href={href} target="_blank" rel="noopener noreferrer" className="hit rounded-md p-1 text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label={t("openExplorer")}>
           <ExternalLink className="size-3.5" />
         </a>
       )}

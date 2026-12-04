@@ -26,3 +26,34 @@ test.describe("wallet picker on a phone", () => {
     await expect(picker.getByRole("link", { name: "Open in MetaMask" })).toHaveAttribute("href", /^https:\/\/metamask\.app\.link\/dapp\/localhost/);
   });
 });
+
+test.describe("inside a wallet's in-app browser on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Phantom/ios", hasTouch: true });
+  test("connects Phantom and signs in with one tap", async ({ page, context }) => {
+    const { installFakePhantom } = await import("./helpers");
+    const { address } = await installFakePhantom(context);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    // On a phone the app header shows "Sign in", which leads here.
+    await page.goto("/en/auth");
+    await page.getByTestId("auth-connect-wallet").click();
+    const picker = page.getByTestId("wallet-picker");
+    // Inside the wallet, the wallet itself is offered, never a link that reopens the page in the wallet.
+    await expect(picker.getByTestId("open-in-wallet-primary")).toHaveCount(0);
+    await picker.getByRole("button", { name: /phantom/i }).click();
+    await expect(page.getByText(/signed in/i).first()).toBeVisible({ timeout: 15_000 });
+    const session = await (await page.request.get("/api/auth/session")).json();
+    expect(session.data.user.wallets.map((w: { address: string }) => w.address)).toContain(address);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("wallet picker on an Android phone", () => {
+  test.use({ viewport: { width: 412, height: 915 }, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36", hasTouch: true, isMobile: true });
+  test("still offers to open OZRAN in Phantom when the phone wallet adapter is available", async ({ page }) => {
+    await page.goto("/en/auth");
+    await page.getByTestId("auth-connect-wallet").click();
+    const picker = page.getByTestId("wallet-picker");
+    await expect(picker.getByTestId("open-in-wallet-primary")).toHaveAttribute("href", /^https:\/\/phantom\.app\/ul\/browse\//);
+  });
+});

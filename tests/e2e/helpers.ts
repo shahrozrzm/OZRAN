@@ -41,3 +41,45 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
   await c.connect();
   try { return (await c.query(text, params)).rows as T[]; } finally { await c.end(); }
 }
+
+/**
+ * Installs a throwaway Wallet Standard wallet named "Phantom" in the page, the way Phantom's in-app browser
+ * injects itself, so the real connect → sign-in flow can be tested. Signing happens in the test process with a
+ * fresh keypair; no funds and no real wallet are involved. `connectDelayMs` mimics the approval sheet.
+ */
+export async function installFakePhantom(context: BrowserContext, opts: { connectDelayMs?: number; signDelayMs?: number } = {}) {
+  const kp = nacl.sign.keyPair();
+  const address = bs58.encode(kp.publicKey);
+  await context.exposeBinding("__fakeWalletSign", (_src, bytes: number[]) => Array.from(nacl.sign.detached(Uint8Array.from(bytes), kp.secretKey)));
+  await context.addInitScript(({ address, pk, connectDelayMs, signDelayMs }) => {
+    const publicKey = Uint8Array.from(pk);
+    const listeners: Record<string, ((p: unknown) => void)[]> = {};
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const account = { address, publicKey, chains: ["solana:mainnet", "solana:devnet"], features: ["solana:signMessage", "solana:signTransaction"], label: "Fake" };
+    let accounts: (typeof account)[] = [];
+    const icon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiLz4=";
+    const wallet = {
+      version: "1.0.0", name: "Phantom", icon, chains: ["solana:mainnet", "solana:devnet"],
+      get accounts() { return accounts; },
+      features: {
+        "standard:connect": { version: "1.0.0", connect: async () => { await sleep(connectDelayMs); accounts = [account]; (listeners.change ?? []).forEach((l) => l({ accounts })); return { accounts }; } },
+        "standard:disconnect": { version: "1.0.0", disconnect: async () => { accounts = []; (listeners.change ?? []).forEach((l) => l({ accounts })); } },
+        "standard:events": { version: "1.0.0", on: (e: string, l: (p: unknown) => void) => { (listeners[e] ??= []).push(l); return () => { listeners[e] = listeners[e].filter((x) => x !== l); }; } },
+        "solana:signMessage": { version: "1.0.0", signMessage: async (...inputs: { message: Uint8Array }[]) => {
+          await sleep(signDelayMs);
+          const out = [];
+          for (const i of inputs) {
+            const sig = await (window as unknown as { __fakeWalletSign: (b: number[]) => Promise<number[]> }).__fakeWalletSign(Array.from(i.message));
+            out.push({ signedMessage: i.message, signature: Uint8Array.from(sig) });
+          }
+          return out;
+        } },
+        "solana:signTransaction": { version: "1.0.0", supportedTransactionVersions: ["legacy", 0], signTransaction: async () => { throw new Error("not supported in tests"); } },
+      },
+    };
+    const register = ({ register }: { register: (w: unknown) => void }) => register(wallet);
+    window.addEventListener("wallet-standard:app-ready", (e) => register((e as CustomEvent).detail));
+    try { window.dispatchEvent(new CustomEvent("wallet-standard:register-wallet", { detail: register })); } catch { /* ignore */ }
+  }, { address, pk: Array.from(kp.publicKey), connectDelayMs: opts.connectDelayMs ?? 400, signDelayMs: opts.signDelayMs ?? 200 });
+  return { address };
+}

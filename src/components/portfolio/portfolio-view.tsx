@@ -60,7 +60,7 @@ export function PortfolioView() {
           <CardHeader className="flex-wrap gap-3">
             <CardTitle>{t("holdings")}</CardTitle>
             <div className="flex flex-wrap items-center gap-3">
-              <label className="flex items-center gap-2 text-xs text-fg-muted"><input type="checkbox" checked={hideSmall} onChange={(e) => setHideSmall(e.target.checked)} /> {t("hideSmall")}</label>
+              <label className="-my-2 flex cursor-pointer items-center gap-2 py-2 text-xs text-fg-muted"><input type="checkbox" className="size-4 accent-[var(--accent)]" checked={hideSmall} onChange={(e) => setHideSmall(e.target.checked)} /> {t("hideSmall")}</label>
               <Select value={wallet} onChange={(e) => setWallet(e.target.value)} aria-label={t("wallet")} className="h-8 w-48 text-xs">
                 <option value="all">{t("allWallets")}</option>
                 {data.wallets.map((w) => <option key={w.address} value={w.address}>{w.label || shortAddress(w.address, 4, 4)}</option>)}

@@ -167,12 +167,15 @@
     "copyAddress": "کپی آدرس",
     "connected": "متصل",
     "balance": "موجودی",
-    "devnetHint": "از دِوْنِت استفاده می‌کنید؟ در Phantom به Settings → Developer Settings → Testnet Mode بروید و Solana Devnet را انتخاب کنید تا موجودی‌ها و پیش‌نمایش تراکنش‌ها درست باشند.",
+    "devnetHint": "از دِوْنِت استفاده می‌کنید؟ در Phantom به ⁦Settings → Developer Settings → Testnet Mode⁩ بروید و ⁦Solana Devnet⁩ را انتخاب کنید تا موجودی‌ها و پیش‌نمایش تراکنش‌ها درست باشند.",
     "connectFailed": "اتصال به کیف پول ممکن نشد. دوباره تلاش کنید.",
     "signInNote": "بعد از اتصال، کیف پول از شما می‌خواهد یک پیام کوتاه ورود را امضا کنید. تراکنش نیست و هزینه‌ای ندارد.",
     "moreWallets": "کیف پول‌های بیشتر ({n})",
     "enableSolana": "سولانا را در کیف پول فعال کنید",
-    "openShort": "باز کردن"
+    "openShort": "باز کردن",
+    "mwaName": "اپ کیف پول گوشی",
+    "mwaDesc": "اپ کیف پول نصب‌شده را باز می‌کند (اندروید)",
+    "detecting": "در حال پیدا کردن کیف پول شما…"
   },
   "auth": {
     "title": "به OZRAN خوش آمدید",

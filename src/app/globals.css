@@ -131,6 +131,8 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    /* Nothing may push the page sideways on a phone (a stray 1px element in RTL used to make it wobble). clip, unlike hidden, keeps sticky headers working. */
+    overflow-x: clip;
   }
   ::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
@@ -381,4 +383,16 @@ html[data-motion="subtle"] a:hover > .card { transform: none; }
   .card { box-shadow: none !important; animation: none !important; }
   .card::before { display: none !important; }
   .card { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+
+/* Small icon buttons get a finger-sized (44px) touch area on touch screens, without changing how they look. */
+@media (pointer: coarse) {
+  .hit:not(.absolute):not(.fixed) { position: relative; }
+  .hit::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+}
+
+
+/* iPhone zooms the whole page into any field smaller than 16px when it is tapped, and stays zoomed. Keep fields at 16px on touch screens. */
+@media (pointer: coarse) {
+  input.text-sm, input.text-xs, select.text-sm, select.text-xs, textarea.text-sm, textarea.text-xs { font-size: 16px; }
 }

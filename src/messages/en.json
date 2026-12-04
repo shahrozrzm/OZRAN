@@ -172,7 +172,10 @@
     "signInNote": "After connecting, your wallet asks you to sign a short sign-in message. It is not a transaction and costs nothing.",
     "moreWallets": "More wallets ({n})",
     "enableSolana": "Turn on Solana in the wallet",
-    "openShort": "Open"
+    "openShort": "Open",
+    "mwaName": "Phone wallet app",
+    "mwaDesc": "Opens your installed wallet app (Android)",
+    "detecting": "Looking for your wallet…"
   },
   "auth": {
     "title": "Welcome to OZRAN",

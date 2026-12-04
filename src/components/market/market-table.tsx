@@ -122,7 +122,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
                 {visible.map((c) => <td key={c.key} className={cn("px-3 py-3 text-end tabular", c.key === "priceUsd" && flash.get(tk.id) && `flash-${flash.get(tk.id)}`)}>{c.key === "priceUsd" ? <span key={tk.priceUsd ?? ""} className="inline-block">{cell(tk, c.key)}</span> : cell(tk, c.key)}</td>)}
                 {onToggleFavorite && (
                   <td className="px-2 py-3 text-end">
-                    <button onClick={() => onToggleFavorite(tk.id)} aria-label={t("favorite")} aria-pressed={favorites?.has(tk.id)} className="rounded-md p-1.5 text-fg-subtle hover:text-accent">
+                    <button onClick={() => onToggleFavorite(tk.id)} aria-label={t("favorite")} aria-pressed={favorites?.has(tk.id)} className="hit rounded-md p-1.5 text-fg-subtle hover:text-accent">
                       <Star className={cn("size-4", favorites?.has(tk.id) && "fill-accent text-accent")} />
                     </button>
                   </td>
@@ -152,7 +152,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
               </span>
             </Link>
             {onToggleFavorite && (
-              <button onClick={() => onToggleFavorite(tk.id)} aria-label={t("favorite")} className="p-1 text-fg-subtle">
+              <button onClick={() => onToggleFavorite(tk.id)} aria-label={t("favorite")} className="hit p-1 text-fg-subtle">
                 <Star className={cn("size-4", favorites?.has(tk.id) && "fill-accent text-accent")} />
               </button>
             )}

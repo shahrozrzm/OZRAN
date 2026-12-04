@@ -142,7 +142,7 @@ function TokenCards({ items, loading, favorites, toggle }: { items: MarketToken[
               <div><dt className="text-fg-subtle">{t("liqShort")}</dt><dd className="tabular" dir="ltr">{formatUsd(tk.liquidity, locale, { compact: true })}</dd></div>
             </dl>
           </Link>
-          <button onClick={() => toggle(tk.id)} aria-label={t("favorite")} aria-pressed={favorites.has(tk.id)} className="absolute end-3 top-3 rounded-md p-1.5 text-fg-subtle hover:text-accent">
+          <button onClick={() => toggle(tk.id)} aria-label={t("favorite")} aria-pressed={favorites.has(tk.id)} className="hit absolute end-3 top-3 rounded-md p-1.5 text-fg-subtle hover:text-accent">
             <Star className={cn("size-4", favorites.has(tk.id) && "fill-accent text-accent")} />
           </button>
         </li>
