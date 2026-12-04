@@ -786,6 +786,10 @@
       "style": "Theme style",
       "styleHint": "Changes colors, fonts, corners and effects across the whole app. Works with dark and light.",
       "styles": {
+        "glass": {
+          "name": "Liquid glass",
+          "desc": "Frosted, translucent layers over a soft living backdrop. The new OZRAN default."
+        },
         "luxury": {
           "name": "Luxury",
           "desc": "Gold metal accents on deep black. The OZRAN signature."

@@ -248,6 +248,7 @@ const ACCENTS = { gold: "#d6b77f", blue: "#6ea8ff", emerald: "#34d399", violet: 
 
 /** Mini previews drawn with each style's own colors (dark variant), so the choice is visible before applying it. */
 const STYLES = {
+  glass: { bg: "radial-gradient(120% 90% at 0% 0%,#3b4bb8 0%,#05060c 55%),radial-gradient(90% 80% at 100% 100%,#7a2e8f,#05060c 60%)", card: "rgb(255 255 255 / 0.07)", border: "rgb(255 255 255 / 0.18)", fg: "#f2f4fb", sub: "#a3abc2", bar: "linear-gradient(120deg,#7c8cff,#e0e5ff 50%,#a5b1ff)", up: "#34d399", radius: 12, font: "var(--font-grotesk)" },
   luxury: { bg: "#07080a", card: "#0e1014", border: "rgb(255 255 255 / 0.08)", fg: "#eceef2", sub: "#626a78", bar: "linear-gradient(120deg,#9c7b45,#f1dfb6 50%,#d1b07a)", up: "#34d399", radius: 10, font: "var(--font-grotesk)" },
   cyber: { bg: "#04050b", card: "#0a0e1c", border: "rgb(0 240 255 / 0.3)", fg: "#e6fbff", sub: "#5a6f8c", bar: "linear-gradient(120deg,#00f0ff,#7b5cff 50%,#ff2bd6)", up: "#39ff9e", radius: 3, font: "var(--font-mono-jb)" },
   minimal: { bg: "#0a0a0b", card: "#111113", border: "rgb(255 255 255 / 0.09)", fg: "#f4f4f5", sub: "#6b6b74", bar: "#f4f4f5", up: "#34d399", radius: 7, font: "var(--font-inter)" },
@@ -257,7 +258,7 @@ function StylePicker() {
   const t = useTranslations("settings.appearance");
   const { style, setPref } = usePreferences();
   return (
-    <div role="radiogroup" aria-label={t("style")} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div role="radiogroup" aria-label={t("style")} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {(Object.keys(STYLES) as (keyof typeof STYLES)[]).map((k) => {
         const s = STYLES[k];
         const on = style === k;
@@ -269,7 +270,7 @@ function StylePicker() {
                 <span className="text-[11px] font-semibold tracking-wide" style={{ color: s.fg, fontFamily: s.font }}>OZRAN</span>
                 <span className="h-1.5 w-8" style={{ background: s.bar, borderRadius: 99 }} />
               </div>
-              <div className="mt-2.5 space-y-1.5 p-2" style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: s.radius }}>
+              <div className="mt-2.5 space-y-1.5 p-2" style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: s.radius, backdropFilter: k === "glass" ? "blur(8px)" : undefined, boxShadow: k === "glass" ? "inset 0 1px 0 rgb(255 255 255 / 0.2)" : undefined }}>
                 <div className="flex items-center justify-between text-[10px]" style={{ fontFamily: s.font }}><span style={{ color: s.sub }}>SOL</span><span style={{ color: s.up }}>▲ 2.4%</span></div>
                 <div className="text-sm font-semibold" style={{ color: s.fg, fontFamily: s.font }}>$184.20</div>
                 <div className="h-5 w-full" style={{ background: s.bar, borderRadius: s.radius, opacity: 0.9 }} />

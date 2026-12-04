@@ -786,6 +786,10 @@
       "style": "Estilo del tema",
       "styleHint": "Cambia colores, fuentes, esquinas y efectos en toda la app. Funciona en oscuro y claro.",
       "styles": {
+        "glass": {
+          "name": "Vidrio líquido",
+          "desc": "Capas esmeriladas y translúcidas sobre un fondo suave y vivo. El nuevo estilo por defecto de OZRAN."
+        },
         "luxury": {
           "name": "Lujo",
           "desc": "Acentos de metal dorado sobre negro profundo. La firma de OZRAN."

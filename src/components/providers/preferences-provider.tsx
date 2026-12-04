@@ -4,8 +4,8 @@ import { MotionConfig } from "motion/react";
 
 /** Device-local interface preferences (kept in localStorage; nothing here is sensitive). */
 export type Prefs = {
-  /** Visual style: luxury (gold, default), cyber (neon), minimal (monochrome). */
-  style: "luxury" | "cyber" | "minimal";
+  /** Visual style: glass (liquid glass, default), luxury (gold), cyber (neon), minimal (monochrome). */
+  style: "glass" | "luxury" | "cyber" | "minimal";
   reduceMotion: boolean;
   /** full = all animations; subtle = fades only, no movement; off = no animation at all. */
   motion: "full" | "subtle" | "off";
@@ -22,7 +22,7 @@ export type Prefs = {
   haptics: boolean;
 };
 export const DEFAULT_PREFS: Prefs = {
-  style: "luxury", reduceMotion: false, motion: "full", density: "comfortable", fontScale: "md", accent: "auto",
+  style: "glass", reduceMotion: false, motion: "full", density: "comfortable", fontScale: "md", accent: "auto",
   hideBalances: false, toastPosition: "bottom", refreshRate: "normal", haptics: true,
 };
 type Ctx = Prefs & { setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void; resetPrefs: () => void };
@@ -37,7 +37,7 @@ export function readStoredPrefs(): Prefs {
     if (saved.motion == null && saved.reduceMotion) p.motion = "off";
     // Before styles existed, "gold" was simply the default accent.
     if (saved.style == null && saved.accent === "gold") p.accent = "auto";
-    if (!["luxury", "cyber", "minimal"].includes(p.style)) p.style = "luxury";
+    if (!["glass", "luxury", "cyber", "minimal"].includes(p.style)) p.style = "glass";
     return p;
   } catch {
     return DEFAULT_PREFS;

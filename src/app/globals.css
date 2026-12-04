@@ -188,7 +188,7 @@ html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, ht
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
 }
 
-/* ---------- Visual styles: luxury (default), cyber, minimal. Each works in dark and light. ---------- */
+/* ---------- Visual styles: glass (default), luxury, cyber, minimal. Each works in dark and light. ---------- */
 html[data-style="cyber"] {
   --font-grotesk: var(--font-mono-jb);
   --radius-lg: 0.25rem; --radius-xl: 6px; --radius-2xl: 8px; --radius-3xl: 0.75rem;
@@ -245,6 +245,81 @@ html.dark[data-style="minimal"] {
   --glass: rgb(10 10 11 / 0.8);
 }
 html[data-style="minimal"] .text-metal { background: none; color: var(--fg); -webkit-text-fill-color: currentColor; }
+
+/* ---------- Liquid glass (default): frosted, translucent layers over a soft living backdrop ---------- */
+html[data-style="glass"] {
+  --radius-lg: 0.75rem; --radius-xl: 16px; --radius-2xl: 22px; --radius-3xl: 1.75rem;
+  --bg: #eef1f7; --bg-elevated: rgb(255 255 255 / 0.78);
+  --surface: rgb(255 255 255 / 0.82); --surface-2: rgb(255 255 255 / 0.5); --surface-3: rgb(15 23 42 / 0.07);
+  --border: rgb(15 23 42 / 0.09); --border-strong: rgb(15 23 42 / 0.16);
+  --fg: #0b1020; --fg-muted: #4d5568; --fg-subtle: #7d8597;
+  --metal-1: #3346d6; --metal-2: #5468f2; --metal-3: #8494ff; --metal-fg: #ffffff; --metal-glow: rgb(84 104 242 / 0.4);
+  --accent: #4258e8; --accent-fg: #ffffff; --signal: #d946ef; --ring: rgb(79 107 255 / 0.45);
+  --grid-line: rgb(15 23 42 / 0.04);
+  --glass-fill: rgb(255 255 255 / 0.5);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-shine: rgb(255 255 255 / 0.9);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 -1px 0 0 rgb(15 23 42 / 0.03) inset, 0 10px 30px -12px rgb(30 41 80 / 0.22), 0 2px 6px -2px rgb(30 41 80 / 0.08);
+  --glass: rgb(255 255 255 / 0.55);
+}
+html.dark[data-style="glass"] {
+  --bg: #05060c; --bg-elevated: rgb(20 24 38 / 0.72);
+  --surface: rgb(22 26 42 / 0.8); --surface-2: rgb(255 255 255 / 0.06); --surface-3: rgb(255 255 255 / 0.1);
+  --border: rgb(255 255 255 / 0.1); --border-strong: rgb(255 255 255 / 0.2);
+  --fg: #f2f4fb; --fg-muted: #a3abc2; --fg-subtle: #6d7590;
+  --metal-1: #7c8cff; --metal-2: #a5b1ff; --metal-3: #e0e5ff; --metal-fg: #070914; --metal-glow: rgb(140 156 255 / 0.5);
+  --accent: #8e9cff; --accent-fg: #070914; --signal: #f0abfc; --ring: rgb(142 156 255 / 0.5);
+  --grid-line: rgb(255 255 255 / 0.03);
+  --glass-fill: rgb(255 255 255 / 0.045);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-shine: rgb(255 255 255 / 0.22);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.1) inset, 0 18px 40px -18px rgb(0 0 0 / 0.75), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+  --glass: rgb(10 12 22 / 0.5);
+}
+/* The backdrop: slow-moving colour fields the glass refracts. Fixed, so it costs nothing while scrolling. */
+html[data-style="glass"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(40rem 30rem at 8% -6%, color-mix(in oklab, var(--accent) 28%, transparent), transparent 70%),
+    radial-gradient(34rem 28rem at 100% 12%, color-mix(in oklab, var(--signal) 20%, transparent), transparent 70%),
+    radial-gradient(44rem 34rem at 60% 110%, color-mix(in oklab, #22d3ee 16%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+html[data-style="glass"] :is(.card, .glass, .dialog-content, [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *) {
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+html[data-style="glass"] .card {
+  position: relative;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--glass-fill) 100%, transparent), color-mix(in oklab, var(--glass-fill) 55%, transparent));
+  border-color: var(--glass-edge);
+  isolation: isolate;
+}
+/* Specular highlight along the top edge and a soft sheen: the "liquid" part. */
+html[data-style="glass"] .card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background:
+    linear-gradient(180deg, var(--glass-shine), transparent 18%) top / 100% 100% no-repeat,
+    radial-gradient(120% 60% at 0% 0%, color-mix(in oklab, var(--glass-shine) 35%, transparent), transparent 55%);
+  opacity: 0.55;
+  mask: linear-gradient(#000, transparent 70%);
+}
+html[data-style="glass"] .glass { background: var(--glass); }
+html[data-style="glass"] .text-metal { background: linear-gradient(100deg, var(--metal-1), var(--metal-3) 45%, var(--metal-2) 70%, var(--metal-1)); -webkit-background-clip: text; background-clip: text; }
+/* Inputs and segmented controls read as recessed glass. */
+html[data-style="glass"] :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: color-mix(in oklab, var(--glass-fill) 70%, transparent);
+}
+@media (hover: hover) {
+  html[data-style="glass"] a:hover > .card, html[data-style="glass"] button:hover > .card { box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in oklab, var(--accent) 25%, transparent); }
+}
+/* Without backdrop-filter support (or when animations/effects are off), fall back to solid surfaces for legibility. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-style="glass"] .card { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-style="glass"] .card { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 
 /* Explicit accent choice (overrides the style's own accent; "auto" keeps it). */
 html[data-accent="gold"] { --accent: #8f6c32; --accent-fg: #fff; --ring: rgb(143 108 50 / 0.45); }
@@ -305,4 +380,5 @@ html[data-motion="subtle"] a:hover > .card { transform: none; }
   .grid-bg, [data-network-banner], [data-print-hide] { display: none !important; }
   .card { box-shadow: none !important; animation: none !important; }
   .card::before { display: none !important; }
+  .card { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
