@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState, type WalletName } from "@solana/wallet-adapter-base";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
@@ -12,6 +12,8 @@ import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparat
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { cn, shortAddress } from "@/lib/utils";
+import { usePathname } from "@/i18n/navigation";
+import { newConnectRequest, rememberConnect } from "@/lib/client/phantom-deeplink";
 
 /** In-app-browser link of the form <base><encoded url>?ref=<origin> (Phantom, Solflare and Backpack universal links). */
 const browseLink = (base: string) => (url: string) => `${base}${encodeURIComponent(url)}?ref=${encodeURIComponent(new URL(url).origin)}`;
@@ -97,9 +99,21 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, wallet?.adapter.connected, wallet?.adapter.name, connecting, connected, publicKey, onOpenChange, signInAfterConnect, user, mobile]);
 
-  const openInApp = (k: (typeof KNOWN)[number], big = false) =>
+  const locale = useLocale();
+  const pathname = usePathname();
+  // Phone browser: Phantom opens to approve and then sends the user back here (see /auth/phantom).
+  const phantomConnect = useMemo(
+    () => (open && offerOpenIn && typeof window !== "undefined" ? newConnectRequest(locale, network) : null),
+    [open, offerOpenIn, locale, network],
+  );
+  const returnTo = () => {
+    if (pathname === "/auth") return new URLSearchParams(window.location.search).get("next") ?? "/app";
+    return pathname + window.location.search;
+  };
+
+  const openInApp = (k: (typeof KNOWN)[number], big = false, secondary = false) =>
     k.deepLink ? (
-      <Button size={big ? "lg" : "sm"} variant={big ? "metal" : "secondary"} className={cn(big && "w-full")} asChild>
+      <Button size={big ? "lg" : "sm"} variant={big && !secondary ? "metal" : "secondary"} className={cn(big && "w-full")} asChild>
         <a href={k.deepLink(window.location.href)} data-testid={big ? "open-in-wallet-primary" : undefined} aria-label={t("openInApp", { wallet: k.name })}><Smartphone /> {big ? t("openInApp", { wallet: k.name }) : t("openShort")}</a>
       </Button>
     ) : null;
@@ -110,9 +124,20 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
         <div className="space-y-2" data-testid="wallet-picker">
           {/* Phones: no extension exists, so the wallet's own in-app browser is the way in. */}
           {offerOpenIn && primary?.deepLink && (
-            <div className="rounded-xl border border-accent/30 bg-accent/5 p-4">
-              <p className="mb-3 text-sm text-fg-muted">{t("mobileHint")}</p>
-              {openInApp(primary, true)}
+            <div className="space-y-3 rounded-xl border border-accent/30 bg-accent/5 p-4">
+              {phantomConnect && (
+                <>
+                  <Button size="lg" variant="metal" className="w-full" asChild>
+                    <a href={phantomConnect.href} onClick={() => rememberConnect(phantomConnect, returnTo())} data-testid="phantom-connect">
+                      <Smartphone /> {t("connectPhantom")}
+                    </a>
+                  </Button>
+                  <p className="text-xs text-fg-muted">{t("connectPhantomHint")}</p>
+                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest text-fg-subtle"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
+                </>
+              )}
+              <p className="text-sm text-fg-muted">{t("mobileHint")}</p>
+              {openInApp(primary, true, !!phantomConnect)}
             </div>
           )}
           {detected.map((w) => (

@@ -57,3 +57,31 @@ test.describe("wallet picker on an Android phone", () => {
     await expect(picker.getByTestId("open-in-wallet-primary")).toHaveAttribute("href", /^https:\/\/phantom\.app\/ul\/browse\//);
   });
 });
+
+test.describe("phone browser → Phantom app → back to OZRAN", () => {
+  test.use({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", hasTouch: true });
+
+  test("connects in Phantom, returns, signs in Phantom, returns signed in", async ({ page, context }) => {
+    const { routeFakePhantomDeeplinks } = await import("./helpers");
+    const { address } = await routeFakePhantomDeeplinks(context);
+    await page.goto("/fa/auth?next=/app/portfolio");
+    await page.getByTestId("auth-connect-wallet").click();
+    await page.getByTestId("phantom-connect").click();
+    // Back from Phantom with the connection: one tap to sign.
+    await expect(page).toHaveURL(/\/fa\/auth\/phantom$/);
+    await page.getByTestId("phantom-sign").click();
+    await expect(page.getByTestId("phantom-done")).toBeVisible();
+    await expect(page).toHaveURL(/\/fa\/app\/portfolio/);
+    const session = await (await page.request.get("/api/auth/session")).json();
+    expect(session.data.user.wallets.map((w: { address: string }) => w.address)).toContain(address);
+  });
+
+  test("declining in Phantom shows a clear message", async ({ page, context }) => {
+    const { routeFakePhantomDeeplinks } = await import("./helpers");
+    await routeFakePhantomDeeplinks(context, { decline: "connect" });
+    await page.goto("/en/auth");
+    await page.getByTestId("auth-connect-wallet").click();
+    await page.getByTestId("phantom-connect").click();
+    await expect(page.getByTestId("phantom-error")).toHaveText(/declined/i);
+  });
+});

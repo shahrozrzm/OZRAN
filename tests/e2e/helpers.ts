@@ -83,3 +83,47 @@ export async function installFakePhantom(context: BrowserContext, opts: { connec
   }, { address, pk: Array.from(kp.publicKey), connectDelayMs: opts.connectDelayMs ?? 400, signDelayMs: opts.signDelayMs ?? 200 });
   return { address };
 }
+
+/**
+ * Plays the Phantom app for the phone-browser deeplink flow: requests to phantom.app/ul/v1/{connect,signMessage}
+ * are answered the way Phantom answers them, by redirecting back to redirect_link with an encrypted result.
+ * A fresh throwaway keypair signs; nothing real is involved. `decline` answers with Phantom's 4001 error.
+ */
+export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: { decline?: "connect" | "sign" } = {}) {
+  const wallet = nacl.sign.keyPair();
+  const phantomBox = nacl.box.keyPair();
+  const session = bs58.encode(nacl.randomBytes(32));
+  const address = bs58.encode(wallet.publicKey);
+  const back = (redirect: string, params: Record<string, string>) => {
+    const u = new URL(redirect);
+    for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+    return u.toString();
+  };
+  await context.route("https://phantom.app/ul/v1/**", async (route) => {
+    const url = new URL(route.request().url());
+    const q = url.searchParams;
+    const redirect = q.get("redirect_link")!;
+    const dappPub = bs58.decode(q.get("dapp_encryption_public_key")!);
+    const shared = nacl.box.before(dappPub, phantomBox.secretKey);
+    const seal = (obj: unknown) => {
+      const nonce = nacl.randomBytes(24);
+      return { nonce: bs58.encode(nonce), data: bs58.encode(nacl.box.after(new TextEncoder().encode(JSON.stringify(obj)), nonce, shared)) };
+    };
+    let location: string;
+    if (url.pathname.endsWith("/connect")) {
+      location = opts.decline === "connect"
+        ? back(redirect, { errorCode: "4001", errorMessage: "User rejected the request." })
+        : back(redirect, { phantom_encryption_public_key: bs58.encode(phantomBox.publicKey), ...seal({ public_key: address, session }) });
+    } else {
+      const opened = nacl.box.open.after(bs58.decode(q.get("payload")!), bs58.decode(q.get("nonce")!), shared);
+      const payload = JSON.parse(new TextDecoder().decode(opened!)) as { message: string; session: string };
+      if (payload.session !== session) throw new Error("wrong session");
+      const signature = bs58.encode(nacl.sign.detached(bs58.decode(payload.message), wallet.secretKey));
+      location = opts.decline === "sign"
+        ? back(redirect, { errorCode: "4001", errorMessage: "User rejected the request." })
+        : back(redirect, seal({ signature }));
+    }
+    await route.fulfill({ status: 302, headers: { location } });
+  });
+  return { address };
+}

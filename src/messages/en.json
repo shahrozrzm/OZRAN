@@ -175,7 +175,24 @@
     "openShort": "Open",
     "mwaName": "Phone wallet app",
     "mwaDesc": "Opens your installed wallet app (Android)",
-    "detecting": "Looking for your wallet…"
+    "detecting": "Looking for your wallet…",
+    "connectPhantom": "Connect with Phantom",
+    "connectPhantomHint": "Phantom opens to approve, then brings you back here to finish signing in.",
+    "or": "or",
+    "phantomReturn": {
+      "title": "Phantom sign-in",
+      "reading": "Reading Phantom's answer…",
+      "verifying": "Signing you in…",
+      "connected": "Phantom connected",
+      "step2": "Last step: sign a short message in Phantom to prove this wallet is yours. It is free and is not a transaction. Phantom then brings you back here.",
+      "sign": "Sign in with Phantom",
+      "done": "Signed in",
+      "expired": "This sign-in has expired or was finished in a different browser. Start again, and come back to the same browser.",
+      "rejected": "You declined the request in Phantom.",
+      "invalid": "Phantom's answer could not be read. Please start again.",
+      "server": "Sign-in could not be completed. Please start again.",
+      "restart": "Start again"
+    }
   },
   "auth": {
     "title": "Welcome to OZRAN",

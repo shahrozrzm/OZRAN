@@ -175,7 +175,24 @@
     "openShort": "打开",
     "mwaName": "手机钱包应用",
     "mwaDesc": "打开已安装的钱包应用（Android）",
-    "detecting": "正在查找您的钱包…"
+    "detecting": "正在查找您的钱包…",
+    "connectPhantom": "使用 Phantom 连接",
+    "connectPhantomHint": "Phantom 会打开以便您批准，然后带您回到这里完成登录。",
+    "or": "或",
+    "phantomReturn": {
+      "title": "Phantom 登录",
+      "reading": "正在读取 Phantom 的响应…",
+      "verifying": "正在登录…",
+      "connected": "Phantom 已连接",
+      "step2": "最后一步：在 Phantom 中签署一条简短消息，证明此钱包属于您。免费且不是交易。随后 Phantom 会带您回到这里。",
+      "sign": "使用 Phantom 登录",
+      "done": "已登录",
+      "expired": "此登录已过期，或在其他浏览器中完成。请重新开始，并回到同一个浏览器。",
+      "rejected": "您在 Phantom 中拒绝了请求。",
+      "invalid": "无法读取 Phantom 的响应。请重新开始。",
+      "server": "无法完成登录。请重新开始。",
+      "restart": "重新开始"
+    }
   },
   "auth": {
     "title": "欢迎来到 OZRAN",

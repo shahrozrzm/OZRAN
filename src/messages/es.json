@@ -175,7 +175,24 @@
     "openShort": "Abrir",
     "mwaName": "App de billetera del teléfono",
     "mwaDesc": "Abre la app de billetera instalada (Android)",
-    "detecting": "Buscando tu billetera…"
+    "detecting": "Buscando tu billetera…",
+    "connectPhantom": "Conectar con Phantom",
+    "connectPhantomHint": "Phantom se abre para que apruebes y luego te devuelve aquí para terminar de iniciar sesión.",
+    "or": "o",
+    "phantomReturn": {
+      "title": "Inicio de sesión con Phantom",
+      "reading": "Leyendo la respuesta de Phantom…",
+      "verifying": "Iniciando sesión…",
+      "connected": "Phantom conectado",
+      "step2": "Último paso: firma un mensaje corto en Phantom para demostrar que la billetera es tuya. Es gratis y no es una transacción. Después Phantom te devuelve aquí.",
+      "sign": "Iniciar sesión con Phantom",
+      "done": "Sesión iniciada",
+      "expired": "Este inicio de sesión caducó o se completó en otro navegador. Empieza de nuevo y vuelve al mismo navegador.",
+      "rejected": "Rechazaste la solicitud en Phantom.",
+      "invalid": "No se pudo leer la respuesta de Phantom. Empieza de nuevo.",
+      "server": "No se pudo completar el inicio de sesión. Empieza de nuevo.",
+      "restart": "Empezar de nuevo"
+    }
   },
   "auth": {
     "title": "Bienvenido a OZRAN",
