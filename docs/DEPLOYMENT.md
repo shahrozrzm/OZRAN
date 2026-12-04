@@ -48,6 +48,7 @@ Run `prisma migrate deploy` as a release step before new instances start.
 - **Token metadata JSON** (the URI written on-chain) is served from the database at `/api/tokens/metadata/{id}`. It stays available as long as the database and `APP_URL` do.
 - **Uploaded images** (token logos and project banners) are always served by the app at `/api/uploads/{name}`. That URL is written into on-chain metadata, so it never changes; only the storage behind it is configurable.
   - **Local disk (default, `STORAGE_DRIVER=local`).** Files go to `./uploads`. Mount a **persistent volume** there. Hosts with ephemeral file systems (serverless platforms, containers without volumes) lose uploads on redeploy.
+  - **Database (`STORAGE_DRIVER=db`).** Images are stored as rows in the app's PostgreSQL database. No extra service or payment method needed; suited to logos and banners (2 MB max each). The Cloudflare deployment uses this by default.
   - **Object storage (`STORAGE_DRIVER=s3`).** Any S3-compatible service: AWS S3, Cloudflare R2, Backblaze B2, MinIO and others. Recommended for multi-instance and ephemeral hosts.
     - Keep the bucket **private**. The app reads objects with its own credentials and serves them with strict headers (`Content-Security-Policy: default-src 'none'; sandbox`, `nosniff`).
     - Give the access key permission to read and write objects in that bucket only.
@@ -55,7 +56,7 @@ Run `prisma migrate deploy` as a release step before new instances start.
 
   | Variable | Notes |
   |---|---|
-  | `STORAGE_DRIVER` | `local` (default) or `s3` |
+  | `STORAGE_DRIVER` | `local` (default), `db` or `s3` |
   | `S3_ENDPOINT` | e.g. `https://<account>.r2.cloudflarestorage.com`, `https://s3.us-east-1.amazonaws.com`, `http://minio:9000` |
   | `S3_REGION` | `auto` for R2 (default); the bucket's region for AWS |
   | `S3_BUCKET` | Bucket name |
@@ -97,7 +98,7 @@ Hosts that route outbound traffic through an HTTP proxy need `NODE_USE_ENV_PROXY
 - [ ] Dedicated RPC endpoints configured.
 - [ ] `ADMIN_WALLETS` set, and an admin role confirmed in the Admin Center.
 - [ ] Fees reviewed in Admin Center → Fees. They are zero unless set, and the public `/fees` page reflects them live.
-- [ ] Uploads: `STORAGE_DRIVER=s3` with a private bucket, or a persistent volume for `./uploads`. `/status` shows *Image storage* as operational.
+- [ ] Uploads: `STORAGE_DRIVER=db` or `s3` with a private bucket, or a persistent volume for `./uploads`. `/status` shows *Image storage* as operational.
 - [ ] Database backups enabled.
 - [ ] Legal pages reviewed by counsel. They are marked as drafts until then: remove the notice in `src/components/site/prose.tsx`.
 - [ ] Real devnet end-to-end token creation run: `DEVNET_SECRET=<funded devnet key> npx tsx scripts/devnet-create-token.ts`.
@@ -109,7 +110,7 @@ The app also runs on Cloudflare Workers through [OpenNext](https://opennext.js.o
 **Requirements**
 - **Workers Paid plan.** The compressed worker is about 4.8 MB, and the Free plan limit is 3 MB.
 - **A PostgreSQL database reachable from the internet**, such as Neon, Supabase or your own server with TLS. Workers reach it through **Hyperdrive**.
-- **An R2 bucket for uploads.** Workers have no disk, so `STORAGE_DRIVER=s3` is mandatory. It is set in `wrangler.jsonc`.
+- **Uploads.** Workers have no disk. `wrangler.jsonc` sets `STORAGE_DRIVER=db` (images in PostgreSQL). For heavier use, create an R2 bucket, set the `S3_*` secrets and switch to `s3`.
 
 **One-time setup**
 

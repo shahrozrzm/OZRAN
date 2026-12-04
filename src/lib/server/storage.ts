@@ -6,6 +6,7 @@
  *
  *   STORAGE_DRIVER=local (default)  files in ./uploads (needs a persistent volume in production)
  *   STORAGE_DRIVER=s3               any S3-compatible bucket: AWS S3, Cloudflare R2, MinIO, …
+ *   STORAGE_DRIVER=db               rows in the app's PostgreSQL database (no extra service or card needed)
  *
  * The bucket can stay private: the app reads objects with its own credentials and serves them
  * with its own security headers. Credentials are server-only and never reach the browser.
@@ -18,7 +19,7 @@ export const UPLOAD_NAME = /^([a-f0-9]{32})\.(png|jpg|webp|gif)$/;
 export const UPLOAD_TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
 
 export interface UploadStore {
-  readonly driver: "local" | "s3";
+  readonly driver: "local" | "s3" | "db";
   put(name: string, body: Buffer, contentType: string): Promise<void>;
   /** Returns null when the object does not exist. */
   get(name: string): Promise<Buffer | null>;
@@ -82,11 +83,29 @@ export function s3Store(cfg: S3Config): UploadStore {
   };
 }
 
+/** Images as rows in PostgreSQL. Fine for logos and banners (2 MB max each); no bucket or payment method needed. */
+export function dbStore(): UploadStore {
+  const db = async () => (await import("./db")).db;
+  return {
+    driver: "db",
+    async put(name, body, contentType) {
+      assertName(name);
+      await (await db()).upload.create({ data: { name, contentType, size: body.length, data: new Uint8Array(body) } });
+    },
+    async get(name) {
+      assertName(name);
+      const row = await (await db()).upload.findUnique({ where: { name }, select: { data: true } });
+      return row ? Buffer.from(row.data) : null;
+    },
+  };
+}
+
 /** Reads STORAGE_* / S3_* settings. Throws on an incomplete S3 configuration rather than silently falling back. */
-export function storageConfigFromEnv(env: Record<string, string | undefined> = process.env): { driver: "local" } | { driver: "s3"; s3: S3Config } {
+export function storageConfigFromEnv(env: Record<string, string | undefined> = process.env): { driver: "local" } | { driver: "db" } | { driver: "s3"; s3: S3Config } {
   const driver = (env.STORAGE_DRIVER ?? "local").trim().toLowerCase();
   if (driver === "local" || driver === "") return { driver: "local" };
-  if (driver !== "s3") throw new Error(`Unknown STORAGE_DRIVER "${driver}" (expected "local" or "s3")`);
+  if (driver === "db") return { driver: "db" };
+  if (driver !== "s3") throw new Error(`Unknown STORAGE_DRIVER "${driver}" (expected "local", "db" or "s3")`);
   const s3: S3Config = {
     endpoint: env.S3_ENDPOINT ?? "",
     region: env.S3_REGION || "auto",
@@ -108,9 +127,9 @@ export function uploadStore(): UploadStore {
   if (cached) return cached;
   const cfg = storageConfigFromEnv();
   if (cfg.driver === "local" && typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers") {
-    throw new Error("Cloudflare Workers have no persistent disk: set STORAGE_DRIVER=s3 with an R2 bucket (see docs/DEPLOYMENT.md)");
+    throw new Error("Cloudflare Workers have no persistent disk: set STORAGE_DRIVER=db or s3 (see docs/DEPLOYMENT.md)");
   }
-  cached = cfg.driver === "s3" ? s3Store(cfg.s3) : localStore();
+  cached = cfg.driver === "s3" ? s3Store(cfg.s3) : cfg.driver === "db" ? dbStore() : localStore();
   return cached;
 }
 

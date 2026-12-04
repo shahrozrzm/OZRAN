@@ -109,3 +109,9 @@ describe.skipIf(!live)("s3 store against a real S3-compatible server", () => {
     expect(await s.get("dddddddddddddddddddddddddddddddd.gif")).toBeNull();
   });
 });
+
+describe("db storage driver", () => {
+  it("is selected by STORAGE_DRIVER=db without any S3 settings", () => {
+    expect(storageConfigFromEnv({ STORAGE_DRIVER: "db" })).toEqual({ driver: "db" });
+  });
+});

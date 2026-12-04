@@ -16,7 +16,8 @@
   // Non-secret settings. Secrets (SESSION_SECRET, S3_SECRET_ACCESS_KEY, RPC keys, …) go in with `npx wrangler secret put NAME`.
   "vars": {
     "NODE_ENV": "production",
-    "STORAGE_DRIVER": "s3",
+    // Images are stored in PostgreSQL; switch to "s3" with an R2 bucket (S3_* secrets) for heavier use.
+    "STORAGE_DRIVER": "db",
     "APP_URL": "https://ozran.nova-eb45ca.workers.dev",
     "NEXT_PUBLIC_APP_URL": "https://ozran.nova-eb45ca.workers.dev",
     "NEXT_PUBLIC_DEFAULT_NETWORK": "devnet",

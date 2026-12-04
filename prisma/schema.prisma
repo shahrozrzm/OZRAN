@@ -796,3 +796,12 @@ model PriceAlert {
   @@index([active, assetId])
   @@index([userId, createdAt])
 }
+
+/// Uploaded images when STORAGE_DRIVER=db (no object storage needed). Served at /api/uploads/{name}.
+model Upload {
+  name        String   @id
+  contentType String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+}
