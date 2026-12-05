@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
-import { ArrowDownRight, ArrowUpRight, Copy, ExternalLink, Pause, Play, Plus, Radio, Settings2, Trash2, Users } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, BarChart3, Copy, ExternalLink, Pause, Play, Plus, Radio, Settings2, Trash2, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -20,6 +20,7 @@ import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl } from "@/lib/solana/constants";
 import { useTokenBalance } from "./use-balance";
 import { CopyBot } from "./copy-bot";
+import { LeaderStats } from "./leader-stats";
 import { cn, fromBaseUnits, shortAddress, timeAgo } from "@/lib/utils";
 
 type Follow = { id: string; address: string; label: string; network: "devnet" | "mainnet"; sizing: "fixed" | "ratio"; fixedLamports: string; ratioBps: number; maxLamports: string; slippageBps: number; copySells: boolean; enabled: boolean };
@@ -36,6 +37,7 @@ export function CopyTrade() {
   const signals = useApi<{ signals: Signal[]; following: number }>(`/api/copy-trade/signals?network=${network}`, { refreshMs: botOn ? 15_000 : 25_000, background: botOn });
   const [editing, setEditing] = useState<Follow | "new" | null>(null);
   const [copying, setCopying] = useState<Signal | null>(null);
+  const [statsFor, setStatsFor] = useState<Follow | null>(null);
   const seen = useRef<Set<string> | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
 
@@ -87,6 +89,7 @@ export function CopyTrade() {
                   <div className="flex items-center gap-2">
                     <div className="min-w-0 flex-1"><p className="truncate font-medium">{f.label}</p><p className="font-mono text-[11px] text-fg-subtle" dir="ltr">{shortAddress(f.address, 6, 6)}</p></div>
                     <Button size="icon" variant="ghost" aria-label={f.enabled ? t("pause") : t("resume")} onClick={async () => { await api(`/api/copy-trade/follows/${f.id}`, { method: "PATCH", json: { enabled: !f.enabled } }); follows.refresh(); signals.refresh(); }}>{f.enabled ? <Pause /> : <Play />}</Button>
+                    <Button size="icon" variant="ghost" aria-label={t("stats.open")} onClick={() => setStatsFor(f)} data-testid="copy-stats-open"><BarChart3 /></Button>
                     <Button size="icon" variant="ghost" aria-label={t("edit")} onClick={() => setEditing(f)}><Settings2 /></Button>
                   </div>
                   <p className="mt-2 text-xs text-fg-muted">{f.sizing === "fixed" ? t("sizingFixedShort", { sol: fromBaseUnits(f.fixedLamports, 9) }) : t("sizingRatioShort", { pct: f.ratioBps / 100, max: fromBaseUnits(f.maxLamports, 9) })} · {f.copySells ? t("buysAndSells") : t("buysOnly")}</p>
@@ -99,6 +102,11 @@ export function CopyTrade() {
 
       <FollowDialog value={editing} onClose={() => setEditing(null)} onSaved={() => { follows.refresh(); signals.refresh(); }} network={network} />
       <CopyDialog signal={copying} network={network} onClose={() => setCopying(null)} />
+      <Dialog open={!!statsFor} onOpenChange={(o) => !o && setStatsFor(null)}>
+        <DialogContent title={t("stats.title", { label: statsFor?.label ?? "" })} description={statsFor ? shortAddress(statsFor.address, 6, 6) : undefined}>
+          {statsFor && <LeaderStats address={statsFor.address} network={statsFor.network} />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -138,11 +146,12 @@ function FollowDialog({ value, onClose, onSaved, network }: { value: Follow | "n
   const [slippage, setSlippage] = useState("1");
   const [copySells, setCopySells] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [checkStats, setCheckStats] = useState(false);
 
   useEffect(() => {
     if (!value) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load the edited follow into the form when the dialog opens
-    setAddress(f?.address ?? ""); setLabel(f?.label ?? ""); setSizing(f?.sizing ?? "fixed");
+    setCheckStats(false); setAddress(f?.address ?? ""); setLabel(f?.label ?? ""); setSizing(f?.sizing ?? "fixed");
     setFixedSol(f ? fromBaseUnits(f.fixedLamports, 9) : "0.1"); setRatio(f ? String(f.ratioBps / 100) : "10");
     setMaxSol(f ? fromBaseUnits(f.maxLamports, 9) : "1"); setSlippage(f ? String(f.slippageBps / 100) : "1"); setCopySells(f?.copySells ?? true);
   }, [value, f]);
@@ -173,7 +182,10 @@ function FollowDialog({ value, onClose, onSaved, network }: { value: Follow | "n
     <Dialog open={!!value} onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent title={isNew ? t("followTitle") : t("editTitle")} description={t("followDesc", { network })}>
         <div className="grid gap-4">
-          {isNew && <Field label={t("leaderAddress")} htmlFor="ct-addr"><Input id="ct-addr" value={address} onChange={(e) => setAddress(e.target.value)} className="font-mono text-xs" dir="ltr" /></Field>}
+          {isNew && <Field label={t("leaderAddress")} htmlFor="ct-addr"><Input id="ct-addr" value={address} onChange={(e) => { setAddress(e.target.value); setCheckStats(false); }} className="font-mono text-xs" dir="ltr" /></Field>}
+          {isNew && isValidSolanaAddress(address.trim()) && (checkStats
+            ? <LeaderStats address={address.trim()} network={network} />
+            : <Button variant="secondary" size="sm" onClick={() => setCheckStats(true)} data-testid="copy-stats-check"><BarChart3 /> {t("stats.check")}</Button>)}
           <Field label={t("label")} htmlFor="ct-label"><Input id="ct-label" value={label} maxLength={48} onChange={(e) => setLabel(e.target.value)} /></Field>
           <Field label={t("sizing")} htmlFor="ct-sizing">
             <Select id="ct-sizing" value={sizing} onChange={(e) => setSizing(e.target.value as "fixed" | "ratio")}><option value="fixed">{t("sizingFixed")}</option><option value="ratio">{t("sizingRatio")}</option></Select>

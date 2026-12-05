@@ -8,6 +8,8 @@
 import type { CopySignal } from "./parse";
 
 export type BotSettings = {
+  /** "paper": simulated fills at live quotes, no wallet needed. "live": real orders, each one signed by the user. */
+  mode: "paper" | "live";
   /** Copy buys only, or buys and sells (sells also need the follow's own "copy sells" switch). */
   sides: "buy" | "both";
   /** Ignore signals older than this, in seconds: copying a stale trade is buying someone else's exit. */
@@ -25,6 +27,7 @@ export type BotSettings = {
 };
 
 export const DEFAULT_BOT: BotSettings = {
+  mode: "paper",
   sides: "buy",
   maxAgeSec: 180,
   dailyCapLamports: 1_000_000_000n,

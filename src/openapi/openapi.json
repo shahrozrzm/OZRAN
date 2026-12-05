@@ -1116,6 +1116,43 @@
         }
       }
     },
+    "/copy-trade/leader": {
+      "get": {
+        "summary": "Track record of a wallet from its recent on-chain swaps",
+        "tags": [
+          "copy-trade"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/copy-trade/signals": {
       "get": {
         "summary": "Recent SOL swaps by followed wallets (signals only, never auto-executed)",

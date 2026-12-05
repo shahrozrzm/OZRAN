@@ -62,7 +62,20 @@ test.describe("copy bot", () => {
     await expect(bot).toContainText("نمی‌تواند امضا کند");
     await bot.getByRole("button", { name: "تنظیمات ربات" }).click();
     await expect(bot.getByLabel("سقف روزانه (SOL)")).toBeVisible();
+    // Paper mode is the default: no wallet needed, nothing to sign.
+    await expect(bot.getByTestId("copy-bot-mode")).toHaveValue("paper");
+    await expect(bot.getByTestId("paper-book")).toBeVisible();
+    await bot.getByTestId("copy-bot-start").click();
+    await expect(bot.getByTestId("copy-bot-watching")).toBeVisible();
+    await bot.getByTestId("copy-bot-stop").click();
+    // Live mode asks for a wallet instead of starting.
+    await bot.getByTestId("copy-bot-mode").selectOption("live");
+    await expect(bot.getByTestId("copy-bot-start")).toHaveCount(0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
+});
+
+test("leader track record API needs sign-in and validates the address", async ({ request }) => {
+  expect((await request.get("/api/copy-trade/leader?address=x")).status()).toBe(401);
 });

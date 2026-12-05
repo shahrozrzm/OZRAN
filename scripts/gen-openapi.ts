@@ -51,6 +51,7 @@ const SUMMARIES: Record<string, string> = {
   "GET /copy-trade/follows": "Wallets I copy-trade", "POST /copy-trade/follows": "Follow a wallet for copy trading",
   "PATCH /copy-trade/follows/{id}": "Update copy-trading settings", "DELETE /copy-trade/follows/{id}": "Stop following a wallet",
   "GET /copy-trade/signals": "Recent SOL swaps by followed wallets (signals only, never auto-executed)",
+  "GET /copy-trade/leader": "Track record of a wallet from its recent on-chain swaps",
   "GET /price-alerts": "My price alerts", "POST /price-alerts": "Create a price alert (price and direction read on the server)", "DELETE /price-alerts/{id}": "Delete a price alert",
   "POST /cron/price-alerts": "Scheduled price-alert check (internal; requires the cron key)",
   "GET /watchlists": "My watchlists", "POST /watchlists": "Create a watchlist", "DELETE /watchlists/{id}": "Delete a watchlist",
