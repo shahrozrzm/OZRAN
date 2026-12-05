@@ -331,6 +331,14 @@
     "newLaunch": {
       "title": "Nuevo proyecto en Launchpad",
       "body": "{name} fue aprobado y ya está publicado. Revísalo antes de decidir nada."
+    },
+    "walletActivity": {
+      "title": "Actividad en {label}",
+      "body": "{count} transacción(es) nueva(s) en una cartera que sigues."
+    },
+    "pushTest": {
+      "title": "Las notificaciones funcionan",
+      "body": "Esta es una prueba de OZRAN. Recibirás las alertas aquí."
     }
   },
   "search": {
@@ -890,7 +898,18 @@
       "emailHint": "Requiere un correo vinculado y que el envío de correos esté configurado en este despliegue.",
       "notYetAvailable": "Aún no disponible. Este tipo de notificación está planificado y hoy no se envía.",
       "priceAlertsHint": "Cuando un activo cruza un objetivo que configuraste (Listas o página de un token).",
-      "launchpadHint": "Cuando se aprueba un proyecto nuevo en el Launchpad."
+      "launchpadHint": "Cuando se aprueba un proyecto nuevo en el Launchpad.",
+      "push": {
+        "title": "Notificaciones push en este dispositivo",
+        "hint": "Las alertas de precio y la actividad de carteras llegan a este teléfono u ordenador aunque OZRAN esté cerrado. El servicio push solo sabe que ocurrió algo, nunca qué.",
+        "enabled": "Notificaciones push activadas en este dispositivo",
+        "test": "Probar",
+        "testSent": "Notificación de prueba enviada",
+        "unsupported": "Este navegador no admite notificaciones push.",
+        "notConfigured": "Las notificaciones push aún no están configuradas en este servidor.",
+        "needsInstall": "En iPhone y iPad, primero añade OZRAN a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y actívalo desde la app instalada.",
+        "denied": "Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del sitio del navegador e inténtalo de nuevo."
+      }
     },
     "trading": {
       "slippage": "Slippage predeterminado",

@@ -331,6 +331,14 @@
     "newLaunch": {
       "title": "New project on Launchpad",
       "body": "{name} was approved and is now listed. Review it before you decide anything."
+    },
+    "walletActivity": {
+      "title": "Activity on {label}",
+      "body": "{count} new transaction(s) on a wallet you watch."
+    },
+    "pushTest": {
+      "title": "Notifications work",
+      "body": "This is a test from OZRAN. You will get alerts here."
     }
   },
   "search": {
@@ -890,7 +898,18 @@
       "emailHint": "Requires a linked email and email delivery configured on this deployment.",
       "notYetAvailable": "Not yet available. This notification type is planned and is not sent today.",
       "priceAlertsHint": "When an asset crosses a target you set (Watchlists or a token page).",
-      "launchpadHint": "When a new project is approved on the Launchpad."
+      "launchpadHint": "When a new project is approved on the Launchpad.",
+      "push": {
+        "title": "Push notifications on this device",
+        "hint": "Price alerts and wallet activity arrive on this phone or computer, even with OZRAN closed. The push service only learns that something happened, never what.",
+        "enabled": "Push notifications are on for this device",
+        "test": "Test",
+        "testSent": "Test notification sent",
+        "unsupported": "This browser does not support push notifications.",
+        "notConfigured": "Push notifications are not set up on this server yet.",
+        "needsInstall": "On iPhone and iPad, add OZRAN to your Home Screen first (Share → Add to Home Screen), then turn this on from the installed app.",
+        "denied": "Notifications are blocked for this site. Allow them in your browser's site settings, then try again."
+      }
     },
     "trading": {
       "slippage": "Default slippage",

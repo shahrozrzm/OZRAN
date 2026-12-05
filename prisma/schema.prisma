@@ -122,32 +122,33 @@ model User {
   updatedAt     DateTime   @updatedAt
   lastLoginAt   DateTime?
 
-  profile          UserProfile?
-  settings         UserSettings?
-  accounts         Account[]
-  sessions         Session[]
-  wallets          Wallet[]
-  loginEvents      LoginEvent[]
-  notifications    Notification[]
-  tokenCreations   TokenCreation[]
-  feeReceipts      FeeReceipt[]
-  tokens           Token[]
-  projects         Project[]
-  participations   LaunchParticipant[]
-  contributions    Contribution[]
-  claims           Claim[]
-  transactions     Transaction[]
-  trades           TradingHistory[]
-  watchlists       Watchlist[]
-  watchedWallets   WatchedWallet[]
-  priceAlerts      PriceAlert[]
-  copyFollows      CopyFollow[]
-  vaultsCreated    Vault[]             @relation("VaultCreator")
-  vaultMemberships VaultMember[]
-  vaultProposals   VaultTransaction[]
-  vaultApprovals   VaultApproval[]
-  auditLogs        AuditLog[]          @relation("AuditActor")
-  apiKeys          ApiKey[]
+  profile           UserProfile?
+  settings          UserSettings?
+  accounts          Account[]
+  sessions          Session[]
+  wallets           Wallet[]
+  loginEvents       LoginEvent[]
+  notifications     Notification[]
+  tokenCreations    TokenCreation[]
+  feeReceipts       FeeReceipt[]
+  tokens            Token[]
+  projects          Project[]
+  participations    LaunchParticipant[]
+  contributions     Contribution[]
+  claims            Claim[]
+  transactions      Transaction[]
+  trades            TradingHistory[]
+  watchlists        Watchlist[]
+  watchedWallets    WatchedWallet[]
+  priceAlerts       PriceAlert[]
+  copyFollows       CopyFollow[]
+  vaultsCreated     Vault[]             @relation("VaultCreator")
+  vaultMemberships  VaultMember[]
+  vaultProposals    VaultTransaction[]
+  vaultApprovals    VaultApproval[]
+  auditLogs         AuditLog[]          @relation("AuditActor")
+  apiKeys           ApiKey[]
+  pushSubscriptions PushSubscription[]
 
   @@index([status])
   @@index([createdAt])
@@ -547,6 +548,24 @@ model WatchlistItem {
   createdAt   DateTime  @default(now())
 
   @@unique([watchlistId, assetId])
+}
+
+// ---------- Web push ----------
+
+/// A browser's push subscription (Web Push standard). Holds no secret of ours: the endpoint and keys belong to the
+/// browser's push service. Pushes carry no payload; the device fetches the notification text over the signed-in session.
+model PushSubscription {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String    @unique
+  p256dh    String
+  auth      String
+  userAgent String?   @db.VarChar(200)
+  createdAt DateTime  @default(now())
+  lastOkAt  DateTime?
+
+  @@index([userId])
 }
 
 model WatchedWallet {

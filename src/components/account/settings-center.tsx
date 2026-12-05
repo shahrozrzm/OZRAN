@@ -1,5 +1,6 @@
 "use client";
 import { useMounted } from "@/lib/client/use-mounted";
+import { PushSetting } from "@/components/notifications/push-setting";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
@@ -408,6 +409,7 @@ function NotificationsTab({ settings, save }: { settings: Settings | null; save:
   return (
     <Card>
       <CardContent>
+        <PushSetting />
         {rows.map(([k, label]) => (
           <Row key={k} title={t(label)} hint={k === "notifyPriceAlerts" ? t("priceAlertsHint") : k === "notifyLaunchpad" ? t("launchpadHint") : undefined}>
             <Switch checked={!!settings[k]} onCheckedChange={(v) => save({ [k]: v })} aria-label={t(label)} />

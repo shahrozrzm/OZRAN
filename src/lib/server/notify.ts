@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { serverEnv } from "@/lib/env";
+import { pushToUser } from "./web-push";
 import type { NotificationType, Prisma } from "@/generated/prisma/client";
 
 /**
@@ -38,6 +39,7 @@ export async function notify(
   if (settings && prefKey && settings[prefKey] === false) return null;
   const created = await db.notification.create({ data: { userId, type, title: n.title, body: n.body, href: n.href, data: n.data } });
   if (settings?.emailNotifications) void sendEmail(userId, type).catch((e) => console.error("[notify] email failed", e));
+  await pushToUser(userId); // bounded and never throws; the in-app notification above is the record
   return created;
 }
 

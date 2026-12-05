@@ -6,7 +6,7 @@
  * wallets), non-GET requests and HTML pages. Financial data is always live; when the network is down the app says so
  * instead of showing stale numbers.
  */
-const VERSION = "ozran-v1";
+const VERSION = "ozran-v2";
 const STATIC = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 
@@ -47,4 +47,34 @@ self.addEventListener("fetch", (event) => {
       })),
     );
   }
+});
+
+/*
+ * Push notifications. Pushes carry no payload: on each push the worker asks the app (over the signed-in session)
+ * for the newest unread notification, already rendered in the user's language. Nothing to sign, nothing to approve.
+ */
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    fetch("/api/push/latest", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const n = j && j.data && j.data.notification;
+        if (!n) return self.registration.showNotification("OZRAN", { body: "You have a new notification.", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: "ozran", data: { href: "/app/notifications" } });
+        return self.registration.showNotification(n.title, { body: n.body, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: n.id, data: { href: n.href } });
+      })
+      .catch(() => self.registration.showNotification("OZRAN", { body: "You have a new notification.", icon: "/icons/icon-192.png", tag: "ozran", data: { href: "/app/notifications" } })),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw = (event.notification.data && event.notification.data.href) || "/app/notifications";
+  // Same-origin paths only.
+  const href = typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/app/notifications";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      for (const w of wins) if ("focus" in w) { w.navigate(href).catch(() => {}); return w.focus(); }
+      return self.clients.openWindow(href);
+    }),
+  );
 });

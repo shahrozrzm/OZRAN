@@ -29,6 +29,9 @@ export function serverEnv() {
     jupiterApiKey: process.env.JUPITER_API_KEY ?? "",
     feeTreasury: process.env.PLATFORM_FEE_TREASURY ?? "",
     resendApiKey: process.env.RESEND_API_KEY ?? "",
+    /** Web Push (VAPID) key pair, base64url. The public half is served to browsers; the private half stays here. */
+    vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? "",
+    vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? "",
     emailFrom: process.env.EMAIL_FROM ?? "",
     supportEmail: process.env.SUPPORT_EMAIL ?? "",
     securityEmail: process.env.SECURITY_EMAIL ?? "",

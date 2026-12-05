@@ -331,6 +331,14 @@
     "newLaunch": {
       "title": "Launchpad 新项目",
       "body": "{name} 已通过审核并上线。做任何决定前请先自行审阅。"
+    },
+    "walletActivity": {
+      "title": "{label} 有新动态",
+      "body": "你关注的钱包有 {count} 笔新交易。"
+    },
+    "pushTest": {
+      "title": "通知正常",
+      "body": "这是来自 OZRAN 的测试，提醒将显示在这里。"
     }
   },
   "search": {
@@ -890,7 +898,18 @@
       "emailHint": "需要已关联邮箱，并且此部署已配置邮件发送。",
       "notYetAvailable": "暂不可用。此类通知已在计划中，目前不会发送。",
       "priceAlertsHint": "当资产越过你设置的目标价时（在关注列表或代币页面设置）。",
-      "launchpadHint": "当 Launchpad 上有新项目通过审核时。"
+      "launchpadHint": "当 Launchpad 上有新项目通过审核时。",
+      "push": {
+        "title": "此设备上的推送通知",
+        "hint": "即使 OZRAN 已关闭，价格提醒和钱包动态也会推送到这台手机或电脑。推送服务只知道有事发生，不知道具体内容。",
+        "enabled": "此设备已开启推送通知",
+        "test": "测试",
+        "testSent": "测试通知已发送",
+        "unsupported": "此浏览器不支持推送通知。",
+        "notConfigured": "此服务器尚未配置推送通知。",
+        "needsInstall": "在 iPhone 和 iPad 上，请先将 OZRAN 添加到主屏幕（分享 → 添加到主屏幕），再从已安装的应用中开启。",
+        "denied": "此网站的通知已被阻止。请在浏览器的网站设置中允许后重试。"
+      }
     },
     "trading": {
       "slippage": "默认滑点",
