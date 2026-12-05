@@ -76,3 +76,37 @@ export async function triggerOrders(user: string, status: "active" | "history", 
   const q = new URLSearchParams({ user, orderStatus: status, page: String(page) });
   return fetchJson<{ orders: TriggerOrder[]; totalPages: number; page: number; totalItems?: number }>("jupiter", `${jupiterBase()}/trigger/v1/getTriggerOrders?${q}`, { headers: jupiterHeaders(), timeoutMs: 10_000 });
 }
+
+/**
+ * Jupiter Recurring (DCA) API, time-based. The user's input tokens sit in Jupiter's on-chain program, never with OZRAN;
+ * the user signs the create and cancel transactions. Jupiter itself enforces its minimums (e.g. 50 USD per order).
+ */
+export interface RecurringOrder {
+  orderKey: string; userPubkey?: string; inputMint: string; outputMint: string;
+  inDeposited?: string; inWithdrawn?: string; inUsed?: string; outReceived?: string; outWithdrawn?: string;
+  inAmountPerCycle?: string; cycleFrequency?: string | number; createdAt: string; updatedAt?: string;
+  openTx?: string; closeTx?: string; userClosed?: boolean; trades?: unknown[];
+}
+
+const jpost = <T>(path: string, body: unknown, timeoutMs = 15_000) =>
+  fetchJson<T>("jupiter", `${jupiterBase()}${path}`, { method: "POST", headers: { ...jupiterHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body), timeoutMs });
+
+export async function recurringCreate(p: { user: string; inputMint: string; outputMint: string; inAmount: bigint; numberOfOrders: number; intervalSec: number }) {
+  return jpost<{ requestId: string; transaction: string }>("/recurring/v1/createOrder", {
+    user: p.user, inputMint: p.inputMint, outputMint: p.outputMint,
+    params: { time: { inAmount: Number(p.inAmount), numberOfOrders: p.numberOfOrders, interval: p.intervalSec, minPrice: null, maxPrice: null, startAt: null } },
+  });
+}
+
+export async function recurringExecute(signedTransaction: string, requestId: string) {
+  return jpost<{ signature: string; status: "Success" | "Failed"; order?: string; error?: string }>("/recurring/v1/execute", { signedTransaction, requestId }, 30_000);
+}
+
+export async function recurringCancel(user: string, order: string) {
+  return jpost<{ requestId: string; transaction: string }>("/recurring/v1/cancelOrder", { order, recurringType: "time", user });
+}
+
+export async function recurringOrders(user: string, status: "active" | "history", page = 1) {
+  const q = new URLSearchParams({ user, orderStatus: status, recurringType: "time", includeFailedTx: "false", page: String(page) });
+  return fetchJson<{ time?: RecurringOrder[]; totalPages: number; page: number; totalItems?: number }>("jupiter", `${jupiterBase()}/recurring/v1/getRecurringOrders?${q}`, { headers: jupiterHeaders(), timeoutMs: 10_000 });
+}

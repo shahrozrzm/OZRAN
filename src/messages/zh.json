@@ -143,7 +143,8 @@
     "copyTrading": "跟单交易",
     "ozrn": "$OZRN",
     "receipts": "收据",
-    "transparency": "透明度"
+    "transparency": "透明度",
+    "dca": "定投 (DCA)"
   },
   "network": {
     "title": "网络",
@@ -1359,7 +1360,8 @@
       "authority_update": "权限已撤销",
       "metadata_update": "元数据已锁定",
       "swap": "兑换",
-      "limit_order": "限价单"
+      "limit_order": "限价单",
+      "dca_order": "定投 (DCA)"
     },
     "txStatus": {
       "PENDING": "待处理",
@@ -1500,6 +1502,35 @@
         "title": "仅在你的钱包中签名",
         "body": "OZRAN 构建交易；只有你能批准。永不托管。"
       }
+    },
+    "dca": {
+      "title": "定投 (DCA)",
+      "desc": "按计划把一笔购买拆成等额多次买入。在 Jupiter 链上程序中运行；开始和取消都由你签名，OZRAN 从不托管你的资金。",
+      "new": "新建定投",
+      "total": "总投入",
+      "buyToken": "买入代币",
+      "count": "买入次数",
+      "every": "每",
+      "hourly": "小时",
+      "daily": "天",
+      "weekly": "周",
+      "perBuy": "每次买入",
+      "schedule": "计划",
+      "scheduleValue": "共 {n} 次，每{every}一次",
+      "countRange": "请选择 2 到 100 次。",
+      "tooSmall": "Jupiter 要求每次买入价值至少 ${min}。请提高总额或减少次数。",
+      "start": "开始定投",
+      "note": "你的代币存入 Jupiter 定投程序，每次按市价兑换。Jupiter 每次收取自己的手续费。你可以随时取消并取回未使用的部分。",
+      "orders": "定投",
+      "noActive": "暂无进行中的定投。",
+      "noPast": "暂无历史定投。",
+      "perCycle": "每次 {amount}",
+      "progress": "已用 {used} / {total} · 已收到 {out}",
+      "statusDone": "已完成",
+      "statusCancelled": "已取消",
+      "created": "定投已开始",
+      "cancelled": "定投已取消，未用资金已退回",
+      "mainnetOnly": "定投通过 Jupiter 运行，仅支持主网。"
     }
   },
   "portfolio": {

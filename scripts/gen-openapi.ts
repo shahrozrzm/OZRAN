@@ -52,6 +52,8 @@ const SUMMARIES: Record<string, string> = {
   "PATCH /copy-trade/follows/{id}": "Update copy-trading settings", "DELETE /copy-trade/follows/{id}": "Stop following a wallet",
   "GET /copy-trade/signals": "Recent SOL swaps by followed wallets (signals only, never auto-executed)",
   "GET /copy-trade/leader": "Track record of a wallet from its recent on-chain swaps",
+  "POST /trade/dca/create": "Unsigned Jupiter recurring-buy (DCA) order for the user to sign", "POST /trade/dca/execute": "Relay a user-signed DCA transaction to Jupiter",
+  "POST /trade/dca/cancel": "Unsigned cancel transaction for a DCA order", "GET /trade/dca/orders": "Active or past DCA orders of a wallet (from Jupiter)",
   "GET /push/key": "Web Push public key (null when push is not configured)", "GET /push/subscriptions": "Number of my subscribed devices",
   "POST /push/subscriptions": "Subscribe this device to push notifications", "DELETE /push/subscriptions": "Unsubscribe a device",
   "GET /push/latest": "Newest unread notification, rendered for the service worker", "POST /push/test": "Send myself a test notification",

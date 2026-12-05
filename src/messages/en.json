@@ -143,7 +143,8 @@
     "copyTrading": "Copy trading",
     "ozrn": "$OZRN",
     "receipts": "Receipts",
-    "transparency": "Transparency"
+    "transparency": "Transparency",
+    "dca": "Recurring buy (DCA)"
   },
   "network": {
     "title": "Network",
@@ -1359,7 +1360,8 @@
       "authority_update": "Authority revoked",
       "metadata_update": "Metadata locked",
       "swap": "Swap",
-      "limit_order": "Limit order"
+      "limit_order": "Limit order",
+      "dca_order": "Recurring buy (DCA)"
     },
     "txStatus": {
       "PENDING": "Pending",
@@ -1500,6 +1502,35 @@
         "title": "Signed only in your wallet",
         "body": "OZRAN builds the transaction; only you can approve it. No custody, ever."
       }
+    },
+    "dca": {
+      "title": "Recurring buy (DCA)",
+      "desc": "Split a purchase into equal buys on a schedule. Runs on Jupiter's on-chain program; you sign to start and to cancel, and OZRAN never holds your funds.",
+      "new": "New recurring buy",
+      "total": "Total to spend",
+      "buyToken": "Token to buy",
+      "count": "Number of buys",
+      "every": "Every",
+      "hourly": "Hour",
+      "daily": "Day",
+      "weekly": "Week",
+      "perBuy": "Each buy",
+      "schedule": "Schedule",
+      "scheduleValue": "{n} buys, one every {every}",
+      "countRange": "Choose between 2 and 100 buys.",
+      "tooSmall": "Jupiter requires each buy to be worth at least ${min}. Raise the total or use fewer buys.",
+      "start": "Start recurring buy",
+      "note": "Your tokens are deposited in Jupiter's Recurring program and swapped at the market price on each buy. Jupiter charges its own fee per buy. You can cancel at any time and get back what has not been used.",
+      "orders": "Recurring buys",
+      "noActive": "No active recurring buys.",
+      "noPast": "No past recurring buys.",
+      "perCycle": "{amount} per buy",
+      "progress": "Used {used} of {total} · received {out}",
+      "statusDone": "Finished",
+      "statusCancelled": "Cancelled",
+      "created": "Recurring buy started",
+      "cancelled": "Recurring buy cancelled; unused funds returned",
+      "mainnetOnly": "Recurring buys run on Jupiter, which is on Mainnet only."
     }
   },
   "portfolio": {

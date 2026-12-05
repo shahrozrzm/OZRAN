@@ -143,7 +143,8 @@
     "copyTrading": "Copy trading",
     "ozrn": "$OZRN",
     "receipts": "Recibos",
-    "transparency": "Transparencia"
+    "transparency": "Transparencia",
+    "dca": "Compra recurrente (DCA)"
   },
   "network": {
     "title": "Red",
@@ -1359,7 +1360,8 @@
       "authority_update": "Autoridad revocada",
       "metadata_update": "Metadatos bloqueados",
       "swap": "Swap",
-      "limit_order": "Orden límite"
+      "limit_order": "Orden límite",
+      "dca_order": "Compra recurrente (DCA)"
     },
     "txStatus": {
       "PENDING": "Pendiente",
@@ -1500,6 +1502,35 @@
         "title": "Firmado solo en tu wallet",
         "body": "OZRAN construye la transacción; solo tú puedes aprobarla. Nunca custodia."
       }
+    },
+    "dca": {
+      "title": "Compra recurrente (DCA)",
+      "desc": "Divide una compra en partes iguales según un calendario. Funciona en el programa on-chain de Jupiter; firmas para iniciar y cancelar, y OZRAN nunca custodia tus fondos.",
+      "new": "Nueva compra recurrente",
+      "total": "Total a gastar",
+      "buyToken": "Token a comprar",
+      "count": "Número de compras",
+      "every": "Cada",
+      "hourly": "hora",
+      "daily": "día",
+      "weekly": "semana",
+      "perBuy": "Cada compra",
+      "schedule": "Calendario",
+      "scheduleValue": "{n} compras, una cada {every}",
+      "countRange": "Elige entre 2 y 100 compras.",
+      "tooSmall": "Jupiter exige que cada compra valga al menos ${min}. Sube el total o usa menos compras.",
+      "start": "Iniciar compra recurrente",
+      "note": "Tus tokens se depositan en el programa Recurring de Jupiter y se intercambian a precio de mercado en cada compra. Jupiter cobra su propia comisión por compra. Puedes cancelar cuando quieras y recuperar lo no usado.",
+      "orders": "Compras recurrentes",
+      "noActive": "No hay compras recurrentes activas.",
+      "noPast": "No hay compras recurrentes anteriores.",
+      "perCycle": "{amount} por compra",
+      "progress": "Usado {used} de {total} · recibido {out}",
+      "statusDone": "Finalizada",
+      "statusCancelled": "Cancelada",
+      "created": "Compra recurrente iniciada",
+      "cancelled": "Cancelada; fondos no usados devueltos",
+      "mainnetOnly": "Las compras recurrentes usan Jupiter, solo en Mainnet."
     }
   },
   "portfolio": {

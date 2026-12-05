@@ -498,7 +498,7 @@ model Transaction {
   user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   network     Network
   signature   String
-  kind        String // token_create | swap | vault_* | metadata_update | authority_update | limit_order
+  kind        String // token_create | swap | vault_* | metadata_update | authority_update | limit_order | dca_order
   status      TxStatus
   wallet      String
   feeLamports BigInt?

@@ -1,6 +1,6 @@
 import {
   LayoutGrid, LineChart, ScanSearch, Wallet as WalletIcon, Star, Coins, Rocket, ArrowLeftRight, Landmark, PieChart,
-  BarChart3, BookOpen, Settings, Shield, PlusCircle, ListChecks, Droplets, History, Clock, FolderKanban, Copy, ReceiptText,
+  BarChart3, BookOpen, Settings, Shield, PlusCircle, ListChecks, Droplets, History, Clock, Repeat, FolderKanban, Copy, ReceiptText,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -39,6 +39,7 @@ export const NAV: NavItem[] = [
     children: [
       { key: "swap", href: "/app/trade", icon: ArrowLeftRight },
       { key: "limitOrders", href: "/app/trade/limit", icon: Clock },
+      { key: "dca", href: "/app/trade/dca", icon: Repeat },
       { key: "copyTrading", href: "/app/trade/copy", icon: Copy },
       { key: "tradeHistory", href: "/app/trade/history", icon: History },
     ],

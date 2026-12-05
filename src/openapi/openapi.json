@@ -3511,6 +3511,110 @@
         }
       }
     },
+    "/trade/dca/cancel": {
+      "post": {
+        "summary": "Unsigned cancel transaction for a DCA order",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/trade/dca/create": {
+      "post": {
+        "summary": "Unsigned Jupiter recurring-buy (DCA) order for the user to sign",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/trade/dca/execute": {
+      "post": {
+        "summary": "Relay a user-signed DCA transaction to Jupiter",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/trade/dca/orders": {
+      "get": {
+        "summary": "Active or past DCA orders of a wallet (from Jupiter)",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/trade/history": {
       "get": {
         "summary": "My swap history (JSON or CSV)",
