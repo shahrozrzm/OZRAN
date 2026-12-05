@@ -13,7 +13,7 @@ import { zAddress } from "@/lib/server/validators";
  */
 const FEES: Record<"token_creation" | "trading_bps" | "launchpad_listing" | "launchpad_raise_bps" | "treasury_service_bps", { unit: "lamports" | "bps"; implemented: boolean }> = {
   token_creation: { unit: "lamports", implemented: true },
-  trading_bps: { unit: "bps", implemented: false },
+  trading_bps: { unit: "bps", implemented: true },
   launchpad_listing: { unit: "lamports", implemented: false },
   launchpad_raise_bps: { unit: "bps", implemented: false },
   treasury_service_bps: { unit: "bps", implemented: false },
@@ -42,6 +42,7 @@ export const PUT = route(async (req) => {
   const amount = BigInt(b.amount);
   if (spec.unit === "lamports" && amount > MAX_LAMPORTS) throw Errors.badRequest("Fee exceeds the 10 SOL safety limit");
   if (spec.unit === "bps" && amount > BigInt(MAX_BPS)) throw Errors.badRequest("Fee exceeds the 5% safety limit");
+  if (b.fee === "trading_bps" && amount > 100n) throw Errors.badRequest("Swap fee exceeds the 1% safety limit");
   if (b.enabled && amount > 0n && !b.treasury && !serverEnv().feeTreasury) throw Errors.badRequest("Set a treasury address (or PLATFORM_FEE_TREASURY) before enabling a fee");
   const key = b.network ? `${b.fee}:${b.network}` : b.fee;
   const before = await db.platformFee.findUnique({ where: { key } });

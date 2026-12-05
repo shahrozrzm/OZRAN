@@ -1531,7 +1531,9 @@
       "created": "Регулярная покупка запущена",
       "cancelled": "Отменено; неиспользованные средства возвращены",
       "mainnetOnly": "Регулярные покупки работают через Jupiter, только в Mainnet."
-    }
+    },
+    "ozranFee": "Комиссия OZRAN ({pct}%)",
+    "feeNote": "Отправляется в казну OZRAN отдельным переводом в той же транзакции."
   },
   "portfolio": {
     "title": "Портфель",
@@ -2319,14 +2321,14 @@
       "notImplemented": "Не реализовано",
       "names": {
         "token_creation": "Создание токена",
-        "trading_bps": "Обмены и лимитные ордера",
+        "trading_bps": "Обмены (пары с SOL)",
         "launchpad_listing": "Листинг на лаунчпаде",
         "launchpad_raise_bps": "Сбор на лаунчпаде",
         "treasury_service_bps": "Услуги хранилищ (казначейства)"
       },
       "notes": {
         "token_creation": "Фиксированная сумма SOL, добавляемая отдельной инструкцией перевода в транзакцию создания. Показывается до подписи.",
-        "trading_bps": "К обменам и лимитным ордерам Jupiter комиссия OZRAN не добавляется. Комиссии маршрутов и DEX, установленные Jupiter и пулами, сохраняются.",
+        "trading_bps": "Если включено, процент от SOL-стороны обмена (SOL, который вы тратите при покупке, или SOL по котировке при продаже) добавляется отдельным переводом в казну и показывается до подписи. Обмены токен-на-токен, лимитные ордера и регулярные покупки без комиссии OZRAN. Комиссии Jupiter и пулов сохраняются.",
         "launchpad_listing": "Подача проекта бесплатна.",
         "launchpad_raise_bps": "Программа продаж не взимает комиссию. OZRAN ничего не берёт из собранных средств.",
         "treasury_service_bps": "У мультиподписей Squads нет комиссии OZRAN. Программа Squads может взимать свою комиссию за создание, она показывается до подписи."
@@ -2399,7 +2401,7 @@
           },
           "fees": {
             "h": "7. Fees",
-            "body": "OZRAN may charge a fixed fee for some services. Currently this applies only to token creation, and the current amount is on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees and rent deposits are separate. They go to the network or to the accounts created, not to OZRAN.\n\nYou are responsible for any taxes that apply to you."
+            "body": "OZRAN may charge a fee for some services: a fixed amount for token creation, and a percentage of the SOL side of swaps made through OZRAN (the SOL you spend on a buy, or the SOL quoted to you on a sell). Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Current amounts are on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees and rent deposits are separate. They go to the network or to the accounts created, not to OZRAN.\n\nYou are responsible for any taxes that apply to you."
           },
           "disclaimer": {
             "h": "8. Disclaimers",

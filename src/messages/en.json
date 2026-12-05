@@ -1531,7 +1531,9 @@
       "created": "Recurring buy started",
       "cancelled": "Recurring buy cancelled; unused funds returned",
       "mainnetOnly": "Recurring buys run on Jupiter, which is on Mainnet only."
-    }
+    },
+    "ozranFee": "OZRAN fee ({pct}%)",
+    "feeNote": "Sent to the OZRAN treasury as a separate transfer in the same transaction."
   },
   "portfolio": {
     "title": "Portfolio",
@@ -2319,14 +2321,14 @@
       "notImplemented": "Not implemented",
       "names": {
         "token_creation": "Token creation",
-        "trading_bps": "Swaps and limit orders",
+        "trading_bps": "Swaps (SOL pairs)",
         "launchpad_listing": "Launchpad listing",
         "launchpad_raise_bps": "Launchpad raise",
         "treasury_service_bps": "Vault (treasury) service"
       },
       "notes": {
         "token_creation": "A fixed SOL amount added as a separate transfer instruction to the creation transaction. Shown before you sign.",
-        "trading_bps": "No OZRAN fee is added to Jupiter swaps or limit orders. Route and DEX fees set by Jupiter and the pools still apply.",
+        "trading_bps": "When set, a percentage of the SOL side of a swap (the SOL you spend on a buy, or the SOL quoted on a sell) is added as a separate transfer to the treasury and shown before you sign. Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Jupiter and pool fees still apply.",
         "launchpad_listing": "Submitting a project is free.",
         "launchpad_raise_bps": "The sale program charges no fee. OZRAN takes nothing from raised funds.",
         "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing."
@@ -2399,7 +2401,7 @@
           },
           "fees": {
             "h": "7. Fees",
-            "body": "OZRAN may charge a fixed fee for some services. Currently this applies only to token creation, and the current amount is on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees and rent deposits are separate. They go to the network or to the accounts created, not to OZRAN.\n\nYou are responsible for any taxes that apply to you."
+            "body": "OZRAN may charge a fee for some services: a fixed amount for token creation, and a percentage of the SOL side of swaps made through OZRAN (the SOL you spend on a buy, or the SOL quoted to you on a sell). Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Current amounts are on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees and rent deposits are separate. They go to the network or to the accounts created, not to OZRAN.\n\nYou are responsible for any taxes that apply to you."
           },
           "disclaimer": {
             "h": "8. Disclaimers",

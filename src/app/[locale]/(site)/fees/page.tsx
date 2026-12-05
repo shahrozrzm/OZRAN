@@ -20,7 +20,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   setRequestLocale((await params).locale);
   const t = await getTranslations("site.fees");
   const creation = { devnet: await getFee("token_creation", "devnet"), mainnet: await getFee("token_creation", "mainnet") };
-  const lastChange = await db.platformFee.findFirst({ where: { key: { startsWith: "token_creation" } }, orderBy: { updatedAt: "desc" }, select: { updatedAt: true } }).catch(() => null);
+  const trading = await getFee("trading_bps", "mainnet");
+  const lastChange = await db.platformFee.findFirst({ where: { OR: [{ key: { startsWith: "token_creation" } }, { key: { startsWith: "trading_bps" } }] }, orderBy: { updatedAt: "desc" }, select: { updatedAt: true } }).catch(() => null);
   const cell = (f: { lamports: bigint; configured: boolean }) => f.configured && f.lamports > 0n ? <span className="tabular">{fromBaseUnits(f.lamports, 9)} SOL</span> : <span className="text-fg-muted">{t("notCharged")}</span>;
   return (
     <div className="mx-auto max-w-4xl px-5 pb-16 pt-28">
@@ -33,7 +34,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             {ROWS.map((k) => (
               <tr key={k} className="border-b border-border/60 align-top last:border-0">
                 <td className="px-5 py-4"><p className="font-medium">{t(`names.${k}`)}</p><p className="mt-1 max-w-md text-xs leading-relaxed text-fg-muted">{t(`notes.${k}`)}</p></td>
-                {k === "token_creation" ? <><td className="px-5 py-4">{cell(creation.devnet)}</td><td className="px-5 py-4">{cell(creation.mainnet)}</td></> : <td colSpan={2} className="px-5 py-4"><Badge>{t("notCharged")}</Badge></td>}
+                {k === "token_creation" ? <><td className="px-5 py-4">{cell(creation.devnet)}</td><td className="px-5 py-4">{cell(creation.mainnet)}</td></>
+                  : k === "trading_bps" ? <><td className="px-5 py-4"><span className="text-fg-muted">{t("notCharged")}</span></td><td className="px-5 py-4">{trading.configured && trading.bps > 0 ? <span className="tabular" data-testid="fee-trading">{trading.bps / 100}%</span> : <span className="text-fg-muted">{t("notCharged")}</span>}</td></>
+                  : <td colSpan={2} className="px-5 py-4"><Badge>{t("notCharged")}</Badge></td>}
               </tr>
             ))}
           </tbody>

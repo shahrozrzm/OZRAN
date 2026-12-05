@@ -7,7 +7,9 @@ import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
 import { zSignature } from "@/lib/server/validators";
 import { getPrices } from "@/lib/market";
-import { JUPITER_PROGRAMS, swapDeltas, type SwapTx } from "@/lib/trade/record";
+import { JUPITER_PROGRAMS, feeTransferLamports, swapDeltas, type SwapTx } from "@/lib/trade/record";
+import { getFee } from "@/lib/server/fees";
+import { NATIVE_MINT } from "@/lib/solana/constants";
 
 /**
  * Records a swap in the user's history — only from on-chain data. The amounts are derived from the
@@ -37,6 +39,14 @@ export const POST = route(async (req) => {
   if (!tx.transaction.message.instructions.some((i) => JUPITER_PROGRAMS.has(i.programId))) throw Errors.badRequest("Not a Jupiter swap transaction");
   const d = swapDeltas(tx, payer);
   if (!d) throw Errors.badRequest("Could not determine the swapped amounts from the transaction");
+  // The OZRAN fee, if any, as the chain shows it: a transfer from the payer to the treasury in this transaction.
+  // It is kept out of the traded amounts and recorded once in the revenue ledger.
+  const treasury = (await getFee("trading_bps", "mainnet")).treasury;
+  const feePaid = treasury ? feeTransferLamports(tx, payer, treasury) : 0n;
+  if (feePaid > 0n) {
+    if (d.inputMint === NATIVE_MINT) d.inAmount -= feePaid;
+    else if (d.outputMint === NATIVE_MINT) d.outAmount += feePaid;
+  }
 
   const prices = await getPrices([d.outputMint]).catch(() => ({} as Record<string, { usdPrice: number; decimals: number }>));
   const p = prices[d.outputMint];
@@ -44,6 +54,13 @@ export const POST = route(async (req) => {
 
   const trade = await db.$transaction(async (t) => {
     await t.transaction.upsert({ where: { signature_network: { signature, network: "mainnet" } }, update: { status: "CONFIRMED" }, create: { userId: user.id, network: "mainnet", signature, kind: "swap", status: "CONFIRMED", wallet: payer, feeLamports: BigInt(tx!.meta!.fee), meta: { inputMint: d.inputMint, outputMint: d.outputMint } } });
+    if (feePaid > 0n && treasury) {
+      await t.feeReceipt.upsert({
+        where: { signature_network_feeKey: { signature, network: "mainnet", feeKey: "trading_bps" } },
+        update: {},
+        create: { feeKey: "trading_bps", network: "mainnet", userId: user.id, payerWallet: payer, treasury, lamports: feePaid, signature, paidAt: tx!.blockTime ? new Date(tx!.blockTime * 1000) : new Date(), description: `Swap service fee (${d.inputMint === NATIVE_MINT ? "SOL → " + d.outputMint : d.inputMint + " → SOL"})` },
+      });
+    }
     return t.tradingHistory.create({ data: { userId: user.id, network: "mainnet", wallet: payer, signature, inputMint: d.inputMint, outputMint: d.outputMint, inAmount: d.inAmount.toString(), outAmount: d.outAmount.toString(), route: "jupiter", usdValue } });
   });
   await notify(user.id, "TX_CONFIRMED", { title: "notifications.txConfirmed.title", body: "notifications.txConfirmed.body", data: { kind: "swap" }, href: "/app/trade/history" });

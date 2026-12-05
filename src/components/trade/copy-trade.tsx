@@ -210,6 +210,7 @@ function FollowDialog({ value, onClose, onSaved, network }: { value: Follow | "n
 
 function CopyDialog({ signal, network, onClose }: { signal: Signal | null; network: "devnet" | "mainnet"; onClose: () => void }) {
   const t = useTranslations("copyTrade");
+  const tt = useTranslations("trade");
   const locale = useLocale();
   const wallet = useWallet();
   const { connection } = useConnection();
@@ -274,6 +275,7 @@ function CopyDialog({ signal, network, onClose }: { signal: Signal | null; netwo
                 <div className="flex justify-between"><dt className="text-fg-muted">{t("minReceived")}</dt><dd className="tabular">{signal.side === "buy" ? tok(preview.minOut, outDecimals, locale) : `${sol(preview.minOut, locale)} SOL`}</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-fg-muted">{t("route")}</dt><dd className="truncate text-end">{preview.route}</dd></div>
                 <div className="flex justify-between"><dt className="text-fg-muted">{t("slippage")}</dt><dd>{signal.slippageBps / 100}%</dd></div>
+                {preview.feeLamports > 0n && <div className="flex justify-between"><dt className="text-fg-muted">{tt("ozranFee", { pct: preview.feeBps / 100 })}</dt><dd className="tabular">{sol(preview.feeLamports, locale)} SOL</dd></div>}
               </dl>
             )}
             <p className="text-xs text-fg-subtle">{t("walletWillAsk")}</p>

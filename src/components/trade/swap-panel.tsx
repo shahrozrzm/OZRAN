@@ -67,6 +67,7 @@ export function SwapPanel() {
   const [slippage, setSlippage] = useState(50);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [platformFee, setPlatformFee] = useState<{ lamports: string; bps: number } | null>(null);
   const [quoteAt, setQuoteAt] = useState<number | null>(null);
   const [quoteErr, setQuoteErr] = useState<string | null>(null);
   const [quoting, setQuoting] = useState(false);
@@ -92,9 +93,9 @@ export function SwapPanel() {
     const id = ++reqId.current;
     setQuoting(true);
     try {
-      const r = await api<{ quote: Quote }>(`/api/trade/quote?inputMint=${from.mint}&outputMint=${to.mint}&amount=${base}&slippageBps=${slippage}`);
+      const r = await api<{ quote: Quote; platformFee: { lamports: string; bps: number } | null }>(`/api/trade/quote?inputMint=${from.mint}&outputMint=${to.mint}&amount=${base}&slippageBps=${slippage}`);
       if (id !== reqId.current) return;
-      setQuote(r.quote); setQuoteAt(Date.now()); setQuoteErr(null); setImpactAck(false);
+      setQuote(r.quote); setPlatformFee(r.platformFee ?? null); setQuoteAt(Date.now()); setQuoteErr(null); setImpactAck(false);
     } catch (e) {
       if (id !== reqId.current) return;
       setQuote(null); setQuoteErr((e as Error).message);
@@ -203,6 +204,7 @@ export function SwapPanel() {
           <div className="flex justify-between"><dt className="text-fg-muted">{t("minReceived")}</dt><dd className="tabular">{fmt(quote.otherAmountThreshold, to.decimals, locale)} {to.symbol}</dd></div>
           <div className="flex justify-between"><dt className="text-fg-muted">{t("priceImpact")}</dt><dd className={cn("tabular", impact > 5 ? "text-negative" : impact > 1 ? "text-warning" : "")}>{impact < 0.01 ? "< 0.01" : impact.toFixed(2)}%</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-fg-muted">{t("route")}</dt><dd className="truncate text-end">{quote.routePlan.map((r) => r.swapInfo.label).join(" → ")}</dd></div>
+          {platformFee && <div className="flex justify-between gap-4" data-testid="swap-ozran-fee"><dt className="text-fg-muted">{t("ozranFee", { pct: platformFee.bps / 100 })}</dt><dd className="tabular">{fmt(platformFee.lamports, 9, locale)} SOL</dd></div>}
           <div className="flex justify-between"><dt className="text-fg-muted">{t("platformFee")}</dt><dd>{tc("none")}</dd></div>
           {quoteAt && <p className="pt-1 text-xs text-fg-subtle">{t("quoteSource")}</p>}
         </dl>
@@ -235,6 +237,8 @@ export function SwapPanel() {
               <div className="flex justify-between"><dt className="text-fg-muted">{t("minReceived")}</dt><dd className="tabular">{fmt(quote.otherAmountThreshold, to.decimals, locale)} {to.symbol}</dd></div>
               <div className="flex justify-between"><dt className="text-fg-muted">{t("slippage")}</dt><dd>{slippage / 100}%</dd></div>
               <div className="flex justify-between"><dt className="text-fg-muted">{t("priceImpact")}</dt><dd className={cn(highImpact && "text-negative")}>{impact.toFixed(2)}%</dd></div>
+              {platformFee && <div className="flex justify-between gap-4" data-testid="swap-ozran-fee"><dt className="text-fg-muted">{t("ozranFee", { pct: platformFee.bps / 100 })}</dt><dd className="tabular">{fmt(platformFee.lamports, 9, locale)} SOL</dd></div>}
+              {platformFee && <p className="text-[11px] text-fg-subtle">{t("feeNote")}</p>}
               <div className="flex justify-between gap-6"><dt className="text-fg-muted">{t("outputMint")}</dt><dd className="truncate font-mono text-xs">{to.mint}</dd></div>
             </dl>
           )}

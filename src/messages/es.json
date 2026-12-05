@@ -1531,7 +1531,9 @@
       "created": "Compra recurrente iniciada",
       "cancelled": "Cancelada; fondos no usados devueltos",
       "mainnetOnly": "Las compras recurrentes usan Jupiter, solo en Mainnet."
-    }
+    },
+    "ozranFee": "Comisión de OZRAN ({pct}%)",
+    "feeNote": "Se envía a la tesorería de OZRAN como transferencia aparte en la misma transacción."
   },
   "portfolio": {
     "title": "Portafolio",
@@ -2319,14 +2321,14 @@
       "notImplemented": "No implementada",
       "names": {
         "token_creation": "Creación de tokens",
-        "trading_bps": "Swaps y órdenes límite",
+        "trading_bps": "Swaps (pares con SOL)",
         "launchpad_listing": "Listado en el Launchpad",
         "launchpad_raise_bps": "Recaudación en el Launchpad",
         "treasury_service_bps": "Servicio de bóvedas (tesorería)"
       },
       "notes": {
         "token_creation": "Un importe fijo en SOL que se añade como instrucción de transferencia independiente a la transacción de creación. Se muestra antes de firmar.",
-        "trading_bps": "OZRAN no añade ninguna comisión a los swaps ni a las órdenes límite de Jupiter. Siguen aplicándose las comisiones de ruta y DEX que fijan Jupiter y los pools.",
+        "trading_bps": "Si está activa, un porcentaje del lado en SOL del swap (el SOL que gastas al comprar o el SOL cotizado al vender) se añade como transferencia aparte a la tesorería y se muestra antes de firmar. Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen comisión de OZRAN. Siguen aplicándose las comisiones de Jupiter y de los pools.",
         "launchpad_listing": "Enviar un proyecto es gratis.",
         "launchpad_raise_bps": "El programa de venta no cobra comisión. OZRAN no toma nada de los fondos recaudados.",
         "treasury_service_bps": "Las bóvedas multifirma de Squads no tienen comisión de OZRAN. El programa de Squads puede cobrar su propia comisión de creación, que se muestra antes de firmar."
@@ -2399,7 +2401,7 @@
           },
           "fees": {
             "h": "7. Comisiones",
-            "body": "OZRAN puede cobrar una tarifa fija por algunos servicios. Hoy solo se aplica a la creación de tokens, y el importe actual figura en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad y los depósitos de rent son aparte. Van a la red o a las cuentas creadas, no a OZRAN.\n\nEres responsable de los impuestos que te correspondan."
+            "body": "OZRAN puede cobrar una tarifa por algunos servicios: un importe fijo por la creación de tokens y un porcentaje del lado en SOL de los swaps hechos a través de OZRAN (el SOL que gastas al comprar o el SOL que se te cotiza al vender). Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen tarifa de OZRAN. Los importes actuales figuran en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad y los depósitos de rent son aparte. Van a la red o a las cuentas creadas, no a OZRAN.\n\nEres responsable de los impuestos que te correspondan."
           },
           "disclaimer": {
             "h": "8. Exenciones de responsabilidad",

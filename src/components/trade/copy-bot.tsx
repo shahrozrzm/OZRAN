@@ -161,8 +161,8 @@ export function CopyBot({ signals, network, running, onRunningChange }: { signal
       if (isPaper) {
         // Simulated fill at the live quote's expected output. No wallet, no transaction.
         const at = Math.floor(Date.now() / 1000);
-        if (s.side === "buy") { commitBook((b) => paperBuy(b, { at, mint: s.mint, label: s.label, solIn: amountIn, tokensOut: preview.out })); addSpent("paper", amountIn); setSpent(spentToday("paper")); }
-        else commitBook((b) => paperSell(b, { at, mint: s.mint, label: s.label, tokensIn: amountIn, solOut: preview.out }));
+        if (s.side === "buy") { commitBook((b) => paperBuy(b, { at, mint: s.mint, label: s.label, solIn: amountIn + preview.feeLamports, tokensOut: preview.out })); addSpent("paper", amountIn); setSpent(spentToday("paper")); }
+        else commitBook((b) => paperSell(b, { at, mint: s.mint, label: s.label, tokensIn: amountIn, solOut: preview.out > preview.feeLamports ? preview.out - preview.feeLamports : 0n }));
         patchItem(s.signature, { status: "paper", plan, preview });
       } else patchItem(s.signature, { status: "ready", plan, preview });
       notify(s);

@@ -3,11 +3,17 @@ import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { upstream } from "@/lib/server/upstream";
 import { jupQuote } from "@/lib/trade/jupiter";
 import { QuoteQuery } from "@/lib/trade/validate";
+import { getFee } from "@/lib/server/fees";
+import { cached } from "@/lib/market/cache";
+import { swapFeeLamports } from "@/lib/trade/swap-fee";
 
 /** Live Jupiter quote (mainnet). Read-only; nothing is signed or executed. */
 export const GET = route(async (req) => {
   enforceRateLimit(`quote:${clientIp(req)}`, 90, 60_000);
   const q = parseQuery(req, QuoteQuery);
   const quote = await upstream(() => jupQuote(q));
-  return ok({ quote, fetchedAt: new Date().toISOString() });
+  // The OZRAN fee this swap would carry (same rule the swap route applies), so it is shown before review.
+  const fee = await cached("fee:trading_bps:mainnet", 60_000, () => getFee("trading_bps", "mainnet"));
+  const lamports = fee.configured ? swapFeeLamports(quote, fee.bps) : 0n;
+  return ok({ quote, platformFee: lamports > 0n ? { lamports: lamports.toString(), bps: fee.bps } : null, fetchedAt: new Date().toISOString() });
 });

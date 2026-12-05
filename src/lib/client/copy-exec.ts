@@ -8,7 +8,8 @@ import { NATIVE_MINT } from "@/lib/solana/constants";
 
 type Wallet = Pick<WalletContextState, "publicKey" | "sendTransaction">;
 export type CopyPlan = { network: "devnet" | "mainnet"; side: "buy" | "sell"; mint: string; amountIn: bigint; slippageBps: number };
-export type CopyPreview = { amountIn: bigint; out: bigint; minOut: bigint; route: string; priceImpactPct: number | null };
+/** `feeLamports`: the OZRAN swap fee this copy would carry (Mainnet SOL pairs only, when enabled). */
+export type CopyPreview = { amountIn: bigint; out: bigint; minOut: bigint; route: string; priceImpactPct: number | null; feeLamports: bigint; feeBps: number };
 
 function b64ToBytes(b64: string) {
   const bin = atob(b64);
@@ -21,14 +22,14 @@ function b64ToBytes(b64: string) {
 export async function previewCopy(connection: Connection, p: CopyPlan): Promise<CopyPreview> {
   if (p.network === "mainnet") {
     const [inputMint, outputMint] = p.side === "buy" ? [NATIVE_MINT, p.mint] : [p.mint, NATIVE_MINT];
-    const r = await api<{ quote: { inAmount: string; outAmount: string; otherAmountThreshold: string; priceImpactPct?: string; routePlan: { swapInfo: { label: string } }[] } }>(`/api/trade/quote?inputMint=${inputMint}&outputMint=${outputMint}&amount=${p.amountIn}&slippageBps=${p.slippageBps}`);
-    return { amountIn: BigInt(r.quote.inAmount), out: BigInt(r.quote.outAmount), minOut: BigInt(r.quote.otherAmountThreshold), route: r.quote.routePlan.map((x) => x.swapInfo.label).join(" → ") || "Jupiter", priceImpactPct: r.quote.priceImpactPct != null && Number.isFinite(Number(r.quote.priceImpactPct)) ? Number(r.quote.priceImpactPct) * 100 : null };
+    const r = await api<{ platformFee?: { lamports: string; bps: number } | null; quote: { inAmount: string; outAmount: string; otherAmountThreshold: string; priceImpactPct?: string; routePlan: { swapInfo: { label: string } }[] } }>(`/api/trade/quote?inputMint=${inputMint}&outputMint=${outputMint}&amount=${p.amountIn}&slippageBps=${p.slippageBps}`);
+    return { amountIn: BigInt(r.quote.inAmount), out: BigInt(r.quote.outAmount), minOut: BigInt(r.quote.otherAmountThreshold), route: r.quote.routePlan.map((x) => x.swapInfo.label).join(" → ") || "Jupiter", priceImpactPct: r.quote.priceImpactPct != null && Number.isFinite(Number(r.quote.priceImpactPct)) ? Number(r.quote.priceImpactPct) * 100 : null, feeLamports: BigInt(r.platformFee?.lamports ?? "0"), feeBps: r.platformFee?.bps ?? 0 };
   }
   const [pool] = await findSolPools(connection, new PublicKey(p.mint));
   if (!pool) throw new Error("NO_DEVNET_POOL");
   const q = quoteExactIn(pool, p.side, p.amountIn, p.slippageBps);
   if (!q) throw new Error("NO_QUOTE");
-  return { amountIn: q.amountIn, out: q.out, minOut: q.minOut, route: "Raydium CPMM (Devnet)", priceImpactPct: q.priceImpactPct };
+  return { amountIn: q.amountIn, out: q.out, minOut: q.minOut, route: "Raydium CPMM (Devnet)", priceImpactPct: q.priceImpactPct, feeLamports: 0n, feeBps: 0 };
 }
 
 /** Builds the copy transaction for the user's own wallet, simulates it, and asks the wallet to sign. */

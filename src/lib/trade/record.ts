@@ -2,9 +2,11 @@ import "server-only";
 import { NATIVE_MINT } from "@/lib/solana/constants";
 
 type Bal = { accountIndex: number; mint: string; owner?: string; uiTokenAmount: { amount: string; decimals: number } };
+type ParsedIx = { programId: string; program?: string; parsed?: { type?: string; info?: { source?: string; destination?: string; lamports?: number } } };
 export type SwapTx = {
+  blockTime?: number | null;
   meta: { err: unknown; fee: number; preBalances: number[]; postBalances: number[]; preTokenBalances?: Bal[]; postTokenBalances?: Bal[] } | null;
-  transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[]; instructions: { programId: string }[] } };
+  transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[]; instructions: ParsedIx[] } };
 };
 
 export const JUPITER_PROGRAMS = new Set(["JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"]);
@@ -38,4 +40,16 @@ export function swapDeltas(tx: SwapTx, wallet: string) {
   const got = pick(1n);
   if (!spent || !got) return null;
   return { inputMint: spent[0], inAmount: -spent[1], outputMint: got[0], outAmount: got[1] };
+}
+
+const SYSTEM_PROGRAM = "11111111111111111111111111111111";
+
+/** Lamports `payer` sent to `treasury` in top-level System transfers of this transaction (the OZRAN swap fee). Pure. */
+export function feeTransferLamports(tx: SwapTx, payer: string, treasury: string) {
+  let total = 0n;
+  for (const ix of tx.transaction.message.instructions) {
+    const info = ix.parsed?.info;
+    if (ix.programId === SYSTEM_PROGRAM && ix.parsed?.type === "transfer" && info?.source === payer && info.destination === treasury && typeof info.lamports === "number") total += BigInt(info.lamports);
+  }
+  return total;
 }
