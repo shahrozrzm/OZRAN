@@ -1289,7 +1289,7 @@
       "httpsUrl": "必须是 https:// 地址",
       "imageSize": "图片不能超过 2 MB",
       "rejected": "你在钱包中拒绝了请求。",
-      "insufficient": "此钱包中的 SOL 不足以支付租金和费用。"
+      "insufficient": "此钱包在 {network} 上的 SOL 不足以支付租金和手续费。请确认钱包在上方所选网络上持有 SOL。"
     },
     "preview": "预览",
     "badges": {

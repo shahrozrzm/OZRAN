@@ -1289,7 +1289,7 @@
       "httpsUrl": "Must be an https:// URL",
       "imageSize": "Image must be 2 MB or smaller",
       "rejected": "You rejected the request in your wallet.",
-      "insufficient": "Not enough SOL in this wallet to pay for rent and fees."
+      "insufficient": "Not enough SOL in this wallet on {network} to pay for rent and fees. Make sure the wallet holds SOL on the network selected above."
     },
     "preview": "Preview",
     "badges": {

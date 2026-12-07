@@ -171,7 +171,7 @@ export function CreateWizard() {
         setPhase("error");
         return;
       }
-      setErr(/reject/i.test(m) ? t("errors.rejected") : m === "INSUFFICIENT_FUNDS" ? t("errors.insufficient") : m);
+      setErr(/reject/i.test(m) ? t("errors.rejected") : m === "INSUFFICIENT_FUNDS" ? t("errors.insufficient", { network: network === "mainnet" ? "Mainnet" : "Devnet" }) : m);
       setPhase("error");
     }
   }

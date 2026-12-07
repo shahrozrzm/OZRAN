@@ -8,6 +8,16 @@ import { haptic } from "@/components/providers/preferences-provider";
  * wallet — nothing is ever signed automatically), then polls for confirmation over HTTP.
  * Simulation runs first so the user is not asked to sign a transaction that would fail.
  */
+/**
+ * True when the simulation failed because the wallet cannot pay: too little SOL, or none at all on this
+ * network. A wallet with no SOL has no account yet, and the runtime reports that as InvalidAccountForFee
+ * or AccountNotFound rather than as a balance error.
+ */
+export function isFundsError(err: unknown, log: string) {
+  const e = JSON.stringify(err ?? "");
+  return /insufficient (funds|lamports)/i.test(log) || /InsufficientFunds|InvalidAccountForFee|AccountNotFound/.test(e);
+}
+
 export async function sendWithWallet(connection: Connection, wallet: Pick<WalletContextState, "publicKey" | "sendTransaction">, ixs: TransactionInstruction[], signers: Keypair[] = []) {
   if (!wallet.publicKey) throw new Error("WALLET_NOT_CONNECTED");
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
@@ -16,7 +26,7 @@ export async function sendWithWallet(connection: Connection, wallet: Pick<Wallet
   const sim = await connection.simulateTransaction(tx);
   if (sim.value.err) {
     const log = sim.value.logs?.slice(-4).join(" · ") ?? "";
-    const insufficient = /insufficient (funds|lamports)/i.test(log) || JSON.stringify(sim.value.err).includes("InsufficientFunds") || /0x1\b/.test(log);
+    const insufficient = isFundsError(sim.value.err, log) || /0x1\b/.test(log);
     throw new Error(insufficient ? "INSUFFICIENT_FUNDS" : `SIMULATION_FAILED: ${JSON.stringify(sim.value.err)} ${log}`);
   }
   const signature = await wallet.sendTransaction(tx, connection, { signers, preflightCommitment: "confirmed" });
@@ -47,7 +57,7 @@ export async function sendSerializedWithWallet(connection: Connection, wallet: P
   const sim = await connection.simulateTransaction(tx);
   if (sim.value.err) {
     const log = sim.value.logs?.slice(-3).join(" · ") ?? "";
-    throw new Error(/insufficient (funds|lamports)/i.test(log) ? "INSUFFICIENT_FUNDS" : `SIMULATION_FAILED: ${JSON.stringify(sim.value.err)} ${log}`);
+    throw new Error(isFundsError(sim.value.err, log) ? "INSUFFICIENT_FUNDS" : `SIMULATION_FAILED: ${JSON.stringify(sim.value.err)} ${log}`);
   }
   return wallet.sendTransaction(tx, connection, { signers, preflightCommitment: "confirmed" });
 }

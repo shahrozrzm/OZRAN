@@ -1289,7 +1289,7 @@
       "httpsUrl": "Debe ser una URL https://",
       "imageSize": "La imagen debe pesar 2 MB o menos",
       "rejected": "Rechazaste la solicitud en tu wallet.",
-      "insufficient": "No hay suficiente SOL en esta wallet para pagar la renta y las comisiones."
+      "insufficient": "Esta billetera no tiene suficiente SOL en {network} para pagar la renta y las comisiones. Asegúrate de tener SOL en la red seleccionada arriba."
     },
     "preview": "Vista previa",
     "badges": {
