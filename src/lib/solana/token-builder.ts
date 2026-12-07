@@ -12,6 +12,7 @@ import {
   createAssociatedTokenAccountIdempotentInstruction,
   createInitializeMetadataPointerInstruction,
   createInitializeMint2Instruction,
+  createMintToCheckedInstruction,
   createMintToInstruction,
   createSetAuthorityInstruction,
   getAssociatedTokenAddressSync,
@@ -73,7 +74,8 @@ export function buildCreateTokenInstructions(p: TokenPlan, keys: { wallet: Publi
   ix.push(SystemProgram.createAccount({ fromPubkey: wallet, newAccountPubkey: mint, space, lamports: rentLamports, programId }));
 
   if (p.program === "TOKEN_2022") {
-    ix.push(createInitializeMetadataPointerInstruction(mint, wallet, mint, programId));
+    // The pointer's authority could later redirect where metadata is read from, so "immutable" removes it too.
+    ix.push(createInitializeMetadataPointerInstruction(mint, p.immutableMetadata ? null : wallet, mint, programId));
     ix.push(createInitializeMint2Instruction(mint, p.decimals, wallet, freezeAuthority, programId));
     ix.push(createInitializeInstruction({ programId, metadata: mint, updateAuthority: wallet, mint, mintAuthority: wallet, name: p.name, symbol: p.symbol, uri: p.uri }));
     if (p.immutableMetadata) ix.push(createUpdateAuthorityInstruction({ programId, metadata: mint, oldAuthority: wallet, newAuthority: null }));
@@ -108,8 +110,31 @@ export function parseAmount(v: string, decimals: number): bigint | null {
   return BigInt(int + frac.padEnd(decimals, "0"));
 }
 
-/** Make metadata immutable (explicit user action): Metaplex isMutable=false, or Token-2022 update authority → none. */
-export function buildMakeImmutableInstruction(program: TokenPlan["program"], mint: PublicKey, wallet: PublicKey) {
-  if (program === "TOKEN_2022") return createUpdateAuthorityInstruction({ programId: TOKEN_2022_PROGRAM_ID, metadata: mint, oldAuthority: wallet, newAuthority: null });
-  return updateMetadataV2Instruction({ mint, updateAuthority: wallet, isMutable: false });
+/**
+ * Make metadata immutable (explicit user action): Metaplex isMutable=false; for Token-2022, the metadata update
+ * authority and the metadata-pointer authority both go to none (each only if still set).
+ */
+export function buildMakeImmutableInstructions(program: TokenPlan["program"], mint: PublicKey, wallet: PublicKey, held: { update: boolean; pointer: boolean } = { update: true, pointer: false }) {
+  if (program !== "TOKEN_2022") return [updateMetadataV2Instruction({ mint, updateAuthority: wallet, isMutable: false })];
+  const ixs: TransactionInstruction[] = [];
+  if (held.update) ixs.push(createUpdateAuthorityInstruction({ programId: TOKEN_2022_PROGRAM_ID, metadata: mint, oldAuthority: wallet, newAuthority: null }));
+  if (held.pointer) ixs.push(createSetAuthorityInstruction(mint, wallet, AuthorityType.MetadataPointer, null, [], TOKEN_2022_PROGRAM_ID));
+  return ixs;
+}
+
+export const U64_MAX = 18_446_744_073_709_551_615n;
+
+/**
+ * Mint more supply into the creator's own token account (explicit user action). Only possible while the wallet
+ * still holds the mint authority; MintToChecked makes the program check the decimals too.
+ */
+export function buildMintMoreInstructions(program: TokenPlan["program"], mint: PublicKey, wallet: PublicKey, amount: bigint, decimals: number, currentSupply: bigint) {
+  if (amount <= 0n) throw new Error("Amount must be positive");
+  if (currentSupply + amount > U64_MAX) throw new Error("Total supply would exceed the maximum");
+  const programId = program === "TOKEN_2022" ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID;
+  const ata = getAssociatedTokenAddressSync(mint, wallet, false, programId);
+  return [
+    createAssociatedTokenAccountIdempotentInstruction(wallet, ata, wallet, mint, programId),
+    createMintToCheckedInstruction(mint, ata, wallet, amount, decimals, [], programId),
+  ];
 }

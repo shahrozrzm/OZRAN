@@ -1361,7 +1361,8 @@
       "metadata_update": "Metadatos bloqueados",
       "swap": "Swap",
       "limit_order": "Orden límite",
-      "dca_order": "Compra recurrente (DCA)"
+      "dca_order": "Compra recurrente (DCA)",
+      "token_mint": "Suministro emitido"
     },
     "txStatus": {
       "PENDING": "Pendiente",
@@ -1391,7 +1392,20 @@
     "insufficient": "No hay suficiente SOL para pagar la comisión de red.",
     "editMetadata": "Editar metadatos",
     "editMetadataDesc": "Actualiza el JSON off-chain al que apunta la URI de metadatos de tu token. El nombre y el símbolo están on-chain y no se cambian aquí.",
-    "tradePool": "Operar / crear pool"
+    "tradePool": "Operar / crear pool",
+    "mintMore": {
+      "cta": "Emitir más",
+      "title": "Emitir suministro adicional",
+      "desc": "Los nuevos tokens {symbol} van a tu propia billetera. Solo la autoridad de emisión puede hacerlo.",
+      "amount": "Cantidad a emitir",
+      "newSupply": "Nuevo suministro total: {supply} {symbol}",
+      "warning": "Emitir más aumenta el suministro total y diluye a todos los titulares. Cualquiera puede verlo en la cadena.",
+      "confirm": "Emitir",
+      "done": "Emitido y verificado en la cadena",
+      "tooBig": "El suministro total superaría el máximo",
+      "fixed": "Autoridad de emisión revocada: el suministro nunca puede aumentar",
+      "authorityOnly": "Solo la billetera de la autoridad de emisión puede emitir más"
+    }
   },
   "trade": {
     "swapTitle": "Swap",

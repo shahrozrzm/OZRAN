@@ -65,6 +65,10 @@ export async function verifyTokenCreation(sig: string, e: ExpectedToken): Promis
     const md = m.extensions?.find((x) => x.extension === "tokenMetadata")?.state as { name: string; symbol: string; uri: string; updateAuthority: string | null } | undefined;
     if (!md || md.uri !== e.uri) return { status: "failed", reason: "Token metadata does not match" };
     if (e.immutableMeta && md.updateAuthority) return { status: "failed", reason: "Metadata is not immutable as requested" };
+    // Metadata must be the mint's own, and an immutable token must not keep a pointer authority that could redirect it.
+    const ptr = m.extensions?.find((x) => x.extension === "metadataPointer")?.state as { authority: string | null; metadataAddress: string | null } | undefined;
+    if (!ptr || ptr.metadataAddress !== e.mint) return { status: "failed", reason: "Metadata pointer does not point to the mint" };
+    if (e.immutableMeta && ptr.authority) return { status: "failed", reason: "Metadata pointer can still be changed" };
     ({ name, symbol } = md);
   } else {
     const r = await rpc<{ value: { data: [string, string] } | null }>(e.network, "getAccountInfo", [metadataPda(new PublicKey(e.mint)).toBase58(), { encoding: "base64", commitment: "confirmed" }]);

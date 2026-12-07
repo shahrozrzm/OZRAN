@@ -12,11 +12,15 @@ export async function readMintState(network: NetworkId, mint: string, program: "
   const info = acc.value?.data.parsed?.info;
   if (!info) return null;
   let updateAuthority: string | null = null;
+  let pointerAuthority: string | null = null;
   let isMutable = false;
   if (program === "TOKEN_2022") {
     const md = info.extensions?.find((e) => e.extension === "tokenMetadata")?.state as { updateAuthority?: string | null } | undefined;
+    const ptr = info.extensions?.find((e) => e.extension === "metadataPointer")?.state as { authority?: string | null; metadataAddress?: string | null } | undefined;
     updateAuthority = md?.updateAuthority ?? null;
-    isMutable = !!updateAuthority;
+    pointerAuthority = ptr?.authority ?? null;
+    // Metadata can still change if anyone can update it, or can repoint the mint to other metadata.
+    isMutable = !!updateAuthority || !!pointerAuthority || (ptr?.metadataAddress ?? mint) !== mint;
   } else {
     const r = await rpc<{ value: { data: [string, string] } | null }>(network, "getAccountInfo", [metadataPda(new PublicKey(mint)).toBase58(), { encoding: "base64", commitment: "confirmed" }]);
     if (r.value) {
@@ -25,5 +29,5 @@ export async function readMintState(network: NetworkId, mint: string, program: "
       isMutable = md.isMutable;
     }
   }
-  return { mintAuthority: info.mintAuthority, freezeAuthority: info.freezeAuthority, supply: info.supply, decimals: info.decimals, updateAuthority, isMutable };
+  return { mintAuthority: info.mintAuthority, freezeAuthority: info.freezeAuthority, supply: info.supply, decimals: info.decimals, updateAuthority: updateAuthority ?? pointerAuthority, isMutable, pointerAuthority, hasUpdateAuthority: !!updateAuthority };
 }

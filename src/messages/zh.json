@@ -1361,7 +1361,8 @@
       "metadata_update": "元数据已锁定",
       "swap": "兑换",
       "limit_order": "限价单",
-      "dca_order": "定投 (DCA)"
+      "dca_order": "定投 (DCA)",
+      "token_mint": "已增发"
     },
     "txStatus": {
       "PENDING": "待处理",
@@ -1391,7 +1392,20 @@
     "insufficient": "SOL 不足以支付网络费用。",
     "editMetadata": "编辑元数据",
     "editMetadataDesc": "更新代币元数据 URI 所指向的链下 JSON。名称和代号存储在链上，不会在此更改。",
-    "tradePool": "交易 / 创建池"
+    "tradePool": "交易 / 创建池",
+    "mintMore": {
+      "cta": "增发",
+      "title": "增发代币",
+      "desc": "新的 {symbol} 代币将发送到您自己的钱包。只有铸币权限持有者可以执行此操作。",
+      "amount": "增发数量",
+      "newSupply": "新的总供应量：{supply} {symbol}",
+      "warning": "增发会增加总供应量并稀释所有持有者。任何人都可以在链上看到。",
+      "confirm": "增发",
+      "done": "已增发并在链上验证",
+      "tooBig": "总供应量将超过上限",
+      "fixed": "铸币权限已撤销：供应量永远不会增加",
+      "authorityOnly": "只有铸币权限钱包可以增发"
+    }
   },
   "trade": {
     "swapTitle": "兑换",

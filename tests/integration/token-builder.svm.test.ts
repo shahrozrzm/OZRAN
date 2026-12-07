@@ -9,9 +9,9 @@ import { describe, expect, it, beforeAll } from "vitest";
 import { LiteSVM } from "litesvm";
 import { address, getTransactionDecoder, lamports } from "@solana/kit";
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
-import { getMint, unpackMint, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getTokenMetadata, AccountLayout, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { getMint, unpackMint, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getTokenMetadata, AccountLayout, getAssociatedTokenAddressSync, getMetadataPointerState, createInitializeMetadataPointerInstruction } from "@solana/spl-token";
 import { unpack as unpackTokenMetadata } from "@solana/spl-token-metadata";
-import { buildCreateTokenInstructions, buildRevokeAuthorityInstruction, mintAccountSize, type TokenPlan } from "@/lib/solana/token-builder";
+import { buildCreateTokenInstructions, buildMakeImmutableInstructions, buildMintMoreInstructions, buildRevokeAuthorityInstruction, mintAccountSize, type TokenPlan } from "@/lib/solana/token-builder";
 import { decodeMetadata, metadataPda, updateMetadataV2Instruction } from "@/lib/solana/metaplex";
 import { METADATA_PROGRAM_ID } from "@/lib/solana/constants";
 
@@ -54,11 +54,11 @@ const basePlan = (program: TokenPlan["program"]): TokenPlan => ({
   supplyBaseUnits: 1_000_000_000_000n, revokeMint: false, revokeFreeze: false, immutableMetadata: false,
 });
 
-function create(svm: LiteSVM, wallet: Keypair, plan: TokenPlan) {
+function create(svm: LiteSVM, wallet: Keypair, plan: TokenPlan, ixsFor?: (mint: Keypair, rent: number) => ReturnType<typeof buildCreateTokenInstructions>) {
   const mint = Keypair.generate();
   const { rentBytes } = mintAccountSize(plan, mint.publicKey, wallet.publicKey);
   const rent = Number(svm.minimumBalanceForRentExemption(BigInt(rentBytes)));
-  send(svm, buildCreateTokenInstructions(plan, { wallet: wallet.publicKey, mint: mint.publicKey }, rent), wallet, mint);
+  send(svm, ixsFor ? ixsFor(mint, rent) : buildCreateTokenInstructions(plan, { wallet: wallet.publicKey, mint: mint.publicKey }, rent), wallet, mint);
   const programId = plan.program === "TOKEN_2022" ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID;
   const acc = account(svm, mint.publicKey);
   const info = unpackMint(mint.publicKey, { data: acc.data, owner: acc.owner, lamports: Number(acc.lamports), executable: false }, programId);
@@ -128,5 +128,73 @@ describe("Token creation in LiteSVM — Token-2022 with metadata extension", () 
     expect(md.updateAuthority).toBeUndefined();
     expect(info.mintAuthority).toBeNull();
     expect(info.freezeAuthority).toBeNull();
+  });
+});
+
+describe("Token-2022 sizing, metadata pointer and minting more", () => {
+  let ctx: ReturnType<typeof setup>;
+  beforeAll(() => { ctx = setup(); });
+  const unpack = (acc: ReturnType<typeof account>, mint: PublicKey) => unpackMint(mint, { data: acc.data, owner: acc.owner, lamports: Number(acc.lamports), executable: false }, TOKEN_2022_PROGRAM_ID);
+
+  it.each([
+    ["maximum-length name, symbol and URI", { name: "N".repeat(32), symbol: "S".repeat(10), uri: "https://example.com/" + "u".repeat(180) }],
+    ["a multi-byte Unicode name", { name: "توکن آزمایشی ✓", symbol: "اوز" }],
+  ])("funds exactly the final account size for %s", (_l, o) => {
+    const plan = { ...basePlan("TOKEN_2022"), ...o };
+    const { mint, acc } = create(ctx.svm, ctx.wallet, plan);
+    const { rentBytes } = mintAccountSize(plan, mint.publicKey, ctx.wallet.publicKey);
+    expect(acc.data.length).toBe(rentBytes);
+    expect(acc.lamports).toBeGreaterThanOrEqual(ctx.svm.minimumBalanceForRentExemption(BigInt(acc.data.length)));
+  });
+
+  it("keeps the pointer on the mint, with the creator as authority unless metadata is immutable", () => {
+    const kept = create(ctx.svm, ctx.wallet, basePlan("TOKEN_2022"));
+    const p1 = getMetadataPointerState(unpack(kept.acc, kept.mint.publicKey))!;
+    expect(p1.metadataAddress?.toBase58()).toBe(kept.mint.publicKey.toBase58());
+    expect(p1.authority?.toBase58()).toBe(ctx.wallet.publicKey.toBase58());
+    const locked = create(ctx.svm, ctx.wallet, { ...basePlan("TOKEN_2022"), immutableMetadata: true });
+    const p2 = getMetadataPointerState(unpack(locked.acc, locked.mint.publicKey))!;
+    expect(p2.metadataAddress?.toBase58()).toBe(locked.mint.publicKey.toBase58());
+    expect(p2.authority).toBeNull();
+  });
+
+  it("locks a token made before this fix (pointer authority still held) by removing both authorities", () => {
+    const plan = basePlan("TOKEN_2022");
+    // The old builder: pointer authority = creator, metadata mutable.
+    const { mint } = create(ctx.svm, ctx.wallet, plan, (m, rent) => {
+      const ixs = buildCreateTokenInstructions(plan, { wallet: ctx.wallet.publicKey, mint: m.publicKey }, rent);
+      const i = ixs.findIndex((x) => x.programId.equals(TOKEN_2022_PROGRAM_ID));
+      ixs[i] = createInitializeMetadataPointerInstruction(m.publicKey, ctx.wallet.publicKey, m.publicKey, TOKEN_2022_PROGRAM_ID);
+      return ixs;
+    });
+    send(ctx.svm, buildMakeImmutableInstructions("TOKEN_2022", mint.publicKey, ctx.wallet.publicKey, { update: true, pointer: true }), ctx.wallet);
+    const acc = account(ctx.svm, mint.publicKey);
+    expect(getMetadataPointerState(unpack(acc, mint.publicKey))!.authority).toBeNull();
+    const md = unpackTokenMetadata(acc.data.subarray(acc.data.indexOf(Buffer.from("OZRAN Test")) - 4 - 64));
+    expect(md.updateAuthority).toBeUndefined();
+  });
+
+  it.each(["SPL_TOKEN", "TOKEN_2022"] as const)("mints more %s supply to the creator, and refuses once the authority is revoked", (program) => {
+    if (program === "SPL_TOKEN" && !hasMpl) return;
+    const { mint, programId } = create(ctx.svm, ctx.wallet, basePlan(program));
+    send(ctx.svm, buildMintMoreInstructions(program, mint.publicKey, ctx.wallet.publicKey, 500n, 6, 1_000_000_000_000n), ctx.wallet);
+    const after = account(ctx.svm, mint.publicKey);
+    expect(unpackMint(mint.publicKey, { data: after.data, owner: after.owner, lamports: 0, executable: false }, programId).supply).toBe(1_000_000_000_500n);
+    const ata = getAssociatedTokenAddressSync(mint.publicKey, ctx.wallet.publicKey, false, programId);
+    expect(AccountLayout.decode(account(ctx.svm, ata).data.subarray(0, AccountLayout.span)).amount).toBe(1_000_000_000_500n);
+    // Someone else cannot mint.
+    const other = Keypair.generate();
+    ctx.svm.airdrop(address(other.publicKey.toBase58()), lamports(1_000_000_000n));
+    expect(() => send(ctx.svm, buildMintMoreInstructions(program, mint.publicKey, other.publicKey, 1n, 6, 0n), other)).toThrow(/tx failed/);
+    // After revoking, nobody can mint.
+    send(ctx.svm, [buildRevokeAuthorityInstruction(program, mint.publicKey, ctx.wallet.publicKey, "mint")], ctx.wallet);
+    expect(() => send(ctx.svm, buildMintMoreInstructions(program, mint.publicKey, ctx.wallet.publicKey, 1n, 6, 0n), ctx.wallet)).toThrow(/tx failed/);
+  });
+
+  it("refuses wrong decimals and a supply overflow before anything is sent", () => {
+    const { mint } = create(ctx.svm, ctx.wallet, basePlan("TOKEN_2022"));
+    expect(() => send(ctx.svm, buildMintMoreInstructions("TOKEN_2022", mint.publicKey, ctx.wallet.publicKey, 1n, 9, 0n), ctx.wallet)).toThrow(/tx failed/);
+    expect(() => buildMintMoreInstructions("TOKEN_2022", mint.publicKey, ctx.wallet.publicKey, 2n, 6, 18_446_744_073_709_551_614n)).toThrow(/maximum/);
+    expect(() => buildMintMoreInstructions("TOKEN_2022", mint.publicKey, ctx.wallet.publicKey, 0n, 6, 0n)).toThrow(/positive/);
   });
 });

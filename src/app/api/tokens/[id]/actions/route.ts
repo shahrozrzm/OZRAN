@@ -6,6 +6,7 @@ import { rpc } from "@/lib/server/rpc";
 import { audit } from "@/lib/server/audit";
 import { zSignature } from "@/lib/server/validators";
 import { readMintState } from "@/lib/server/token-onchain";
+import { checkMintMore, type ParsedIx } from "@/lib/solana/mint-more";
 
 /**
  * Records a management action the user signed in their wallet. The server only records it after
@@ -14,11 +15,18 @@ import { readMintState } from "@/lib/server/token-onchain";
 export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
   const { user } = await requireActiveUser();
   const { id } = await params;
-  const { action, signature } = await parseJson(req, z.object({ action: z.enum(["revoke_mint", "revoke_freeze", "make_immutable"]), signature: zSignature }));
+  const body = await parseJson(req, z.discriminatedUnion("action", [
+    z.object({ action: z.enum(["revoke_mint", "revoke_freeze", "make_immutable"]), signature: zSignature }),
+    z.object({ action: z.literal("mint_more"), signature: zSignature, amount: z.string().regex(/^[1-9]\d{0,19}$/) }),
+  ]));
+  const { action, signature } = body;
   const token = await db.token.findFirst({ where: { id, creatorId: user.id } });
   if (!token) throw Errors.notFound("Token");
 
-  let tx: { meta: { err: unknown; fee: number } | null; transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[] } } } | null = null;
+  // One record per signature: a transaction already recorded (for this or any other token) is never counted again.
+  if (await db.transaction.findUnique({ where: { signature_network: { signature, network: token.network } } })) throw Errors.conflict("This transaction was already recorded");
+
+  let tx: { meta: { err: unknown; fee: number } | null; transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[]; instructions: ParsedIx[] } } } | null = null;
   for (let i = 0; i < 5 && !tx; i++) {
     tx = await rpc(token.network, "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
     if (!tx) await new Promise((r) => setTimeout(r, 2000));
@@ -30,13 +38,19 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   if (!owned.length || !keys.some((k) => k.pubkey === token.mint)) throw Errors.badRequest("Transaction does not belong to this token or your wallets");
 
   const state = await readMintState(token.network, token.mint, token.program);
-  const ok_ = !tx.meta?.err && state && (action === "revoke_mint" ? state.mintAuthority === null : action === "revoke_freeze" ? state.freezeAuthority === null : !state.isMutable);
+  let ok_: boolean;
+  if (body.action === "mint_more") {
+    // The chain must show a mint of exactly this amount to this token, signed by the mint authority from the user's wallets.
+    ok_ = !tx.meta?.err && !!state && checkMintMore(tx.transaction.message.instructions, { mint: token.mint, amount: body.amount, wallets: owned.map((w) => w.address) }) === null;
+  } else {
+    ok_ = !tx.meta?.err && !!state && (action === "revoke_mint" ? state.mintAuthority === null : action === "revoke_freeze" ? state.freezeAuthority === null : !state.isMutable);
+  }
   await db.transaction.upsert({
     where: { signature_network: { signature, network: token.network } },
     update: {},
-    create: { userId: user.id, network: token.network, signature, kind: action === "make_immutable" ? "metadata_update" : "authority_update", status: ok_ ? "CONFIRMED" : "FAILED", wallet: owned[0].address, feeLamports: BigInt(tx.meta?.fee ?? 0), meta: { mint: token.mint, action }, error: ok_ ? null : "On-chain state does not reflect the action" },
+    create: { userId: user.id, network: token.network, signature, kind: action === "make_immutable" ? "metadata_update" : action === "mint_more" ? "token_mint" : "authority_update", status: ok_ ? "CONFIRMED" : "FAILED", wallet: owned[0].address, feeLamports: BigInt(tx.meta?.fee ?? 0), meta: { mint: token.mint, action, ...(body.action === "mint_more" ? { amount: body.amount } : {}) }, error: ok_ ? null : "On-chain state does not reflect the action" },
   });
-  await audit({ action: `token.${action}`, category: "tx", actorId: user.id, targetType: "Token", targetId: token.id, meta: { signature, verified: !!ok_ } });
+  await audit({ action: `token.${action}`, category: "tx", actorId: user.id, targetType: "Token", targetId: token.id, meta: { signature, verified: !!ok_, ...(body.action === "mint_more" ? { amount: body.amount } : {}) } });
   if (!ok_) throw Errors.badRequest("The transaction did not change the on-chain state as expected");
   return ok({ verified: true, state });
 });

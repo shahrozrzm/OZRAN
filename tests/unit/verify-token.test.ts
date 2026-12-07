@@ -23,13 +23,16 @@ function metaplexAccount(uri: string, isMutable: boolean) {
 
 const expected = { network: "devnet" as const, wallet, mint, program: "SPL_TOKEN" as const, decimals: 6, supply: 1_000_000n, uri: URI, revokeMint: true, revokeFreeze: false, immutableMeta: false, fee: null };
 
-function setChain(o: { err?: unknown; mintAuthority?: string | null; freezeAuthority?: string | null; supply?: string; feePaid?: number; uri?: string; owner?: string; t22?: { updateAuthority: string | null } } = {}) {
+function setChain(o: { err?: unknown; mintAuthority?: string | null; freezeAuthority?: string | null; supply?: string; feePaid?: number; uri?: string; owner?: string; t22?: { updateAuthority: string | null; pointer?: { authority: string | null; metadataAddress: string | null } | null } } = {}) {
   responses.clear();
   const keys = [{ pubkey: wallet, signer: true }, { pubkey: mint, signer: true }, { pubkey: treasury, signer: false }];
   responses.set(`getTransaction:${SIG}`, { meta: { err: o.err ?? null, fee: 5000, preBalances: [10, 0, 100], postBalances: [5, 0, 100 + (o.feePaid ?? 0)] }, transaction: { message: { accountKeys: keys } } });
   responses.set(`getAccountInfo:${mint}`, { value: { owner: o.owner ?? (o.t22 ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID), data: { parsed: { type: "mint", info: {
     mintAuthority: o.mintAuthority === undefined ? null : o.mintAuthority, freezeAuthority: o.freezeAuthority === undefined ? wallet : o.freezeAuthority, decimals: 6, supply: o.supply ?? "1000000",
-    extensions: o.t22 ? [{ extension: "tokenMetadata", state: { name: "Test", symbol: "TST", uri: o.uri ?? URI, updateAuthority: o.t22.updateAuthority } }] : undefined,
+    extensions: o.t22 ? [
+      ...(o.t22.pointer === null ? [] : [{ extension: "metadataPointer", state: o.t22.pointer ?? { authority: o.t22.updateAuthority, metadataAddress: mint } }]),
+      { extension: "tokenMetadata", state: { name: "Test", symbol: "TST", uri: o.uri ?? URI, updateAuthority: o.t22.updateAuthority } },
+    ] : undefined,
   } } } } });
   responses.set(`getAccountInfo:${metadataPda(new PublicKey(mint)).toBase58()}`, metaplexAccount(o.uri ?? URI, true));
 }
@@ -81,6 +84,15 @@ describe("verifyTokenCreation", () => {
     await expect(verifyTokenCreation(SIG, { ...e, immutableMeta: true })).resolves.toMatchObject({ status: "failed" });
     setChain({ t22: { updateAuthority: null } });
     await expect(verifyTokenCreation(SIG, { ...e, immutableMeta: true })).resolves.toMatchObject({ status: "confirmed" });
+  });
+  it("rejects Token-2022 metadata pointing elsewhere, missing, or still re-pointable when immutable", async () => {
+    const e = { ...expected, program: "TOKEN_2022" as const };
+    setChain({ t22: { updateAuthority: wallet, pointer: { authority: wallet, metadataAddress: treasury } } });
+    await expect(verifyTokenCreation(SIG, e)).resolves.toMatchObject({ status: "failed", reason: expect.stringMatching(/pointer/) });
+    setChain({ t22: { updateAuthority: wallet, pointer: null } });
+    await expect(verifyTokenCreation(SIG, e)).resolves.toMatchObject({ status: "failed", reason: expect.stringMatching(/pointer/) });
+    setChain({ t22: { updateAuthority: null, pointer: { authority: wallet, metadataAddress: mint } } });
+    await expect(verifyTokenCreation(SIG, { ...e, immutableMeta: true })).resolves.toMatchObject({ status: "failed", reason: expect.stringMatching(/pointer/) });
   });
   it("rejects an account owned by the wrong program", async () => {
     setChain({ owner: TOKEN_2022_PROGRAM_ID });

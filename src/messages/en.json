@@ -1361,7 +1361,8 @@
       "metadata_update": "Metadata locked",
       "swap": "Swap",
       "limit_order": "Limit order",
-      "dca_order": "Recurring buy (DCA)"
+      "dca_order": "Recurring buy (DCA)",
+      "token_mint": "Supply minted"
     },
     "txStatus": {
       "PENDING": "Pending",
@@ -1391,7 +1392,20 @@
     "insufficient": "Not enough SOL to pay the network fee.",
     "editMetadata": "Edit metadata",
     "editMetadataDesc": "Updates the off-chain JSON your token's metadata URI points to. Name and symbol are on-chain and not changed here.",
-    "tradePool": "Trade / create pool"
+    "tradePool": "Trade / create pool",
+    "mintMore": {
+      "cta": "Mint more",
+      "title": "Mint additional supply",
+      "desc": "New {symbol} tokens go to your own wallet. Only the mint authority can do this.",
+      "amount": "Amount to mint",
+      "newSupply": "New total supply: {supply} {symbol}",
+      "warning": "Minting more increases the total supply and dilutes every holder. Anyone can see it on-chain.",
+      "confirm": "Mint",
+      "done": "Minted and verified on-chain",
+      "tooBig": "Total supply would exceed the maximum",
+      "fixed": "Mint authority revoked: supply can never increase",
+      "authorityOnly": "Only the mint authority's wallet can mint more"
+    }
   },
   "trade": {
     "swapTitle": "Swap",

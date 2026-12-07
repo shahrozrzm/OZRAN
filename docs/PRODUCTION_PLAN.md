@@ -201,3 +201,42 @@ Phases 0–3 and 6 together: about 2–3 weeks. Phase 5 is the largest piece and
 - Rent the Jupiter order programs open is allowed up to 0.02 SOL per order.
 - The browser check relies on RPC simulation through OZRAN's RPC proxy; a compromised server that also controls the RPC answers could defeat the outcome check, but not the structure check, which is local.
 - Devnet swaps are built in the browser (Raydium CPMM) and were already not server-built.
+
+### Phase 1 — Token creation proof and "Mint additional supply" (code done 2026-12-07; devnet run pending funds)
+
+**Finding fixed:** a Token-2022 token created with "immutable metadata" kept its **metadata-pointer authority**
+with the creator. That authority can point the mint at a different metadata account, so the metadata was not
+truly immutable. New tokens are created with no pointer authority when immutable is chosen; "Make immutable" in
+token management removes both authorities; the server verifier and the on-chain state reader now treat a held
+pointer authority (or a pointer to another account) as mutable.
+
+**Token-2022 sizing:** no bug. Pinned by new integration tests (max-length and Unicode metadata: account data length
+equals the funded size, rent-exempt).
+
+**What changed**
+
+| File | Change |
+|---|---|
+| `src/lib/solana/token-builder.ts` | Pointer authority none when immutable; `buildMakeImmutableInstructions` (update + pointer authority); `buildMintMoreInstructions` (idempotent ATA + `MintToChecked`, positive amount, u64 overflow guard); `U64_MAX`. |
+| `src/lib/solana/verify-token.ts` | Token-2022: pointer must point to the mint; immutable requires no pointer authority. |
+| `src/lib/server/token-onchain.ts` | `readMintState` returns `pointerAuthority`, `hasUpdateAuthority`; `isMutable` includes the pointer. |
+| `src/lib/solana/mint-more.ts` (new) | Pure check of a mint-more transaction: exactly one mint instruction, this token, exact amount, authority among the user's wallets. |
+| `src/app/api/tokens/[id]/actions/route.ts` | New `mint_more` action, recorded only after the chain shows the exact mint; any signature already recorded is refused (no replay or double counting). |
+| `src/components/tokens/token-manager.tsx` | "Mint more" in the supply card, only while the connected wallet holds the mint authority on-chain; dilution warning, new-supply preview; "supply fixed" when revoked. Make-immutable sends the pointer revocation when needed. |
+| `src/messages/*.json` | `tokens.mintMore.*`, `tokens.kinds.token_mint` (6 languages). |
+| `tests/integration/token-builder.svm.test.ts` | Sizing, pointer authority, locking an older token, mint more for SPL and Token-2022, refusal for another signer and after revoke, wrong decimals, overflow. |
+| `tests/unit/verify-token.test.ts`, `tests/unit/mint-more.test.ts` (new) | Pointer elsewhere / missing / re-pointable; mint-more adversarial cases (extra hidden mint, other token, wrong amount, foreign authority, fake program). |
+| `scripts/devnet-evidence.mts` (new) | Devnet-only evidence run with the real builders; refuses any other cluster. |
+
+**Evidence so far**
+- LiteSVM with the real SPL Token, Token-2022 and Metaplex programs: all new tests pass.
+- Devnet simulation (2026-12-07): 6 creation cases succeed with the exact 0.05 SOL fee (see section 1).
+- Vitest 132 passed, 1 skipped; Playwright 145 passed.
+
+**Pending:** the real devnet run. The devnet RPC faucet is closed, so the throwaway wallet
+`H8aUvGYQRtWvJdUGE7RQ4PcHXRHmqq8SmkuNBX4qnqxj` needs ~0.5 devnet SOL from https://faucet.solana.com. Then
+`npx tsx scripts/devnet-evidence.mts <keypair>` and the signatures go into `docs/EVIDENCE.md`.
+
+**Limitations**
+- Mint more always mints to the creator's own account (no other recipient), by design.
+- A creation submitted with the old builder in the minutes around this deploy, with immutable chosen on Token-2022, would now fail verification (its pointer authority is still held); the user can lock it from token management.

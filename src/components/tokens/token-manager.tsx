@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import { toast } from "sonner";
-import { ExternalLink, KeyRound, Layers, Lock, ScanSearch, ShieldCheck, Snowflake, FileLock2 } from "lucide-react";
+import { ExternalLink, KeyRound, Layers, Lock, Plus, ScanSearch, ShieldCheck, Snowflake, FileLock2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,7 +19,7 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
-import { buildMakeImmutableInstruction, buildRevokeAuthorityInstruction } from "@/lib/solana/token-builder";
+import { buildMakeImmutableInstructions, buildMintMoreInstructions, buildRevokeAuthorityInstruction, parseAmount, U64_MAX } from "@/lib/solana/token-builder";
 import { explorerUrl } from "@/lib/solana/constants";
 import { fromBaseUnits, timeAgo } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ type TokenRes = {
   token: { id: string; mint: string; network: "devnet" | "mainnet"; program: "SPL_TOKEN" | "TOKEN_2022"; decimals: number; name: string; symbol: string; creatorWallet: string; createSignature: string; createdAt: string; metadata: Meta | null };
   history: { id: string; signature: string; kind: string; status: string; createdAt: string }[];
 };
-type State = { mintAuthority: string | null; freezeAuthority: string | null; supply: string; decimals: number; updateAuthority: string | null; isMutable: boolean };
+type State = { mintAuthority: string | null; freezeAuthority: string | null; supply: string; decimals: number; updateAuthority: string | null; isMutable: boolean; pointerAuthority?: string | null; hasUpdateAuthority?: boolean };
 type Action = "revoke_mint" | "revoke_freeze" | "make_immutable";
 
 export function TokenManager({ id }: { id: string }) {
@@ -56,8 +56,10 @@ export function TokenManager({ id }: { id: string }) {
     setBusy(true);
     try {
       const mint = new PublicKey(token.mint);
-      const ix = action === "make_immutable" ? buildMakeImmutableInstruction(token.program, mint, wallet.publicKey) : buildRevokeAuthorityInstruction(token.program, mint, wallet.publicKey, action === "revoke_mint" ? "mint" : "freeze");
-      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, [ix]);
+      const ixs = action === "make_immutable"
+        ? buildMakeImmutableInstructions(token.program, mint, wallet.publicKey, { update: token.program !== "TOKEN_2022" || !!s?.hasUpdateAuthority, pointer: s?.pointerAuthority === me })
+        : [buildRevokeAuthorityInstruction(token.program, mint, wallet.publicKey, action === "revoke_mint" ? "mint" : "freeze")];
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
       await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
       await api(`/api/tokens/${token.id}/actions`, { method: "POST", json: { action, signature } });
       toast.success(t("actionDone"));
@@ -125,10 +127,15 @@ export function TokenManager({ id }: { id: string }) {
             <CardContent>
               <p className="font-display text-2xl font-semibold tabular">{s ? formatBase(s.supply, s.decimals, locale) : "—"} <span className="text-base text-fg-muted">{token.symbol}</span></p>
               <p className="mt-1 text-xs text-fg-subtle">{t("decimals", { n: token.decimals })}</p>
+              {s && (s.mintAuthority === null
+                ? <p className="mt-3 flex items-center gap-1 text-xs text-positive"><ShieldCheck className="size-3.5" /> {t("mintMore.fixed")}</p>
+                : s.mintAuthority === me && !wrongNetwork
+                  ? <MintMore token={token} supply={BigInt(s.supply)} onDone={() => { void st.refresh(); void refresh(); }} />
+                  : <p className="mt-3 text-xs text-fg-subtle">{t("mintMore.authorityOnly")}</p>)}
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle>{t("metadata")}</CardTitle>{s?.isMutable && s.updateAuthority === me && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>{tc("edit")}</Button>}</CardHeader>
+            <CardHeader><CardTitle>{t("metadata")}</CardTitle>{s?.isMutable && s.updateAuthority === me && (token.program !== "TOKEN_2022" || s.hasUpdateAuthority) && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>{tc("edit")}</Button>}</CardHeader>
             <CardContent className="space-y-2 text-sm">
               <p className="text-fg-muted">{token.metadata?.description || "—"}</p>
               {(["website", "twitter", "telegram", "discord"] as const).map((k) => token.metadata?.[k] && <a key={k} href={token.metadata[k]!} target="_blank" rel="noreferrer nofollow" className="block truncate text-accent hover:underline">{token.metadata[k]}</a>)}
@@ -164,6 +171,59 @@ export function TokenManager({ id }: { id: string }) {
         )}
       </Dialog>
       {editing && token.metadata && <MetadataEditor id={token.id} initial={token.metadata} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); void refresh(); }} />}
+    </>
+  );
+}
+
+/**
+ * Mint additional supply into the creator's own account. Shown only while the connected wallet holds the mint
+ * authority on-chain; the server records it only after reading the exact mint from the confirmed transaction.
+ */
+function MintMore({ token, supply, onDone }: { token: TokenRes["token"]; supply: bigint; onDone: () => void }) {
+  const t = useTranslations("tokens");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const { connection } = useConnection();
+  const wallet = useWallet();
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [busy, setBusy] = useState(false);
+  const base = amount ? parseAmount(amount, token.decimals) : null;
+  const tooBig = base != null && supply + base > U64_MAX;
+  const valid = base != null && base > 0n && !tooBig;
+
+  async function mint() {
+    if (!wallet.publicKey || !valid) return;
+    setBusy(true);
+    try {
+      const ixs = buildMintMoreInstructions(token.program, new PublicKey(token.mint), wallet.publicKey, base!, token.decimals, supply);
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
+      await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
+      await api(`/api/tokens/${token.id}/actions`, { method: "POST", json: { action: "mint_more", signature, amount: base!.toString() } });
+      toast.success(t("mintMore.done"));
+      setOpen(false); setAmount(""); onDone();
+    } catch (e) {
+      const m = (e as Error).message;
+      toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m);
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <>
+      <Button className="mt-4" size="sm" variant="secondary" onClick={() => setOpen(true)} data-testid="mint-more"><Plus /> {t("mintMore.cta")}</Button>
+      <Dialog open={open} onOpenChange={(o) => !busy && setOpen(o)}>
+        <DialogContent title={t("mintMore.title")} description={t("mintMore.desc", { symbol: token.symbol })}>
+          <Field label={t("mintMore.amount")} error={tooBig ? t("mintMore.tooBig") : undefined}>
+            <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" data-testid="mint-more-amount" />
+          </Field>
+          {valid && <p className="mt-3 text-sm text-fg-muted">{t("mintMore.newSupply", { supply: formatBase((supply + base!).toString(), token.decimals, locale), symbol: token.symbol })}</p>}
+          <Notice tone="warning" className="mt-4">{t("mintMore.warning")}</Notice>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button variant="secondary" disabled={busy} onClick={() => setOpen(false)}>{tc("cancel")}</Button>
+            <Button loading={busy} disabled={!valid} onClick={mint} data-testid="mint-more-confirm">{t("mintMore.confirm")}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
