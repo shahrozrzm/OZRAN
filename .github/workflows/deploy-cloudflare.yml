@@ -41,6 +41,15 @@ jobs:
       - name: Install
         if: env.HAS_TOKEN == 'true'
         run: npm ci
+      - name: Checks (types, lint, translations, unit and integration tests)
+        # Nothing reaches production, and no production migration runs, unless every check passes.
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          npx prisma migrate deploy
+          npx tsc --noEmit
+          npx eslint .
+          npx tsx scripts/check-i18n.ts
+          npx vitest run
       - name: Migrate production database (optional)
         # Applies pending Prisma migrations to the live database before the new code goes out.
         # Set the PRODUCTION_DATABASE_URL secret to the direct (non-pooler) connection string to enable.

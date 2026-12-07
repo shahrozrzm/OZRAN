@@ -168,3 +168,36 @@ Phases 0–3 and 6 together: about 2–3 weeks. Phase 5 is the largest piece and
 1. Approve phases 0–3 to start (no architecture change).
 2. Launchpad: may a creator cancel after the soft cap? (Recommended: no.) Add a guardian pause? (Recommended: contributions-only, optional per sale.)
 3. Copy trading: proceed to the Phase 4 design document? Custom program, or evaluate an existing audited policy wallet first?
+
+---
+
+## 6. Progress log
+
+### Phase 0 — Safety net (done, 2026-12-07)
+
+**What changed**
+
+| File | Change |
+|---|---|
+| `.github/workflows/deploy-cloudflare.yml` | New "Checks" step: migrations on the throwaway DB, `tsc`, `eslint`, i18n check, `vitest run`. It runs **before** the production migration and the deploy, so a failing check ships nothing. |
+| `src/lib/solana/inspect-tx.ts` (new) | Pure rules for server-built transactions: fee payer, program allowlist, SOL transfers only to the user's own wrapped-SOL account or the disclosed fee (exact amount, once), no approve / transfer / authority / burn / foreign close, no System assign / allocate, priority fee cap (0.01 SOL); balance-delta and quote-slippage checks; exact instruction comparison. |
+| `src/lib/client/verify-server-tx.ts` (new) | Browser glue: resolves lookup tables, runs the rules, simulates the exact bytes and compares the user's balance changes with what they confirmed. `verifySwapTx`, `verifyOrderTx`, `verifyCancelTx`, `verifyRebuilt`. |
+| `src/lib/client/verify-vault-tx.ts` (new) | Rebuilds Squads create / propose / vote instructions in the browser and requires an exact match; execute must be exactly one Squads execute for the chosen proposal. |
+| `src/components/trade/swap-panel.tsx`, `limit-panel.tsx`, `dca-panel.tsx`, `copy-trade.tsx`, `copy-bot.tsx`, `src/lib/client/copy-exec.ts` | Every server-built transaction is checked before the wallet is asked to sign. A refusal shows the reason and signs nothing. |
+| `src/components/vaults/vault-list.tsx`, `vault-detail.tsx` | Same, for vault create / propose / approve / reject / execute. |
+| `src/messages/*.json` | `trade.busy.checking`, `trade.txRejected`, `vaults.txRejected` in 6 languages. |
+| `tests/unit/inspect-tx.test.ts` (new) | 22 adversarial tests: hidden transfer, undisclosed / inflated / duplicated fee, approve, token transfer, owner hand-over, foreign close, assign, allocate, foreign-owned account, unknown program, huge priority fee, output not delivered, over-spend, SOL drain on a token trade, loose slippage, exact-out, changed vault member / threshold / recipient / amount, vote on another proposal, extra instruction, other fee payer. |
+
+**Evidence**
+- Real mainnet Jupiter transactions (unsigned, simulation only, built for a public wallet that holds funds) on 2026-12-07:
+  - honest swap SOL→USDC and USDC→SOL, limit orders in both directions and a DCA order all **passed**;
+  - the same swaps with a hidden transfer, an inflated fee, or an output demand above what the route delivers were **rejected**;
+  - a DCA order with its program not allowed was **rejected**.
+- `tsc`, `eslint`, i18n: clean. Vitest: 116 passed, 1 skipped. Playwright: 145 passed.
+
+**Limitations**
+- Order cancellation (limit / DCA) is checked by structure and "nothing but fees leaves the wallet", but no real cancel transaction could be built in this review (it needs an existing order).
+- The OZRAN fee treasury address comes from the same server as the transaction; the amount is bounded to the disclosed fee, but not the destination.
+- Rent the Jupiter order programs open is allowed up to 0.02 SOL per order.
+- The browser check relies on RPC simulation through OZRAN's RPC proxy; a compromised server that also controls the RPC answers could defeat the outcome check, but not the structure check, which is local.
+- Devnet swaps are built in the browser (Raydium CPMM) and were already not server-built.

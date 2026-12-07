@@ -67,6 +67,7 @@ const bookKey = (network: string) => `ozran.copyBot.paper.${network}`;
  */
 export function CopyBot({ signals, network, running, onRunningChange }: { signals: BotSignalIn[] | undefined; network: "devnet" | "mainnet"; running: boolean; onRunningChange: (on: boolean) => void }) {
   const t = useTranslations("copyTrade.bot");
+  const tt = useTranslations("trade");
   const locale = useLocale();
   const wallet = useWallet();
   const { connection } = useConnection();
@@ -190,20 +191,22 @@ export function CopyBot({ signals, network, running, onRunningChange }: { signal
   }, [signals, running, cfg, prepare]);
 
   async function approve(it: Item) {
-    if (!it.plan) return;
+    if (!it.plan || !it.preview) return;
     // A prepared order goes stale too: re-check its age at the moment of approval.
     if (it.s.blockTime != null && Date.now() / 1000 - it.s.blockTime > cfg.maxAgeSec) return patchItem(it.s.signature, { status: "skipped", reason: "stale" });
     if (it.plan.side === "buy" && capBuy(it.plan.amountIn, spentToday("live"), cfg) !== it.plan.amountIn) return patchItem(it.s.signature, { status: "skipped", reason: "cap" });
     patchItem(it.s.signature, { status: "sending" });
     try {
-      const r = await executeCopy(connection, wallet, it.plan);
+      const r = await executeCopy(connection, wallet, it.plan, it.preview);
       if (it.plan.side === "buy") { addSpent("live", it.plan.amountIn); setSpent(spentToday("live")); }
       patchItem(it.s.signature, { status: "sent", signature: r.signature });
       toast.success(r.confirmed ? t("sent") : t("pending"));
     } catch (e) {
       const m = (e as Error).message;
-      patchItem(it.s.signature, { status: /reject/i.test(m) ? "ready" : "failed", error: /reject/i.test(m) ? undefined : m });
-      toast.error(/reject/i.test(m) ? t("rejected") : m);
+      // The user declining in the wallet leaves the order ready; OZRAN's own check refusing it marks it failed with the reason.
+      const declined = !m.startsWith("TX_REJECTED: ") && /reject/i.test(m);
+      patchItem(it.s.signature, { status: declined ? "ready" : "failed", error: declined ? undefined : m.replace(/^TX_REJECTED: /, "") });
+      toast.error(m.startsWith("TX_REJECTED: ") ? tt("txRejected", { reason: m.slice(13) }) : declined ? t("rejected") : m);
     }
   }
 

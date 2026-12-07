@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useWallet } from "@solana/wallet-adapter-react";
-import { VersionedTransaction } from "@solana/web3.js";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
 import { ExternalLink, X } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +12,8 @@ import { EmptyState, ErrorState, Notice, Skeleton, Tabs, TabsList, TabsTrigger }
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
 import { TokenSelect, type TradeToken } from "./token-select";
-import { SOL, USDC, b64ToBytes } from "./swap-panel";
+import { SOL, USDC } from "./swap-panel";
+import { verifyCancelTx, verifyOrderTx } from "@/lib/client/verify-server-tx";
 import { useTokenBalance } from "./use-balance";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
@@ -32,6 +32,7 @@ export function LimitPanel() {
   const locale = useLocale();
   const { network, setNetwork, mainnetEnabled } = useNetwork();
   const wallet = useWallet();
+  const { connection } = useConnection();
   const [sell, setSell] = useState<TradeToken>(SOL);
   const [buy, setBuy] = useState<TradeToken>(USDC);
   const [amount, setAmount] = useState("");
@@ -60,8 +61,11 @@ export function LimitPanel() {
   const diff = market && Number(price) > 0 ? ((Number(price) - market) / market) * 100 : null;
 
   async function signAndExecute(b64: string, requestId: string, kind: "create" | "cancel", order?: string) {
-    const vtx = VersionedTransaction.deserialize(b64ToBytes(b64));
     if (!wallet.signTransaction) throw new Error(t("walletCannotSign"));
+    // Checked in this browser before signing: only Jupiter's limit program, and no more than the amount entered leaves the wallet.
+    const vtx = kind === "create"
+      ? await verifyOrderTx(connection, { b64, wallet: owner!, kind: "limit", inputMint: sell.mint, amount: making! })
+      : await verifyCancelTx(connection, { b64, wallet: owner!, kind: "limit" });
     const signed = await wallet.signTransaction(vtx);
     const bytes = signed.serialize();
     let bin = ""; for (const x of bytes) bin += String.fromCharCode(x);
@@ -78,7 +82,7 @@ export function LimitPanel() {
       setAmount(""); void orders.refresh(); void bal.refresh();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(/reject/i.test(m) ? t("rejected") : m);
+      toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m);
     } finally { setBusy(false); }
   }
 
@@ -88,7 +92,7 @@ export function LimitPanel() {
       const r = await api<{ transaction: string; requestId: string }>("/api/trade/limit/cancel", { method: "POST", json: { wallet: owner, order: o.orderKey } });
       await signAndExecute(r.transaction, r.requestId, "cancel", o.orderKey);
       toast.success(t("orderCancelled")); void orders.refresh();
-    } catch (e) { const m = (e as Error).message; toast.error(/reject/i.test(m) ? t("rejected") : m); }
+    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m); }
   }
 
   if (network !== "mainnet") {

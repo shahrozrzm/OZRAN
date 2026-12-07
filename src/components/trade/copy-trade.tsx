@@ -245,15 +245,15 @@ function CopyDialog({ signal, network, onClose }: { signal: Signal | null; netwo
   }, [connection, network, signal?.signature, amount]);
 
   async function run() {
-    if (!plan) return;
+    if (!plan || !preview) return;
     setBusy("sign");
     try {
-      const r = await executeCopy(connection, wallet, plan);
+      const r = await executeCopy(connection, wallet, plan, preview);
       toast.success(r.confirmed ? t("copied") : t("pending"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", r.signature, network), "_blank") } });
       onClose();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m === "NO_DEVNET_POOL" ? t("noDevnetPool") : m);
+      toast.error(m.startsWith("TX_REJECTED: ") ? tt("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m === "NO_DEVNET_POOL" ? t("noDevnetPool") : m);
     } finally { setBusy(null); }
   }
 

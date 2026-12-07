@@ -1427,7 +1427,8 @@
       "building": "正在构建交易…",
       "signing": "请在钱包中批准…",
       "confirming": "确认中…",
-      "recording": "记录中…"
+      "recording": "记录中…",
+      "checking": "正在检查交易…"
     },
     "swapDone": "兑换已在链上确认",
     "view": "查看",
@@ -1533,7 +1534,8 @@
       "mainnetOnly": "定投通过 Jupiter 运行，仅支持主网。"
     },
     "ozranFee": "OZRAN 费用（{pct}%）",
-    "feeNote": "在同一笔交易中作为单独转账发送至 OZRAN 金库。"
+    "feeNote": "在同一笔交易中作为单独转账发送至 OZRAN 金库。",
+    "txRejected": "OZRAN 在签名前拦截了此交易，因为它与您确认的内容不符：{reason}。未签署任何内容。"
   },
   "portfolio": {
     "title": "资产组合",
@@ -1662,7 +1664,8 @@
     "linkFirst": "请先将此钱包关联到你的账户：钱包会请你签署一条简短消息。",
     "linkNote": "此钱包尚未关联到你的账户。继续后，钱包会先请你签署一条简短的关联消息（不是交易）。",
     "stillConfirming": "网络较慢，仍在等待确认…",
-    "registerLater": "金库已在链上创建，地址为 {address}，但保存到列表失败。稍后可通过“导入”使用此地址添加。"
+    "registerLater": "金库已在链上创建，地址为 {address}，但保存到列表失败。稍后可通过“导入”使用此地址添加。",
+    "txRejected": "OZRAN 在签名前拦截了此金库交易，因为它与您输入的内容不符：{reason}。未签署任何内容。"
   },
   "launchpad": {
     "pages": {

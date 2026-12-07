@@ -1,8 +1,9 @@
 "use client";
-import { PublicKey, VersionedTransaction, type Connection } from "@solana/web3.js";
+import { PublicKey, type Connection } from "@solana/web3.js";
 import type { WalletContextState } from "@solana/wallet-adapter-react";
 import { api } from "@/lib/client/api";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { verifySwapTx } from "@/lib/client/verify-server-tx";
 import { buildSwapIxs, findSolPools, quoteExactIn } from "@/lib/solana/cpmm";
 import { NATIVE_MINT } from "@/lib/solana/constants";
 
@@ -10,13 +11,6 @@ type Wallet = Pick<WalletContextState, "publicKey" | "sendTransaction">;
 export type CopyPlan = { network: "devnet" | "mainnet"; side: "buy" | "sell"; mint: string; amountIn: bigint; slippageBps: number };
 /** `feeLamports`: the OZRAN swap fee this copy would carry (Mainnet SOL pairs only, when enabled). */
 export type CopyPreview = { amountIn: bigint; out: bigint; minOut: bigint; route: string; priceImpactPct: number | null; feeLamports: bigint; feeBps: number };
-
-function b64ToBytes(b64: string) {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
 
 /** Quote for the copy, from Jupiter (Mainnet) or the deepest Raydium CPMM SOL pool (Devnet). */
 export async function previewCopy(connection: Connection, p: CopyPlan): Promise<CopyPreview> {
@@ -32,13 +26,17 @@ export async function previewCopy(connection: Connection, p: CopyPlan): Promise<
   return { amountIn: q.amountIn, out: q.out, minOut: q.minOut, route: "Raydium CPMM (Devnet)", priceImpactPct: q.priceImpactPct, feeLamports: 0n, feeBps: 0 };
 }
 
-/** Builds the copy transaction for the user's own wallet, simulates it, and asks the wallet to sign. */
-export async function executeCopy(connection: Connection, wallet: Wallet, p: CopyPlan) {
+/**
+ * Builds the copy transaction for the user's own wallet, checks it against the preview the user saw (amount,
+ * slippage, OZRAN fee, simulated balances), and asks the wallet to sign.
+ */
+export async function executeCopy(connection: Connection, wallet: Wallet, p: CopyPlan, shown: CopyPreview) {
   if (!wallet.publicKey) throw new Error("WALLET_NOT_CONNECTED");
   if (p.network === "mainnet") {
     const [inputMint, outputMint] = p.side === "buy" ? [NATIVE_MINT, p.mint] : [p.mint, NATIVE_MINT];
-    const r = await api<{ transaction: string; lastValidBlockHeight: number }>("/api/trade/swap", { method: "POST", json: { inputMint, outputMint, amount: p.amountIn.toString(), slippageBps: p.slippageBps, wallet: wallet.publicKey.toBase58() } });
-    const signature = await wallet.sendTransaction(VersionedTransaction.deserialize(b64ToBytes(r.transaction)), connection, { maxRetries: 3 });
+    const r = await api<{ transaction: string; lastValidBlockHeight: number; quote: { inAmount: string; outAmount: string; otherAmountThreshold: string; slippageBps: number; swapMode?: string }; platformFee: { lamports: string; treasury: string } | null }>("/api/trade/swap", { method: "POST", json: { inputMint, outputMint, amount: p.amountIn.toString(), slippageBps: p.slippageBps, wallet: wallet.publicKey.toBase58() } });
+    const vtx = await verifySwapTx(connection, { b64: r.transaction, wallet: wallet.publicKey.toBase58(), inputMint, outputMint, amount: p.amountIn, slippageBps: p.slippageBps, quote: r.quote, platformFee: r.platformFee, shownFeeBps: shown.feeBps, shownMinOut: shown.minOut });
+    const signature = await wallet.sendTransaction(vtx, connection, { maxRetries: 3 });
     const ok = await waitForConfirmation(connection, signature, r.lastValidBlockHeight);
     if (ok) await api("/api/trade/record", { method: "POST", json: { signature } }).catch(() => {});
     return { signature, confirmed: ok };

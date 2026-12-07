@@ -1427,7 +1427,8 @@
       "building": "Construyendo la transacción…",
       "signing": "Aprueba en tu wallet…",
       "confirming": "Confirmando…",
-      "recording": "Registrando…"
+      "recording": "Registrando…",
+      "checking": "Comprobando la transacción…"
     },
     "swapDone": "Swap confirmado on-chain",
     "view": "Ver",
@@ -1533,7 +1534,8 @@
       "mainnetOnly": "Las compras recurrentes usan Jupiter, solo en Mainnet."
     },
     "ozranFee": "Comisión de OZRAN ({pct}%)",
-    "feeNote": "Se envía a la tesorería de OZRAN como transferencia aparte en la misma transacción."
+    "feeNote": "Se envía a la tesorería de OZRAN como transferencia aparte en la misma transacción.",
+    "txRejected": "OZRAN detuvo esta transacción antes de firmarla porque no coincidía con lo que confirmaste: {reason}. No se firmó nada."
   },
   "portfolio": {
     "title": "Portafolio",
@@ -1662,7 +1664,8 @@
     "linkFirst": "Primero vincula esta wallet a tu cuenta: tu wallet te pedirá firmar un mensaje breve.",
     "linkNote": "Esta wallet aún no está vinculada a tu cuenta. Al continuar, tu wallet te pedirá primero firmar un breve mensaje de vinculación (no es una transacción).",
     "stillConfirming": "La red va lenta; seguimos esperando la confirmación…",
-    "registerLater": "La bóveda se creó on-chain en {address}, pero no se pudo guardar en tu lista. Añádela más tarde con Importar usando esta dirección."
+    "registerLater": "La bóveda se creó on-chain en {address}, pero no se pudo guardar en tu lista. Añádela más tarde con Importar usando esta dirección.",
+    "txRejected": "OZRAN detuvo esta transacción de la bóveda antes de firmarla porque no coincidía con lo que introdujiste: {reason}. No se firmó nada."
   },
   "launchpad": {
     "pages": {

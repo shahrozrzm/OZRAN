@@ -1427,7 +1427,8 @@
       "building": "Building transaction…",
       "signing": "Approve in your wallet…",
       "confirming": "Confirming…",
-      "recording": "Recording…"
+      "recording": "Recording…",
+      "checking": "Checking the transaction…"
     },
     "swapDone": "Swap confirmed on-chain",
     "view": "View",
@@ -1533,7 +1534,8 @@
       "mainnetOnly": "Recurring buys run on Jupiter, which is on Mainnet only."
     },
     "ozranFee": "OZRAN fee ({pct}%)",
-    "feeNote": "Sent to the OZRAN treasury as a separate transfer in the same transaction."
+    "feeNote": "Sent to the OZRAN treasury as a separate transfer in the same transaction.",
+    "txRejected": "OZRAN stopped this transaction before signing because it did not match what you confirmed: {reason}. Nothing was signed."
   },
   "portfolio": {
     "title": "Portfolio",
@@ -1662,7 +1664,8 @@
     "linkFirst": "Link this wallet to your account first: your wallet will ask you to sign a short message.",
     "linkNote": "This wallet is not linked to your account yet. When you continue, your wallet first asks you to sign a short link message (not a transaction).",
     "stillConfirming": "The network is slow; still waiting for confirmation…",
-    "registerLater": "The vault was created on-chain at {address}, but saving it to your list failed. Add it later with Import using this address."
+    "registerLater": "The vault was created on-chain at {address}, but saving it to your list failed. Add it later with Import using this address.",
+    "txRejected": "OZRAN stopped this vault transaction before signing because it did not match what you entered: {reason}. Nothing was signed."
   },
   "launchpad": {
     "pages": {

@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { VersionedTransaction } from "@solana/web3.js";
 import { toast } from "sonner";
 import { AlertTriangle, ArrowDownUp, ExternalLink, Layers, RefreshCw, Repeat, Settings2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -19,6 +18,7 @@ import { useTokenBalance } from "./use-balance";
 import { DevnetTrade, PoolTrade } from "./devnet-trade";
 import { api } from "@/lib/client/api";
 import { waitForConfirmation } from "@/lib/client/send-tx";
+import { verifySwapTx } from "@/lib/client/verify-server-tx";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
 import { fromBaseUnits, cn } from "@/lib/utils";
@@ -73,7 +73,7 @@ export function SwapPanel() {
   const [quoting, setQuoting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [impactAck, setImpactAck] = useState(false);
-  const [busy, setBusy] = useState<null | "building" | "signing" | "confirming" | "recording">(null);
+  const [busy, setBusy] = useState<null | "building" | "checking" | "signing" | "confirming" | "recording">(null);
   const [lastSig, setLastSig] = useState<string | null>(null);
   const [confirmPref, setConfirmPref] = useState(true);
   const bal = useTokenBalance(from.mint);
@@ -116,8 +116,10 @@ export function SwapPanel() {
     if (!wallet.publicKey || !validAmount) return;
     setBusy("building");
     try {
-      const r = await api<{ quote: Quote; transaction: string; lastValidBlockHeight: number }>("/api/trade/swap", { method: "POST", json: { inputMint: from.mint, outputMint: to.mint, amount: base!.toString(), slippageBps: slippage, wallet: wallet.publicKey.toBase58() } });
-      const vtx = VersionedTransaction.deserialize(b64ToBytes(r.transaction));
+      const r = await api<{ quote: Quote; transaction: string; lastValidBlockHeight: number; platformFee: { lamports: string; treasury: string } | null }>("/api/trade/swap", { method: "POST", json: { inputMint: from.mint, outputMint: to.mint, amount: base!.toString(), slippageBps: slippage, wallet: wallet.publicKey.toBase58() } });
+      setBusy("checking");
+      // Checked in this browser before signing: amount, slippage, OZRAN fee and a simulation of what reaches the wallet.
+      const vtx = await verifySwapTx(connection, { b64: r.transaction, wallet: wallet.publicKey.toBase58(), inputMint: from.mint, outputMint: to.mint, amount: base!, slippageBps: slippage, quote: r.quote, platformFee: r.platformFee, shownFeeBps: platformFee?.bps ?? 0, shownMinOut: quote ? BigInt(quote.otherAmountThreshold) : undefined });
       setBusy("signing");
       const sig = await wallet.sendTransaction(vtx, connection, { maxRetries: 3 });
       setLastSig(sig);
@@ -129,7 +131,7 @@ export function SwapPanel() {
       setAmount(""); setConfirming(false); void bal.refresh();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(/reject/i.test(m) ? t("rejected") : m === "TX_FAILED" ? t("txFailed") : m === "TX_EXPIRED" ? t("txExpired") : m);
+      toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "TX_FAILED" ? t("txFailed") : m === "TX_EXPIRED" ? t("txExpired") : m);
     } finally { setBusy(null); }
   }
 

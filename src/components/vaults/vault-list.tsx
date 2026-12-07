@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { Keypair } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
 import { toast } from "sonner";
 import { Eye, Landmark, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -18,6 +18,7 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { sendSerializedWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { verifyVaultCreate } from "@/lib/client/verify-vault-tx";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { shortAddress, timeAgo } from "@/lib/utils";
 
@@ -80,7 +81,7 @@ function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenC
   const invalid = members.some((m) => m.trim() && !isValidSolanaAddress(m.trim()));
 
   const finish = (id: string) => { onOpenChange(false); onDone(); router.push(`/app/vaults/${id}`); };
-  const err = (e: unknown) => { const m = (e as Error).message; toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : /linked to your account/i.test(m) ? t("linkFirst") : m); };
+  const err = (e: unknown) => { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : /linked to your account/i.test(m) ? t("linkFirst") : m); };
 
   async function create() {
     if (!me) return;
@@ -89,6 +90,8 @@ function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenC
       await ensureLinked();
       const createKey = Keypair.generate();
       const r = await api<{ transaction: string; lastValidBlockHeight: number; multisig: string; creationFeeLamports: string }>("/api/vaults/build", { method: "POST", json: { action: "create", network, creator: me, createKey: createKey.publicKey.toBase58(), members: allMembers, threshold } });
+      // Rebuilt in this browser from the members and threshold entered: the server's transaction must match exactly.
+      await verifyVaultCreate(connection, r.transaction, { creator: new PublicKey(me), createKey: createKey.publicKey, members: allMembers.map((m) => new PublicKey(m)), threshold });
       const sig = await sendSerializedWithWallet(connection, wallet, r.transaction, [createKey]);
       const confirmed = await waitForConfirmation(connection, sig, r.lastValidBlockHeight, 120_000).catch(() => false);
       if (!confirmed) toast.info(t("stillConfirming"));

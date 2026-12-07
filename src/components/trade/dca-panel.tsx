@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useWallet } from "@solana/wallet-adapter-react";
-import { VersionedTransaction } from "@solana/web3.js";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
 import { ExternalLink, X } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +12,8 @@ import { EmptyState, ErrorState, Notice, Progress, Skeleton, Tabs, TabsList, Tab
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
 import { TokenSelect, type TradeToken } from "./token-select";
-import { SOL, USDC, b64ToBytes } from "./swap-panel";
+import { SOL, USDC } from "./swap-panel";
+import { verifyCancelTx, verifyOrderTx } from "@/lib/client/verify-server-tx";
 import { useTokenBalance } from "./use-balance";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
@@ -35,6 +35,7 @@ export function DcaPanel() {
   const locale = useLocale();
   const { network, setNetwork, mainnetEnabled } = useNetwork();
   const wallet = useWallet();
+  const { connection } = useConnection();
   const [sell, setSell] = useState<TradeToken>(USDC);
   const [buy, setBuy] = useState<TradeToken>(SOL);
   const [amount, setAmount] = useState("");
@@ -70,8 +71,11 @@ export function DcaPanel() {
   const valid = !!total && total > 0n && validCount && !!per && per > 0n && !insufficient && !tooSmall;
 
   async function signAndExecute(b64: string, requestId: string, kind: "create" | "cancel", order?: string) {
-    const vtx = VersionedTransaction.deserialize(b64ToBytes(b64));
     if (!wallet.signTransaction) throw new Error(tt("walletCannotSign"));
+    // Checked in this browser before signing: only Jupiter's recurring program, and no more than the total entered leaves the wallet.
+    const vtx = kind === "create"
+      ? await verifyOrderTx(connection, { b64, wallet: owner!, kind: "dca", inputMint: sell.mint, amount: total! })
+      : await verifyCancelTx(connection, { b64, wallet: owner!, kind: "dca" });
     const signed = await wallet.signTransaction(vtx);
     const bytes = signed.serialize();
     let bin = ""; for (const x of bytes) bin += String.fromCharCode(x);
@@ -88,7 +92,7 @@ export function DcaPanel() {
       setAmount(""); void orders.refresh(); void bal.refresh();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(/reject/i.test(m) ? tt("rejected") : m);
+      toast.error(m.startsWith("TX_REJECTED: ") ? tt("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? tt("rejected") : m);
     } finally { setBusy(false); }
   }
 
@@ -98,7 +102,7 @@ export function DcaPanel() {
       const r = await api<{ transaction: string; requestId: string }>("/api/trade/dca/cancel", { method: "POST", json: { wallet: owner, order: o.orderKey } });
       await signAndExecute(r.transaction, r.requestId, "cancel", o.orderKey);
       toast.success(t("cancelled")); void orders.refresh(); void bal.refresh();
-    } catch (e) { const m = (e as Error).message; toast.error(/reject/i.test(m) ? tt("rejected") : m); }
+    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? tt("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? tt("rejected") : m); }
   }
 
   if (network !== "mainnet") {
