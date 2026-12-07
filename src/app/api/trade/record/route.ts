@@ -23,7 +23,7 @@ export const POST = route(async (req) => {
 
   let tx: SwapTx | null = null;
   for (let i = 0; i < 6 && !tx; i++) {
-    tx = await rpc<SwapTx | null>("mainnet", "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
+    tx = await rpc<SwapTx | null>("mainnet", "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
     if (!tx) await new Promise((r) => setTimeout(r, 2000));
   }
   if (!tx) throw Errors.badRequest("Transaction not found yet. It will not be recorded until it is confirmed on-chain.");

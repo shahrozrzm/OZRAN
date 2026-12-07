@@ -29,7 +29,7 @@ ran and passed in this review. Anything else is marked "not verified".
 | Check | Result |
 |---|---|
 | Token-2022 + SPL creation, simulated on **devnet** with the real instruction builder (6 cases: basic, revoke-all + immutable, max-length name/URI, Unicode name) | **Verified (simulation):** all succeed; the final mint account size equals the funded size and is rent-exempt; treasury receives exactly 0.05 SOL |
-| Devnet token creation with fee, real transaction | **Verified:** one classic SPL + Metaplex creation paid the treasury on 2026-12-04 |
+| Devnet token creation with fee, real transaction | **Not verified.** Corrected 2026-12-07: the only creation in the treasury's devnet history (2026-12-04, SPL + Metaplex) was signed and paid by the treasury wallet itself, so no fee was charged (by design the treasury pays itself nothing). No fee-paying creation has been observed on any cluster |
 | Devnet Token-2022 creation, real transaction | **Not verified:** none found in the treasury's history |
 | Mainnet treasury `Er6D…n4o` | **0 transactions, 0 balance.** No mainnet token creation fee and no mainnet swap fee has ever been collected |
 | Launchpad program on devnet | **Verified:** deployed, executable, upgradeable loader |
@@ -240,3 +240,36 @@ equals the funded size, rent-exempt).
 **Limitations**
 - Mint more always mints to the creator's own account (no other recipient), by design.
 - A creation submitted with the old builder in the minutes around this deploy, with immutable chosen on Token-2022, would now fail verification (its pointer authority is still held); the user can lock it from token management.
+
+### Phase 2 — Trading verification (code done 2026-12-07; mainnet proof pending the owner's small tests)
+
+**Findings fixed**
+- **Version-1 transactions were silently skipped.** Mainnet now carries v1 transactions; every `getTransaction`
+  asked for `maxSupportedTransactionVersion: 0`, which makes the RPC refuse them. Copy-trade signals and wallet scans
+  dropped those trades without an error, and recording a user's own v1 transaction would have failed. All six calls
+  now accept version 1 (checked: the RPC returns the same parsed shape).
+- **The order execute endpoints would relay any signed transaction to Jupiter.** They now forward only transactions
+  whose top-level programs are the base programs plus that endpoint's Jupiter order program.
+- **Correction to section 1:** the 2026-12-04 devnet creation was paid by the treasury itself, so no fee was
+  charged. No fee-paying creation has been observed on any cluster yet.
+
+**What changed**
+
+| File | Change |
+|---|---|
+| `src/app/api/trade/record/route.ts`, `src/app/api/vaults/[id]/proposals/route.ts`, `src/app/api/tokens/[id]/actions/route.ts`, `src/lib/solana/verify-token.ts`, `src/lib/solana/scan-wallet.ts`, `src/lib/copy-trade/signals.ts` | Accept version-1 transactions. |
+| `src/lib/solana/inspect-tx.ts` | `topLevelPrograms` (static program ids of a signed message). |
+| `src/app/api/trade/limit/execute/route.ts`, `src/app/api/trade/dca/execute/route.ts` | Relay guard. |
+| `tests/unit/inject-fee.test.ts` (new) | Fee injection: exactly one appended transfer, route / blockhash / lookup tables unchanged, compute limit +1,000, foreign payer refused, missing lookup table fails closed, oversize falls back to no fee; treasury rent rule. |
+| `tests/e2e/trade.spec.ts` | Order execute refuses unsigned transactions, foreign programs and the other order program; limit create / cancel validation. |
+| `scripts/inspect-tx.mts` (new) | Read-only summary of any signature (status, programs, what the treasury received). |
+| `docs/EVIDENCE.md` (new) | Evidence register: simulations, devnet and mainnet transactions, and the five mainnet tests M1–M5 for the owner. |
+
+**Evidence:** Vitest 139 passed, 1 skipped; Playwright 148 passed. No mainnet trade through OZRAN yet: see
+`docs/EVIDENCE.md`, tests M1–M5.
+
+**Limitations**
+- Jupiter's own minimums (DCA 50 USD per order, at least 2 orders) make M4 cost ~100 USDC of capital (returned on
+  cancel, minus network fees).
+- If Jupiter starts returning version-1 swap transactions, `@solana/web3.js` 1.x cannot decode them; the client check
+  and the fee injection would then refuse the swap (fail closed) until the library is upgraded.

@@ -15,7 +15,7 @@ export async function leaderSignals(network: NetworkId, leader: string, limit = 
   const queue = sigs.filter((s) => !s.err);
   const worker = async () => {
     for (let s = queue.shift(); s; s = queue.shift()) {
-      const tx = await rpc<RawSwapTx | null>(network, "getTransaction", [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]).catch(() => null);
+      const tx = await rpc<RawSwapTx | null>(network, "getTransaction", [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]).catch(() => null);
       const sig = tx ? swapSignalFromTx(s.signature, tx, leader) : null;
       if (sig) out.push(sig);
     }

@@ -28,7 +28,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
 
   let tx: { meta: { err: unknown; fee: number } | null; transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[]; instructions: ParsedIx[] } } } | null = null;
   for (let i = 0; i < 5 && !tx; i++) {
-    tx = await rpc(token.network, "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
+    tx = await rpc(token.network, "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
     if (!tx) await new Promise((r) => setTimeout(r, 2000));
   }
   if (!tx) throw Errors.badRequest("Transaction not found yet. Refresh in a few seconds.");

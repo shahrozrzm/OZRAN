@@ -34,7 +34,7 @@ export type VerifyResult = { status: "confirmed"; feeLamports: number; name: str
  * metadata and compares them with what the user requested (including authority choices and fee).
  */
 export async function verifyTokenCreation(sig: string, e: ExpectedToken): Promise<VerifyResult> {
-  const tx = await rpc<ParsedTx | null>(e.network, "getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
+  const tx = await rpc<ParsedTx | null>(e.network, "getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
   if (!tx) return { status: "pending" };
   if (tx.meta?.err) return { status: "failed", reason: "Transaction failed on-chain" };
   const keys = tx.transaction.message.accountKeys;

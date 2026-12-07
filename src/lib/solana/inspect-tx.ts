@@ -181,3 +181,11 @@ export function sameInstructions(a: readonly TransactionInstruction[], b: readon
     return x.keys.every((k, j) => k.pubkey.equals(y.keys[j].pubkey));
   });
 }
+
+/**
+ * Server-side relay guard: the top-level programs of a signed versioned transaction (program ids are always static
+ * keys, so no lookup tables are needed). Used before forwarding a signed order to Jupiter.
+ */
+export function topLevelPrograms(message: { staticAccountKeys: PublicKey[]; compiledInstructions: { programIdIndex: number }[] }) {
+  return [...new Set(message.compiledInstructions.map((ix) => message.staticAccountKeys[ix.programIdIndex]?.toBase58() ?? "?"))];
+}

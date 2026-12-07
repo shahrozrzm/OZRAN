@@ -20,7 +20,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const { vault } = await loadVaultFor(user.id, (await params).id);
   if (!vault.multisig) throw Errors.badRequest("Not a multisig vault");
   const b = await parseJson(req, z.object({ signature: zSignature, transactionIndex: z.string().regex(/^\d{1,18}$/), recipient: zAddress, mint: zAddress.optional(), amount: zBaseAmount, category: zText(32).optional(), memo: zText(200).optional() }));
-  const tx = await rpc<{ meta: { err: unknown } | null; transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[] } } } | null>(vault.network, "getTransaction", [b.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
+  const tx = await rpc<{ meta: { err: unknown } | null; transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[] } } } | null>(vault.network, "getTransaction", [b.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
   if (!tx || tx.meta?.err) throw Errors.badRequest("Proposal transaction not confirmed");
   const pda = proposalPda(new PublicKey(vault.multisig), BigInt(b.transactionIndex)).toBase58();
   if (!tx.transaction.message.accountKeys.some((k) => k.pubkey === pda)) throw Errors.badRequest("Transaction did not create this proposal");

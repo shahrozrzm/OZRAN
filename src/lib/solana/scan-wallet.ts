@@ -148,7 +148,7 @@ export async function scanWalletTransactions(address: string, network: NetworkId
   const queue = [...sigs];
   const worker = async () => {
     for (let s = queue.shift(); s; s = queue.shift()) {
-      const tx = await rpc<RawTx | null>(network, "getTransaction", [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]).catch(() => null);
+      const tx = await rpc<RawTx | null>(network, "getTransaction", [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]).catch(() => null);
       out.push(tx ? classifyTx(s.signature, tx, address) : { signature: s.signature, blockTime: s.blockTime, success: !s.err, feeLamports: 0, kind: "unknown", solChange: 0, tokenChanges: [], programs: [] });
     }
   };
