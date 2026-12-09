@@ -1,0 +1,243 @@
+"use client";
+/**
+ * Automated copy trading with sells (Phase 5b): the user's own trading vault (program ozran-trading-vault, devnet).
+ * Every step that touches funds or permissions is a transaction the user signs in their own wallet. The executor can
+ * only swap inside the vault, within the limits the program enforces, and it never sells tokens the user deposited by
+ * hand. The user can pause, revoke or withdraw everything at any time; withdrawing is never blocked.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { PublicKey, type TransactionInstruction } from "@solana/web3.js";
+import { NATIVE_MINT, TOKEN_PROGRAM_ID, createCloseAccountInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { toast } from "sonner";
+import { ExternalLink, Loader2, Repeat, TriangleAlert } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Field, Input, Select } from "@/components/ui/input";
+import { Notice } from "@/components/ui/misc";
+import { WalletButton } from "@/components/shell/wallet-button";
+import { api } from "@/lib/client/api";
+import { useApi } from "@/lib/client/use-fetch";
+import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { explorerUrl } from "@/lib/solana/constants";
+import { parseAmount } from "@/lib/solana/token-builder";
+import { fromBaseUnits, shortAddress } from "@/lib/utils";
+import { AUTOMATION_DAYS, DEFAULT_AUTOMATION_DAYS } from "@/lib/swig/plan";
+import {
+  DEFAULT_DAILY_SELLS, MAX_DAILY_BUY_LAMPORTS, RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol,
+  buildSetExecutor, buildSetPaused, buildSetPolicy, buildWithdraw, decodePosition, decodeVault, positionAddress, vaultContext,
+  type VaultState,
+} from "@/lib/vault/program";
+
+type Exec = { id: string; side: string; mint: string; lamports: string; status: "PENDING" | "SKIPPED" | "SENT" | "CONFIRMED" | "FAILED"; reason: string | null; signature: string | null };
+type Auto = { enabled: boolean; lastRunAt: string | null; lastError: string | null; expiresAt: string | null };
+type Resp = { status: { available: boolean; executor: string | null; vaultProgram: string | null }; vault: { automation: Auto | null; executions: Exec[] } };
+type Holding = { mint: string; amount: bigint; decimals: number; cost: bigint | null };
+
+const sol = (v: string | bigint, locale: string) => Number(fromBaseUnits(v, 9)).toLocaleString(locale, { maximumFractionDigits: 4 });
+const TONE: Record<Exec["status"], "positive" | "negative" | "neutral" | "warning"> = { CONFIRMED: "positive", SENT: "warning", PENDING: "neutral", SKIPPED: "neutral", FAILED: "negative" };
+const MAX_TOKENS_PER_TX = 4;
+
+export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) {
+  const t = useTranslations("copyTrade.vault");
+  const ta = useTranslations("copyTrade.auto");
+  const locale = useLocale();
+  const wallet = useWallet();
+  const { connection } = useConnection();
+  const res = useApi<Resp>(`/api/copy-trade/automation?network=${network}`, { refreshMs: 30_000 });
+  const owner = wallet.publicKey;
+  const c = useMemo(() => (owner ? vaultContext(network, owner) : null), [owner, network]);
+  const [vault, setVault] = useState<VaultState | null | undefined>(undefined);
+  const [wsol, setWsol] = useState(0n);
+  const [holdings, setHoldings] = useState<Holding[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [amount, setAmount] = useState("0.1");
+  const [cap, setCap] = useState("0.5");
+  const [perTrade, setPerTrade] = useState("0.1");
+  const [days, setDays] = useState<number>(DEFAULT_AUTOMATION_DAYS);
+  const [sells, setSells] = useState(true);
+  const [sellsPerDay, setSellsPerDay] = useState(String(DEFAULT_DAILY_SELLS));
+  const [floorPct, setFloorPct] = useState("0");
+
+  const reload = useCallback(async () => {
+    if (!c) { setVault(undefined); return; }
+    const info = await connection.getAccountInfo(c.vault, "confirmed");
+    if (!info) { setVault(null); setWsol(0n); setHoldings([]); return; }
+    setVault(decodeVault(Uint8Array.from(info.data)));
+    const toks = await connection.getParsedTokenAccountsByOwner(c.vault, { programId: TOKEN_PROGRAM_ID }, "confirmed");
+    let w = 0n;
+    const hs: Holding[] = [];
+    for (const a of toks.value) {
+      const i = a.account.data.parsed.info as { mint: string; tokenAmount: { amount: string; decimals: number } };
+      const n = BigInt(i.tokenAmount.amount);
+      if (i.mint === NATIVE_MINT.toBase58()) { w = n; continue; }
+      if (n === 0n) continue;
+      const p = await connection.getAccountInfo(positionAddress(c.programId, c.vault, new PublicKey(i.mint)), "confirmed");
+      hs.push({ mint: i.mint, amount: n, decimals: i.tokenAmount.decimals, cost: p ? decodePosition(Uint8Array.from(p.data)).cost : null });
+    }
+    setWsol(w);
+    setHoldings(hs);
+  }, [c, connection]);
+
+  useEffect(() => {
+    let live = true;
+    const id = setTimeout(() => { reload().catch(() => { if (live) setVault(null); }); }, 0);
+    return () => { live = false; clearTimeout(id); };
+  }, [reload, network]);
+
+  const run = async (label: string, build: () => TransactionInstruction[], after?: () => Promise<unknown>) => {
+    setBusy(label);
+    try {
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, build());
+      await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      if (after) await after();
+      toast.success(ta("done"), { action: { label: ta("view"), onClick: () => window.open(explorerUrl("tx", signature, network), "_blank", "noopener") } });
+    } catch (e) {
+      toast.error((e as Error).message === "INSUFFICIENT_FUNDS" ? ta("noFunds") : (e as Error).message);
+    } finally {
+      setBusy(null);
+      await reload().catch(() => {});
+      res.refresh();
+    }
+  };
+
+  const st = res.data?.status;
+  const auto = res.data?.vault.automation;
+  const executor = st?.executor ? new PublicKey(st.executor) : null;
+  const lam = (v: string) => parseAmount(v, 9) ?? 0n;
+  const capL = lam(cap), perL = lam(perTrade), spd = Number(sellsPerDay), floor = Number(floorPct);
+  const formErr = capL <= 0n ? "capZero" : capL > MAX_DAILY_BUY_LAMPORTS ? "capTooHigh" : perL <= 0n || perL > capL ? "perTrade"
+    : sells && (!Number.isInteger(spd) || spd < 1 || spd > 50) ? "sellsPerDay" : !Number.isFinite(floor) || floor < 0 || floor > 100 ? "floor" : null;
+  const authorised = !!(vault && executor && vault.executor.equals(executor));
+  const running = !!(auto?.enabled && authorised && !vault?.paused);
+
+  const enable = () => api("/api/copy-trade/automation", { method: "POST", json: { kind: "vault", network, ownerWallet: owner!.toBase58(), days } });
+  const disable = () => api(`/api/copy-trade/automation?network=${network}&kind=vault`, { method: "DELETE" });
+  const turnOn = () => {
+    const nowSec = BigInt(Math.floor(Date.now() / 1000));
+    const policy = {
+      maxBuy: perL, dailyBuyCap: capL, dailySellCount: sells ? spd : 0, allowSells: sells,
+      expiresAt: nowSec + BigInt(days) * 86_400n, sellFloorBps: Math.round(floor * 100), mintRules: RULE_NO_FREEZE_AUTHORITY | RULE_NO_MINT_AUTHORITY,
+    };
+    return [buildSetPolicy(c!, owner!, policy), ...(authorised ? [] : [buildSetExecutor(c!, owner!, executor!)]), ...(vault?.paused ? [buildSetPaused(c!, owner!, false)] : [])];
+  };
+  const withdrawSol = (n: bigint) => {
+    const ownerWsol = getAssociatedTokenAddressSync(NATIVE_MINT, owner!);
+    // Withdraw WSOL to the owner's own WSOL account, then unwrap it to SOL.
+    return [...buildWithdraw(c!, owner!, NATIVE_MINT, n), createCloseAccountInstruction(ownerWsol, owner!, owner!)];
+  };
+  const withdrawAll = () => [
+    ...(wsol > 0n ? withdrawSol(wsol) : []),
+    ...holdings.slice(0, MAX_TOKENS_PER_TX).flatMap((h) => buildWithdraw(c!, owner!, new PublicKey(h.mint), h.amount)),
+  ];
+
+  if (!res.data || !st?.vaultProgram) return null; // not deployed on this network (mainnet): nothing to show
+
+  return (
+    <Card className="mb-6 p-4" data-testid="vault-automation">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Repeat className="size-4 text-accent" /> {t("title")}</h2>
+        {running ? <Badge tone="positive">{ta("running")}</Badge> : <Badge>{ta("off")}</Badge>}
+      </div>
+      <Notice tone="signal" className="mb-2">{t("explain")}</Notice>
+      <Notice tone="warning" icon={<TriangleAlert className="size-4" />} className="mb-3">{t("risk")}</Notice>
+
+      {!st.available ? <Notice tone="warning">{ta("unavailable")}</Notice> : !owner ? <WalletButton /> : vault === undefined ? <Loader2 className="size-4 animate-spin" /> : vault === null ? (
+        <Button disabled={!!busy} onClick={() => run("create", () => [buildCreateVault(c!, owner)])} data-testid="vault-create">
+          {busy === "create" && <Loader2 className="animate-spin" />} {t("create")}
+        </Button>
+      ) : (
+        <div className="space-y-4">
+          <dl className="grid grid-cols-2 gap-2 text-sm">
+            <dt className="text-fg-muted">{t("vault")}</dt>
+            <dd className="text-end"><a className="inline-flex items-center gap-1 hover:text-accent" href={explorerUrl("address", c!.vault.toBase58(), network)} target="_blank" rel="noopener noreferrer">{shortAddress(c!.vault.toBase58())} <ExternalLink className="size-3" /></a></dd>
+            <dt className="text-fg-muted">{ta("balance")}</dt><dd className="tabular text-end">{sol(wsol, locale)} SOL</dd>
+            {vault.policy.maxBuy > 0n && <>
+              <dt className="text-fg-muted">{ta("cap")}</dt><dd className="tabular text-end">{sol(vault.policy.dailyBuyCap, locale)} SOL</dd>
+              <dt className="text-fg-muted">{ta("perTrade")}</dt><dd className="tabular text-end">{sol(vault.policy.maxBuy, locale)} SOL</dd>
+              <dt className="text-fg-muted">{t("sells")}</dt><dd className="text-end">{vault.policy.allowSells ? t("sellsOn", { count: vault.policy.dailySellCount }) : t("sellsOff")}</dd>
+              <dt className="text-fg-muted">{t("floor")}</dt><dd className="text-end">{vault.policy.sellFloorBps ? `${vault.policy.sellFloorBps / 100}%` : t("floorOff")}</dd>
+              <dt className="text-fg-muted">{ta("until")}</dt><dd className="text-end">{new Date(Number(vault.policy.expiresAt) * 1000).toLocaleString(locale)}</dd>
+            </>}
+            {vault.paused && <><dt className="text-fg-muted">{t("state")}</dt><dd className="text-end">{t("paused")}</dd></>}
+            {auto && <><dt className="text-fg-muted">{ta("lastRun")}</dt><dd className="text-end">{auto.lastRunAt ? new Date(auto.lastRunAt).toLocaleString(locale) : "—"}</dd></>}
+          </dl>
+          {auto?.lastError && <Notice tone="negative">{auto.lastError}</Notice>}
+
+          <div className="flex flex-wrap items-end gap-2">
+            <Field label={ta("amount")} className="w-32"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+            <Button variant="secondary" disabled={!!busy || lam(amount) <= 0n} onClick={() => run("deposit", () => buildDepositSol(c!, owner, lam(amount)))}>{busy === "deposit" && <Loader2 className="animate-spin" />} {ta("deposit")}</Button>
+            <Button variant="secondary" disabled={!!busy || lam(amount) <= 0n || lam(amount) > wsol} onClick={() => run("withdraw", () => withdrawSol(lam(amount)))}>{busy === "withdraw" && <Loader2 className="animate-spin" />} {ta("withdraw")}</Button>
+            <Button variant="secondary" disabled={!!busy || (wsol === 0n && holdings.length === 0)} onClick={() => run("all", withdrawAll)} data-testid="vault-withdraw-all">{busy === "all" && <Loader2 className="animate-spin" />} {t("withdrawAll")}</Button>
+          </div>
+
+          {!running ? (
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <Field label={ta("capLabel")} className="w-32"><Input inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} /></Field>
+                <Field label={ta("perTradeLabel")} className="w-32"><Input inputMode="decimal" value={perTrade} onChange={(e) => setPerTrade(e.target.value)} /></Field>
+                <Field label={ta("runFor")} className="w-32">
+                  <Select value={days} onChange={(e) => setDays(Number(e.target.value))}>{AUTOMATION_DAYS.map((d) => <option key={d} value={d}>{ta("days", { count: d })}</option>)}</Select>
+                </Field>
+                <Field label={t("sells")} className="w-32">
+                  <Select value={sells ? "on" : "off"} onChange={(e) => setSells(e.target.value === "on")} data-testid="vault-sells"><option value="on">{t("copySells")}</option><option value="off">{t("buysOnly")}</option></Select>
+                </Field>
+                {sells && <Field label={t("sellsPerDay")} className="w-28"><Input inputMode="numeric" value={sellsPerDay} onChange={(e) => setSellsPerDay(e.target.value)} /></Field>}
+                {sells && <Field label={t("floorLabel")} className="w-28"><Input inputMode="decimal" value={floorPct} onChange={(e) => setFloorPct(e.target.value)} /></Field>}
+              </div>
+              {sells && <p className="text-xs text-fg-muted">{t("floorNote")}</p>}
+              {formErr && <p className="text-xs text-negative">{formErr === "sellsPerDay" || formErr === "floor" ? t(`err.${formErr}`) : ta(`err.${formErr}`)}</p>}
+              <Button disabled={!!busy || !!formErr || !executor} onClick={() => run("on", turnOn, enable)} data-testid="vault-turn-on">
+                {busy === "on" && <Loader2 className="animate-spin" />} {ta("turnOn")}
+              </Button>
+              <p className="text-xs text-fg-muted">{t("turnOnNote", { executor: executor ? shortAddress(executor.toBase58()) : "—" })}</p>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-end gap-2">
+              <Button variant="secondary" disabled={!!busy} onClick={() => run("pause", () => [buildSetPaused(c!, owner, true)], disable)}>{busy === "pause" && <Loader2 className="animate-spin" />} {ta("pause")}</Button>
+              <Button variant="danger" disabled={!!busy} onClick={() => run("revoke", () => [buildSetExecutor(c!, owner, PublicKey.default)], disable)}>{busy === "revoke" && <Loader2 className="animate-spin" />} {t("revoke")}</Button>
+            </div>
+          )}
+
+          {holdings.length > 0 && (
+            <div>
+              <h3 className="mb-1 text-sm font-medium">{t("positions")}</h3>
+              <ul className="space-y-1 text-sm">
+                {holdings.map((h) => (
+                  <li key={h.mint} className="flex items-center justify-between gap-2">
+                    <span className="tabular">
+                      {Number(fromBaseUnits(h.amount, h.decimals)).toLocaleString(locale, { maximumFractionDigits: 4 })} · {shortAddress(h.mint)}
+                      {h.cost != null && <span className="text-fg-muted"> · {t("cost", { sol: sol(h.cost, locale) })}</span>}
+                      {h.cost == null && <span className="text-fg-muted"> · {t("manual")}</span>}
+                    </span>
+                    <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`tok-${h.mint}`, () => buildWithdraw(c!, owner, new PublicKey(h.mint), h.amount))}>{ta("moveToWallet")}</Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {!!res.data.vault.executions.length && (
+            <div>
+              <h3 className="mb-1 text-sm font-medium">{ta("history")}</h3>
+              <ul className="space-y-1 text-xs">
+                {res.data.vault.executions.map((x) => (
+                  <li key={x.id} className="flex flex-wrap items-center gap-2">
+                    <Badge tone={TONE[x.status]}>{ta(`status.${x.status}`)}</Badge>
+                    <span>{x.side === "sell" ? t("sold") : t("bought")}</span>
+                    <span>{shortAddress(x.mint)}</span>
+                    {x.lamports !== "0" && <span className="tabular">{sol(x.lamports, locale)} SOL</span>}
+                    {x.reason && <span className="text-fg-muted">{x.reason}</span>}
+                    {x.signature && <a className="inline-flex items-center gap-1 hover:text-accent" href={explorerUrl("tx", x.signature, network)} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-3" /></a>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}

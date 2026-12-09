@@ -359,7 +359,7 @@ no SOL (the RPC faucet is closed; faucet.solana.com needs a person). Mainnet is 
 
 **Limitations:**
 - Latency: the scheduled job runs every minute, so a copied buy can lag the leader by one to two minutes.
-- Automated sells are not possible (Swig limits; see the evaluation). Sells: move tokens to your wallet, sell there. A plan for automated sells (Phase 5b, custom vault program) is in `AUTO_SELL_PLAN.md`, awaiting approval.
+- Automated sells are not possible (Swig limits; see the evaluation). Sells: move tokens to your wallet, sell there. Automated sells are built separately in Phase 5b (OZRAN's own trading vault, devnet): see `AUTO_SELL_PLAN.md`.
 - A leaked executor key can spend up to each user's cap per window into a route of its choosing (no output check
   on-chain). The server checks do not help against a stolen key; the cap and revocation do.
 - Swig's own upgrade authority remains a third-party trust assumption.

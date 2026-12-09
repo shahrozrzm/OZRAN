@@ -2517,6 +2517,10 @@
             "h": "Automated buys",
             "body": "If you turn on automated copy buys, OZRAN's executor key can spend SOL from your Swig smart wallet on buys, up to the daily cap you set, which the Solana program enforces. It cannot sell, withdraw or move your tokens. Automated buys copy someone else's trades with a delay and can lose money. If the executor key were stolen, up to your cap per period could be spent on worthless tokens. The Swig program is run and can be upgraded by a third party. You can withdraw your funds or revoke the role at any time. For now automated buys are available on Devnet only."
           },
+          "automationSells": {
+            "h": "Automated sells (trading vault)",
+            "body": "In the trading vault (Devnet test), OZRAN's executor can also sell tokens it bought for you, copying the share the leader sold. The program checks on-chain that every result comes back to your vault, within your caps and sell count. It never sells tokens you deposited yourself. The program cannot know a fair price for a new token: if the executor key were stolen, open positions could be sold at a bad price, down to your sell floor if you set one. The trading vault is OZRAN's own program and has not been audited."
+          },
           "multisig": {
             "h": "Multisig vaults",
             "body": "A Squads vault is only as safe as its members' keys and threshold. Losing enough member keys can lock funds permanently."
@@ -3137,6 +3141,37 @@
       "runFor": "Run for",
       "days": "{count, plural, one {# day} other {# days}}",
       "until": "Active until"
+    },
+    "vault": {
+      "title": "Automated buys and sells (trading vault, Devnet test)",
+      "explain": "Copy buys and sells from your own trading vault. You deposit SOL and sign the limits: a daily buy cap, a per-trade size, how many sells a day, an optional sell floor and an end date. OZRAN's executor can only swap inside your vault, and the program checks every trade on-chain: the result must come back to your vault, within your limits. It only sells tokens it bought for you, never tokens you put in yourself. You can pause, revoke or withdraw everything at any time. Devnet only: the program is not audited.",
+      "risk": "Remaining risk: the program cannot know a fair price for a new token. If the executor's key were stolen, the thief could buy up to your daily cap and sell your open positions at a bad price (at most down to your sell floor, if you set one). Nothing outside the vault can be touched, and you can always withdraw.",
+      "create": "Create my trading vault",
+      "vault": "Trading vault",
+      "sells": "Sells",
+      "sellsOn": "{count, plural, one {Copied (up to # a day)} other {Copied (up to # a day)}}",
+      "sellsOff": "Off (buys only)",
+      "floor": "Sell floor",
+      "floorOff": "Off",
+      "state": "State",
+      "paused": "Paused",
+      "withdrawAll": "Withdraw everything",
+      "copySells": "Copy sells",
+      "buysOnly": "Buys only",
+      "sellsPerDay": "Sells per day",
+      "floorLabel": "Sell floor (%)",
+      "floorNote": "Sell floor: never sell for less than this share of what the tokens cost (0 = off; follow the leader fully). A floor limits losses from a bad-price sale, but a real stop-loss below it is refused and you sell by hand.",
+      "turnOnNote": "One signature sets your limits and authorises executor {executor}. Your wallet shows the transaction before you sign.",
+      "revoke": "Revoke executor",
+      "positions": "Tokens in the vault",
+      "cost": "cost {sol} SOL",
+      "manual": "deposited by you (never sold automatically)",
+      "bought": "Buy",
+      "sold": "Sell",
+      "err": {
+        "sellsPerDay": "Sells per day must be a whole number from 1 to 50.",
+        "floor": "The sell floor must be between 0 and 100%."
+      }
     }
   },
   "alerts": {

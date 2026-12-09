@@ -21,6 +21,7 @@ import { explorerUrl } from "@/lib/solana/constants";
 import { useTokenBalance } from "./use-balance";
 import { CopyBot } from "./copy-bot";
 import { CopyAutomation } from "./copy-automation";
+import { VaultAutomation } from "./vault-automation";
 import { LeaderStats } from "./leader-stats";
 import { cn, fromBaseUnits, shortAddress, timeAgo } from "@/lib/utils";
 
@@ -63,6 +64,7 @@ export function CopyTrade() {
         <Notice tone="signal" className="mb-4" title={t("howTitle")}>{t("how")}</Notice>
         <CopyBot signals={signals.data?.signals} network={network} running={botOn} onRunningChange={setBotOn} />
         <CopyAutomation network={network} />
+        <VaultAutomation network={network} />
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Radio className="size-4 text-accent" /> {t("feed")}</h2>
           {signals.loading && <span className="text-xs text-fg-subtle">{t("refreshing")}</span>}

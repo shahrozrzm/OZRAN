@@ -21,6 +21,7 @@ covered here.
 | Limit order / DCA | Enabled | One created and cancelled order of each (M3, M4) |
 | Launchpad sales | **Disabled** (`LAUNCHPAD_MAINNET=false`) | Everything in sections 1–6 below |
 | Automated copy-trading buys (Swig) | **Refused in code** (`MAINNET_AUTOMATION_ALLOWED = false` in `src/lib/swig/config.ts`) | Devnet run with real signatures; audit of the executor service; legal review; a reviewed commit flipping the constant; then one small mainnet buy (M7) with `COPY_AUTOMATION_NETWORKS` including `mainnet` |
+| Automated buys **and sells** (trading vault, 5b) | **Not deployed on mainnet** (`VAULT_DEPLOYMENTS` has devnet only; the deploy workflow is devnet-only) and refused in code like 5a | Independent audit of `programs/ozran-trading-vault`; a Jupiter CPI route and mainnet-fork test; legal review; Squads multisig as upgrade authority and config admin; a reviewed commit adding the mainnet deployment |
 
 The treasury `Er6D2qSJnEwhyB93H8643j3Qd1Ayu3id8sQZcGyA4n4o` holds 0 SOL on mainnet. Send it about 0.01 SOL so that
 fee transfers into it are rent-exempt (the minimum is 890,880 lamports).

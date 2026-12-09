@@ -269,3 +269,27 @@ in the form); 5 sells per day by default; devnet deploy with the launchpad's dep
     `scripts/fetch-programs.ts`, run in LiteSVM with the real CPMM binary, driven by the same builders the server
     uses. It covers buys, the cap, replay, stale signals, sells (50%, then exit), position close, a hostile route,
     pause, and owner withdraw and close.
+- **S6 (done): UI.** `src/components/trade/vault-automation.tsx` on the copy-trade page. It is shown only where the
+  program is deployed (devnet).
+  - It lets the user:
+    - create the vault;
+    - deposit and withdraw SOL;
+    - **withdraw everything**;
+    - set the limits form (cap, per trade, days, copy sells or buys only, sells per day, sell floor), then turn it on
+      with **one signature** (policy + executor + resume);
+    - pause (on-chain and server) or revoke the executor;
+    - see the tokens, with cost for automated positions, labelled "deposited by you" for the rest, each with
+      "Move to my wallet";
+    - see the activity, with buy and sell sides.
+  - It shows the residual-risk banner from §4.2.
+  - Texts are in 6 locales, and the risk page has a new "Automated sells" section.
+  - Tests: e2e checks the API reports the devnet program and config and none on mainnet, refuses to enable without
+    server configuration, and validates input. Totals: Playwright 151 passed, Vitest 175 passed.
+- **S7 (blocked on the operator):** live devnet run. It needs:
+  - the `COPY_AUTOMATION_NETWORKS=devnet` variable;
+  - the `SWIG_EXECUTOR_KEY` secret (the same executor key serves both kinds);
+  - about 0.05 devnet SOL on the executor;
+  - a test wallet with devnet SOL to deposit;
+  - a leader on devnet trading a token with a CPMM pool.
+
+  No live result is claimed until signatures exist.

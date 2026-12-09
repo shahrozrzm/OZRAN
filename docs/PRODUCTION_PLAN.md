@@ -325,6 +325,20 @@ Swig evaluated from source (see `docs/TRADING_VAULT_DESIGN.md`, "Option B evalua
 
 Open decision for the owner: 5a (Swig, automated buys, one-click sells) or option A (custom program).
 
+### Phase 5b — automated sells with OZRAN's own trading vault (devnet, 2026-12-09)
+
+Plan approved by the owner ("موافق"): `docs/AUTO_SELL_PLAN.md`; the stage log is in its §10.
+- **S1–S3:** program `programs/ozran-trading-vault`. Tests: 7 unit, 7 program, and 7 against the real CPMM.
+- **S4:** deployed on devnet. Program `5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg`, config
+  `A7C6bFcHK2DgDSN9ff81N24PLWnE7gB5eKKtkhUht1RS`.
+- **S5:** server executor.
+- **S6:** UI card `src/components/trade/vault-automation.tsx`, in 6 locales, plus a risk-page section.
+
+Still open:
+- **S7:** a live devnet run of a copied buy and sell. It needs `COPY_AUTOMATION_NETWORKS=devnet`, the
+  `SWIG_EXECUTOR_KEY` secret and a funded executor.
+- Audit before any mainnet use.
+
 ### Phase 5a — automated copy-trading buys on Swig (code done 2026-12-09; devnet run pending funds)
 
 Approved by the owner. Built as described in `docs/TRADING_VAULT_DESIGN.md` §5a: Swig wallet owned by the user, a

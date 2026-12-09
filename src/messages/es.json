@@ -2517,6 +2517,10 @@
             "h": "Compras automáticas",
             "body": "Si activas las compras de copia automáticas, la clave ejecutora de OZRAN puede gastar SOL de tu billetera inteligente Swig en compras, hasta el límite diario que fijes, que el programa de Solana hace cumplir. No puede vender, retirar ni mover tus tokens. Las compras automáticas copian operaciones ajenas con retraso y pueden perder dinero. Si robaran la clave ejecutora, podría gastarse hasta tu límite por periodo en tokens sin valor. El programa Swig lo opera y puede actualizarlo un tercero. Puedes retirar tus fondos o revocar el rol en cualquier momento. Por ahora las compras automáticas solo están disponibles en Devnet."
           },
+          "automationSells": {
+            "h": "Ventas automáticas (bóveda de trading)",
+            "body": "En la bóveda de trading (prueba en Devnet), el ejecutor de OZRAN también puede vender tokens que compró para ti, copiando la parte que vendió el líder. El programa comprueba en la cadena que cada resultado vuelve a tu bóveda, dentro de tus topes y número de ventas. Nunca vende tokens que depositaste tú. El programa no puede conocer un precio justo para un token nuevo: si robaran la clave del ejecutor, las posiciones abiertas podrían venderse a mal precio, hasta tu suelo de venta si lo fijas. La bóveda de trading es un programa propio de OZRAN y no ha sido auditada."
+          },
           "multisig": {
             "h": "Bóvedas multifirma",
             "body": "Una bóveda de Squads es tan segura como las claves de sus miembros y su umbral. Perder suficientes claves de miembros puede bloquear los fondos para siempre."
@@ -3137,6 +3141,37 @@
       "runFor": "Durante",
       "days": "{count, plural, one {# día} other {# días}}",
       "until": "Activo hasta"
+    },
+    "vault": {
+      "title": "Compras y ventas automáticas (bóveda de trading, prueba en Devnet)",
+      "explain": "Copia compras y ventas desde tu propia bóveda de trading. Depositas SOL y firmas los límites: tope diario de compra, tamaño por operación, ventas por día, un suelo de venta opcional y una fecha de fin. El ejecutor de OZRAN solo puede intercambiar dentro de tu bóveda, y el programa comprueba cada operación en la cadena: el resultado debe volver a tu bóveda, dentro de tus límites. Solo vende tokens que compró para ti, nunca los que depositaste tú. Puedes pausar, revocar o retirarlo todo en cualquier momento. Solo Devnet: el programa no está auditado.",
+      "risk": "Riesgo restante: el programa no puede conocer un precio justo para un token nuevo. Si robaran la clave del ejecutor, el ladrón podría comprar hasta tu tope diario y vender tus posiciones abiertas a mal precio (como mucho hasta tu suelo de venta, si lo fijas). Nada fuera de la bóveda es accesible y siempre puedes retirar.",
+      "create": "Crear mi bóveda de trading",
+      "vault": "Bóveda de trading",
+      "sells": "Ventas",
+      "sellsOn": "{count, plural, one {Copiadas (hasta # al día)} other {Copiadas (hasta # al día)}}",
+      "sellsOff": "Desactivadas (solo compras)",
+      "floor": "Suelo de venta",
+      "floorOff": "Desactivado",
+      "state": "Estado",
+      "paused": "En pausa",
+      "withdrawAll": "Retirar todo",
+      "copySells": "Copiar ventas",
+      "buysOnly": "Solo compras",
+      "sellsPerDay": "Ventas al día",
+      "floorLabel": "Suelo de venta (%)",
+      "floorNote": "Suelo de venta: nunca vender por menos de esta parte de lo que costaron los tokens (0 = desactivado; seguir al líder del todo). Limita pérdidas por una venta a mal precio, pero un stop-loss real por debajo se rechaza y vendes a mano.",
+      "turnOnNote": "Una sola firma fija tus límites y autoriza al ejecutor {executor}. Tu billetera muestra la transacción antes de firmar.",
+      "revoke": "Revocar ejecutor",
+      "positions": "Tokens en la bóveda",
+      "cost": "coste {sol} SOL",
+      "manual": "depositado por ti (nunca se vende automáticamente)",
+      "bought": "Compra",
+      "sold": "Venta",
+      "err": {
+        "sellsPerDay": "Las ventas al día deben ser un número entero de 1 a 50.",
+        "floor": "El suelo de venta debe estar entre 0 y 100%."
+      }
     }
   },
   "alerts": {
