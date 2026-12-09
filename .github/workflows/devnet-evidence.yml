@@ -1,0 +1,51 @@
+name: Devnet evidence
+
+# Live DEVNET runs that produce on-chain evidence for docs/EVIDENCE.md. Devnet SOL only; refuses any other cluster.
+# Uses the devnet deployer (secret LAUNCHPAD_DEPLOYER_KEYPAIR) as the paying wallet; any other key is made in the run
+# and discarded.
+#   mode=launchpad : full sale lifecycle on the deployed launchpad program (scripts/launchpad-devnet-e2e.ts)
+#   mode=token     : token creation, mint more, make immutable, revoke (scripts/devnet-evidence.mts)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: which evidence run
+        required: true
+        default: launchpad
+        type: choice
+        options: [launchpad, token]
+
+concurrency: { group: devnet-evidence, cancel-in-progress: false }
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYS: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR != '' }}
+      RPC: https://api.devnet.solana.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Deployer key missing
+        if: env.HAS_KEYS != 'true'
+        run: |
+          echo "::error::LAUNCHPAD_DEPLOYER_KEYPAIR is not set"
+          exit 1
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
+          set -o pipefail
+          if [ "${{ inputs.mode }}" = "launchpad" ]; then
+            npx tsx scripts/launchpad-devnet-e2e.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            npx tsx scripts/devnet-evidence.mts /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Remove keys
+        if: always()
+        run: rm -f /tmp/deployer.json
