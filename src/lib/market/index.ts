@@ -1,6 +1,6 @@
 import "server-only";
 import { featureable } from "./moderation";
-import { cached } from "./cache";
+import { sharedCached } from "./cache";
 import { getHealth } from "./health";
 import { jupCategory, jupPrices, jupRecent, jupSearch, jupTokensByMints, jupVerified, type JupCategory, type JupInterval } from "./providers/jupiter";
 import { cgMarkets, cgOhlc, coingeckoConfigured, MAJORS } from "./providers/coingecko";
@@ -17,13 +17,13 @@ export type SortKey = (typeof SORT_KEYS)[number];
 
 export async function getMajors(): Promise<{ items: MarketToken[]; degraded: boolean }> {
   try {
-    const items = await cached("cg:majors", 60_000, () => cgMarkets(MAJORS.map((m) => m.cgId)));
+    const items = await sharedCached("cg:majors", 60_000, () => cgMarkets(MAJORS.map((m) => m.cgId)));
     return { items, degraded: false };
   } catch {
     // CoinGecko unavailable: fall back to Jupiter for the Solana-native assets only.
     // BTC/ETH/BNB are omitted rather than shown with invented values.
     const mints = MAJORS.flatMap((m) => (m.solanaMint ? [m.solanaMint] : []));
-    const items = await cached("jup:majors-fallback", 60_000, () => jupTokensByMints(mints)).catch(() => []);
+    const items = await sharedCached("jup:majors-fallback", 60_000, () => jupTokensByMints(mints)).catch(() => []);
     return { items, degraded: true };
   }
 }
@@ -37,17 +37,17 @@ async function rawCategory(category: MarketCategory, interval: JupInterval): Pro
     case "majors":
       return (await getMajors()).items;
     case "trending":
-      return cached(`jup:trending:${interval}`, 60_000, () => jupCategory("toptrending", interval, 100));
+      return sharedCached(`jup:trending:${interval}`, 60_000, () => jupCategory("toptrending", interval, 100));
     case "top":
-      return cached(`jup:traded:${interval}`, 60_000, () => jupCategory("toptraded", interval, 100));
+      return sharedCached(`jup:traded:${interval}`, 60_000, () => jupCategory("toptraded", interval, 100));
     case "organic":
-      return cached(`jup:organic:${interval}`, 60_000, () => jupCategory("toporganicscore" as JupCategory, interval, 100));
+      return sharedCached(`jup:organic:${interval}`, 60_000, () => jupCategory("toporganicscore" as JupCategory, interval, 100));
     case "new":
-      return cached("jup:recent", 30_000, () => jupRecent(100));
+      return sharedCached("jup:recent", 30_000, () => jupRecent(100));
     case "verified":
-      return cached("jup:verified", 10 * 60_000, async () => (await jupVerified()).sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 500));
+      return sharedCached("jup:verified", 10 * 60_000, async () => (await jupVerified()).sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 500));
     case "boosted":
-      return cached("ds:boosted", 120_000, async () => {
+      return sharedCached("ds:boosted", 120_000, async () => {
         const mints = await dsTopBoostedSolana(30);
         const tokens = await jupTokensByMints(mints);
         const order = new Map(mints.map((m, i) => [m, i]));
@@ -108,18 +108,18 @@ export function summarizeTokens(items: MarketToken[]) {
 export async function searchTokens(q: string) {
   const query = q.trim();
   if (!query) return [];
-  return cached(`jup:search:${query.toLowerCase()}`, 30_000, () => jupSearch(query));
+  return sharedCached(`jup:search:${query.toLowerCase()}`, 30_000, () => jupSearch(query));
 }
 
 export async function getToken(id: string): Promise<MarketToken | null> {
   if (id.startsWith("cg:")) {
     const cgId = id.slice(3);
     if (!/^[a-z0-9-]{1,64}$/.test(cgId)) return null;
-    const list = await cached(`cg:token:${cgId}`, 60_000, () => cgMarkets([cgId]));
+    const list = await sharedCached(`cg:token:${cgId}`, 60_000, () => cgMarkets([cgId]));
     return list[0] ?? null;
   }
   if (!isValidSolanaAddress(id)) return null;
-  const list = await cached(`jup:token:${id}`, 30_000, () => jupSearch(id));
+  const list = await sharedCached(`jup:token:${id}`, 30_000, () => jupSearch(id));
   return list.find((t) => t.id === id) ?? null;
 }
 
@@ -128,21 +128,21 @@ export async function getTokensByIds(ids: string[]): Promise<MarketToken[]> {
   const mints = [...new Set(ids.filter(isValidSolanaAddress))].sort();
   const cgIds = [...new Set(ids.filter((i) => i.startsWith("cg:")).map((i) => i.slice(3)).filter((i) => /^[a-z0-9-]{1,64}$/.test(i)))].sort();
   const [a, b] = await Promise.all([
-    mints.length ? cached(`jup:mints:${mints.join(",")}`, 60_000, () => jupTokensByMints(mints)) : Promise.resolve([] as MarketToken[]),
-    cgIds.length ? cached(`cg:ids:${cgIds.join(",")}`, 60_000, () => cgMarkets(cgIds)).catch(() => [] as MarketToken[]) : Promise.resolve([] as MarketToken[]),
+    mints.length ? sharedCached(`jup:mints:${mints.join(",")}`, 60_000, () => jupTokensByMints(mints)) : Promise.resolve([] as MarketToken[]),
+    cgIds.length ? sharedCached(`cg:ids:${cgIds.join(",")}`, 60_000, () => cgMarkets(cgIds)).catch(() => [] as MarketToken[]) : Promise.resolve([] as MarketToken[]),
   ]);
   const byId = new Map([...a, ...b].map((t) => [t.id, t]));
   return ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
 }
 
 export async function getPairs(mint: string) {
-  return cached(`ds:pairs:${mint}`, 60_000, () => dsPairsForToken(mint));
+  return sharedCached(`ds:pairs:${mint}`, 60_000, () => dsPairsForToken(mint));
 }
 
 export async function getPrices(mints: string[]) {
   const uniq = [...new Set(mints)].filter(isValidSolanaAddress).sort();
   if (!uniq.length) return {};
-  return cached(`jup:prices:${uniq.join(",")}`, 20_000, () => jupPrices(uniq));
+  return sharedCached(`jup:prices:${uniq.join(",")}`, 20_000, () => jupPrices(uniq));
 }
 
 /** Which candle intervals are actually available for an asset, given configured providers. */
@@ -159,17 +159,17 @@ export async function getChart(id: string, timeframe: Timeframe): Promise<ChartS
   if (id.startsWith("cg:")) {
     // CoinGecko picks granularity by range: 30 days → 4h candles; 365 days → 4-day candles (shown as 1d range).
     const days = timeframe === "4h" ? 30 : 365;
-    const candles = await cached(`cg:ohlc:${id}:${days}`, 5 * 60_000, () => cgOhlc(id.slice(3), days));
+    const candles = await sharedCached(`cg:ohlc:${id}:${days}`, 5 * 60_000, () => cgOhlc(id.slice(3), days));
     return { provider: "coingecko", timeframe, candles, supported };
   }
   if (birdeyeConfigured()) {
-    const candles = await cached(`be:ohlcv:${id}:${timeframe}`, 60_000, () => beOhlcv(id, timeframe));
+    const candles = await sharedCached(`be:ohlcv:${id}:${timeframe}`, 60_000, () => beOhlcv(id, timeframe));
     return { provider: "birdeye", timeframe, candles, supported };
   }
   const { pairs } = await getPairs(id);
   const pool = pairs[0]?.pairAddress;
   if (!pool) return { provider: "geckoterminal", timeframe, candles: [], supported };
-  const candles = await cached(`gt:ohlcv:${pool}:${timeframe}`, 60_000, () => gtOhlcv(pool, timeframe, id));
+  const candles = await sharedCached(`gt:ohlcv:${pool}:${timeframe}`, 60_000, () => gtOhlcv(pool, timeframe, id));
   return { provider: "geckoterminal", timeframe, candles, supported, pool };
 }
 
