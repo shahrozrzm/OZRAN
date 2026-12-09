@@ -2306,7 +2306,6 @@
   "site": {
     "updated": "Última actualización: {date}",
     "draftLegal": "Este documento es un borrador de trabajo publicado por transparencia. Aún no ha sido revisado por asesores legales y puede cambiar antes del lanzamiento público.",
-    "legalEnglishOnly": "Este documento solo está disponible en inglés por ahora.",
     "onThisPage": "En esta página",
     "about": {
       "title": "Acerca de OZRAN",
@@ -2514,6 +2513,10 @@
             "h": "Trading y slippage",
             "body": "Los precios de los swaps cambian entre la cotización y la ejecución. El slippage limita este riesgo, pero no lo elimina. Las órdenes límite pueden no ejecutarse nunca."
           },
+          "automation": {
+            "h": "Compras automáticas",
+            "body": "Si activas las compras de copia automáticas, la clave ejecutora de OZRAN puede gastar SOL de tu billetera inteligente Swig en compras, hasta el límite diario que fijes, que el programa de Solana hace cumplir. No puede vender, retirar ni mover tus tokens. Las compras automáticas copian operaciones ajenas con retraso y pueden perder dinero. Si robaran la clave ejecutora, podría gastarse hasta tu límite por periodo en tokens sin valor. El programa Swig lo opera y puede actualizarlo un tercero. Puedes retirar tus fondos o revocar el rol en cualquier momento. Por ahora las compras automáticas solo están disponibles en Devnet."
+          },
           "multisig": {
             "h": "Bóvedas multifirma",
             "body": "Una bóveda de Squads es tan segura como las claves de sus miembros y su umbral. Perder suficientes claves de miembros puede bloquear los fondos para siempre."
@@ -2558,7 +2561,7 @@
           },
           "sales": {
             "h": "7. Ventas y aportaciones",
-            "body": "Hoy el Launchpad solo guarda los parámetros previstos del lanzamiento y no acepta aportaciones. Si en el futuro se habilita un programa de venta en la cadena, solo se hará tras una auditoría de seguridad independiente, y las aportaciones las custodiará ese programa, nunca OZRAN ni el Equipo del Proyecto. Los fondos solo se moverán según las reglas publicadas del programa: tokens para los participantes si la venta tiene éxito, reembolsos si no alcanza su soft cap o se cancela, y los fondos recaudados a la billetera declarada del proyecto tras una venta exitosa. OZRAN no puede desviar, congelar ni liberar los fondos aportados fuera de esas reglas. Nunca pidas a los participantes que envíen fondos directamente a una dirección."
+            "body": "Las contribuciones solo se aceptan a través del programa de venta de OZRAN, un programa on-chain con reglas públicas. Por ahora funciona solo en Solana Devnet, con tokens de prueba sin valor; las ventas en Mainnet siguen cerradas hasta completar una auditoría de seguridad independiente. Las contribuciones las custodia ese programa, nunca OZRAN ni el Equipo del Proyecto. Los fondos solo se mueven según las reglas del programa: tokens para los contribuyentes si la venta tiene éxito, reembolsos si no alcanza su soft cap o se cancela, y los fondos recaudados a la wallet declarada del proyecto tras una venta exitosa. Un guardián designado para la venta puede pausar nuevas contribuciones; una pausa nunca bloquea reclamos ni reembolsos. Los tokens o SOL enviados por error a las cuentas de una venta fuera del programa pueden ser devueltos por cualquiera mediante el programa: los tokens sobrantes al creador y el SOL sobrante a la tesorería de OZRAN. OZRAN no puede redirigir, congelar ni liberar fondos contribuidos fuera de estas reglas. Nunca pidas a los contribuyentes que envíen fondos directamente a ninguna dirección."
           },
           "fees": {
             "h": "8. Comisiones",
@@ -2837,7 +2840,8 @@
           }
         }
       }
-    }
+    },
+    "legalTranslationNote": "Esta es una traducción. Si difiere de la versión en inglés, prevalece la versión en inglés."
   },
   "pwa": {
     "install": "Instalar app",
@@ -3129,7 +3133,10 @@
         "SENT": "Enviada",
         "CONFIRMED": "Confirmada",
         "FAILED": "Fallida"
-      }
+      },
+      "runFor": "Durante",
+      "days": "{count, plural, one {# día} other {# días}}",
+      "until": "Activo hasta"
     }
   },
   "alerts": {

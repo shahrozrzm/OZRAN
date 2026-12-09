@@ -16,7 +16,7 @@ import { Bot, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Field, Input } from "@/components/ui/input";
+import { Field, Input, Select } from "@/components/ui/input";
 import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { api } from "@/lib/client/api";
@@ -29,9 +29,10 @@ import {
   automationSwigId, buildCreateWallet, buildDeposit, buildGrantExecutor, buildRevokeExecutor, buildWithdrawSol, buildWithdrawToken,
   DEFAULT_DAILY_CAP_LAMPORTS, DEFAULT_MAX_TRADE_LAMPORTS, executorRole, validatePolicy, walletAddress,
 } from "@/lib/swig/automation";
+import { AUTOMATION_DAYS, DEFAULT_AUTOMATION_DAYS } from "@/lib/swig/plan";
 
 type Exec = { id: string; leader: string; signalSignature: string; mint: string; lamports: string; status: "PENDING" | "SKIPPED" | "SENT" | "CONFIRMED" | "FAILED"; reason: string | null; signature: string | null; createdAt: string };
-type Auto = { swigAddress: string; walletAddress: string; dailyCapLamports: string; maxTradeLamports: string; enabled: boolean; lastRunAt: string | null; lastError: string | null };
+type Auto = { swigAddress: string; walletAddress: string; dailyCapLamports: string; maxTradeLamports: string; enabled: boolean; lastRunAt: string | null; lastError: string | null; expiresAt: string | null };
 type Resp = { status: { available: boolean; executor: string | null; mainnetAllowed: boolean }; automation: Auto | null; executions: Exec[] };
 type Holding = { mint: string; amount: bigint; decimals: number };
 
@@ -51,6 +52,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [cap, setCap] = useState(fromBaseUnits(DEFAULT_DAILY_CAP_LAMPORTS, 9));
   const [perTrade, setPerTrade] = useState(fromBaseUnits(DEFAULT_MAX_TRADE_LAMPORTS, 9));
+  const [days, setDays] = useState<number>(DEFAULT_AUTOMATION_DAYS);
   const [amount, setAmount] = useState("0.1");
   const owner = wallet.publicKey;
   const executor = res.data?.status.executor ? new PublicKey(res.data.status.executor) : null;
@@ -95,10 +97,17 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
     }
   };
 
-  const enable = () => api("/api/copy-trade/automation", { method: "POST", json: { network, swigAddress: swigAddress!.toBase58(), ownerWallet: owner!.toBase58(), maxTradeLamports: (parseAmount(perTrade, 9) ?? 0n).toString() } });
+  const enable = () => api("/api/copy-trade/automation", { method: "POST", json: { network, swigAddress: swigAddress!.toBase58(), ownerWallet: owner!.toBase58(), maxTradeLamports: (parseAmount(perTrade, 9) ?? 0n).toString(), days } });
   const disable = () => api(`/api/copy-trade/automation?network=${network}`, { method: "DELETE" });
   const lamportsOf = (v: string) => parseAmount(v, 9) ?? 0n;
 
+  const daysPicker = (
+    <Field label={t("runFor")} className="w-36">
+      <Select value={days} onChange={(e) => setDays(Number(e.target.value))} data-testid="automation-days">
+        {AUTOMATION_DAYS.map((d) => <option key={d} value={d}>{t("days", { count: d })}</option>)}
+      </Select>
+    </Field>
+  );
   const st = res.data?.status;
   const auto = res.data?.automation;
   const hasRole = !!(swig && executor && executorRole(swig, executor) != null);
@@ -127,7 +136,8 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
             <dt className="text-fg-muted">{t("balance")}</dt><dd className="tabular text-end">{sol(balance, locale)} SOL</dd>
             {auto && <><dt className="text-fg-muted">{t("cap")}</dt><dd className="tabular text-end">{sol(auto.dailyCapLamports, locale)} SOL</dd>
               <dt className="text-fg-muted">{t("perTrade")}</dt><dd className="tabular text-end">{sol(auto.maxTradeLamports, locale)} SOL</dd>
-              <dt className="text-fg-muted">{t("lastRun")}</dt><dd className="text-end">{auto.lastRunAt ? new Date(auto.lastRunAt).toLocaleString(locale) : "—"}</dd></>}
+              <dt className="text-fg-muted">{t("lastRun")}</dt><dd className="text-end">{auto.lastRunAt ? new Date(auto.lastRunAt).toLocaleString(locale) : "—"}</dd>
+              {auto.enabled && auto.expiresAt && <><dt className="text-fg-muted">{t("until")}</dt><dd className="text-end">{new Date(auto.expiresAt).toLocaleString(locale)}</dd></>}</>}
           </dl>
           {auto?.lastError && <Notice tone="negative">{auto.lastError}</Notice>}
 
@@ -142,6 +152,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
               <div className="flex flex-wrap gap-2">
                 <Field label={t("capLabel")} className="w-36"><Input inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} /></Field>
                 <Field label={t("perTradeLabel")} className="w-36"><Input inputMode="decimal" value={perTrade} onChange={(e) => setPerTrade(e.target.value)} /></Field>
+                {daysPicker}
               </div>
               {policyErr && <p className="text-xs text-negative">{t(`err.${policyErr}`)}</p>}
               <Button disabled={!!busy || !!policyErr} onClick={() => run("grant", () => buildGrantExecutor(swig, owner, executor!, { dailyCapLamports: capL }, network), enable)}>
@@ -150,7 +161,8 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
               <p className="text-xs text-fg-muted">{t("grantNote", { executor: shortAddress(executor!.toBase58()) })}</p>
             </div>
           ) : (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-end gap-2">
+              {!auto?.enabled && daysPicker}
               {auto?.enabled
                 ? <Button variant="secondary" disabled={!!busy} onClick={async () => { setBusy("pause"); await disable().catch((e: Error) => toast.error(e.message)); setBusy(null); res.refresh(); }}>{t("pause")}</Button>
                 : <Button disabled={!!busy} onClick={async () => { setBusy("on"); await enable().then(() => toast.success(t("done"))).catch((e: Error) => toast.error(e.message)); setBusy(null); res.refresh(); }}>{t("turnOn")}</Button>}

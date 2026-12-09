@@ -6,7 +6,6 @@ const DOCS = ["terms", "privacy", "risk", "launchpad", "acceptable-use", "cookie
 import { TERMS_VERSION } from "@/lib/legal";
 
 const UPDATED = TERMS_VERSION;
-const ENGLISH_ONLY = new Set(["fa", "ru"]);
 export const generateStaticParams = () => DOCS.map((doc) => ({ doc }));
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; doc: string }> }) {
@@ -22,14 +21,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   setRequestLocale(locale);
   const m = await getMessages();
   const date = new Date(UPDATED).toLocaleDateString(locale, { dateStyle: "long" });
-  const doc_ = <ProseDoc ns={`site.legal.${doc}`} sections={sectionKeys(m, ["site", "legal", doc, "sections"])} legal updated={date} />;
-  if (!ENGLISH_ONLY.has(locale)) return doc_;
-  // Legal texts are not yet translated for these locales: show the English text, marked as English and left-to-right.
-  const t = await getTranslations("site");
-  return (
-    <>
-      <p className="mx-auto mb-4 max-w-3xl rounded-xl border border-border bg-surface-2/60 px-4 py-3 text-sm text-fg-muted">{t("legalEnglishOnly")}</p>
-      <div lang="en" dir="ltr">{doc_}</div>
-    </>
-  );
+  // Translations are for convenience; the English text is the reference.
+  const note = locale === "en" ? undefined : (await getTranslations("site"))("legalTranslationNote");
+  return <ProseDoc ns={`site.legal.${doc}`} sections={sectionKeys(m, ["site", "legal", doc, "sections"])} legal updated={date} note={note} />;
 }

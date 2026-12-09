@@ -2306,7 +2306,6 @@
   "site": {
     "updated": "Last updated {date}",
     "draftLegal": "This document is a working draft provided for transparency. It has not yet been reviewed by legal counsel and may change before public launch.",
-    "legalEnglishOnly": "This document is currently available in English only.",
     "onThisPage": "On this page",
     "about": {
       "title": "About OZRAN",
@@ -2514,6 +2513,10 @@
             "h": "Trading and slippage",
             "body": "Swap prices move between quote and execution. Slippage settings limit but do not remove this risk. Limit orders may never fill."
           },
+          "automation": {
+            "h": "Automated buys",
+            "body": "If you turn on automated copy buys, OZRAN's executor key can spend SOL from your Swig smart wallet on buys, up to the daily cap you set, which the Solana program enforces. It cannot sell, withdraw or move your tokens. Automated buys copy someone else's trades with a delay and can lose money. If the executor key were stolen, up to your cap per period could be spent on worthless tokens. The Swig program is run and can be upgraded by a third party. You can withdraw your funds or revoke the role at any time. For now automated buys are available on Devnet only."
+          },
           "multisig": {
             "h": "Multisig vaults",
             "body": "A Squads vault is only as safe as its members' keys and threshold. Losing enough member keys can lock funds permanently."
@@ -2558,7 +2561,7 @@
           },
           "sales": {
             "h": "7. Sales and contributions",
-            "body": "Today the Launchpad stores planned launch parameters only and accepts no contributions. If an on-chain sale program is enabled in the future, it will be enabled only after an independent security audit, and contributions will be held by that program, never by OZRAN or the Project Team. Funds will move only under the program's published rules: tokens to contributors when a sale succeeds, refunds when it does not reach its soft cap or is cancelled, and raised funds to the project's stated wallet after a successful sale. OZRAN cannot redirect, freeze or release contributed funds outside those rules. Never ask contributors to send funds to any address directly."
+            "body": "Contributions are accepted only through the OZRAN sale program, an on-chain program whose rules are public. It currently runs on Solana Devnet only, with test tokens that have no value; Mainnet sales stay closed until an independent security audit is complete. Contributions are held by that program, never by OZRAN or the Project Team. Funds move only under the program's rules: tokens to contributors when a sale succeeds, refunds when it does not reach its soft cap or is cancelled, and raised funds to the project's stated wallet after a successful sale. A guardian named for the sale can pause new contributions; a pause never blocks claims or refunds. Tokens or SOL sent to a sale's accounts outside the program, by mistake, can be returned by anyone through the program: surplus tokens to the creator, surplus SOL to the OZRAN treasury. OZRAN cannot redirect, freeze or release contributed funds outside these rules. Never ask contributors to send funds to any address directly."
           },
           "fees": {
             "h": "8. Fees",
@@ -2837,7 +2840,8 @@
           }
         }
       }
-    }
+    },
+    "legalTranslationNote": "This is a translation. If it differs from the English version, the English version applies."
   },
   "pwa": {
     "install": "Install app",
@@ -3129,7 +3133,10 @@
         "SENT": "Sent",
         "CONFIRMED": "Confirmed",
         "FAILED": "Failed"
-      }
+      },
+      "runFor": "Run for",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "until": "Active until"
     }
   },
   "alerts": {

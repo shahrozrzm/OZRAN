@@ -2306,7 +2306,6 @@
   "site": {
     "updated": "Обновлено {date}",
     "draftLegal": "Этот документ — рабочий черновик, опубликованный для прозрачности. Он ещё не проверен юристом и может измениться до публичного запуска.",
-    "legalEnglishOnly": "Этот документ пока доступен только на английском языке.",
     "onThisPage": "На этой странице",
     "about": {
       "title": "Об OZRAN",
@@ -2407,250 +2406,254 @@
     },
     "legal": {
       "terms": {
-        "title": "Terms of Service",
-        "description": "The rules for using OZRAN.",
+        "title": "Условия использования",
+        "description": "Правила использования OZRAN.",
         "sections": {
           "acceptance": {
-            "h": "1. Acceptance",
-            "body": "By accessing OZRAN you agree to these terms. If you do not agree, do not use the platform."
+            "h": "1. Принятие",
+            "body": "Пользуясь OZRAN, вы принимаете эти условия. Если вы не согласны, не пользуйтесь платформой."
           },
           "service": {
-            "h": "2. The service",
-            "body": "OZRAN provides software interfaces for reading public blockchain data and for building Solana transactions that you sign yourself. OZRAN is not a broker, exchange, custodian, investment adviser or bank."
+            "h": "2. Сервис",
+            "body": "OZRAN предоставляет программные интерфейсы для чтения публичных данных блокчейна и для составления транзакций Solana, которые вы подписываете сами. OZRAN не является брокером, биржей, кастодианом, инвестиционным консультантом или банком."
           },
           "noncustodial": {
-            "h": "3. Non-custodial use",
-            "body": "You control your wallet and keys. OZRAN cannot access, freeze, recover or reverse your assets or transactions. Signed transactions on Solana are final."
+            "h": "3. Некастодиальное использование",
+            "body": "Ваш кошелёк и ключи под вашим контролем. OZRAN не может получить доступ к вашим активам или транзакциям, заморозить, восстановить или отменить их. Подписанные транзакции в Solana окончательны."
           },
           "eligibility": {
-            "h": "4. Eligibility",
-            "body": "You are responsible for ensuring your use is lawful where you live. OZRAN may restrict access in jurisdictions where offering the service is not permitted."
+            "h": "4. Право на использование",
+            "body": "Вы отвечаете за то, чтобы ваше использование было законным там, где вы живёте. OZRAN может ограничить доступ в юрисдикциях, где предоставление сервиса не разрешено."
           },
           "conduct": {
-            "h": "5. Prohibited conduct",
-            "body": "Do not use OZRAN to defraud others, misrepresent a project, impersonate people or organisations, manipulate markets, launder funds, or attack the platform or its users. Projects that do so may be rejected or suspended."
+            "h": "5. Запрещённые действия",
+            "body": "Не используйте OZRAN для мошенничества, искажения сведений о проекте, выдачи себя за других людей или организации, манипулирования рынком, отмывания средств или атак на платформу и её пользователей. Такие проекты могут быть отклонены или приостановлены."
           },
           "projects": {
-            "h": "6. Third-party projects and tokens",
-            "body": "Projects, tokens and their descriptions are provided by third parties. Approval of a listing means it passed moderation for completeness and policy, not that OZRAN endorses it or that it is safe."
+            "h": "6. Сторонние проекты и токены",
+            "body": "Проекты, токены и их описания предоставляются третьими лицами. Одобрение листинга означает, что он прошёл модерацию на полноту и соответствие правилам, а не что OZRAN его поддерживает или что он безопасен."
           },
           "fees": {
-            "h": "7. Fees",
-            "body": "OZRAN may charge a fee for some services: a fixed amount for token creation, and a percentage of the SOL side of swaps made through OZRAN (the SOL you spend on a buy, or the SOL quoted to you on a sell). Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Current amounts are on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees and rent deposits are separate. They go to the network or to the accounts created, not to OZRAN.\n\nYou are responsible for any taxes that apply to you."
+            "h": "7. Комиссии",
+            "body": "OZRAN может взимать комиссию за некоторые услуги: фиксированную сумму за создание токена и процент от SOL-части свопов через OZRAN (SOL, который вы тратите при покупке, или SOL, указанный вам при продаже). Свопы токен-токен, лимитные ордера и регулярные покупки комиссией OZRAN не облагаются. Текущие суммы указаны на странице комиссий платформы.\n\nКомиссия показывается до подписи, и вы должны согласиться с точной суммой. Она платится напрямую с вашего кошелька на адрес казны OZRAN, опубликованный на странице комиссий, отдельным переводом внутри той же транзакции, которая оказывает услугу. Если транзакция не прошла, комиссия не взимается.\n\nКомиссия — это оплата программной услуги. Это не инвестиция, не депозит и не покупка какого-либо токена, и она не даёт прав в OZRAN. После оказания услуги комиссия не возвращается, кроме случаев, когда этого требует закон.\n\nOZRAN выдаёт нумерованную квитанцию на каждую комиссию и хранит её запись. Изменения комиссий касаются только транзакций, начатых после изменения, и показываются на странице комиссий с датой.\n\nСетевые комиссии Solana, приоритетные комиссии и депозиты за аренду — отдельно. Они идут в сеть или на созданные счета, а не OZRAN.\n\nВы отвечаете за применимые к вам налоги."
           },
           "disclaimer": {
-            "h": "8. Disclaimers",
-            "body": "The service is provided \"as is\". Market data comes from third-party providers and may be delayed, incomplete or wrong. OZRAN does not guarantee availability or accuracy."
+            "h": "8. Отказ от гарантий",
+            "body": "Сервис предоставляется «как есть». Рыночные данные поступают от сторонних поставщиков и могут быть задержаны, неполны или неверны. OZRAN не гарантирует доступность или точность."
           },
           "liability": {
-            "h": "9. Limitation of liability",
-            "body": "To the extent permitted by law, OZRAN is not liable for losses arising from market movements, smart-contract failures, third-party services, or transactions you sign."
+            "h": "9. Ограничение ответственности",
+            "body": "В пределах, разрешённых законом, OZRAN не несёт ответственности за убытки от движения рынка, сбоев смарт-контрактов, сторонних сервисов или транзакций, которые вы подписываете."
           },
           "changes": {
-            "h": "10. Changes",
-            "body": "These terms may be updated. Material changes will be announced on the official channels before they take effect."
+            "h": "10. Изменения",
+            "body": "Эти условия могут обновляться. О существенных изменениях будет объявлено в официальных каналах до их вступления в силу."
           }
         }
       },
       "privacy": {
-        "title": "Privacy Policy",
-        "description": "What OZRAN collects, why, and what it never collects.",
+        "title": "Политика конфиденциальности",
+        "description": "Что OZRAN собирает, зачем, и чего не собирает никогда.",
         "sections": {
           "never": {
-            "h": "What we never collect",
-            "body": "Seed phrases, private keys, or wallet passwords. OZRAN has no field, endpoint or log that accepts them."
+            "h": "Чего мы никогда не собираем",
+            "body": "Сид-фразы, приватные ключи или пароли от кошельков. В OZRAN нет поля, эндпоинта или лога, которые их принимают."
           },
           "collect": {
-            "h": "What we collect",
-            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions.\n\nTechnical error reports: when something breaks, we store the error message, the page path and a stack trace so we can fix it. Wallet addresses, signatures, emails, keys and URL parameters are removed first, and no IP address is stored with the report."
+            "h": "Что мы собираем",
+            "body": "Данные аккаунта, которые вы предоставляете (отображаемое имя, аватар, email аккаунта Google, если вы входите через Google), публичные адреса кошельков, которые вы привязываете подписью сообщения, ваши настройки и записи о транзакциях, совершённых через OZRAN, после их проверки в блокчейне.\n\nДля безопасности мы храним события входа, метаданные сессий (IP-адрес, user agent) и журнал аудита чувствительных действий.\n\nТехнические отчёты об ошибках: когда что-то ломается, мы храним сообщение об ошибке, путь страницы и стек вызовов, чтобы исправить проблему. Адреса кошельков, подписи, email, ключи и параметры URL предварительно удаляются, и IP-адрес вместе с отчётом не хранится."
           },
           "use": {
-            "h": "How we use it",
-            "body": "To operate your account, show your activity, detect abuse and account takeover, meet legal obligations, and improve the service. We do not sell personal data."
+            "h": "Как мы это используем",
+            "body": "Чтобы обслуживать ваш аккаунт, показывать вашу активность, выявлять злоупотребления и захват аккаунтов, выполнять требования закона и улучшать сервис. Мы не продаём персональные данные."
           },
           "public": {
-            "h": "Public blockchain data",
-            "body": "Wallet addresses and transactions are public on Solana. OZRAN's wallet scanner shows public activity for any address; it does not link addresses to real-world identities."
+            "h": "Публичные данные блокчейна",
+            "body": "Адреса кошельков и транзакции в Solana публичны. Сканер кошельков OZRAN показывает публичную активность любого адреса; он не связывает адреса с реальными личностями."
           },
           "providers": {
-            "h": "Service providers",
-            "body": "Market data requests go to providers such as Jupiter, DexScreener and CoinGecko, and blockchain reads to Solana RPC providers. Requests are made from OZRAN's servers where possible, so your IP address is not shared with them."
+            "h": "Поставщики услуг",
+            "body": "Запросы рыночных данных идут к поставщикам, таким как Jupiter, DexScreener и CoinGecko, а чтение блокчейна — к RPC-провайдерам Solana. По возможности запросы отправляются с серверов OZRAN, поэтому ваш IP-адрес им не передаётся."
           },
           "retention": {
-            "h": "Retention and deletion",
-            "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required. When you pay a platform fee, we keep its receipt (paying wallet, amount, transaction and date) for accounting and legal record-keeping, even if you delete your account. The payment itself is public on Solana."
+            "h": "Хранение и удаление",
+            "body": "Вы можете отвязать кошельки и отозвать сессии в любой момент в Настройках. Удаление аккаунта удаляет профиль и настройки; записи безопасности и аудита хранятся ограниченное время, где это требуется. Когда вы платите комиссию платформы, мы храним квитанцию (кошелёк плательщика, сумма, транзакция и дата) для бухгалтерии и юридического учёта, даже если вы удалите аккаунт. Сам платёж публичен в Solana."
           },
           "device": {
-            "h": "Device storage",
-            "body": "What OZRAN keeps in your browser, such as the sign-in cookie, your language, display settings and the installed app's static files, is described in the Cookies and Local Storage policy. None of it is a key or seed phrase."
+            "h": "Хранение на устройстве",
+            "body": "То, что OZRAN хранит в вашем браузере — cookie входа, язык, настройки отображения и статические файлы установленного приложения, — описано в Политике cookies и локального хранилища. Ничто из этого не является ключом или сид-фразой."
           },
           "contact": {
-            "h": "Contact",
-            "body": "Privacy questions can be sent through the channels on the Contact page."
+            "h": "Контакты",
+            "body": "Вопросы о конфиденциальности можно отправить через каналы на странице Контакты."
           }
         }
       },
       "risk": {
-        "title": "Risk Disclosure",
-        "description": "Digital assets are risky. Read this before using OZRAN.",
+        "title": "Раскрытие рисков",
+        "description": "Цифровые активы рискованны. Прочитайте это до использования OZRAN.",
         "sections": {
           "loss": {
-            "h": "You can lose everything",
-            "body": "Token prices can fall to zero. New tokens are especially prone to rapid collapse, abandoned projects and fraud."
+            "h": "Вы можете потерять всё",
+            "body": "Цены токенов могут упасть до нуля. Новые токены особенно подвержены быстрому обвалу, заброшенным проектам и мошенничеству."
           },
           "final": {
-            "h": "Transactions are final",
-            "body": "Solana transactions cannot be reversed. Sending to a wrong address, signing a malicious transaction or approving a scam cannot be undone by OZRAN or anyone else."
+            "h": "Транзакции окончательны",
+            "body": "Транзакции Solana нельзя отменить. Отправку на неверный адрес, подпись вредоносной транзакции или одобрение мошенничества не может отменить ни OZRAN, ни кто-либо другой."
           },
           "indicators": {
-            "h": "Indicators are not guarantees",
-            "body": "Scanner indicators such as revoked authorities or holder concentration describe on-chain state at a point in time. They cannot prove a token is safe. Liquidity shown as present can be withdrawn; OZRAN does not verify liquidity locks."
+            "h": "Индикаторы — не гарантия",
+            "body": "Индикаторы сканера, такие как отозванные полномочия или концентрация держателей, описывают состояние блокчейна на определённый момент. Они не могут доказать, что токен безопасен. Показанная ликвидность может быть выведена; OZRAN не проверяет блокировку ликвидности."
           },
           "launchpad": {
-            "h": "Launchpad listings",
-            "body": "Project information is written by the projects. Sales run only through the OZRAN sale program, currently on Devnet (test tokens with no value); Mainnet sales stay closed until an independent audit. Never send funds to an address because it appears in a listing or a message."
+            "h": "Листинги лаунчпада",
+            "body": "Информацию о проектах пишут сами проекты. Продажи идут только через программу продаж OZRAN, сейчас в Devnet (тестовые токены без ценности); продажи в Mainnet закрыты до независимого аудита. Никогда не отправляйте средства на адрес только потому, что он указан в листинге или сообщении."
           },
           "trading": {
-            "h": "Trading and slippage",
-            "body": "Swap prices move between quote and execution. Slippage settings limit but do not remove this risk. Limit orders may never fill."
+            "h": "Торговля и проскальзывание",
+            "body": "Цена свопа меняется между котировкой и исполнением. Настройка проскальзывания ограничивает, но не устраняет этот риск. Лимитные ордера могут так и не исполниться."
+          },
+          "automation": {
+            "h": "Автоматические покупки",
+            "body": "Если вы включите автоматические копи-покупки, ключ исполнителя OZRAN сможет тратить SOL из вашего смарт-кошелька Swig на покупки — не больше заданного вами дневного лимита, который обеспечивает программа Solana. Он не может продавать, выводить или перемещать ваши токены. Автоматические покупки копируют чужие сделки с задержкой и могут приносить убытки. Если ключ исполнителя украдут, за каждый период может быть потрачено до вашего лимита на бесполезные токены. Программу Swig эксплуатирует и может обновлять третья сторона. Вы можете вывести средства или отозвать роль в любой момент. Пока автоматические покупки доступны только в Devnet."
           },
           "multisig": {
-            "h": "Multisig vaults",
-            "body": "A Squads vault is only as safe as its members' keys and threshold. Losing enough member keys can lock funds permanently."
+            "h": "Мультиподписные хранилища",
+            "body": "Хранилище Squads безопасно ровно настолько, насколько безопасны ключи его участников и порог. Потеря достаточного числа ключей может навсегда заблокировать средства."
           },
           "data": {
-            "h": "Data can be wrong",
-            "body": "Third-party data may be delayed or incorrect. Verify important information on-chain before acting."
+            "h": "Данные могут быть неверными",
+            "body": "Сторонние данные могут быть задержаны или неверны. Проверяйте важную информацию в блокчейне перед действием."
           },
           "advice": {
-            "h": "No advice",
-            "body": "Nothing on OZRAN is financial, investment, legal or tax advice."
+            "h": "Это не совет",
+            "body": "Ничто на OZRAN не является финансовой, инвестиционной, юридической или налоговой консультацией."
           }
         }
       },
       "launchpad": {
-        "title": "Launchpad Project Terms",
-        "description": "The agreement between OZRAN and teams that list a project on the Launchpad.",
+        "title": "Условия для проектов лаунчпада",
+        "description": "Соглашение между OZRAN и командами, которые размещают проект на лаунчпаде.",
         "sections": {
           "scope": {
-            "h": "1. Scope",
-            "body": "These terms apply to anyone who creates, edits or submits a project or launch on the OZRAN Launchpad (the Project Team). They add to the Terms of Service and the Acceptable Use Policy. You accept them each time you submit a project for review; the version you accepted and the time are recorded with the project."
+            "h": "1. Сфера действия",
+            "body": "Эти условия применяются ко всем, кто создаёт, редактирует или подаёт проект или запуск на лаунчпаде OZRAN (Команда проекта). Они дополняют Условия использования и Политику допустимого использования. Вы принимаете их при каждой подаче проекта на проверку; принятая версия и время сохраняются вместе с проектом."
           },
           "authority": {
-            "h": "2. Authority",
-            "body": "You confirm that you are authorised to act for the project, that you control the token mint and the wallets you list, and that you hold the rights to every name, logo, image and text you upload."
+            "h": "2. Полномочия",
+            "body": "Вы подтверждаете, что уполномочены действовать от имени проекта, контролируете mint токена и указанные кошельки и обладаете правами на все загружаемые названия, логотипы, изображения и тексты."
           },
           "accuracy": {
-            "h": "3. Accurate information",
-            "body": "Everything you publish must be true, complete and kept up to date: team, token supply, allocations, vesting, use of funds, roadmap and links. Do not promise returns, price targets, listings or partnerships you cannot prove. Mark plans as plans. If something changes, update the project page before or at the same time as you announce it elsewhere."
+            "h": "3. Точная информация",
+            "body": "Всё, что вы публикуете, должно быть правдивым, полным и актуальным: команда, эмиссия токена, распределение, вестинг, использование средств, дорожная карта и ссылки. Не обещайте доходность, целевые цены, листинги или партнёрства, которые не можете доказать. Обозначайте планы как планы. Если что-то меняется, обновите страницу проекта до или одновременно с объявлением в другом месте."
           },
           "token": {
-            "h": "4. Token disclosures",
-            "body": "Disclose whether the mint authority and freeze authority are still active and who holds them, any transfer fees or other Token-2022 extensions, and any allocation held by the team. Do not say liquidity is locked or burned unless it is verifiable on-chain, and give the transaction or account that proves it."
+            "h": "4. Раскрытие сведений о токене",
+            "body": "Укажите, активны ли ещё полномочия на выпуск (mint) и заморозку (freeze) и у кого они, любые комиссии за перевод и другие расширения Token-2022, а также любую долю, принадлежащую команде. Не утверждайте, что ликвидность заблокирована или сожжена, если это нельзя проверить в блокчейне, и укажите доказывающую это транзакцию или счёт."
           },
           "review": {
-            "h": "5. Review is not endorsement",
-            "body": "OZRAN reviews submissions for completeness and against its policies. Approval means a listing passed that review. It is not an audit, an endorsement, an investment recommendation or a statement that the project or token is safe. You must not describe your project as approved, verified, audited or backed by OZRAN."
+            "h": "5. Проверка — не одобрение",
+            "body": "OZRAN проверяет заявки на полноту и соответствие своим правилам. Одобрение означает, что листинг прошёл эту проверку. Это не аудит, не поддержка, не инвестиционная рекомендация и не заявление о безопасности проекта или токена. Нельзя описывать проект как одобренный, проверенный, прошедший аудит или поддержанный OZRAN."
           },
           "compliance": {
-            "h": "6. Your legal obligations",
-            "body": "You alone are responsible for whether your token and any sale are lawful in every place where they are offered, including securities, commodities, consumer-protection, tax, sanctions and anti-money-laundering rules, and for any identity checks those rules require. OZRAN does not provide legal advice, registration or KYC services for projects."
+            "h": "6. Ваши юридические обязанности",
+            "body": "Только вы отвечаете за законность вашего токена и любой продажи везде, где они предлагаются, включая правила о ценных бумагах, товарах, защите потребителей, налогах, санкциях и противодействии отмыванию денег, а также за любые требуемые ими проверки личности. OZRAN не оказывает проектам юридических консультаций, услуг регистрации или KYC."
           },
           "sales": {
-            "h": "7. Sales and contributions",
-            "body": "Today the Launchpad stores planned launch parameters only and accepts no contributions. If an on-chain sale program is enabled in the future, it will be enabled only after an independent security audit, and contributions will be held by that program, never by OZRAN or the Project Team. Funds will move only under the program's published rules: tokens to contributors when a sale succeeds, refunds when it does not reach its soft cap or is cancelled, and raised funds to the project's stated wallet after a successful sale. OZRAN cannot redirect, freeze or release contributed funds outside those rules. Never ask contributors to send funds to any address directly."
+            "h": "7. Продажи и взносы",
+            "body": "Взносы принимаются только через программу продаж OZRAN — ончейн-программу с открытыми правилами. Сейчас она работает только в Solana Devnet, с тестовыми токенами без ценности; продажи в Mainnet закрыты до завершения независимого аудита безопасности. Взносы хранит эта программа, никогда не OZRAN и не Команда проекта. Средства движутся только по правилам программы: токены участникам при успешной продаже, возврат, если продажа не достигла soft cap или отменена, и собранные средства на заявленный кошелёк проекта после успешной продажи. Назначенный для продажи гарант может приостановить новые взносы; пауза никогда не блокирует получение токенов и возвраты. Токены или SOL, по ошибке отправленные на счета продажи в обход программы, любой может вернуть через программу: лишние токены — создателю, лишний SOL — в казну OZRAN. OZRAN не может перенаправить, заморозить или выдать внесённые средства в обход этих правил. Никогда не просите участников отправлять средства напрямую на какой-либо адрес."
           },
           "fees": {
-            "h": "8. Fees",
-            "body": "Any platform fee for listing or for a sale is shown on the Platform Fees page and in the flow before you sign. A fee is charged only if it is listed there when you act. Network fees go to Solana validators. Contributed funds are never treated as OZRAN revenue."
+            "h": "8. Комиссии",
+            "body": "Любая комиссия платформы за листинг или продажу показывается на странице комиссий платформы и в процессе до подписи. Комиссия взимается, только если она указана там на момент действия. Сетевые комиссии идут валидаторам Solana. Внесённые средства никогда не считаются доходом OZRAN."
           },
           "moderation": {
-            "h": "9. Moderation and removal",
-            "body": "OZRAN may reject, hide, suspend or remove a project, or require changes, if it breaks these terms or the Acceptable Use Policy, if information turns out to be false, or if users are at risk. Where possible we explain why. Suspension does not touch on-chain assets: OZRAN cannot move tokens or funds."
+            "h": "9. Модерация и удаление",
+            "body": "OZRAN может отклонить, скрыть, приостановить или удалить проект либо потребовать изменений, если он нарушает эти условия или Политику допустимого использования, если информация оказалась ложной или пользователи под угрозой. По возможности мы объясняем причину. Приостановка не затрагивает ончейн-активы: OZRAN не может перемещать токены или средства."
           },
           "license": {
-            "h": "10. Licence to display",
-            "body": "You give OZRAN a non-exclusive, worldwide, royalty-free licence to host, display, translate and promote the project content you submit on OZRAN and its official channels for as long as the listing exists. Uploaded images may stay referenced by on-chain token metadata after a listing is removed."
+            "h": "10. Лицензия на показ",
+            "body": "Вы предоставляете OZRAN неисключительную, всемирную, безвозмездную лицензию размещать, показывать, переводить и продвигать содержимое проекта, которое вы подаёте, на OZRAN и в его официальных каналах, пока существует листинг. Загруженные изображения могут оставаться в ончейн-метаданных токена после удаления листинга."
           },
           "indemnity": {
-            "h": "11. Responsibility for claims",
-            "body": "To the extent permitted by law, you are responsible for, and will cover OZRAN against, claims and losses that arise from your project, your token, your statements or your breach of these terms."
+            "h": "11. Ответственность по претензиям",
+            "body": "В пределах, разрешённых законом, вы отвечаете за претензии и убытки, возникшие из-за вашего проекта, токена, заявлений или нарушения этих условий, и возмещаете их OZRAN."
           },
           "changes": {
-            "h": "12. Changes",
-            "body": "We may update these terms. A new version applies to submissions made after it is published; listed projects will be asked to accept it at their next submission or launch change."
+            "h": "12. Изменения",
+            "body": "Мы можем обновлять эти условия. Новая версия применяется к заявкам, поданным после её публикации; размещённым проектам будет предложено принять её при следующей подаче или изменении запуска."
           }
         }
       },
       "acceptable-use": {
-        "title": "Acceptable Use Policy",
-        "description": "What you may not do on OZRAN.",
+        "title": "Политика допустимого использования",
+        "description": "Что нельзя делать на OZRAN.",
         "sections": {
           "fraud": {
-            "h": "Fraud and deception",
-            "body": "No scams, rug pulls, fake projects, phishing, fake airdrops, fake giveaways or misleading token names, logos or tickers that imitate another project, person or company."
+            "h": "Мошенничество и обман",
+            "body": "Запрещены скамы, rug pull, фальшивые проекты, фишинг, фальшивые эйрдропы и раздачи, а также вводящие в заблуждение названия, логотипы или тикеры, имитирующие другой проект, человека или компанию."
           },
           "manipulation": {
-            "h": "Market manipulation",
-            "body": "No wash trading, spoofing, pump-and-dump schemes, coordinated price manipulation or false statements made to move a price."
+            "h": "Манипулирование рынком",
+            "body": "Запрещены фиктивная торговля (wash trading), спуфинг, схемы pump-and-dump, скоординированное манипулирование ценой или ложные заявления для движения цены."
           },
           "illegal": {
-            "h": "Illegal activity",
-            "body": "No money laundering, terrorist financing, sanctions evasion, or tokens and projects linked to illegal goods or services."
+            "h": "Незаконная деятельность",
+            "body": "Запрещены отмывание денег, финансирование терроризма, обход санкций, а также токены и проекты, связанные с незаконными товарами или услугами."
           },
           "people": {
-            "h": "Other people",
-            "body": "No impersonation, harassment, hate, or publishing someone's personal information. Wallet analysis on OZRAN shows public on-chain activity; do not use it, or present it, as proof of who owns an address."
+            "h": "Другие люди",
+            "body": "Запрещены выдача себя за других, преследование, ненависть или публикация чужих персональных данных. Анализ кошельков на OZRAN показывает публичную ончейн-активность; не используйте и не подавайте его как доказательство того, кому принадлежит адрес."
           },
           "secrets": {
-            "h": "Credential theft",
-            "body": "Never ask anyone for a seed phrase, private key or wallet password, and never link to sites that do. OZRAN never asks for them."
+            "h": "Кража учётных данных",
+            "body": "Никогда не просите у кого-либо сид-фразу, приватный ключ или пароль кошелька и не давайте ссылки на сайты, которые это делают. OZRAN никогда их не запрашивает."
           },
           "platform": {
-            "h": "Attacks on the platform",
-            "body": "No attempts to break, overload, scrape at scale, bypass rate limits or access controls, or probe OZRAN's systems without written permission. Report security issues through the Contact page."
+            "h": "Атаки на платформу",
+            "body": "Запрещены попытки взлома, перегрузки, массового сбора данных, обхода ограничений частоты или контроля доступа, а также зондирование систем OZRAN без письменного разрешения. Сообщайте о проблемах безопасности через страницу Контакты."
           },
           "content": {
-            "h": "Content you upload",
-            "body": "Only upload images and text you have the rights to. No malware, sexual content involving minors, or content that infringes someone else's rights."
+            "h": "Загружаемый контент",
+            "body": "Загружайте только изображения и тексты, на которые у вас есть права. Запрещены вредоносные программы, сексуальный контент с участием несовершеннолетних и контент, нарушающий чужие права."
           },
           "enforcement": {
-            "h": "Enforcement",
-            "body": "We may remove content, suspend projects, restrict or close accounts, and report illegal activity to the authorities. Actions are recorded in the audit log. OZRAN cannot freeze or seize on-chain assets."
+            "h": "Меры",
+            "body": "Мы можем удалять контент, приостанавливать проекты, ограничивать или закрывать аккаунты и сообщать о незаконной деятельности властям. Действия записываются в журнал аудита. OZRAN не может заморозить или изъять ончейн-активы."
           },
           "report": {
-            "h": "Reporting",
-            "body": "Use the report button on a project or the Contact page to report a breach. Include links or transaction signatures where you can."
+            "h": "Жалобы",
+            "body": "Чтобы сообщить о нарушении, используйте кнопку жалобы на странице проекта или страницу Контакты. По возможности приложите ссылки или подписи транзакций."
           }
         }
       },
       "cookies": {
-        "title": "Cookies and Local Storage",
-        "description": "What OZRAN stores in your browser and why.",
+        "title": "Cookies и локальное хранилище",
+        "description": "Что OZRAN хранит в вашем браузере и зачем.",
         "sections": {
           "summary": {
-            "h": "In short",
-            "body": "OZRAN uses only what it needs to work: a sign-in cookie, your language, and your display settings. No advertising cookies, no cross-site tracking, no third-party analytics."
+            "h": "Коротко",
+            "body": "OZRAN использует только необходимое для работы: cookie входа, ваш язык и настройки отображения. Никаких рекламных cookies, межсайтового отслеживания или сторонней аналитики."
           },
           "cookies": {
             "h": "Cookies",
-            "body": "ozran_session keeps you signed in. It is HttpOnly, so page scripts cannot read it, and it is removed when you sign out or revoke the session. ozran_oauth exists for a few minutes only while you sign in with Google, to protect that sign-in. NEXT_LOCALE remembers the language you chose, for one year."
+            "body": "ozran_session сохраняет ваш вход. Он HttpOnly, поэтому скрипты страницы не могут его прочитать, и удаляется при выходе или отзыве сессии. ozran_oauth существует лишь несколько минут во время входа через Google, чтобы защитить этот вход. NEXT_LOCALE запоминает выбранный язык на один год."
           },
           "storage": {
-            "h": "Local storage",
-            "body": "Your theme, display preferences, selected network, sidebar state and an unsaved token-creator draft are kept in your browser's local storage. Your wallet extension may also remember which wallet you connected. None of this is sent to OZRAN servers, and none of it is a key or a seed phrase."
+            "h": "Локальное хранилище",
+            "body": "Тема, настройки отображения, выбранная сеть, состояние боковой панели и несохранённый черновик конструктора токенов хранятся в локальном хранилище браузера. Расширение кошелька также может запоминать, какой кошелёк вы подключили. Ничто из этого не отправляется на серверы OZRAN и не является ключом или сид-фразой."
           },
           "app": {
-            "h": "Installed app",
-            "body": "If you install OZRAN as an app, a service worker keeps a copy of the app's static files, icons and an offline page so it opens quickly. It never stores prices, balances, quotes, sessions or transactions."
+            "h": "Установленное приложение",
+            "body": "Если вы установите OZRAN как приложение, service worker хранит копию статических файлов, иконок и офлайн-страницы, чтобы приложение быстро открывалось. Он никогда не хранит цены, балансы, котировки, сессии или транзакции."
           },
           "fonts": {
-            "h": "Fonts and third parties",
-            "body": "Fonts are served by OZRAN itself. Market data and blockchain requests are made by OZRAN's servers, so providers do not receive your browser's cookies or IP address. Your wallet extension and Solana RPC calls it makes follow the wallet's own policies."
+            "h": "Шрифты и третьи стороны",
+            "body": "Шрифты отдаёт сам OZRAN. Запросы рыночных данных и блокчейна делают серверы OZRAN, поэтому поставщики не получают cookies или IP-адрес вашего браузера. Расширение кошелька и его RPC-запросы к Solana подчиняются правилам самого кошелька."
           },
           "control": {
-            "h": "Your choices",
-            "body": "You can clear cookies and site data in your browser at any time; you will be signed out and your preferences reset. Blocking the session cookie makes sign-in impossible, but public pages and market data still work."
+            "h": "Ваш выбор",
+            "body": "Вы можете в любой момент очистить cookies и данные сайта в браузере; вы выйдете из аккаунта, а настройки сбросятся. Блокировка cookie сессии делает вход невозможным, но публичные страницы и рыночные данные продолжают работать."
           }
         }
       }
@@ -2837,7 +2840,8 @@
           }
         }
       }
-    }
+    },
+    "legalTranslationNote": "Это перевод. При расхождении с английской версией действует английская версия."
   },
   "pwa": {
     "install": "Установить приложение",
@@ -3129,7 +3133,10 @@
         "SENT": "Отправлено",
         "CONFIRMED": "Подтверждено",
         "FAILED": "Ошибка"
-      }
+      },
+      "runFor": "Срок работы",
+      "days": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+      "until": "Активно до"
     }
   },
   "alerts": {

@@ -323,7 +323,7 @@ The owner approved 5a ("موافق پیشنهادها"). What exists now:
 | Role builders, on-chain role check, deterministic wallet id, owner withdraw of SOL and tokens | `src/lib/swig/automation.ts` |
 | Server switches (`COPY_AUTOMATION_NETWORKS`, `SWIG_EXECUTOR_KEY`); `MAINNET_AUTOMATION_ALLOWED = false` | `src/lib/swig/config.ts` |
 | Pure rules: sizing, instruction allowlist, simulation check | `src/lib/swig/plan.ts` |
-| Executor (scheduled every 5 minutes from `worker.ts` via `/api/cron/copy-automation`) | `src/lib/swig/executor.ts` |
+| Executor (scheduled every minute from `worker.ts` via `/api/cron/copy-automation`) | `src/lib/swig/executor.ts` |
 | Enable (after reading roles back from chain) / status / stop | `src/app/api/copy-trade/automation/route.ts` |
 | Data: `CopyAutomation`, `CopyExecution` (unique automation+signal = replay guard) | `prisma/schema.prisma` |
 | UI card on the copy-trade page | `src/components/trade/copy-automation.tsx` |
@@ -343,7 +343,7 @@ and the cap is within the app's ceiling (5 SOL).
   program action's control; the role check reads each action itself instead.
 
 **Server-side checks before the executor signs** (on top of the chain's limits): the signal is a buy, after the
-automation was enabled, at most 6 minutes old, claimed once in the database; token is classic SPL with no mint or
+automation was enabled, at most 3 minutes old, claimed once in the database; token is classic SPL with no mint or
 freeze authority; price impact within the user's limit; every inner instruction is either the single swap (delivering
 into the wallet's own token account), creating the wallet's own token account, moving SOL into the wallet's own WSOL
 account, or SyncNative; the simulated result gives the wallet at least the quoted minimum and spends no more than the
@@ -358,13 +358,15 @@ buy plus 0.005 SOL rent. Sends are settled on the next run (confirmed, failed, o
 no SOL (the RPC faucet is closed; faucet.solana.com needs a person). Mainnet is not allowed by the code at all.
 
 **Limitations:**
-- Latency: the scheduled job runs every 5 minutes, so a copied buy can lag the leader by minutes.
+- Latency: the scheduled job runs every minute, so a copied buy can lag the leader by one to two minutes.
 - Automated sells are not possible (Swig limits; see the evaluation). Sells: move tokens to your wallet, sell there.
 - A leaked executor key can spend up to each user's cap per window into a route of its choosing (no output check
   on-chain). The server checks do not help against a stolen key; the cap and revocation do.
 - Swig's own upgrade authority remains a third-party trust assumption.
-- No automatic expiry of the role yet (the design suggested 7 days): the role lasts until the user revokes it, and
-  the server stops on its own only when the role changes. A role expiry is a follow-up.
+- Expiry is enforced by the server, not by the chain: the user picks 1, 7 (default) or 30 days, after which the
+  executor stops and the user turns it on again. The on-chain role itself stays until the user revokes it, so a stolen
+  executor key could still use it after the server-side expiry; revoking is the on-chain stop.
+- The executor pays network fees from its own SOL; below 0.005 SOL it stops without using up any signal.
 - Fees: the executor pays network fees from its own SOL (decision 3 below, defaulted to "OZRAN pays" for the test
   phase; no fee is charged on automated trades).
 

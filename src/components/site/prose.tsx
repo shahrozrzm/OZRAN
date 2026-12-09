@@ -7,7 +7,7 @@ import { Notice } from "@/components/ui/misc";
  * Body paragraphs are separated by blank lines. `<code>…</code>` in a body renders as left-to-right
  * code, so paths and JSON stay readable inside right-to-left text.
  */
-export async function ProseDoc({ ns, sections, legal, updated, descriptionKey = "description", compact }: { ns: string; sections: string[]; legal?: boolean; updated?: string; descriptionKey?: string; compact?: boolean }) {
+export async function ProseDoc({ ns, sections, legal, updated, descriptionKey = "description", compact, note }: { ns: string; sections: string[]; legal?: boolean; updated?: string; descriptionKey?: string; compact?: boolean; note?: ReactNode }) {
   const t = await getTranslations(ns);
   const s = await getTranslations("site");
   return (
@@ -23,6 +23,7 @@ export async function ProseDoc({ ns, sections, legal, updated, descriptionKey = 
         <p className="mt-3 text-lg text-fg-muted">{t(descriptionKey)}</p>
         {updated && <p className="mt-2 text-xs text-fg-subtle">{s("updated", { date: updated })}</p>}
         {legal && <Notice tone="warning" className="mt-6">{s("draftLegal")}</Notice>}
+        {note && <p className="mt-3 rounded-xl border border-border bg-surface-2/60 px-4 py-3 text-sm text-fg-muted">{note}</p>}
         <div className="mt-10 grid gap-10">
           {sections.map((k) => (
             <section key={k} id={k} className="scroll-mt-24">

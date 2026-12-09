@@ -2,8 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ozran",
   "main": "worker.ts",
-  // Price alerts are checked every 5 minutes (see worker.ts).
-  "triggers": { "crons": ["*/5 * * * *"] },
+  // Price alerts every 5 minutes; automated copy-trading buys every minute (see worker.ts).
+  "triggers": { "crons": ["*/5 * * * *", "* * * * *"] },
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

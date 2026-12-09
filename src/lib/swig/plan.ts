@@ -9,8 +9,12 @@ import { PROGRAMS } from "@/lib/solana/inspect-tx";
 import { suggestedBuyLamports, type CopySignal } from "@/lib/copy-trade/parse";
 import { WSOL_MINT } from "./automation";
 
-/** Signals older than this are not copied. The executor runs every 5 minutes, so this is a little over one run. */
-export const MAX_SIGNAL_AGE_SEC = 360;
+/** Signals older than this are not copied. The executor runs every minute, so a signal gets about three chances. */
+export const MAX_SIGNAL_AGE_SEC = 180;
+/** How long an automation runs before the server stops it on its own (the user turns it on again to continue). */
+export const AUTOMATION_DAYS = [1, 7, 30] as const;
+export const DEFAULT_AUTOMATION_DAYS = 7;
+export const expiryFrom = (nowMs: number, days: number) => new Date(nowMs + days * 86_400_000);
 /** Smallest buy worth sending (network fees and rent would eat anything smaller). */
 export const MIN_BUY_LAMPORTS = 5_000_000n; // 0.005 SOL
 /** Room for rent (output token account, WSOL account) on top of the buy size when checking the simulated SOL change. */

@@ -623,6 +623,7 @@ model CopyAutomation {
   maxImpactBps     Int             @default(300)
   enabled          Boolean         @default(false)
   enabledAt        DateTime? // signals older than this are never copied
+  expiresAt        DateTime? // the server stops on its own after this (the user turns it on again to continue)
   verifiedAt       DateTime?
   lastRunAt        DateTime?
   lastError        String?         @db.VarChar(300)

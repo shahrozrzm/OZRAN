@@ -1,6 +1,6 @@
 /**
- * Cloudflare Worker entry: the OpenNext app, plus a 5-minute scheduled job that checks price alerts and runs
- * automated copy-trading buys (off unless COPY_AUTOMATION_NETWORKS and SWIG_EXECUTOR_KEY are set; never on mainnet).
+ * Cloudflare Worker entry: the OpenNext app, plus two scheduled jobs: price alerts every 5 minutes, and automated
+ * copy-trading buys every minute (off unless COPY_AUTOMATION_NETWORKS and SWIG_EXECUTOR_KEY are set; never on mainnet).
  * The job calls the app's own /api/cron/* routes in-process (no network hop) with a key derived from SESSION_SECRET,
  * so nobody else can trigger them.
  */
@@ -17,11 +17,12 @@ type Ctx = { waitUntil(p: Promise<unknown>): void };
 
 export default {
   fetch: handler.fetch,
-  async scheduled(_event: unknown, env: Env, ctx: Ctx) {
+  async scheduled(event: { cron?: string }, env: Env, ctx: Ctx) {
     if (!env.SESSION_SECRET) return;
     const base = env.APP_URL || "https://localhost";
     const key = await cronKey(env.SESSION_SECRET);
-    for (const job of ["price-alerts", "copy-automation"]) {
+    // "*/5 * * * *" runs price alerts; "* * * * *" runs the copy-trading executor (see wrangler.jsonc).
+    for (const job of event.cron === "*/5 * * * *" ? ["price-alerts"] : ["copy-automation"]) {
       const req = new Request(`${base}/api/cron/${job}`, { method: "POST", headers: { "x-ozran-cron": key } });
       ctx.waitUntil(
         handler.fetch(req, env, ctx).then(async (r: Response) => console.log(`[cron] ${job}`, r.status, (await r.text()).slice(0, 200))),

@@ -51,9 +51,13 @@ test.describe("public site", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   });
 
-  test("untranslated legal text is marked as English", async ({ page }) => {
+  test("legal texts are translated, right-to-left in Persian, and say the English version applies", async ({ page }) => {
     await page.goto("/fa/legal/terms");
-    await expect(page.locator('div[lang="en"][dir="ltr"] h1')).toBeVisible();
+    await expect(page.locator("h1")).toHaveText("شرایط استفاده از خدمات");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.getByText("نسخهٔ انگلیسی ملاک است")).toBeVisible();
+    await page.goto("/ru/legal/risk");
+    await expect(page.getByRole("heading", { name: "Автоматические покупки" })).toBeVisible();
   });
 
   test("landing shows verifiable trust signals from the live chain", async ({ page }) => {

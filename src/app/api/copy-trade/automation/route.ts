@@ -13,6 +13,7 @@ import { zAddress, zNetwork } from "@/lib/server/validators";
 import { automationStatus } from "@/lib/swig/config";
 import { loadSwig } from "@/lib/swig/load";
 import { checkAutomationRoles, walletAddress } from "@/lib/swig/automation";
+import { AUTOMATION_DAYS, DEFAULT_AUTOMATION_DAYS, expiryFrom } from "@/lib/swig/plan";
 
 const zNet = z.object({ network: zNetwork });
 
@@ -34,6 +35,7 @@ export const POST = route(async (req) => {
     ownerWallet: zAddress,
     maxTradeLamports: z.string().regex(/^\d{1,19}$/).transform(BigInt),
     maxImpactBps: z.number().int().min(10).max(1_000).default(300),
+    days: z.union(AUTOMATION_DAYS.map((d) => z.literal(d)) as unknown as [z.ZodLiteral<1>, z.ZodLiteral<7>, z.ZodLiteral<30>]).default(DEFAULT_AUTOMATION_DAYS),
   }));
   const status = automationStatus(b.network);
   if (!status.available || !status.executor) throw Errors.forbidden("Automation is not available on this network");
@@ -49,13 +51,13 @@ export const POST = route(async (req) => {
   const data = {
     ownerWallet: b.ownerWallet, swigAddress: b.swigAddress, walletAddress: (await walletAddress(swig)).toBase58(),
     executor: status.executor, dailyCapLamports: check.dailyCapLamports, maxTradeLamports: b.maxTradeLamports, maxImpactBps: b.maxImpactBps,
-    enabled: true, enabledAt: new Date(), verifiedAt: new Date(), lastError: null,
+    enabled: true, enabledAt: new Date(), verifiedAt: new Date(), expiresAt: expiryFrom(Date.now(), b.days), lastError: null,
   };
   const automation = await db.copyAutomation.upsert({
     where: { userId_network: { userId: user.id, network: b.network } },
     update: data, create: { userId: user.id, network: b.network, ...data },
   });
-  await audit({ action: "copy.automation.enabled", category: "tx", actorId: user.id, targetType: "CopyAutomation", targetId: automation.id, meta: { network: b.network, swig: b.swigAddress, dailyCap: check.dailyCapLamports.toString(), maxTrade: b.maxTradeLamports.toString() } });
+  await audit({ action: "copy.automation.enabled", category: "tx", actorId: user.id, targetType: "CopyAutomation", targetId: automation.id, meta: { network: b.network, swig: b.swigAddress, dailyCap: check.dailyCapLamports.toString(), maxTrade: b.maxTradeLamports.toString(), days: b.days } });
   return ok(serialize({ automation }), { status: 201 });
 });
 

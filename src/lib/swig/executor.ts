@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * Automated copy-trading executor (option 5a). Runs from the Worker's scheduled job; OFF unless
+ * Automated copy-trading executor (option 5a). Runs every minute from the Worker's scheduled job; OFF unless
  * COPY_AUTOMATION_NETWORKS and SWIG_EXECUTOR_KEY are set, and never on mainnet (see ./config.ts).
  *
  * For each enabled automation it:
@@ -39,7 +39,9 @@ const PRIORITY_MICRO_LAMPORTS = 10_000;
 const SWIG_CU_OVERHEAD = 120_000;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
-type Summary = { network: NetworkId; automations: number; sent: number; skipped: number; failed: number; confirmed: number };
+type Summary = { network: NetworkId; automations: number; sent: number; skipped: number; failed: number; confirmed: number; executorLowFunds?: true };
+/** Below this the executor cannot pay fees: the run stops before claiming any signal, so none is used up as failed. */
+const MIN_EXECUTOR_LAMPORTS = 5_000_000;
 
 export async function runCopyAutomation(nowMs = Date.now()): Promise<{ off: true } | { runs: Summary[] }> {
   const key = executorKeypair();
@@ -47,17 +49,33 @@ export async function runCopyAutomation(nowMs = Date.now()): Promise<{ off: true
   if (!key || networks.length === 0) return { off: true };
   const runs: Summary[] = [];
   for (const network of networks) {
+    // One read per leader per run, however many users follow them (the job runs every minute).
+    const signalCache = new Map<string, ReturnType<typeof leaderSignals>>();
+    const signalsOf = (leader: string) => {
+      if (!signalCache.has(leader)) signalCache.set(leader, leaderSignals(network, leader, 6).catch(() => []));
+      return signalCache.get(leader)!;
+    };
     const s: Summary = { network, automations: 0, sent: 0, skipped: 0, failed: 0, confirmed: 0 };
+    // Expired automations stop on their own; the user turns them on again to continue.
+    await db.copyAutomation.updateMany({
+      where: { enabled: true, network, expiresAt: { lte: new Date(nowMs) } },
+      data: { enabled: false, lastError: "Expired: turn it on again to continue" },
+    });
     const c = await confirmSent(network, nowMs);
     s.confirmed += c.confirmed; s.failed += c.failed;
+    const active = await db.copyAutomation.count({ where: { enabled: true, network, executor: key.publicKey.toBase58() } });
+    if (active > 0) {
+      const { value: bal } = await rpc<{ value: number }>(network, "getBalance", [key.publicKey.toBase58(), { commitment: "confirmed" }]);
+      if (bal < MIN_EXECUTOR_LAMPORTS) { runs.push({ ...s, executorLowFunds: true }); continue; }
+    }
     const list = await db.copyAutomation.findMany({
-      where: { enabled: true, network, executor: key.publicKey.toBase58() },
+      where: { enabled: true, network, executor: key.publicKey.toBase58(), OR: [{ expiresAt: null }, { expiresAt: { gt: new Date(nowMs) } }] },
       orderBy: { lastRunAt: { sort: "asc", nulls: "first" } }, take: MAX_AUTOMATIONS_PER_RUN,
     });
     for (const a of list) {
       s.automations++;
       try {
-        const r = await runOne(a, key, nowMs);
+        const r = await runOne(a, key, nowMs, signalsOf);
         s.sent += r.sent; s.skipped += r.skipped; s.failed += r.failed;
         await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: null } });
       } catch (e) {
@@ -69,7 +87,7 @@ export async function runCopyAutomation(nowMs = Date.now()): Promise<{ off: true
   return { runs };
 }
 
-async function runOne(a: CopyAutomation, key: Keypair, nowMs: number) {
+async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf: (leader: string) => ReturnType<typeof leaderSignals>) {
   const out = { sent: 0, skipped: 0, failed: 0 };
   const network = a.network as NetworkId;
   const swig = await loadSwig(network, a.swigAddress);
@@ -93,7 +111,7 @@ async function runOne(a: CopyAutomation, key: Keypair, nowMs: number) {
 
   for (const f of follows) {
     if (out.sent >= MAX_SENDS_PER_AUTOMATION) break;
-    const signals = (await leaderSignals(network, f.address, 8).catch(() => [])).reverse(); // oldest first
+    const signals = [...(await signalsOf(f.address))].reverse(); // oldest first (copy: the cached list is shared)
     for (const sig of signals) {
       if (out.sent >= MAX_SENDS_PER_AUTOMATION) break;
       const plan = planBuy({ signal: sig, follow: f, automation: { maxTradeLamports: a.maxTradeLamports, dailyCapLamports: cap, enabledAtSec }, spentInWindowLamports: spent, nowSec });

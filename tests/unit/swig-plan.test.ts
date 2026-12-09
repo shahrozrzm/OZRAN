@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Keypair, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import { createAssociatedTokenAccountIdempotentInstruction, createTransferInstruction, getAssociatedTokenAddressSync, NATIVE_MINT, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { buildSwapIxs, CPMM, type PoolState } from "@/lib/solana/cpmm";
-import { checkBuyInstructions, checkSimulatedBuy, MAX_SIGNAL_AGE_SEC, MIN_BUY_LAMPORTS, planBuy, stripForSwig } from "@/lib/swig/plan";
+import { AUTOMATION_DAYS, checkBuyInstructions, checkSimulatedBuy, DEFAULT_AUTOMATION_DAYS, expiryFrom, MAX_SIGNAL_AGE_SEC, MIN_BUY_LAMPORTS, planBuy, stripForSwig } from "@/lib/swig/plan";
 import { automationNetworks, executorKeypair, MAINNET_AUTOMATION_ALLOWED } from "@/lib/swig/config";
 import { executorPrograms, validatePolicy } from "@/lib/swig/automation";
 
@@ -96,6 +96,11 @@ describe("automation switches", () => {
     expect(executorKeypair({ SWIG_EXECUTOR_KEY: JSON.stringify([1, 2, 3]) })).toBeNull();
     const kp = Keypair.generate();
     expect(executorKeypair({ SWIG_EXECUTOR_KEY: JSON.stringify(Array.from(kp.secretKey)) })?.publicKey.equals(kp.publicKey)).toBe(true);
+  });
+  it("expiry: 1, 7 or 30 days, 7 by default", () => {
+    expect(AUTOMATION_DAYS).toEqual([1, 7, 30]);
+    expect(DEFAULT_AUTOMATION_DAYS).toBe(7);
+    expect(expiryFrom(0, 7).getTime()).toBe(7 * 86_400_000);
   });
   it("policy ceilings", () => expect(validatePolicy({ dailyCapLamports: 5n * SOL + 1n })).toBe("capTooHigh"));
 });

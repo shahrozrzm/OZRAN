@@ -341,6 +341,13 @@ tests listed in the design doc.
 To try it on devnet: set repository variable `COPY_AUTOMATION_NETWORKS=devnet` and secret `SWIG_EXECUTOR_KEY` (a new
 key, JSON array, funded with ~0.1 devnet SOL for fees), redeploy, then use the card on the copy-trade page.
 
+Follow-up the same day: automation expiry (1/7/30 days, server-enforced; migration `copy_automation_expiry`), the
+executor runs every minute (second cron in `wrangler.jsonc`), one signal read per leader per run, and a low-funds stop
+for the executor. Legal: Persian and Russian legal texts translated (all locales now show "the English version
+applies"); Launchpad terms §7 corrected (it said contributions were not accepted, but devnet contributions are);
+risk disclosure gained "Automated buys". `TERMS_VERSION` and `LAUNCHPAD_TERMS_VERSION` bumped to 2026-12-09, so
+project owners accept the new Launchpad terms at their next submission. Test: `tests/integration/copy-automation.db.test.ts`.
+
 ### Phase 6 — Mainnet procedure (written 2026-12-09)
 
 `docs/MAINNET_DEPLOYMENT.md`: what is live and what evidence each feature still lacks, then:
