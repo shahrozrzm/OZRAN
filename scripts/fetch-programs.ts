@@ -8,7 +8,7 @@ import path from "node:path";
 
 const RPC = process.argv[2] ?? process.env.SOLANA_RPC_MAINNET ?? "https://api.mainnet-beta.solana.com";
 const OUT = path.resolve(import.meta.dirname, "../.cache");
-const PROGRAMS = { "mpl_token_metadata.so": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s", "squads_v4.so": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf" };
+const PROGRAMS = { "mpl_token_metadata.so": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s", "squads_v4.so": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf", "swig.so": "swigypWHEksbC64pWKwah1WTeh9JXwx8H1rJHLdbQMB" };
 const SQUADS_PROGRAM_CONFIG = "BSTq9w3kZwNwpBXJEvTZz2G9ZTNyKBvoSeXMvwb4cNZr";
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
