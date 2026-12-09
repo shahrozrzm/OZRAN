@@ -110,3 +110,24 @@ export async function recurringOrders(user: string, status: "active" | "history"
   const q = new URLSearchParams({ user, orderStatus: status, recurringType: "time", includeFailedTx: "false", page: String(page) });
   return fetchJson<{ time?: RecurringOrder[]; totalPages: number; page: number; totalItems?: number }>("jupiter", `${jupiterBase()}/recurring/v1/getRecurringOrders?${q}`, { headers: jupiterHeaders(), timeoutMs: 10_000 });
 }
+
+/** One instruction as Jupiter's /swap-instructions returns it. */
+export type JupIx = { programId: string; accounts: { pubkey: string; isSigner: boolean; isWritable: boolean }[]; data: string };
+export interface JupSwapInstructions {
+  computeBudgetInstructions: JupIx[]; setupInstructions: JupIx[]; swapInstruction: JupIx; cleanupInstruction?: JupIx | null;
+  otherInstructions?: JupIx[]; addressLookupTableAddresses: string[];
+}
+
+/** Swap as separate instructions, so the copy-trading executor can wrap them in a Swig sign instruction. */
+export async function jupSwapInstructions(quote: JupQuote, user: string) {
+  return fetchJson<JupSwapInstructions>("jupiter", `${jupiterBase()}/swap/v1/swap-instructions`, {
+    method: "POST", headers: { ...jupiterHeaders(), "Content-Type": "application/json" }, timeoutMs: 15_000,
+    body: JSON.stringify({ quoteResponse: quote, userPublicKey: user, wrapAndUnwrapSol: true, dynamicComputeUnitLimit: true, dynamicSlippage: false }),
+  });
+}
+
+/** A quote with a bounded route size (fewer accounts), for transactions that must also fit a wrapper instruction. */
+export async function jupQuoteCompact(p: { inputMint: string; outputMint: string; amount: string; slippageBps: number; maxAccounts: number }) {
+  const q = new URLSearchParams({ inputMint: p.inputMint, outputMint: p.outputMint, amount: p.amount, slippageBps: String(p.slippageBps), restrictIntermediateTokens: "true", maxAccounts: String(p.maxAccounts) });
+  return fetchJson<JupQuote>("jupiter", `${jupiterBase()}/swap/v1/quote?${q}`, { headers: jupiterHeaders(), timeoutMs: 10_000 });
+}

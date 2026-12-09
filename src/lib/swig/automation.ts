@@ -3,13 +3,15 @@
  *
  * The user's own wallet is the Swig wallet's root authority (it can do anything, including withdraw and remove roles).
  * OZRAN's executor key gets one extra role that can only:
- *  - call Jupiter, the token programs, the associated-token program and the system program;
+ *  - call the network's swap program (Jupiter on mainnet, Raydium CPMM on devnet), the token programs, the
+ *    associated-token program and the system program;
  *  - spend at most `dailyCapLamports` of SOL per window (the Swig program measures every lamport that leaves the wallet);
  *  - spend at most the same amount of wrapped SOL (WSOL) per window: a Jupiter buy wraps SOL and the swap then spends
  *    the WSOL, which the program counts as a token debit (tested: without this limit the swap step is refused).
  * The role has no token limit for any other mint, so the program refuses any instruction that would lower another
  * token balance, and it refuses SetAuthority, Approve and CloseAccount on the wallet's token accounts (tested):
  * the executor can never sell or move the tokens it bought. Sells stay with the user (one click, signed by them).
+ * Closing a token account is refused too, even back to the wallet itself, so buys leave the WSOL account open.
  *
  * Nothing here holds or sees the user's key: these builders return instructions the user signs in their own wallet.
  */
@@ -19,6 +21,7 @@ import {
   getRemoveAuthorityInstructions, getSignInstructions, getSwigWalletAddress, type Swig,
 } from "@swig-wallet/classic";
 import { PROGRAMS } from "@/lib/solana/inspect-tx";
+import { CPMM } from "@/lib/solana/cpmm";
 
 export const SWIG_PROGRAM_ID = "swigypWHEksbC64pWKwah1WTeh9JXwx8H1rJHLdbQMB";
 
@@ -39,19 +42,24 @@ export function validatePolicy(p: AutomationPolicy): string | null {
   return null;
 }
 
-/** Programs the executor role may call at the top level of what it signs through Swig. */
-export const EXECUTOR_PROGRAMS = [PROGRAMS.jupiterSwap, PROGRAMS.ata] as const;
+export type AutomationNetwork = "devnet" | "mainnet";
+/**
+ * Programs the executor role may call at the top level of what it signs through Swig, per network:
+ * mainnet routes through Jupiter; devnet (where Jupiter has no liquidity) goes straight to Raydium CPMM pools.
+ */
+export const executorPrograms = (network: AutomationNetwork): string[] =>
+  [network === "mainnet" ? PROGRAMS.jupiterSwap : CPMM.devnet.programId.toBase58(), PROGRAMS.ata];
 
 /** Wrapped SOL: the only mint the executor may spend (it is the SOL side of a buy). */
 export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 
 /** The executor role: a few programs, a recurring SOL limit and the same recurring WSOL limit. No other token can be spent. */
-export function executorActions(p: AutomationPolicy) {
+export function executorActions(p: AutomationPolicy, network: AutomationNetwork) {
   const bad = validatePolicy(p);
   if (bad) throw new Error(`Invalid automation policy: ${bad}`);
   const window = p.windowSlots ?? SLOTS_PER_DAY;
   let b = Actions.set().programCurated(); // System, SPL Token, Token-2022, Stake: needed to wrap SOL for a buy
-  for (const id of EXECUTOR_PROGRAMS) b = b.programLimit({ programId: new PublicKey(id) });
+  for (const id of executorPrograms(network)) b = b.programLimit({ programId: new PublicKey(id) });
   return b
     .solRecurringLimit({ recurringAmount: p.dailyCapLamports, window })
     .tokenRecurringLimit({ mint: new PublicKey(WSOL_MINT), recurringAmount: p.dailyCapLamports, window })
@@ -81,9 +89,9 @@ const ownerRole = (swig: Swig, owner: PublicKey) => {
 export const executorRole = (swig: Swig, executor: PublicKey) => swig.findRolesByEd25519SignerPk(executor)[0]?.id ?? null;
 
 /** Owner grants the executor key its limited role. */
-export async function buildGrantExecutor(swig: Swig, owner: PublicKey, executor: PublicKey, p: AutomationPolicy) {
+export async function buildGrantExecutor(swig: Swig, owner: PublicKey, executor: PublicKey, p: AutomationPolicy, network: AutomationNetwork) {
   if (executorRole(swig, executor) != null) throw new Error("The executor already has a role on this wallet");
-  return getAddAuthorityInstructions(swig, ownerRole(swig, owner), createEd25519AuthorityInfo(executor), executorActions(p), { payer: owner });
+  return getAddAuthorityInstructions(swig, ownerRole(swig, owner), createEd25519AuthorityInfo(executor), executorActions(p, network), { payer: owner });
 }
 
 /** Owner removes the executor role. Effective in the next block; nothing else changes. */
@@ -104,4 +112,46 @@ export async function buildExecutorSign(swig: Swig, executor: PublicKey, inner: 
   const role = executorRole(swig, executor);
   if (role == null) throw new Error("Automation is not enabled for this wallet");
   return getSignInstructions(swig, role, inner, false, { payer: executor });
+}
+
+
+type Control = { isAllowed: boolean; recurringLimit?: bigint; window: bigint | null };
+type RawAction = { permission: number; payload: { data: Record<string, unknown> }; solControl(): Control; tokenControl(mint: PublicKey): Control };
+/** Swig permission numbers (@swig-wallet/coder Permission enum). */
+const PERM = { SolRecurringLimit: 2, Program: 3, TokenRecurringLimit: 6, ProgramCurated: 14 } as const;
+
+export type RoleCheck =
+  | { ok: true; dailyCapLamports: bigint; windowSlots: bigint }
+  | { ok: false; reason: "ownerNotRoot" | "noExecutorRole" | "executorTooPowerful" | "noSolCap" | "capTooHigh" | "wsolMismatch" | "programsOpen" };
+
+/**
+ * Reads the Swig wallet's roles back from chain data and checks they are exactly the model the app relies on:
+ * the user's wallet is root, and the executor role cannot manage authorities, is capped in SOL and WSOL by the same
+ * recurring amount within the app's ceiling, cannot spend other tokens and cannot call programs outside its list.
+ * The server enables automation only on a wallet that passes.
+ */
+export function checkAutomationRoles(swig: Swig, owner: PublicKey, executor: PublicKey, network: AutomationNetwork): RoleCheck {
+  const ownerR = swig.findRolesByEd25519SignerPk(owner)[0];
+  if (!ownerR?.actions.isRoot()) return { ok: false, reason: "ownerNotRoot" };
+  const roles = swig.findRolesByEd25519SignerPk(executor);
+  if (roles.length !== 1) return { ok: false, reason: "noExecutorRole" };
+  const a = roles[0].actions;
+  if (a.isRoot() || a.canManageAuthority() || a.canCloseSwigAuthority() || a.canManageAuthorizationLocks()) return { ok: false, reason: "executorTooPowerful" };
+  // Exact allowlist of the role's actions: only what executorActions() grants. (The SDK's helpers are not enough here:
+  // canUseProgram() is true for any program under ProgramCurated, and solSpend() can return a program action's control.)
+  const each = (a as unknown as { actions: RawAction[] }).actions;
+  const allowedPrograms = new Set<string>(executorPrograms(network));
+  let sol: Control | null = null, wsol: Control | null = null;
+  for (const x of each) {
+    if (x.permission === PERM.ProgramCurated) continue;
+    if (x.permission === PERM.Program && allowedPrograms.has(new PublicKey(x.payload.data.programId as Uint8Array).toBase58())) continue;
+    if (x.permission === PERM.SolRecurringLimit && !sol) { sol = x.solControl(); continue; }
+    if (x.permission === PERM.TokenRecurringLimit && !wsol && new PublicKey(x.payload.data.mint as Uint8Array).toBase58() === WSOL_MINT) { wsol = x.tokenControl(new PublicKey(WSOL_MINT)); continue; }
+    return { ok: false, reason: "programsOpen" };
+  }
+  if (!sol || sol.recurringLimit == null || sol.window == null) return { ok: false, reason: "noSolCap" };
+  const cap = sol.recurringLimit, window = sol.window;
+  if (validatePolicy({ dailyCapLamports: cap, windowSlots: window })) return { ok: false, reason: "capTooHigh" };
+  if (!wsol || wsol.recurringLimit !== cap || wsol.window !== window) return { ok: false, reason: "wsolMismatch" };
+  return { ok: true, dailyCapLamports: cap, windowSlots: window };
 }

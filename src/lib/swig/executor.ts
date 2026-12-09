@@ -1,0 +1,245 @@
+import "server-only";
+/**
+ * Automated copy-trading executor (option 5a). Runs from the Worker's scheduled job; OFF unless
+ * COPY_AUTOMATION_NETWORKS and SWIG_EXECUTOR_KEY are set, and never on mainnet (see ./config.ts).
+ *
+ * For each enabled automation it:
+ *  1. reads the Swig wallet from chain and re-checks the roles (a revoked or changed role disables the automation);
+ *  2. reads the followed leaders' recent buys;
+ *  3. claims each signal once in the database (unique automation+signal: the replay guard);
+ *  4. sizes the buy (follow settings, per-trade size, what is left of the window's cap);
+ *  5. screens the token (classic SPL only, no mint or freeze authority) and the quote (price impact);
+ *  6. gets Jupiter's swap instructions for the Swig wallet, checks them, wraps them in a Swig sign instruction,
+ *     simulates, checks the simulated balances, and only then sends.
+ * The executor signs with its own key only. It never sees a user's key, and the chain refuses anything beyond the role.
+ */
+import {
+  AddressLookupTableAccount, ComputeBudgetInstruction, Connection, ComputeBudgetProgram, PublicKey, TransactionInstruction,
+  TransactionMessage, VersionedTransaction, type Keypair,
+} from "@solana/web3.js";
+import { AccountLayout, getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import type { CopyAutomation } from "@/generated/prisma/client";
+import { rpcUrlFor, type NetworkId } from "@/lib/env";
+import { db } from "@/lib/server/db";
+import { rpc } from "@/lib/server/rpc";
+import { leaderSignals } from "@/lib/copy-trade/signals";
+import { DEFAULT_BOT, screenQuote } from "@/lib/copy-trade/bot";
+import { CPMM, buildSwapIxs, findSolPools, quoteExactIn } from "@/lib/solana/cpmm";
+import { jupQuoteCompact, jupSwapInstructions, type JupIx } from "@/lib/trade/jupiter";
+import { automationNetworks, executorKeypair } from "./config";
+import { loadSwig } from "./load";
+import { buildExecutorSign, checkAutomationRoles, executorPrograms, walletAddress, WSOL_MINT } from "./automation";
+import { checkBuyInstructions, checkSimulatedBuy, MAX_ROUTE_ACCOUNTS, planBuy, stripForSwig } from "./plan";
+
+const MAX_AUTOMATIONS_PER_RUN = 25;
+const MAX_FOLLOWS = 10;
+const MAX_SENDS_PER_AUTOMATION = 3;
+/** Priority fee the executor pays (from its own SOL), per compute unit. */
+const PRIORITY_MICRO_LAMPORTS = 10_000;
+const SWIG_CU_OVERHEAD = 120_000;
+const WINDOW_MS = 24 * 60 * 60 * 1000;
+
+type Summary = { network: NetworkId; automations: number; sent: number; skipped: number; failed: number; confirmed: number };
+
+export async function runCopyAutomation(nowMs = Date.now()): Promise<{ off: true } | { runs: Summary[] }> {
+  const key = executorKeypair();
+  const networks = automationNetworks();
+  if (!key || networks.length === 0) return { off: true };
+  const runs: Summary[] = [];
+  for (const network of networks) {
+    const s: Summary = { network, automations: 0, sent: 0, skipped: 0, failed: 0, confirmed: 0 };
+    const c = await confirmSent(network, nowMs);
+    s.confirmed += c.confirmed; s.failed += c.failed;
+    const list = await db.copyAutomation.findMany({
+      where: { enabled: true, network, executor: key.publicKey.toBase58() },
+      orderBy: { lastRunAt: { sort: "asc", nulls: "first" } }, take: MAX_AUTOMATIONS_PER_RUN,
+    });
+    for (const a of list) {
+      s.automations++;
+      try {
+        const r = await runOne(a, key, nowMs);
+        s.sent += r.sent; s.skipped += r.skipped; s.failed += r.failed;
+        await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: null } });
+      } catch (e) {
+        await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: String((e as Error).message).slice(0, 300) } });
+      }
+    }
+    runs.push(s);
+  }
+  return { runs };
+}
+
+async function runOne(a: CopyAutomation, key: Keypair, nowMs: number) {
+  const out = { sent: 0, skipped: 0, failed: 0 };
+  const network = a.network as NetworkId;
+  const swig = await loadSwig(network, a.swigAddress);
+  const check = swig ? checkAutomationRoles(swig, new PublicKey(a.ownerWallet), key.publicKey, network) : ({ ok: false, reason: "noExecutorRole" } as const);
+  if (!swig || !check.ok) {
+    await db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: the wallet's roles changed (${check.ok ? "" : check.reason})` } });
+    return out;
+  }
+  const wallet = await walletAddress(swig);
+  if (wallet.toBase58() !== a.walletAddress) throw new Error("Wallet address mismatch");
+  const cap = check.dailyCapLamports < a.dailyCapLamports ? check.dailyCapLamports : a.dailyCapLamports;
+
+  const follows = await db.copyFollow.findMany({ where: { userId: a.userId, network: a.network, enabled: true }, take: MAX_FOLLOWS, orderBy: { createdAt: "asc" } });
+  const spentAgg = await db.copyExecution.aggregate({
+    _sum: { lamports: true },
+    where: { automationId: a.id, status: { in: ["PENDING", "SENT", "CONFIRMED"] }, createdAt: { gte: new Date(nowMs - WINDOW_MS) } },
+  });
+  let spent = spentAgg._sum.lamports ?? 0n;
+  const nowSec = Math.floor(nowMs / 1000);
+  const enabledAtSec = Math.floor((a.enabledAt ?? a.updatedAt).getTime() / 1000);
+
+  for (const f of follows) {
+    if (out.sent >= MAX_SENDS_PER_AUTOMATION) break;
+    const signals = (await leaderSignals(network, f.address, 8).catch(() => [])).reverse(); // oldest first
+    for (const sig of signals) {
+      if (out.sent >= MAX_SENDS_PER_AUTOMATION) break;
+      const plan = planBuy({ signal: sig, follow: f, automation: { maxTradeLamports: a.maxTradeLamports, dailyCapLamports: cap, enabledAtSec }, spentInWindowLamports: spent, nowSec });
+      if ("skip" in plan && (plan.skip === "side" || plan.skip === "stale" || plan.skip === "beforeStart" || plan.skip === "sameMint")) continue; // not recorded: not a candidate
+      // Replay guard: one row per (automation, signal). A second run, or a concurrent one, cannot claim it again.
+      const claimed = await db.copyExecution.create({
+        data: { automationId: a.id, leader: f.address, signalSignature: sig.signature, mint: sig.mint, lamports: "lamports" in plan ? plan.lamports : 0n },
+      }).catch((e: { code?: string }) => { if (e.code === "P2002") return null; throw e; });
+      if (!claimed) continue;
+      if ("skip" in plan) {
+        await db.copyExecution.update({ where: { id: claimed.id }, data: { status: "SKIPPED", lamports: 0n, reason: plan.skip } });
+        out.skipped++; continue;
+      }
+      spent += plan.lamports;
+      const r = await executeBuy({ network, swig, key, wallet, mint: sig.mint, lamports: plan.lamports, slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps })
+        .catch((e: Error) => ({ status: "FAILED" as const, reason: e.message }));
+      if (r.status !== "SENT") spent -= plan.lamports;
+      await db.copyExecution.update({
+        where: { id: claimed.id },
+        data: { status: r.status, reason: "reason" in r ? String(r.reason).slice(0, 300) : null, signature: "signature" in r ? r.signature : null, lamports: r.status === "SENT" ? plan.lamports : 0n },
+      });
+      if (r.status === "SENT") out.sent++; else if (r.status === "SKIPPED") out.skipped++; else out.failed++;
+    }
+  }
+  return out;
+}
+
+type BuyResult = { status: "SENT"; signature: string } | { status: "SKIPPED" | "FAILED"; reason: string };
+
+const toIx = (j: JupIx) => new TransactionInstruction({
+  programId: new PublicKey(j.programId),
+  keys: j.accounts.map((k) => ({ pubkey: new PublicKey(k.pubkey), isSigner: k.isSigner, isWritable: k.isWritable })),
+  data: Buffer.from(j.data, "base64"),
+});
+
+async function executeBuy(p: BuyArgs & { swig: NonNullable<Awaited<ReturnType<typeof loadSwig>>>; key: Keypair }): Promise<BuyResult> {
+  // Token screen: classic SPL Token only, nobody can mint more or freeze holders.
+  const m = await rpc<{ value: { owner: string; data: { parsed?: { info?: { mintAuthority: string | null; freezeAuthority: string | null } } } } | null }>(p.network, "getAccountInfo", [p.mint, { encoding: "jsonParsed" }]);
+  const info = m.value?.data.parsed?.info;
+  if (!m.value || m.value.owner !== TOKEN_PROGRAM_ID.toBase58() || !info) return { status: "SKIPPED", reason: "unsupportedToken" };
+  if (info.mintAuthority) return { status: "SKIPPED", reason: "mintAuthority" };
+  if (info.freezeAuthority) return { status: "SKIPPED", reason: "freezeAuthority" };
+
+  const route = p.network === "mainnet" ? await jupiterRoute(p) : await cpmmRoute(p);
+  if ("status" in route) return route;
+  const inner = stripForSwig(route.ixs, p.wallet);
+  const swapProgram = executorPrograms(p.network)[0];
+  const bad = checkBuyInstructions(inner, route.swap, p.wallet, new PublicKey(p.mint), swapProgram);
+  if (bad) return { status: "FAILED", reason: `route refused: ${bad}` };
+  const cuLimit = route.cuLimit;
+  const signIxs = await buildExecutorSign(p.swig, p.key.publicKey, inner);
+  const { value: bh } = await rpc<{ value: { blockhash: string } }>(p.network, "getLatestBlockhash", [{ commitment: "confirmed" }]);
+  const msg = new TransactionMessage({
+    payerKey: p.key.publicKey, recentBlockhash: bh.blockhash,
+    instructions: [
+      ComputeBudgetProgram.setComputeUnitLimit({ units: Math.min(1_400_000, cuLimit + SWIG_CU_OVERHEAD) }),
+      ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY_MICRO_LAMPORTS }),
+      ...signIxs,
+    ],
+  }).compileToV0Message(route.alts);
+  const tx = new VersionedTransaction(msg);
+  tx.sign([p.key]);
+  let raw: Uint8Array;
+  try { raw = tx.serialize(); } catch { return { status: "SKIPPED", reason: "transaction too large" }; }
+  const b64 = Buffer.from(raw).toString("base64");
+
+  // Simulate and check what the wallet would actually get and spend.
+  const outAta = getAssociatedTokenAddressSync(new PublicKey(p.mint), p.wallet, true, TOKEN_PROGRAM_ID);
+  const addrs = [p.wallet.toBase58(), outAta.toBase58()];
+  const before = await rpc<{ value: ({ lamports: number; data: [string, string] } | null)[] }>(p.network, "getMultipleAccounts", [addrs, { encoding: "base64", commitment: "confirmed" }]);
+  const sim = await rpc<{ value: { err: unknown; logs: string[] | null; accounts: ({ lamports: number; data: [string, string] } | null)[] | null } }>(p.network, "simulateTransaction", [b64, { encoding: "base64", commitment: "confirmed", accounts: { encoding: "base64", addresses: addrs } }]);
+  if (sim.value.err) return { status: "FAILED", reason: `simulation failed: ${JSON.stringify(sim.value.err).slice(0, 200)}` };
+  const tokenAmt = (a: { data: [string, string] } | null | undefined) => (a && a.data[0] ? AccountLayout.decode(Buffer.from(a.data[0], "base64")).amount : 0n);
+  const verdict = checkSimulatedBuy({
+    solBefore: BigInt(before.value[0]?.lamports ?? 0), solAfter: BigInt(sim.value.accounts?.[0]?.lamports ?? 0),
+    outBefore: tokenAmt(before.value[1]), outAfter: tokenAmt(sim.value.accounts?.[1]),
+    lamports: p.lamports, minOut: route.minOut,
+  });
+  if (verdict) return { status: "FAILED", reason: `simulation refused: ${verdict}` };
+
+  const signature = await rpc<string>(p.network, "sendTransaction", [b64, { encoding: "base64", skipPreflight: true, maxRetries: 3 }]);
+  return { status: "SENT", signature };
+}
+
+type BuyArgs = { network: NetworkId; wallet: PublicKey; mint: string; lamports: bigint; slippageBps: number; maxImpactBps: number };
+type Route = { ixs: TransactionInstruction[]; swap: TransactionInstruction; alts: AddressLookupTableAccount[]; cuLimit: number; minOut: bigint };
+type Skip = { status: "SKIPPED" | "FAILED"; reason: string };
+const impactSkip = (pct: number | null, maxImpactBps: number) => screenQuote({ priceImpactPct: pct }, { ...DEFAULT_BOT, maxImpactPct: maxImpactBps / 100 });
+
+/** Mainnet: Jupiter, with a bounded route size, as separate instructions for the Swig wallet. */
+async function jupiterRoute(p: BuyArgs): Promise<Route | Skip> {
+  const quote = await jupQuoteCompact({ inputMint: WSOL_MINT, outputMint: p.mint, amount: p.lamports.toString(), slippageBps: p.slippageBps, maxAccounts: MAX_ROUTE_ACCOUNTS }).catch(() => null);
+  if (!quote) return { status: "SKIPPED", reason: "noQuote" };
+  const impact = Number(quote.priceImpactPct) * 100;
+  const q = impactSkip(Number.isFinite(impact) ? impact : null, p.maxImpactBps);
+  if (q) return { status: "SKIPPED", reason: q };
+  if (quote.inAmount !== p.lamports.toString() || quote.outputMint !== p.mint || quote.inputMint !== WSOL_MINT) return { status: "FAILED", reason: "quote does not match the request" };
+  const ins = await jupSwapInstructions(quote, p.wallet.toBase58());
+  const swap = toIx(ins.swapInstruction);
+  let cuLimit = 400_000;
+  for (const j of ins.computeBudgetInstructions) {
+    const ix = toIx(j);
+    if (ComputeBudgetInstruction.decodeInstructionType(ix) === "SetComputeUnitLimit") cuLimit = ComputeBudgetInstruction.decodeSetComputeUnitLimit(ix).units;
+  }
+  return {
+    ixs: [...ins.setupInstructions.map(toIx), swap, ...(ins.cleanupInstruction ? [toIx(ins.cleanupInstruction)] : []), ...(ins.otherInstructions ?? []).map(toIx)],
+    swap, alts: await loadAlts(p.network, ins.addressLookupTableAddresses), cuLimit, minOut: BigInt(quote.otherAmountThreshold),
+  };
+}
+
+/** Devnet: straight to the deepest Raydium CPMM SOL pool for the token (Jupiter has no devnet liquidity). */
+async function cpmmRoute(p: BuyArgs): Promise<Route | Skip> {
+  const connection = new Connection(rpcUrlFor(p.network), "confirmed");
+  const [pool] = await findSolPools(connection, new PublicKey(p.mint), "devnet").catch(() => []);
+  if (!pool) return { status: "SKIPPED", reason: "noPool" };
+  const q = quoteExactIn(pool, "buy", p.lamports, p.slippageBps);
+  if (!q) return { status: "SKIPPED", reason: "noQuote" };
+  const skip = impactSkip(q.priceImpactPct, p.maxImpactBps);
+  if (skip) return { status: "SKIPPED", reason: skip };
+  const ixs = buildSwapIxs({ owner: p.wallet, state: pool, side: "buy", amountIn: q.amountIn, minOut: q.minOut });
+  const swap = ixs.find((ix) => ix.programId.equals(CPMM.devnet.programId));
+  if (!swap) return { status: "FAILED", reason: "swap instruction missing" };
+  return { ixs, swap, alts: [], cuLimit: 200_000, minOut: q.minOut };
+}
+
+async function loadAlts(network: NetworkId, addrs: string[]) {
+  if (addrs.length === 0) return [];
+  const r = await rpc<{ value: ({ data: [string, string] } | null)[] }>(network, "getMultipleAccounts", [addrs, { encoding: "base64" }]);
+  return r.value.flatMap((a, i) => (a ? [new AddressLookupTableAccount({ key: new PublicKey(addrs[i]), state: AddressLookupTableAccount.deserialize(Buffer.from(a.data[0], "base64")) })] : []));
+}
+
+/** Settles earlier sends: confirmed, failed on-chain, or expired (never landed). */
+async function confirmSent(network: NetworkId, nowMs: number) {
+  const rows = await db.copyExecution.findMany({ where: { status: "SENT", automation: { network } }, take: 100, orderBy: { createdAt: "asc" } });
+  const res = { confirmed: 0, failed: 0 };
+  if (rows.length === 0) return res;
+  const st = await rpc<{ value: ({ err: unknown; confirmationStatus?: string } | null)[] }>(network, "getSignatureStatuses", [rows.map((r) => r.signature!), { searchTransactionHistory: true }]);
+  for (const [i, r] of rows.entries()) {
+    const s = st.value[i];
+    if (s && s.err == null && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) {
+      await db.copyExecution.update({ where: { id: r.id }, data: { status: "CONFIRMED" } }); res.confirmed++;
+    } else if (s && s.err != null) {
+      await db.copyExecution.update({ where: { id: r.id }, data: { status: "FAILED", lamports: 0n, reason: `on-chain error: ${JSON.stringify(s.err).slice(0, 200)}` } }); res.failed++;
+    } else if (!s && nowMs - r.updatedAt.getTime() > 3 * 60_000) {
+      await db.copyExecution.update({ where: { id: r.id }, data: { status: "FAILED", lamports: 0n, reason: "expired: never landed" } }); res.failed++;
+    }
+  }
+  return res;
+}

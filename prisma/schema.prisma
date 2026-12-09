@@ -142,6 +142,7 @@ model User {
   watchedWallets    WatchedWallet[]
   priceAlerts       PriceAlert[]
   copyFollows       CopyFollow[]
+  copyAutomations   CopyAutomation[]
   vaultsCreated     Vault[]             @relation("VaultCreator")
   vaultMemberships  VaultMember[]
   vaultProposals    VaultTransaction[]
@@ -604,6 +605,61 @@ model CopyFollow {
 
   @@unique([userId, address, network])
   @@index([userId])
+}
+
+/// Automated copy-trading buys through a Swig smart wallet (docs/TRADING_VAULT_DESIGN.md, option 5a).
+/// The on-chain role is the real limit; this row only says the server may act on it, and with which smaller per-trade size.
+model CopyAutomation {
+  id               String          @id @default(cuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  network          Network
+  ownerWallet      String // the user's own wallet: root authority of the Swig wallet
+  swigAddress      String
+  walletAddress    String // where the Swig wallet holds SOL and tokens
+  executor         String // OZRAN's executor public key granted the limited role
+  dailyCapLamports BigInt // read back from the on-chain role when verified
+  maxTradeLamports BigInt
+  maxImpactBps     Int             @default(300)
+  enabled          Boolean         @default(false)
+  enabledAt        DateTime? // signals older than this are never copied
+  verifiedAt       DateTime?
+  lastRunAt        DateTime?
+  lastError        String?         @db.VarChar(300)
+  executions       CopyExecution[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([userId, network])
+  @@unique([swigAddress, network])
+  @@index([enabled, network])
+}
+
+enum CopyExecutionStatus {
+  PENDING
+  SKIPPED
+  SENT
+  CONFIRMED
+  FAILED
+}
+
+/// One row per (automation, leader signal): the unique key is the replay guard, so a signal is acted on at most once.
+model CopyExecution {
+  id              String              @id @default(cuid())
+  automationId    String
+  automation      CopyAutomation      @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  leader          String
+  signalSignature String
+  mint            String
+  lamports        BigInt              @default(0)
+  status          CopyExecutionStatus @default(PENDING)
+  reason          String?             @db.VarChar(300)
+  signature       String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([automationId, signalSignature])
+  @@index([automationId, createdAt])
 }
 
 // ---------- Vaults ----------

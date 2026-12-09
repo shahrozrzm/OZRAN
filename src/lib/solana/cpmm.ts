@@ -209,8 +209,9 @@ export function buildSwapIxs(args: { owner: PublicKey; state: PoolState; side: "
   const tokenProgram = state.solIs0 ? pool.program1 : pool.program0;
   const solVault = state.solIs0 ? pool.vault0 : pool.vault1;
   const tokenVault = state.solIs0 ? pool.vault1 : pool.vault0;
-  const wsolAta = getAssociatedTokenAddressSync(WSOL, owner, false, TOKEN_PROGRAM_ID);
-  const tokenAta = getAssociatedTokenAddressSync(tokenMint, owner, false, tokenProgram);
+  // allowOwnerOffCurve: the owner may be a program-derived wallet (a Swig wallet used by copy-trading automation).
+  const wsolAta = getAssociatedTokenAddressSync(WSOL, owner, true, TOKEN_PROGRAM_ID);
+  const tokenAta = getAssociatedTokenAddressSync(tokenMint, owner, true, tokenProgram);
 
   const ixs: TransactionInstruction[] = [
     ComputeBudgetProgram.setComputeUnitLimit({ units: 200_000 }),

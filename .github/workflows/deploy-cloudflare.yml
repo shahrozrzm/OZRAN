@@ -49,6 +49,9 @@ jobs:
           npx tsc --noEmit
           npx eslint .
           npx tsx scripts/check-i18n.ts
+          # Real program binaries (Swig, Squads, Raydium CPMM, Token Metadata) for the LiteSVM tests; read-only public RPC.
+          # If the fetch fails those tests are skipped, so say so loudly rather than pass quietly.
+          npx tsx scripts/fetch-programs.ts || echo "::warning::Program binaries could not be fetched; LiteSVM tests on real programs were skipped"
           npx vitest run
       - name: Migrate production database (optional)
         # Applies pending Prisma migrations to the live database before the new code goes out.
@@ -104,9 +107,12 @@ jobs:
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           SECURITY_EMAIL: ${{ vars.SECURITY_EMAIL }}
+          # Automated copy-trading (off unless both are set; mainnet is refused in code). See docs/TRADING_VAULT_DESIGN.md.
+          COPY_AUTOMATION_NETWORKS: ${{ vars.COPY_AUTOMATION_NETWORKS }}
+          SWIG_EXECUTOR_KEY: ${{ secrets.SWIG_EXECUTOR_KEY }}
         # Only secrets that are set in GitHub are pushed; values never appear in the log.
         run: |
-          for name in HELIUS_API_KEY JUPITER_API_KEY COINGECKO_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY ADMIN_WALLETS ADMIN_EMAILS PLATFORM_FEE_TREASURY LEGAL_ENTITY_NAME LEGAL_ENTITY_ADDRESS LEGAL_ENTITY_REGISTRATION RESEND_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY EMAIL_FROM SUPPORT_EMAIL SECURITY_EMAIL; do
+          for name in HELIUS_API_KEY JUPITER_API_KEY COINGECKO_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY ADMIN_WALLETS ADMIN_EMAILS PLATFORM_FEE_TREASURY LEGAL_ENTITY_NAME LEGAL_ENTITY_ADDRESS LEGAL_ENTITY_REGISTRATION RESEND_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY EMAIL_FROM SUPPORT_EMAIL SECURITY_EMAIL COPY_AUTOMATION_NETWORKS SWIG_EXECUTOR_KEY; do
             if [ -n "${!name}" ]; then
               printf '%s' "${!name}" | npx wrangler secret put "$name" > /dev/null && echo "set $name"
             fi

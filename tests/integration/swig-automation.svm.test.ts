@@ -18,10 +18,10 @@ import {
   getAssociatedTokenAddressSync, MINT_SIZE, TOKEN_PROGRAM_ID, AccountLayout, MintLayout, NATIVE_MINT, createSyncNativeInstruction,
   createSetAuthorityInstruction, AuthorityType, createApproveInstruction, createCloseAccountInstruction,
 } from "@solana/spl-token";
-import { Swig } from "@swig-wallet/classic";
+import { Actions, Swig, createEd25519AuthorityInfo, getAddAuthorityInstructions } from "@swig-wallet/classic";
 import {
   SWIG_PROGRAM_ID, buildCreateWallet, buildDeposit, buildExecutorSign, buildGrantExecutor, buildRevokeExecutor, buildWithdrawSol,
-  executorRole, validatePolicy, walletAddress,
+  checkAutomationRoles, executorRole, validatePolicy, walletAddress,
 } from "@/lib/swig/automation";
 
 const SWIG = path.resolve(__dirname, "../../.cache/swig.so");
@@ -79,7 +79,7 @@ async function walletWithExecutor(dailyCap = SOL / 2n) {
   must(send(svm, ixs, owner));
   let swig = loadSwig(svm, swigAddress);
   must(send(svm, await buildDeposit(swig, owner.publicKey, 3n * SOL), owner));
-  must(send(svm, await buildGrantExecutor(swig, owner.publicKey, executor.publicKey, { dailyCapLamports: dailyCap, windowSlots: 1_000n }), owner));
+  must(send(svm, await buildGrantExecutor(swig, owner.publicKey, executor.publicKey, { dailyCapLamports: dailyCap, windowSlots: 1_000n }, "mainnet"), owner));
   swig = loadSwig(svm, swigAddress);
   return { ...env, swig, swigAddress, wallet: await walletAddress(swig) };
 }
@@ -97,6 +97,8 @@ describe.skipIf(!ready)("Swig executor role in LiteSVM (real Swig program)", () 
   it("lets the executor spend SOL only up to the recurring cap, and the cap resets after the window", async () => {
     const { svm, executor, attacker, swig, wallet } = await walletWithExecutor(SOL / 2n);
     expect(executorRole(swig, executor.publicKey)).not.toBeNull();
+    expect(checkAutomationRoles(swig, executor.publicKey, executor.publicKey, "mainnet")).toEqual({ ok: false, reason: "ownerNotRoot" });
+    expect(checkAutomationRoles(swig, wallet, executor.publicKey, "mainnet").ok).toBe(false);
     const pay = (n: bigint) => SystemProgram.transfer({ fromPubkey: wallet, toPubkey: attacker.publicKey, lamports: n });
 
     must(send(svm, await buildExecutorSign(swig, executor.publicKey, [pay(SOL / 5n)]), executor));
@@ -169,6 +171,24 @@ describe.skipIf(!ready)("Swig executor role in LiteSVM (real Swig program)", () 
     }
     expect(tokenBalance(svm, wsol)).toBe(SOL / 10n);
     expect(balance(svm, attacker.publicKey)).toBe(0n);
+    // Even closing back to the wallet itself is refused, so the executor strips unwrap/close steps (see plan.ts).
+    const selfClose = send(svm, await buildExecutorSign(swig, executor.publicKey, [createCloseAccountInstruction(wsol, wallet, wallet)]), executor);
+    expect(selfClose.ok).toBe(false);
+  });
+
+  it("verifies the on-chain roles: the app's grant passes, a hand-made all-powerful role does not", async () => {
+    const { svm, owner, executor, swigAddress } = await walletWithExecutor(SOL / 2n);
+    const swig = loadSwig(svm, swigAddress);
+    expect(checkAutomationRoles(swig, owner.publicKey, executor.publicKey, "mainnet")).toEqual({ ok: true, dailyCapLamports: SOL / 2n, windowSlots: 1_000n });
+    expect(checkAutomationRoles(swig, owner.publicKey, Keypair.generate().publicKey, "mainnet")).toEqual({ ok: false, reason: "noExecutorRole" });
+    // The owner (or anyone tricking them) grants a second key full power: the server must refuse to automate it.
+    const rogue = Keypair.generate();
+    must(send(svm, await getAddAuthorityInstructions(swig, swig.findRolesByEd25519SignerPk(owner.publicKey)[0].id, createEd25519AuthorityInfo(rogue.publicKey), Actions.set().all().get(), { payer: owner.publicKey }), owner));
+    expect(checkAutomationRoles(loadSwig(svm, swigAddress), owner.publicKey, rogue.publicKey, "mainnet")).toEqual({ ok: false, reason: "executorTooPowerful" });
+    // A role with SOL spend but no WSOL limit (or a different one) is not the app's model either.
+    const half = Keypair.generate();
+    must(send(svm, await getAddAuthorityInstructions(loadSwig(svm, swigAddress), swig.findRolesByEd25519SignerPk(owner.publicKey)[0].id, createEd25519AuthorityInfo(half.publicKey), Actions.set().programCurated().solRecurringLimit({ recurringAmount: SOL / 2n, window: 1_000n }).get(), { payer: owner.publicKey }), owner));
+    expect(checkAutomationRoles(loadSwig(svm, swigAddress), owner.publicKey, half.publicKey, "mainnet")).toEqual({ ok: false, reason: "wsolMismatch" });
   });
 
   it("refuses a program outside the executor's list", async () => {
