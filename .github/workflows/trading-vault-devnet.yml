@@ -1,0 +1,83 @@
+name: Trading vault program (Devnet)
+
+# Builds the ozran-trading-vault program and deploys it to Solana DEVNET only (Phase 5b, docs/AUTO_SELL_PLAN.md).
+# Not audited: there is no mainnet workflow for this program, on purpose.
+# Uses the launchpad's devnet deployer (secret LAUNCHPAD_DEPLOYER_KEYPAIR), which becomes the upgrade authority and
+# the config admin (stop-only powers).
+#   mode=first-deploy : generates a one-off program key inside this job, deploys under it, and prints the program ID.
+#                       Put that ID in declare_id! afterwards. The key is discarded; upgrades need only the deployer.
+#   mode=upgrade      : upgrades the program at the ID in declare_id!.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: first-deploy or upgrade
+        required: true
+        default: upgrade
+        type: choice
+        options: [upgrade, first-deploy]
+
+concurrency: { group: trading-vault-devnet, cancel-in-progress: false }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYS: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR != '' }}
+      RPC: https://api.devnet.solana.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Deployer key missing
+        if: env.HAS_KEYS != 'true'
+        run: { echo "::error::LAUNCHPAD_DEPLOYER_KEYPAIR is not set"; exit 1; }
+      - name: Tests (host, with the real CPMM binary)
+        run: |
+          npx --yes tsx scripts/fetch-programs.ts
+          cargo test -p ozran-trading-vault
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Program ID
+        id: pid
+        run: |
+          umask 077
+          if [ "${{ inputs.mode }}" = "first-deploy" ]; then
+            solana-keygen new --no-bip39-passphrase --silent --force -o /tmp/vault-program.json >/dev/null
+            ID=$(solana-keygen pubkey /tmp/vault-program.json)
+            sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$ID\")/" programs/ozran-trading-vault/src/lib.rs
+          else
+            ID=$(grep -oP 'declare_id!\("\K[^"]+' programs/ozran-trading-vault/src/lib.rs)
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+      - name: Build (SBF)
+        run: cargo build-sbf --manifest-path programs/ozran-trading-vault/Cargo.toml --sbf-out-dir target/deploy
+      - name: Deploy to Devnet
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
+          solana config set --url "$RPC" --keypair /tmp/deployer.json >/dev/null
+          echo "Deployer: $(solana address)  balance: $(solana balance)"
+          if [ "${{ inputs.mode }}" = "first-deploy" ]; then TARGET=/tmp/vault-program.json; else TARGET=${{ steps.pid.outputs.id }}; fi
+          solana program deploy target/deploy/ozran_trading_vault.so --program-id "$TARGET" --max-sign-attempts 30 --with-compute-unit-price 1000
+          solana program show ${{ steps.pid.outputs.id }}
+          rm -f /tmp/vault-program.json
+      - name: Create config (once)
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx tsx scripts/vault-init-config.ts "$RPC" /tmp/deployer.json ${{ steps.pid.outputs.id }} | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f /tmp/deployer.json
+      - name: Summary
+        run: |
+          echo "### Trading vault (devnet)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Program ID: \`${{ steps.pid.outputs.id }}\` ([explorer](https://explorer.solana.com/address/${{ steps.pid.outputs.id }}?cluster=devnet))" >> "$GITHUB_STEP_SUMMARY"
+          echo "Program ID: ${{ steps.pid.outputs.id }}"
+      - name: Remove keys
+        if: always()
+        run: rm -f /tmp/deployer.json /tmp/vault-program.json
