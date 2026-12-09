@@ -33,7 +33,9 @@ jobs:
         with: { node-version: 22, cache: npm }
       - name: Deployer key missing
         if: env.HAS_KEYS != 'true'
-        run: { echo "::error::LAUNCHPAD_DEPLOYER_KEYPAIR is not set"; exit 1; }
+        run: |
+          echo "::error::LAUNCHPAD_DEPLOYER_KEYPAIR is not set"
+          exit 1
       - name: Tests (host, with the real CPMM binary)
         run: |
           npx --yes tsx scripts/fetch-programs.ts
