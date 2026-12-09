@@ -15,7 +15,8 @@ import { address, getTransactionDecoder, lamports } from "@solana/kit";
 import { Keypair, PublicKey, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import {
   createAssociatedTokenAccountIdempotentInstruction, createInitializeMint2Instruction, createMintToInstruction, createTransferInstruction,
-  getAssociatedTokenAddressSync, MINT_SIZE, TOKEN_PROGRAM_ID, AccountLayout,
+  getAssociatedTokenAddressSync, MINT_SIZE, TOKEN_PROGRAM_ID, AccountLayout, MintLayout, NATIVE_MINT, createSyncNativeInstruction,
+  createSetAuthorityInstruction, AuthorityType, createApproveInstruction, createCloseAccountInstruction,
 } from "@solana/spl-token";
 import { Swig } from "@swig-wallet/classic";
 import {
@@ -37,6 +38,10 @@ function setup() {
   svm.addProgramFromFile(address(SWIG_PROGRAM_ID), SWIG);
   svm.addProgramFromFile(address("SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf"), SQUADS); // stands in for "some other program"
   const owner = Keypair.generate(), executor = Keypair.generate(), attacker = Keypair.generate();
+  // LiteSVM ships the token programs but not the native (WSOL) mint account: add it as it is on every cluster.
+  const mintData = Buffer.alloc(MINT_SIZE);
+  MintLayout.encode({ mintAuthorityOption: 0, mintAuthority: NATIVE_MINT, supply: 0n, decimals: 9, isInitialized: true, freezeAuthorityOption: 0, freezeAuthority: NATIVE_MINT }, mintData);
+  svm.setAccount({ address: address(NATIVE_MINT.toBase58()), programAddress: address(TOKEN_PROGRAM_ID.toBase58()), lamports: lamports(1_000_000_000n), data: Uint8Array.from(mintData), executable: false, space: BigInt(MINT_SIZE) } as never);
   for (const k of [owner, executor]) svm.airdrop(address(k.publicKey.toBase58()), lamports(20n * SOL));
   return { svm, owner, executor, attacker };
 }
@@ -125,6 +130,45 @@ describe.skipIf(!ready)("Swig executor role in LiteSVM (real Swig program)", () 
     expect(steal.logs.join("\n")).toMatch(MISSING_PERMISSION);
     expect(tokenBalance(svm, walletAta)).toBe(1_000_000n);
     expect(tokenBalance(svm, attackerAta)).toBe(0n);
+  });
+
+  it("lets the executor do a buy's SOL side (wrap SOL, spend WSOL) only up to the cap", async () => {
+    const { svm, owner, executor, attacker, swig, wallet } = await walletWithExecutor(SOL / 2n);
+    const wsol = getAssociatedTokenAddressSync(NATIVE_MINT, wallet, true);
+    const pool = getAssociatedTokenAddressSync(NATIVE_MINT, attacker.publicKey); // stands in for the AMM's vault
+    must(send(svm, [createAssociatedTokenAccountIdempotentInstruction(owner.publicKey, pool, attacker.publicKey, NATIVE_MINT)], owner));
+    const buy = (n: bigint) => [
+      createAssociatedTokenAccountIdempotentInstruction(wallet, wsol, wallet, NATIVE_MINT),
+      SystemProgram.transfer({ fromPubkey: wallet, toPubkey: wsol, lamports: n }),
+      createSyncNativeInstruction(wsol),
+      createTransferInstruction(wsol, pool, wallet, n), // the swap's debit of the user's WSOL
+    ];
+    must(send(svm, await buildExecutorSign(swig, executor.publicKey, buy(SOL / 5n)), executor));
+    must(send(svm, await buildExecutorSign(swig, executor.publicKey, buy(SOL / 5n)), executor));
+    const over = send(svm, await buildExecutorSign(swig, executor.publicKey, buy(SOL / 5n)), executor);
+    expect(over.ok, "a third 0.2 SOL buy exceeds the 0.5 SOL window").toBe(false);
+    expect(tokenBalance(svm, pool)).toBe((2n * SOL) / 5n);
+  });
+
+  it("refuses SetAuthority, Approve and CloseAccount on the wallet's token accounts", async () => {
+    const { svm, executor, attacker, swig, wallet } = await walletWithExecutor();
+    const wsol = getAssociatedTokenAddressSync(NATIVE_MINT, wallet, true);
+    must(send(svm, await buildExecutorSign(swig, executor.publicKey, [
+      createAssociatedTokenAccountIdempotentInstruction(wallet, wsol, wallet, NATIVE_MINT),
+      SystemProgram.transfer({ fromPubkey: wallet, toPubkey: wsol, lamports: SOL / 10n }),
+      createSyncNativeInstruction(wsol),
+    ]), executor));
+    for (const ix of [
+      createSetAuthorityInstruction(wsol, wallet, AuthorityType.AccountOwner, attacker.publicKey),
+      createSetAuthorityInstruction(wsol, wallet, AuthorityType.CloseAccount, attacker.publicKey),
+      createApproveInstruction(wsol, attacker.publicKey, wallet, 1n),
+      createCloseAccountInstruction(wsol, attacker.publicKey, wallet),
+    ]) {
+      const r = send(svm, await buildExecutorSign(swig, executor.publicKey, [ix]), executor);
+      expect(r.ok, `instruction ${ix.data[0]} must be refused`).toBe(false);
+    }
+    expect(tokenBalance(svm, wsol)).toBe(SOL / 10n);
+    expect(balance(svm, attacker.publicKey)).toBe(0n);
   });
 
   it("refuses a program outside the executor's list", async () => {
