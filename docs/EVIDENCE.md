@@ -33,3 +33,16 @@ These are made by the owner with their own wallet and small amounts; OZRAN never
 | M3 | Limit order placed, then cancelled | ≥ Jupiter minimum | two successes; funds back after cancel; no OZRAN fee | — | — |
 | M4 | DCA order placed (2 × 50 USDC minimum), then cancelled | 100 USDC | two successes; remaining funds back after cancel; no OZRAN fee | — | — |
 | M5 | Token creation | 0.05 SOL fee + ~0.01 SOL rent | success; treasury receives exactly 0.05 SOL; FeeReceipt recorded | — | — |
+
+## Launchpad program upgrade (devnet, 2026-12-09)
+
+- Workflow run https://github.com/shahrozrzm/OZRAN/actions/runs/48329089932: `cargo test` passed in CI, SBF build, deploy.
+  Program `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3`, ProgramData `J1Q3VqbgwaU3XhdxS6bNZ5CUsQrnmk2ik7LJzixwxEK`,
+  last deployed in slot 531220564, data length 406,728 bytes, upgrade authority `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK`
+  (a single devnet key: issue L1 still open).
+- Simulation against the live program: `set_paused` and `close_contribution` on a non-existent sale both log
+  `Instruction: SetPaused` / `Instruction: CloseContribution` and fail with `AccountNotInitialized` (3012) on `sale`,
+  i.e. the deployed program has the new instructions and refuses a fake sale. The previous version would fail with
+  `InstructionFallbackNotFound`.
+- **Not yet done:** a real end-to-end devnet sale (create → contribute → pause/resume → finalize → claim → sweep → close)
+  with signatures. Needs a funded devnet wallet and a classic-SPL test token.
