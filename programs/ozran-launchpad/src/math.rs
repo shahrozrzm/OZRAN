@@ -193,4 +193,47 @@ mod tests {
             last = x;
         }
     }
+
+    /// Property test (deterministic LCG, no extra crates): for random rates and contribution sequences,
+    /// Σ floor(aᵢ·r) ≤ floor(Σaᵢ·r) ≤ deposit, and every accepted contribution respects the limits.
+    #[test]
+    fn property_entitlements_never_exceed_deposit() {
+        let mut seed = 0xC0FFEE_u64;
+        let mut rnd = |m: u64| { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); (seed >> 33) % m.max(1) };
+        for _ in 0..2_000 {
+            let rate_num = 1 + rnd(1_000_000);
+            let rate_den = 1 + rnd(1_000_000);
+            let hard_cap = 1 + rnd(10_000_000_000);
+            let min = 1 + rnd(hard_cap / 10 + 1);
+            let max = (min + rnd(hard_cap)).min(hard_cap);
+            if tokens_for(min, rate_num, rate_den).unwrap() == 0 {
+                continue;
+            }
+            let deposit = tokens_for(hard_cap, rate_num, rate_den).unwrap();
+            let mut wallets = [0u64; 5];
+            let (mut raised, mut owed) = (0u64, 0u64);
+            for _ in 0..40 {
+                let w = rnd(5) as usize;
+                let amt = 1 + rnd(max);
+                if let Ok((r, total)) = check_contribution(amt, raised, wallets[w], min, max, hard_cap) {
+                    assert!(r <= hard_cap && total <= max && r == raised + amt);
+                    owed = owed - tokens_for(wallets[w], rate_num, rate_den).unwrap() + tokens_for(total, rate_num, rate_den).unwrap();
+                    raised = r;
+                    wallets[w] = total;
+                }
+            }
+            let sum: u64 = wallets.iter().map(|&a| tokens_for(a, rate_num, rate_den).unwrap()).sum();
+            assert_eq!(sum, owed, "incremental tracking equals the recomputed total");
+            assert!(owed <= tokens_for(raised, rate_num, rate_den).unwrap());
+            assert!(tokens_for(raised, rate_num, rate_den).unwrap() <= deposit);
+        }
+    }
+
+    #[test]
+    fn start_time_skew_limit() {
+        let mut p = params();
+        p.start_ts = 1_000;
+        assert!(validate_params(&p, 1_000 + MAX_START_SKEW_SECONDS).is_ok());
+        assert!(validate_params(&p, 1_000 + MAX_START_SKEW_SECONDS + 1).is_err());
+    }
 }

@@ -1933,7 +1933,11 @@
         "refund": "Reembolso enviado a tu wallet",
         "cancel": "Venta cancelada",
         "reclaim": "Depósito devuelto",
-        "created": "Venta creada y vinculada al proyecto"
+        "created": "Venta creada y vinculada al proyecto",
+        "pause": "Contribuciones en pausa",
+        "resume": "Contribuciones reanudadas",
+        "sweep": "Excedente barrido",
+        "close": "Registro cerrado, renta devuelta"
       },
       "err": {
         "rejected": "Rechazaste la solicitud en tu wallet.",
@@ -1949,8 +1953,9 @@
         "priceRange": "El precio está fuera de rango",
         "caps": "El hard cap debe ser mayor que cero y al menos igual al soft cap",
         "limits": "Revisa los límites por wallet (mín ≤ máx ≤ hard cap)",
-        "schedule": "El fin debe ser posterior al inicio, en el futuro y dentro de 90 días",
-        "vesting": "Revisa el desbloqueo: TGE 0–100%; si es menor de 100%, define un cliff o un vesting"
+        "schedule": "El inicio puede estar como máximo 10 minutos en el pasado; el fin debe ser posterior al inicio, futuro y dentro de 90 días",
+        "vesting": "Revisa el desbloqueo: TGE 0–100%; si es menor de 100%, define un cliff o un vesting",
+        "guardian": "El guardián no es una dirección de Solana válida"
       },
       "phase": {
         "upcoming": "Próxima",
@@ -1992,10 +1997,23 @@
         "cliff": "Cliff (días)",
         "vesting": "Vesting (días)",
         "treasury": "Wallet de tesorería",
-        "treasuryHint": "Recibe el SOL recaudado. Vacío = tu wallet conectada. Se recomienda una bóveda Squads."
+        "treasuryHint": "Recibe el SOL recaudado. Vacío = tu wallet conectada. Se recomienda una bóveda Squads.",
+        "guardian": "Guardián (opcional)",
+        "guardianHint": "Solo puede pausar y reanudar nuevas contribuciones. No puede mover fondos, cancelar ni bloquear reembolsos o reclamos. Déjalo vacío para no tener guardián.",
+        "guardianPlaceholder": "Dirección de wallet o vacío"
       },
       "createPool": "Crear un pool de liquidez",
-      "createPoolNote": "La venta está finalizada: lo recaudado está en la tesorería y los tokens no vendidos volvieron a ti. Para que los compradores puedan operar, crea un pool de Raydium con SOL y tokens; quemar los LP después demuestra que la liquidez no se puede retirar."
+      "createPoolNote": "La venta está finalizada: lo recaudado está en la tesorería y los tokens no vendidos volvieron a ti. Para que los compradores puedan operar, crea un pool de Raydium con SOL y tokens; quemar los LP después demuestra que la liquidez no se puede retirar.",
+      "pausedBadge": "En pausa",
+      "pausedTitle": "Contribuciones en pausa",
+      "pausedDesc": "El guardián de la venta ha pausado las nuevas contribuciones. Reembolsos, reclamos y finalización no se ven afectados, y el guardián no puede mover fondos.",
+      "pause": "Pausar contribuciones",
+      "resume": "Reanudar contribuciones",
+      "sweep": "Barrer excedente",
+      "sweepNote": "Mueve solo tokens que no se deben a nadie (restos de redondeo o tokens enviados al vault por error): tokens de venta al creador, SOL a la tesorería de la venta.",
+      "closeRecord": "Cerrar mi registro",
+      "closeNote": "Tu contribución está liquidada. Cerrar su registro on-chain devuelve la renta (un poco de SOL) a tu wallet.",
+      "cancelLocked": "Se alcanzó el soft cap, así que esta venta ya no se puede cancelar. Seguirá hasta el final y luego se podrá finalizar."
     },
     "tradeOrPool": "Operar · pool y estado de LP",
     "how": {

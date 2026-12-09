@@ -6,7 +6,7 @@ import { PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
-import { Ban, Coins, Flag, Gift, Layers, Rocket, ShieldAlert, Undo2, Wallet as WalletIcon } from "lucide-react";
+import { Ban, Brush, Coins, Flag, Gift, Layers, Pause, Play, Rocket, ShieldAlert, Trash2, Undo2, Wallet as WalletIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,13 +21,14 @@ import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
 import { explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import {
-  buildCancel, buildClaim, buildContribute, buildFinalize, buildInitializeSale, buildReclaimDeposit, buildRefund,
-  canFinalize, canRefund, contributionPda, salePhase, decodeContribution, tokensFor, validateParams, vested,
+  buildCancel, buildClaim, buildCloseContribution, buildContribute, buildFinalize, buildInitializeSale, buildReclaimDeposit, buildRefund,
+  buildSetPaused, buildSweep, canCancel, canFinalize, canRefund, contributionPda, quoteVaultPda, salePhase, sweepable, tokenVaultPda,
+  decodeContribution, tokensFor, validateParams, vested,
   type ContributionState, type SalePhase, type SaleState,
 } from "@/lib/launchpad/program";
 import type { ProjectView } from "./types";
 
-type SaleJson = Record<string, string | number | boolean> & { phase: SalePhase };
+type SaleJson = Record<string, string | number | boolean | null> & { phase: SalePhase };
 type SaleRes = { programId: string; network: "devnet" | "mainnet"; enabled: boolean; deployed: boolean; sale: SaleJson | null; now: number };
 const SOL = 9;
 
@@ -41,6 +42,8 @@ function fromJson(j: SaleJson): SaleState {
     startTs: Number(j.startTs), endTs: Number(j.endTs), tgeBps: Number(j.tgeBps), cliffSeconds: Number(j.cliffSeconds), vestingSeconds: Number(j.vestingSeconds),
     tokensDeposited: b(j.tokensDeposited), totalRaised: b(j.totalRaised), contributors: Number(j.contributors), finalized: !!j.finalized, finalizedTs: Number(j.finalizedTs),
     cancelled: !!j.cancelled, depositReclaimed: !!j.depositReclaimed,
+    guardian: j.guardian ? k(j.guardian) : null, paused: !!j.paused,
+    totalEntitled: b(j.totalEntitled ?? 0), totalClaimed: b(j.totalClaimed ?? 0), totalRefunded: b(j.totalRefunded ?? 0),
   };
 }
 
@@ -83,6 +86,7 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
   const [busy, setBusy] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [vaults, setVaults] = useState<{ tokens: bigint; quote: bigint } | null>(null);
   const me = wallet.publicKey;
   const sol = (x: bigint) => formatNumber(Number(fromBaseUnits(x, SOL)), locale, { maxFrac: 4 });
   const tok = (x: bigint) => formatNumber(Number(fromBaseUnits(x, dec)), locale, { compact: x > 10n ** BigInt(dec + 6), maxFrac: 2 });
@@ -95,12 +99,27 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch when the sale's raised total changes (after any action)
   }, [me?.toBase58(), json.totalRaised, json.finalized, json.cancelled, connection]);
 
+  // Vault balances, only to offer "sweep surplus" when there is any. The program recomputes everything itself.
+  const settled = s.finalized || phase === "failed" || phase === "cancelled";
+  useEffect(() => {
+    let off = false;
+    if (!settled) return () => { off = true; };
+    Promise.all([tokenVaultPda(s.address), quoteVaultPda(s.address)].map((a) => connection.getTokenAccountBalance(a, "confirmed").then((r) => BigInt(r.value.amount)).catch(() => 0n)))
+      .then(([tokens, quote]) => { if (!off) setVaults({ tokens, quote }); });
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch after any action that moves vault funds
+  }, [settled, json.totalClaimed, json.totalRefunded, json.depositReclaimed, busy, connection]);
+
   const pct = s.hardCap > 0n ? Number((s.totalRaised * 10_000n) / s.hardCap) / 100 : 0;
   const softPct = s.hardCap > 0n ? Number((s.softCap * 10_000n) / s.hardCap) / 100 : 0;
   const entitlement = mine ? tokensFor(mine.amount, s.rateNum, s.rateDen) : 0n;
   const unlocked = mine && s.finalized ? vested(entitlement, s.tgeBps, s.finalizedTs, s.cliffSeconds, s.vestingSeconds, now) : 0n;
   const claimable = mine ? unlocked - mine.claimed : 0n;
   const isCreator = !!me && me.equals(s.creator);
+  const isGuardian = !!me && !!s.guardian && me.equals(s.guardian);
+  const surplus = vaults ? sweepable(s, vaults.tokens, vaults.quote, now) : null;
+  const canSweep = !!surplus && (surplus.tokens > 0n || surplus.quote > 0n);
+  const canClose = !!mine && (mine.refunded || (s.finalized && mine.claimed >= entitlement));
   const perSol = tokensFor(10n ** BigInt(SOL), s.rateNum, s.rateDen);
   const left = (secs: number) => {
     const d = Math.floor(secs / 86_400), h = Math.floor((secs % 86_400) / 3600), mnt = Math.floor((secs % 3600) / 60);
@@ -135,7 +154,7 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
     <Card data-testid="onchain-sale">
       <CardHeader>
         <div>
-          <CardTitle className="flex items-center gap-2">{t("title")} <Badge tone={PHASE_TONE[phase]}>{t(`phase.${phase}`)}</Badge></CardTitle>
+          <CardTitle className="flex items-center gap-2">{t("title")} <Badge tone={PHASE_TONE[phase]}>{t(`phase.${phase}`)}</Badge>{s.paused && <Badge tone="warning" data-testid="sale-paused">{t("pausedBadge")}</Badge>}</CardTitle>
           <CardDescription className="mt-1">{t("price", { n: tok(perSol), symbol })}</CardDescription>
         </div>
         <Address value={s.address.toBase58()} href={explorerUrl("address", s.address.toBase58(), network)} />
@@ -173,7 +192,8 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
               </div>
             )}
 
-            {phase === "live" && (
+            {phase === "live" && s.paused && <Notice tone="warning" title={t("pausedTitle")}>{t("pausedDesc")}</Notice>}
+            {phase === "live" && !s.paused && (
               <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                 <Field label={t("amount")} htmlFor="sale-amt" hint={amountErr ? undefined : lamports ? t("youGet", { n: tok(tokensFor(lamports, s.rateNum, s.rateDen)), symbol }) : t("amountHint", { min: sol(s.minContribution), max: sol(walletRoom > 0n ? walletRoom : 0n) })} error={amountErr ? t(`amountErr.${amountErr}`) : undefined}>
                   <Input id="sale-amt" value={amount} onChange={(e) => setAmount(e.target.value.replace(",", "."))} inputMode="decimal" placeholder="0.5" dir="ltr" data-testid="sale-amount" />
@@ -186,12 +206,22 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
               {canFinalize(phase) && <Button loading={busy === "finalize"} onClick={() => run("finalize", buildFinalize({ payer: me, sale: s }))}><Flag /> {t("finalize")}</Button>}
               {s.finalized && claimable > 0n && <Button variant="metal" loading={busy === "claim"} onClick={() => run("claim", buildClaim({ contributor: me, sale: s }))}><Gift /> {t("claim")}</Button>}
               {canRefund(phase) && mine && mine.amount > 0n && !mine.refunded && <Button loading={busy === "refund"} onClick={() => run("refund", buildRefund({ contributor: me, sale: s }))}><Undo2 /> {t("refund")}</Button>}
-              {isCreator && !s.finalized && !s.cancelled && now < s.endTs && (
+              {isGuardian && !s.finalized && !s.cancelled && (
+                <Button variant="secondary" loading={busy === (s.paused ? "resume" : "pause")} onClick={() => run(s.paused ? "resume" : "pause", buildSetPaused({ guardian: me, sale: s.address, paused: !s.paused }))} data-testid="sale-pause">
+                  {s.paused ? <><Play /> {t("resume")}</> : <><Pause /> {t("pause")}</>}
+                </Button>
+              )}
+              {isCreator && canCancel(s, now) && (
                 <Button variant="ghost" className="text-negative" loading={busy === "cancel"} onClick={() => { if (confirm(t("cancelConfirm"))) void run("cancel", buildCancel({ creator: me, sale: s.address })); }}><Ban /> {t("cancel")}</Button>
               )}
               {isCreator && s.finalized && <Button asChild variant="secondary"><Link href={`/app/trade?mint=${s.tokenMint.toBase58()}&network=${network}`} data-testid="sale-create-pool"><Layers /> {t("createPool")}</Link></Button>}
               {isCreator && canRefund(phase) && !s.depositReclaimed && <Button variant="secondary" loading={busy === "reclaim"} onClick={() => run("reclaim", buildReclaimDeposit({ creator: me, sale: s }))}><WalletIcon /> {t("reclaim")}</Button>}
+              {canSweep && (isCreator || me.equals(s.treasury)) && <Button variant="ghost" loading={busy === "sweep"} onClick={() => run("sweep", buildSweep({ payer: me, sale: s }))} data-testid="sale-sweep"><Brush /> {t("sweep")}</Button>}
+              {canClose && <Button variant="ghost" loading={busy === "close"} onClick={() => run("close", buildCloseContribution({ contributor: me, sale: s.address }))} data-testid="sale-close"><Trash2 /> {t("closeRecord")}</Button>}
             </div>
+            {isCreator && !s.finalized && !s.cancelled && now < s.endTs && s.totalRaised >= s.softCap && <p className="text-xs text-fg-subtle">{t("cancelLocked")}</p>}
+            {canSweep && (isCreator || me.equals(s.treasury)) && <p className="text-xs text-fg-subtle">{t("sweepNote")}</p>}
+            {canClose && <p className="text-xs text-fg-subtle">{t("closeNote")}</p>}
             {canFinalize(phase) && <p className="text-xs text-fg-subtle">{t("finalizeNote")}</p>}
             {isCreator && s.finalized && <p className="text-xs text-fg-subtle">{t("createPoolNote")}</p>}
           </div>
@@ -229,7 +259,7 @@ function CreateSale({ project, decimals, network, onDone }: { project: ProjectVi
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState(() => ({
-    price: "", softCap: "", hardCap: "", min: "0.1", max: "", tge: "100", cliff: "0", vesting: "0", treasury: "",
+    price: "", softCap: "", hardCap: "", min: "0.1", max: "", tge: "100", cliff: "0", vesting: "0", treasury: "", guardian: "",
     start: localInput(new Date(Date.now() + 10 * 60_000)), end: localInput(new Date(Date.now() + 3 * 86_400_000)),
   }));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value.replace(",", ".") });
@@ -258,6 +288,10 @@ function CreateSale({ project, decimals, network, onDone }: { project: ProjectVi
     const p = params();
     preview = { deposit: tokensFor(p.hardCap, p.rateNum, p.rateDen), err: validateParams(p, now) };
   } catch (e) { preview = { deposit: 0n, err: (e as Error).message === t("err.priceRange") ? "priceRange" : "price" }; }
+  let guardianKey: PublicKey | null = null;
+  if (f.guardian.trim()) {
+    try { guardianKey = new PublicKey(f.guardian.trim()); } catch { if (!preview.err) preview = { ...preview, err: "guardian" }; }
+  }
 
   async function create() {
     if (!me || !project.tokenMint) return;
@@ -274,7 +308,7 @@ function CreateSale({ project, decimals, network, onDone }: { project: ProjectVi
       const treasury = f.treasury.trim() ? new PublicKey(f.treasury.trim()) : me;
       const rand = crypto.getRandomValues(new Uint8Array(8));
       const saleId = new DataView(rand.buffer).getBigUint64(0, true);
-      const { sale, ixs } = buildInitializeSale({ creator: me, tokenMint: mint, treasury, saleId, params: params() });
+      const { sale, ixs } = buildInitializeSale({ creator: me, tokenMint: mint, treasury, saleId, params: params(), guardian: guardianKey });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
       await waitForConfirmation(connection, signature, lastValidBlockHeight, 120_000).catch(() => false);
       for (let i = 0; i < 6; i++) {
@@ -313,6 +347,7 @@ function CreateSale({ project, decimals, network, onDone }: { project: ProjectVi
               <Field label={t("f.vesting")} htmlFor="cs-vest"><Input id="cs-vest" value={f.vesting} onChange={set("vesting")} inputMode="numeric" dir="ltr" /></Field>
             </div>
             <Field label={t("f.treasury")} htmlFor="cs-tr" hint={t("f.treasuryHint")} className="sm:col-span-2"><Input id="cs-tr" value={f.treasury} onChange={set("treasury")} placeholder={me?.toBase58()} className="font-mono text-xs" dir="ltr" /></Field>
+            <Field label={t("f.guardian")} htmlFor="cs-guard" hint={t("f.guardianHint")} className="sm:col-span-2"><Input id="cs-guard" value={f.guardian} onChange={set("guardian")} placeholder={t("f.guardianPlaceholder")} className="font-mono text-xs" dir="ltr" data-testid="sale-guardian" /></Field>
           </div>
           <div className={cn("mt-4 rounded-2xl border p-4 text-sm", preview.err ? "border-warning/40" : "border-border")}>
             {preview.err ? <p className="text-warning">{t(`invalid.${preview.err}`)}</p> : <p>{t("depositPreview", { n: formatNumber(Number(fromBaseUnits(preview.deposit, decimals)), "en"), symbol: project.tokenSymbol })}</p>}

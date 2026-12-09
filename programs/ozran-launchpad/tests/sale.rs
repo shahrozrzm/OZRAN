@@ -116,7 +116,7 @@ fn args(id: u64) -> InitSaleArgs {
     InitSaleArgs {
         sale_id: id, rate_num: 10, rate_den: 1, soft_cap: 50_000_000, hard_cap: 100_000_000,
         min_contribution: 5_000_000, max_per_wallet: 40_000_000, start_ts: T0 + 100, end_ts: T0 + 1_000,
-        tge_bps: 2_500, cliff_seconds: 0, vesting_seconds: 1_000,
+        tge_bps: 2_500, cliff_seconds: 0, vesting_seconds: 1_000, guardian: None,
     }
 }
 
@@ -227,6 +227,38 @@ fn reclaim_ix(e: &Env, sale: &Pubkey, creator: &Pubkey) -> Instruction {
         }.to_account_metas(None),
         data: ix::ReclaimDeposit {}.data(),
     }
+}
+
+fn set_paused_ix(sale: &Pubkey, guardian: &Pubkey, paused: bool) -> Instruction {
+    Instruction { program_id: ID, accounts: acc::SetPaused { guardian: *guardian, sale: *sale }.to_account_metas(None), data: ix::SetPaused { paused }.data() }
+}
+
+fn sweep_ix(e: &Env, sale: &Pubkey, payer: &Pubkey) -> Instruction {
+    let (tv, qv) = vaults(sale);
+    Instruction {
+        program_id: ID,
+        accounts: acc::Sweep {
+            payer: *payer, sale: *sale, token_mint: e.sale_mint, quote_mint: e.quote_mint, token_vault: tv, quote_vault: qv,
+            treasury: e.treasury, treasury_token_account: get_associated_token_address(&e.treasury, &e.quote_mint),
+            creator: e.creator.pubkey(), creator_token_account: get_associated_token_address(&e.creator.pubkey(), &e.sale_mint),
+            token_program: spl_token::ID, associated_token_program: spl_associated_token_account::ID, system_program: solana_sdk::system_program::ID,
+        }.to_account_metas(None),
+        data: ix::Sweep {}.data(),
+    }
+}
+
+fn close_ix(sale: &Pubkey, who: &Pubkey) -> Instruction {
+    Instruction {
+        program_id: ID,
+        accounts: acc::CloseContribution { contributor: *who, sale: *sale, contribution: contribution_pda(sale, who) }.to_account_metas(None),
+        data: ix::CloseContribution {}.data(),
+    }
+}
+
+/// Sends `amount` quote tokens straight into an account (a "donation" outside the program).
+async fn donate(ctx: &mut ProgramTestContext, mint: &Pubkey, auth: &Keypair, to: &Pubkey, amount: u64) {
+    let ix = spl_token::instruction::mint_to(&spl_token::ID, mint, to, &auth.pubkey(), &[], amount).unwrap();
+    send(ctx, &[ix], &[auth]).await.unwrap();
 }
 
 #[tokio::test]
@@ -392,3 +424,270 @@ async fn rejects_unsafe_or_invalid_sales() {
     i.accounts[5].pubkey = qv;
     assert_eq!(code(send(&mut ctx, &[i], &[&mallory]).await), Some(CONSTRAINT_TOKEN_OWNER), "creator token account must belong to the signer");
 }
+
+#[tokio::test]
+async fn creator_cannot_cancel_after_soft_cap() {
+    let (mut ctx, e) = setup().await;
+    let sale = create_sale(&mut ctx, &e, 20).await;
+    let a = new_contributor(&mut ctx, &e, 40_000_000).await;
+    let b = new_contributor(&mut ctx, &e, 40_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &a.pubkey(), 40_000_000)], &[&a]).await.unwrap();
+    send(&mut ctx, &[contribute_ix(&e, &sale, &b.pubkey(), 10_000_000)], &[&b]).await.unwrap(); // exactly the soft cap
+    let creator = e.creator.insecure_clone();
+    assert_eq!(code(send(&mut ctx, &[cancel_ix(&sale, &creator.pubkey())], &[&creator]).await), ours(E::CancelAfterSoftCap));
+    let s: Sale = fetch(&mut ctx, &sale).await;
+    assert!(!s.cancelled);
+}
+
+#[tokio::test]
+async fn guardian_pauses_contributions_only() {
+    let (mut ctx, e) = setup().await;
+    let guardian = Keypair::new();
+    let mut a = args(21);
+    a.guardian = Some(guardian.pubkey());
+    let creator = e.creator.insecure_clone();
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 21);
+    let x = new_contributor(&mut ctx, &e, 100_000_000).await;
+    let y = new_contributor(&mut ctx, &e, 100_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 30_000_000)], &[&x]).await.unwrap();
+
+    // Neither the creator nor a contributor can pause; only the guardian.
+    assert_eq!(code(send(&mut ctx, &[set_paused_ix(&sale, &creator.pubkey(), true)], &[&creator]).await), ours(E::NotGuardian));
+    assert_eq!(code(send(&mut ctx, &[set_paused_ix(&sale, &x.pubkey(), true)], &[&x]).await), ours(E::NotGuardian));
+    send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), true)], &[&guardian]).await.unwrap();
+    assert_eq!(code(send(&mut ctx, &[contribute_ix(&e, &sale, &y.pubkey(), 30_000_000)], &[&y]).await), ours(E::ContributionsPaused));
+    send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), false)], &[&guardian]).await.unwrap();
+    send(&mut ctx, &[contribute_ix(&e, &sale, &y.pubkey(), 30_000_000)], &[&y]).await.unwrap();
+
+    // Paused again, the sale still finalizes and contributors still claim.
+    send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), true)], &[&guardian]).await.unwrap();
+    set_time(&mut ctx, T0 + 1_000).await;
+    send(&mut ctx, &[finalize_ix(&e, &sale, &x.pubkey())], &[&x]).await.unwrap();
+    send(&mut ctx, &[claim_ix(&e, &sale, &x.pubkey(), contribution_pda(&sale, &x.pubkey()))], &[&x]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &get_associated_token_address(&x.pubkey(), &e.sale_mint)).await, 75_000_000);
+    assert_eq!(code(send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), true)], &[&guardian]).await), ours(E::AlreadyFinalized));
+}
+
+#[tokio::test]
+async fn sale_without_guardian_cannot_be_paused() {
+    let (mut ctx, e) = setup().await;
+    let sale = create_sale(&mut ctx, &e, 22).await;
+    // Pubkey::default() is the "no guardian" marker; nobody can sign for it, and nobody else matches.
+    let k = Keypair::new();
+    assert_eq!(code(send(&mut ctx, &[set_paused_ix(&sale, &k.pubkey(), true)], &[&k]).await), ours(E::NotGuardian));
+}
+
+#[tokio::test]
+async fn refunds_still_work_while_paused_and_after_cancel() {
+    let (mut ctx, e) = setup().await;
+    let guardian = Keypair::new();
+    let mut a = args(23);
+    a.guardian = Some(guardian.pubkey());
+    let creator = e.creator.insecure_clone();
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 23);
+    let x = new_contributor(&mut ctx, &e, 100_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 20_000_000)], &[&x]).await.unwrap();
+    send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), true)], &[&guardian]).await.unwrap();
+    send(&mut ctx, &[cancel_ix(&sale, &creator.pubkey())], &[&creator]).await.unwrap();
+    send(&mut ctx, &[refund_ix(&e, &sale, &x.pubkey())], &[&x]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &get_associated_token_address(&x.pubkey(), &e.quote_mint)).await, 100_000_000);
+}
+
+#[tokio::test]
+async fn sweep_moves_only_surplus() {
+    let (mut ctx, e) = setup().await;
+    // Awkward rate so entitlements round down: 7 sale units per 3 quote units.
+    let mut a = args(24);
+    a.rate_num = 7;
+    a.rate_den = 3;
+    let creator = e.creator.insecure_clone();
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 24);
+    let (tv, qv) = vaults(&sale);
+    let creator_ata = get_associated_token_address(&creator.pubkey(), &e.sale_mint);
+    let treasury_ata = get_associated_token_address(&e.treasury, &e.quote_mint);
+
+    let mut buyers = vec![];
+    for amt in [10_000_001u64, 20_000_002, 25_000_001] {
+        buyers.push((new_contributor(&mut ctx, &e, amt).await, amt));
+    }
+    set_time(&mut ctx, T0 + 100).await;
+    for (k, amt) in &buyers {
+        send(&mut ctx, &[contribute_ix(&e, &sale, &k.pubkey(), *amt)], &[k]).await.unwrap();
+    }
+    let x = &buyers[0].0;
+    assert_eq!(code(send(&mut ctx, &[sweep_ix(&e, &sale, &x.pubkey())], &[x]).await), ours(E::SweepUnavailable), "no sweep while live");
+
+    set_time(&mut ctx, T0 + 1_000).await;
+    send(&mut ctx, &[finalize_ix(&e, &sale, &x.pubkey())], &[x]).await.unwrap();
+    let s: Sale = fetch(&mut ctx, &sale).await;
+    let owed: u64 = buyers.iter().map(|(_, amt)| amt * 7 / 3).sum();
+    assert_eq!(s.total_entitled, owed);
+    let dust = balance(&mut ctx, &tv).await - owed;
+    assert!(dust > 0, "this rate leaves rounding dust");
+
+    // Someone sends extra tokens to both vaults.
+    donate(&mut ctx, &e.sale_mint, &creator, &tv, 5).await;
+    donate(&mut ctx, &e.quote_mint, &e.quote_auth, &qv, 9).await;
+    let before = balance(&mut ctx, &creator_ata).await;
+    send(&mut ctx, &[sweep_ix(&e, &sale, &x.pubkey())], &[x]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &creator_ata).await - before, dust + 5, "creator gets dust + donation");
+    assert_eq!(balance(&mut ctx, &tv).await, owed, "contributors' tokens untouched");
+    assert_eq!(balance(&mut ctx, &qv).await, 0);
+    assert_eq!(balance(&mut ctx, &treasury_ata).await, 55_000_004 + 9);
+    assert_eq!(code(send(&mut ctx, &[sweep_ix(&e, &sale, &x.pubkey())], &[x]).await), ours(E::NothingToSweep), "nothing left");
+
+    // Every contributor can still claim in full.
+    set_time(&mut ctx, T0 + 5_000).await;
+    for (k, amt) in &buyers {
+        send(&mut ctx, &[claim_ix(&e, &sale, &k.pubkey(), contribution_pda(&sale, &k.pubkey()))], &[k]).await.unwrap();
+        assert_eq!(balance(&mut ctx, &get_associated_token_address(&k.pubkey(), &e.sale_mint)).await, amt * 7 / 3);
+    }
+    assert_eq!(balance(&mut ctx, &tv).await, 0);
+    let s: Sale = fetch(&mut ctx, &sale).await;
+    assert_eq!(s.total_claimed, owed);
+}
+
+#[tokio::test]
+async fn sweep_after_failure_never_touches_refunds() {
+    let (mut ctx, e) = setup().await;
+    let sale = create_sale(&mut ctx, &e, 25).await;
+    let (_, qv) = vaults(&sale);
+    let x = new_contributor(&mut ctx, &e, 20_000_000).await;
+    let y = new_contributor(&mut ctx, &e, 10_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 20_000_000)], &[&x]).await.unwrap();
+    send(&mut ctx, &[contribute_ix(&e, &sale, &y.pubkey(), 10_000_000)], &[&y]).await.unwrap();
+    set_time(&mut ctx, T0 + 1_000).await; // soft cap missed
+    donate(&mut ctx, &e.quote_mint, &e.quote_auth, &qv, 7).await;
+    send(&mut ctx, &[refund_ix(&e, &sale, &x.pubkey())], &[&x]).await.unwrap();
+    // Sweep takes the 7 donated units only; Y's 10 are still owed. The deposit belongs to reclaim, not sweep.
+    send(&mut ctx, &[sweep_ix(&e, &sale, &x.pubkey())], &[&x]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &qv).await, 10_000_000);
+    assert_eq!(balance(&mut ctx, &vaults(&sale).0).await, 1_000_000_000, "deposit left for reclaim");
+    send(&mut ctx, &[refund_ix(&e, &sale, &y.pubkey())], &[&y]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &get_associated_token_address(&y.pubkey(), &e.quote_mint)).await, 10_000_000);
+    let creator = e.creator.insecure_clone();
+    send(&mut ctx, &[reclaim_ix(&e, &sale, &creator.pubkey())], &[&creator]).await.unwrap();
+    assert_eq!(code(send(&mut ctx, &[sweep_ix(&e, &sale, &x.pubkey())], &[&x]).await), ours(E::NothingToSweep));
+}
+
+#[tokio::test]
+async fn sweep_cannot_be_redirected() {
+    let (mut ctx, e) = setup().await;
+    let sale = create_sale(&mut ctx, &e, 26).await;
+    let x = new_contributor(&mut ctx, &e, 60_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 40_000_000)], &[&x]).await.unwrap();
+    let y = new_contributor(&mut ctx, &e, 20_000_000).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &y.pubkey(), 20_000_000)], &[&y]).await.unwrap();
+    set_time(&mut ctx, T0 + 1_000).await;
+    send(&mut ctx, &[finalize_ix(&e, &sale, &x.pubkey())], &[&x]).await.unwrap();
+    donate(&mut ctx, &e.sale_mint, &e.creator.insecure_clone(), &vaults(&sale).0, 100).await;
+    // Attacker names itself as creator / treasury.
+    let mut i = sweep_ix(&e, &sale, &x.pubkey());
+    i.accounts[8].pubkey = x.pubkey(); // creator
+    i.accounts[9].pubkey = get_associated_token_address(&x.pubkey(), &e.sale_mint);
+    assert!(send(&mut ctx, &[i], &[&x]).await.is_err(), "creator must match the sale");
+    let mut i = sweep_ix(&e, &sale, &x.pubkey());
+    i.accounts[6].pubkey = x.pubkey(); // treasury
+    i.accounts[7].pubkey = get_associated_token_address(&x.pubkey(), &e.quote_mint);
+    assert!(send(&mut ctx, &[i], &[&x]).await.is_err(), "treasury must match the sale");
+}
+
+#[tokio::test]
+async fn contributions_close_only_when_settled() {
+    let (mut ctx, e) = setup().await;
+    let sale = create_sale(&mut ctx, &e, 27).await;
+    let x = new_contributor(&mut ctx, &e, 40_000_000).await;
+    let y = new_contributor(&mut ctx, &e, 20_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 40_000_000)], &[&x]).await.unwrap();
+    send(&mut ctx, &[contribute_ix(&e, &sale, &y.pubkey(), 20_000_000)], &[&y]).await.unwrap();
+    assert_eq!(code(send(&mut ctx, &[close_ix(&sale, &x.pubkey())], &[&x]).await), ours(E::ContributionOpen), "live sale");
+    set_time(&mut ctx, T0 + 1_000).await;
+    send(&mut ctx, &[finalize_ix(&e, &sale, &x.pubkey())], &[&x]).await.unwrap();
+    let cx = contribution_pda(&sale, &x.pubkey());
+    send(&mut ctx, &[claim_ix(&e, &sale, &x.pubkey(), cx)], &[&x]).await.unwrap();
+    assert_eq!(code(send(&mut ctx, &[close_ix(&sale, &x.pubkey())], &[&x]).await), ours(E::ContributionOpen), "still vesting");
+    // Y cannot close X's record.
+    let mut i = close_ix(&sale, &y.pubkey());
+    i.accounts[2].pubkey = cx;
+    assert_eq!(code(send(&mut ctx, &[i], &[&y]).await), Some(CONSTRAINT_SEEDS));
+    set_time(&mut ctx, T0 + 5_000).await;
+    send(&mut ctx, &[claim_ix(&e, &sale, &x.pubkey(), cx)], &[&x]).await.unwrap();
+    let lamports = ctx.banks_client.get_balance(x.pubkey()).await.unwrap();
+    send(&mut ctx, &[close_ix(&sale, &x.pubkey())], &[&x]).await.unwrap();
+    assert!(ctx.banks_client.get_account(cx).await.unwrap().is_none(), "closed");
+    assert!(ctx.banks_client.get_balance(x.pubkey()).await.unwrap() > lamports, "rent returned");
+    // A closed record cannot be used to claim again.
+    assert!(send(&mut ctx, &[claim_ix(&e, &sale, &x.pubkey(), cx)], &[&x]).await.is_err());
+}
+
+#[tokio::test]
+async fn start_time_cannot_be_far_in_the_past() {
+    let (mut ctx, e) = setup().await;
+    let creator = e.creator.insecure_clone();
+    let mut a = args(28);
+    a.start_ts = T0 - 601;
+    assert_eq!(code(send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await), ours(E::InvalidSchedule));
+    let mut a = args(29);
+    a.start_ts = T0 - 600;
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+}
+
+/// Random contribution sequences (deterministic LCG): after every step the vault covers every entitlement,
+/// total_entitled matches the per-wallet sum, and after full vesting the vault pays out exactly.
+#[tokio::test]
+async fn randomized_accounting_invariant() {
+    let (mut ctx, e) = setup().await;
+    let mut seed = 0x5eed_u64;
+    let mut rnd = |m: u64| { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); (seed >> 33) % m };
+    let mut a = args(30);
+    a.rate_num = 13;
+    a.rate_den = 7;
+    let creator = e.creator.insecure_clone();
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 30);
+    let (tv, _) = vaults(&sale);
+    let mut wallets: Vec<(Keypair, u64)> = vec![];
+    for _ in 0..4 {
+        wallets.push((new_contributor(&mut ctx, &e, 40_000_000).await, 0));
+    }
+    set_time(&mut ctx, T0 + 100).await;
+    for _ in 0..16 {
+        let i = rnd(4) as usize;
+        let amt = 5_000_000 + rnd(9_000_000);
+        let (k, total) = &mut wallets[i];
+        if send(&mut ctx, &[contribute_ix(&e, &sale, &k.pubkey(), amt)], &[&*k]).await.is_ok() {
+            *total += amt;
+        }
+        let s: Sale = fetch(&mut ctx, &sale).await;
+        let sum: u64 = wallets.iter().map(|(_, t)| t * 13 / 7).sum();
+        assert_eq!(s.total_entitled, sum);
+        assert!(balance(&mut ctx, &tv).await >= s.total_entitled);
+    }
+    set_time(&mut ctx, T0 + 1_000).await;
+    let s: Sale = fetch(&mut ctx, &sale).await;
+    assert!(s.total_raised >= s.soft_cap, "seed must produce a successful sale, otherwise this test checks nothing");
+    send(&mut ctx, &[finalize_ix(&e, &sale, &creator.pubkey())], &[&creator]).await.unwrap();
+    for t in [T0 + 1_000, T0 + 1_333, T0 + 1_777, T0 + 9_999] {
+        set_time(&mut ctx, t).await;
+        for (k, total) in &wallets {
+            if *total > 0 {
+                let _ = send(&mut ctx, &[claim_ix(&e, &sale, &k.pubkey(), contribution_pda(&sale, &k.pubkey()))], &[k]).await;
+            }
+        }
+    }
+    let s: Sale = fetch(&mut ctx, &sale).await;
+    assert_eq!(s.total_claimed, s.total_entitled);
+    let left = balance(&mut ctx, &tv).await;
+    assert_eq!(left, math_dust(s.total_raised, s.total_entitled));
+}
+
+fn math_dust(raised: u64, entitled: u64) -> u64 { raised * 13 / 7 - entitled }

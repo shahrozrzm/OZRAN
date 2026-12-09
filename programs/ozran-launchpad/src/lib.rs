@@ -9,6 +9,8 @@
 //!    and the creator can take the deposit back.
 //!
 //! There is no admin key, no fee and no instruction that moves funds anywhere else.
+//! A sale may name an optional guardian whose only power is pausing new contributions.
+//! The creator can cancel only while the soft cap has not been reached.
 //! Status: NOT AUDITED. Devnet only until an independent audit is complete (see programs/README.md).
 
 use anchor_lang::prelude::*;
@@ -38,6 +40,9 @@ pub struct InitSaleArgs {
     pub tge_bps: u16,
     pub cliff_seconds: i64,
     pub vesting_seconds: i64,
+    /// Optional key that may pause and resume contributions only. It can never move funds,
+    /// cancel the sale, or block refunds, claims or finalisation.
+    pub guardian: Option<Pubkey>,
 }
 
 #[program]
@@ -84,6 +89,11 @@ pub mod ozran_launchpad {
             bump: ctx.bumps.sale,
             token_vault_bump: ctx.bumps.token_vault,
             quote_vault_bump: ctx.bumps.quote_vault,
+            guardian: args.guardian.unwrap_or_default(),
+            paused: false,
+            total_entitled: 0,
+            total_claimed: 0,
+            total_refunded: 0,
         });
 
         token::transfer_checked(
@@ -108,6 +118,7 @@ pub mod ozran_launchpad {
         require!(!sale.finalized, LaunchpadError::AlreadyFinalized);
         require!(now >= sale.start_ts, LaunchpadError::NotStarted);
         require!(now < sale.end_ts, LaunchpadError::Ended);
+        require!(!sale.paused, LaunchpadError::ContributionsPaused);
 
         let c = &mut ctx.accounts.contribution;
         if c.sale == Pubkey::default() {
@@ -128,6 +139,12 @@ pub mod ozran_launchpad {
             amount,
             ctx.accounts.quote_mint.decimals,
         )?;
+        // Track what the token vault will owe: the change in this wallet's rounded-down entitlement.
+        let before = math::tokens_for(c.amount, sale.rate_num, sale.rate_den)?;
+        let after = math::tokens_for(wallet, sale.rate_num, sale.rate_den)?;
+        sale.total_entitled = sale.total_entitled
+            .checked_add(after.checked_sub(before).ok_or(LaunchpadError::MathOverflow)?)
+            .ok_or(LaunchpadError::MathOverflow)?;
         sale.total_raised = raised;
         c.amount = wallet;
         emit!(Contributed { sale: sale.key(), contributor: c.contributor, amount, total_raised: raised });
@@ -203,6 +220,8 @@ pub mod ozran_launchpad {
             amount,
             ctx.accounts.token_mint.decimals,
         )?;
+        let sale = &mut ctx.accounts.sale;
+        sale.total_claimed = sale.total_claimed.checked_add(amount).ok_or(LaunchpadError::MathOverflow)?;
         let c = &mut ctx.accounts.contribution;
         c.claimed = unlocked;
         emit!(Claimed { sale: c.sale, contributor: c.contributor, amount, total_claimed: unlocked });
@@ -231,17 +250,21 @@ pub mod ozran_launchpad {
             amount,
             ctx.accounts.quote_mint.decimals,
         )?;
+        let sale = &mut ctx.accounts.sale;
+        sale.total_refunded = sale.total_refunded.checked_add(amount).ok_or(LaunchpadError::MathOverflow)?;
         let c = &mut ctx.accounts.contribution;
         c.refunded = true;
         emit!(Refunded { sale: c.sale, contributor: c.contributor, amount });
         Ok(())
     }
 
-    /// Lets the creator cancel before the sale ends. Every contributor can then take a full refund.
+    /// Lets the creator cancel before the sale ends, but only while the soft cap has not been reached:
+    /// once it has, the sale belongs to its contributors and runs to finalisation. Every contributor can then take a full refund.
     pub fn cancel(ctx: Context<Cancel>) -> Result<()> {
         let now = Clock::get()?.unix_timestamp;
         let sale = &mut ctx.accounts.sale;
         require!(!sale.finalized && !sale.cancelled && now < sale.end_ts, LaunchpadError::CannotCancel);
+        require!(sale.total_raised < sale.soft_cap, LaunchpadError::CancelAfterSoftCap);
         sale.cancelled = true;
         emit!(Cancelled { sale: sale.key(), total_raised: sale.total_raised });
         Ok(())
@@ -267,7 +290,78 @@ pub mod ozran_launchpad {
                 ctx.accounts.token_mint.decimals,
             )?;
         }
-        ctx.accounts.sale.deposit_reclaimed = true;
+        let sale = &mut ctx.accounts.sale;
+        sale.deposit_reclaimed = true;
+        emit!(DepositReclaimed { sale: sale.key(), creator: sale.creator, amount });
+        Ok(())
+    }
+
+    /// Guardian only: pause or resume new contributions. Refunds, claims, finalisation and cancellation are unaffected,
+    /// and the guardian cannot move any funds.
+    pub fn set_paused(ctx: Context<SetPaused>, paused: bool) -> Result<()> {
+        let sale = &mut ctx.accounts.sale;
+        require!(sale.has_guardian() && sale.guardian == ctx.accounts.guardian.key(), LaunchpadError::NotGuardian);
+        if paused {
+            require!(!sale.finalized, LaunchpadError::AlreadyFinalized);
+            require!(!sale.cancelled, LaunchpadError::Cancelled);
+        }
+        sale.paused = paused;
+        emit!(PauseChanged { sale: sale.key(), paused });
+        Ok(())
+    }
+
+    /// Anyone may call. Moves only surplus, never anything owed:
+    ///  * sale tokens above what contributors are still owed go to the creator's associated account;
+    ///  * quote tokens above unrefunded contributions go to the sale's fixed treasury.
+    /// Surplus is rounding dust or tokens sent to a vault by mistake. Available once the sale is finalized or has failed.
+    pub fn sweep(ctx: Context<Sweep>) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let sale = &ctx.accounts.sale;
+        let token_owed = sale.tokens_owed(ctx.accounts.token_vault.amount, now).ok_or(LaunchpadError::SweepUnavailable)?;
+        let quote_owed = sale.quote_owed(now).ok_or(LaunchpadError::SweepUnavailable)?;
+        let tokens = ctx.accounts.token_vault.amount.saturating_sub(token_owed);
+        let quote = ctx.accounts.quote_vault.amount.saturating_sub(quote_owed);
+        require!(tokens > 0 || quote > 0, LaunchpadError::NothingToSweep);
+
+        let (creator, id, bump) = (sale.creator, sale.sale_id.to_le_bytes(), sale.bump);
+        let seeds: &[&[u8]] = &[SALE_SEED, creator.as_ref(), &id, &[bump]];
+        if tokens > 0 {
+            token::transfer_checked(
+                CpiContext::new_with_signer(ctx.accounts.token_program.to_account_info(), TransferChecked {
+                    from: ctx.accounts.token_vault.to_account_info(),
+                    mint: ctx.accounts.token_mint.to_account_info(),
+                    to: ctx.accounts.creator_token_account.to_account_info(),
+                    authority: ctx.accounts.sale.to_account_info(),
+                }, &[seeds]),
+                tokens,
+                ctx.accounts.token_mint.decimals,
+            )?;
+        }
+        if quote > 0 {
+            token::transfer_checked(
+                CpiContext::new_with_signer(ctx.accounts.token_program.to_account_info(), TransferChecked {
+                    from: ctx.accounts.quote_vault.to_account_info(),
+                    mint: ctx.accounts.quote_mint.to_account_info(),
+                    to: ctx.accounts.treasury_token_account.to_account_info(),
+                    authority: ctx.accounts.sale.to_account_info(),
+                }, &[seeds]),
+                quote,
+                ctx.accounts.quote_mint.decimals,
+            )?;
+        }
+        emit!(Swept { sale: ctx.accounts.sale.key(), tokens_to_creator: tokens, quote_to_treasury: quote });
+        Ok(())
+    }
+
+    /// Closes the caller's contribution record and returns its rent, once nothing is left to collect:
+    /// after a refund, or after the full entitlement has been claimed.
+    pub fn close_contribution(ctx: Context<CloseContribution>) -> Result<()> {
+        let sale = &ctx.accounts.sale;
+        let c = &ctx.accounts.contribution;
+        let done = c.refunded
+            || (sale.finalized && c.claimed >= math::tokens_for(c.amount, sale.rate_num, sale.rate_den)?);
+        require!(done, LaunchpadError::ContributionOpen);
+        emit!(ContributionClosed { sale: c.sale, contributor: c.contributor });
         Ok(())
     }
 }
@@ -346,7 +440,7 @@ pub struct Finalize<'info> {
 pub struct Claim<'info> {
     #[account(mut)]
     pub contributor: Signer<'info>,
-    #[account(has_one = token_mint)]
+    #[account(mut, has_one = token_mint)]
     pub sale: Account<'info, Sale>,
     #[account(mut, seeds = [CONTRIBUTION_SEED, sale.key().as_ref(), contributor.key().as_ref()], bump = contribution.bump, has_one = sale, has_one = contributor)]
     pub contribution: Account<'info, Contribution>,
@@ -363,7 +457,7 @@ pub struct Claim<'info> {
 #[derive(Accounts)]
 pub struct Refund<'info> {
     pub contributor: Signer<'info>,
-    #[account(has_one = quote_mint)]
+    #[account(mut, has_one = quote_mint)]
     pub sale: Account<'info, Sale>,
     #[account(mut, seeds = [CONTRIBUTION_SEED, sale.key().as_ref(), contributor.key().as_ref()], bump = contribution.bump, has_one = sale, has_one = contributor)]
     pub contribution: Account<'info, Contribution>,
@@ -395,6 +489,49 @@ pub struct ReclaimDeposit<'info> {
     pub token_program: Program<'info, Token>,
 }
 
+#[derive(Accounts)]
+pub struct SetPaused<'info> {
+    pub guardian: Signer<'info>,
+    #[account(mut)]
+    pub sale: Account<'info, Sale>,
+}
+
+#[derive(Accounts)]
+pub struct Sweep<'info> {
+    /// Anyone can sweep; the caller pays rent if a destination token account has to be created.
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(has_one = token_mint, has_one = quote_mint, has_one = treasury)]
+    pub sale: Account<'info, Sale>,
+    pub token_mint: Account<'info, Mint>,
+    pub quote_mint: Account<'info, Mint>,
+    #[account(mut, seeds = [TOKEN_VAULT_SEED, sale.key().as_ref()], bump = sale.token_vault_bump)]
+    pub token_vault: Account<'info, TokenAccount>,
+    #[account(mut, seeds = [QUOTE_VAULT_SEED, sale.key().as_ref()], bump = sale.quote_vault_bump)]
+    pub quote_vault: Account<'info, TokenAccount>,
+    /// CHECK: checked against sale.treasury by has_one.
+    pub treasury: UncheckedAccount<'info>,
+    #[account(init_if_needed, payer = payer, associated_token::mint = quote_mint, associated_token::authority = treasury)]
+    pub treasury_token_account: Account<'info, TokenAccount>,
+    /// CHECK: checked against sale.creator.
+    #[account(address = sale.creator)]
+    pub creator: UncheckedAccount<'info>,
+    #[account(init_if_needed, payer = payer, associated_token::mint = token_mint, associated_token::authority = creator)]
+    pub creator_token_account: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+    pub associated_token_program: Program<'info, AssociatedToken>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct CloseContribution<'info> {
+    #[account(mut)]
+    pub contributor: Signer<'info>,
+    pub sale: Account<'info, Sale>,
+    #[account(mut, close = contributor, seeds = [CONTRIBUTION_SEED, sale.key().as_ref(), contributor.key().as_ref()], bump = contribution.bump, has_one = sale, has_one = contributor)]
+    pub contribution: Account<'info, Contribution>,
+}
+
 // ---------------------------------------------------------------- events (for indexers and the app's verifier)
 
 #[event]
@@ -409,3 +546,11 @@ pub struct Claimed { pub sale: Pubkey, pub contributor: Pubkey, pub amount: u64,
 pub struct Refunded { pub sale: Pubkey, pub contributor: Pubkey, pub amount: u64 }
 #[event]
 pub struct Cancelled { pub sale: Pubkey, pub total_raised: u64 }
+#[event]
+pub struct DepositReclaimed { pub sale: Pubkey, pub creator: Pubkey, pub amount: u64 }
+#[event]
+pub struct PauseChanged { pub sale: Pubkey, pub paused: bool }
+#[event]
+pub struct Swept { pub sale: Pubkey, pub tokens_to_creator: u64, pub quote_to_treasury: u64 }
+#[event]
+pub struct ContributionClosed { pub sale: Pubkey, pub contributor: Pubkey }

@@ -1933,7 +1933,11 @@
         "refund": "Refund sent to your wallet",
         "cancel": "Sale cancelled",
         "reclaim": "Deposit returned",
-        "created": "Sale created and attached to the project"
+        "created": "Sale created and attached to the project",
+        "pause": "Contributions paused",
+        "resume": "Contributions resumed",
+        "sweep": "Surplus swept",
+        "close": "Record closed, rent returned"
       },
       "err": {
         "rejected": "You rejected the request in your wallet.",
@@ -1949,8 +1953,9 @@
         "priceRange": "Price is out of range",
         "caps": "Hard cap must be above zero and at least the soft cap",
         "limits": "Check the per-wallet limits (min ≤ max ≤ hard cap)",
-        "schedule": "End must be after start, in the future, and within 90 days",
-        "vesting": "Check the unlock: TGE 0–100%; if below 100%, set a cliff or vesting period"
+        "schedule": "Start can be at most 10 minutes in the past; end must be after start, in the future, and within 90 days",
+        "vesting": "Check the unlock: TGE 0–100%; if below 100%, set a cliff or vesting period",
+        "guardian": "The guardian is not a valid Solana address"
       },
       "phase": {
         "upcoming": "Upcoming",
@@ -1992,10 +1997,23 @@
         "cliff": "Cliff (days)",
         "vesting": "Vesting (days)",
         "treasury": "Treasury wallet",
-        "treasuryHint": "Receives the raised SOL. Empty = your connected wallet. A Squads vault is recommended."
+        "treasuryHint": "Receives the raised SOL. Empty = your connected wallet. A Squads vault is recommended.",
+        "guardian": "Guardian (optional)",
+        "guardianHint": "Can only pause and resume new contributions. Cannot move funds, cancel, or block refunds and claims. Leave empty for no guardian.",
+        "guardianPlaceholder": "Wallet address or empty"
       },
       "createPool": "Create a liquidity pool",
-      "createPoolNote": "The sale is finalized: raised funds are in the treasury and unsold tokens are back with you. To let buyers trade, create a Raydium pool with SOL and tokens; burning the LP afterwards shows buyers the liquidity can't be pulled."
+      "createPoolNote": "The sale is finalized: raised funds are in the treasury and unsold tokens are back with you. To let buyers trade, create a Raydium pool with SOL and tokens; burning the LP afterwards shows buyers the liquidity can't be pulled.",
+      "pausedBadge": "Paused",
+      "pausedTitle": "Contributions paused",
+      "pausedDesc": "The sale's guardian has paused new contributions. Refunds, claims and finalisation are not affected, and the guardian cannot move any funds.",
+      "pause": "Pause contributions",
+      "resume": "Resume contributions",
+      "sweep": "Sweep surplus",
+      "sweepNote": "Moves only tokens nobody is owed (rounding dust or tokens sent to the vault by mistake): sale tokens to the creator, SOL to the sale's treasury.",
+      "closeRecord": "Close my record",
+      "closeNote": "Your contribution is settled. Closing its on-chain record returns the rent (a small amount of SOL) to your wallet.",
+      "cancelLocked": "The soft cap has been reached, so this sale can no longer be cancelled. It will run to the end and can then be finalized."
     },
     "tradeOrPool": "Trade · pool and LP status",
     "how": {

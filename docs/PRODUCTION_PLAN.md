@@ -273,3 +273,38 @@ equals the funded size, rent-exempt).
   cancel, minus network fees).
 - If Jupiter starts returning version-1 swap transactions, `@solana/web3.js` 1.x cannot decode them; the client check
   and the fee injection would then refuse the swap (fail closed) until the library is upgraded.
+
+### Phase 3 — Launchpad program hardening (code done 2026-12-09; devnet redeploy via workflow)
+
+Program changes (`programs/ozran-launchpad/src/`):
+
+| Issue | Fix |
+|---|---|
+| L2 | `cancel` now also requires `total_raised < soft_cap` (`CancelAfterSoftCap`). |
+| L3 | Optional per-sale `guardian` (`InitSaleArgs.guardian: Option<Pubkey>`). `set_paused` blocks `contribute` only (`ContributionsPaused`). Cannot move funds, cancel, or block refund/claim/finalize. No guardian = never pausable. |
+| L4 | New fields `total_entitled`, `total_claimed`, `total_refunded`. New permissionless `sweep` moves only surplus: sale tokens above `total_entitled − total_claimed` to the creator's ATA; quote above `total_raised − total_refunded` (0 after finalize) to the treasury ATA. Before finalize/failure: `SweepUnavailable`. |
+| L5 | New `close_contribution` after refund or full claim; rent back to the contributor. `Sale` accounts are still not closed (kept as the public record). |
+| L6 | `start_ts ≥ now − 600 s`. |
+| L7 | `DepositReclaimed` event; also `PauseChanged`, `Swept`, `ContributionClosed`. |
+| L8 | Property tests in `math.rs`, randomized on-chain invariant test, 9 new adversarial program tests. |
+
+New fields are appended at the end of `Sale`, so older fields keep their offsets, but sales created by the first version
+are shorter and are no longer readable (devnet test sales only). `decodeSale` returns null for them instead of misreading.
+
+App changes:
+- `src/lib/launchpad/program.ts`: new discriminators, `guardian` in `buildInitializeSale`, decoded new fields, `SALE_SIZE`,
+  `canCancel`, `sweepable`, `buildSetPaused`, `buildSweep`, `buildCloseContribution`; `claim`/`refund` mark the sale writable;
+  `validateParams` enforces the start skew.
+- `src/components/launchpad/onchain-sale.tsx`: optional guardian field when creating; paused badge and notice (contribute
+  hidden while paused); pause/resume for the guardian; cancel hidden once the soft cap is reached (with an explanation);
+  "sweep surplus" for creator or treasury when there is any; "close my record" when settled.
+- Messages: `launchpad.sale.*` new keys in all 6 locales.
+
+Tests (all run 2026-12-09): `cargo test -p ozran-launchpad` 8 unit + 15 program + layout passed;
+`tests/unit/launchpad-program.test.ts` 8 passed (new fixtures); full Vitest 142 passed, 1 skipped; tsc, eslint (1 pre-existing
+warning), i18n clean.
+
+Remaining: the devnet program must be redeployed by the workflow (needs the two devnet keypair secrets) and a real
+devnet sale run end to end; that evidence goes in `docs/EVIDENCE.md`. **L1 (upgrade authority) and L9 (independent
+audit) are still open; mainnet sales stay disabled.**
+
