@@ -212,3 +212,19 @@ in the form); 5 sells per day by default; devnet deploy with the launchpad's dep
   - withdraw needs the owner's token account to exist. The app creates it in the same transaction, so the executor
     or a stranger can never make the owner pay rent.
   - Program ID `6gTobccQzyBQFSoEXSJK1NXz61rumfHj3fRHKSBskNp9` (declared only; its key is not in the repository).
+- **S2 (done):** `execute_buy` + `Position` + `close_receipt`. Tests (`tests/cpmm.rs`) call the **real Raydium CPMM devnet
+  binary** by CPI (SwapBaseInput runs inside the vault call):
+  - buys within the cap; the fourth buy is refused at 0.3 SOL a day; the window resets after 24 h;
+  - replay refused; stale and future signals refused;
+  - over-limit, zero `min_out`, a non-config swap program (SPL Token), a token with a mint authority, and WSOL as
+    the "token" are all refused;
+  - a different signer, pause, `paused_all`, revocation and expiry all stop it;
+  - hostile routes revert: output sent to the executor's own account (`MinOutNotMet`), a route amount above
+    `amount_in` (`OverSpent`), and a third vault token account in the route (`FenceViolation`);
+  - receipts close only after 2 days, to the payer, and the old signal stays refused afterwards;
+  - the owner withdraws the bought tokens.
+
+  CI fetches the CPMM binary for these tests. Limitations:
+  - the program is tested natively (host build) calling the real CPMM binary. The on-chain (SBF) build is compiled in
+    CI but runs on a cluster only from S4;
+  - classic SPL tokens only.

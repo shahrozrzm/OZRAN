@@ -31,10 +31,15 @@ pub fn roll_day(day_start: i64, now: i64) -> (i64, bool) {
 /// New `bought_today` after a buy of `amount`, or an error if it breaks a cap.
 pub fn check_buy(amount: u64, bought_today: u64, p: &Policy) -> Result<u64> {
     require!(amount > 0, VaultError::ZeroAmount);
-    require!(amount <= p.max_buy, VaultError::InvalidPolicy);
+    require!(amount <= p.max_buy, VaultError::OverLimit);
     let total = bought_today.checked_add(amount).ok_or(VaultError::MathOverflow)?;
-    require!(total <= p.daily_buy_cap, VaultError::InvalidPolicy);
+    require!(total <= p.daily_buy_cap, VaultError::OverLimit);
     Ok(total)
+}
+
+/// `|now − signal_ts| ≤ MAX_SIGNAL_AGE_SECONDS`.
+pub fn is_fresh(signal_ts: i64, now: i64) -> bool {
+    now.checked_sub(signal_ts).is_some_and(|d| d.abs() <= MAX_SIGNAL_AGE_SECONDS)
 }
 
 #[cfg(test)]
@@ -75,6 +80,17 @@ mod tests {
         assert_eq!(roll_day(NOW, NOW + DAY_SECONDS - 1), (NOW, false));
         assert_eq!(roll_day(NOW, NOW + DAY_SECONDS), (NOW + DAY_SECONDS, true));
         assert_eq!(roll_day(NOW, NOW - 1), (NOW - 1, true));
+    }
+
+    #[test]
+    fn freshness() {
+        assert!(is_fresh(NOW, NOW));
+        assert!(is_fresh(NOW - MAX_SIGNAL_AGE_SECONDS, NOW));
+        assert!(is_fresh(NOW + MAX_SIGNAL_AGE_SECONDS, NOW));
+        assert!(!is_fresh(NOW - MAX_SIGNAL_AGE_SECONDS - 1, NOW));
+        assert!(!is_fresh(NOW + MAX_SIGNAL_AGE_SECONDS + 1, NOW));
+        assert!(!is_fresh(i64::MIN, NOW));
+        assert!(!is_fresh(i64::MAX, NOW));
     }
 
     #[test]

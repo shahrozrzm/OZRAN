@@ -76,3 +76,37 @@ pub struct Vault {
     pub open_positions: u32,
     pub bump: u8,
 }
+
+pub const RECEIPT_SEED: &[u8] = b"exec";
+pub const POSITION_SEED: &[u8] = b"pos";
+/// A signal older (or further in the future) than this is refused, so a closed receipt can never let it run again.
+pub const MAX_SIGNAL_AGE_SECONDS: i64 = 120;
+/// Receipts can be closed (rent back to whoever paid) only after this. Far longer than the freshness window.
+pub const RECEIPT_CLOSE_AFTER_SECONDS: i64 = 2 * 86_400;
+
+/// One per (vault, signal). Its existence is the replay guard.
+#[account]
+#[derive(InitSpace)]
+pub struct Receipt {
+    pub vault: Pubkey,
+    pub payer: Pubkey,
+    pub created_ts: i64,
+    pub bump: u8,
+}
+
+/// Tokens bought by automation for one mint. Only these can be sold by automation, never tokens the owner
+/// deposited by hand.
+#[account]
+#[derive(InitSpace)]
+pub struct Position {
+    pub vault: Pubkey,
+    pub mint: Pubkey,
+    /// Token base units received by automated buys, minus those sold.
+    pub amount: u64,
+    /// Lamports paid for `amount` (reduced pro rata when part of it is sold).
+    pub cost: u64,
+    pub opened_ts: i64,
+    /// Who paid the rent; gets it back when the position closes.
+    pub payer: Pubkey,
+    pub bump: u8,
+}

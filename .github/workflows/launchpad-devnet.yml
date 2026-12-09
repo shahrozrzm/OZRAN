@@ -20,6 +20,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p ozran-launchpad
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Real Raydium CPMM devnet binary for the trading-vault buy tests (read-only public RPC; skipped if unavailable).
+      - run: npx --yes tsx scripts/fetch-programs.ts || echo "::warning::Program binaries could not be fetched; trading-vault CPMM tests were skipped"
       - run: cargo test -p ozran-trading-vault
 
   deploy:

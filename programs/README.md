@@ -85,7 +85,8 @@ made immutable), and a review of the parameter limits above.
 
 ## `ozran-trading-vault` — automated copy trading with on-chain limits (Phase 5b)
 
-> **Status: stage S1 of `docs/AUTO_SELL_PLAN.md`. Host tests only; not deployed anywhere. Not audited.**
+> **Status: stage S2 of `docs/AUTO_SELL_PLAN.md` (automated buys). Host tests only, against the real Raydium CPMM
+> binary; not deployed anywhere. Not audited.**
 
 One vault per user (PDA `["vault", config, owner]`). Tokens sit in the vault's associated token accounts.
 
@@ -99,5 +100,7 @@ One vault per user (PDA `["vault", config, owner]`). Tokens sit in the vault's a
 | `set_paused` | owner | Pause or resume this vault. |
 | `withdraw(amount)` | owner | Vault ATA → the owner's own ATA only. Ignores pause, expiry, revocation and `paused_all`: never blocked. |
 | `close_token_account`, `close_vault` | owner | Return rent; the vault needs no open positions. |
+| `execute_buy(signal, signal_ts, amount_in, min_out, route_data)` | executor | WSOL → token through a config swap program (CPI, vault PDA signs). Before: executor and not revoked, not paused, not expired, signal ≤ 120 s old, receipt `["exec", vault, signal]` created (replay guard), per-trade and daily caps, classic SPL mint passing the mint rules, no vault token account in the route other than the two swapped. After: WSOL spent ≤ `amount_in`, tokens received ≥ `min_out`, both accounts still the vault's with no delegate or close authority. Records the position `["pos", vault, mint]`. |
+| `close_receipt` | anyone | After 2 days; rent back to the payer. |
 
-`execute_buy` and `execute_sell` come in stages S2 and S3. Tests: `cargo test -p ozran-trading-vault`.
+`execute_sell` comes in stage S3. Tests: `cargo test -p ozran-trading-vault`.

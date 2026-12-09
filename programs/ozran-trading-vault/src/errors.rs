@@ -24,4 +24,28 @@ pub enum VaultError {
     NotEmpty,
     #[msg("Arithmetic overflow")]
     MathOverflow,
+    #[msg("Signer is not this vault's executor, or the executor is revoked")]
+    NotExecutor,
+    #[msg("Execution is paused")]
+    ExecutionPaused,
+    #[msg("Automation has expired")]
+    Expired,
+    #[msg("Signal is too old or in the future")]
+    StaleSignal,
+    #[msg("Swap program is not allowed by the config")]
+    NotSwapProgram,
+    #[msg("Token is not allowed by the policy's mint rules")]
+    MintNotAllowed,
+    #[msg("Trade exceeds the policy's limits")]
+    OverLimit,
+    #[msg("The route passes a vault token account other than the two being swapped")]
+    FenceViolation,
+    #[msg("The swap spent more than allowed")]
+    OverSpent,
+    #[msg("The swap returned less than the minimum")]
+    MinOutNotMet,
+    #[msg("A vault token account was changed in a way that is not allowed")]
+    AccountTampered,
+    #[msg("Receipt is too new to close")]
+    ReceiptTooNew,
 }
