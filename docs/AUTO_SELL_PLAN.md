@@ -1,0 +1,199 @@
+# Automated sells: plan (Phase 5b)
+
+> **Status: plan for approval.** Nothing in this document is built. It is a major architectural change (a new on-chain
+> program that holds user funds), so building starts only after the owner approves it. Mainnet stays refused in code
+> until an independent audit and a legal review are done.
+
+## 1. Why the current automation cannot sell
+
+Phase 5a (automated buys) uses a Swig wallet. The executor's role has a SOL limit and a WSOL limit, and the
+server checks every instruction before signing. To sell a token, the executor must spend that token, and Swig only
+lets a role spend a token if the role carries a **token limit for that exact mint**. The mint is only known when the
+leader buys, so the owner would have to sign a new role for every token. That defeats automation.
+The alternative, a role with `All` or an open token permission, lets a stolen executor key **transfer** tokens
+out. It is ruled out by the security rules.
+
+Swig also cannot check the result of a swap on-chain (no "output must come back to this wallet"). For buys, the SOL
+cap bounds the damage. For sells there is no such bound: a bad-price sell can lose a whole position.
+
+So automated sells need the custom program from `TRADING_VAULT_DESIGN.md` §4 (option A): **`ozran-trading-vault`**.
+
+## 2. What gets built
+
+One Anchor program (same toolchain as `programs/ozran-launchpad`, anchor-lang 0.32.1). It holds one vault per user
+and does both buys and sells. Each swap is a CPI the program checks before and after the call.
+
+| | 5a (today) | 5b (this plan) |
+|---|---|---|
+| Custody | User's Swig wallet | User's vault PDA (program-owned) |
+| Buys | Yes, SOL cap enforced by Swig | Yes, caps enforced by our program |
+| Sells | Manual only | **Automatic**, mirroring the leader's sold share |
+| Output checked on-chain | No | **Yes**, the output must arrive in the vault, at least `min_out` |
+| Withdraw | Owner only | Owner only, never blocked |
+| Third-party trust | Swig program + its upgrade key | Our program + our upgrade key (multisig) |
+| Audit | Swig's | **Ours is required** before mainnet |
+
+5a stays as it is until 5b is proven on devnet. There is no automatic migration of funds: a user withdraws from the
+Swig wallet to their own wallet and deposits into the vault. That is two signatures, shown in the UI.
+
+## 3. Accounts
+
+The same layout as `TRADING_VAULT_DESIGN.md` §4.1, with these changes for sells:
+
+```
+Config  ["config"]
+  admin            // Squads multisig: only revoke executors and pause_all; no instruction moves funds
+  paused_all, revoked[8]
+  swap_programs[2] // fixed at init: devnet = Raydium CPMM (DRaycpLY…), mainnet = Jupiter v6
+  wsol_mint
+
+Vault   ["vault", owner]
+  owner, executor (default = off), paused
+  policy: { max_buy, daily_buy_cap, daily_sell_count, expires_at (≤ 30 days),
+            allow_sells, sell_floor_bps, mint_rules, max_slippage_bps }
+  day_start, bought_today, sells_today
+
+Position ["pos", vault, mint]          // NEW: only tokens bought by automation can be sold by automation
+  amount       // tokens received by automated buys, minus tokens sold
+  cost         // lamports paid for `amount` (reduced pro rata on each sell)
+  opened_ts
+
+Receipt ["exec", vault, signal_sig_hash]   // replay guard, closable after 2 days
+```
+
+**Why `Position`.** The executor may only sell what automation bought. Tokens the owner deposited by hand are never
+touched. If the owner withdraws some tokens, `amount` is capped at the vault's real balance at sell time.
+
+## 4. Instructions
+
+`create_vault`, `withdraw` (any mint, any time, to the owner only), `set_policy`, `set_executor`, `pause/resume`,
+`close_receipt`, `admin_revoke`, `admin_pause_all` and `close_vault` are as in the design doc. New or changed:
+
+- `execute_buy(signal, amount_in, min_out, route)`. As `execute_swap` in §4.3, buy direction only (WSOL → token). On
+  success it creates or adds to `Position`.
+- `execute_sell(signal, share_bps, min_out, route)` is the new one. It sells
+  `amount_in = Position.amount × share_bps / 10000` (token → WSOL).
+
+### 4.1 `execute_sell` checks (all on-chain)
+
+1. Signer is `vault.executor`, not revoked; vault and config not paused; `now < expires_at`; `allow_sells`.
+2. Freshness: `|now − signal_ts| ≤ 120 s`. Replay: the receipt is created with `init`, so each signal executes once.
+3. `Position` exists for the mint; `1 ≤ share_bps ≤ 10000`; `amount_in ≤ min(Position.amount, vault ATA balance)`.
+4. Rate limit: `sells_today < daily_sell_count`, with the day window reset after 24 h.
+5. Account fence: the CPI target is in `Config.swap_programs`. The only vault-owned token accounts passed are the
+   token ATA and the WSOL ATA.
+6. Snapshot the balances, delegate and close authority of both ATAs.
+7. **CPI** with the vault PDA as signer.
+8. Post-checks:
+   - the token balance fell by at most `amount_in`;
+   - WSOL rose by at least `min_out`;
+   - both ATAs still belong to the vault, with no delegate and no close authority.
+9. **Sell floor (optional, owner-set):** if `sell_floor_bps > 0`, the WSOL received must be at least
+   `cost × share_bps/10000 × sell_floor_bps/10000`. Example: 5000 = never sell below 50% of the price paid.
+10. Update `Position` (amount and cost pro rata; close it at zero and return the rent) and `sells_today`. Emit `Sold`.
+
+Any failure reverts everything.
+
+### 4.2 The main residual risk, stated plainly
+
+The program cannot know a fair price (no oracle exists for new tokens). A **stolen executor key** could sell open
+positions through a pool it controls, at a bad price. Buys are bounded by the caps; sells are not, unless the owner
+sets a floor. On-chain limits on this:
+
+- only automation-bought positions can be sold (check 3), never the rest of the vault;
+- at most `daily_sell_count` sells per day (default 5);
+- the optional sell floor (check 9) bounds the loss per position. Its cost is that a real stop-loss below the floor is
+  refused, and the user then sells by hand;
+- revocation: the owner (`set_executor(default)`) or the admin (`admin_revoke`) stops it in one transaction, and the
+  owner can always withdraw.
+
+Value at risk with a stolen key: `daily_buy_cap` per day, plus the open automated positions (or at most
+`1 − sell_floor` of their cost, when a floor is set). Never more than what is in the vault, and nothing outside it.
+
+## 5. Executor changes (server)
+
+The scheduled job (`src/lib/swig/executor.ts`, every minute) stays. A sibling `src/lib/vault/executor.ts` handles
+vault automations. It reuses:
+
+- the leader signal cache;
+- the claim-once row in `CopyExecution` (unique automation + signal);
+- confirm/settle;
+- the low-funds stop.
+
+For a sell signal (`parse.ts` already gives `soldShareBps`):
+
+1. A `Position` must exist; otherwise the signal is skipped (`nothingToSell`).
+2. `share_bps = leader soldShareBps`. A full exit by the leader means a full exit here.
+3. Quote (CPMM on devnet, Jupiter on mainnet).
+4. `min_out = quote × (1 − max_slippage_bps)`.
+5. Build `execute_sell`, simulate, and check the simulated WSOL increase, then send.
+
+Data:
+
+- `CopyAutomation` gets a `kind` (`swig` | `vault`).
+- `CopyExecution` gets a `side`.
+- One migration, additive only.
+
+## 6. UI
+
+The same card (`copy-automation.tsx`), with a choice:
+
+- "Buys only (Swig)": what exists today;
+- "Buys and sells (vault, devnet test)": create vault → deposit → policy (caps, sell count, optional floor, expiry)
+  → turn on.
+
+It also shows:
+
+- open positions with their cost;
+- a "Sell now" button for each position (the owner's own swap, outside automation);
+- "Withdraw all";
+- the risk banner from §4.2.
+
+Texts go in all 6 locales, and the risk page gets a sell paragraph.
+
+## 7. Tests (each stage runs all of them)
+
+- **Rust unit:** policy validation, day window, pro-rata cost arithmetic, overflow.
+- **LiteSVM with the real CPMM binary** (as `swig-cpmm.svm.test.ts`):
+  - buy then partial and full sell;
+  - every refusal of §4.1 with its error code;
+  - replay;
+  - stale signal;
+  - selling more than the position;
+  - selling tokens the owner deposited by hand;
+  - a route that sends output elsewhere (min_out revert);
+  - a route touching a third vault ATA;
+  - a delegate left behind;
+  - floor refusal;
+  - withdraw while paused or revoked;
+  - close_vault with a balance left.
+- **Mock swap program:** malicious routes that the real CPMM cannot produce.
+- **Server:** unit tests for sell sizing and the instruction check; DB tests for the replay guard; e2e for the card.
+- **Devnet:** real transactions with the funded test wallet. Mainnet-readiness is claimed only from those
+  signatures.
+
+## 8. Stages (small, reviewable; each one committed, tested and documented)
+
+| # | Stage | Result |
+|---|---|---|
+| S1 | Program skeleton: config, vault, withdraw, set_policy, set_executor, pause, admin stop | LiteSVM tests |
+| S2 | `execute_buy` through the CPMM CPI + Position | Real-CPMM tests |
+| S3 | `execute_sell` + floor + sell count | Real-CPMM tests + mock attacks |
+| S4 | Devnet deploy (own workflow, like `launchpad-devnet.yml`) | Program ID on devnet |
+| S5 | Server executor for vaults + migration | Unit/DB tests |
+| S6 | UI + translations + risk text | e2e |
+| S7 | Live devnet run: buy and sell copied from a test leader | Explorer links in the docs |
+| — | Mainnet (Jupiter CPI, mainnet fork test) | **Not in this plan**: needs audit + legal review |
+
+Rough effort: S1–S3 ≈ 1.5–2 weeks of work, S4–S7 ≈ 1 week. An audit is about 15,000–40,000 USD (market range, not a
+quote).
+
+## 9. Decisions needed from the owner
+
+1. Approve building 5b (the custom vault program) on **devnet only**, in stages S1–S7.
+2. Sell floor default: **off** (follow the leader fully; risk shown) or **on at 50%**? Suggested: off, with the
+   option visible in the policy form.
+3. `daily_sell_count` default: suggested 5.
+4. Devnet deploy needs a new program key and SOL on the devnet deployer wallet (like the launchpad). Use the same
+   deployer as the launchpad?
+5. Keep 5a (Swig, buys only) alongside 5b, or remove it once 5b works on devnet? Suggested: keep both until the audit.
