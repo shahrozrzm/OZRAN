@@ -391,3 +391,41 @@ A code review of `9777f09..5d82498` found 8 issues. All are fixed with tests:
 | Copy-bot order lost for good when the price moved | Re-quoted and kept "ready" with a notice; the user approves the new numbers |
 | Make immutable could send a partial or empty transaction when another key holds an authority | Button disabled in that case; empty instruction lists are never sent |
 | Old-layout sales would be unreadable after the upgrade | Checked on devnet: **no launchpad accounts exist**, so nothing is locked. Rule for the future: any layout change on a program that holds sales needs a migration (realloc) instruction, or a new program id |
+
+### Polish and reliability pass (2026-12-09)
+
+Evidence (devnet, workflow `Devnet evidence`, signatures in `docs/EVIDENCE.md`):
+- Token creation, mint more, make immutable, revoke, with the refused mint after revoke: 25 checks PASS.
+- Full launchpad sale lifecycle (success path and cancel/refund path): 18 checks PASS, including the program's
+  refusals.
+
+Fixes found by crawling every page (desktop and phone; en, fa, ru) and by load-testing production:
+- **Intermittent 500 / 503 (Cloudflare error 1102, CPU limit) on app pages under load.** About a third of
+  requests failed. Prerendered pages are now served from static assets (`open-next.config.ts`,
+  `x-opennext-cache: HIT`); afterwards 40 of 40 requests returned 200.
+- **Market list sometimes returned 502 when Jupiter rate-limited us.** Each Worker instance used to call the upstream
+  itself. Market data now also uses the platform Cache API (`src/lib/market/cache.ts`, `sharedCached`), and the last
+  good value is kept for a day for upstream failures. Tests: `tests/unit/cache.test.ts`.
+- **`__name is not defined` on every page in production.** The theme boot script failed before paint. A shim was
+  added to `src/lib/prefs-boot.ts`.
+- **The sidebar network box always said "Solana Mainnet", even on devnet.** It now follows the selected network.
+  Changed: `/api/platform/network?network=devnet`, `network-pulse.tsx`, plus a new `landing.network.devnet` key in
+  6 locales.
+- **A row on the Analytics page overflowed the screen on phones.** Fixed in `analytics-view.tsx`.
+
+Visual polish (all switched off by Settings → Animations "off" and by the OS reduced-motion flag):
+- Card spotlight that follows the mouse (pointer devices only).
+- Light sweep on primary and metal buttons.
+- Top progress line on page changes.
+- On the home page: hero colour fields, 3D tilt and a turning light ring on the market panel, and a scroll
+  progress line.
+- Fine grain on dark backgrounds (desktop only) and a quiet scrollbar.
+
+Files: `src/components/providers/fx.tsx` (new), `src/app/globals.css`, `src/components/ui/button.tsx`,
+`src/components/landing/{hero,site-header}.tsx`.
+
+Checks: tsc, eslint, i18n clean; Vitest 179 passed (1 skipped); Playwright 151 passed.
+
+Remaining limitations:
+- The home page and `/fees` are still rendered per request, because they show the live fee.
+- The in-dev-only React warning about the inline script on the 404 page is harmless and was left as is.
