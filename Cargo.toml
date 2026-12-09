@@ -3,6 +3,10 @@ members = ["programs/*"]
 exclude = ["vendor/*"]
 resolver = "2"
 
+# Toolchain for reproducible builds (solana-verify picks the matching Docker image). Change only together with a rebuild.
+[workspace.metadata.cli]
+solana = "2.3.11"
+
 [profile.release]
 overflow-checks = true
 lto = "fat"

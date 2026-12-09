@@ -4,6 +4,11 @@ name: Launchpad verifiable build
 # No secrets, no deployment. Use it to rehearse the mainnet build and to give auditors a hash for a commit.
 on:
   workflow_dispatch:
+    inputs:
+      solana:
+        description: "Override the Solana toolchain image tag (default: [workspace.metadata.cli] solana in Cargo.toml)"
+        required: false
+        default: ""
 
 jobs:
   build:
@@ -15,7 +20,14 @@ jobs:
       - name: Install solana-verify
         run: cargo install solana-verify --locked
       - name: Verifiable build
-        run: solana-verify build --library-name ozran_launchpad
+        env:
+          SOLANA: ${{ inputs.solana }}
+        run: |
+          if [ -n "$SOLANA" ]; then
+            solana-verify build --library-name ozran_launchpad --base-image "solanafoundation/solana-verifiable-build:$SOLANA"
+          else
+            solana-verify build --library-name ozran_launchpad
+          fi
       - name: Executable hash
         run: |
           HASH=$(solana-verify get-executable-hash target/deploy/ozran_launchpad.so)
