@@ -5,7 +5,7 @@ resolver = "2"
 
 # Toolchain for reproducible builds (solana-verify picks the matching Docker image). Change only together with a rebuild.
 [workspace.metadata.cli]
-solana = "2.3.11"
+solana = "3.1.14"
 
 [profile.release]
 overflow-checks = true

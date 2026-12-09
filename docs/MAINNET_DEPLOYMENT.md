@@ -46,9 +46,11 @@ resolved or explicitly accepted by the owner in writing.
 
 **Evidence:** the hash of the audited commit equals the hash of the on-chain program.
 
-> The current workflow builds with `cargo build-sbf` on a GitHub runner. That is fine for devnet, but it is not a
-> reproducible build. Switch the mainnet workflow to `solana-verify build` before the first mainnet deploy. This is a
-> small change to `.github/workflows/launchpad-mainnet.yml`; ask for it when the audit is done.
+> Done (2026-12-09): the mainnet workflow builds with `solana-verify build`, using the toolchain pinned in `Cargo.toml`
+> (`[workspace.metadata.cli] solana = "3.1.14"`). After deploying it fails if the on-chain hash differs from the build.
+> The manual **Launchpad verifiable build** workflow produces the same hash for any commit without deploying. For commit
+> `8558c51` it produced `ef90e701ca49b194be812394e29c2b961f954a48357922c0e77d6f1dd70ccc81` (run 48336401953). Give the
+> auditor the hash of the commit they sign off.
 
 ## 3. Upgrade authority (issue L1)
 

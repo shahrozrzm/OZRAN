@@ -52,8 +52,14 @@ jobs:
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
-      - name: Build (SBF)
-        run: cargo build-sbf --manifest-path programs/ozran-launchpad/Cargo.toml --sbf-out-dir target/deploy
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verifiable build (solana-verify, pinned toolchain)
+        run: |
+          cargo install solana-verify --locked
+          solana-verify build --library-name ozran_launchpad
+          HASH=$(solana-verify get-executable-hash target/deploy/ozran_launchpad.so)
+          echo "BUILD_HASH=$HASH" >> "$GITHUB_ENV"
+          echo "Executable hash of commit ${GITHUB_SHA}: $HASH (must match the hash in the audit sign-off)"
       - name: Deploy to Mainnet
         env:
           PROGRAM_KEYPAIR: ${{ secrets.LAUNCHPAD_PROGRAM_KEYPAIR }}
@@ -79,5 +85,8 @@ jobs:
             solana program set-upgrade-authority "$PROGRAM_ID" --new-upgrade-authority "$NEW_AUTHORITY" --skip-new-upgrade-authority-signer-check
           fi
           solana program show "$PROGRAM_ID"
+          ONCHAIN=$(solana-verify get-program-hash -u "$RPC_URL" "$PROGRAM_ID")
+          echo "On-chain program hash: $ONCHAIN  build hash: $BUILD_HASH"
+          if [ "$ONCHAIN" != "$BUILD_HASH" ]; then echo "::error::On-chain program hash differs from the verifiable build"; exit 1; fi
           # Leftover SOL in failed-deploy buffers is returned to the deployer.
           solana program close --buffers >/dev/null 2>&1 || true
