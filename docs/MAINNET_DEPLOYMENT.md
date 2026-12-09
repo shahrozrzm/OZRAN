@@ -1,0 +1,142 @@
+# Mainnet deployment procedure
+
+> This is a checklist for the **owner** to run. The assistant never deploys to mainnet and never moves real funds.
+> Each step lists the evidence that must exist before moving on. If a step's evidence is missing, stop.
+> Rehearse every step on devnet first; the devnet rehearsal is the evidence for the mainnet step.
+
+Scope:
+- the web app's mainnet features (token creation with the 0.05 SOL fee, swap, limit orders, DCA, Squads vaults);
+- the `ozran-launchpad` program.
+
+The trading vault (copy-trading automation) has its own gate in `docs/TRADING_VAULT_DESIGN.md` §10 and is **not**
+covered here.
+
+## 0. What is already live
+
+| Feature | Mainnet status today | Evidence still missing |
+|---|---|---|
+| Token creation (SPL, Token-2022) + 0.05 SOL fee | Enabled in the app | A paid mainnet creation by a non-treasury wallet, with the fee transfer and `FeeReceipt` row (`docs/EVIDENCE.md` M5) |
+| Mint additional supply | Enabled | One mainnet mint-more by the token's authority (not yet in the register; add as M6) |
+| Swap with platform fee | Enabled | Two small swaps showing the 0.3 % fee transfer to the treasury (M1, M2) |
+| Limit order / DCA | Enabled | One created and cancelled order of each (M3, M4) |
+| Launchpad sales | **Disabled** (`LAUNCHPAD_MAINNET=false`) | Everything in sections 1–6 below |
+
+The treasury `Er6D2qSJnEwhyB93H8643j3Qd1Ayu3id8sQZcGyA4n4o` holds 0 SOL on mainnet. Send it about 0.01 SOL so that
+fee transfers into it are rent-exempt (the minimum is 890,880 lamports).
+
+## 1. Audit sign-off (launchpad)
+
+1. Freeze a commit: tag it, e.g. `launchpad-audit-1`.
+2. Give the auditor:
+   - `programs/ozran-launchpad`;
+   - `programs/README.md`;
+   - the issue list L1–L9 in `docs/PRODUCTION_PLAN.md`;
+   - the test commands.
+3. Fix the findings. Each fix is a separate commit with a test, and the auditor re-reviews it.
+
+**Evidence:** a final report naming the **exact commit** it covers, with every critical, high and medium finding
+resolved or explicitly accepted by the owner in writing.
+
+## 2. Reproducible build
+
+1. Build the audited commit with `solana-verify build` (Docker, pinned toolchain).
+2. Record the executable hash.
+3. After deployment (step 4), run `solana-verify verify-from-repo` against the mainnet program and publish the result.
+   Optionally upload it to the OtterSec verification API so explorers show "verified".
+
+**Evidence:** the hash of the audited commit equals the hash of the on-chain program.
+
+> The current workflow builds with `cargo build-sbf` on a GitHub runner. That is fine for devnet, but it is not a
+> reproducible build. Switch the mainnet workflow to `solana-verify build` before the first mainnet deploy. This is a
+> small change to `.github/workflows/launchpad-mainnet.yml`; ask for it when the audit is done.
+
+## 3. Upgrade authority (issue L1)
+
+1. Create a Squads v4 multisig for the upgrade authority:
+   - at least 2-of-3;
+   - keys on separate hardware wallets, held by different people;
+   - a time lock of at least 24 h.
+2. Rehearse on devnet:
+   - move the devnet program's upgrade authority to a devnet multisig;
+   - do one upgrade through a proposal.
+3. Decide whether the program will later become **immutable** (`--final`). That gives the strongest guarantee, but no
+   bug fixes are possible afterwards.
+
+**Evidence:** a devnet upgrade executed through the multisig, with the transaction signatures.
+
+## 4. Deploy
+
+1. Create a **new** wallet used only for the mainnet deployment and fund it with about 4 SOL. Most of this is program
+   rent, recoverable only by closing the program.
+2. Add the repository secret `LAUNCHPAD_MAINNET_DEPLOYER_KEYPAIR`. Never paste it in chat, and never reuse the devnet
+   deployer.
+3. GitHub → Settings → Environments → `mainnet`: require a reviewer (you) before the job runs.
+4. Actions → **Launchpad program (Mainnet)** → Run workflow:
+   - type `DEPLOY TO MAINNET`;
+   - put the Squads vault from step 3 as the upgrade authority.
+5. Check the job output for:
+   - program ID `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3`;
+   - upgrade authority = the Squads vault;
+   - data length.
+
+**Evidence:** `solana program show 9Zi8…XMW3 --url mainnet-beta` shows the multisig as authority, and step 2's
+verification passes.
+
+**Rollback:** with the multisig, propose an upgrade back to the previous audited build. No deployed program can be
+"undeployed" while sales hold funds, so step 6 starts small.
+
+## 5. Turn the feature on
+
+1. Set the repository variable `LAUNCHPAD_MAINNET=true`.
+2. The next push, or a manual run of **Deploy to Cloudflare**, rebuilds the site. The Checks step must pass.
+
+**Rollback:** set `LAUNCHPAD_MAINNET=false` and redeploy. The app stops offering new mainnet sales. Existing sales stay
+on-chain, and users can still refund or claim through any client, because the program does not depend on the app.
+
+## 6. Smoke test with small amounts
+
+Use a fresh token with no freeze authority and wallets you control. Keep caps tiny, for example a 0.05 SOL hard cap.
+
+1. **Successful sale:**
+   - create the sale;
+   - contribute from two wallets;
+   - finalize;
+   - claim the TGE part;
+   - sweep;
+   - close a fully claimed record.
+2. **Failed sale:**
+   - create a sale and contribute below the soft cap;
+   - let it end;
+   - refund;
+   - reclaim the deposit;
+   - close the record.
+3. **Guardian:** run a sale with a guardian; pause and resume it; confirm that refunds work while it is paused.
+4. Record every signature in `docs/EVIDENCE.md` and check each one with `npx tsx scripts/inspect-tx.mts <sig>`.
+
+**Evidence:** every step confirmed on-chain, with balances matching expectations to the base unit.
+
+## 7. Monitoring
+
+Set these up before announcing:
+- alerts on program errors (an RPC log subscription or a Helius webhook on the program ID);
+- treasury balance and fee receipts (the admin revenue tab);
+- failed transactions in the app's audit log.
+
+Know who can act at 3 a.m.: the multisig holders.
+
+## 8. Announcement and limits
+
+- Publish:
+  - the audit report;
+  - the verified build hash;
+  - the multisig address and its members' roles (not their keys);
+  - the known limitations: no Token-2022 sale tokens, a freeze authority must be revoked, and sales from the first
+    devnet version are unreadable.
+- Start with an allowlist of approved projects (the app already requires admin approval). Raise limits only with data.
+
+## Never
+
+- Never deploy to mainnet from a laptop key or from chat instructions.
+- Never put keypairs, seed phrases or RPC keys in the repository, in issues or in chat.
+- Never turn on `LAUNCHPAD_MAINNET` before steps 1–4 have evidence.
+- Never claim "mainnet-ready" for a feature without its signatures in `docs/EVIDENCE.md`.

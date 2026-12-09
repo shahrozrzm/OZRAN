@@ -33,6 +33,7 @@ These are made by the owner with their own wallet and small amounts; OZRAN never
 | M3 | Limit order placed, then cancelled | ≥ Jupiter minimum | two successes; funds back after cancel; no OZRAN fee | — | — |
 | M4 | DCA order placed (2 × 50 USDC minimum), then cancelled | 100 USDC | two successes; remaining funds back after cancel; no OZRAN fee | — | — |
 | M5 | Token creation | 0.05 SOL fee + ~0.01 SOL rent | success; treasury receives exactly 0.05 SOL; FeeReceipt recorded | — | — |
+| M6 | Mint additional supply on the M5 token | ~0.002 SOL fees | success; supply grows by exactly the amount; recorded as `token_mint` | — | — |
 
 ## Launchpad program upgrade (devnet, 2026-12-09)
 

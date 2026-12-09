@@ -316,3 +316,25 @@ compares a custom program with existing policy wallets and gives the custom prog
 stop-only admin. The document also covers the executor service, the threat model, value at risk, the test plan, the
 rollout and the decisions needed. No code was written. Phase 5 waits for the owner's approval of section 12.
 
+### Phase 4 follow-up — option B evaluated (2026-12-09)
+
+Swig evaluated from source (see `docs/TRADING_VAULT_DESIGN.md`, "Option B evaluation"):
+- it can automate **buys** within caps on an audited, live program;
+- it cannot automate **sells** of newly bought tokens;
+- it does not force swap output back into the wallet.
+
+Open decision for the owner: 5a (Swig, automated buys, one-click sells) or option A (custom program).
+
+### Phase 6 — Mainnet procedure (written 2026-12-09)
+
+`docs/MAINNET_DEPLOYMENT.md`: what is live and what evidence each feature still lacks, then:
+- the audit sign-off;
+- a reproducible build with `solana-verify` (the mainnet workflow still uses `cargo build-sbf`, to be changed after the
+  audit);
+- an upgrade authority on a Squads multisig with a time lock, rehearsed on devnet;
+- the guarded deploy workflow;
+- the feature flag and rollback;
+- the small-amount smoke tests, monitoring and announcement.
+
+`docs/EVIDENCE.md` gained M6 (mint more on mainnet).
+

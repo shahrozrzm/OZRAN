@@ -57,13 +57,50 @@ Programmable wallets with role-based permissions exist on Solana. **I have not v
 
 If one does all three, it could replace the program in option A and remove most of the audit cost.
 
-**Recommendation.** Spend 1–2 days evaluating option B first, against the checklist in section 9. If nothing passes,
+**Recommendation (done; see the evaluation below).** Spend 1–2 days evaluating option B first, against the checklist in section 9. If nothing passes,
 build option A. The rest of this document describes option A. An option B integration would need to meet the same
 threat model.
 
 ### C. Keep manual signing
 
 This is what exists today. It is the safest option, and it stays the default even if A or B ships.
+
+### Option B evaluation: Swig (done 2026-12-09)
+
+Sources:
+- the program source at `anagrambuild/swig-wallet`, commit `c641278` (2026-11-05), read rather than taken from
+  marketing pages: `program/src/actions/sign_v2.rs` and `state/src/action/*`;
+- the two audit reports in that repository;
+- the program account on mainnet and on devnet.
+
+| Check | Result |
+|---|---|
+| Program live | `swigypWHEksbC64pWKwah1WTeh9JXwx8H1rJHLdbQMB`, executable on mainnet and devnet. |
+| Audits | Accretion (July 2025; findings included critical issues, remediation commits listed). Halborn assessment, Aug 4–31 2026, assessed commit `1735f549…` plus later commits; only an executive summary is public. The repository head is newer than both. Whether the deployed binary matches an audited commit is **not verified** (would need `solana-verify`). |
+| Upgrade authority | Upgradeable. Authority `8o2ZThbZ5Bky4RcPVBYjyWuzVtqfwfqPMbsboTkFf3aQ` is a system account; whether it is a multisig is not verified. Whoever holds it could change the rules for every Swig wallet. |
+| Role restricted to programs | Yes: a role can be limited to listed programs (`Program`), a curated set (System, Token, Token-2022, Stake), or all. |
+| Per-trade and daily caps in SOL | Yes: `SolLimit` / `SolRecurringLimit` and per-mint `TokenLimit` / `TokenRecurringLimit`. They are measured as **balance debits** of every wallet-owned account across the whole instruction, including CPIs. |
+| Output must return to the wallet | **No.** Limits count only what leaves the wallet; nothing checks that a swap's output comes back. A leaked executor key can send swap output to itself, up to the cap per window, without even needing a rigged pool. |
+| Fence on other wallet accounts | Partly. Every wallet-owned account is snapshotted and hashed, and any debit must be covered by a limit for that mint, otherwise `PermissionDeniedMissingPermission`. |
+| **Automated sells** | **Not possible for arbitrary tokens.** Spending a mint that has no limit configured is refused. A copied buy of a new token could therefore only be sold automatically if the owner had added a limit for that exact mint beforehand, which needs the owner's signature. |
+| Session expiry / revoke | Yes (session variants, on-chain revoke). |
+| Stop-only admin for OZRAN | Not applicable. OZRAN would hold only the executor role; it has no emergency stop across users except revoking its own key's use (users must remove the role). |
+
+**Conclusion.**
+
+- Swig can run **automated buys** today with an audited, live program, and with no new on-chain code from us. The
+  worst-case loss is the same as in option A: the cap per window.
+- It cannot automate **sells** of tokens the bot just bought. It also does not force swap output back into the wallet,
+  so a leaked key can take the capped amount more easily than in option A.
+- It adds a dependency on a third party's upgrade key.
+
+**Recommendation** (needs the owner's decision, section 12):
+
+- **5a.** Ship automated buys on Swig: one executor role per user with `Program(Jupiter)` and a `SolRecurringLimit`,
+  plus an expiry. Sells stay one-click (prepared by the bot, signed by the user), exactly as today. This is the fastest
+  and cheapest path: the work is the executor service and the UI, and the review covers our executor only.
+- **5b.** Build option A only if fully automated sells are required, or if relying on Swig's upgrade authority is not
+  acceptable.
 
 ## 4. Option A in detail
 
@@ -279,8 +316,9 @@ Manual mode stays the default.
 
 ## 12. Decisions needed
 
-1. Approve the model: per-user vault, a swap-only executor, owner-only withdraw, stop-only admin.
-2. Evaluate an existing policy wallet (option B) first? (Recommended: yes, 1–2 days.)
+1. Approved 2026-12-09: per-user vault, a swap-only executor, owner-only withdraw, stop-only admin.
+2. Option B evaluated (see above). **Open: 5a (Swig, automated buys, manual sells) or option A (custom program,
+   buys and sells, needs its own audit)?**
 3. Who pays the executor's network fees: a disclosed fee per automated trade (up to `max_fee_bps`), or OZRAN?
 4. Default caps (suggested: 0.1 SOL per trade, 0.5 SOL per day, 7-day expiry).
 5. Mainnet only after audit and legal review (this is the plan unless you decide otherwise).
