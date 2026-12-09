@@ -3,7 +3,7 @@
  * Run by the "Devnet evidence" workflow (mode=launchpad).
  *
  * Sale A (succeeds): create → contribute → guardian pause → contribution refused while paused → resume →
- *   contribute again → wait for the end → finalize → claim → sweep the unsold tokens → close the contribution record.
+ *   contribute again → wait for the end → finalize (unsold tokens return) → claim → sweep a stray deposit → close the record.
  * Sale B (fails):    create → contribute below the soft cap → creator cancels → refund → reclaim deposit → close record.
  *
  * The devnet deployer is the creator and guardian. A throwaway CONTRIBUTOR and a throwaway TREASURY key are made in
@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction, type TransactionInstruction } from "@solana/web3.js";
 import {
-  MINT_SIZE, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createInitializeMint2Instruction, createMintToInstruction,
+  MINT_SIZE, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createInitializeMint2Instruction, createMintToInstruction, createTransferCheckedInstruction,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import {
@@ -92,8 +92,10 @@ async function main() {
   const wait = sA.endTs - Math.floor(Date.now() / 1000) + 8;
   console.log(`      waiting ${wait}s for the sale to end`);
   await sleep(Math.max(0, wait) * 1000);
+  const beforeFinalize = await tokens(creatorAta);
   await step("A finalize", buildFinalize({ payer: creator.publicKey, sale: sA }), [creator]);
   sA = await sale(a.sale);
+  check("A: finalize returned the 20,000 unsold tokens to the creator", (await tokens(creatorAta)) - beforeFinalize === 20_000_000_000n);
   const treasuryWsol = getAssociatedTokenAddressSync(sA.quoteMint, treasury.publicKey, true);
   check("A: finalized; treasury received exactly the 0.03 SOL raised", sA.finalized && (await tokens(treasuryWsol)) === (3n * SOL) / 100n);
 
@@ -102,9 +104,12 @@ async function main() {
   check("A: contributor received 30,000 tokens", (await tokens(contributorAta)) === 30_000_000_000n);
   check("A: second claim refused", await refused("A claim again", buildClaim({ contributor: contributor.publicKey, sale: await sale(a.sale) }), [contributor], "NothingToClaim"));
 
+  check("A: sweep refused while every token is owed", await refused("A sweep (nothing stray)", buildSweep({ payer: creator.publicKey, sale: await sale(a.sale) }), [creator], "NothingToSweep"));
+  // Someone sends 1,000 tokens straight into the sale's vault by mistake: sweep returns exactly that surplus.
+  await step("A stray 1,000 tokens sent into the vault", [createTransferCheckedInstruction(creatorAta, mint.publicKey, tokenVaultPda(a.sale), creator.publicKey, 1_000_000_000n, 6)], [creator]);
   const beforeSweep = await tokens(creatorAta);
-  await step("A sweep unsold tokens to the creator", buildSweep({ payer: creator.publicKey, sale: await sale(a.sale) }), [creator]);
-  check("A: creator got the 20,000 unsold tokens back; vault empty", (await tokens(creatorAta)) - beforeSweep === 20_000_000_000n && (await tokens(tokenVaultPda(a.sale))) === 0n);
+  await step("A sweep stray tokens to the creator", buildSweep({ payer: creator.publicKey, sale: await sale(a.sale) }), [creator]);
+  check("A: sweep returned exactly the 1,000 stray tokens; vault empty", (await tokens(creatorAta)) - beforeSweep === 1_000_000_000n && (await tokens(tokenVaultPda(a.sale))) === 0n);
   await step("A close contribution record", buildCloseContribution({ contributor: contributor.publicKey, sale: a.sale }), [contributor]);
   check("A: contribution record closed", (await contribution(a.sale)) === null);
 
