@@ -285,11 +285,28 @@ in the form); 5 sells per day by default; devnet deploy with the launchpad's dep
   - Texts are in 6 locales, and the risk page has a new "Automated sells" section.
   - Tests: e2e checks the API reports the devnet program and config and none on mainnet, refuses to enable without
     server configuration, and validates input. Totals: Playwright 151 passed, Vitest 175 passed.
-- **S7 (blocked on the operator):** live devnet run. It needs:
-  - the `COPY_AUTOMATION_NETWORKS=devnet` variable;
-  - the `SWIG_EXECUTOR_KEY` secret (the same executor key serves both kinds);
-  - about 0.05 devnet SOL on the executor;
-  - a test wallet with devnet SOL to deposit;
-  - a leader on devnet trading a token with a CPMM pool.
+- **S7, part 1 (done): live devnet buy and sell through the deployed program.**
+  - Workflow `Trading vault program (Devnet)` with `mode=smoke`, run
+    [48373904937](https://github.com/shahrozrzm/OZRAN/actions/runs/48373904937), script
+    `scripts/vault-devnet-smoke.ts`.
+  - Setup: a throwaway token with no authorities and a CPMM pool with 0.3 SOL. The owner (the devnet deployer)
+    deposited 0.05 SOL into vault `AunyYdKBhLiWhBvMshhUKALmgogviaX2bh7WEgAf37Sq`, signed limits of 0.02 SOL per buy
+    and 0.05 SOL a day, and authorised a throwaway executor generated in the run.
+  - Transactions, checked over RPC (`err: null`; logs show `ExecuteBuy`/`ExecuteSell`, then CPMM `SwapBaseInput`):
+    - buy 0.02 SOL:
+      [`3ZKDPCZc…`](https://explorer.solana.com/tx/3ZKDPCZcTZrY7g5P2iwtrGjPT642ho6s3Dh9ZQ4yV1SgQSWxcC4cLEgoUQAbm3LSYjF7zTRQwu5iwUW112tC1srK?cluster=devnet).
+      The vault received 31,176,746,366 units against a minimum of 30,864,978,902.
+    - sell 100%:
+      [`3AGZyKjW…`](https://explorer.solana.com/tx/3AGZyKjW7drnAxQzvTzaVEwTbDcgLAD81JZMdFgGxSP5JN5s5trFFHS93X4RZcegNN2RmqyXwY8NEFdVj7rGSnD6?cluster=devnet).
+      WSOL went up 0.019905840 against a minimum of 0.019707273, and the position closed.
+    - owner revoke and withdraw all:
+      [`5xe5yH6b…`](https://explorer.solana.com/tx/5xe5yH6bR5qX39xifVfvcdqbgcAakap6fyfTZDfkHBBhyaH8doHoEY6MhTKR6uwR8PA79XVzvHMHiJTMe2ogCiCa?cluster=devnet).
+- **S7, part 2 (blocked on the operator):** the same, driven by the **server executor** from a real leader signal.
+  It needs:
+  - `COPY_AUTOMATION_NETWORKS=devnet`;
+  - the `SWIG_EXECUTOR_KEY` secret (the same key serves both kinds);
+  - about 0.05 devnet SOL on that executor;
+  - a user wallet with devnet SOL;
+  - a followed leader trading a token that has a CPMM pool.
 
-  No live result is claimed until signatures exist.
+  No live result of the server path is claimed until signatures exist.

@@ -334,9 +334,11 @@ Plan approved by the owner ("موافق"): `docs/AUTO_SELL_PLAN.md`; the stage l
 - **S5:** server executor.
 - **S6:** UI card `src/components/trade/vault-automation.tsx`, in 6 locales, plus a risk-page section.
 
+- **S7 part 1:** a live devnet buy and sell through the deployed program (signatures in `AUTO_SELL_PLAN.md` §10).
+
 Still open:
-- **S7:** a live devnet run of a copied buy and sell. It needs `COPY_AUTOMATION_NETWORKS=devnet`, the
-  `SWIG_EXECUTOR_KEY` secret and a funded executor.
+- **S7 part 2:** the server executor live. It needs `COPY_AUTOMATION_NETWORKS=devnet`, the `SWIG_EXECUTOR_KEY` secret
+  and a funded executor.
 - Audit before any mainnet use.
 
 ### Phase 5a — automated copy-trading buys on Swig (code done 2026-12-09; devnet run pending funds)
