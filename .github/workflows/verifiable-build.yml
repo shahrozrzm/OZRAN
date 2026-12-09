@@ -1,0 +1,28 @@
+name: Launchpad verifiable build
+
+# Builds ozran-launchpad reproducibly with solana-verify (Docker, pinned toolchain) and prints the executable hash.
+# No secrets, no deployment. Use it to rehearse the mainnet build and to give auditors a hash for a commit.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install solana-verify
+        run: cargo install solana-verify --locked
+      - name: Verifiable build
+        run: solana-verify build --library-name ozran_launchpad
+      - name: Executable hash
+        run: |
+          HASH=$(solana-verify get-executable-hash target/deploy/ozran_launchpad.so)
+          echo "commit ${GITHUB_SHA} -> executable hash ${HASH}"
+          echo "### ozran_launchpad.so" >> "$GITHUB_STEP_SUMMARY"
+          echo "commit \`${GITHUB_SHA}\`, executable hash \`${HASH}\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ozran_launchpad-verifiable
+          path: target/deploy/ozran_launchpad.so
