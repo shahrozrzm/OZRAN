@@ -441,6 +441,28 @@ async fn creator_cannot_cancel_after_soft_cap() {
 }
 
 #[tokio::test]
+async fn zero_soft_cap_sale_cancels_only_before_any_contribution() {
+    let (mut ctx, e) = setup().await;
+    let creator = e.creator.insecure_clone();
+    let mut a = args(31);
+    a.soft_cap = 0;
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 31);
+    send(&mut ctx, &[cancel_ix(&sale, &creator.pubkey())], &[&creator]).await.unwrap();
+    let s: Sale = fetch(&mut ctx, &sale).await;
+    assert!(s.cancelled, "nothing raised: cancel allowed even with soft cap 0");
+
+    let mut a = args(32);
+    a.soft_cap = 0;
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 32);
+    let x = new_contributor(&mut ctx, &e, 10_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 10_000_000)], &[&x]).await.unwrap();
+    assert_eq!(code(send(&mut ctx, &[cancel_ix(&sale, &creator.pubkey())], &[&creator]).await), ours(E::CancelAfterSoftCap), "soft cap 0 is reached by any contribution");
+}
+
+#[tokio::test]
 async fn guardian_pauses_contributions_only() {
     let (mut ctx, e) = setup().await;
     let guardian = Keypair::new();

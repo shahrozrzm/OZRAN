@@ -264,7 +264,8 @@ pub mod ozran_launchpad {
         let now = Clock::get()?.unix_timestamp;
         let sale = &mut ctx.accounts.sale;
         require!(!sale.finalized && !sale.cancelled && now < sale.end_ts, LaunchpadError::CannotCancel);
-        require!(sale.total_raised < sale.soft_cap, LaunchpadError::CancelAfterSoftCap);
+        // Nothing raised yet (e.g. a soft cap of 0 before the first contribution) can always be cancelled.
+        require!(sale.total_raised == 0 || sale.total_raised < sale.soft_cap, LaunchpadError::CancelAfterSoftCap);
         sale.cancelled = true;
         emit!(Cancelled { sale: sale.key(), total_raised: sale.total_raised });
         Ok(())

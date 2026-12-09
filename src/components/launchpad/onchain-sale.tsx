@@ -219,7 +219,7 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
               {canSweep && (isCreator || me.equals(s.treasury)) && <Button variant="ghost" loading={busy === "sweep"} onClick={() => run("sweep", buildSweep({ payer: me, sale: s }))} data-testid="sale-sweep"><Brush /> {t("sweep")}</Button>}
               {canClose && <Button variant="ghost" loading={busy === "close"} onClick={() => run("close", buildCloseContribution({ contributor: me, sale: s.address }))} data-testid="sale-close"><Trash2 /> {t("closeRecord")}</Button>}
             </div>
-            {isCreator && !s.finalized && !s.cancelled && now < s.endTs && s.totalRaised >= s.softCap && <p className="text-xs text-fg-subtle">{t("cancelLocked")}</p>}
+            {isCreator && !s.finalized && !s.cancelled && now < s.endTs && !canCancel(s, now) && <p className="text-xs text-fg-subtle">{t("cancelLocked")}</p>}
             {canSweep && (isCreator || me.equals(s.treasury)) && <p className="text-xs text-fg-subtle">{t("sweepNote")}</p>}
             {canClose && <p className="text-xs text-fg-subtle">{t("closeNote")}</p>}
             {canFinalize(phase) && <p className="text-xs text-fg-subtle">{t("finalizeNote")}</p>}

@@ -3065,7 +3065,8 @@
         "cost": "coste {sol} SOL",
         "empty": "Aún no hay posiciones simuladas. Inicia el bot y espera a que operen las carteras que sigues.",
         "note": "Simulación. Las posiciones abiertas se valoran con una cotización en vivo para vender todo ahora. Se guarda solo en este navegador."
-      }
+      },
+      "requoted": "El precio cambió desde que se preparó esta orden. Se volvió a cotizar: revisa las nuevas cantidades y apruébala de nuevo."
     },
     "stats": {
       "open": "Historial",

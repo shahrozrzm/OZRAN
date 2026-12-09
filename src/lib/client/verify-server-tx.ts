@@ -48,6 +48,18 @@ export async function verifyVersionedTx(connection: Connection, vtx: VersionedTr
       watch.push({ mint: m, address: getAssociatedTokenAddressSync(new PublicKey(m), wallet, true, program), native: false });
     }
   }
+  // Also watch every other writable token account the wallet owns in this transaction, whatever its mint: a route that
+  // touches a token the user did not choose must not be able to lower it unnoticed.
+  const seen = new Set(watch.map((w) => w.address.toBase58()));
+  const writable = [...new Set(msg.instructions.flatMap((ix) => ix.keys.filter((k) => k.isWritable).map((k) => k.pubkey.toBase58())))].filter((k) => !seen.has(k));
+  const writableInfo = writable.length ? await connection.getMultipleAccountsInfo(writable.map((k) => new PublicKey(k)), "confirmed") : [];
+  writableInfo.forEach((info, k) => {
+    if (!info || !(info.owner.equals(TOKEN_PROGRAM_ID) || info.owner.equals(TOKEN_2022_PROGRAM_ID)) || info.data.length < 72) return;
+    if (!new PublicKey(info.data.subarray(32, 64)).equals(wallet)) return;
+    const mint = new PublicKey(info.data.subarray(0, 32)).toBase58();
+    if (mint === sol) return; // wrapped SOL is counted through lamports above
+    watch.push({ mint, address: new PublicKey(writable[k]), native: false });
+  });
   const pre = await connection.getMultipleAccountsInfo(watch.map((w) => w.address), "confirmed");
   const sim = await connection.simulateTransaction(vtx, { sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed", accounts: { encoding: "base64", addresses: watch.map((w) => w.address.toBase58()) } });
   if (sim.value.err) {
@@ -104,7 +116,7 @@ export async function verifySwapTx(connection: Connection, a: {
     fee = { treasury: a.platformFee.treasury, lamports: expected };
   }
   const vtx = VersionedTransaction.deserialize(Buffer.from(a.b64, "base64"));
-  await verifyVersionedTx(connection, vtx, { wallet: a.wallet, programs: [...BASE_PROGRAMS, PROGRAMS.jupiterSwap], fee }, [
+  await verifyVersionedTx(connection, vtx, { wallet: a.wallet, programs: [...BASE_PROGRAMS, PROGRAMS.jupiterSwap], fee, once: [PROGRAMS.jupiterSwap] }, [
     { kind: "spend", mint: a.inputMint, max: a.amount },
     { kind: "receive", mint: a.outputMint, min: BigInt(q.otherAmountThreshold) },
   ]);
@@ -116,7 +128,7 @@ export async function verifyOrderTx(connection: Connection, a: { b64: string; wa
   const vtx = VersionedTransaction.deserialize(Buffer.from(a.b64, "base64"));
   const program = a.kind === "limit" ? PROGRAMS.jupiterTrigger : PROGRAMS.jupiterRecurring;
   // The order and escrow accounts the program opens are paid by the user and returned when the order closes.
-  await verifyVersionedTx(connection, vtx, { wallet: a.wallet, programs: [...BASE_PROGRAMS, program], protocolRentLamports: 20_000_000n }, [{ kind: "spend", mint: a.inputMint, max: a.amount }]);
+  await verifyVersionedTx(connection, vtx, { wallet: a.wallet, programs: [...BASE_PROGRAMS, program], protocolRentLamports: 20_000_000n, once: [program] }, [{ kind: "spend", mint: a.inputMint, max: a.amount }]);
   return vtx;
 }
 
@@ -124,6 +136,6 @@ export async function verifyOrderTx(connection: Connection, a: { b64: string; wa
 export async function verifyCancelTx(connection: Connection, a: { b64: string; wallet: string; kind: "limit" | "dca" }) {
   const vtx = VersionedTransaction.deserialize(Buffer.from(a.b64, "base64"));
   const program = a.kind === "limit" ? PROGRAMS.jupiterTrigger : PROGRAMS.jupiterRecurring;
-  await verifyVersionedTx(connection, vtx, { wallet: a.wallet, programs: [...BASE_PROGRAMS, program] }, []);
+  await verifyVersionedTx(connection, vtx, { wallet: a.wallet, programs: [...BASE_PROGRAMS, program], once: [program] }, []);
   return vtx;
 }

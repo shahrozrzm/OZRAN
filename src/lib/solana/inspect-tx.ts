@@ -22,6 +22,16 @@ export const PROGRAMS = {
 
 /** Programs every Jupiter transaction may call at the top level. Routing into AMMs happens inside Jupiter's own program. */
 export const BASE_PROGRAMS = [PROGRAMS.system, PROGRAMS.computeBudget, PROGRAMS.token, PROGRAMS.token2022, PROGRAMS.ata];
+/**
+ * Programs some wallets add while signing (Phantom adds Lighthouse balance assertions, others add a memo). They cannot
+ * move funds, so a signed order that carries them is still a plain Jupiter order. Only the server relay accepts them;
+ * the browser check runs before the wallet adds anything.
+ */
+export const WALLET_ADDED_PROGRAMS = [
+  "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95", // Lighthouse (assertions only)
+  "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr", // SPL Memo v2
+  "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo", // SPL Memo v1
+] as const;
 
 /** Highest priority fee accepted without question: 0.01 SOL. OZRAN asks Jupiter for at most 0.001 SOL. */
 export const MAX_PRIORITY_LAMPORTS = 10_000_000n;
@@ -40,6 +50,8 @@ export type TxPolicy = {
   maxPriorityLamports?: bigint;
   /** Rent the called protocol creates for its own accounts (an order or a DCA account), paid by the user. */
   protocolRentLamports?: bigint;
+  /** Programs that may appear at most once at the top level (e.g. exactly one Jupiter route, never a second hidden one). */
+  once?: readonly string[];
 };
 
 export type Inspection =
@@ -65,6 +77,7 @@ const TOKEN_OK = new Set([
 /** Checks every top-level instruction against the policy. Pure; the caller decodes the transaction. */
 export function inspectInstructions(payer: PublicKey, ixs: readonly TransactionInstruction[], p: TxPolicy): Inspection {
   if (payer.toBase58() !== p.wallet) return fail("The fee payer is not your wallet");
+  const calls = new Map<string, number>();
   const allowed = new Set(p.programs);
   const wallet = new PublicKey(p.wallet);
   const wsol = getAssociatedTokenAddressSync(NATIVE_MINT, wallet).toBase58();
@@ -119,6 +132,10 @@ export function inspectInstructions(payer: PublicKey, ixs: readonly TransactionI
       continue;
     }
     // Any other allowed program (Jupiter, Squads) is checked by simulation or by rebuilding the instruction.
+    if (p.once?.includes(program)) {
+      calls.set(program, (calls.get(program) ?? 0) + 1);
+      if (calls.get(program)! > 1) return fail("The transaction contains more than one trade instruction");
+    }
   }
 
   const limit = cuLimit ?? (DEFAULT_CU_PER_IX * BigInt(nonBudget) > MAX_CU ? MAX_CU : DEFAULT_CU_PER_IX * BigInt(nonBudget));
@@ -152,6 +169,10 @@ export function checkDeltas(deltas: ReadonlyMap<string, bigint>, expect: readonl
     const slack = e.mint === sol ? overheadLamports : 0n;
     if (e.kind === "spend" && -delta > e.max + slack) return fail("The transaction takes more than the amount shown");
     if (e.kind === "receive" && delta < e.min - slack) return fail("The transaction does not deliver the amount shown to your wallet");
+  }
+  // No other token of the user's may go down: a hidden second route or transfer would show here.
+  for (const [mint, delta] of deltas) {
+    if (mint !== sol && delta < 0n && !expect.some((e) => e.mint === mint && e.kind === "spend")) return fail("The transaction takes a token you did not choose");
   }
   // Nothing outside the trade: SOL may only fall by the overhead unless SOL is part of the trade.
   if (!expect.some((e) => e.mint === sol) && -(deltas.get(sol) ?? 0n) > overheadLamports) return fail("The transaction takes more SOL than its fees");

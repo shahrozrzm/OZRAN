@@ -59,6 +59,26 @@ describe("inspectInstructions", () => {
   });
 });
 
+describe("one trade instruction", () => {
+  it("rejects a second hidden Jupiter route when only one is allowed", () => {
+    const once = { ...policy, once: [PROGRAMS.jupiterSwap] };
+    expect(reason(inspectInstructions(wallet, honest, once))).toBe("ok");
+    expect(reason(inspectInstructions(wallet, [...honest, jup], once))).toMatch(/more than one trade/);
+  });
+});
+
+describe("checkDeltas: other tokens", () => {
+  const sol = NATIVE_MINT.toBase58();
+  const usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const bonk = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  it("rejects a transaction that lowers a token the user did not choose", () => {
+    const expect_ = [{ kind: "spend" as const, mint: sol, max: 100n }, { kind: "receive" as const, mint: bonk, min: 10n }];
+    expect(checkDeltas(new Map([[sol, -100n], [bonk, 10n]]), expect_, 0n)).toBeNull();
+    expect(checkDeltas(new Map([[sol, -100n], [bonk, 10n], [usdc, -1n]]), expect_, 0n)).toMatchObject({ ok: false, reason: expect.stringMatching(/did not choose/) });
+    expect(checkDeltas(new Map([[sol, -100n], [bonk, 10n], [usdc, 5n]]), expect_, 0n)).toBeNull();
+  });
+});
+
 describe("checkDeltas", () => {
   const sol = NATIVE_MINT.toBase58(), usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
   const ok = inspectInstructions(wallet, honest, policy) as Extract<ReturnType<typeof inspectInstructions>, { ok: true }>;

@@ -158,7 +158,7 @@ export const canFinalize = (p: SalePhase) => p === "succeeded" || p === "soldOut
 export const canRefund = (p: SalePhase) => p === "failed" || p === "cancelled";
 /** The program refuses cancellation once the soft cap is reached, after the end, or after finalisation. */
 export const canCancel = (s: Pick<SaleState, "cancelled" | "finalized" | "endTs" | "totalRaised" | "softCap">, now: number) =>
-  !s.finalized && !s.cancelled && now < s.endTs && s.totalRaised < s.softCap;
+  !s.finalized && !s.cancelled && now < s.endTs && (s.totalRaised === 0n || s.totalRaised < s.softCap);
 /** Mirrors Sale::tokens_owed / quote_owed in the program: what a sweep could move right now. */
 export function sweepable(s: SaleState, tokenVault: bigint, quoteVault: bigint, now: number) {
   const phase = salePhase(s, now);

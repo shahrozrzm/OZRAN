@@ -59,6 +59,7 @@ export function TokenManager({ id }: { id: string }) {
       const ixs = action === "make_immutable"
         ? buildMakeImmutableInstructions(token.program, mint, wallet.publicKey, { update: token.program !== "TOKEN_2022" || !!s?.hasUpdateAuthority, pointer: s?.pointerAuthority === me })
         : [buildRevokeAuthorityInstruction(token.program, mint, wallet.publicKey, action === "revoke_mint" ? "mint" : "freeze")];
+      if (!ixs.length) throw new Error(t("notHolder"));
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
       await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
       await api(`/api/tokens/${token.id}/actions`, { method: "POST", json: { action, signature } });
@@ -74,6 +75,13 @@ export function TokenManager({ id }: { id: string }) {
     }
   }
 
+  // Token-2022: locking needs every remaining authority (metadata update and metadata pointer) to be this wallet's,
+  // and the pointer must already point at the mint. Otherwise the result would still be mutable and fail verification.
+  const lockBlocked = token.program === "TOKEN_2022" && !!s && (
+    (!!s.hasUpdateAuthority && s.updateAuthority !== me) ||
+    (!!s.pointerAuthority && s.pointerAuthority !== me) ||
+    (!s.hasUpdateAuthority && !s.pointerAuthority && s.isMutable)
+  );
   const rows: { key: Action; icon: React.ReactNode; title: string; holder: string | null; revokedLabel: string }[] = [
     { key: "revoke_mint", icon: <KeyRound className="size-4" />, title: t("mintAuthority"), holder: s?.mintAuthority ?? null, revokedLabel: t("revokedFixed") },
     { key: "revoke_freeze", icon: <Snowflake className="size-4" />, title: t("freezeAuthority"), holder: s?.freezeAuthority ?? null, revokedLabel: t("revokedNoFreeze") },
@@ -104,7 +112,7 @@ export function TokenManager({ id }: { id: string }) {
           <CardHeader><CardTitle>{t("authorities")}</CardTitle>{st.data && <span className="text-xs text-fg-subtle">{t("readOnChain", { time: timeAgo(st.data.readAt, locale) })}</span>}</CardHeader>
           <CardContent className="space-y-3">
             {st.error ? <ErrorState message={st.error.message} onRetry={st.refresh} /> : !s ? <Skeleton className="h-48" /> : rows.map((r) => {
-              const canAct = !!r.holder && r.holder === me && !wrongNetwork;
+              const canAct = !!r.holder && r.holder === me && !wrongNetwork && !(r.key === "make_immutable" && lockBlocked);
               return (
                 <div key={r.key} className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4">
                   <span className="grid size-9 place-items-center rounded-lg bg-surface-2 text-fg-muted">{r.icon}</span>

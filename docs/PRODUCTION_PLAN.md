@@ -338,3 +338,18 @@ Open decision for the owner: 5a (Swig, automated buys, one-click sells) or optio
 
 `docs/EVIDENCE.md` gained M6 (mint more on mainnet).
 
+
+### Code review of Phases 0–3 (2026-12-09)
+
+A code review of `9777f09..5d82498` found 8 issues. All are fixed with tests:
+
+| Finding | Fix |
+|---|---|
+| Token-2022 metadata could be edited after "make immutable" (pointer authority counted as update authority) | `PATCH /api/tokens/[id]/metadata` uses only the real metadata update authority for Token-2022 |
+| A sale with soft cap 0 could never be cancelled, even with nothing raised | `cancel` allowed while `total_raised == 0`; `canCancel` and UI match; new program test |
+| The pre-sign check missed a second hidden Jupiter route spending another token | At most one trade instruction (`TxPolicy.once`). The simulation also watches every writable token account the wallet owns, and rejects any unchosen token going down |
+| A FAILED action record blocked every retry with 409 | Same user + token + action may re-verify a FAILED row; confirmed or foreign rows still get 409 |
+| Order relay rejected orders whose wallet added Lighthouse or Memo instructions | `WALLET_ADDED_PROGRAMS` accepted by the relay only (they cannot move funds) |
+| Copy-bot order lost for good when the price moved | Re-quoted and kept "ready" with a notice; the user approves the new numbers |
+| Make immutable could send a partial or empty transaction when another key holds an authority | Button disabled in that case; empty instruction lists are never sent |
+| Old-layout sales would be unreadable after the upgrade | Checked on devnet: **no launchpad accounts exist**, so nothing is locked. Rule for the future: any layout change on a program that holds sales needs a migration (realloc) instruction, or a new program id |

@@ -23,8 +23,13 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const token = await db.token.findFirst({ where: { id, creatorId: user.id } });
   if (!token) throw Errors.notFound("Token");
 
-  // One record per signature: a transaction already recorded (for this or any other token) is never counted again.
-  if (await db.transaction.findUnique({ where: { signature_network: { signature, network: token.network } } })) throw Errors.conflict("This transaction was already recorded");
+  // One record per signature: a confirmed transaction (or one recorded for another user, token or action) is never
+  // counted again. A FAILED attempt by the same user for the same action may be re-verified, e.g. after an RPC node lagged.
+  const existing = await db.transaction.findUnique({ where: { signature_network: { signature, network: token.network } } });
+  if (existing) {
+    const m = (existing.meta ?? {}) as { mint?: string; action?: string };
+    if (existing.status !== "FAILED" || existing.userId !== user.id || m.mint !== token.mint || m.action !== action) throw Errors.conflict("This transaction was already recorded");
+  }
 
   let tx: { meta: { err: unknown; fee: number } | null; transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[]; instructions: ParsedIx[] } } } | null = null;
   for (let i = 0; i < 5 && !tx; i++) {
@@ -47,7 +52,8 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   }
   await db.transaction.upsert({
     where: { signature_network: { signature, network: token.network } },
-    update: {},
+    // Only reachable for a FAILED row of this user, token and action (checked above): record the new verdict.
+    update: { status: ok_ ? "CONFIRMED" : "FAILED", error: ok_ ? null : "On-chain state does not reflect the action" },
     create: { userId: user.id, network: token.network, signature, kind: action === "make_immutable" ? "metadata_update" : action === "mint_more" ? "token_mint" : "authority_update", status: ok_ ? "CONFIRMED" : "FAILED", wallet: owned[0].address, feeLamports: BigInt(tx.meta?.fee ?? 0), meta: { mint: token.mint, action, ...(body.action === "mint_more" ? { amount: body.amount } : {}) }, error: ok_ ? null : "On-chain state does not reflect the action" },
   });
   await audit({ action: `token.${action}`, category: "tx", actorId: user.id, targetType: "Token", targetId: token.id, meta: { signature, verified: !!ok_, ...(body.action === "mint_more" ? { amount: body.amount } : {}) } });

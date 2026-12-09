@@ -80,6 +80,8 @@ describe("launchpad program client matches the on-chain layout", () => {
     expect(canCancel(base, 100)).toBe(true);
     expect(canCancel({ ...base, totalRaised: 5n }, 100)).toBe(false);
     expect(canCancel(base, 200)).toBe(false);
+    expect(canCancel({ ...base, totalRaised: 0n, softCap: 0n }, 100)).toBe(true);
+    expect(canCancel({ ...base, totalRaised: 1n, softCap: 0n }, 100)).toBe(false);
     const s = { ...decodeSale(k(9), bytes(SALE))!, totalEntitled: 100n, totalClaimed: 40n, cancelled: false };
     expect(sweepable(s, 70n, 3n, 1_900_000_000)).toEqual({ tokens: 10n, quote: 3n });
     expect(sweepable(s, 60n, 0n, 1_900_000_000)).toEqual({ tokens: 0n, quote: 0n });

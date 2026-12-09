@@ -203,6 +203,18 @@ export function CopyBot({ signals, network, running, onRunningChange }: { signal
       toast.success(r.confirmed ? t("sent") : t("pending"));
     } catch (e) {
       const m = (e as Error).message;
+      // The price moved since the order was prepared: re-quote and leave it ready, so the user sees the new numbers
+      // and can approve again (or dismiss). Nothing was signed.
+      if (m.startsWith("TX_REJECTED: The price moved")) {
+        try {
+          const preview = await previewCopy(connection, it.plan);
+          patchItem(it.s.signature, { status: "ready", preview, error: undefined });
+          toast.warning(t("requoted"));
+        } catch {
+          patchItem(it.s.signature, { status: "failed", error: m.replace(/^TX_REJECTED: /, "") });
+        }
+        return;
+      }
       // The user declining in the wallet leaves the order ready; OZRAN's own check refusing it marks it failed with the reason.
       const declined = !m.startsWith("TX_REJECTED: ") && /reject/i.test(m);
       patchItem(it.s.signature, { status: declined ? "ready" : "failed", error: declined ? undefined : m.replace(/^TX_REJECTED: /, "") });

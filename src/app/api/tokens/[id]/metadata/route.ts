@@ -22,8 +22,11 @@ export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { pa
   const token = await db.token.findFirst({ where: { id, creatorId: user.id }, include: { metadata: true } });
   if (!token?.metadata) throw Errors.notFound("Token");
   const state = await readMintState(token.network, token.mint, token.program);
-  if (!state?.isMutable || !state.updateAuthority) throw Errors.forbidden("Metadata is immutable on-chain");
-  if (!(await db.wallet.findFirst({ where: { userId: user.id, address: state.updateAuthority } }))) throw Errors.forbidden("The metadata update authority is not one of your wallets");
+  // Only the real metadata update authority counts. For Token-2022 the metadata-pointer authority alone is not enough:
+  // a token whose update authority was revoked is presented as immutable even if its pointer authority remains.
+  const authority = state && (token.program === "TOKEN_2022" ? (state.hasUpdateAuthority ? state.updateAuthority : null) : state.updateAuthority);
+  if (!state?.isMutable || !authority) throw Errors.forbidden("Metadata is immutable on-chain");
+  if (!(await db.wallet.findFirst({ where: { userId: user.id, address: authority } }))) throw Errors.forbidden("The metadata update authority is not one of your wallets");
   const metadata = await db.tokenMetadata.update({
     where: { id: token.metadata.id },
     data: { description: b.description ?? token.metadata.description, image: b.image === undefined ? token.metadata.image : b.image || null, website: b.website ?? null, twitter: b.twitter ?? null, telegram: b.telegram ?? null, discord: b.discord ?? null },

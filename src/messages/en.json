@@ -3065,7 +3065,8 @@
         "cost": "cost {sol} SOL",
         "empty": "No paper positions yet. Start the bot and wait for the wallets you follow to trade.",
         "note": "Simulated. Open positions are valued by a live quote for selling all of each one now. Saved in this browser only."
-      }
+      },
+      "requoted": "The price moved since this order was prepared. It was re-quoted: check the new amounts and approve again."
     },
     "stats": {
       "open": "Track record",

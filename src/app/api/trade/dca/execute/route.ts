@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { VersionedTransaction } from "@solana/web3.js";
-import { BASE_PROGRAMS, PROGRAMS, topLevelPrograms } from "@/lib/solana/inspect-tx";
+import { BASE_PROGRAMS, PROGRAMS, WALLET_ADDED_PROGRAMS, topLevelPrograms } from "@/lib/solana/inspect-tx";
 import { ok, parseJson, route, clientIp, Errors } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { upstream } from "@/lib/server/upstream";
@@ -21,7 +21,7 @@ export const POST = route(async (req) => {
   const payer = tx.message.staticAccountKeys[0]?.toBase58();
   if (!tx.signatures[0] || tx.signatures[0].every((x) => x === 0)) throw Errors.badRequest("Transaction is not signed");
   // Only forward Jupiter order transactions: this endpoint is not a general-purpose relay.
-  const allowed = new Set([...BASE_PROGRAMS, PROGRAMS.jupiterRecurring]);
+  const allowed = new Set<string>([...BASE_PROGRAMS, ...WALLET_ADDED_PROGRAMS, PROGRAMS.jupiterRecurring]);
   if (topLevelPrograms(tx.message).some((p) => !allowed.has(p))) throw Errors.badRequest("Not a Jupiter recurring order transaction");
   const r = await upstream(() => recurringExecute(b.signedTransaction, b.requestId));
   const ctx = await getSession();
