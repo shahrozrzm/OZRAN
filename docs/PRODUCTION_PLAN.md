@@ -308,3 +308,11 @@ Remaining: the devnet program must be redeployed by the workflow (needs the two 
 devnet sale run end to end; that evidence goes in `docs/EVIDENCE.md`. **L1 (upgrade authority) and L9 (independent
 audit) are still open; mainnet sales stay disabled.**
 
+### Phase 4 — Trading vault design (written 2026-12-09; waiting for approval)
+
+`docs/TRADING_VAULT_DESIGN.md` explains why the existing pieces cannot give safe unattended execution (C1). It then
+compares a custom program with existing policy wallets and gives the custom program's accounts, instructions and
+`execute_swap` checks. The checks are: account fence, balance post-checks, caps, mint rules, replay receipts and a
+stop-only admin. The document also covers the executor service, the threat model, value at risk, the test plan, the
+rollout and the decisions needed. No code was written. Phase 5 waits for the owner's approval of section 12.
+
