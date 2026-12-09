@@ -8,6 +8,7 @@ import { AuthProvider } from "./auth-provider";
 import { PreferencesProvider, usePrefsOptional } from "./preferences-provider";
 import { ServiceWorkerRegistrar } from "@/components/pwa/pwa";
 import { ErrorReporter } from "./error-reporter";
+import { Fx } from "./fx";
 
 export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {
   return (
@@ -20,6 +21,7 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
                 {children}
                 <ServiceWorkerRegistrar />
                 <ErrorReporter />
+                <Fx />
                 <PrefToaster dir={dir} />
               </TooltipProvider>
             </AuthProvider>

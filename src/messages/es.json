@@ -491,6 +491,7 @@
       "body": "Estas cifras se leen directamente de un nodo de Solana mainnet y se actualizan cada pocos segundos. Nada en esta tarjeta es simulado.",
       "statusLink": "Estado completo del sistema",
       "mainnet": "Solana Mainnet",
+      "devnet": "Solana Devnet (pruebas)",
       "live": "En vivo",
       "unavailable": "Sin conexión, reintentando",
       "slot": "Slot actual",

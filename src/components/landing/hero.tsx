@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowUpRight, Rocket, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -63,7 +63,7 @@ function LivePreview() {
   const locale = useLocale();
   const { data, error, loading } = useApi<{ items: MarketToken[] }>("/api/market/tokens?category=top&pageSize=6", { refreshMs: 60_000 });
   return (
-    <div className="card glass relative overflow-hidden p-1.5">
+    <div className="card glass glow-ring relative overflow-hidden p-1.5">
       <div className="flex items-center justify-between px-4 pt-3 pb-2">
         <p className="text-xs font-medium text-fg-muted">{t("livePreview")}</p>
         <span className="flex items-center gap-1.5 text-[11px] text-positive"><span className="size-1.5 animate-pulse rounded-full bg-positive" />LIVE</span>
@@ -92,6 +92,26 @@ function LivePreview() {
   );
 }
 
+/** Follows the pointer with a small 3D tilt (pointer devices only; springs settle back on leave). */
+function Tilt({ children }: { children: React.ReactNode }) {
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const sx = useSpring(rx, { stiffness: 150, damping: 18 });
+  const sy = useSpring(ry, { stiffness: 150, damping: 18 });
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || document.documentElement.dataset.motion !== "full") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * 8);
+    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 8);
+  };
+  const reset = () => { rx.set(0); ry.set(0); };
+  return (
+    <motion.div onPointerMove={onMove} onPointerLeave={reset} style={{ rotateX: sx, rotateY: sy, transformPerspective: 1200 }}>
+      {children}
+    </motion.div>
+  );
+}
+
 export function Hero() {
   const t = useTranslations("landing");
   const ref = useRef<HTMLElement>(null);
@@ -104,6 +124,11 @@ export function Hero() {
     <section ref={ref} className="relative isolate overflow-hidden pt-28 pb-20 sm:pt-36 lg:pb-28">
       <motion.div style={{ y }} className="absolute inset-0 -z-10"><Lattice /></motion.div>
       <div className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,color-mix(in_oklab,var(--accent)_16%,transparent),transparent_70%)]" />
+      {/* Slow colour fields: depth without distracting. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="aurora absolute -top-24 start-[8%] size-[420px] rounded-full bg-[color-mix(in_oklab,var(--accent)_22%,transparent)] blur-[110px]" />
+        <div className="aurora absolute top-40 end-[4%] size-[360px] rounded-full bg-[color-mix(in_oklab,var(--signal)_16%,transparent)] blur-[110px] [animation-delay:-9s]" />
+      </div>
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
         <motion.div style={{ opacity }}>
           <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
@@ -132,7 +157,7 @@ export function Hero() {
           </motion.p>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 30, rotateX: 8 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1, delay: 0.4, ease: [0.2, 0.8, 0.2, 1] }} style={{ transformPerspective: 1200 }}>
-          <LivePreview />
+          <Tilt><LivePreview /></Tilt>
         </motion.div>
       </div>
     </section>

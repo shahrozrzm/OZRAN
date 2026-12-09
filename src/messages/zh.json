@@ -491,6 +491,7 @@
       "body": "这些数据直接读取自 Solana 主网节点，每隔几秒刷新一次。卡片上没有任何模拟内容。",
       "statusLink": "完整系统状态",
       "mainnet": "Solana 主网",
+      "devnet": "Solana 开发网",
       "live": "实时",
       "unavailable": "无法连接，正在重试",
       "slot": "当前 Slot",

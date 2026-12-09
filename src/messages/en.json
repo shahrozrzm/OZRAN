@@ -491,6 +491,7 @@
       "body": "These figures are read directly from a Solana mainnet node and refresh every few seconds. Nothing on this card is simulated.",
       "statusLink": "Full system status",
       "mainnet": "Solana Mainnet",
+      "devnet": "Solana Devnet",
       "live": "Live",
       "unavailable": "Unreachable, retrying",
       "slot": "Current slot",

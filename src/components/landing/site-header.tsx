@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Menu, X, ArrowUpRight } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ export function SiteHeader() {
   const t = useTranslations("nav");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30, restDelta: 0.001 });
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 12);
     on();
@@ -52,6 +54,8 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
+      {/* Reading progress along the bottom edge of the header. */}
+      <motion.div aria-hidden style={{ scaleX: progress }} className={cn("absolute inset-x-0 bottom-0 h-px origin-left bg-metal transition-opacity rtl:origin-right", scrolled ? "opacity-80" : "opacity-0")} />
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="glass overflow-hidden border-b border-border md:hidden">

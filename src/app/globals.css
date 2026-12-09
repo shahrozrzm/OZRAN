@@ -401,3 +401,78 @@ html[data-motion="subtle"] a:hover > .card { transform: none; }
 :is(:lang(fa), :lang(ar))[class*="tracking-"] {
   letter-spacing: normal;
 }
+
+/* ---------- Premium details (2026-12): spotlight, button sheen, route progress, glow border, grain ---------- */
+/* Spotlight: a soft light under the mouse on cards (set by components/providers/fx.tsx; pointer devices only). */
+@property --spot { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* In the components layer, so a card's own utilities (absolute, sticky, ...) still win. */
+@layer components {
+  @media (hover: hover) and (pointer: fine) {
+    .card { position: relative; isolation: isolate; }
+    .card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) calc(var(--spot) * 12%), transparent), transparent 60%);
+      transition: --spot 0.35s ease;
+    }
+    .card[data-lit] { --spot: 1; }
+    html[data-style="minimal"] .card::after { display: none; }
+  }
+}
+
+/* Primary actions: a light sweep across the button on hover. */
+.btn-sheen { overflow: hidden; isolation: isolate; }
+.btn-sheen::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) {
+  .btn-sheen:hover::after { transform: translateX(120%); transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+
+/* Thin progress line at the very top while a page loads. */
+@keyframes routeGrow { from { transform: scaleX(0); } to { transform: scaleX(0.82); } }
+.route-progress {
+  position: fixed; inset-inline: 0; top: 0; height: 2px; z-index: 100; pointer-events: none;
+  transform-origin: left; background: linear-gradient(90deg, var(--metal-1), var(--metal-3), var(--metal-2));
+  box-shadow: 0 0 10px var(--metal-glow);
+  animation: routeGrow 6s cubic-bezier(0.1, 0.7, 0.1, 1) forwards;
+}
+[dir="rtl"] .route-progress { transform-origin: right; }
+.route-progress[data-state="done"] { animation: none; transform: scaleX(1); opacity: 0; transition: transform 0.2s ease, opacity 0.35s ease 0.15s; }
+
+/* A slowly turning light around featured panels. */
+@property --ring-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ringTurn { to { --ring-angle: 360deg; } }
+.glow-ring { position: relative; }
+/* ::after, because glass and cyber cards already use ::before (this replaces the spotlight on these panels). */
+.glow-ring::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+  background: conic-gradient(from var(--ring-angle), transparent 0deg, color-mix(in oklab, var(--metal-3) 80%, transparent) 40deg, transparent 110deg, transparent 200deg, color-mix(in oklab, var(--signal) 60%, transparent) 250deg, transparent 320deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ringTurn 8s linear infinite; transition: none;
+}
+html[data-style="minimal"] .glow-ring::after { display: none; }
+
+/* Slow colour fields behind the hero. */
+@keyframes aurora { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(4%, -3%, 0) scale(1.08); } }
+.aurora { animation: aurora 18s ease-in-out infinite; will-change: transform; }
+
+/* Fine film grain on dark backgrounds: removes gradient banding and adds depth. Static, painted once. */
+@media (hover: hover) and (pointer: fine) {
+html.dark body::after {
+  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+}
+html[data-style="minimal"] body::after { display: none; }
+@media print { body::after, .route-progress { display: none !important; } }
+
+/* A quiet scrollbar. */
+@media (hover: hover) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--fg-subtle); }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+html[data-motion="subtle"] .aurora, html[data-motion="subtle"] .glow-ring::after { animation: none; }

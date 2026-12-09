@@ -6,18 +6,20 @@ import { cached } from "@/lib/market/cache";
 type Sample = { numTransactions: number; samplePeriodSecs: number; slot: number };
 type Epoch = { epoch: number; slotIndex: number; slotsInEpoch: number; absoluteSlot: number; blockHeight?: number };
 
-/** Live Solana mainnet figures, read directly from the RPC and shared for 10s. Nothing here is estimated. */
+/** Live Solana figures (mainnet unless ?network=devnet), read directly from the RPC and shared for 10s. Nothing here is estimated. */
 export const GET = route(async (req) => {
   // Served from a 10s shared cache, so a generous per-IP limit is safe (many phones share one carrier IP).
   enforceRateLimit(`network:${clientIp(req)}`, 600, 60_000);
-  const data = await cached("platform:network", 10_000, async () => {
+  const network = new URL(req.url).searchParams.get("network") === "devnet" ? "devnet" : "mainnet";
+  const data = await cached(`platform:network:${network}`, 10_000, async () => {
     const [epoch, samples] = await Promise.all([
-      rpc<Epoch>("mainnet", "getEpochInfo"),
-      rpc<Sample[]>("mainnet", "getRecentPerformanceSamples", [5]).catch(() => [] as Sample[]),
+      rpc<Epoch>(network, "getEpochInfo"),
+      rpc<Sample[]>(network, "getRecentPerformanceSamples", [5]).catch(() => [] as Sample[]),
     ]);
     const secs = samples.reduce((a, s) => a + s.samplePeriodSecs, 0);
     const tps = secs ? Math.round(samples.reduce((a, s) => a + s.numTransactions, 0) / secs) : null;
     return {
+      network,
       slot: epoch.absoluteSlot,
       blockHeight: epoch.blockHeight ?? null,
       epoch: epoch.epoch,
