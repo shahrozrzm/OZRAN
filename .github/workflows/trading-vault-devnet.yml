@@ -7,6 +7,8 @@ name: Trading vault program (Devnet)
 #   mode=first-deploy : generates a one-off program key inside this job, deploys under it, and prints the program ID.
 #                       Put that ID in declare_id! afterwards. The key is discarded; upgrades need only the deployer.
 #   mode=upgrade      : upgrades the program at the ID in declare_id!.
+#   mode=smoke        : no build; a live devnet buy and sell through the deployed program (scripts/vault-devnet-smoke.ts),
+#                       with a throwaway token, pool and executor key. Devnet SOL only.
 on:
   workflow_dispatch:
     inputs:
@@ -15,7 +17,7 @@ on:
         required: true
         default: upgrade
         type: choice
-        options: [upgrade, first-deploy]
+        options: [upgrade, first-deploy, smoke]
 
 concurrency: { group: trading-vault-devnet, cancel-in-progress: false }
 
@@ -37,14 +39,17 @@ jobs:
           echo "::error::LAUNCHPAD_DEPLOYER_KEYPAIR is not set"
           exit 1
       - name: Tests (host, with the real CPMM binary)
+        if: inputs.mode != 'smoke'
         run: |
           npx --yes tsx scripts/fetch-programs.ts
           cargo test -p ozran-trading-vault
       - name: Install Solana CLI
+        if: inputs.mode != 'smoke'
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
       - name: Program ID
+        if: inputs.mode != 'smoke'
         id: pid
         run: |
           umask 077
@@ -57,8 +62,10 @@ jobs:
           fi
           echo "id=$ID" >> "$GITHUB_OUTPUT"
       - name: Build (SBF)
+        if: inputs.mode != 'smoke'
         run: cargo build-sbf --manifest-path programs/ozran-trading-vault/Cargo.toml --sbf-out-dir target/deploy
       - name: Deploy to Devnet
+        if: inputs.mode != 'smoke'
         env:
           DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
         run: |
@@ -71,15 +78,27 @@ jobs:
           solana program show ${{ steps.pid.outputs.id }}
           rm -f /tmp/vault-program.json
       - name: Create config (once)
+        if: inputs.mode != 'smoke'
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npx tsx scripts/vault-init-config.ts "$RPC" /tmp/deployer.json ${{ steps.pid.outputs.id }} | tee -a "$GITHUB_STEP_SUMMARY"
           rm -f /tmp/deployer.json
       - name: Summary
+        if: inputs.mode != 'smoke'
         run: |
           echo "### Trading vault (devnet)" >> "$GITHUB_STEP_SUMMARY"
           echo "Program ID: \`${{ steps.pid.outputs.id }}\` ([explorer](https://explorer.solana.com/address/${{ steps.pid.outputs.id }}?cluster=devnet))" >> "$GITHUB_STEP_SUMMARY"
           echo "Program ID: ${{ steps.pid.outputs.id }}"
+      - name: Live devnet buy and sell (smoke)
+        if: inputs.mode == 'smoke'
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx tsx scripts/vault-devnet-smoke.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f /tmp/deployer.json
       - name: Remove keys
         if: always()
         run: rm -f /tmp/deployer.json /tmp/vault-program.json
