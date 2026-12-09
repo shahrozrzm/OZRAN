@@ -41,12 +41,54 @@ pub struct Sale {
     pub bump: u8,
     pub token_vault_bump: u8,
     pub quote_vault_bump: u8,
+    // Fields below were added after the first devnet deployment. They sit at the end so the layout of
+    // every field above is unchanged; sales created before them cannot be read by this version.
+    /// Optional key that may pause and resume contributions. It cannot move funds, cancel, block refunds,
+    /// claims or finalisation. Pubkey::default() means the sale has no guardian.
+    pub guardian: Pubkey,
+    /// While true, `contribute` is rejected. Nothing else is affected.
+    pub paused: bool,
+    /// Σ tokens_for(contribution) over every contributor: what the token vault owes after finalisation.
+    pub total_entitled: u64,
+    /// Sale tokens paid out by `claim`.
+    pub total_claimed: u64,
+    /// Quote tokens paid out by `refund`.
+    pub total_refunded: u64,
 }
 
 impl Sale {
     /// Failed: ended (or cancelled) without reaching the soft cap, or cancelled at any point before finalisation.
     pub fn failed(&self, now: i64) -> bool {
         !self.finalized && (self.cancelled || (now >= self.end_ts && self.total_raised < self.soft_cap))
+    }
+
+    pub fn has_guardian(&self) -> bool {
+        self.guardian != Pubkey::default()
+    }
+
+    /// Sale tokens in the vault that belong to contributors or (before reclaim) to the creator's deposit.
+    /// Anything above this is surplus (rounding dust or tokens sent to the vault by mistake).
+    pub fn tokens_owed(&self, vault_amount: u64, now: i64) -> Option<u64> {
+        if self.finalized {
+            self.total_entitled.checked_sub(self.total_claimed)
+        } else if self.failed(now) {
+            // Before reclaim the whole vault is the creator's deposit; reclaim_deposit takes it all.
+            Some(if self.deposit_reclaimed { 0 } else { vault_amount })
+        } else {
+            None
+        }
+    }
+
+    /// Quote tokens in the vault still owed to contributors: none after finalisation (it all went to the treasury),
+    /// every unrefunded contribution after a failure.
+    pub fn quote_owed(&self, now: i64) -> Option<u64> {
+        if self.finalized {
+            Some(0)
+        } else if self.failed(now) {
+            self.total_raised.checked_sub(self.total_refunded)
+        } else {
+            None
+        }
     }
 }
 

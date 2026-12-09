@@ -37,12 +37,15 @@ pub struct SaleParams {
 /// Longest allowed sale (90 days) and vesting schedule (4 years): guards against typos that would lock funds for decades.
 pub const MAX_SALE_SECONDS: i64 = 90 * 24 * 3600;
 pub const MAX_VESTING_SECONDS: i64 = 4 * 365 * 24 * 3600;
+/// How far in the past `start_ts` may be at creation: room for clock skew between the wallet and the cluster, no more.
+pub const MAX_START_SKEW_SECONDS: i64 = 600;
 
 pub fn validate_params(p: &SaleParams, now: i64) -> Result<()> {
     require!(p.rate_num > 0 && p.rate_den > 0, LaunchpadError::InvalidPrice);
     require!(p.hard_cap > 0 && p.soft_cap <= p.hard_cap, LaunchpadError::InvalidCaps);
     require!(p.min_contribution > 0 && p.min_contribution <= p.max_per_wallet && p.max_per_wallet <= p.hard_cap, LaunchpadError::InvalidLimits);
     require!(p.end_ts > p.start_ts && p.end_ts > now, LaunchpadError::InvalidSchedule);
+    require!(p.start_ts >= now.saturating_sub(MAX_START_SKEW_SECONDS), LaunchpadError::InvalidSchedule);
     require!(p.end_ts - p.start_ts <= MAX_SALE_SECONDS, LaunchpadError::InvalidSchedule);
     require!(p.tge_bps as u64 <= BPS, LaunchpadError::InvalidVesting);
     require!(p.cliff_seconds >= 0 && p.vesting_seconds >= 0, LaunchpadError::InvalidVesting);

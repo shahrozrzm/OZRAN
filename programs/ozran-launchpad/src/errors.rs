@@ -50,4 +50,16 @@ pub enum LaunchpadError {
     CannotCancel,
     #[msg("Deposited tokens can only be reclaimed after a failed or cancelled sale")]
     ReclaimUnavailable,
+    #[msg("Contributions to this sale are paused by its guardian")]
+    ContributionsPaused,
+    #[msg("Only the sale's guardian can do this")]
+    NotGuardian,
+    #[msg("The soft cap has been reached: the sale can no longer be cancelled")]
+    CancelAfterSoftCap,
+    #[msg("Surplus can only be swept after the sale is finalized or has failed")]
+    SweepUnavailable,
+    #[msg("Nothing to sweep: every token in the vaults is still owed to someone")]
+    NothingToSweep,
+    #[msg("This contribution still has funds or tokens to collect")]
+    ContributionOpen,
 }
