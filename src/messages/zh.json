@@ -3086,6 +3086,50 @@
       "mins": "{n} 分钟",
       "hours": "{n} 小时",
       "days": "{n} 天"
+    },
+    "auto": {
+      "title": "自动买入（Swig 钱包）",
+      "running": "运行中",
+      "off": "已关闭",
+      "explain": "跟单买入可以在你不在时自动执行，资金在一个由你本人拥有的独立智能钱包（Swig）中。你给 OZRAN 执行器一个受限角色：它只能买入，且不超过你设定的每日上限，这一上限由区块链本身强制执行。它不能卖出、提现、转移你的代币或更改角色。你可以随时提现或撤销该角色。卖出始终由你决定。",
+      "unavailable": "此网络尚未开启自动买入。",
+      "mainnetOff": "在独立安全审计完成之前，Mainnet 上的自动买入保持关闭。",
+      "create": "创建我的自动化钱包",
+      "wallet": "自动化钱包",
+      "balance": "余额",
+      "cap": "每日上限（链上）",
+      "perTrade": "每笔",
+      "lastRun": "上次检查",
+      "amount": "数量（SOL）",
+      "deposit": "存入",
+      "withdraw": "提取",
+      "capLabel": "每日上限（SOL）",
+      "perTradeLabel": "每笔（SOL）",
+      "grant": "授予执行器受限角色",
+      "grantNote": "执行器密钥 {executor}。签名前你的钱包会显示具体权限。",
+      "pause": "暂停",
+      "turnOn": "开启",
+      "revoke": "撤销角色",
+      "holdings": "已买入的代币",
+      "moveToWallet": "转到我的钱包",
+      "sellNote": "如需卖出，请将代币转到你的钱包后在那里卖出。执行器永远无法卖出。",
+      "history": "最近活动",
+      "done": "完成",
+      "view": "查看",
+      "noFunds": "你的钱包中没有足够的 SOL 支付此交易。",
+      "err": {
+        "capZero": "请设置大于零的每日上限。",
+        "capTooHigh": "每日上限最多为 5 SOL。",
+        "window": "无效的时间窗口。",
+        "perTrade": "每笔金额必须大于零且不超过每日上限。"
+      },
+      "status": {
+        "PENDING": "待处理",
+        "SKIPPED": "已跳过",
+        "SENT": "已发送",
+        "CONFIRMED": "已确认",
+        "FAILED": "失败"
+      }
     }
   },
   "alerts": {

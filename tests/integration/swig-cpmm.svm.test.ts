@@ -15,7 +15,7 @@ import {
 } from "@solana/spl-token";
 import { Swig } from "@swig-wallet/classic";
 import { CPMM, buildCreatePoolIxs, buildSwapIxs, cpmmConfigAddress, decodeConfig, decodePool, quoteExactIn, type PoolState } from "@/lib/solana/cpmm";
-import { SWIG_PROGRAM_ID, buildCreateWallet, buildDeposit, buildExecutorSign, buildGrantExecutor, checkAutomationRoles, executorPrograms, walletAddress } from "@/lib/swig/automation";
+import { SWIG_PROGRAM_ID, automationSwigId, buildCreateWallet, buildDeposit, buildExecutorSign, buildGrantExecutor, buildWithdrawToken, checkAutomationRoles, executorPrograms, walletAddress } from "@/lib/swig/automation";
 import { checkBuyInstructions, checkSimulatedBuy, stripForSwig } from "@/lib/swig/plan";
 
 const C = (f: string) => path.resolve(__dirname, "../../.cache", f);
@@ -85,7 +85,9 @@ describe.skipIf(!ready)("copy-trading executor buys through a real CPMM pool for
     const clock2 = svm.getClock(); clock2.unixTimestamp += 60n; svm.setClock(clock2);
 
     // The user's Swig wallet, funded, with the devnet executor role (0.3 SOL per window).
-    const { swigAddress, ixs } = await buildCreateWallet(owner.publicKey, Uint8Array.from(Keypair.generate().publicKey.toBytes()));
+    const id = await automationSwigId(owner.publicKey);
+    expect(await automationSwigId(owner.publicKey)).toEqual(id); // deterministic per owner
+    const { swigAddress, ixs } = await buildCreateWallet(owner.publicKey, id);
     must(send(svm, ixs, owner));
     const load = () => Swig.fromRawAccountData(swigAddress, Uint8Array.from(acct(svm, swigAddress).data));
     must(send(svm, await buildDeposit(load(), owner.publicKey, 2n * SOL), owner));
@@ -122,5 +124,10 @@ describe.skipIf(!ready)("copy-trading executor buys through a real CPMM pool for
     expect(over.r.ok, "third buy must exceed the 0.3 SOL window").toBe(false);
     expect(over.r.logs.join("\n")).toMatch(/swigypWHEksbC64pWKwah1WTeh9JXwx8H1rJHLdbQMB failed: insufficient funds/);
     expect(tokenBalance(svm, out)).toBe(held);
+
+    // The owner takes the bought tokens to their own wallet (to sell there); the executor still cannot.
+    must(send(svm, await buildWithdrawToken(swig, owner.publicKey, mint.publicKey, held), owner));
+    expect(tokenBalance(svm, getAssociatedTokenAddressSync(mint.publicKey, owner.publicKey))).toBe(held);
+    expect(tokenBalance(svm, out)).toBe(0n);
   });
 });

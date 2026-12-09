@@ -325,6 +325,22 @@ Swig evaluated from source (see `docs/TRADING_VAULT_DESIGN.md`, "Option B evalua
 
 Open decision for the owner: 5a (Swig, automated buys, one-click sells) or option A (custom program).
 
+### Phase 5a — automated copy-trading buys on Swig (code done 2026-12-09; devnet run pending funds)
+
+Approved by the owner. Built as described in `docs/TRADING_VAULT_DESIGN.md` §5a: Swig wallet owned by the user, a
+limited executor role (swap program + SOL and WSOL recurring caps), server checks before every send, a replay guard in
+the database, UI on the copy-trade page. Off by default; mainnet refused in code.
+
+Changed files: `src/lib/swig/{automation,config,plan,executor,load}.ts`, `src/app/api/copy-trade/automation/route.ts`,
+`src/app/api/cron/copy-automation/route.ts`, `worker.ts`, `prisma/schema.prisma` + migration `copy_automation`,
+`src/lib/trade/jupiter.ts` (swap-instructions), `src/lib/solana/cpmm.ts` (off-curve owners), `src/components/trade/
+copy-automation.tsx`, `copy-trade.tsx`, `src/messages/*.json`, `scripts/fetch-programs.ts`, `scripts/gen-openapi.ts`,
+`.github/workflows/deploy-cloudflare.yml` (fetches program binaries so LiteSVM tests run in CI; syncs the two settings),
+tests listed in the design doc.
+
+To try it on devnet: set repository variable `COPY_AUTOMATION_NETWORKS=devnet` and secret `SWIG_EXECUTOR_KEY` (a new
+key, JSON array, funded with ~0.1 devnet SOL for fees), redeploy, then use the card on the copy-trade page.
+
 ### Phase 6 — Mainnet procedure (written 2026-12-09)
 
 `docs/MAINNET_DEPLOYMENT.md`: what is live and what evidence each feature still lacks, then:

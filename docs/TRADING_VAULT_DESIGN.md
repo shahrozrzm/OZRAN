@@ -314,11 +314,65 @@ Manual mode stays the default.
 | Audit | 2–6 weeks calendar | ~15,000–40,000 USD (market range) |
 | Legal review | — | depends on jurisdiction |
 
+## 5a. Implementation (built 2026-12-09; devnet/test only, mainnet refused in code)
+
+The owner approved 5a ("موافق پیشنهادها"). What exists now:
+
+| Piece | File |
+|---|---|
+| Role builders, on-chain role check, deterministic wallet id, owner withdraw of SOL and tokens | `src/lib/swig/automation.ts` |
+| Server switches (`COPY_AUTOMATION_NETWORKS`, `SWIG_EXECUTOR_KEY`); `MAINNET_AUTOMATION_ALLOWED = false` | `src/lib/swig/config.ts` |
+| Pure rules: sizing, instruction allowlist, simulation check | `src/lib/swig/plan.ts` |
+| Executor (scheduled every 5 minutes from `worker.ts` via `/api/cron/copy-automation`) | `src/lib/swig/executor.ts` |
+| Enable (after reading roles back from chain) / status / stop | `src/app/api/copy-trade/automation/route.ts` |
+| Data: `CopyAutomation`, `CopyExecution` (unique automation+signal = replay guard) | `prisma/schema.prisma` |
+| UI card on the copy-trade page | `src/components/trade/copy-automation.tsx` |
+
+**Executor role, as granted** (`executorActions`): `ProgramCurated` (System, SPL Token, Token-2022, Stake);
+`Program` for the network's swap program (Jupiter on mainnet, Raydium CPMM on devnet, where Jupiter has no
+liquidity) and the associated-token program; `SolRecurringLimit(cap, window)`; `TokenRecurringLimit(WSOL, cap, window)`.
+The server enables a wallet only if its executor role is exactly this set (`checkAutomationRoles`), the owner is root,
+and the cap is within the app's ceiling (5 SOL).
+
+**Found by testing on the real Swig binary (LiteSVM), and handled:**
+- A buy wraps SOL and the swap then spends WSOL, which Swig counts as a token debit. Without a WSOL limit the swap is
+  refused (0xbbe). Hence the WSOL limit, equal to the SOL cap.
+- Swig refuses `SetAuthority`, `Approve` and `CloseAccount` on wallet token accounts for this role, even closing back to
+  the wallet itself. The executor therefore strips the WSOL unwrap step; the empty WSOL account stays and is reused.
+- The SDK's `canUseProgram()` reports `true` for any program under `ProgramCurated`, and `solSpend()` can return a
+  program action's control; the role check reads each action itself instead.
+
+**Server-side checks before the executor signs** (on top of the chain's limits): the signal is a buy, after the
+automation was enabled, at most 6 minutes old, claimed once in the database; token is classic SPL with no mint or
+freeze authority; price impact within the user's limit; every inner instruction is either the single swap (delivering
+into the wallet's own token account), creating the wallet's own token account, moving SOL into the wallet's own WSOL
+account, or SyncNative; the simulated result gives the wallet at least the quoted minimum and spends no more than the
+buy plus 0.005 SOL rent. Sends are settled on the next run (confirmed, failed, or expired).
+
+**Tests:** `tests/integration/swig-automation.svm.test.ts` (8, real Swig), `tests/integration/swig-cpmm.svm.test.ts`
+(a real CPMM pool: two buys within a 0.3 SOL cap, the third refused by Swig, owner withdraws the tokens),
+`tests/unit/swig-plan.test.ts` (sizing, instruction allowlist attacks, simulation check, switches),
+`tests/e2e/copy-automation.spec.ts` (API off by default, card shown).
+
+**Not yet shown on a live cluster.** No devnet transaction has been sent by the executor: the devnet test wallet has
+no SOL (the RPC faucet is closed; faucet.solana.com needs a person). Mainnet is not allowed by the code at all.
+
+**Limitations:**
+- Latency: the scheduled job runs every 5 minutes, so a copied buy can lag the leader by minutes.
+- Automated sells are not possible (Swig limits; see the evaluation). Sells: move tokens to your wallet, sell there.
+- A leaked executor key can spend up to each user's cap per window into a route of its choosing (no output check
+  on-chain). The server checks do not help against a stolen key; the cap and revocation do.
+- Swig's own upgrade authority remains a third-party trust assumption.
+- No automatic expiry of the role yet (the design suggested 7 days): the role lasts until the user revokes it, and
+  the server stops on its own only when the role changes. A role expiry is a follow-up.
+- Fees: the executor pays network fees from its own SOL (decision 3 below, defaulted to "OZRAN pays" for the test
+  phase; no fee is charged on automated trades).
+
 ## 12. Decisions needed
 
 1. Approved 2026-12-09: per-user vault, a swap-only executor, owner-only withdraw, stop-only admin.
-2. Option B evaluated (see above). **Open: 5a (Swig, automated buys, manual sells) or option A (custom program,
-   buys and sells, needs its own audit)?**
+2. Option B evaluated (see above). Approved 2026-12-09: **5a** (Swig, automated buys, manual sells), devnet/test first.
 3. Who pays the executor's network fees: a disclosed fee per automated trade (up to `max_fee_bps`), or OZRAN?
+   (Built as "OZRAN pays" for now; revisit before mainnet.)
 4. Default caps (suggested: 0.1 SOL per trade, 0.5 SOL per day, 7-day expiry).
 5. Mainnet only after audit and legal review (this is the plan unless you decide otherwise).

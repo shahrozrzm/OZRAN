@@ -3086,6 +3086,50 @@
       "mins": "{n} min",
       "hours": "{n} h",
       "days": "{n} d"
+    },
+    "auto": {
+      "title": "Automated buys (Swig wallet)",
+      "running": "Running",
+      "off": "Off",
+      "explain": "Copy buys can run without you, from a separate smart wallet that you own (Swig). You give OZRAN's executor a limited role: it can only buy, at most the daily cap you set, which the blockchain itself enforces. It cannot sell, withdraw, move your tokens or change roles. You can withdraw or revoke the role at any time. Sells stay with you.",
+      "unavailable": "Automated buys are not switched on for this network yet.",
+      "mainnetOff": "Automated buys on Mainnet stay off until an independent security audit is complete.",
+      "create": "Create my automation wallet",
+      "wallet": "Automation wallet",
+      "balance": "Balance",
+      "cap": "Daily cap (on-chain)",
+      "perTrade": "Per trade",
+      "lastRun": "Last check",
+      "amount": "Amount (SOL)",
+      "deposit": "Deposit",
+      "withdraw": "Withdraw",
+      "capLabel": "Daily cap (SOL)",
+      "perTradeLabel": "Per trade (SOL)",
+      "grant": "Give the executor its limited role",
+      "grantNote": "Executor key {executor}. Your wallet will show the exact permission before you sign.",
+      "pause": "Pause",
+      "turnOn": "Turn on",
+      "revoke": "Revoke role",
+      "holdings": "Tokens bought",
+      "moveToWallet": "Move to my wallet",
+      "sellNote": "To sell, move the tokens to your wallet and sell there. The executor can never sell.",
+      "history": "Recent activity",
+      "done": "Done",
+      "view": "View",
+      "noFunds": "Not enough SOL in your wallet for this transaction.",
+      "err": {
+        "capZero": "Set a daily cap above zero.",
+        "capTooHigh": "The daily cap can be at most 5 SOL.",
+        "window": "Invalid window.",
+        "perTrade": "Per-trade size must be above zero and not above the daily cap."
+      },
+      "status": {
+        "PENDING": "Pending",
+        "SKIPPED": "Skipped",
+        "SENT": "Sent",
+        "CONFIRMED": "Confirmed",
+        "FAILED": "Failed"
+      }
     }
   },
   "alerts": {

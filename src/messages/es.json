@@ -3086,6 +3086,50 @@
       "mins": "{n} min",
       "hours": "{n} h",
       "days": "{n} d"
+    },
+    "auto": {
+      "title": "Compras automáticas (billetera Swig)",
+      "running": "Activo",
+      "off": "Apagado",
+      "explain": "Las compras de copia pueden ejecutarse sin ti, desde una billetera inteligente aparte que es tuya (Swig). Das al ejecutor de OZRAN un rol limitado: solo puede comprar, como máximo el límite diario que fijes, y la propia blockchain lo hace cumplir. No puede vender, retirar, mover tus tokens ni cambiar roles. Puedes retirar o revocar el rol en cualquier momento. Las ventas siguen siendo tuyas.",
+      "unavailable": "Las compras automáticas aún no están activadas en esta red.",
+      "mainnetOff": "Las compras automáticas en Mainnet siguen apagadas hasta completar una auditoría de seguridad independiente.",
+      "create": "Crear mi billetera de automatización",
+      "wallet": "Billetera de automatización",
+      "balance": "Saldo",
+      "cap": "Límite diario (on-chain)",
+      "perTrade": "Por operación",
+      "lastRun": "Última revisión",
+      "amount": "Cantidad (SOL)",
+      "deposit": "Depositar",
+      "withdraw": "Retirar",
+      "capLabel": "Límite diario (SOL)",
+      "perTradeLabel": "Por operación (SOL)",
+      "grant": "Dar al ejecutor su rol limitado",
+      "grantNote": "Clave del ejecutor {executor}. Tu billetera mostrará el permiso exacto antes de firmar.",
+      "pause": "Pausar",
+      "turnOn": "Activar",
+      "revoke": "Revocar rol",
+      "holdings": "Tokens comprados",
+      "moveToWallet": "Mover a mi billetera",
+      "sellNote": "Para vender, mueve los tokens a tu billetera y véndelos allí. El ejecutor nunca puede vender.",
+      "history": "Actividad reciente",
+      "done": "Hecho",
+      "view": "Ver",
+      "noFunds": "No hay suficiente SOL en tu billetera para esta transacción.",
+      "err": {
+        "capZero": "Fija un límite diario mayor que cero.",
+        "capTooHigh": "El límite diario puede ser como máximo 5 SOL.",
+        "window": "Ventana no válida.",
+        "perTrade": "El tamaño por operación debe ser mayor que cero y no superar el límite diario."
+      },
+      "status": {
+        "PENDING": "Pendiente",
+        "SKIPPED": "Omitida",
+        "SENT": "Enviada",
+        "CONFIRMED": "Confirmada",
+        "FAILED": "Fallida"
+      }
     }
   },
   "alerts": {

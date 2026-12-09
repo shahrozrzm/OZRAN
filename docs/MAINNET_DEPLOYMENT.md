@@ -20,6 +20,7 @@ covered here.
 | Swap with platform fee | Enabled | Two small swaps showing the 0.3 % fee transfer to the treasury (M1, M2) |
 | Limit order / DCA | Enabled | One created and cancelled order of each (M3, M4) |
 | Launchpad sales | **Disabled** (`LAUNCHPAD_MAINNET=false`) | Everything in sections 1–6 below |
+| Automated copy-trading buys (Swig) | **Refused in code** (`MAINNET_AUTOMATION_ALLOWED = false` in `src/lib/swig/config.ts`) | Devnet run with real signatures; audit of the executor service; legal review; a reviewed commit flipping the constant; then one small mainnet buy (M7) with `COPY_AUTOMATION_NETWORKS` including `mainnet` |
 
 The treasury `Er6D2qSJnEwhyB93H8643j3Qd1Ayu3id8sQZcGyA4n4o` holds 0 SOL on mainnet. Send it about 0.01 SOL so that
 fee transfers into it are rent-exempt (the minimum is 890,880 lamports).

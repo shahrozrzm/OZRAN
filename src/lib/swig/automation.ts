@@ -20,6 +20,7 @@ import {
   Actions, createEd25519AuthorityInfo, findSwigPda, getAddAuthorityInstructions, getCreateSwigInstruction,
   getRemoveAuthorityInstructions, getSignInstructions, getSwigWalletAddress, type Swig,
 } from "@swig-wallet/classic";
+import { createAssociatedTokenAccountIdempotentInstruction, createTransferInstruction, getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { PROGRAMS } from "@/lib/solana/inspect-tx";
 import { CPMM } from "@/lib/solana/cpmm";
 
@@ -66,6 +67,12 @@ export function executorActions(p: AutomationPolicy, network: AutomationNetwork)
     .get();
 }
 
+/** Deterministic Swig id for a user's automation wallet: the same owner always finds the same wallet (no server lookup). */
+export async function automationSwigId(owner: PublicKey): Promise<Uint8Array> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`ozran.copy-automation.v1:${owner.toBase58()}`));
+  return new Uint8Array(digest);
+}
+
 /** A new Swig wallet whose only authority is the user's own wallet, with full control. */
 export async function buildCreateWallet(owner: PublicKey, id: Uint8Array) {
   const swigAddress = findSwigPda(id);
@@ -105,6 +112,20 @@ export async function buildRevokeExecutor(swig: Swig, owner: PublicKey, executor
 export async function buildWithdrawSol(swig: Swig, owner: PublicKey, lamports: bigint) {
   const from = await walletAddress(swig);
   return getSignInstructions(swig, ownerRole(swig, owner), [SystemProgram.transfer({ fromPubkey: from, toPubkey: owner, lamports })], false, { payer: owner });
+}
+
+/**
+ * Owner moves a token the automation bought from the Swig wallet to their own wallet (to sell it there, or keep it).
+ * Creates the owner's token account if needed (paid by the owner, outside Swig), then a Swig-signed transfer.
+ */
+export async function buildWithdrawToken(swig: Swig, owner: PublicKey, mint: PublicKey, amount: bigint, tokenProgram: PublicKey = TOKEN_PROGRAM_ID) {
+  const wallet = await walletAddress(swig);
+  const from = getAssociatedTokenAddressSync(mint, wallet, true, tokenProgram);
+  const to = getAssociatedTokenAddressSync(mint, owner, false, tokenProgram);
+  return [
+    createAssociatedTokenAccountIdempotentInstruction(owner, to, owner, mint, tokenProgram),
+    ...(await getSignInstructions(swig, ownerRole(swig, owner), [createTransferInstruction(from, to, wallet, amount, [], tokenProgram)], false, { payer: owner })),
+  ];
 }
 
 /** Executor wraps instructions (built with the Swig wallet address as the user) so Swig signs them within the role's limits. */
