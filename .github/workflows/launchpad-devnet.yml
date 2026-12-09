@@ -20,6 +20,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p ozran-launchpad
+      - run: cargo test -p ozran-trading-vault
 
   deploy:
     needs: test
@@ -55,3 +56,6 @@ jobs:
           solana program deploy target/deploy/ozran_launchpad.so --program-id /tmp/program.json --max-sign-attempts 30 --with-compute-unit-price 1000
           solana program show "$PROGRAM_ID"
           rm -f /tmp/program.json /tmp/deployer.json
+      # Trading vault (Phase 5b): built after the launchpad deploy, to prove it compiles for the chain. Not deployed until stage S4.
+      - name: Build trading vault (SBF, no deploy)
+        run: cargo build-sbf --manifest-path programs/ozran-trading-vault/Cargo.toml --sbf-out-dir target/deploy

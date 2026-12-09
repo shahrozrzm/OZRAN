@@ -1,7 +1,7 @@
 # Automated sells: plan (Phase 5b)
 
-> **Status: plan for approval.** Nothing in this document is built. It is a major architectural change (a new on-chain
-> program that holds user funds), so building starts only after the owner approves it. Mainnet stays refused in code
+> **Status: approved 2026-12-09 ("موافق"), devnet only; building stage by stage (log in §10).** It is a major
+> architectural change (a new on-chain program that holds user funds). Mainnet stays refused in code
 > until an independent audit and a legal review are done.
 
 ## 1. Why the current automation cannot sell
@@ -197,3 +197,18 @@ quote).
 4. Devnet deploy needs a new program key and SOL on the devnet deployer wallet (like the launchpad). Use the same
    deployer as the launchpad?
 5. Keep 5a (Swig, buys only) alongside 5b, or remove it once 5b works on devnet? Suggested: keep both until the audit.
+
+**Decisions (2026-12-09, owner agreed to the suggestions):** devnet only, S1–S7; sell floor off by default (visible
+in the form); 5 sells per day by default; devnet deploy with the launchpad's deployer wallet; 5a stays until the audit.
+
+## 10. Progress log
+
+- **S1 (done):** `programs/ozran-trading-vault`: config with stop-only admin and fixed swap programs, vault,
+  policy validation, executor set/revoke, pause, owner-only withdraw (never blocked), close. Tests: 4 Rust unit
+  + 7 program tests (`cargo test -p ozran-trading-vault`), run in CI with an SBF build (no deploy).
+  Changes against §3:
+  - the config PDA is `["config", admin]` and the vault PDA is `["vault", config, owner]`. A vault stays bound to the
+    config it chose, so nobody can take over a config by initialising it first;
+  - withdraw needs the owner's token account to exist. The app creates it in the same transaction, so the executor
+    or a stranger can never make the owner pay rent.
+  - Program ID `6gTobccQzyBQFSoEXSJK1NXz61rumfHj3fRHKSBskNp9` (declared only; its key is not in the repository).

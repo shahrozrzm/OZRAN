@@ -1,0 +1,78 @@
+use anchor_lang::prelude::*;
+
+pub const CONFIG_SEED: &[u8] = b"config";
+pub const VAULT_SEED: &[u8] = b"vault";
+
+/// Most executor keys an admin can revoke in one config. A leak response, not a list that grows forever.
+pub const MAX_REVOKED: usize = 8;
+/// Longest automation period the owner can sign for. After it, execution stops until the owner signs again.
+pub const MAX_EXPIRY_SECONDS: i64 = 30 * 86_400;
+/// Hard ceiling on the daily buy cap (lamports). Matches the app's ceiling for Swig automation (5 SOL).
+pub const MAX_DAILY_BUY_LAMPORTS: u64 = 5_000_000_000;
+pub const MAX_DAILY_SELLS: u8 = 50;
+pub const DAY_SECONDS: i64 = 86_400;
+
+/// Mint rules (bit flags in `Policy::mint_rules`).
+pub const RULE_NO_FREEZE_AUTHORITY: u8 = 1;
+pub const RULE_NO_MINT_AUTHORITY: u8 = 2;
+
+/// One deployment's settings. Seeds include the admin, so anyone may create a config, but a vault is bound to the
+/// config chosen when it was created and nobody can change that later. A config made by someone else affects no
+/// vault that did not choose it.
+#[account]
+#[derive(InitSpace)]
+pub struct Config {
+    /// Stop-only powers: `admin_set_paused_all` and `admin_revoke`. There is no admin instruction that moves funds.
+    pub admin: Pubkey,
+    pub paused_all: bool,
+    pub revoked: [Pubkey; MAX_REVOKED],
+    /// The only programs the vault may call for a swap. Fixed at creation (devnet: Raydium CPMM; mainnet: Jupiter).
+    pub swap_programs: [Pubkey; 2],
+    pub wsol_mint: Pubkey,
+    pub bump: u8,
+}
+
+impl Config {
+    pub fn is_revoked(&self, key: &Pubkey) -> bool {
+        self.revoked.iter().any(|k| k == key)
+    }
+    pub fn is_swap_program(&self, key: &Pubkey) -> bool {
+        *key != Pubkey::default() && self.swap_programs.iter().any(|k| k == key)
+    }
+}
+
+/// Limits the owner signs. Only `set_policy` (owner) changes them.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, InitSpace, PartialEq, Eq, Debug)]
+pub struct Policy {
+    /// Most lamports one automated buy may spend.
+    pub max_buy: u64,
+    /// Most lamports automated buys may spend in one day window.
+    pub daily_buy_cap: u64,
+    /// Most automated sells in one day window (0 = sells off).
+    pub daily_sell_count: u8,
+    /// Unix time after which nothing executes. At most 30 days after `set_policy`.
+    pub expires_at: i64,
+    pub allow_sells: bool,
+    /// 0 = off. Otherwise a sell must return at least this share (bps) of the position's cost for the sold part.
+    pub sell_floor_bps: u16,
+    pub mint_rules: u8,
+}
+
+/// One user's vault. Tokens sit in associated token accounts owned by this PDA; only the program can sign for it.
+#[account]
+#[derive(InitSpace)]
+pub struct Vault {
+    pub owner: Pubkey,
+    pub config: Pubkey,
+    /// The key the owner authorised to swap. `Pubkey::default()` = automation off.
+    pub executor: Pubkey,
+    pub paused: bool,
+    pub policy: Policy,
+    pub day_start: i64,
+    pub bought_today: u64,
+    pub sells_today: u8,
+    pub executions: u64,
+    /// Open automated positions. `close_vault` needs this to be zero.
+    pub open_positions: u32,
+    pub bump: u8,
+}

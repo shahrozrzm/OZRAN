@@ -82,3 +82,22 @@ anchor deploy --provider.cluster devnet
 
 Before mainnet: independent audit, `solana-verify` reproducible build, upgrade authority moved to a Squads multisig (or
 made immutable), and a review of the parameter limits above.
+
+## `ozran-trading-vault` — automated copy trading with on-chain limits (Phase 5b)
+
+> **Status: stage S1 of `docs/AUTO_SELL_PLAN.md`. Host tests only; not deployed anywhere. Not audited.**
+
+One vault per user (PDA `["vault", config, owner]`). Tokens sit in the vault's associated token accounts.
+
+| Instruction | Who | What it does |
+|---|---|---|
+| `init_config(swap_programs, wsol_mint)` | anyone (becomes admin) | Config PDA `["config", admin]`. The swap programs are fixed for good and may not be System, SPL Token, Token-2022, ATA or this program. |
+| `admin_set_paused_all`, `admin_revoke` | config admin | Stop-only powers. No admin instruction moves funds. |
+| `create_vault` | owner | Empty vault bound to one config; automation off. |
+| `set_policy` | owner | Caps (buy ≤ 5 SOL/day), sell count, optional sell floor, mint rules, expiry ≤ 30 days. |
+| `set_executor` | owner | Authorise one key; `default` = off. Not the owner, not the vault, not a revoked key. |
+| `set_paused` | owner | Pause or resume this vault. |
+| `withdraw(amount)` | owner | Vault ATA → the owner's own ATA only. Ignores pause, expiry, revocation and `paused_all`: never blocked. |
+| `close_token_account`, `close_vault` | owner | Return rent; the vault needs no open positions. |
+
+`execute_buy` and `execute_sell` come in stages S2 and S3. Tests: `cargo test -p ozran-trading-vault`.
