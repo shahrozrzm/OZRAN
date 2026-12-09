@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * Automated copy-trading executor (option 5a). Runs every minute from the Worker's scheduled job; OFF unless
+ * Automated copy-trading executor (option 5a; automations of kind VAULT go to src/lib/vault/executor.ts, 5b). Runs every minute from the Worker's scheduled job; OFF unless
  * COPY_AUTOMATION_NETWORKS and SWIG_EXECUTOR_KEY are set, and never on mainnet (see ./config.ts).
  *
  * For each enabled automation it:
@@ -30,6 +30,7 @@ import { automationNetworks, executorKeypair } from "./config";
 import { loadSwig } from "./load";
 import { buildExecutorSign, checkAutomationRoles, executorPrograms, walletAddress, WSOL_MINT } from "./automation";
 import { checkBuyInstructions, checkSimulatedBuy, MAX_ROUTE_ACCOUNTS, planBuy, stripForSwig } from "./plan";
+import { runVaultAutomation } from "@/lib/vault/executor";
 
 const MAX_AUTOMATIONS_PER_RUN = 25;
 const MAX_FOLLOWS = 10;
@@ -75,7 +76,7 @@ export async function runCopyAutomation(nowMs = Date.now()): Promise<{ off: true
     for (const a of list) {
       s.automations++;
       try {
-        const r = await runOne(a, key, nowMs, signalsOf);
+        const r = a.kind === "VAULT" ? await runVaultAutomation(a, key, nowMs, signalsOf) : await runOne(a, key, nowMs, signalsOf);
         s.sent += r.sent; s.skipped += r.skipped; s.failed += r.failed;
         await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: null } });
       } catch (e) {

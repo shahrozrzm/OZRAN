@@ -1,7 +1,8 @@
 /**
  * Downloads the real mainnet program binaries (and the Squads ProgramConfig account) used by the
  * LiteSVM integration tests into .cache/, plus Raydium CPMM's devnet program and AMM config (used by the copy-trading
- * automation test, since devnet automation routes through CPMM). Read-only RPC calls; no keys involved.
+ * automation test, since devnet automation routes through CPMM) and the deployed OZRAN trading vault. Read-only RPC
+ * calls; no keys involved.
  * Usage: npx tsx scripts/fetch-programs.ts [mainnetRpcUrl] [devnetRpcUrl]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -15,6 +16,8 @@ const DEVNET_RPC = process.argv[3] ?? process.env.SOLANA_RPC_DEVNET ?? "https://
 const CPMM_DEVNET = "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb";
 const CPMM_DEVNET_CONFIG_0 = "5MxLgy9oPdTC3YgkiePHqr3EoCRD9uLVYRQS2ANAs7wy";
 const CPMM_DEVNET_FEE = "3oE58BKVt8KuYkGxx8zBojugnymWmBiyafWgMrnb6eYy"; // receives the pool-creation fee
+/** OZRAN trading vault as deployed on devnet (Phase 5b): the tests run the exact deployed binary. */
+const TRADING_VAULT_DEVNET = "5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg";
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
 async function account(address: string, rpc = RPC) {
@@ -52,5 +55,9 @@ writeFileSync(path.join(OUT, "cpmm_devnet_config.json"), JSON.stringify([
   { address: CPMM_DEVNET_FEE, owner: fee.owner, lamports: fee.lamports, data: fee.bytes.toString("base64") },
 ]));
 console.log(`cpmm_devnet.so: ${cpData.bytes.length - 45} bytes; cpmm_devnet_config.json written`);
+const tv = await account(TRADING_VAULT_DEVNET, DEVNET_RPC);
+const tvData = await account(b58(tv.bytes.subarray(4, 36)), DEVNET_RPC);
+writeFileSync(path.join(OUT, "trading_vault_devnet.so"), tvData.bytes.subarray(45));
+console.log(`trading_vault_devnet.so: ${tvData.bytes.length - 45} bytes`);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

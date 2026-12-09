@@ -211,7 +211,7 @@ in the form); 5 sells per day by default; devnet deploy with the launchpad's dep
     config it chose, so nobody can take over a config by initialising it first;
   - withdraw needs the owner's token account to exist. The app creates it in the same transaction, so the executor
     or a stranger can never make the owner pay rent.
-  - Program ID `6gTobccQzyBQFSoEXSJK1NXz61rumfHj3fRHKSBskNp9` (declared only; its key is not in the repository).
+  - (A provisional program ID was declared in S1; S4 replaced it with the deployed one.)
 - **S2 (done):** `execute_buy` + `Position` + `close_receipt`. Tests (`tests/cpmm.rs`) call the **real Raydium CPMM devnet
   binary** by CPI (SwapBaseInput runs inside the vault call):
   - buys within the cap; the fourth buy is refused at 0.3 SOL a day; the window resets after 24 h;
@@ -239,3 +239,33 @@ in the form); 5 sells per day by default; devnet deploy with the launchpad's dep
   - `close_vault` is refused while a position is open.
 
   Totals: 7 unit + 7 program + 7 real-CPMM tests.
+- **S4 (done): deployed on devnet** by the `Trading vault program (Devnet)` workflow (manual, devnet only; it has no
+  mainnet counterpart). The first run generated a one-off program key inside the job; upgrades need only the deployer.
+  - Program: [`5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg`](https://explorer.solana.com/address/5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg?cluster=devnet)
+    (upgrade authority: the devnet deployer `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK`).
+  - Config: [`A7C6bFcHK2DgDSN9ff81N24PLWnE7gB5eKKtkhUht1RS`](https://explorer.solana.com/address/A7C6bFcHK2DgDSN9ff81N24PLWnE7gB5eKKtkhUht1RS?cluster=devnet)
+    (admin: the same deployer, stop-only; swap program: Raydium CPMM devnet). Created by transaction
+    [`cYsHW5rp…`](https://explorer.solana.com/tx/cYsHW5rpmcp2DMyCTd1pMpV8xbHVnXktKYtf6TMGLhMp2xbBRWfdTx28tnYfgZqhay214chimmf8KhvaZ8RgN85?cluster=devnet)
+    (finalized, checked over RPC).
+- **S5 (done): server executor for vaults.**
+  - `src/lib/vault/program.ts`: addresses, decoders, owner and executor instruction builders.
+  - `src/lib/vault/plan.ts`: vault check, sell plan, sell sizing identical to the program's.
+  - `src/lib/vault/server.ts`: chain reads.
+  - `src/lib/vault/executor.ts`: buys and sells through CPMM on devnet. The scheduled job dispatches automations of
+    kind `VAULT` here.
+  - `/api/copy-trade/automation` takes `kind: "vault"` and enables only after reading the vault back from chain
+    (owner, config, executor, not paused, expiry ≤ 30 days, cap ≤ 5 SOL/day).
+  - Migration `20261209181500_copy_automation_vault`, additive: `CopyAutomation.kind`, unique per
+    (user, network, kind), and `CopyExecution.side`.
+
+  Server-side rules:
+  - signals older than 110 s are not claimed, since the program refuses them after 120 s;
+  - sells copy the leader's sold share, only when the follow has "copy sells" on, the vault allows sells and an
+    automated position exists.
+
+  Tests:
+  - `tests/unit/vault-plan.test.ts` (discriminators, layouts, account order, rules);
+  - `tests/integration/trading-vault.svm.test.ts`: the **binary deployed on devnet**, fetched by
+    `scripts/fetch-programs.ts`, run in LiteSVM with the real CPMM binary, driven by the same builders the server
+    uses. It covers buys, the cap, replay, stale signals, sells (50%, then exit), position close, a hostile route,
+    pause, and owner withdraw and close.

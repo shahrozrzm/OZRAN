@@ -7,9 +7,11 @@ skip-lint = false
 
 [programs.devnet]
 ozran_launchpad = "9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3"
+ozran_trading_vault = "5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg"
 
 [programs.localnet]
 ozran_launchpad = "9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3"
+ozran_trading_vault = "5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg"
 
 # No mainnet entry on purpose: the program is not audited. Add one only after an independent audit.
 

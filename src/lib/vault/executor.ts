@@ -1,0 +1,165 @@
+import "server-only";
+/**
+ * Vault automation (Phase 5b, devnet): copies a followed leader's buys AND sells inside the user's trading vault.
+ * Called by the scheduled executor (src/lib/swig/executor.ts) for automations of kind VAULT.
+ *
+ * The program checks everything that protects funds on-chain (executor, pause, expiry, freshness, replay receipt,
+ * caps, sell count, mint rules, account fence, output and spend after the swap). The server adds: reading the vault
+ * back each run (and stopping if it changed), claiming each signal once in the database, sizing, a token screen,
+ * a price-impact screen, and a simulation before sending.
+ */
+import { ComputeBudgetProgram, Connection, PublicKey, TransactionMessage, VersionedTransaction, type AccountMeta, type Keypair } from "@solana/web3.js";
+import { AccountLayout, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction } from "@solana/spl-token";
+import type { CopyAutomation } from "@/generated/prisma/client";
+import { rpcUrlFor, type NetworkId } from "@/lib/env";
+import { db } from "@/lib/server/db";
+import { rpc } from "@/lib/server/rpc";
+import type { leaderSignals } from "@/lib/copy-trade/signals";
+import { DEFAULT_BOT, screenQuote } from "@/lib/copy-trade/bot";
+import { CPMM, buildSwapIxs, findSolPools, quoteExactIn, type PoolState } from "@/lib/solana/cpmm";
+import { planBuy } from "@/lib/swig/plan";
+import { buildExecuteBuy, buildExecuteSell, signalId, vaultAta, vaultContext, type VaultContext } from "./program";
+import { loadPosition, loadVault } from "./server";
+import { VAULT_MAX_SIGNAL_AGE_SEC, checkVault, planSell, sellAmount } from "./plan";
+
+const MAX_FOLLOWS = 10;
+const MAX_SENDS = 3;
+const PRIORITY_MICRO_LAMPORTS = 10_000;
+const CU_LIMIT = 400_000;
+const WINDOW_MS = 24 * 60 * 60 * 1000;
+type Result = { status: "SENT"; signature: string } | { status: "SKIPPED" | "FAILED"; reason: string };
+type Signals = (leader: string) => ReturnType<typeof leaderSignals>;
+
+export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf: Signals) {
+  const out = { sent: 0, skipped: 0, failed: 0 };
+  const network = a.network as NetworkId;
+  const owner = new PublicKey(a.ownerWallet);
+  const c = vaultContext(network, owner);
+  const stop = (why: string) => db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: ${why}` } });
+  if (!c || c.vault.toBase58() !== a.walletAddress) { await stop("the vault program is not available here"); return out; }
+  const nowSec = Math.floor(nowMs / 1000);
+  const v = await loadVault(network, c.vault);
+  const check = v ? checkVault(v, { owner, config: c.config, executor: key.publicKey, nowSec }) : ({ ok: false, reason: "noExecutor" } as const);
+  if (!check.ok) { await stop(`the vault changed (${check.reason})`); return out; }
+  const cap = check.dailyCapLamports < a.dailyCapLamports ? check.dailyCapLamports : a.dailyCapLamports;
+
+  const follows = await db.copyFollow.findMany({ where: { userId: a.userId, network: a.network, enabled: true }, take: MAX_FOLLOWS, orderBy: { createdAt: "asc" } });
+  const agg = await db.copyExecution.aggregate({
+    _sum: { lamports: true },
+    where: { automationId: a.id, side: "buy", status: { in: ["PENDING", "SENT", "CONFIRMED"] }, createdAt: { gte: new Date(nowMs - WINDOW_MS) } },
+  });
+  let spent = agg._sum.lamports ?? 0n;
+  const enabledAtSec = Math.floor((a.enabledAt ?? a.updatedAt).getTime() / 1000);
+
+  for (const f of follows) {
+    if (out.sent >= MAX_SENDS) break;
+    for (const sig of [...(await signalsOf(f.address))].reverse()) {
+      if (out.sent >= MAX_SENDS) break;
+      // The program refuses signals older than 120 s; do not use one up when it can no longer run.
+      if (sig.blockTime == null || nowSec - sig.blockTime > VAULT_MAX_SIGNAL_AGE_SEC || sig.blockTime < enabledAtSec) continue;
+      let plan: { side: "buy"; lamports: bigint } | { side: "sell"; shareBps: number } | { side: "buy" | "sell"; skip: string };
+      if (sig.side === "buy") {
+        const p = planBuy({ signal: sig, follow: f, automation: { maxTradeLamports: check.maxBuyLamports < a.maxTradeLamports ? check.maxBuyLamports : a.maxTradeLamports, dailyCapLamports: cap, enabledAtSec }, spentInWindowLamports: spent, nowSec });
+        if ("skip" in p && p.skip === "sameMint") continue;
+        plan = "skip" in p ? { side: "buy", skip: p.skip } : { side: "buy", lamports: p.lamports };
+      } else {
+        const pos = await loadPosition(network, c.vault, new PublicKey(sig.mint));
+        const p = planSell({ signal: sig, copySells: f.copySells, allowSells: check.allowSells, enabledAtSec, nowSec, positionAmount: pos?.amount ?? null });
+        if ("skip" in p && p.skip === "nothingToSell") continue; // we never bought it: not a candidate
+        plan = "skip" in p ? { side: "sell", skip: p.skip } : { side: "sell", shareBps: p.shareBps };
+      }
+      const lamports = "lamports" in plan ? plan.lamports : 0n;
+      const claimed = await db.copyExecution.create({ data: { automationId: a.id, leader: f.address, signalSignature: sig.signature, side: plan.side, mint: sig.mint, lamports } })
+        .catch((e: { code?: string }) => { if (e.code === "P2002") return null; throw e; });
+      if (!claimed) continue;
+      if ("skip" in plan) {
+        await db.copyExecution.update({ where: { id: claimed.id }, data: { status: "SKIPPED", lamports: 0n, reason: plan.skip } });
+        out.skipped++; continue;
+      }
+      if (plan.side === "buy") spent += lamports;
+      const args = { network, c, key, mint: new PublicKey(sig.mint), signature: sig.signature, signalTs: BigInt(sig.blockTime), slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps };
+      const r: Result = await (plan.side === "buy" ? vaultBuy({ ...args, lamports }) : vaultSell({ ...args, shareBps: plan.shareBps }))
+        .catch((e: Error) => ({ status: "FAILED" as const, reason: e.message }));
+      if (r.status !== "SENT" && plan.side === "buy") spent -= lamports;
+      await db.copyExecution.update({
+        where: { id: claimed.id },
+        data: { status: r.status, reason: "reason" in r ? r.reason.slice(0, 300) : null, signature: "signature" in r ? r.signature : null, lamports: r.status === "SENT" ? lamports : 0n },
+      });
+      if (r.status === "SENT") out.sent++; else if (r.status === "SKIPPED") out.skipped++; else out.failed++;
+    }
+  }
+  return out;
+}
+
+type Args = { network: NetworkId; c: VaultContext; key: Keypair; mint: PublicKey; signature: string; signalTs: bigint; slippageBps: number; maxImpactBps: number };
+
+async function pool(network: NetworkId, mint: PublicKey): Promise<PoolState | null> {
+  const connection = new Connection(rpcUrlFor(network), "confirmed");
+  const [p] = await findSolPools(connection, mint, "devnet").catch(() => []);
+  return p ?? null;
+}
+const impact = (pct: number, maxImpactBps: number) => screenQuote({ priceImpactPct: pct }, { ...DEFAULT_BOT, maxImpactPct: maxImpactBps / 100 });
+
+/** The CPMM swap's accounts as the program's remaining accounts: the vault PDA does not sign the outer transaction. */
+function routeOf(state: PoolState, vault: PublicKey, side: "buy" | "sell", amountIn: bigint, minOut: bigint) {
+  const swap = buildSwapIxs({ owner: vault, state, side, amountIn, minOut }).find((ix) => ix.programId.equals(CPMM.devnet.programId));
+  if (!swap) throw new Error("swap instruction missing");
+  const route: AccountMeta[] = swap.keys.map((k) => ({ ...k, isSigner: false }));
+  return { route, data: swap.data };
+}
+
+async function vaultBuy(p: Args & { lamports: bigint }): Promise<Result> {
+  const m = await rpc<{ value: { owner: string; data: { parsed?: { info?: { mintAuthority: string | null; freezeAuthority: string | null } } } } | null }>(p.network, "getAccountInfo", [p.mint.toBase58(), { encoding: "jsonParsed" }]);
+  const info = m.value?.data.parsed?.info;
+  if (!m.value || m.value.owner !== TOKEN_PROGRAM_ID.toBase58() || !info) return { status: "SKIPPED", reason: "unsupportedToken" };
+  if (info.mintAuthority) return { status: "SKIPPED", reason: "mintAuthority" };
+  if (info.freezeAuthority) return { status: "SKIPPED", reason: "freezeAuthority" };
+  const state = await pool(p.network, p.mint);
+  if (!state) return { status: "SKIPPED", reason: "noPool" };
+  const q = quoteExactIn(state, "buy", p.lamports, p.slippageBps);
+  if (!q) return { status: "SKIPPED", reason: "noQuote" };
+  const skip = impact(q.priceImpactPct, p.maxImpactBps);
+  if (skip) return { status: "SKIPPED", reason: skip };
+  const { route, data } = routeOf(state, p.c.vault, "buy", p.lamports, q.minOut);
+  const ix = buildExecuteBuy({ c: p.c, executor: p.key.publicKey, mint: p.mint, signal: await signalId(p.signature), signalTs: p.signalTs, amountIn: p.lamports, minOut: q.minOut, swapProgram: CPMM.devnet.programId, route, routeData: data });
+  const createAta = createAssociatedTokenAccountIdempotentInstruction(p.key.publicKey, vaultAta(p.c.vault, p.mint), p.c.vault, p.mint, TOKEN_PROGRAM_ID);
+  return send(p, [createAta, ix], vaultAta(p.c.vault, p.mint), (before, after) => after - before >= q.minOut);
+}
+
+async function vaultSell(p: Args & { shareBps: number }): Promise<Result> {
+  const pos = await loadPosition(p.network, p.c.vault, p.mint);
+  if (!pos) return { status: "SKIPPED", reason: "nothingToSell" };
+  const ata = vaultAta(p.c.vault, p.mint);
+  const bal = await rpc<{ value: { amount: string } }>(p.network, "getTokenAccountBalance", [ata.toBase58(), { commitment: "confirmed" }]).then((r) => BigInt(r.value.amount)).catch(() => 0n);
+  const amount = sellAmount(pos.amount, p.shareBps, bal);
+  if (!amount) return { status: "SKIPPED", reason: "nothingToSell" };
+  const state = await pool(p.network, p.mint);
+  if (!state) return { status: "SKIPPED", reason: "noPool" };
+  const q = quoteExactIn(state, "sell", amount, p.slippageBps);
+  if (!q) return { status: "SKIPPED", reason: "noQuote" };
+  // A sell copies the leader's exit; a high price impact is reported but not a reason to keep holding.
+  const { route, data } = routeOf(state, p.c.vault, "sell", amount, q.minOut);
+  const ix = buildExecuteSell({ c: p.c, executor: p.key.publicKey, mint: p.mint, signal: await signalId(p.signature), signalTs: p.signalTs, shareBps: p.shareBps, minOut: q.minOut, positionPayer: pos.payer, swapProgram: CPMM.devnet.programId, route, routeData: data });
+  return send(p, [ix], p.c.wsolAta, (before, after) => after - before >= q.minOut);
+}
+
+/** Simulate (and check the account that must grow), then send. */
+async function send(p: Args, ixs: ReturnType<typeof buildExecuteBuy>[], watch: PublicKey, grew: (before: bigint, after: bigint) => boolean): Promise<Result> {
+  const { value: bh } = await rpc<{ value: { blockhash: string } }>(p.network, "getLatestBlockhash", [{ commitment: "confirmed" }]);
+  const msg = new TransactionMessage({
+    payerKey: p.key.publicKey, recentBlockhash: bh.blockhash,
+    instructions: [ComputeBudgetProgram.setComputeUnitLimit({ units: CU_LIMIT }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY_MICRO_LAMPORTS }), ...ixs],
+  }).compileToV0Message();
+  const tx = new VersionedTransaction(msg);
+  tx.sign([p.key]);
+  let raw: Uint8Array;
+  try { raw = tx.serialize(); } catch { return { status: "SKIPPED", reason: "transaction too large" }; }
+  const b64 = Buffer.from(raw).toString("base64");
+  const amt = (a: { data: [string, string] } | null | undefined) => (a && a.data[0] ? AccountLayout.decode(Buffer.from(a.data[0], "base64")).amount : 0n);
+  const before = await rpc<{ value: ({ data: [string, string] } | null)[] }>(p.network, "getMultipleAccounts", [[watch.toBase58()], { encoding: "base64", commitment: "confirmed" }]);
+  const sim = await rpc<{ value: { err: unknown; accounts: ({ data: [string, string] } | null)[] | null } }>(p.network, "simulateTransaction", [b64, { encoding: "base64", commitment: "confirmed", accounts: { encoding: "base64", addresses: [watch.toBase58()] } }]);
+  if (sim.value.err) return { status: "FAILED", reason: `simulation failed: ${JSON.stringify(sim.value.err).slice(0, 200)}` };
+  if (!grew(amt(before.value[0]), amt(sim.value.accounts?.[0]))) return { status: "FAILED", reason: "simulation refused: output below the minimum" };
+  const signature = await rpc<string>(p.network, "sendTransaction", [b64, { encoding: "base64", skipPreflight: true, maxRetries: 3 }]);
+  return { status: "SENT", signature };
+}

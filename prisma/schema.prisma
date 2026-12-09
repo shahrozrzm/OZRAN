@@ -607,31 +607,38 @@ model CopyFollow {
   @@index([userId])
 }
 
-/// Automated copy-trading buys through a Swig smart wallet (docs/TRADING_VAULT_DESIGN.md, option 5a).
-/// The on-chain role is the real limit; this row only says the server may act on it, and with which smaller per-trade size.
+enum CopyAutomationKind {
+  SWIG // option 5a: buys only, through the user's Swig wallet
+  VAULT // option 5b: buys and sells, through the user's ozran-trading-vault (devnet)
+}
+
+/// Automated copy trading. SWIG: buys through a Swig smart wallet (docs/TRADING_VAULT_DESIGN.md, option 5a).
+/// VAULT: buys and sells through the user's trading vault (docs/AUTO_SELL_PLAN.md, 5b).
+/// The on-chain limits are the real limit; this row only says the server may act on them, and with which smaller per-trade size.
 model CopyAutomation {
-  id               String          @id @default(cuid())
+  id               String             @id @default(cuid())
   userId           String
-  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   network          Network
-  ownerWallet      String // the user's own wallet: root authority of the Swig wallet
-  swigAddress      String
-  walletAddress    String // where the Swig wallet holds SOL and tokens
+  kind             CopyAutomationKind @default(SWIG)
+  ownerWallet      String // the user's own wallet: root authority of the Swig wallet, or owner of the vault
+  swigAddress      String // SWIG: the Swig account. VAULT: the vault PDA
+  walletAddress    String // where SOL and tokens are held (SWIG: the Swig wallet; VAULT: the vault PDA)
   executor         String // OZRAN's executor public key granted the limited role
   dailyCapLamports BigInt // read back from the on-chain role when verified
   maxTradeLamports BigInt
-  maxImpactBps     Int             @default(300)
-  enabled          Boolean         @default(false)
+  maxImpactBps     Int                @default(300)
+  enabled          Boolean            @default(false)
   enabledAt        DateTime? // signals older than this are never copied
   expiresAt        DateTime? // the server stops on its own after this (the user turns it on again to continue)
   verifiedAt       DateTime?
   lastRunAt        DateTime?
-  lastError        String?         @db.VarChar(300)
+  lastError        String?            @db.VarChar(300)
   executions       CopyExecution[]
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
 
-  @@unique([userId, network])
+  @@unique([userId, network, kind])
   @@unique([swigAddress, network])
   @@index([enabled, network])
 }
@@ -651,6 +658,7 @@ model CopyExecution {
   automation      CopyAutomation      @relation(fields: [automationId], references: [id], onDelete: Cascade)
   leader          String
   signalSignature String
+  side            String              @default("buy") @db.VarChar(4)
   mint            String
   lamports        BigInt              @default(0)
   status          CopyExecutionStatus @default(PENDING)

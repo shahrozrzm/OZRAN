@@ -23,7 +23,7 @@ pub mod state;
 use errors::VaultError;
 use state::*;
 
-declare_id!("6gTobccQzyBQFSoEXSJK1NXz61rumfHj3fRHKSBskNp9");
+declare_id!("5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg");
 
 /// Programs a vault must never be allowed to call as a "swap": with the vault as signer, a direct call to any of
 /// them could move vault funds or change account authorities.
