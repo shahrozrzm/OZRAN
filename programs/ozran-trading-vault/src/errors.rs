@@ -48,4 +48,12 @@ pub enum VaultError {
     AccountTampered,
     #[msg("Receipt is too new to close")]
     ReceiptTooNew,
+    #[msg("Automated sells are off, or today's sell count is used up")]
+    SellsOff,
+    #[msg("Nothing to sell: no automated position for this token")]
+    NoPosition,
+    #[msg("Share must be between 1 and 10000 basis points")]
+    InvalidShare,
+    #[msg("The sale would return less than the owner's sell floor")]
+    FloorNotMet,
 }

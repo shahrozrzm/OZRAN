@@ -228,3 +228,14 @@ in the form); 5 sells per day by default; devnet deploy with the launchpad's dep
   - the program is tested natively (host build) calling the real CPMM binary. The on-chain (SBF) build is compiled in
     CI but runs on a cluster only from S4;
   - classic SPL tokens only.
+- **S3 (done):** `execute_sell`, with the same pre and post checks as a buy. Tests (real CPMM):
+  - sells follow the leader's share (50%, then a full exit);
+  - tokens the owner deposited by hand are never sold;
+  - a full exit closes the position and returns its rent to the payer;
+  - replay refused; no position, an invalid share or a stale signal refused;
+  - hostile routes revert: selling more than the share (`OverSpent`), proceeds sent to the executor (`MinOutNotMet`);
+  - the sell floor refuses a sale below it (`FloorNotMet`) and lets one above it through;
+  - the daily sell count and sells-off are enforced, and the count resets on a new day;
+  - `close_vault` is refused while a position is open.
+
+  Totals: 7 unit + 7 program + 7 real-CPMM tests.

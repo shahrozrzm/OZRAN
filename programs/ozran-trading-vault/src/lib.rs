@@ -8,7 +8,7 @@
 //! The admin of a config has stop-only powers (pause every vault of the config, revoke an executor key). No
 //! instruction lets the admin or the executor move funds out of a vault.
 //!
-//! Status: stage S2 (vault, withdraw, policy, executor, pause, automated buys). NOT AUDITED. Devnet only until an independent audit.
+//! Status: stage S3 (vault, withdraw, policy, executor, pause, automated buys and sells). NOT AUDITED. Devnet only until an independent audit.
 
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::{instruction::{AccountMeta, Instruction}, program::invoke_signed};
@@ -47,6 +47,17 @@ pub struct BuyArgs {
     /// Fewest tokens the swap must deliver to the vault.
     pub min_out: u64,
     /// Instruction data for the swap program (its accounts are the remaining accounts, in order).
+    pub route_data: Vec<u8>,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+pub struct SellArgs {
+    pub signal: [u8; 32],
+    pub signal_ts: i64,
+    /// Share of the automated position to sell (the leader's sold share), 1..=10000.
+    pub share_bps: u16,
+    /// Fewest lamports (WSOL) the sale must return to the vault.
+    pub min_out: u64,
     pub route_data: Vec<u8>,
 }
 
@@ -265,6 +276,60 @@ pub mod ozran_trading_vault {
         Ok(())
     }
 
+    /// Executor: sell part or all of an automated position for WSOL, within the owner's limits.
+    /// Only tokens bought by automation can be sold; the sale must return at least `min_out` and, when the owner set
+    /// a sell floor, at least that share of what the sold part cost.
+    pub fn execute_sell<'info>(ctx: Context<'_, '_, 'info, 'info, ExecuteSell<'info>>, args: SellArgs) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let a = &ctx.accounts;
+        check_executor(&a.config, &a.vault, &a.executor.key(), args.signal_ts, now)?;
+        require!(a.config.is_swap_program(&a.swap_program.key()), VaultError::NotSwapProgram);
+        let (day_start, reset) = math::roll_day(a.vault.day_start, now);
+        let sells_today = if reset { 0 } else { a.vault.sells_today };
+        require!(a.vault.policy.allow_sells && sells_today < a.vault.policy.daily_sell_count, VaultError::SellsOff);
+        require!(args.min_out > 0, VaultError::ZeroAmount);
+        let (amount_in, reduce) = math::sell_amount(a.position.amount, args.share_bps, a.vault_token.amount)?;
+        let cost_of_sold = math::pro_rata(a.position.cost, amount_in.min(a.position.amount), a.position.amount)?;
+        let floor = math::floor_out(cost_of_sold, a.vault.policy.sell_floor_bps);
+
+        let vault_key = a.vault.key();
+        let (wsol_key, token_key, wsol_mint, token_mint) = (a.vault_wsol.key(), a.vault_token.key(), a.wsol_mint.key(), a.token_mint.key());
+        guard::fence(ctx.remaining_accounts, &vault_key, [&wsol_key, &token_key])?;
+        let (wsol_before, token_before) = (a.vault_wsol.amount, a.vault_token.amount);
+
+        let (config, owner, bump) = (a.vault.config, a.vault.owner, a.vault.bump);
+        let seeds: &[&[u8]] = &[VAULT_SEED, config.as_ref(), owner.as_ref(), &[bump]];
+        swap_cpi(&a.swap_program.to_account_info(), &a.vault.to_account_info(), ctx.remaining_accounts, args.route_data, seeds)?;
+
+        let wsol_after = guard::after(&ctx.accounts.vault_wsol.to_account_info(), &vault_key, &wsol_mint)?;
+        let token_after = guard::after(&ctx.accounts.vault_token.to_account_info(), &vault_key, &token_mint)?;
+        let sold = token_before.checked_sub(token_after).ok_or(VaultError::AccountTampered)?;
+        require!(sold <= amount_in, VaultError::OverSpent);
+        let received = wsol_after.checked_sub(wsol_before).ok_or(VaultError::AccountTampered)?;
+        require!(received >= args.min_out, VaultError::MinOutNotMet);
+        require!(received >= floor, VaultError::FloorNotMet);
+
+        ctx.accounts.receipt.set_inner(Receipt { vault: vault_key, payer: ctx.accounts.executor.key(), created_ts: now, bump: ctx.bumps.receipt });
+        let p = &mut ctx.accounts.position;
+        let cost_reduce = math::pro_rata(p.cost, reduce, p.amount)?;
+        p.amount = p.amount.checked_sub(reduce).ok_or(VaultError::MathOverflow)?;
+        p.cost = p.cost.checked_sub(cost_reduce).ok_or(VaultError::MathOverflow)?;
+        let closed = p.amount == 0;
+        let v = &mut ctx.accounts.vault;
+        v.day_start = day_start;
+        if reset {
+            v.bought_today = 0;
+        }
+        v.sells_today = sells_today.checked_add(1).ok_or(VaultError::MathOverflow)?;
+        v.executions = v.executions.checked_add(1).ok_or(VaultError::MathOverflow)?;
+        if closed {
+            v.open_positions = v.open_positions.saturating_sub(1);
+            ctx.accounts.position.close(ctx.accounts.position_payer.to_account_info())?;
+        }
+        emit!(Sold { vault: vault_key, mint: token_mint, signal: args.signal, sold, received, closed });
+        Ok(())
+    }
+
     /// Anyone: close a receipt older than two days; its rent goes back to whoever paid it. Safe because signals
     /// older than two minutes are refused anyway.
     pub fn close_receipt(ctx: Context<CloseReceipt>) -> Result<()> {
@@ -373,6 +438,36 @@ pub struct ExecuteBuy<'info> {
 }
 
 #[derive(Accounts)]
+#[instruction(args: SellArgs)]
+pub struct ExecuteSell<'info> {
+    #[account(mut)]
+    pub executor: Signer<'info>,
+    pub config: Account<'info, Config>,
+    #[account(mut, has_one = config)]
+    pub vault: Account<'info, Vault>,
+    #[account(init, payer = executor, space = 8 + Receipt::INIT_SPACE, seeds = [RECEIPT_SEED, vault.key().as_ref(), &args.signal], bump)]
+    pub receipt: Account<'info, Receipt>,
+    #[account(mut, seeds = [POSITION_SEED, vault.key().as_ref(), token_mint.key().as_ref()], bump = position.bump,
+        constraint = position.vault == vault.key() && position.mint == token_mint.key() @ VaultError::NoPosition)]
+    pub position: Account<'info, Position>,
+    /// CHECK: receives the position's rent when a full exit closes it; must be who paid it.
+    #[account(mut, address = position.payer)]
+    pub position_payer: UncheckedAccount<'info>,
+    #[account(address = config.wsol_mint)]
+    pub wsol_mint: Account<'info, SplMint>,
+    pub token_mint: Account<'info, SplMint>,
+    #[account(mut, associated_token::mint = wsol_mint, associated_token::authority = vault, associated_token::token_program = token_program)]
+    pub vault_wsol: Account<'info, SplTokenAccount>,
+    #[account(mut, associated_token::mint = token_mint, associated_token::authority = vault, associated_token::token_program = token_program)]
+    pub vault_token: Account<'info, SplTokenAccount>,
+    /// CHECK: must be one of the config's swap programs (checked in the handler).
+    #[account(executable)]
+    pub swap_program: UncheckedAccount<'info>,
+    pub token_program: Program<'info, Token>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
 pub struct CloseReceipt<'info> {
     /// CHECK: receives the rent; must be the receipt's payer.
     #[account(mut)]
@@ -407,3 +502,5 @@ pub struct Withdrawn { pub vault: Pubkey, pub mint: Pubkey, pub amount: u64 }
 pub struct VaultClosed { pub vault: Pubkey }
 #[event]
 pub struct Bought { pub vault: Pubkey, pub mint: Pubkey, pub signal: [u8; 32], pub spent: u64, pub received: u64 }
+#[event]
+pub struct Sold { pub vault: Pubkey, pub mint: Pubkey, pub signal: [u8; 32], pub sold: u64, pub received: u64, pub closed: bool }

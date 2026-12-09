@@ -42,6 +42,34 @@ pub fn is_fresh(signal_ts: i64, now: i64) -> bool {
     now.checked_sub(signal_ts).is_some_and(|d| d.abs() <= MAX_SIGNAL_AGE_SECONDS)
 }
 
+/// What a sell of `share_bps` of a position takes from the vault, and how much of the position it closes.
+/// Returns `(amount_in, position_reduction)`. A full exit (10000) closes the whole position even when the owner
+/// has withdrawn some of its tokens; the sale is then capped at what the vault still holds.
+pub fn sell_amount(position_amount: u64, share_bps: u16, vault_balance: u64) -> Result<(u64, u64)> {
+    require!((1..=10_000).contains(&share_bps), VaultError::InvalidShare);
+    require!(position_amount > 0, VaultError::NoPosition);
+    let target = if share_bps == 10_000 {
+        position_amount
+    } else {
+        ((position_amount as u128) * (share_bps as u128) / 10_000) as u64
+    };
+    let amount_in = target.min(vault_balance);
+    require!(amount_in > 0, VaultError::NoPosition);
+    let reduce = if share_bps == 10_000 { position_amount } else { amount_in };
+    Ok((amount_in, reduce))
+}
+
+/// `cost × part / whole`, rounded down. Used for the cost share of a partial sale.
+pub fn pro_rata(cost: u64, part: u64, whole: u64) -> Result<u64> {
+    require!(whole > 0 && part <= whole, VaultError::MathOverflow);
+    Ok(((cost as u128) * (part as u128) / (whole as u128)) as u64)
+}
+
+/// Lamports a sale must return under the owner's floor (0 when the floor is off).
+pub fn floor_out(cost_of_sold: u64, floor_bps: u16) -> u64 {
+    ((cost_of_sold as u128) * (floor_bps as u128) / 10_000) as u64
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -91,6 +119,34 @@ mod tests {
         assert!(!is_fresh(NOW + MAX_SIGNAL_AGE_SECONDS + 1, NOW));
         assert!(!is_fresh(i64::MIN, NOW));
         assert!(!is_fresh(i64::MAX, NOW));
+    }
+
+    #[test]
+    fn sell_sizing() {
+        assert_eq!(sell_amount(1_000, 5_000, 1_000).unwrap(), (500, 500));
+        assert_eq!(sell_amount(1_000, 10_000, 1_000).unwrap(), (1_000, 1_000));
+        // Owner withdrew 400: half is still 500 of the position but only 600 are there; a full exit closes it all.
+        assert_eq!(sell_amount(1_000, 5_000, 600).unwrap(), (500, 500));
+        assert_eq!(sell_amount(1_000, 10_000, 600).unwrap(), (600, 1_000));
+        // Owner deposited extra tokens by hand: never sold.
+        assert_eq!(sell_amount(1_000, 10_000, 5_000).unwrap(), (1_000, 1_000));
+        assert!(sell_amount(1_000, 0, 1_000).is_err());
+        assert!(sell_amount(1_000, 10_001, 1_000).is_err());
+        assert!(sell_amount(0, 5_000, 1_000).is_err());
+        assert!(sell_amount(1, 1, 1_000).is_err()); // rounds to nothing
+        assert!(sell_amount(1_000, 10_000, 0).is_err());
+        assert_eq!(sell_amount(u64::MAX, 9_999, u64::MAX).unwrap().0, ((u64::MAX as u128) * 9_999 / 10_000) as u64);
+    }
+
+    #[test]
+    fn cost_and_floor() {
+        assert_eq!(pro_rata(300, 1, 3).unwrap(), 100);
+        assert_eq!(pro_rata(u64::MAX, u64::MAX, u64::MAX).unwrap(), u64::MAX);
+        assert!(pro_rata(1, 2, 1).is_err());
+        assert!(pro_rata(1, 0, 0).is_err());
+        assert_eq!(floor_out(1_000, 0), 0);
+        assert_eq!(floor_out(1_000, 5_000), 500);
+        assert_eq!(floor_out(u64::MAX, 10_000), u64::MAX);
     }
 
     #[test]

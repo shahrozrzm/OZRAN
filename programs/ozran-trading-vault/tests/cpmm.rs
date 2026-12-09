@@ -9,7 +9,7 @@ use anchor_spl::token::spl_token;
 use base64::Engine;
 use ozran_trading_vault::errors::VaultError as E;
 use ozran_trading_vault::state::*;
-use ozran_trading_vault::{accounts as acc, instruction as ix, BuyArgs, ID};
+use ozran_trading_vault::{accounts as acc, instruction as ix, BuyArgs, SellArgs, ID};
 use solana_program_test::{processor, BanksClientError, ProgramTest, ProgramTestBanksClientExt, ProgramTestContext};
 use solana_sdk::{
     account::Account, account_info::AccountInfo, clock::Clock, entrypoint::ProgramResult, instruction::AccountMeta,
@@ -404,4 +404,180 @@ async fn receipts_close_after_two_days_only() {
     // Re-sending the old signal is still refused (stale), so closing never enables a replay.
     let r = send(&mut ctx, &buy_ix(&e, &e.pool, &b), &[&e.exec]).await;
     assert_eq!(code(r), ours(E::StaleSignal));
+}
+
+/// CPMM accounts for `owner` selling `mint` for WSOL.
+fn sell_accounts(owner: &Pubkey, pool: &Pool, mint: &Pubkey, out_override: Option<Pubkey>) -> Vec<AccountMeta> {
+    let (input, output) = (get_associated_token_address(owner, mint), out_override.unwrap_or(get_associated_token_address(owner, &WSOL)));
+    vec![
+        AccountMeta::new_readonly(*owner, false), AccountMeta::new_readonly(cpmm_auth(), false), AccountMeta::new_readonly(CPMM_CONFIG, false),
+        AccountMeta::new(pool.address, false), AccountMeta::new(input, false), AccountMeta::new(output, false),
+        AccountMeta::new(pool.vault(mint), false), AccountMeta::new(pool.vault(&WSOL), false),
+        AccountMeta::new_readonly(spl_token::ID, false), AccountMeta::new_readonly(spl_token::ID, false),
+        AccountMeta::new_readonly(*mint, false), AccountMeta::new_readonly(WSOL, false), AccountMeta::new(pool.observation, false),
+    ]
+}
+
+struct Sell { signal: [u8; 32], signal_ts: i64, share_bps: u16, min_out: u64, route_amount: Option<u64>, out_override: Option<Pubkey> }
+fn sell(n: u8, ts: i64, share_bps: u16) -> Sell { Sell { signal: [n; 32], signal_ts: ts, share_bps, min_out: 1, route_amount: None, out_override: None } }
+
+async fn sell_ix(ctx: &mut ProgramTestContext, e: &Env, s: &Sell) -> Instruction {
+    let v = e.vault;
+    let pos = position_pda(&v, &e.mint);
+    let payer = match ctx.banks_client.get_account(pos).await.unwrap() {
+        Some(_) => fetch::<Position>(ctx, &pos).await.payer,
+        None => e.exec.pubkey(),
+    };
+    // What the program will sell (it recomputes this itself; the route must not ask for more).
+    let amount = match ctx.banks_client.get_account(pos).await.unwrap() {
+        Some(_) => {
+            let p: Position = fetch(ctx, &pos).await;
+            let bal = balance(ctx, &get_associated_token_address(&v, &e.mint)).await;
+            ozran_trading_vault::math::sell_amount(p.amount, s.share_bps, bal).map(|x| x.0).unwrap_or(1)
+        }
+        None => 1,
+    };
+    let mut accounts = acc::ExecuteSell {
+        executor: e.exec.pubkey(), config: e.config, vault: v, receipt: receipt_pda(&v, &s.signal), position: pos, position_payer: payer,
+        wsol_mint: WSOL, token_mint: e.mint, vault_wsol: get_associated_token_address(&v, &WSOL),
+        vault_token: get_associated_token_address(&v, &e.mint), swap_program: CPMM, token_program: spl_token::ID, system_program: system_program::ID,
+    }.to_account_metas(None);
+    accounts.extend(sell_accounts(&v, &e.pool, &e.mint, s.out_override));
+    Instruction {
+        program_id: ID, accounts,
+        data: ix::ExecuteSell { args: SellArgs { signal: s.signal, signal_ts: s.signal_ts, share_bps: s.share_bps, min_out: s.min_out,
+            route_data: swap_data(s.route_amount.unwrap_or(amount), 1) } }.data(),
+    }
+}
+
+async fn set_policy(ctx: &mut ProgramTestContext, e: &Env, p: Policy) {
+    let o = e.owner.pubkey();
+    let i = Instruction { program_id: ID, accounts: acc::OwnerOnly { owner: o, vault: e.vault, config: e.config }.to_account_metas(None), data: ix::SetPolicy { policy: p }.data() };
+    send(ctx, &[i], &[&e.owner]).await.unwrap();
+}
+
+#[tokio::test]
+async fn sells_follow_the_leader_share_and_close_the_position() {
+    if !ready() { return; }
+    let (mut ctx, e) = setup().await;
+    let now = T0 + 60;
+    let (vw, vt) = (get_associated_token_address(&e.vault, &WSOL), get_associated_token_address(&e.vault, &e.mint));
+    send(&mut ctx, &buy_ix(&e, &e.pool, &Buy::new(&e, 1, now)), &[&e.exec]).await.unwrap();
+    send(&mut ctx, &buy_ix(&e, &e.pool, &Buy::new(&e, 2, now)), &[&e.exec]).await.unwrap();
+    let p0: Position = fetch(&mut ctx, &position_pda(&e.vault, &e.mint)).await;
+    // The owner also deposits tokens by hand; automation must never sell those.
+    let manual = 7_777_000u64;
+    let t = spl_token::instruction::transfer(&spl_token::ID, &get_associated_token_address(&e.creator.pubkey(), &e.mint), &vt, &e.creator.pubkey(), &[], manual).unwrap();
+    send(&mut ctx, &[t], &[&e.creator]).await.unwrap();
+
+    // Leader sells 50%.
+    let w0 = balance(&mut ctx, &vw).await;
+    let i = sell_ix(&mut ctx, &e, &sell(10, now, 5_000)).await;
+    send(&mut ctx, &[i], &[&e.exec]).await.unwrap();
+    let p1: Position = fetch(&mut ctx, &position_pda(&e.vault, &e.mint)).await;
+    assert_eq!(p1.amount, p0.amount - p0.amount / 2);
+    assert_eq!(p1.cost, p0.cost - p0.cost / 2);
+    assert!(balance(&mut ctx, &vw).await > w0);
+    let v: Vault = fetch(&mut ctx, &e.vault).await;
+    assert_eq!((v.sells_today, v.open_positions), (1, 1));
+
+    // Replay of the sell signal is refused.
+    let i = sell_ix(&mut ctx, &e, &sell(10, now, 5_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), Some(ACCOUNT_ALREADY_IN_USE));
+
+    // Leader exits: the rest of the position is sold, the hand-deposited tokens stay, the position closes and its
+    // rent goes back to the executor that paid it.
+    let exec_before = ctx.banks_client.get_balance(e.exec.pubkey()).await.unwrap();
+    let i = sell_ix(&mut ctx, &e, &sell(11, now, 10_000)).await;
+    send(&mut ctx, &[i], &[&e.exec]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &vt).await, manual);
+    assert!(ctx.banks_client.get_account(position_pda(&e.vault, &e.mint)).await.unwrap().is_none());
+    assert!(ctx.banks_client.get_balance(e.exec.pubkey()).await.unwrap() > exec_before - 10_000_000); // rent came back, minus receipt
+    assert_eq!(fetch::<Vault>(&mut ctx, &e.vault).await.open_positions, 0);
+
+    // Nothing left to sell: the next sell signal fails (no position).
+    let i = sell_ix(&mut ctx, &e, &sell(12, now, 10_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), Some(3012)); // AccountNotInitialized: no position
+    assert_eq!(balance(&mut ctx, &vt).await, manual);
+}
+
+#[tokio::test]
+async fn sell_refusals_and_hostile_routes() {
+    if !ready() { return; }
+    let (mut ctx, e) = setup().await;
+    let now = T0 + 60;
+    let vt = get_associated_token_address(&e.vault, &e.mint);
+    send(&mut ctx, &buy_ix(&e, &e.pool, &Buy::new(&e, 1, now)), &[&e.exec]).await.unwrap();
+    let held = balance(&mut ctx, &vt).await;
+
+    for bad in [0u16, 10_001] {
+        let i = sell_ix(&mut ctx, &e, &sell(20, now, bad)).await;
+        assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::InvalidShare));
+    }
+    let mut s = sell(20, now - 121, 5_000);
+    let i = sell_ix(&mut ctx, &e, &s).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::StaleSignal));
+    // Route asks to sell more than the share.
+    s = sell(20, now, 5_000);
+    s.route_amount = Some(held);
+    let i = sell_ix(&mut ctx, &e, &s).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::OverSpent));
+    // Proceeds sent to the executor instead of the vault.
+    send(&mut ctx, &[create_ata(&e.exec.pubkey(), &e.exec.pubkey(), &WSOL)], &[&e.exec]).await.unwrap();
+    s = sell(20, now, 5_000);
+    s.out_override = Some(get_associated_token_address(&e.exec.pubkey(), &WSOL));
+    let i = sell_ix(&mut ctx, &e, &s).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::MinOutNotMet));
+    s = sell(20, now, 5_000);
+    s.min_out = u64::MAX;
+    let i = sell_ix(&mut ctx, &e, &s).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::MinOutNotMet));
+
+    // Sell floor 100%: selling right after buying returns less than the cost (fees), so it is refused.
+    let mut p = policy(now);
+    p.sell_floor_bps = 10_000;
+    set_policy(&mut ctx, &e, p).await;
+    let i = sell_ix(&mut ctx, &e, &sell(20, now, 5_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::FloorNotMet));
+    // A 50% floor lets it through.
+    p.sell_floor_bps = 5_000;
+    set_policy(&mut ctx, &e, p).await;
+    let i = sell_ix(&mut ctx, &e, &sell(21, now, 2_000)).await;
+    send(&mut ctx, &[i], &[&e.exec]).await.unwrap();
+
+    // Daily sell count: 1 allowed, the second is refused; sells off is refused.
+    p.sell_floor_bps = 0;
+    p.daily_sell_count = 1;
+    set_policy(&mut ctx, &e, p).await;
+    let i = sell_ix(&mut ctx, &e, &sell(22, now, 2_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::SellsOff));
+    p.allow_sells = false;
+    p.daily_sell_count = 0;
+    set_policy(&mut ctx, &e, p).await;
+    set_time(&mut ctx, now + 86_400).await;
+    let i = sell_ix(&mut ctx, &e, &sell(23, now + 86_400, 2_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::SellsOff));
+    // With sells back on, the new day allows a sell again.
+    p.allow_sells = true;
+    p.daily_sell_count = 1;
+    p.expires_at = now + 86_400 + 7 * 86_400;
+    let o = e.owner.pubkey();
+    let i = Instruction { program_id: ID, accounts: acc::OwnerOnly { owner: o, vault: e.vault, config: e.config }.to_account_metas(None), data: ix::SetPolicy { policy: p }.data() };
+    send(&mut ctx, &[i], &[&e.owner]).await.unwrap();
+    let i = sell_ix(&mut ctx, &e, &sell(24, now + 86_400, 2_000)).await;
+    send(&mut ctx, &[i], &[&e.exec]).await.unwrap();
+}
+
+#[tokio::test]
+async fn close_vault_needs_positions_closed() {
+    if !ready() { return; }
+    let (mut ctx, e) = setup().await;
+    let now = T0 + 60;
+    send(&mut ctx, &buy_ix(&e, &e.pool, &Buy::new(&e, 1, now)), &[&e.exec]).await.unwrap();
+    let o = e.owner.pubkey();
+    let close = Instruction { program_id: ID, accounts: acc::CloseVault { owner: o, vault: e.vault }.to_account_metas(None), data: ix::CloseVault {}.data() };
+    assert_eq!(code(send(&mut ctx, std::slice::from_ref(&close), &[&e.owner]).await), ours(E::OpenPositions));
+    let i = sell_ix(&mut ctx, &e, &sell(2, now, 10_000)).await;
+    send(&mut ctx, &[i], &[&e.exec]).await.unwrap();
+    send(&mut ctx, &[close], &[&e.owner]).await.unwrap();
 }
