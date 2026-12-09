@@ -233,9 +233,8 @@ equals the funded size, rent-exempt).
 - Devnet simulation (2026-12-07): 6 creation cases succeed with the exact 0.05 SOL fee (see section 1).
 - Vitest 132 passed, 1 skipped; Playwright 145 passed.
 
-**Pending:** the real devnet run. The devnet RPC faucet is closed, so the throwaway wallet
-`H8aUvGYQRtWvJdUGE7RQ4PcHXRHmqq8SmkuNBX4qnqxj` needs ~0.5 devnet SOL from https://faucet.solana.com. Then
-`npx tsx scripts/devnet-evidence.mts <keypair>` and the signatures go into `docs/EVIDENCE.md`.
+**Devnet run done 2026-12-09:** `scripts/devnet-evidence.mts`, paid by the devnet deployer through the `Devnet evidence`
+workflow. 25 checks PASS; the signatures are in `docs/EVIDENCE.md`. The mainnet proof (M5, M6) is still the owner's.
 
 **Limitations**
 - Mint more always mints to the creator's own account (no other recipient), by design.
@@ -304,8 +303,8 @@ Tests (all run 2026-12-09): `cargo test -p ozran-launchpad` 8 unit + 15 program 
 `tests/unit/launchpad-program.test.ts` 8 passed (new fixtures); full Vitest 142 passed, 1 skipped; tsc, eslint (1 pre-existing
 warning), i18n clean.
 
-Remaining: the devnet program must be redeployed by the workflow (needs the two devnet keypair secrets) and a real
-devnet sale run end to end; that evidence goes in `docs/EVIDENCE.md`. **L1 (upgrade authority) and L9 (independent
+Devnet: the program is redeployed, and a full sale lifecycle ran end to end on 2026-12-09 (18 checks PASS, signatures in
+`docs/EVIDENCE.md`). **L1 (upgrade authority) and L9 (independent
 audit) are still open; mainnet sales stay disabled.**
 
 ### Phase 4 — Trading vault design (written 2026-12-09; waiting for approval)

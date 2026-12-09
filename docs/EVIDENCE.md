@@ -17,7 +17,20 @@ never counted as proof that a feature works with real funds. Read any entry with
 | Date | What | Signature | Checked |
 |---|---|---|---|
 | 2026-12-04 | SPL + Metaplex token creation | `4fcA8kyjvuoHmipLXjvfvwjMVWPX3G9R2FSZnfGeBRBp8PbvkX4Rm21skyZp1zAdakyecPjrhqvc4BndVGwibuiB` | success, but **paid by the treasury wallet itself: no fee charged.** Proves creation, not fee collection |
-| pending | `scripts/devnet-evidence.mts` run: SPL + Token-2022 create, mint more, make immutable, revoke, refused mint | — | waiting for devnet SOL in `H8aUvGYQRtWvJdUGE7RQ4PcHXRHmqq8SmkuNBX4qnqxj` |
+| 2026-12-09 | `scripts/devnet-evidence.mts` (run [48419444410](https://github.com/shahrozrzm/OZRAN/actions/runs/48419444410)), paid by the devnet deployer: 25 checks PASS | see below | every check read back from the chain |
+
+Token run 2026-12-09 (wallet `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK`; treasury `Er6D2qSJ…` received exactly 0.05 SOL in each creation transaction):
+
+| Step | Signature |
+|---|---|
+| SPL create `3o1BqEmd…` (fee 0.05 SOL to the treasury) | `5TfMRbsZ6S4W7G6GgyNLksRRCH6k5me2uKTksdRkfnEKqsm1sdEJrmE2WjdwYDZvwQoMHfDpi8Np8htWmtM3B8Pd` |
+| SPL mint more 500 (supply +500 exactly) | `477Xvo2sJDSZXcYdn9vR26GLa6fAfUgFwuZWRp7d9PSzpWAs7tLtdh5bZPP6S2RPdbYFTJBCPECanExwVuQjw2Bn` |
+| SPL make metadata immutable | `3LnHZfvpGV6gPi7yyX6v7DkHEBLJmyYSSj4nhCns1qbEPeC2yAqzaaRJqdhZZPL3yhVQr2NPBA4363PrcWGKdBDF` |
+| SPL revoke mint authority (a later mint is refused) | `41UEPvBJK34TNLTJb2n2FotVASW8em3qdh8FTTTRLEtXeWwtykh94i2Zf2kmX2qEgtNY2aegSZk2DKeubTNJDJEg` |
+| Token-2022 create `9J6BkXuu…` (fee 0.05 SOL; size equals funded size; pointer to itself) | `3EXrtp7JPp42yxDfzaw2zXeGCo6yQ4PmEqRDeg24UVTc2AUNTuWFNB2vY1WBCPZxq141H4k7zLSXRs5tmH8ofRwu` |
+| Token-2022 mint more 500 | `56ru2nb4bqLuANLfa3CpKL5UM97mNVfCZD9KcQgmNTBb3Uox3iwqcrzG5dSEn2x6XVBGGfg2kcdXkvJX35D6Q3iD` |
+| Token-2022 make immutable (pointer authority removed) | `dQjccRt98fQF29zoaeti7zQA45SShj13988WFydqGfT56jxk3rC7UXkZy9fdtVg82vtk1yYCsYy9Q8xXDz7kzKu` |
+| Token-2022 revoke mint authority (a later mint is refused) | `4SzcTdgPasruQ2UXZ3WRBS6sMF1qYpNFgmK2AbX99d4s6ZgSAVbVa5YdaZm2aahCfduV26GmqgeFQN3fxrdecnak` |
 
 ## Mainnet transactions
 
@@ -45,5 +58,37 @@ These are made by the owner with their own wallet and small amounts; OZRAN never
   `Instruction: SetPaused` / `Instruction: CloseContribution` and fail with `AccountNotInitialized` (3012) on `sale`,
   i.e. the deployed program has the new instructions and refuses a fake sale. The previous version would fail with
   `InstructionFallbackNotFound`.
-- **Not yet done:** a real end-to-end devnet sale (create → contribute → pause/resume → finalize → claim → sweep → close)
-  with signatures. Needs a funded devnet wallet and a classic-SPL test token.
+- **End-to-end devnet sale, 2026-12-09:** workflow `Devnet evidence` (mode=launchpad), run
+  [48420568256](https://github.com/shahrozrzm/OZRAN/actions/runs/48420568256), script `scripts/launchpad-devnet-e2e.ts`.
+  **18 checks PASS, "E2E OK".** Creator and guardian: the devnet deployer. Contributor and treasury: throwaway keys
+  made in the run (their SOL was returned). Token `AS8fsnY2n2BUBASBKKKtqSGMD1a8vsjM8RGAsATyWMQi`.
+  - Sale A `38Uw4vjS9M3pGEi85RJSWiMxEvyPLiQ6MmWQc9m5wnNL` (succeeds): 50,000 tokens deposited; 0.03 SOL raised.
+    The program refused: a contribution while paused (`ContributionsPaused`), a pause by a stranger (`NotGuardian`), an
+    early finalize (`StillRunning`), a second claim (`NothingToClaim`) and a sweep with nothing stray (`NothingToSweep`).
+    Finalize sent exactly 0.03 SOL to the treasury and the 20,000 unsold tokens back to the creator. The contributor
+    claimed 30,000 tokens. A stray 1,000 tokens sent into the vault were swept back exactly.
+  - Sale B `3tbMW33pfy1umVKqgksAVhLgf8Y33kPaaQU8HsHhqnBN` (cancelled): a stranger could not cancel; the creator
+    cancelled below the soft cap. The contributor was refunded 0.01 SOL and a second refund was refused
+    (`AlreadyRefunded`). The creator reclaimed the 50,000 deposited tokens.
+
+| Step | Transaction |
+|---|---|
+| token + fund contributor | [`3kMcHcBJ…`](https://explorer.solana.com/tx/3kMcHcBJ6Jzqb6A8dr32iitn5EWiD59qAL6aNdMDahvgUjuT6rvGGF4wiZVuHer9XrHcuFtDwqxsQsjnAuhGsYwh?cluster=devnet) |
+| A create sale (deposits 50,000 tokens) | [`4yY2gmNs…`](https://explorer.solana.com/tx/4yY2gmNsuUw7JuLwx1DAXgiMoxThJ57cJ52rnjzaZdoYMRy7CSQZuDEh6EkXpCjaYvHN54fU8vRUDsice9EJR7Q?cluster=devnet) |
+| A contribute 0.02 SOL | [`5u1rWwDx…`](https://explorer.solana.com/tx/5u1rWwDxg3z8nbZm8iFVF8phBkTKLVrLGq9tJ1KGr7dAcJf3fPWUbGZWjpH1h1SbB1RNoXnb2h8NYZBdXHBr7y9P?cluster=devnet) |
+| A guardian pause | [`m9z1K3eJ…`](https://explorer.solana.com/tx/m9z1K3eJHdCo3g9gmUxNAZCC5r7mmMkjpHjKtdRks9Dq4R4jTnNzSzjs89krx9YmcPcCQVhDvmi4Q8jqZVMQXir?cluster=devnet) |
+| A guardian resume | [`Jt6VPHpi…`](https://explorer.solana.com/tx/Jt6VPHpi9u1H2o7MFpidMBHA2DjErfePwvHi6eMGB5tRFJ934Vwzgawx2B3mWKLJFXW66iasEQmaj38k9cTPm2p?cluster=devnet) |
+| A contribute 0.01 SOL | [`bbuJzVgM…`](https://explorer.solana.com/tx/bbuJzVgMFq8LaY358ajbvYqYtj6hwbigtEzQQ5Y1QG2V5o24iaCnDTBjhcdWdTeCH6HTspVjnNJvsopTc6yejzE?cluster=devnet) |
+| A finalize | [`2R8N3s12…`](https://explorer.solana.com/tx/2R8N3s12y2YXtx1ZZdEcrycafhVmwEgVJWMVkzJevz4voTNz2NAUyqMTee6qSbrGnwUrkFNVGhkD5ct1mxy2xyff?cluster=devnet) |
+| A claim | [`4J8c6bNC…`](https://explorer.solana.com/tx/4J8c6bNCH65oNdE6sHP3dbFFmRbQRZKGH3LtupFXcnNoxHwmqXrngwDzVxmkn5cxAAWq4QTARaS23RQmiVeFN2En?cluster=devnet) |
+| A stray 1,000 tokens sent into the vault | [`4Qk2uaVH…`](https://explorer.solana.com/tx/4Qk2uaVHyB6dVMCqQMpv2X8pyzHTjhVfEL5UkVyYm7sAt8u1z8ALqQRHgzGvzUH27F7C7nSVmVc87cAxFvFwLC1Z?cluster=devnet) |
+| A sweep stray tokens to the creator | [`MPexfK8o…`](https://explorer.solana.com/tx/MPexfK8ovZ9EqK4pk8Dy622o8rX3wdUEpnxTBG5b4CriQiWBLkyKq6DPQZmncoxaa4aiyoqefdzpJbeCfNweDK3?cluster=devnet) |
+| A close contribution record | [`xiy6D9sC…`](https://explorer.solana.com/tx/xiy6D9sCK7NET4bjxMixRnMFL6ph4nuwDFoQQYX6NWt1wRAo5ePECBDw1A5srcHmRsNTxSo3vUc1uG1XDLEggHa?cluster=devnet) |
+| B create sale | [`2ZPV3GFN…`](https://explorer.solana.com/tx/2ZPV3GFNC8Ps4SEm7V8VNCZbLNsRpWrdqz8LFXvtZ9T9HU3Zo862E4F1U1LoyBiRmxreSUV4YmHUm3TnfthMwsM9?cluster=devnet) |
+| B contribute 0.01 SOL | [`3tAUhHxK…`](https://explorer.solana.com/tx/3tAUhHxKe5JysKN9vHWduSxSfvNMgVoVPmpNRSfByWrx4Lw5meWKu9JHQArx8xARxqyLi1vpG1JeHkGSyVC7regR?cluster=devnet) |
+| B creator cancels (below soft cap) | [`Mtk4rZWB…`](https://explorer.solana.com/tx/Mtk4rZWBQsSRHZooSYSyjbnD9q4NGqEowapTF3aEJ65XLUZzUESJ1YVNucoVTiFzLam2g7v3yCtqyS9iufEt2pr?cluster=devnet) |
+| B refund | [`122NfvJs…`](https://explorer.solana.com/tx/122NfvJsJKJdkZcGdFm61wZMTBct2L3E2Sc1TDAuWbTbMoVp4tvoifg7f7YjLHRvZvz4znfGnYtyWw52KoKU2DyB?cluster=devnet) |
+| B creator reclaims the deposit | [`eMhejnps…`](https://explorer.solana.com/tx/eMhejnpsgDhki7dAWNhYCuggo1TNLuUu1MbAWPnp3xwzWSwwcQdp3kBjd7oNi2FUCgnJtBUSDFsRH9QBrWTuYaC?cluster=devnet) |
+| B close contribution record | [`3fv4h9Qz…`](https://explorer.solana.com/tx/3fv4h9Qzn8FTTXGCSgcQFqVCaY7zQ68pxJefHok56XVhAFzHP3Ugh73skF5HXRiHiSc9D7N1ijx6TG1ZVax1rgKr?cluster=devnet) |
+| return treasury wSOL | [`5Zb77Gvz…`](https://explorer.solana.com/tx/5Zb77GvzVP3u5bwwzXiHJRLwWLf48PCGP4bUnYgWQTX5tzMdVRfYc4faDUqJZyodfoWSRZcJGXZRhxA2GemSQxbu?cluster=devnet) |
+| return contributor SOL | [`3V4FpEW7…`](https://explorer.solana.com/tx/3V4FpEW7rW9jN6yMoADYcZ4Fva1y6sjZYT4Qeae7hXqVtPxjVmBCKmeCC8iHZXta6H1M5U4fZZWgLQGbf3651vyB?cluster=devnet) |

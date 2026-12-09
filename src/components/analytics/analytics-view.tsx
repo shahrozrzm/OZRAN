@@ -46,7 +46,7 @@ function MarketAnalytics() {
   const movers = [...withChange].sort((a, b) => b.change24h! - a.change24h!);
   const turnover = items.filter((x) => x.volume24h && x.marketCap && x.marketCap > 1e6).map((x) => ({ ...x, r: x.volume24h! / x.marketCap! })).sort((a, b) => b.r - a.r).slice(0, 8);
   const row = (x: MarketToken, v: React.ReactNode) => (
-    <Link key={x.id} href={`/app/market/${x.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-accent"><span className="truncate">{x.symbol}<span className="ms-2 text-xs text-fg-subtle">{x.name}</span></span><span className="tabular">{v}</span></Link>
+    <Link key={x.id} href={`/app/market/${x.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-accent"><span className="min-w-0 truncate">{x.symbol}<span className="ms-2 text-xs text-fg-subtle">{x.name}</span></span><span className="tabular shrink-0">{v}</span></Link>
   );
   return (
     <div className="grid grid-cols-1 gap-5">
