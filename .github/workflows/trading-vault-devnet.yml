@@ -66,7 +66,8 @@ jobs:
         if: inputs.mode != 'smoke'
         run: |
           cargo install solana-verify --locked
-          solana-verify build --library-name ozran_trading_vault
+          IMAGE="solanafoundation/solana-verifiable-build:$(grep -oP '^solana = "\K[^"]+' Cargo.toml)"
+          solana-verify build --library-name ozran_trading_vault --base-image "$IMAGE"
           echo "BUILT_HASH=$(solana-verify get-executable-hash target/deploy/ozran_trading_vault.so)" >> "$GITHUB_ENV"
       - name: Deploy to Devnet
         if: inputs.mode != 'smoke'

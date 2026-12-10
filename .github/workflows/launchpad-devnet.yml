@@ -48,7 +48,8 @@ jobs:
         run: cargo install solana-verify --locked
       - name: Build (verifiable, pinned toolchain)
         run: |
-          solana-verify build --library-name ozran_launchpad
+          IMAGE="solanafoundation/solana-verifiable-build:$(grep -oP '^solana = "\K[^"]+' Cargo.toml)"
+          solana-verify build --library-name ozran_launchpad --base-image "$IMAGE"
           echo "BUILT_HASH=$(solana-verify get-executable-hash target/deploy/ozran_launchpad.so)" >> "$GITHUB_ENV"
       - name: Deploy to Devnet
         if: env.HAS_KEYS == 'true'

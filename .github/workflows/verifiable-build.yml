@@ -57,7 +57,7 @@ jobs:
           if [ -n "$SOLANA" ]; then
             solana-verify build --library-name ${{ matrix.library }} --base-image "solanafoundation/solana-verifiable-build:$SOLANA"
           else
-            solana-verify build --library-name ${{ matrix.library }}
+            solana-verify build --library-name ${{ matrix.library }} --base-image "solanafoundation/solana-verifiable-build:$(grep -oP '^solana = "\K[^"]+' Cargo.toml)"
           fi
       - name: Compare with Devnet
         run: |
