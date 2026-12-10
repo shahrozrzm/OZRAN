@@ -1,0 +1,63 @@
+name: Browser matrix (Firefox, WebKit)
+
+# Runs the Playwright end-to-end suite in Firefox and in WebKit (the Safari engine, desktop and iPhone) against a
+# production build with a throwaway database. No secrets, no deployment, no blockchain transactions. It does not gate
+# the deploy; it reports cross-browser regressions.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/ozran-build]
+
+concurrency:
+  group: browser-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
+      APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      SESSION_SECRET: ci-only-not-a-real-secret-0123456789abcdef
+      NEXT_PUBLIC_DEFAULT_NETWORK: devnet
+      NEXT_PUBLIC_ENABLE_MAINNET: "true"
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ozran
+          POSTGRES_PASSWORD: ozran
+          POSTGRES_DB: ozran
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ozran" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Database
+        run: npx prisma migrate deploy
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: End-to-end tests (${{ matrix.browser }})
+        env:
+          E2E_BROWSERS: ${{ matrix.browser }}
+          E2E_SERVER_COMMAND: npm run build && npm run start
+        run: npx playwright test --trace off
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 14
