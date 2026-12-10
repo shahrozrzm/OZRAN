@@ -237,3 +237,22 @@ The executor and leader keys were made in the run and discarded; the database wa
   - live: 11/12 clean on the first run after deploy (one root re-render on `/fa`, consistent with a page cached from the previous deploy); 0 on two further runs.
 - **Tests:** `tests/unit/csp-report.test.ts` (6) and `tests/unit/trusted-types-boot.test.ts` (3).
   - Full suite: 43 files, 239 passed, 1 skipped (live S3).
+
+## 2026-12-10 — Copy bot, production executor on Devnet (owner test)
+
+The production executor was switched on for Devnet only (`COPY_AUTOMATION_NETWORKS=devnet`, `SWIG_EXECUTOR_KEY` set by
+the owner; executor `A8tL3QVTBT8cBivcWDRFf8gt3sRo4cZACBPT4R9AYdVj`). `/api/status` reported it operational with 10 SOL.
+All read back on chain:
+
+- Token `2LFWmg8TZAhLG7SFWTcZjL77CnHaZTLTHRJv74w82Yzp`: the owner revoked mint and freeze authority (both null).
+- Owner vault `Bp3z79XvzRUuHTjLDr4kfRPsM6KhVDnrHhcthTCgsaK5` (owner `Er6D…`): executor `A8tL…`, per-trade 0.01 SOL,
+  daily cap 0.1 SOL, 0.1 wSOL deposited.
+- First leader buy (`qqJRthsW…`, 0.01 SOL, leader `EFr2wFV8…`): skipped by the bot with "price impact above your
+  limit". The per-trade size was then 0.1 SOL into a pool of about 1 SOL (impact about 9 %, limit 3 %). The screen
+  worked as designed.
+- Second leader buy (`3PMx3Ky2…`), copied by the server executor within about a minute:
+  `58ikVSccBX92wwaMauCDjtrhBkYuCstmADxnG8RZWTjtfe1vjSAuCf2zixur7gWomhh3tTKosE96nngqNE3uKN9s`
+  (vault program `ExecuteBuy` → CPMM `SwapBaseInput`): vault wSOL 0.1 → 0.09, vault received 80,130.969975 tokens.
+
+Found during the test: pressing "turn on" while Phantom was on another account set up a vault for that account and
+pointed the user's single vault automation at it. Nothing unsafe (the program checks the vault owner), but confusing.
