@@ -10,11 +10,12 @@ import { useApi } from "@/lib/client/use-fetch";
 import { ROADMAP, SOCIAL } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
 
-export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
+export function Reveal({ children, delay = 0, className, as }: { children: React.ReactNode; delay?: number; className?: string; as?: "li" }) {
+  const M = as === "li" ? motion.li : motion.div;
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.7, delay, ease: [0.2, 0.8, 0.2, 1] }}>
+    <M className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.7, delay, ease: [0.2, 0.8, 0.2, 1] }}>
       {children}
-    </motion.div>
+    </M>
   );
 }
 
@@ -313,20 +314,18 @@ export function RoadmapTimeline({ compact }: { compact?: boolean }) {
       {ROADMAP.slice(0, compact ? 5 : undefined).map((s, i) => {
         const Icon = icon[s.status];
         return (
-          <Reveal key={s.key} delay={i * 0.05}>
-            <li className="relative">
-              <span className={cn("absolute -start-[45px] top-4 flex size-7 items-center justify-center rounded-full border bg-bg", s.status === "done" ? "border-positive text-positive" : s.status === "inProgress" ? "border-accent text-accent" : "border-border text-fg-subtle")}>
-                <Icon className="size-3.5" />
-              </span>
-              <div className="card p-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display font-semibold">{t(`stages.${s.key}.title`)}</p>
-                  <Badge tone={tone[s.status]}>{t(`status.${s.status}`)}</Badge>
-                  <span className="ms-auto font-mono text-xs text-fg-subtle">{s.period}</span>
-                </div>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(`stages.${s.key}.body`)}</p>
+          <Reveal key={s.key} delay={i * 0.05} as="li" className="relative">
+            <span className={cn("absolute -start-[45px] top-4 flex size-7 items-center justify-center rounded-full border bg-bg", s.status === "done" ? "border-positive text-positive" : s.status === "inProgress" ? "border-accent text-accent" : "border-border text-fg-subtle")}>
+              <Icon className="size-3.5" />
+            </span>
+            <div className="card p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-display font-semibold">{t(`stages.${s.key}.title`)}</p>
+                <Badge tone={tone[s.status]}>{t(`status.${s.status}`)}</Badge>
+                <span className="ms-auto font-mono text-xs text-fg-subtle">{s.period}</span>
               </div>
-            </li>
+              <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(`stages.${s.key}.body`)}</p>
+            </div>
           </Reveal>
         );
       })}
