@@ -30,7 +30,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Uploads.** File type is detected from magic bytes; only PNG, JPEG, WebP and GIF are accepted (no SVG). The limit is 2 MB, files get random names, and they are served with their sniffed content type and `Content-Security-Policy: default-src 'none'; sandbox`. With object storage the bucket stays private and its keys are server-only.
 - **Headers.**
   - `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and HSTS.
-  - A narrow CSP: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'`.
+  - A CSP: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` (dev adds `'unsafe-eval'`). Scripts can only load from this origin. `'unsafe-inline'` remains because Next.js streams inline bootstrap scripts; removing it needs per-request nonces, which force dynamic rendering of every page and bypass the static page cache, so it is a separate, approved-only change.
   - A full `script-src`/`connect-src` policy is **not** set, because wallet extensions and provider endpoints vary. Add one at the edge once the production provider list is final.
 - **CSV exports** guard against formula injection: cells starting with `= + - @` are prefixed.
 

@@ -11,8 +11,10 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  // Narrow CSP that cannot break wallet adapters or provider requests; script/connect policies are left to the edge (see docs/SECURITY.md).
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+  // CSP that cannot break wallet adapters or provider requests. Scripts may only come from this origin (no third-party or
+  // data:/blob: script URLs). Inline scripts stay allowed because Next.js streams inline bootstrap scripts; a nonce-based
+  // policy would force every page to render dynamically (see docs/SECURITY.md). Dev needs eval for React's tooling.
+  { key: "Content-Security-Policy", value: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}` },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
