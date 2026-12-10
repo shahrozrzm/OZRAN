@@ -9,7 +9,7 @@
 //!    and the creator can take the deposit back.
 //!
 //! There is no admin key, no fee and no instruction that moves funds anywhere else.
-//! A sale may name an optional guardian whose only power is pausing new contributions.
+//! A sale may name an optional guardian whose only power is pausing new contributions; the guardian can renounce the role.
 //! The creator can cancel only while the soft cap has not been reached.
 //! Status: NOT AUDITED. Devnet only until an independent audit is complete (see programs/README.md).
 
@@ -311,6 +311,18 @@ pub mod ozran_launchpad {
         Ok(())
     }
 
+    /// Guardian only: give up the guardian role for good. Afterwards nobody can pause the sale. Refused while the sale
+    /// is paused, so renouncing can never leave contributions stuck in the paused state.
+    pub fn renounce_guardian(ctx: Context<SetPaused>) -> Result<()> {
+        let sale = &mut ctx.accounts.sale;
+        require!(sale.has_guardian() && sale.guardian == ctx.accounts.guardian.key(), LaunchpadError::NotGuardian);
+        require!(!sale.paused, LaunchpadError::RenounceWhilePaused);
+        let old = sale.guardian;
+        sale.guardian = Pubkey::default();
+        emit!(GuardianRenounced { sale: sale.key(), guardian: old });
+        Ok(())
+    }
+
     /// Anyone may call. Moves only surplus, never anything owed:
     ///  * sale tokens above what contributors are still owed go to the creator's associated account;
     ///  * quote tokens above unrefunded contributions go to the sale's fixed treasury.
@@ -551,6 +563,8 @@ pub struct Cancelled { pub sale: Pubkey, pub total_raised: u64 }
 pub struct DepositReclaimed { pub sale: Pubkey, pub creator: Pubkey, pub amount: u64 }
 #[event]
 pub struct PauseChanged { pub sale: Pubkey, pub paused: bool }
+#[event]
+pub struct GuardianRenounced { pub sale: Pubkey, pub guardian: Pubkey }
 #[event]
 pub struct Swept { pub sale: Pubkey, pub tokens_to_creator: u64, pub quote_to_treasury: u64 }
 #[event]

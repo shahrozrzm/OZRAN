@@ -25,6 +25,7 @@ const IX = {
   cancel: [232, 219, 223, 41, 219, 236, 220, 190],
   reclaim_deposit: [222, 204, 95, 219, 219, 250, 177, 33],
   set_paused: [91, 60, 125, 192, 176, 225, 166, 218],
+  renounce_guardian: [140, 197, 9, 132, 169, 129, 113, 35],
   sweep: [40, 23, 234, 175, 14, 61, 154, 177],
   close_contribution: [212, 162, 137, 29, 10, 95, 186, 129],
 } as const;
@@ -287,6 +288,11 @@ export function buildReclaimDeposit(a: { creator: PublicKey; sale: SaleState }) 
 /** Guardian only: pause or resume new contributions. Cannot move funds or block refunds, claims or finalisation. */
 export function buildSetPaused(a: { guardian: PublicKey; sale: PublicKey; paused: boolean }) {
   return [new TransactionInstruction({ programId: programId(), keys: [m(a.guardian, false, true), m(a.sale, true)], data: data(IX.set_paused, new Writer().bool(a.paused).bytes()) })];
+}
+
+/** Guardian only: give up the guardian role for good (refused while the sale is paused). Nobody can pause afterwards. */
+export function buildRenounceGuardian(a: { guardian: PublicKey; sale: PublicKey }) {
+  return [new TransactionInstruction({ programId: programId(), keys: [m(a.guardian, false, true), m(a.sale, true)], data: data(IX.renounce_guardian) })];
 }
 
 /** Anyone: sends surplus sale tokens to the creator and surplus quote to the sale's fixed treasury. Never touches what is owed. */

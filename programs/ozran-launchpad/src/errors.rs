@@ -62,4 +62,6 @@ pub enum LaunchpadError {
     NothingToSweep,
     #[msg("This contribution still has funds or tokens to collect")]
     ContributionOpen,
+    #[msg("Resume contributions before renouncing the guardian role")]
+    RenounceWhilePaused,
 }

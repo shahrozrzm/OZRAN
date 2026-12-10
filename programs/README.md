@@ -12,7 +12,7 @@
 
 A fixed-price sale with escrow. Everything a contributor pays sits in a vault owned by the sale's PDA.
 There is no admin key, no fee and no instruction that sends funds anywhere other than the places listed below.
-A sale may name an optional **guardian** whose only power is pausing new contributions.
+A sale may name an optional **guardian** whose only power is pausing new contributions. The guardian can renounce the role.
 
 | Instruction | Who | What it does |
 |---|---|---|
@@ -24,6 +24,7 @@ A sale may name an optional **guardian** whose only power is pausing new contrib
 | `cancel` | creator | Before the end, before finalisation, and **only while the soft cap has not been reached**. Contributors can then refund. |
 | `reclaim_deposit` | creator | After a failed or cancelled sale: returns the token deposit, once. Emits `DepositReclaimed`. |
 | `set_paused` | guardian | Pauses or resumes `contribute` only. Refunds, claims, finalisation and cancellation are unaffected; the guardian cannot move funds. Sales without a guardian can never be paused. |
+| `renounce_guardian` | guardian | Gives up the guardian role for good; nobody can pause the sale afterwards. Refused while the sale is paused (`RenounceWhilePaused`), so a sale can never be left stuck. |
 | `sweep` | anyone | After finalisation or failure: sends only **surplus** (rounding dust, tokens sent to a vault by mistake) — sale tokens above `total_entitled − total_claimed` to the creator's associated account, quote above unrefunded contributions to the fixed treasury. |
 | `close_contribution` | contributor | After a refund, or once the whole entitlement is claimed: closes the record and returns its rent. |
 

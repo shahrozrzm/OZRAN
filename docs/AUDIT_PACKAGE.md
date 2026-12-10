@@ -13,7 +13,7 @@ Prepared 2026-12-10 for an external auditor. Nothing in OZRAN has been independe
 | Auth, sessions, admin, fees | `src/lib/server/`, `src/app/api/auth/*`, `src/app/api/admin/*` | TypeScript | Recommended |
 
 **Freeze commit:** tag the commit given to the auditor (for example `audit-1`). The current program code is identical
-to `866feaa` (only tests changed afterwards).
+to the commit that added `renounce_guardian` (2026-12-10); give the auditor that commit and its verified hash.
 
 ## 2. Architecture (short)
 
@@ -64,7 +64,7 @@ Neither program is on Mainnet. Verify run:
 See `docs/MAINNET_READINESS_REPORT.md` §2 (H-1…H-4, M-1…M-7, L-1…L-6) and the launchpad issue list L1–L9 in
 `docs/PRODUCTION_PLAN.md`. Notable for the auditor:
 
-- the guardian cannot renounce itself (L-2);
+- `renounce_guardian` was added on 2026-12-10 (L-2); please include it in scope;
 - Rust advisories are present in test tooling only (L-1);
 - pool-trade fees are client-built, so they can be bypassed (accepted);
 - Hyperdrive caching was on until 2026-12-10 (M-1); it is now turned off on every deploy.

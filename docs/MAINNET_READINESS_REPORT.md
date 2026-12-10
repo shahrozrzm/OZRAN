@@ -131,7 +131,7 @@ None open.
 | ID | Finding | Fix |
 |---|---|---|
 | L-1 | Rust advisories in test and client tooling only (§1.4) | Track; bump with Anchor/Solana |
-| L-2 | Launchpad guardian cannot renounce itself | Decide before Mainnet (add `renounce_guardian` or document) |
+| L-2 | Launchpad guardian could not renounce itself | **Fixed** (owner-approved 2026-12-10): `renounce_guardian` instruction, refused while paused; program tests, layout fixture, Devnet e2e |
 | L-3 | The S3 upload driver is never run against a real S3 server; production uses `db` | Run the live test once against an R2 test bucket if S3 is chosen |
 | L-4 | Production runs on `*.workers.dev`; no own domain | Buy a domain; it is also needed for email |
 | L-5 | The fee edit dialog kept the previous scope's values (contributed to H-1) | **Fixed** in `da0e780` |
@@ -204,7 +204,7 @@ None open.
 | R-1 | Lock fee treasuries: a fee row may only use `PLATFORM_FEE_TREASURY` (or addresses in a GitHub variable allow-list); the admin UI cannot type an arbitrary address | Small | **Done** |
 | R-2 | Disable Hyperdrive caching (one `wrangler` command in CI, or the dashboard) | Config | **Done** |
 | R-3 | Nonce-based CSP | Medium, architectural | M-5 |
-| R-4 | `renounce_guardian` in the launchpad (needs a redeploy and a new audit scope) | Small program change | L-2 |
+| R-4 | `renounce_guardian` in the launchpad (needs a redeploy and a new audit scope) | Small program change | **Done** |
 | R-5 | A Devnet rehearsal workflow for Squads: create a multisig and move the **Devnet** upgrade authority to it, then upgrade once through a proposal | Medium | H-3 |
 | R-6 | Copy-trading bot upgrade (separate plan, as agreed earlier) | Large | Product |
 

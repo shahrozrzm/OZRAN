@@ -23,7 +23,7 @@ import {
 } from "@solana/spl-token";
 import {
   buildCancel, buildClaim, buildCloseContribution, buildContribute, buildFinalize, buildInitializeSale, buildReclaimDeposit, buildRefund,
-  LAUNCHPAD_PROGRAM_ID, buildSetPaused, buildSweep, contributionPda, decodeContribution, decodeSale, tokenVaultPda, type SaleParams,
+  LAUNCHPAD_PROGRAM_ID, buildRenounceGuardian, buildSetPaused, buildSweep, contributionPda, decodeContribution, decodeSale, tokenVaultPda, type SaleParams,
 } from "../src/lib/launchpad/program";
 
 const [rpc, keyFile] = process.argv.slice(2);
@@ -107,6 +107,8 @@ async function main() {
   await step("A guardian pause", buildSetPaused({ guardian: creator.publicKey, sale: a.sale, paused: true }), [creator]);
   check("A: contribution refused while paused", await refused("A contribute while paused", buildContribute({ contributor: contributor.publicKey, sale: a.sale, lamports: SOL / 100n }), [contributor], "ContributionsPaused"));
   check("A: a stranger cannot pause", await refused("A pause by stranger", buildSetPaused({ guardian: contributor.publicKey, sale: a.sale, paused: true }), [contributor], "NotGuardian"));
+  check("A: guardian cannot renounce while paused", await refused("A renounce while paused", buildRenounceGuardian({ guardian: creator.publicKey, sale: a.sale }), [creator], "RenounceWhilePaused"));
+  check("A: a stranger cannot renounce the guardian", await refused("A renounce by stranger", buildRenounceGuardian({ guardian: contributor.publicKey, sale: a.sale }), [contributor], "NotGuardian"));
   await step("A guardian resume", buildSetPaused({ guardian: creator.publicKey, sale: a.sale, paused: false }), [creator]);
   await step("A contribute 0.01 SOL", buildContribute({ contributor: contributor.publicKey, sale: a.sale, lamports: SOL / 100n }), [contributor]);
   sA = await sale(a.sale);
@@ -134,6 +136,10 @@ async function main() {
   const contributorAta = getAssociatedTokenAddressSync(mint.publicKey, contributor.publicKey);
   check("A: contributor received 30,000 tokens", (await tokens(contributorAta)) === 30_000_000_000n);
   check("A: second claim refused", await refused("A claim again", buildClaim({ contributor: contributor.publicKey, sale: await sale(a.sale) }), [contributor], "NothingToClaim"));
+
+  await step("A guardian renounces", buildRenounceGuardian({ guardian: creator.publicKey, sale: a.sale }), [creator]);
+  check("A: guardian removed", (await sale(a.sale)).guardian === null);
+  check("A: former guardian cannot pause any more", await refused("A pause after renounce", buildSetPaused({ guardian: creator.publicKey, sale: a.sale, paused: true }), [creator], "NotGuardian"));
 
   check("A: sweep refused while every token is owed", await refused("A sweep (nothing stray)", buildSweep({ payer: creator.publicKey, sale: await sale(a.sale) }), [creator], "NothingToSweep"));
   // Someone sends 1,000 tokens straight into the sale's vault by mistake: sweep returns exactly that surplus.

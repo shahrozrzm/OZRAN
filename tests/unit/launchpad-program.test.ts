@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PublicKey } from "@solana/web3.js";
 import {
-  SALE_SIZE, buildCloseContribution, buildContribute, buildInitializeSale, buildSetPaused, buildSweep, canCancel, decodeContribution, decodeSale,
+  SALE_SIZE, buildCloseContribution, buildContribute, buildInitializeSale, buildRenounceGuardian, buildSetPaused, buildSweep, canCancel, decodeContribution, decodeSale,
   salePhase, sweepable, tokensFor, validateParams, vested, type SaleParams,
 } from "@/lib/launchpad/program";
 
@@ -11,6 +11,7 @@ const CONTRIBUTION = "b6bb0e6f48a7f2d4050505050505050505050505050505050505050505
 const INIT = "d067229ab3067dd02a00000000000000e803000000000000030000000000000000f2052a0100000000c817a80400000000e1f50500000000009435770000000000d2496b0000000080234b6b00000000c4098051010000000000008d270000000000010707070707070707070707070707070707070707070707070707070707070707";
 const INIT_NO_GUARDIAN = INIT.slice(0, -66) + "00";
 const SET_PAUSED = "5b3c7dc0b0e1a6da01";
+const RENOUNCE_GUARDIAN = "8cc50984a9817123";
 const SWEEP = "2817eaaf0e3d9ab1";
 const CLOSE_CONTRIBUTION = "d4a2891d0a5fba81";
 const CONTRIBUTE = "522144832000cd5f002f685900000000";
@@ -73,6 +74,9 @@ describe("launchpad program client matches the on-chain layout", () => {
     expect(sw.keys[6].pubkey.equals(sale.treasury) && sw.keys[8].pubkey.equals(sale.creator)).toBe(true);
     const c = buildCloseContribution({ contributor: k(6), sale: k(9) })[0];
     expect(hex(c.data)).toBe(CLOSE_CONTRIBUTION);
+    const r = buildRenounceGuardian({ guardian: k(7), sale: k(9) })[0];
+    expect(hex(r.data)).toBe(RENOUNCE_GUARDIAN);
+    expect(r.keys.map((x) => [x.isSigner, x.isWritable])).toEqual([[true, false], [false, true]]);
   });
 
   it("mirrors the program's cancel and sweep rules", () => {

@@ -36,6 +36,7 @@ fn print_layout_fixtures() {
     println!("CONTRIBUTE={}", hex(&ix::Contribute { amount: 1_500_000_000 }.data()));
     println!("SALE_DISC={}", hex(Sale::DISCRIMINATOR));
     println!("SET_PAUSED={}", hex(&ix::SetPaused { paused: true }.data()));
+    println!("RENOUNCE_GUARDIAN={}", hex(&ix::RenounceGuardian {}.data()));
     println!("SWEEP={}", hex(&ix::Sweep {}.data()));
     println!("CLOSE_CONTRIBUTION={}", hex(&ix::CloseContribution {}.data()));
 }

@@ -232,6 +232,9 @@ fn reclaim_ix(e: &Env, sale: &Pubkey, creator: &Pubkey) -> Instruction {
 fn set_paused_ix(sale: &Pubkey, guardian: &Pubkey, paused: bool) -> Instruction {
     Instruction { program_id: ID, accounts: acc::SetPaused { guardian: *guardian, sale: *sale }.to_account_metas(None), data: ix::SetPaused { paused }.data() }
 }
+fn renounce_ix(sale: &Pubkey, guardian: &Pubkey) -> Instruction {
+    Instruction { program_id: ID, accounts: acc::SetPaused { guardian: *guardian, sale: *sale }.to_account_metas(None), data: ix::RenounceGuardian {}.data() }
+}
 
 fn sweep_ix(e: &Env, sale: &Pubkey, payer: &Pubkey) -> Instruction {
     let (tv, qv) = vaults(sale);
@@ -491,6 +494,35 @@ async fn guardian_pauses_contributions_only() {
     send(&mut ctx, &[claim_ix(&e, &sale, &x.pubkey(), contribution_pda(&sale, &x.pubkey()))], &[&x]).await.unwrap();
     assert_eq!(balance(&mut ctx, &get_associated_token_address(&x.pubkey(), &e.sale_mint)).await, 75_000_000);
     assert_eq!(code(send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), true)], &[&guardian]).await), ours(E::AlreadyFinalized));
+}
+
+#[tokio::test]
+async fn guardian_can_renounce_only_for_itself_and_only_while_not_paused() {
+    let (mut ctx, e) = setup().await;
+    let guardian = Keypair::new();
+    let mut a = args(24);
+    a.guardian = Some(guardian.pubkey());
+    let creator = e.creator.insecure_clone();
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 24);
+    let x = new_contributor(&mut ctx, &e, 100_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+
+    // Only the guardian can renounce: not the creator, not a contributor.
+    assert_eq!(code(send(&mut ctx, &[renounce_ix(&sale, &creator.pubkey())], &[&creator]).await), ours(E::NotGuardian));
+    assert_eq!(code(send(&mut ctx, &[renounce_ix(&sale, &x.pubkey())], &[&x]).await), ours(E::NotGuardian));
+    // Not while paused: renouncing must never leave contributions stuck.
+    send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), true)], &[&guardian]).await.unwrap();
+    assert_eq!(code(send(&mut ctx, &[renounce_ix(&sale, &guardian.pubkey())], &[&guardian]).await), ours(E::RenounceWhilePaused));
+    send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), false)], &[&guardian]).await.unwrap();
+
+    send(&mut ctx, &[renounce_ix(&sale, &guardian.pubkey())], &[&guardian]).await.unwrap();
+    let s: Sale = fetch(&mut ctx, &sale).await;
+    assert_eq!((s.guardian, s.paused), (Pubkey::default(), false));
+    // Afterwards nobody can pause or renounce again, including the former guardian, and the sale keeps working.
+    assert_eq!(code(send(&mut ctx, &[set_paused_ix(&sale, &guardian.pubkey(), true)], &[&guardian]).await), ours(E::NotGuardian));
+    assert_eq!(code(send(&mut ctx, &[renounce_ix(&sale, &guardian.pubkey())], &[&guardian]).await), ours(E::NotGuardian));
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 30_000_000)], &[&x]).await.unwrap();
 }
 
 #[tokio::test]
@@ -848,6 +880,10 @@ async fn every_account_substitution_is_rejected_on_the_refund_path() {
     n += substitution_matrix(&mut ctx, "set_paused", &ix, &[&g], &w.decoys).await;
     send(&mut ctx, &[ix], &[&g]).await.unwrap();
     send(&mut ctx, &[set_paused_ix(&w.sale, &g.pubkey(), false)], &[&g]).await.unwrap();
+
+    let ix = renounce_ix(&w.sale, &g.pubkey());
+    n += substitution_matrix(&mut ctx, "renounce_guardian", &ix, &[&g], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&g]).await.unwrap();
 
     let ix = cancel_ix(&w.sale, &creator.pubkey());
     n += substitution_matrix(&mut ctx, "cancel", &ix, &[&creator], &w.decoys).await;
