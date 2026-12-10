@@ -635,13 +635,32 @@ model CopyAutomation {
   verifiedAt       DateTime?
   lastRunAt        DateTime?
   lastError        String?            @db.VarChar(300)
+  /// Exit alerts (stage A3, option b): notify the owner, who sells with one signature. Null = off. Basis points of cost.
+  takeProfitBps    Int?
+  stopLossBps      Int?
+  exitsCheckedAt   DateTime?
   executions       CopyExecution[]
+  alerts           CopyAlert[]
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
 
   @@unique([userId, network, kind])
   @@unique([swigAddress, network])
   @@index([enabled, network])
+}
+
+/// One take-profit or stop-loss notice per position: `openedTs` is the on-chain position's open time, so a position that
+/// is closed and opened again can alert again.
+model CopyAlert {
+  id           String         @id @default(cuid())
+  automationId String
+  automation   CopyAutomation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  mint         String
+  kind         String         @db.VarChar(2) // "tp" | "sl"
+  openedTs     BigInt
+  createdAt    DateTime       @default(now())
+
+  @@unique([automationId, mint, kind, openedTs])
 }
 
 /// Short-lived lock so one job (e.g. the copy-trading executor for one network) never runs twice at the same time.

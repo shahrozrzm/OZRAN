@@ -21,7 +21,8 @@ import { planBuy } from "@/lib/swig/plan";
 import { blockedReason, screenPool } from "@/lib/copy-trade/screens";
 import { RISK_DEFAULTS, costShare, dailyLossTripped } from "@/lib/copy-trade/risk";
 import { FAILURE_STOP, currentFailureStreak, realisedPnl24h } from "@/lib/copy-trade/risk-server";
-import { notifyCopyStopped } from "@/lib/copy-trade/notify";
+import { notifyCopyExit, notifyCopyStopped } from "@/lib/copy-trade/notify";
+import { EXIT_CHECK_EVERY_MS, MAX_EXIT_POSITIONS, changePct, exitAlert } from "@/lib/copy-trade/exits";
 import { buildExecuteBuy, buildExecuteSell, signalId, vaultAta, vaultContext, type VaultContext } from "./program";
 import { loadPosition, loadVault } from "./server";
 import { VAULT_MAX_SIGNAL_AGE_SEC, checkVault, planSell, sellAmount } from "./plan";
@@ -134,7 +135,40 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
       if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
     }
   }
+  await checkExits(a, network, c, nowMs).catch((e: Error) => console.error("[copy-bot] exit check failed", e.message));
   return out;
+}
+
+/**
+ * Take-profit / stop-loss alerts (option b): at most every 5 minutes, for up to 5 tokens this automation bought and the
+ * vault still holds, quote selling them now and compare with their on-chain cost. Notify once per position and kind.
+ * Nothing is sold here: the owner decides and signs.
+ */
+async function checkExits(a: CopyAutomation, network: NetworkId, c: VaultContext, nowMs: number) {
+  if (a.takeProfitBps == null && a.stopLossBps == null) return;
+  if (a.exitsCheckedAt && nowMs - a.exitsCheckedAt.getTime() < EXIT_CHECK_EVERY_MS) return;
+  await db.copyAutomation.update({ where: { id: a.id }, data: { exitsCheckedAt: new Date(nowMs) } });
+  const mints = (await db.copyExecution.findMany({ where: { automationId: a.id, side: "buy", status: "CONFIRMED" }, select: { mint: true }, distinct: ["mint"], orderBy: { createdAt: "desc" }, take: 20 })).map((m) => m.mint);
+  let checked = 0;
+  for (const m of mints) {
+    if (checked >= MAX_EXIT_POSITIONS) break;
+    const mint = new PublicKey(m);
+    const pos = await loadPosition(network, c.vault, mint);
+    if (!pos || pos.amount <= 0n || pos.cost <= 0n) continue;
+    const bal = await rpc<{ value: { amount: string } }>(network, "getTokenAccountBalance", [vaultAta(c.vault, mint).toBase58(), { commitment: "confirmed" }]).then((x) => BigInt(x.value.amount)).catch(() => 0n);
+    const held = bal < pos.amount ? bal : pos.amount;
+    if (held <= 0n) continue;
+    checked++;
+    const state = await pool(network, mint);
+    const q = state ? quoteExactIn(state, "sell", held, 0) : null;
+    if (!q) continue;
+    const cost = costShare(pos.cost, held, pos.amount);
+    const kind = exitAlert(cost, q.out, a.takeProfitBps, a.stopLossBps);
+    if (!kind) continue;
+    const fresh = await db.copyAlert.create({ data: { automationId: a.id, mint: m, kind, openedTs: pos.openedTs } })
+      .then(() => true).catch((e: { code?: string }) => { if (e.code === "P2002") return false; throw e; });
+    if (fresh) await notifyCopyExit(a.userId, { kind, mint: m, valueLamports: q.out, costLamports: cost, pct: changePct(cost, q.out) });
+  }
 }
 
 /** Tokens this automation bought that the vault still holds (one RPC call for all of them). */

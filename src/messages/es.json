@@ -361,6 +361,14 @@
     "copyStopped": {
       "title": "Bot de copia detenido",
       "body": "Tu bot de copia se detuvo: {reason}. Revísalo en la página de copy trading y vuelve a activarlo cuando quieras."
+    },
+    "copyTakeProfit": {
+      "title": "Toma de ganancias alcanzada",
+      "body": "{tokenAddress} vale ahora unos {value} SOL ({pct}%) frente a {cost} SOL de costo. Toca para vender."
+    },
+    "copyStopLoss": {
+      "title": "Stop loss alcanzado",
+      "body": "{tokenAddress} vale ahora unos {value} SOL ({pct}%) frente a {cost} SOL de costo. Toca para vender."
     }
   },
   "search": {
@@ -3230,7 +3238,18 @@
       "byLeader": "Resultados por líder",
       "byLeaderNote": "Solo operaciones confirmadas. El resultado cuenta las ventas del bot; los tokens que aún tienes no tienen resultado todavía.",
       "leaderTrades": "{buys} compras · {sells} ventas",
-      "leaderSpent": "gastado {sol} SOL"
+      "leaderSpent": "gastado {sol} SOL",
+      "exits": "Alertas de toma de ganancias y stop loss",
+      "exitsNote": "OZRAN revisa tus posiciones cada pocos minutos y te avisa una vez cuando una posición sube o baja tanto respecto a lo que costó. No se vende nada automáticamente: vendes con un toque y una firma. Deja una casilla vacía para desactivar esa alerta.",
+      "tpLabel": "Toma de ganancias (+%)",
+      "slLabel": "Stop loss (−%)",
+      "off": "Desactivado",
+      "exitsSave": "Guardar alertas",
+      "exitsSaved": "Alertas guardadas",
+      "exitsRange": "Toma de ganancias: 1 a 1000 %. Stop loss: 1 a 95 %.",
+      "sellNow": "Vender ahora",
+      "sellConfirm": "¿Vender {amount} tokens por unos {sol} SOL (al menos {min} SOL)? Tu billetera te pedirá firmar una transacción: mueve los tokens de la bóveda a tu billetera y los vende.",
+      "noPool": "No se encontró un pool con suficiente liquidez para este token."
     }
   },
   "alerts": {

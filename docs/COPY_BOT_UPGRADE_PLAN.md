@@ -277,3 +277,36 @@ confirmation notice or the `always` override makes a test fail.
   Tests: `tests/integration/vault-executor-risk.db.test.ts` (held → refused; moved out → allowed), `tests/unit/leader-pnl.test.ts`.
 - Program-level gap noted for stage C: there is no owner instruction to close a position record. Worth adding with
   the other program changes so the counter and `cost` stay exact.
+
+### A3 part 5: take-profit / stop-loss alerts with one-click sell (done; option b, Devnet)
+
+Decision 7 (b): the bot never sells on a price target. It tells the owner, who sells with one click and signs.
+
+- Settings: the vault card has two optional fields, "take profit at +x %" (1–1000 %) and "stop loss at −x %"
+  (1–95 %). `PATCH /api/copy-trade/automation` saves them on the user's own vault automation (404 if none), checks
+  the ranges, resets the check timer and writes audit `copy.automation.exits`.
+- Check (`checkExits` in `src/lib/vault/executor.ts`, decision in `src/lib/copy-trade/exits.ts`): at most every
+  5 minutes per automation, for up to 5 tokens this automation bought that the vault still holds, it quotes selling
+  the held amount on the CPMM pool and compares that with the position's on-chain cost (pro rata if part was moved
+  out). Reaching a threshold creates a `CopyAlert` row; its unique key (automation, mint, kind, position open time)
+  makes the alert fire once per position and kind. A new position on the same token can alert again.
+- Notification: always sent (not muted by preferences), links to `/app/trade/copy?sell=<mint>`. That row is
+  highlighted and has "Sell now": the browser quotes the pool (1 % slippage), shows the quote in a confirmation, then
+  one transaction withdraws the tokens from the vault to the owner's wallet and sells them. The owner's wallet signs;
+  the server holds no key for this.
+
+Limitations:
+- Alerts run only while the automation is on and healthy (a stopped, paused or changed vault skips the check).
+- Devnet CPMM pools only, as for the bot's trades. The value is a quote, not a price guarantee.
+- The one-click sell uses `withdraw`, which leaves the position record on-chain. The executor's held-positions count
+  (part 4) already handles that; the owner close-position instruction stays a stage C item.
+- At most 5 positions are checked per run; with more, the most recently bought tokens are checked first.
+
+Files: `src/lib/copy-trade/exits.ts` (new); `src/lib/copy-trade/notify.ts` (`notifyCopyExit`);
+`src/lib/vault/executor.ts`; `src/app/api/copy-trade/automation/route.ts` (PATCH); `src/components/trade/vault-automation.tsx`;
+`prisma/schema.prisma` + `prisma/migrations/20261210180330_copy_exit_alerts/` (3 nullable columns, new table; additive);
+`src/openapi/openapi.json` + `scripts/gen-openapi.ts` (summary); messages in 6 locales.
+Tests: `tests/unit/copy-exits.test.ts` (3), `tests/integration/vault-exits.db.test.ts` (4: take-profit once with the
+sell link, stop-loss with the 5-minute pause, off / not held, PATCH ranges + 404 + audit). Mutation check: removing
+the once-only rule, the 5-minute pause or the "both off" guard makes a test fail. Removing the "nothing held" guard
+does not, because a zero holding has zero cost and `exitAlert` already ignores it.

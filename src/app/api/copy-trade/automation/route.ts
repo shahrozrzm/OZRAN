@@ -14,6 +14,7 @@ import { audit } from "@/lib/server/audit";
 import { zAddress, zNetwork } from "@/lib/server/validators";
 import { automationStatus } from "@/lib/swig/config";
 import { leaderPnl } from "@/lib/copy-trade/leader-pnl";
+import { SL_RANGE, TP_RANGE } from "@/lib/copy-trade/exits";
 import { loadSwig } from "@/lib/swig/load";
 import { checkAutomationRoles, walletAddress } from "@/lib/swig/automation";
 import { AUTOMATION_DAYS, DEFAULT_AUTOMATION_DAYS, expiryFrom } from "@/lib/swig/plan";
@@ -119,6 +120,21 @@ export const POST = route(async (req) => {
   });
   await audit({ action: "copy.automation.enabled", category: "tx", actorId: user.id, targetType: "CopyAutomation", targetId: automation.id, meta: { network: b.network, swig: b.swigAddress, dailyCap: check.dailyCapLamports.toString(), maxTrade: b.maxTradeLamports.toString(), days: b.days } });
   return ok(serialize({ automation }), { status: 201 });
+});
+
+/** Take-profit / stop-loss alerts for the vault automation (null = off). Alerts only: nothing is sold automatically. */
+export const PATCH = route(async (req) => {
+  const { user } = await requireUser();
+  const b = await parseJson(req, z.object({
+    network: zNetwork,
+    takeProfitBps: z.number().int().min(TP_RANGE.min).max(TP_RANGE.max).nullable(),
+    stopLossBps: z.number().int().min(SL_RANGE.min).max(SL_RANGE.max).nullable(),
+  }));
+  const a = await db.copyAutomation.findUnique({ where: { userId_network_kind: { userId: user.id, network: b.network, kind: "VAULT" } } });
+  if (!a) throw Errors.notFound("Vault automation");
+  const automation = await db.copyAutomation.update({ where: { id: a.id }, data: { takeProfitBps: b.takeProfitBps, stopLossBps: b.stopLossBps, exitsCheckedAt: null } });
+  await audit({ action: "copy.automation.exits", category: "tx", actorId: user.id, targetType: "CopyAutomation", targetId: a.id, meta: { network: b.network, takeProfitBps: b.takeProfitBps, stopLossBps: b.stopLossBps } });
+  return ok(serialize({ automation }));
 });
 
 export const DELETE = route(async (req) => {

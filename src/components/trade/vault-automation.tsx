@@ -5,7 +5,8 @@
  * only swap inside the vault, within the limits the program enforces, and it never sells tokens the user deposited by
  * hand. The user can pause, revoke or withdraw everything at any time; withdrawing is never blocked.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import { NATIVE_MINT, TOKEN_PROGRAM_ID, createCloseAccountInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
@@ -25,6 +26,8 @@ import { explorerUrl } from "@/lib/solana/constants";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { fromBaseUnits, shortAddress } from "@/lib/utils";
 import { AUTOMATION_DAYS, DEFAULT_AUTOMATION_DAYS } from "@/lib/swig/plan";
+import { buildSwapIxs, findSolPools, quoteExactIn } from "@/lib/solana/cpmm";
+import { SL_RANGE, TP_RANGE } from "@/lib/copy-trade/exits";
 import {
   DEFAULT_DAILY_SELLS, MAX_DAILY_BUY_LAMPORTS, RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol,
   buildSetExecutor, buildSetPaused, buildSetPolicy, buildWithdraw, decodePosition, decodeVault, positionAddress, vaultContext,
@@ -32,13 +35,23 @@ import {
 } from "@/lib/vault/program";
 
 type Exec = { id: string; side: string; mint: string; lamports: string; status: "PENDING" | "SKIPPED" | "SENT" | "CONFIRMED" | "FAILED"; reason: string | null; signature: string | null };
-type Auto = { enabled: boolean; lastRunAt: string | null; lastError: string | null; expiresAt: string | null };
+type Auto = { enabled: boolean; lastRunAt: string | null; lastError: string | null; expiresAt: string | null; takeProfitBps: number | null; stopLossBps: number | null };
 type Resp = { status: { available: boolean; executor: string | null; vaultProgram: string | null }; vault: { automation: Auto | null; executions: Exec[]; leaders?: { leader: string; buys: number; sells: number; spentLamports: string; realisedLamports: string }[] } };
 type Holding = { mint: string; amount: bigint; decimals: number; cost: bigint | null };
 
 const sol = (v: string | bigint, locale: string) => Number(fromBaseUnits(v, 9)).toLocaleString(locale, { maximumFractionDigits: 4 });
 const TONE: Record<Exec["status"], "positive" | "negative" | "neutral" | "warning"> = { CONFIRMED: "positive", SENT: "warning", PENDING: "neutral", SKIPPED: "neutral", FAILED: "negative" };
 const MAX_TOKENS_PER_TX = 4;
+/** One-click sell: the slippage the owner accepts on the sale (1 %). */
+const SELL_SLIPPAGE_BPS = 100;
+/** "50" → 5000 bps; "" → null (off); anything else → undefined (invalid). */
+const pctToBps = (v: string, range: { min: number; max: number }): number | null | undefined => {
+  if (v.trim() === "") return null;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return undefined;
+  const bps = Math.round(n * 100);
+  return bps >= range.min && bps <= range.max ? bps : undefined;
+};
 
 export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const t = useTranslations("copyTrade.vault");
@@ -61,6 +74,10 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
   const [sells, setSells] = useState(true);
   const [sellsPerDay, setSellsPerDay] = useState(String(DEFAULT_DAILY_SELLS));
   const [floorPct, setFloorPct] = useState("0");
+  const [tp, setTp] = useState("");
+  const [sl, setSl] = useState("");
+  const exitsLoaded = useRef<string | null>(null);
+  const focusMint = useSearchParams().get("sell");
 
   const reload = useCallback(async () => {
     if (!c) { setVault(undefined); return; }
@@ -106,6 +123,46 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
 
   const st = res.data?.status;
   const auto = res.data?.vault.automation;
+  // Show the saved thresholds once per load of the automation (not on every 30 s refresh, which would undo typing).
+  useEffect(() => {
+    if (!auto) return;
+    const key = `${auto.takeProfitBps}:${auto.stopLossBps}`;
+    if (exitsLoaded.current === key) return;
+    exitsLoaded.current = key;
+    const id = setTimeout(() => {
+      setTp(auto.takeProfitBps == null ? "" : String(auto.takeProfitBps / 100));
+      setSl(auto.stopLossBps == null ? "" : String(auto.stopLossBps / 100));
+    }, 0);
+    return () => clearTimeout(id);
+  }, [auto]);
+  const tpBps = pctToBps(tp, TP_RANGE), slBps = pctToBps(sl, SL_RANGE);
+  const saveExits = async () => {
+    setBusy("exits");
+    try {
+      await api("/api/copy-trade/automation", { method: "PATCH", json: { network, takeProfitBps: tpBps, stopLossBps: slBps } });
+      exitsLoaded.current = `${tpBps}:${slBps}`;
+      toast.success(t("exitsSaved"));
+      res.refresh();
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+  };
+  /**
+   * One-click sell (option b): move the tokens from the vault to the owner's wallet and sell them for SOL in the same
+   * transaction, signed once by the owner. Devnet: the deepest Raydium CPMM pool. The owner sees the quote first.
+   */
+  const sellNow = async (h: Holding) => {
+    if (!owner || !c) return;
+    setBusy(`sell-${h.mint}`);
+    let ixs: TransactionInstruction[];
+    try {
+      const [state] = await findSolPools(connection, new PublicKey(h.mint), "devnet");
+      const q = state ? quoteExactIn(state, "sell", h.amount, SELL_SLIPPAGE_BPS) : null;
+      if (!state || !q) { toast.error(t("noPool")); setBusy(null); return; }
+      const ok = window.confirm(t("sellConfirm", { amount: Number(fromBaseUnits(h.amount, h.decimals)).toLocaleString(locale, { maximumFractionDigits: 4 }), sol: sol(q.out, locale), min: sol(q.minOut, locale) }));
+      if (!ok) { setBusy(null); return; }
+      ixs = [...buildWithdraw(c, owner, new PublicKey(h.mint), h.amount), ...buildSwapIxs({ owner, state, side: "sell", amountIn: h.amount, minOut: q.minOut })];
+    } catch (e) { toast.error((e as Error).message); setBusy(null); return; }
+    await run(`sell-${h.mint}`, () => ixs);
+  };
   const executor = st?.executor ? new PublicKey(st.executor) : null;
   const lam = (v: string) => parseAmount(v, 9) ?? 0n;
   const capL = lam(cap), perL = lam(perTrade), spd = Number(sellsPerDay), floor = Number(floorPct);
@@ -202,18 +259,34 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
             </div>
           )}
 
+          {auto && (
+            <div className="space-y-2" data-testid="vault-exits">
+              <h3 className="text-sm font-medium">{t("exits")}</h3>
+              <p className="text-xs text-fg-muted">{t("exitsNote")}</p>
+              <div className="flex flex-wrap items-end gap-2">
+                <Field label={t("tpLabel")} className="w-32"><Input inputMode="decimal" placeholder={t("off")} value={tp} onChange={(e) => setTp(e.target.value)} /></Field>
+                <Field label={t("slLabel")} className="w-32"><Input inputMode="decimal" placeholder={t("off")} value={sl} onChange={(e) => setSl(e.target.value)} /></Field>
+                <Button variant="secondary" disabled={!!busy || tpBps === undefined || slBps === undefined} onClick={saveExits}>{busy === "exits" && <Loader2 className="animate-spin" />} {t("exitsSave")}</Button>
+              </div>
+              {(tpBps === undefined || slBps === undefined) && <p className="text-xs text-negative">{t("exitsRange")}</p>}
+            </div>
+          )}
+
           {holdings.length > 0 && (
             <div>
               <h3 className="mb-1 text-sm font-medium">{t("positions")}</h3>
               <ul className="space-y-1 text-sm">
                 {holdings.map((h) => (
-                  <li key={h.mint} className="flex items-center justify-between gap-2">
+                  <li key={h.mint} className={`flex flex-wrap items-center justify-between gap-2 ${focusMint === h.mint ? "rounded-lg ring-2 ring-accent p-1" : ""}`} ref={(el) => { if (el && focusMint === h.mint) el.scrollIntoView({ block: "center" }); }}>
                     <span className="tabular">
                       {Number(fromBaseUnits(h.amount, h.decimals)).toLocaleString(locale, { maximumFractionDigits: 4 })} · {shortAddress(h.mint)}
                       {h.cost != null && <span className="text-fg-muted"> · {t("cost", { sol: sol(h.cost, locale) })}</span>}
                       {h.cost == null && <span className="text-fg-muted"> · {t("manual")}</span>}
                     </span>
-                    <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`tok-${h.mint}`, () => buildWithdraw(c!, owner, new PublicKey(h.mint), h.amount))}>{ta("moveToWallet")}</Button>
+                    <span className="flex gap-2">
+                      {network === "devnet" && <Button size="sm" disabled={!!busy} onClick={() => sellNow(h)} data-testid="vault-sell-now">{busy === `sell-${h.mint}` && <Loader2 className="animate-spin" />} {t("sellNow")}</Button>}
+                      <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`tok-${h.mint}`, () => buildWithdraw(c!, owner, new PublicKey(h.mint), h.amount))}>{ta("moveToWallet")}</Button>
+                    </span>
                   </li>
                 ))}
               </ul>

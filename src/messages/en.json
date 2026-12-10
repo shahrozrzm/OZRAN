@@ -361,6 +361,14 @@
     "copyStopped": {
       "title": "Copy bot stopped",
       "body": "Your copy bot was stopped: {reason}. Check it on the copy trading page and turn it on again when you are ready."
+    },
+    "copyTakeProfit": {
+      "title": "Take-profit reached",
+      "body": "{tokenAddress} is now worth about {value} SOL ({pct}%) against {cost} SOL it cost. Tap to sell."
+    },
+    "copyStopLoss": {
+      "title": "Stop-loss reached",
+      "body": "{tokenAddress} is now worth about {value} SOL ({pct}%) against {cost} SOL it cost. Tap to sell."
     }
   },
   "search": {
@@ -3230,7 +3238,18 @@
       "byLeader": "Results by leader",
       "byLeaderNote": "Confirmed trades only. The result counts sells the bot made; tokens still held have no result yet.",
       "leaderTrades": "{buys} buys · {sells} sells",
-      "leaderSpent": "spent {sol} SOL"
+      "leaderSpent": "spent {sol} SOL",
+      "exits": "Take-profit and stop-loss alerts",
+      "exitsNote": "OZRAN checks your positions every few minutes and notifies you once when a position is up or down by this much against what it cost. Nothing is sold automatically: you sell with one tap and one signature. Leave a box empty to turn that alert off.",
+      "tpLabel": "Take profit (+%)",
+      "slLabel": "Stop loss (−%)",
+      "off": "Off",
+      "exitsSave": "Save alerts",
+      "exitsSaved": "Alerts saved",
+      "exitsRange": "Take profit: 1 to 1000 %. Stop loss: 1 to 95 %.",
+      "sellNow": "Sell now",
+      "sellConfirm": "Sell {amount} tokens for about {sol} SOL (at least {min} SOL)? Your wallet will ask you to sign one transaction: it moves the tokens from the vault to your wallet and sells them.",
+      "noPool": "No pool with enough liquidity was found for this token."
     }
   },
   "alerts": {

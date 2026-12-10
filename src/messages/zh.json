@@ -361,6 +361,14 @@
     "copyStopped": {
       "title": "跟单机器人已停止",
       "body": "您的跟单机器人已停止：{reason}。请在跟单页面查看，准备好后再重新开启。"
+    },
+    "copyTakeProfit": {
+      "title": "已达止盈",
+      "body": "{tokenAddress} 现约值 {value} SOL（{pct}%），成本 {cost} SOL。点按卖出。"
+    },
+    "copyStopLoss": {
+      "title": "已达止损",
+      "body": "{tokenAddress} 现约值 {value} SOL（{pct}%），成本 {cost} SOL。点按卖出。"
     }
   },
   "search": {
@@ -3230,7 +3238,18 @@
       "byLeader": "按交易员的结果",
       "byLeaderNote": "仅计已确认的交易。结果来自机器人完成的卖出；仍持有的代币暂无结果。",
       "leaderTrades": "{buys} 次买入 · {sells} 次卖出",
-      "leaderSpent": "已花费 {sol} SOL"
+      "leaderSpent": "已花费 {sol} SOL",
+      "exits": "止盈和止损提醒",
+      "exitsNote": "OZRAN 每隔几分钟检查一次您的仓位，当某个仓位相对成本涨跌达到设定幅度时提醒您一次。不会自动卖出：您一键签名即可卖出。留空即关闭该提醒。",
+      "tpLabel": "止盈（+%）",
+      "slLabel": "止损（−%）",
+      "off": "关闭",
+      "exitsSave": "保存提醒",
+      "exitsSaved": "提醒已保存",
+      "exitsRange": "止盈：1 至 1000%。止损：1 至 95%。",
+      "sellNow": "立即卖出",
+      "sellConfirm": "以约 {sol} SOL（至少 {min} SOL）卖出 {amount} 个代币？钱包会请您签名一笔交易：把代币从金库转到您的钱包并卖出。",
+      "noPool": "未找到该代币流动性足够的池子。"
     }
   },
   "alerts": {

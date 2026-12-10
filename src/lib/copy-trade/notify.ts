@@ -30,3 +30,13 @@ export async function notifyCopySkips(userId: string, count: number, nowMs = Dat
 export async function notifyCopyStopped(userId: string, reason: string) {
   await notify(userId, "COPY_TRADE", { title: "notifications.copyStopped.title", body: "notifications.copyStopped.body", href: HREF, data: { reason } }, { always: true });
 }
+
+/** Take-profit / stop-loss reached: the owner set this threshold, so it is always sent. Opens the one-click sell. */
+export async function notifyCopyExit(userId: string, e: { kind: "tp" | "sl"; mint: string; valueLamports: bigint; costLamports: bigint; pct: string }) {
+  const key = e.kind === "tp" ? "copyTakeProfit" : "copyStopLoss";
+  await notify(userId, "COPY_TRADE", {
+    title: `notifications.${key}.title`, body: `notifications.${key}.body`, href: `${HREF}?sell=${e.mint}`,
+    data: { tokenAddress: e.mint, value: sol(e.valueLamports), cost: sol(e.costLamports), pct: e.pct },
+  }, { always: true });
+}
+

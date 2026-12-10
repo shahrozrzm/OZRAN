@@ -40,7 +40,7 @@ const SUMMARIES: Record<string, string> = {
   "PATCH /admin/roles/{id}": "Replace a role's permissions", "DELETE /admin/roles/{id}": "Delete an unused role", "GET /admin/fees": "Fee schedule",
   "PUT /admin/fees": "Set a fee (implemented fees only, with limits)", "GET /admin/projects": "Moderation queue", "POST /admin/projects/{id}/review": "Approve, reject, suspend or feature a project",
   "GET /admin/reports": "Daily report series or CSV export", "GET /admin/audit": "Audit log (JSON or CSV)", "POST /errors": "Report a scrubbed client-side error (rate limited)", "GET /admin/errors": "Grouped error reports", "PATCH /admin/errors/{id}": "Resolve or reopen an error group",
-  "GET /admin/copy-blocks": "Copy-trading block-list", "POST /admin/copy-blocks": "Block a leader or token from automated copy buys", "DELETE /admin/copy-blocks/{id}": "Remove a copy-trading block",
+  "GET /admin/copy-blocks": "Copy-trading block-list", "PATCH /copy-trade/automation": "Set take-profit / stop-loss alerts for the vault automation", "POST /admin/copy-blocks": "Block a leader or token from automated copy buys", "DELETE /admin/copy-blocks/{id}": "Remove a copy-trading block",
   "POST /uploads": "Upload an image (PNG, JPEG, WebP, GIF; 2 MB)", "GET /uploads/{name}": "Serve an uploaded image",
   "POST /rpc/{network}": "Allow-listed read-only Solana JSON-RPC proxy",
   "GET /me": "My account", "DELETE /me": "Delete my account", "GET /me/activity": "My recent activity", "GET /me/login-history": "My sign-in history",
