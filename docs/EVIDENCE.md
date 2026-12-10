@@ -256,3 +256,7 @@ All read back on chain:
 
 Found during the test: pressing "turn on" while Phantom was on another account set up a vault for that account and
 pointed the user's single vault automation at it. Nothing unsafe (the program checks the vault owner), but confusing.
+- Leader sells half of its holding (`vbQ7cDur…`: 987,015.89 → 493,508.89 tokens). The server executor copied the
+  sell 10 s later: `4v5aeTVV9cYBehT2CM9jfRxPTmM9YKwMtJ65wubz8zD8USQ3jAYCumMHNm1pfHDfWvfZxJzvss6eNABjJQdisBRK`
+  (`ExecuteSell` → `SwapBaseInput`). The vault sold the same share of its position (80,130.97 → 40,073.50 tokens,
+  rounded down) and received 0.004488289 SOL into the vault (0.09 → 0.094488289). Nothing left the vault.
