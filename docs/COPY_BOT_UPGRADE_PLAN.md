@@ -239,3 +239,28 @@ Limitations:
 - The webhook's address list is kept on Helius by hand; new leaders that users follow are covered by the cron until
   they are added there. Keeping it in sync automatically through the Helius API is a later step.
 - Not yet tested against a live Helius delivery (needs the secret and the executor switched on).
+
+### A3 part 1–3: notifications, executor balance alert, key-rotation runbook (done)
+
+Notifications (new type `COPY_TRADE`, in-app plus web push / email where the user turned those on):
+- A trade the executor sent is announced when it settles: bought, sold (with the realised result), or did not
+  complete (failed on-chain or never landed). These follow the user's "transaction status" preference.
+- Skipped trades: at most one summary per user per hour ("N trades were skipped…"), so a busy leader cannot flood.
+- Bot stopped (3 failures, daily loss, vault changed, Swig roles changed): always sent, whatever the preferences.
+- A failing notification never breaks a run (each call is guarded).
+
+Executor balance:
+- `/api/status` adds "Copy bot executor (Devnet)" while automation is on: down below 0.005 SOL (the executor then
+  stops sending, as before), degraded below 0.05 SOL. The public status page shows the balance.
+- The uptime monitor (every 15 min) fails the run, so GitHub emails the owner, when it is down; warns when degraded.
+
+Runbook: `docs/OPERATIONS.md` §5 (planned rotation and leak response). Also corrected §4: `admin_revoke` refuses a
+key in every vault of the config, not "for one vault".
+
+Files: `src/lib/copy-trade/notify.ts`, `src/lib/copy-trade/executor-health.ts` (new); `src/lib/server/notify.ts`
+(`always` option); `src/lib/swig/executor.ts`, `src/lib/vault/executor.ts`; `src/app/api/status/route.ts`;
+`src/components/site/status-board.tsx`; `scripts/uptime-check.mjs`; `prisma/migrations/20261210174455_copy_trade_notification/`
+(enum value, additive); messages in 6 locales.
+Tests: `tests/integration/copy-notify.db.test.ts` (3), `tests/integration/status-executor.test.ts` (2),
+`tests/unit/executor-health.test.ts` (1), `tests/unit/uptime-check.test.ts` (+1). Mutation check: removing the
+confirmation notice or the `always` override makes a test fail.

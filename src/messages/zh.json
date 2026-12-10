@@ -251,7 +251,8 @@
       "WALLET_ACTIVITY": "钱包动态",
       "SECURITY_ALERT": "安全",
       "ACCOUNT_UPDATE": "账户",
-      "PROJECT_UPDATE": "项目"
+      "PROJECT_UPDATE": "项目",
+      "COPY_TRADE": "跟单机器人"
     },
     "walletConnected": {
       "title": "已通过钱包登录",
@@ -340,6 +341,26 @@
     "pushTest": {
       "title": "通知正常",
       "body": "这是来自 OZRAN 的测试，提醒将显示在这里。"
+    },
+    "copyTradeBought": {
+      "title": "跟单机器人买入了代币",
+      "body": "在 {network} 上以 {sol} SOL 买入 {tokenAddress}。"
+    },
+    "copyTradeSold": {
+      "title": "跟单机器人卖出了代币",
+      "body": "在 {network} 上卖出 {tokenAddress}。结果：{pnl} SOL。"
+    },
+    "copyTradeFailed": {
+      "title": "跟单交易未完成",
+      "body": "{tokenAddress} 在 {network} 上的交易未完成。您的金库余额未因此改变。"
+    },
+    "copyTradeSkipped": {
+      "title": "跟单机器人跳过了交易",
+      "body": "有 {count} 笔交易未通过安全检查或限额而被跳过。原因见历史记录。"
+    },
+    "copyStopped": {
+      "title": "跟单机器人已停止",
+      "body": "您的跟单机器人已停止：{reason}。请在跟单页面查看，准备好后再重新开启。"
     }
   },
   "search": {
@@ -2421,13 +2442,16 @@
         "rpcMainnet": "Solana RPC（Mainnet）",
         "jupiter": "Jupiter（价格与兑换）",
         "dexscreener": "DexScreener（交易对）",
-        "coingecko": "CoinGecko（主流资产）"
+        "coingecko": "CoinGecko（主流资产）",
+        "copyExecutorDevnet": "跟单机器人执行器（Devnet）",
+        "copyExecutorMainnet": "跟单机器人执行器（Mainnet）"
       },
       "latency": "{ms} 毫秒",
       "slot": "Slot {slot}",
       "checkedAt": "检查于 {time}",
       "refresh": "刷新",
-      "note": "检查在页面加载时以及之后每 30 秒从 OZRAN 服务器发起。第三方提供方的故障只影响使用该服务的功能。"
+      "note": "检查在页面加载时以及之后每 30 秒从 OZRAN 服务器发起。第三方提供方的故障只影响使用该服务的功能。",
+      "balance": "{sol} SOL"
     },
     "legal": {
       "terms": {

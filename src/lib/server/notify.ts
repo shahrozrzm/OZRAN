@@ -19,6 +19,7 @@ const PREF: Partial<Record<NotificationType, keyof PrefFlags>> = {
   TX_FAILED: "notifyTxStatus",
   TOKEN_CREATED: "notifyTxStatus",
   SECURITY_ALERT: "notifySecurity",
+  COPY_TRADE: "notifyTxStatus",
 };
 type PrefFlags = {
   notifyPriceAlerts: boolean;
@@ -33,10 +34,12 @@ export async function notify(
   userId: string,
   type: NotificationType,
   n: { title: string; body: string; href?: string; data?: Prisma.InputJsonValue },
+  opts: { always?: boolean } = {},
 ) {
   const settings = await db.userSettings.findUnique({ where: { userId } });
   const prefKey = PREF[type];
-  if (settings && prefKey && settings[prefKey] === false) return null;
+  // `always`: safety notices the user must see whatever their preferences (e.g. their copy bot was stopped).
+  if (!opts.always && settings && prefKey && settings[prefKey] === false) return null;
   const created = await db.notification.create({ data: { userId, type, title: n.title, body: n.body, href: n.href, data: n.data } });
   if (settings?.emailNotifications) void sendEmail(userId, type).catch((e) => console.error("[notify] email failed", e));
   await pushToUser(userId); // bounded and never throws; the in-app notification above is the record

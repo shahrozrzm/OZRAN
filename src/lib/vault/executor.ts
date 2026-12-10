@@ -21,6 +21,7 @@ import { planBuy } from "@/lib/swig/plan";
 import { blockedReason, screenPool } from "@/lib/copy-trade/screens";
 import { RISK_DEFAULTS, costShare, dailyLossTripped } from "@/lib/copy-trade/risk";
 import { FAILURE_STOP, currentFailureStreak, realisedPnl24h } from "@/lib/copy-trade/risk-server";
+import { notifyCopyStopped } from "@/lib/copy-trade/notify";
 import { buildExecuteBuy, buildExecuteSell, signalId, vaultAta, vaultContext, type VaultContext } from "./program";
 import { loadPosition, loadVault } from "./server";
 import { VAULT_MAX_SIGNAL_AGE_SEC, checkVault, planSell, sellAmount } from "./plan";
@@ -50,7 +51,10 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
   const network = a.network as NetworkId;
   const owner = new PublicKey(a.ownerWallet);
   const c = vaultContext(network, owner);
-  const stop = (why: string) => db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: ${why}` } });
+  const stop = async (why: string) => {
+    await db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: ${why}` } });
+    await notifyCopyStopped(a.userId, why).catch((e: Error) => console.error("[copy-bot] notify failed", e.message));
+  };
   if (!c || c.vault.toBase58() !== a.walletAddress) { await stop("the vault program is not available here"); return out; }
   const nowSec = Math.floor(nowMs / 1000);
   const v = await loadVault(network, c.vault);

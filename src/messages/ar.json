@@ -251,7 +251,8 @@
       "WALLET_ACTIVITY": "نشاط المحفظة",
       "SECURITY_ALERT": "الأمان",
       "ACCOUNT_UPDATE": "الحساب",
-      "PROJECT_UPDATE": "المشروع"
+      "PROJECT_UPDATE": "المشروع",
+      "COPY_TRADE": "روبوت النسخ"
     },
     "walletConnected": {
       "title": "تم تسجيل الدخول بالمحفظة",
@@ -340,6 +341,26 @@
     "pushTest": {
       "title": "الإشعارات تعمل",
       "body": "هذا اختبار من OZRAN. ستصلك التنبيهات هنا."
+    },
+    "copyTradeBought": {
+      "title": "اشترى روبوت النسخ رمزًا",
+      "body": "تم شراء {tokenAddress} مقابل {sol} SOL على {network}."
+    },
+    "copyTradeSold": {
+      "title": "باع روبوت النسخ رمزًا",
+      "body": "تم بيع {tokenAddress} على {network}. النتيجة: {pnl} SOL."
+    },
+    "copyTradeFailed": {
+      "title": "لم تكتمل صفقة النسخ",
+      "body": "لم تكتمل صفقة {tokenAddress} على {network}. لم يتغير رصيد خزنتك بسببها."
+    },
+    "copyTradeSkipped": {
+      "title": "تخطى روبوت النسخ صفقات",
+      "body": "تم تخطي {count} صفقات لأنها لم تجتز فحوص الأمان أو الحدود. يوضح السجل السبب."
+    },
+    "copyStopped": {
+      "title": "توقف روبوت النسخ",
+      "body": "تم إيقاف روبوت النسخ: {reason}. راجعه في صفحة نسخ التداول وأعد تشغيله عندما تكون مستعدًا."
     }
   },
   "search": {
@@ -2421,13 +2442,16 @@
         "rpcMainnet": "Solana RPC (Mainnet)",
         "jupiter": "Jupiter (الأسعار والمبادلات)",
         "dexscreener": "DexScreener (الأزواج)",
-        "coingecko": "CoinGecko (الأصول الرئيسية)"
+        "coingecko": "CoinGecko (الأصول الرئيسية)",
+        "copyExecutorDevnet": "منفّذ روبوت النسخ (Devnet)",
+        "copyExecutorMainnet": "منفّذ روبوت النسخ (Mainnet)"
       },
       "latency": "{ms} مللي ثانية",
       "slot": "الخانة {slot}",
       "checkedAt": "فُحص {time}",
       "refresh": "تحديث",
-      "note": "تُجرى الفحوصات من خوادم OZRAN عند تحميل هذه الصفحة وكل 30 ثانية. يؤثر انقطاع مزوّد خارجي فقط على الميزات التي تستخدمه."
+      "note": "تُجرى الفحوصات من خوادم OZRAN عند تحميل هذه الصفحة وكل 30 ثانية. يؤثر انقطاع مزوّد خارجي فقط على الميزات التي تستخدمه.",
+      "balance": "{sol} SOL"
     },
     "legal": {
       "terms": {

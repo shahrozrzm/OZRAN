@@ -68,8 +68,48 @@ Checked at commit `da0e780` (2026-12-10). Facts come from the read-only producti
 | Database credential leak | Rotate the Neon password. Update Hyperdrive and `PRODUCTION_DATABASE_URL` | Revoke all sessions (`UPDATE "Session" SET "revokedAt" = now()`) |
 | Google/Helius/VAPID key leak | Rotate at the provider. Update the GitHub secret and redeploy | — |
 | Launchpad issue (Devnet today) | Guardian `set_paused` | Programs can only be upgraded by the upgrade authority (Squads after migration) |
-| Trading vault issue (Devnet) | Config admin `admin_set_paused_all`; `admin_revoke` for one vault | Users can always `withdraw` |
+| Trading vault issue (Devnet) | Config admin `admin_set_paused_all` (pauses every vault of the config) | Users can always `withdraw` |
+| Copy-bot executor key leaked or suspected | Remove `COPY_AUTOMATION_NETWORKS` (GitHub variable) and redeploy; config admin `admin_revoke(<old key>)` | Follow §5 |
 | Spam or flood | Cloudflare WAF rule / "Under attack" mode | Tighten the app limits |
 
 Keep a short incident log: time, what happened, what you did, and the follow-up. Tell users through the site banner
 or social channels if funds may be affected.
+
+## 5. Copy-bot executor key: rotation and leak response
+
+The executor key (`SWIG_EXECUTOR_KEY`) signs automated copy trades. It holds only a little SOL for network fees. It
+cannot withdraw from a vault or move funds out: the vault program only lets it swap inside the vault, within each
+owner's caps, and only while the owner has authorised exactly this key (`set_executor`). Users can always `withdraw`.
+
+What a key change does: each vault stores the one executor its owner authorised. After the server switches to a new
+key, every vault automation fails its check ("the vault changed (noExecutor)"), stops, and the owner gets a
+"Copy bot stopped" notification. The owner opens the copy trading page and turns automation on again; that
+transaction authorises the new key (`set_executor`). Nobody is switched over without signing it themselves.
+
+### Planned rotation (for example yearly, or when staff change)
+
+1. On a trusted computer, create the new key: `solana-keygen new --no-bip39-passphrase -o executor-new.json`.
+   Never paste it into chat, email or a ticket. Note its public key (`solana-keygen pubkey executor-new.json`).
+2. Fund the new public key with a small amount of SOL (Devnet: a faucet; at least 0.05 SOL so the status check shows
+   "operational").
+3. GitHub → Settings → Secrets → Actions: replace `SWIG_EXECUTOR_KEY` with the content of `executor-new.json`
+   (the JSON array). Re-run "Deploy to Cloudflare".
+4. Check `/fa/status`: the "Copy bot executor" row shows the new balance. Users are notified as their automation stops.
+5. Move the old key's remaining SOL to the treasury with the old key file, then delete the old file securely.
+   Optionally ask the config admin to `admin_revoke` the old key so it can never be authorised again.
+6. Delete `executor-new.json` from the computer once the secret is saved (GitHub keeps the only copy).
+
+### Leak (or suspected leak)
+
+1. At once: delete the GitHub variable `COPY_AUTOMATION_NETWORKS` (or set it empty) and re-run the deploy. OZRAN's
+   server stops sending trades within about 5 minutes. This does not stop a thief who holds the key.
+2. Config admin (today the key `ddH2v1x2…`, later Squads): call `admin_revoke(<leaked public key>)`. From that
+   transaction on, every vault of the config refuses the key; it is permanent. If unsure which key leaked, call
+   `admin_set_paused_all(true)` first: it pauses buying and selling in every vault (withdrawals still work).
+   There is no ready-made script for these two instructions in the repository yet; they are built with
+   `src/lib/vault/program.ts` like the other instructions and signed by the admin key.
+3. Swig automations (older mode) have no admin revoke: each user removes the executor role in their Swig wallet.
+   Their on-chain caps limit what a thief can do until then.
+4. Rotate as in "Planned rotation" steps 1–4, then switch `COPY_AUTOMATION_NETWORKS` back on.
+5. Record the incident (§4) and tell users through the site banner.
+

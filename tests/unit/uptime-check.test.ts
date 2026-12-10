@@ -45,4 +45,19 @@ describe("uptime monitor", () => {
     expect(r.problems.filter((p) => p.includes("not PLATFORM_FEE_TREASURY"))).toHaveLength(2);
     expect(r.warnings.some((w) => w.includes("treasury holds 0 SOL"))).toBe(true);
   });
+
+  it("fails when the copy executor cannot pay fees, warns when it is low, and ignores it when absent", async () => {
+    process.env.PLATFORM_FEE_TREASURY = MAIN;
+    stub({ status: [...healthy, { key: "copyExecutorDevnet", state: "down", detail: "1000000" }] });
+    let r = await run();
+    expect(r.problems.join()).toContain("copyExecutorDevnet: the executor cannot pay fees (0.001 SOL)");
+    stub({ status: [...healthy, { key: "copyExecutorDevnet", state: "degraded", detail: "20000000" }] });
+    r = await run();
+    expect(r.problems).toEqual([]);
+    expect(r.warnings.join()).toContain("executor balance is low (0.02 SOL)");
+    stub({ status: [...healthy, { key: "copyExecutorDevnet", state: "operational", detail: "900000000" }] });
+    r = await run();
+    expect(r.problems).toEqual([]);
+    expect(r.warnings.join()).not.toContain("copyExecutor");
+  });
 });

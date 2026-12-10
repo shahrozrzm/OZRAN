@@ -28,6 +28,7 @@ import { CPMM, buildSwapIxs, findSolPools, quoteExactIn } from "@/lib/solana/cpm
 import { blockedReason, screenPool } from "@/lib/copy-trade/screens";
 import { RISK_DEFAULTS } from "@/lib/copy-trade/risk";
 import { FAILURE_STOP, currentFailureStreak } from "@/lib/copy-trade/risk-server";
+import { notifyCopySkips, notifyCopyStopped, notifyCopyTrade } from "@/lib/copy-trade/notify";
 import { jupQuoteCompact, jupSwapInstructions, type JupIx } from "@/lib/trade/jupiter";
 import { automationNetworks, executorKeypair } from "./config";
 import { loadSwig } from "./load";
@@ -35,6 +36,7 @@ import { buildExecutorSign, checkAutomationRoles, executorPrograms, walletAddres
 import { checkBuyInstructions, checkSimulatedBuy, MAX_ROUTE_ACCOUNTS, planBuy, stripForSwig } from "./plan";
 import { runVaultAutomation } from "@/lib/vault/executor";
 import { withLease } from "@/lib/server/lease";
+import { EXECUTOR_MIN_LAMPORTS } from "@/lib/copy-trade/executor-health";
 
 const MAX_AUTOMATIONS_PER_RUN = 25;
 const MAX_FOLLOWS = 10;
@@ -50,7 +52,7 @@ const LEASE_MS = 120_000;
 /** A webhook-triggered run: only these networks, and only automations of users who follow one of these leaders. */
 export type RunScope = { network?: NetworkId; leaders?: readonly string[] };
 /** Below this the executor cannot pay fees: the run stops before claiming any signal, so none is used up as failed. */
-const MIN_EXECUTOR_LAMPORTS = 5_000_000;
+const MIN_EXECUTOR_LAMPORTS = EXECUTOR_MIN_LAMPORTS;
 
 export async function runCopyAutomation(nowMs = Date.now(), scope: RunScope = {}): Promise<{ off: true } | { runs: Summary[] }> {
   const key = executorKeypair();
@@ -98,6 +100,7 @@ async function runNetwork(network: NetworkId, key: Keypair, nowMs: number, scope
     try {
       const r = a.kind === "VAULT" ? await runVaultAutomation(a, key, nowMs, signalsOf, only) : await runOne(a, key, nowMs, signalsOf, only);
       s.sent += r.sent; s.skipped += r.skipped; s.failed += r.failed;
+      await notifyCopySkips(a.userId, r.skipped, nowMs).catch((e: Error) => console.error("[copy-bot] notify failed", e.message));
       await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs) } });
       // A run that stopped the automation saved its reason ("Stopped: …"); clear errors only for one still running.
       await db.copyAutomation.updateMany({ where: { id: a.id, enabled: true }, data: { lastError: null } });
@@ -114,13 +117,18 @@ async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf:
   const swig = await loadSwig(network, a.swigAddress);
   const check = swig ? checkAutomationRoles(swig, new PublicKey(a.ownerWallet), key.publicKey, network) : ({ ok: false, reason: "noExecutorRole" } as const);
   if (!swig || !check.ok) {
-    await db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: the wallet's roles changed (${check.ok ? "" : check.reason})` } });
+    const why = `the wallet's roles changed (${check.ok ? "" : check.reason})`;
+    await db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: ${why}` } });
+    await notifyCopyStopped(a.userId, why).catch((e: Error) => console.error("[copy-bot] notify failed", e.message));
     return out;
   }
   const wallet = await walletAddress(swig);
   if (wallet.toBase58() !== a.walletAddress) throw new Error("Wallet address mismatch");
   const cap = check.dailyCapLamports < a.dailyCapLamports ? check.dailyCapLamports : a.dailyCapLamports;
-  const stop = (why: string) => db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: ${why}` } });
+  const stop = async (why: string) => {
+    await db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: ${why}` } });
+    await notifyCopyStopped(a.userId, why).catch((e: Error) => console.error("[copy-bot] notify failed", e.message));
+  };
   let streak = await currentFailureStreak(a);
   if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
 
@@ -277,7 +285,9 @@ async function loadAlts(network: NetworkId, addrs: string[]) {
 
 /** Settles earlier sends: confirmed, failed on-chain, or expired (never landed). */
 async function confirmSent(network: NetworkId, nowMs: number) {
-  const rows = await db.copyExecution.findMany({ where: { status: "SENT", automation: { network } }, take: 100, orderBy: { createdAt: "asc" } });
+  const rows = await db.copyExecution.findMany({ where: { status: "SENT", automation: { network } }, take: 100, orderBy: { createdAt: "asc" }, include: { automation: { select: { userId: true } } } });
+  const tell = (r: (typeof rows)[number], ok: boolean) => notifyCopyTrade(r.automation.userId, { side: r.side, mint: r.mint, lamports: r.lamports, pnlLamports: ok ? r.pnlLamports : null, network, ok })
+    .catch((e: Error) => console.error("[copy-bot] notify failed", e.message));
   const res = { confirmed: 0, failed: 0 };
   if (rows.length === 0) return res;
   const st = await rpc<{ value: ({ err: unknown; confirmationStatus?: string } | null)[] }>(network, "getSignatureStatuses", [rows.map((r) => r.signature!), { searchTransactionHistory: true }]);
@@ -285,10 +295,13 @@ async function confirmSent(network: NetworkId, nowMs: number) {
     const s = st.value[i];
     if (s && s.err == null && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) {
       await db.copyExecution.update({ where: { id: r.id }, data: { status: "CONFIRMED" } }); res.confirmed++;
+      await tell(r, true);
     } else if (s && s.err != null) {
       await db.copyExecution.update({ where: { id: r.id }, data: { status: "FAILED", lamports: 0n, pnlLamports: null, reason: `on-chain error: ${JSON.stringify(s.err).slice(0, 200)}` } }); res.failed++;
+      await tell(r, false);
     } else if (!s && nowMs - r.updatedAt.getTime() > 3 * 60_000) {
       await db.copyExecution.update({ where: { id: r.id }, data: { status: "FAILED", lamports: 0n, pnlLamports: null, reason: "expired: never landed" } }); res.failed++;
+      await tell(r, false);
     }
   }
   return res;

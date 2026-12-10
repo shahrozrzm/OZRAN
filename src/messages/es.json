@@ -251,7 +251,8 @@
       "WALLET_ACTIVITY": "Actividad de wallet",
       "SECURITY_ALERT": "Seguridad",
       "ACCOUNT_UPDATE": "Cuenta",
-      "PROJECT_UPDATE": "Proyecto"
+      "PROJECT_UPDATE": "Proyecto",
+      "COPY_TRADE": "Bot de copia"
     },
     "walletConnected": {
       "title": "Sesión iniciada con wallet",
@@ -340,6 +341,26 @@
     "pushTest": {
       "title": "Las notificaciones funcionan",
       "body": "Esta es una prueba de OZRAN. Recibirás las alertas aquí."
+    },
+    "copyTradeBought": {
+      "title": "El bot de copia compró un token",
+      "body": "Comprado {tokenAddress} por {sol} SOL en {network}."
+    },
+    "copyTradeSold": {
+      "title": "El bot de copia vendió un token",
+      "body": "Vendido {tokenAddress} en {network}. Resultado: {pnl} SOL."
+    },
+    "copyTradeFailed": {
+      "title": "La operación copiada no se completó",
+      "body": "La operación de {tokenAddress} en {network} no se completó. El saldo de tu bóveda no cambió por ella."
+    },
+    "copyTradeSkipped": {
+      "title": "El bot de copia omitió operaciones",
+      "body": "Se omitieron {count} operaciones porque no pasaron los controles de seguridad o los límites. El historial muestra el motivo."
+    },
+    "copyStopped": {
+      "title": "Bot de copia detenido",
+      "body": "Tu bot de copia se detuvo: {reason}. Revísalo en la página de copy trading y vuelve a activarlo cuando quieras."
     }
   },
   "search": {
@@ -2421,13 +2442,16 @@
         "rpcMainnet": "RPC de Solana (Mainnet)",
         "jupiter": "Jupiter (precios y swaps)",
         "dexscreener": "DexScreener (pares)",
-        "coingecko": "CoinGecko (principales)"
+        "coingecko": "CoinGecko (principales)",
+        "copyExecutorDevnet": "Ejecutor del bot de copia (Devnet)",
+        "copyExecutorMainnet": "Ejecutor del bot de copia (Mainnet)"
       },
       "latency": "{ms} ms",
       "slot": "Slot {slot}",
       "checkedAt": "Comprobado {time}",
       "refresh": "Actualizar",
-      "note": "Las comprobaciones se ejecutan desde los servidores de OZRAN al cargar esta página y cada 30 segundos. Una caída de un proveedor externo solo afecta a las funciones que lo usan."
+      "note": "Las comprobaciones se ejecutan desde los servidores de OZRAN al cargar esta página y cada 30 segundos. Una caída de un proveedor externo solo afecta a las funciones que lo usan.",
+      "balance": "{sol} SOL"
     },
     "legal": {
       "terms": {

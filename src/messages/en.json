@@ -251,7 +251,8 @@
       "WALLET_ACTIVITY": "Wallet activity",
       "SECURITY_ALERT": "Security",
       "ACCOUNT_UPDATE": "Account",
-      "PROJECT_UPDATE": "Project"
+      "PROJECT_UPDATE": "Project",
+      "COPY_TRADE": "Copy bot"
     },
     "walletConnected": {
       "title": "Wallet signed in",
@@ -340,6 +341,26 @@
     "pushTest": {
       "title": "Notifications work",
       "body": "This is a test from OZRAN. You will get alerts here."
+    },
+    "copyTradeBought": {
+      "title": "Copy bot bought a token",
+      "body": "Bought {tokenAddress} for {sol} SOL on {network}."
+    },
+    "copyTradeSold": {
+      "title": "Copy bot sold a token",
+      "body": "Sold {tokenAddress} on {network}. Result: {pnl} SOL."
+    },
+    "copyTradeFailed": {
+      "title": "Copy trade did not complete",
+      "body": "The trade for {tokenAddress} on {network} did not complete. Your vault balance was not changed by it."
+    },
+    "copyTradeSkipped": {
+      "title": "Copy bot skipped trades",
+      "body": "{count} trades were skipped because they did not pass the safety checks or limits. The history shows why."
+    },
+    "copyStopped": {
+      "title": "Copy bot stopped",
+      "body": "Your copy bot was stopped: {reason}. Check it on the copy trading page and turn it on again when you are ready."
     }
   },
   "search": {
@@ -2421,13 +2442,16 @@
         "rpcMainnet": "Solana RPC (Mainnet)",
         "jupiter": "Jupiter (prices and swaps)",
         "dexscreener": "DexScreener (pairs)",
-        "coingecko": "CoinGecko (majors)"
+        "coingecko": "CoinGecko (majors)",
+        "copyExecutorDevnet": "Copy bot executor (Devnet)",
+        "copyExecutorMainnet": "Copy bot executor (Mainnet)"
       },
       "latency": "{ms} ms",
       "slot": "Slot {slot}",
       "checkedAt": "Checked {time}",
       "refresh": "Refresh",
-      "note": "Checks run from OZRAN's servers when this page loads and every 30 seconds. An outage of a third-party provider affects only the features that use it."
+      "note": "Checks run from OZRAN's servers when this page loads and every 30 seconds. An outage of a third-party provider affects only the features that use it.",
+      "balance": "{sol} SOL"
     },
     "legal": {
       "terms": {

@@ -108,6 +108,7 @@ enum NotificationType {
   SECURITY_ALERT
   ACCOUNT_UPDATE
   PROJECT_UPDATE
+  COPY_TRADE
 }
 
 model User {

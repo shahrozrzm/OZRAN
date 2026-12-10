@@ -251,7 +251,8 @@
       "WALLET_ACTIVITY": "فعالیت کیف پول",
       "SECURITY_ALERT": "امنیت",
       "ACCOUNT_UPDATE": "حساب",
-      "PROJECT_UPDATE": "پروژه"
+      "PROJECT_UPDATE": "پروژه",
+      "COPY_TRADE": "ربات کپی"
     },
     "walletConnected": {
       "title": "ورود با کیف پول",
@@ -340,6 +341,26 @@
     "pushTest": {
       "title": "اعلان‌ها کار می‌کنند",
       "body": "این یک پیام آزمایشی از OZRAN است. هشدارها اینجا می‌آیند."
+    },
+    "copyTradeBought": {
+      "title": "ربات کپی یک توکن خرید",
+      "body": "{tokenAddress} به مبلغ {sol} SOL در {network} خریده شد."
+    },
+    "copyTradeSold": {
+      "title": "ربات کپی یک توکن فروخت",
+      "body": "{tokenAddress} در {network} فروخته شد. نتیجه: {pnl} SOL."
+    },
+    "copyTradeFailed": {
+      "title": "معامله کپی انجام نشد",
+      "body": "معامله {tokenAddress} در {network} کامل نشد. موجودی صندوق شما به خاطر آن تغییری نکرد."
+    },
+    "copyTradeSkipped": {
+      "title": "ربات کپی چند معامله را رد کرد",
+      "body": "{count} معامله رد شد چون از چک‌های ایمنی یا محدودیت‌ها عبور نکرد. دلیل‌ها در تاریخچه آمده است."
+    },
+    "copyStopped": {
+      "title": "ربات کپی متوقف شد",
+      "body": "ربات کپی شما متوقف شد: {reason}. در صفحه کپی‌ترید بررسی کنید و هر وقت آماده بودید دوباره روشنش کنید."
     }
   },
   "search": {
@@ -2421,13 +2442,16 @@
         "rpcMainnet": "RPC سولانا (شبکه اصلی)",
         "jupiter": "Jupiter (قیمت و سواپ)",
         "dexscreener": "DexScreener (جفت‌ها)",
-        "coingecko": "CoinGecko (ارزهای اصلی)"
+        "coingecko": "CoinGecko (ارزهای اصلی)",
+        "copyExecutorDevnet": "اجراکننده ربات کپی (دِوْنِت)",
+        "copyExecutorMainnet": "اجراکننده ربات کپی (مِین‌نت)"
       },
       "latency": "{ms} میلی‌ثانیه",
       "slot": "اسلات {slot}",
       "checkedAt": "بررسی‌شده {time}",
       "refresh": "به‌روزرسانی",
-      "note": "بررسی‌ها از سرورهای OZRAN هنگام بارگذاری این صفحه و هر ۳۰ ثانیه انجام می‌شوند. قطعی یک ارائه‌دهنده شخص ثالث فقط روی قابلیت‌هایی که از آن استفاده می‌کنند اثر دارد."
+      "note": "بررسی‌ها از سرورهای OZRAN هنگام بارگذاری این صفحه و هر ۳۰ ثانیه انجام می‌شوند. قطعی یک ارائه‌دهنده شخص ثالث فقط روی قابلیت‌هایی که از آن استفاده می‌کنند اثر دارد.",
+      "balance": "{sol} SOL"
     },
     "legal": {
       "terms": {

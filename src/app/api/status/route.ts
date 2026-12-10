@@ -5,6 +5,8 @@ import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { cached } from "@/lib/market/cache";
 import { getPairs, getPrices, getTokensByIds } from "@/lib/market";
 import { uploadStore } from "@/lib/server/storage";
+import { automationNetworks, executorKeypair } from "@/lib/swig/config";
+import { executorBalanceState } from "@/lib/copy-trade/executor-health";
 
 const SOL = "So11111111111111111111111111111111111111112";
 type Check = { key: string; state: "operational" | "degraded" | "down"; latencyMs: number | null; detail?: string };
@@ -20,6 +22,24 @@ async function probe(key: string, fn: () => Promise<unknown>, ok: (v: unknown) =
   }
 }
 
+/**
+ * Copy-trading executor balance, only for networks where automation is on. The address is already public (users grant
+ * it a role); the balance is public on-chain. Detail is the balance in lamports.
+ */
+async function executorChecks(): Promise<Check[]> {
+  const key = executorKeypair();
+  if (!key) return [];
+  return Promise.all(automationNetworks().map(async (network): Promise<Check> => {
+    const name = network === "devnet" ? "copyExecutorDevnet" : "copyExecutorMainnet";
+    try {
+      const { value } = await rpc<{ value: number }>(network, "getBalance", [key.publicKey.toBase58(), { commitment: "confirmed" }]);
+      return { key: name, state: executorBalanceState(value), latencyMs: null, detail: String(value) };
+    } catch (e) {
+      return { key: name, state: "degraded", latencyMs: null, detail: `balance unknown: ${(e as Error).message.slice(0, 80)}` };
+    }
+  }));
+}
+
 /** Live dependency checks. Results are shared for 20s so the page cannot be used to hammer providers. */
 export const GET = route(async (req) => {
   await enforceRateLimit(`status:${clientIp(req)}`, 30, 60_000);
@@ -33,6 +53,6 @@ export const GET = route(async (req) => {
     probe("jupiter", () => getPrices([SOL]), (v) => !!(v as Record<string, unknown>)[SOL], false),
     probe("dexscreener", () => getPairs(SOL), (v) => ((v as { pairs: unknown[] }).pairs?.length ?? 0) > 0, false),
     probe("coingecko", () => getTokensByIds(["cg:bitcoin"]), (v) => (v as unknown[]).length > 0, false),
-  ]));
+  ]).then(async (base) => [...base, ...(await executorChecks())]));
   return ok({ checks, checkedAt: new Date().toISOString() });
 });

@@ -23,6 +23,13 @@ export async function runChecks() {
     const body = await r.json();
     for (const c of body?.data?.checks ?? []) {
       lines.push(`status ${c.key}: ${c.state}${c.detail && c.state !== "operational" ? ` (${c.detail})` : ""}`);
+      if (c.key.startsWith("copyExecutor")) {
+        // Copy-trading executor (only listed while automation is on): it pays fees from its own SOL.
+        const sol = /^\d+$/.test(c.detail ?? "") ? `${Number(c.detail) / 1e9} SOL` : c.detail ?? "unknown";
+        if (c.state === "down") problems.push(`${c.key}: the executor cannot pay fees (${sol}); copy trading has stopped sending trades. Top it up.`);
+        else if (c.state === "degraded") warnings.push(`${c.key}: executor balance is low (${sol}); top it up soon`);
+        continue;
+      }
       if (c.state === "down") (CRITICAL.includes(c.key) ? problems : warnings).push(`${c.key} is down${c.detail ? `: ${c.detail}` : ""}`);
     }
     for (const k of CRITICAL) if (!(body?.data?.checks ?? []).some((c) => c.key === k)) problems.push(`status check "${k}" missing`);

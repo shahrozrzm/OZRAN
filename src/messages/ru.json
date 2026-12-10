@@ -251,7 +251,8 @@
       "WALLET_ACTIVITY": "Активность кошелька",
       "SECURITY_ALERT": "Безопасность",
       "ACCOUNT_UPDATE": "Аккаунт",
-      "PROJECT_UPDATE": "Проект"
+      "PROJECT_UPDATE": "Проект",
+      "COPY_TRADE": "Копи-бот"
     },
     "walletConnected": {
       "title": "Вход через кошелёк",
@@ -340,6 +341,26 @@
     "pushTest": {
       "title": "Уведомления работают",
       "body": "Это тест от OZRAN. Алерты будут приходить сюда."
+    },
+    "copyTradeBought": {
+      "title": "Копи-бот купил токен",
+      "body": "Куплено {tokenAddress} на {sol} SOL в сети {network}."
+    },
+    "copyTradeSold": {
+      "title": "Копи-бот продал токен",
+      "body": "Продано {tokenAddress} в сети {network}. Результат: {pnl} SOL."
+    },
+    "copyTradeFailed": {
+      "title": "Копи-сделка не завершилась",
+      "body": "Сделка по {tokenAddress} в сети {network} не завершилась. Баланс хранилища из-за неё не изменился."
+    },
+    "copyTradeSkipped": {
+      "title": "Копи-бот пропустил сделки",
+      "body": "Пропущено сделок: {count} — они не прошли проверки безопасности или лимиты. Причины — в истории."
+    },
+    "copyStopped": {
+      "title": "Копи-бот остановлен",
+      "body": "Ваш копи-бот остановлен: {reason}. Проверьте его на странице копи-трейдинга и включите снова, когда будете готовы."
     }
   },
   "search": {
@@ -2421,13 +2442,16 @@
         "rpcMainnet": "Solana RPC (Mainnet)",
         "jupiter": "Jupiter (цены и обмены)",
         "dexscreener": "DexScreener (пары)",
-        "coingecko": "CoinGecko (крупные активы)"
+        "coingecko": "CoinGecko (крупные активы)",
+        "copyExecutorDevnet": "Исполнитель копи-бота (Devnet)",
+        "copyExecutorMainnet": "Исполнитель копи-бота (Mainnet)"
       },
       "latency": "{ms} мс",
       "slot": "Слот {slot}",
       "checkedAt": "Проверено {time}",
       "refresh": "Обновить",
-      "note": "Проверки выполняются с серверов OZRAN при загрузке страницы и каждые 30 секунд. Сбой стороннего поставщика затрагивает только использующие его функции."
+      "note": "Проверки выполняются с серверов OZRAN при загрузке страницы и каждые 30 секунд. Сбой стороннего поставщика затрагивает только использующие его функции.",
+      "balance": "{sol} SOL"
     },
     "legal": {
       "terms": {
