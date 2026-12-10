@@ -28,10 +28,22 @@ const PRIORITY_MICRO_LAMPORTS = 10_000;
 const CU_LIMIT = 400_000;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 type Result = { status: "SENT"; signature: string } | { status: "SKIPPED" | "FAILED"; reason: string };
+type Outcome = Result | { status: "RETRY"; reason: string };
+
+/**
+ * A network hiccup (rate limit, timeout, unreachable RPC): nothing was decided about the signal itself, so its claim is
+ * released and the next run (one minute later) tries again while the signal is still fresh. Retrying is safe even if a
+ * transaction did reach the cluster: the program's per-signal receipt makes a second execution of one signal impossible.
+ */
+export function isTransientRpcError(e: unknown): boolean {
+  const code = (e as { code?: unknown } | null)?.code;
+  if (code === "RPC_RATE_LIMITED" || code === "RPC_UNAVAILABLE") return true;
+  return /\b429\b|rate limit|too many requests|fetch failed|ECONNRESET|ETIMEDOUT|timed? ?out|socket hang up/i.test(String((e as Error | null)?.message ?? e));
+}
 type Signals = (leader: string) => ReturnType<typeof leaderSignals>;
 
 export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf: Signals) {
-  const out = { sent: 0, skipped: 0, failed: 0 };
+  const out = { sent: 0, skipped: 0, failed: 0, retried: 0 };
   const network = a.network as NetworkId;
   const owner = new PublicKey(a.ownerWallet);
   const c = vaultContext(network, owner);
@@ -78,9 +90,13 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
       }
       if (plan.side === "buy") spent += lamports;
       const args = { network, c, key, mint: new PublicKey(sig.mint), signature: sig.signature, signalTs: BigInt(sig.blockTime), slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps };
-      const r: Result = await (plan.side === "buy" ? vaultBuy({ ...args, lamports }) : vaultSell({ ...args, shareBps: plan.shareBps }))
-        .catch((e: Error) => ({ status: "FAILED" as const, reason: e.message }));
+      const r: Outcome = await (plan.side === "buy" ? vaultBuy({ ...args, lamports }) : vaultSell({ ...args, shareBps: plan.shareBps }))
+        .catch((e: Error) => ({ status: isTransientRpcError(e) ? ("RETRY" as const) : ("FAILED" as const), reason: e.message }));
       if (r.status !== "SENT" && plan.side === "buy") spent -= lamports;
+      if (r.status === "RETRY") {
+        await db.copyExecution.delete({ where: { id: claimed.id } });
+        out.retried++; continue;
+      }
       await db.copyExecution.update({
         where: { id: claimed.id },
         data: { status: r.status, reason: "reason" in r ? r.reason.slice(0, 300) : null, signature: "signature" in r ? r.signature : null, lamports: r.status === "SENT" ? lamports : 0n },
@@ -95,7 +111,8 @@ type Args = { network: NetworkId; c: VaultContext; key: Keypair; mint: PublicKey
 
 async function pool(network: NetworkId, mint: PublicKey): Promise<PoolState | null> {
   const connection = new Connection(rpcUrlFor(network), "confirmed");
-  const [p] = await findSolPools(connection, mint, "devnet").catch(() => []);
+  // "No pool" is a decision that uses the signal up; a rate-limited lookup is not, so that error is passed on.
+  const [p] = await findSolPools(connection, mint, "devnet").catch((e: unknown) => { if (isTransientRpcError(e)) throw e; return []; });
   return p ?? null;
 }
 const impact = (pct: number, maxImpactBps: number) => screenQuote({ priceImpactPct: pct }, { ...DEFAULT_BOT, maxImpactPct: maxImpactBps / 100 });

@@ -1,0 +1,47 @@
+Owner ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK  vault AunyYdKBhLiWhBvMshhUKALmgogviaX2bh7WEgAf37Sq
+Executor (this run only) 2X9sgv4F7c6WcXVjip2nmQ3RwUSuZkGkgzw1nZJEvsEm  leader (this run only) 9fUpTnmNU3SuFLyAGQYCtvVdpiYnaCCdVSHdocsccJ79
+tx    token (no mint or freeze authority): https://explorer.solana.com/tx/2ipYsDEEmSQcDpCVRzrgYMWw4HuyDtQszZZ955PWxNe34DPfK8FHLJfZZro3actZ7bn1cyYzpz9ouKMuepewbPXE?cluster=devnet
+tx    CPMM pool, 0.3 SOL: https://explorer.solana.com/tx/2gHBJ21V5TGAdiLHcTJxvqAbzUBHRzrmtZSDWH44A7YuqPXBtfXWWZyLUZgpHMf3GjGrhe7uvFNuXzrqpyXKkKLN?cluster=devnet
+tx    owner: vault, deposit 0.05 SOL, limits, authorise executor: https://explorer.solana.com/tx/4PkDiojBDCC2vpAnyWuakAGSmFn8aoyFgBEisi4ZFJCCj6YfHjWmD7U9eYFb6CYaLCk4qjgqnCrFguhKZ2Xoi6PL?cluster=devnet
+## Copy a buy
+tx    leader buys 0.01 SOL of the token: https://explorer.solana.com/tx/2mYCiXiML95tdnyshDEBhbn2SxEDHJezbh8yWhJcNcUPDn9zahAuj2vQ3Y2ftHtahDr2sX8QYX9g1YJwFuPGv8Tu?cluster=devnet
+      job run: {"runs":[{"network":"devnet","automations":1,"sent":1,"skipped":0,"failed":0,"confirmed":0}]}
+PASS  job claimed the leader's buy signal
+      execution: SENT  https://explorer.solana.com/tx/5YgchJKRZ6c6HsExDowVUkd8YZUGAPWsRbNjzJaScnKxobgCuWXVBZFinw5o87DB3yKeVqDfx2oCoNJX3BhyXKN8?cluster=devnet
+PASS  job sent a buy of exactly the follow's 0.005 SOL
+PASS  the executor's buy is confirmed on devnet with no error
+PASS  the tokens landed in the vault (not in the executor's wallet)
+## Replay
+      job run: {"runs":[{"network":"devnet","automations":1,"sent":0,"skipped":0,"failed":0,"confirmed":1}]}
+PASS  running the job again does not copy the same signal twice
+      execute_buy with the same signal: Allocate: account Address { address: 9CzWxQTVB5Mtw5tWbRw6ZSvRVNviH5jhCBMQZDgnVV7j, base: None } already in use
+PASS  the program refuses a second execution of the same signal
+## Copy a sell
+tx    leader sells 100%: https://explorer.solana.com/tx/5reL2rdUHeiqhszJhGTRpQihgH1Nzo7dq7iEM4NFWpTSiHR687bzAfGYvbR9rGA4U9oY4G3TPCRdeRPqb2wgeEgg?cluster=devnet
+      job run hit the RPC rate limit; retrying in 5s
+      job run: {"runs":[{"network":"devnet","automations":1,"sent":0,"skipped":0,"failed":1,"confirmed":0}]}
+      execution: FAILED Solana RPC rate limit reached. Configure HELIUS_API_KEY or a private RPC for reliable scanning. 
+FAIL  job sent a sell for the leader's exit
+FAIL  the executor's sell is confirmed on devnet with no error
+FAIL  the vault sold its whole position and the SOL came back to the vault
+FAIL  the position record is closed
+      job run hit the RPC rate limit; retrying in 5s
+      job run: {"runs":[{"network":"devnet","automations":1,"sent":0,"skipped":0,"failed":0,"confirmed":0}]}
+      rows: [{"side":"buy","status":"CONFIRMED"},{"side":"sell","status":"FAILED"}]
+FAIL  the job marked both executions CONFIRMED after reading the chain
+## Pause and revoke
+tx    owner pauses the vault: https://explorer.solana.com/tx/oc95m7j41LyRggobuX2gdCm2f4Df22bqWghM6PWQjZ1QTd6KEPWr4yB477pqWDgc6v1gyZVFpkeHKRDcvq5YVAx?cluster=devnet
+      job run: {"runs":[{"network":"devnet","automations":1,"sent":0,"skipped":0,"failed":0,"confirmed":0}]}
+      automation: enabled=false lastError=Stopped: the vault changed (paused)
+PASS  the job stops the automation when the vault is paused
+      execute_buy while paused: Program log: AnchorError thrown in programs/ozran-trading-vault/src/lib.rs:68. Error Code: ExecutionPaused. Error Number: 6012. Error Message: Execution is paused.
+PASS  the program refuses the executor while the vault is paused
+tx    owner resumes and revokes the executor: https://explorer.solana.com/tx/4xpdkHu5jEnEZAJyndbu5VymKwAZaknfsAUz7DiKYHKmqFng8CmfcqrWq8UM84ZUt62WE2b8b3sJz6MaiUT1GRHr?cluster=devnet
+      execute_buy after revoke: Program log: AnchorError thrown in programs/ozran-trading-vault/src/lib.rs:66. Error Code: NotExecutor. Error Number: 6011. Error Message: Signer is not this vault's executor, or the executor is revoked.
+PASS  the program refuses the revoked executor
+tx    owner withdraws all vault SOL: https://explorer.solana.com/tx/3eLJHmpjQK2puk3PbzqSsCNbBY4v7VBx3uWvpuSYh6XCy415xihBzPYK9aeb4veJoYoRs7F4vezztLZRFr5djbS1?cluster=devnet
+PASS  the vault holds no SOL after the owner's withdrawal
+tx    executor returns leftover SOL: https://explorer.solana.com/tx/31AaoJamUSK8uVAJg9Gj1mpGwMneJ8HtNfohrsixLTTRByNxAPBtn4VDomo8fkKAka2Huwv7561QiQCcoWkxDP3K?cluster=devnet
+tx    leader returns leftover SOL: https://explorer.solana.com/tx/3jjwXKdzeBFeHrQPLK23ow9AJzowoBbnGViLkBeJQsL5GrJK9zbcvPJ6TsrNt1HNj91Ndkw2ss1Nb7weBGJdpr6C?cluster=devnet
+Token 9emHasNn287vGEM8H9zj1tCqhaX7sX18BsDq1Zc74eJd  pool 2KUW1EHPAVctxYaSGcSc3TSnTyyP2vph9DBuPrhnjzgQ
+EXECUTOR RUN FAILED
