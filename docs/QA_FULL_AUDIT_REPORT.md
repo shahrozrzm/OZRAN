@@ -46,6 +46,80 @@ No Rust code changed, so the cargo tests were not re-run.
 
 ---
 
+## Update 2 — remaining-work items 1–4 (2026-12-10)
+
+Re-run evidence is in `qa-audit/2026-12-10/round2/`.
+
+### 1. Home page speed and HTML size
+
+- **Home page is now static.** It was rendered on every request only to show the fee treasury in the "Verify" section. That section now loads `/api/tokens/fees?network=mainnet` in the browser. The build output shows `/[locale]` as ● (prerendered) instead of ƒ (dynamic).
+- **Translation messages are sent per route group.** Every page used to embed all of its locale's messages.
+  - The root layout now sends only the shell namespaces.
+  - `(site)`, `auth` and `app` each add their own subset (`src/i18n/client-messages.ts`).
+  - Server components still read every message on the server.
+- **Guard test.** `tests/unit/client-messages.test.ts` follows the import graph from each route group and fails if a client component uses a namespace that is not sent. A mutation check confirmed this: removing `wallet` from the site list made the test fail.
+
+HTML size: production before vs. the new build (`round2/html-size.csv`, uncompressed bytes / gzip).
+
+| Route | Before | After |
+|---|---|---|
+| `/` | 299,564 / 72,051 | 220,483 / 47,487 |
+| `/fa` | 377,819 / 82,083 | 257,858 / 52,868 |
+| `/ru` | 398,955 / 88,515 | 269,223 / 56,525 |
+| `/fees` | 207,572 / 59,829 | 125,417 / 34,952 |
+| `/docs` | 210,647 / 58,558 | 131,672 / 34,123 |
+| `/ru/legal/privacy` | 304,538 / 75,672 | 174,946 / 42,508 |
+| `/auth` | 180,722 / 55,442 | 43,259 / 11,728 |
+| `/fa/app` | 288,140 / 69,047 | 237,850 / 56,569 |
+| `/app/market` | 201,100 / 58,732 | 169,722 / 48,529 |
+
+App pages still carry all non-server-only messages. Narrowing them per page would be a larger change.
+
+Checks run on this item:
+
+| Check | Result |
+|---|---|
+| Crawl: 46 routes × 6 locales mobile signed in + `en`/`fa` desktop signed out (368 loads) | 0 problems: no missing message, console or page error, overflow, raw key or 5xx (`round2/crawl.jsonl`) |
+| Interaction check: wallet dialog, language menu, mobile menu, FAQ on public and sign-in pages, 6 locales, 2 viewports | 84 states, 0 errors, on the dev server and on the production build (`round2/interactions*.json`) |
+| Production build (`next build` + `next start`) | 17 pages, 0 CSP / eval / page errors |
+
+### 2. Firefox and WebKit
+
+- **New workflow** `.github/workflows/browser-matrix.yml`. On every push and on demand it runs the Playwright suite against a production build with a throwaway Postgres:
+  - in Firefox (130 tests);
+  - in WebKit, the Safari engine: desktop Safari plus iPhone 13 (151 tests).
+- **No impact on deploys.** It uses no secrets and does not gate the deploy.
+- **Config.** `playwright.config.ts` enables the extra engines only when `E2E_BROWSERS` is set, so local runs are unchanged (this container has Chromium only).
+- **Status.** Results come from the first CI run after the push; see the final message for that run.
+
+### 3. Localized API errors
+
+- **Server.** `Errors.notFound` now sends `details.resource`, and `Errors.rateLimited` sends `details.retryAfter`. The English messages are unchanged.
+- **Client.** `ApiErrorLocalizer` registers a translator in `api()`. It translates generic errors by code in all 6 locales, so error cards and toasts both get it:
+  - sign-in required, permission denied (default text only), not found per resource (18 resources), rate limited, invalid input, server error, unexpected response, and a new `NETWORK` code for failed requests.
+  - Free-text messages written for a specific situation are left as they are.
+- **404 detection.** The token detail page and the token scanner used to detect 404 by matching English text. They now use the status code.
+- **Tests.** `tests/unit/api-error-i18n.test.ts` (4 tests). Browser check: fa / es / ru / zh not-found pages show the translated text.
+
+### 4. Verifiable program build
+
+`.github/workflows/verifiable-build.yml` now does the following, with no secrets and no transactions:
+
+- builds **both** programs with `solana-verify` (pinned toolchain);
+- checks `declare_id!`;
+- reads the hash of the program deployed on Devnet (read-only RPC);
+- writes MATCH / NO MATCH to the run summary.
+
+Finding from this work:
+
+- **Source matches the deployed commits.** Both Devnet programs were deployed from commits whose program source equals the current source:
+  - launchpad: run 48371963024 at `40ab7f9`;
+  - trading vault: run 48369887128 at `a54956c`. The workflow set `declare_id!` to the new ID in the job, which is what the code now contains.
+- **The binaries are not reproducible.** They were built with `cargo build-sbf` and an unpinned `stable` Solana CLI, so a NO MATCH is expected and does not by itself indicate tampering.
+- **To get a MATCH,** the next Devnet upgrade must deploy the `solana-verify` artifact. That needs approval, because it is a deploy and spends Devnet SOL.
+
+---
+
 ## A. Executive summary
 
 | Area | Result | Evidence |

@@ -1,0 +1,680 @@
+[
+ {
+  "url": "http://localhost:3000/en",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/fees",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/faq",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/status",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/ozrn",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/auth",
+  "vp": "desktop",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/auth/phantom",
+  "vp": "desktop",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en",
+  "vp": "mobile",
+  "clicks": [
+   "wallet"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/fees",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/faq",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/status",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/ozrn",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/auth",
+  "vp": "mobile",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/en/auth/phantom",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/fees",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/faq",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/status",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/ozrn",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/auth",
+  "vp": "desktop",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/auth/phantom",
+  "vp": "desktop",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa",
+  "vp": "mobile",
+  "clicks": [
+   "wallet"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/fees",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/faq",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/status",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/ozrn",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/auth",
+  "vp": "mobile",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/fa/auth/phantom",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/fees",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/faq",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/status",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/ozrn",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/auth",
+  "vp": "desktop",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/auth/phantom",
+  "vp": "desktop",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru",
+  "vp": "mobile",
+  "clicks": [
+   "wallet"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/fees",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/faq",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/status",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/ozrn",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/auth",
+  "vp": "mobile",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ru/auth/phantom",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/fees",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/faq",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/status",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/ozrn",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/auth",
+  "vp": "desktop",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/auth/phantom",
+  "vp": "desktop",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh",
+  "vp": "mobile",
+  "clicks": [
+   "wallet"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/fees",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/faq",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/status",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/ozrn",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/auth",
+  "vp": "mobile",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/zh/auth/phantom",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/fees",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/faq",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/status",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/ozrn",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/auth",
+  "vp": "desktop",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/auth/phantom",
+  "vp": "desktop",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es",
+  "vp": "mobile",
+  "clicks": [
+   "wallet"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/fees",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/faq",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/status",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/ozrn",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/auth",
+  "vp": "mobile",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/es/auth/phantom",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/fees",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/faq",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/status",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/ozrn",
+  "vp": "desktop",
+  "clicks": [
+   "menu",
+   "language",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/auth",
+  "vp": "desktop",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/auth/phantom",
+  "vp": "desktop",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar",
+  "vp": "mobile",
+  "clicks": [
+   "wallet"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/fees",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/faq",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/status",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/ozrn",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/auth",
+  "vp": "mobile",
+  "clicks": [
+   "wallet",
+   "faq"
+  ],
+  "errors": []
+ },
+ {
+  "url": "http://localhost:3000/ar/auth/phantom",
+  "vp": "mobile",
+  "clicks": [],
+  "errors": []
+ }
+]

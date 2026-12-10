@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /home/user/ozran
+
+
+ Test Files  31 passed (31)
+      Tests  189 passed | 1 skipped (190)
+   Start at  06:12:03
+   Duration  5.04s (import 62%, tests 33%, transform 5%, worker 1%)
+
+    Isolate  31 workers spawned · ~108ms startup each (spawn + environment, per file)
+             at least ~1.00s faster with isolate: false — reuses workers across files instead of one per file
+
