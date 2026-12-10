@@ -14,7 +14,7 @@ import { fromBaseUnits, shortAddress, toBaseUnits } from "@/lib/utils";
 import { th, td, type AdminTabProps } from "./shared";
 
 type Row = { key: string; network: string | null; lamports: string | null; bps: number | null; treasury: string | null; enabled: boolean; updatedAt: string };
-type Data = { fees: Record<string, { unit: "lamports" | "bps"; implemented: boolean }>; rows: Row[]; envTreasury: string | null };
+type Data = { fees: Record<string, { unit: "lamports" | "bps"; implemented: boolean }>; rows: Row[]; envTreasury: string | null; allowedTreasuries?: string[] };
 
 export function AdminFees({ permissions }: AdminTabProps) {
   const t = useTranslations("admin");
@@ -47,7 +47,7 @@ export function AdminFees({ permissions }: AdminTabProps) {
                     <tr key={r.key} className="border-b border-border/60 last:border-0">
                       <td className={td}>{r.network ? <span className="capitalize">{r.network}</span> : t("fees.allNetworks")}</td>
                       <td className={`${td} tabular`}>{fmt(fee, r)}</td>
-                      <td className={`${td} font-mono text-xs`}>{r.treasury ? shortAddress(r.treasury, 6, 6) : data.envTreasury ? `${shortAddress(data.envTreasury, 6, 6)} (env)` : <span className="text-warning">{t("fees.noTreasury")}</span>}</td>
+                      <td className={`${td} font-mono text-xs`}>{r.treasury && (data.allowedTreasuries ?? []).length > 0 && !(data.allowedTreasuries ?? []).includes(r.treasury) ? <span className="text-warning" data-testid="fee-treasury-not-allowed">{shortAddress(r.treasury, 6, 6)} · {t("fees.notAllowed")}</span> : r.treasury ? shortAddress(r.treasury, 6, 6) : data.envTreasury ? `${shortAddress(data.envTreasury, 6, 6)} (env)` : <span className="text-warning">{t("fees.noTreasury")}</span>}</td>
                       <td className={td}>{r.enabled ? <Badge tone="positive">{t("fees.on")}</Badge> : <Badge>{t("fees.off")}</Badge>}</td>
                       <td className={`${td} text-xs text-fg-muted`}>{new Date(r.updatedAt).toLocaleString(locale)}</td>
                       <td className={`${td} text-end`}>{canManage && spec.implemented && <Button size="sm" variant="ghost" onClick={() => setEdit({ fee, network: (r.network ?? "") as "" })}>{t("fees.edit")}</Button>}</td>
@@ -60,24 +60,27 @@ export function AdminFees({ permissions }: AdminTabProps) {
         );
       })}
       <FeeHistory />
-      {edit && <FeeDialog fee={edit.fee} unit={data.fees[edit.fee].unit} initialNetwork={edit.network} rows={data.rows} envTreasury={data.envTreasury} onClose={() => setEdit(null)} onDone={refresh} />}
+      {edit && <FeeDialog fee={edit.fee} unit={data.fees[edit.fee].unit} initialNetwork={edit.network} rows={data.rows} envTreasury={data.envTreasury} allowed={data.allowedTreasuries ?? []} onClose={() => setEdit(null)} onDone={refresh} />}
     </div>
   );
 }
 
-function FeeDialog({ fee, unit, initialNetwork, rows, envTreasury, onClose, onDone }: { fee: string; unit: "lamports" | "bps"; initialNetwork: "" | "devnet" | "mainnet"; rows: Row[]; envTreasury: string | null; onClose: () => void; onDone: () => void }) {
+function FeeDialog({ fee, unit, initialNetwork, rows, envTreasury, allowed, onClose, onDone }: { fee: string; unit: "lamports" | "bps"; initialNetwork: "" | "devnet" | "mainnet"; rows: Row[]; envTreasury: string | null; allowed: string[]; onClose: () => void; onDone: () => void }) {
+  const locked = allowed.length > 0;
+  // Under the treasury lock a stored address outside the allow-list is not used by the server; start from the default.
+  const usable = (tr: string | null | undefined) => (tr && (!locked || allowed.includes(tr)) ? tr : "");
   const t = useTranslations("admin");
   const [network, setNetwork] = useState(initialNetwork);
   const row = rows.find((r) => r.key === (network ? `${fee}:${network}` : fee));
   const [amount, setAmount] = useState(() => row ? (unit === "bps" ? String((row.bps ?? 0) / 100) : fromBaseUnits(row.lamports ?? "0", 9)) : "");
-  const [treasury, setTreasury] = useState(row?.treasury ?? "");
+  const [treasury, setTreasury] = useState(usable(row?.treasury));
   const [enabled, setEnabled] = useState(row?.enabled ?? true);
   // Changing the scope edits a different row: show that row's own values, never the previous row's.
   function pickNetwork(n: typeof network) {
     const r = rows.find((x) => x.key === (n ? `${fee}:${n}` : fee));
     setNetwork(n);
     setAmount(r ? (unit === "bps" ? String((r.bps ?? 0) / 100) : fromBaseUnits(r.lamports ?? "0", 9)) : "");
-    setTreasury(r?.treasury ?? "");
+    setTreasury(usable(r?.treasury));
     setEnabled(r?.enabled ?? true);
   }
   const otherTreasury = !!treasury && !!envTreasury && treasury !== envTreasury;
@@ -95,7 +98,9 @@ function FeeDialog({ fee, unit, initialNetwork, rows, envTreasury, onClose, onDo
         <div className="grid gap-4">
           <Field label={t("fees.scope")} htmlFor="f-net"><Select id="f-net" value={network} onChange={(e) => pickNetwork(e.target.value as typeof network)}><option value="">{t("fees.allNetworks")}</option><option value="devnet">Devnet</option><option value="mainnet">Mainnet</option></Select></Field>
           <Field label={unit === "bps" ? t("fees.percent") : t("fees.sol")} htmlFor="f-amt" hint={unit === "bps" ? t("fees.maxPct") : t("fees.maxSol")}><Input id="f-amt" inputMode="decimal" className="tabular" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} /></Field>
-          <Field label={t("fees.treasury")} htmlFor="f-tr" hint={t("fees.treasuryHint")}><Input id="f-tr" className="font-mono text-xs" value={treasury} onChange={(e) => setTreasury(e.target.value.trim())} /></Field>
+          {locked
+            ? <Field label={t("fees.treasury")} htmlFor="f-tr" hint={t("fees.treasuryLocked")}><Select id="f-tr" className="font-mono text-xs" value={treasury} onChange={(e) => setTreasury(e.target.value)} data-testid="fee-treasury-select"><option value="">{t("fees.defaultTreasury", { env: envTreasury ? shortAddress(envTreasury, 6, 6) : "—" })}</option>{allowed.filter((a) => a !== envTreasury).map((a) => <option key={a} value={a}>{a}</option>)}</Select></Field>
+            : <Field label={t("fees.treasury")} htmlFor="f-tr" hint={t("fees.treasuryHint")}><Input id="f-tr" className="font-mono text-xs" value={treasury} onChange={(e) => setTreasury(e.target.value.trim())} /></Field>}
           {otherTreasury && <p className="-mt-2 text-xs text-warning" data-testid="fee-treasury-differs">{t("fees.treasuryDiffers", { env: shortAddress(envTreasury!, 6, 6) })}</p>}
           {!enabled && <p className="-mt-2 text-xs text-warning" data-testid="fee-will-be-off">{t("fees.willBeOff")}</p>}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-[var(--accent)]" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />{t("fees.enabled")}</label>

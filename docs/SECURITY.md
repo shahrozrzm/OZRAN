@@ -85,15 +85,24 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Untrusted links.** Every URL that comes from token metadata, DEX pairs or project pages goes through `safeHref` (http/https only) before it is rendered as a link.
 
 
+## Fee treasury lock (2026-12-10)
+
+Fees are paid only to `PLATFORM_FEE_TREASURY` or an address in `FEE_TREASURY_ALLOWLIST` (both GitHub variables):
+
+- the admin API refuses any other address;
+- a stored row outside the lock falls back to the main treasury.
+
+With neither variable set (development), the lock is inactive. Tests: `tests/integration/fee-treasury-lock.db.test.ts`.
+
 ## Open findings (2026-12-10)
 
 The ranked list is in `docs/MAINNET_READINESS_REPORT.md` §2:
 
-- H-1: Mainnet swap treasury points at the old wallet;
-- H-2: a single admin key can redirect fees;
+- H-1: Mainnet swap treasury pointed at the old wallet (fixed by the treasury lock);
+- H-2: a single admin key could redirect fees (treasury lock added; the hardware wallet is still open);
 - H-3: the program upgrade authority is a single key;
 - H-4: no independent audit;
-- M-1: Hyperdrive cache delays session and role revocation;
+- M-1: Hyperdrive cache delayed session and role revocation (caching now off);
 - M-2 to M-7, and the Low findings.
 
 Incident steps are in `docs/OPERATIONS.md` §4.

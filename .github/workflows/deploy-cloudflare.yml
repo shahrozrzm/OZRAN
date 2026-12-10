@@ -113,16 +113,37 @@ jobs:
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           SECURITY_EMAIL: ${{ vars.SECURITY_EMAIL }}
+          # Treasury lock: extra addresses (comma-separated) that fee rows may use besides PLATFORM_FEE_TREASURY.
+          FEE_TREASURY_ALLOWLIST: ${{ vars.FEE_TREASURY_ALLOWLIST }}
           # Automated copy-trading (off unless both are set; mainnet is refused in code). See docs/TRADING_VAULT_DESIGN.md.
           COPY_AUTOMATION_NETWORKS: ${{ vars.COPY_AUTOMATION_NETWORKS }}
           SWIG_EXECUTOR_KEY: ${{ secrets.SWIG_EXECUTOR_KEY }}
         # Only secrets that are set in GitHub are pushed; values never appear in the log.
         run: |
-          for name in HELIUS_API_KEY JUPITER_API_KEY COINGECKO_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY ADMIN_WALLETS ADMIN_EMAILS PLATFORM_FEE_TREASURY LEGAL_ENTITY_NAME LEGAL_ENTITY_ADDRESS LEGAL_ENTITY_REGISTRATION RESEND_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY EMAIL_FROM SUPPORT_EMAIL SECURITY_EMAIL COPY_AUTOMATION_NETWORKS SWIG_EXECUTOR_KEY; do
+          for name in HELIUS_API_KEY JUPITER_API_KEY COINGECKO_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY ADMIN_WALLETS ADMIN_EMAILS PLATFORM_FEE_TREASURY LEGAL_ENTITY_NAME LEGAL_ENTITY_ADDRESS LEGAL_ENTITY_REGISTRATION FEE_TREASURY_ALLOWLIST RESEND_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY EMAIL_FROM SUPPORT_EMAIL SECURITY_EMAIL COPY_AUTOMATION_NETWORKS SWIG_EXECUTOR_KEY; do
             if [ -n "${!name}" ]; then
               printf '%s' "${!name}" | npx wrangler secret put "$name" > /dev/null && echo "set $name"
             fi
           done
+      # Session revocation, user restrictions, roles and fee rows are plain SELECTs. With Hyperdrive's query cache on,
+      # they could be served up to ~75 s stale, so caching is kept off (approved by the owner on 2026-12-10).
+      - name: Keep Hyperdrive query caching off
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+        run: |
+          id=$(node -e "const s=require('fs').readFileSync('wrangler.jsonc','utf8');console.log(/\"hyperdrive\":\s*\[\{[^}]*\"id\":\s*\"([a-f0-9]+)\"/.exec(s)[1])")
+          # wrangler output is not printed: it can include origin details. Only the caching state is shown.
+          if ! npx wrangler hyperdrive update "$id" --caching-disabled true > /tmp/hd-update.log 2>&1; then
+            grep -iE "error|permission|auth" /tmp/hd-update.log | grep -viE "password|postgres(ql)?://" | head -5
+            echo "::error::Could not turn off Hyperdrive caching (the API token may lack Hyperdrive edit permission)"; exit 1
+          fi
+          npx wrangler hyperdrive get "$id" 2>/dev/null | node -e '
+            let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
+              let o;try{o=JSON.parse(s.slice(s.indexOf("{")))}catch{console.log("could not parse wrangler output");process.exit(1)}
+              console.log("caching:", JSON.stringify(o.caching ?? null));
+              if (!(o.caching && o.caching.disabled === true)) { console.log("::error::caching is still on"); process.exit(1) }})'
       - name: Token missing
         if: env.HAS_TOKEN != 'true'
         run: echo "Add the CLOUDFLARE_API_TOKEN secret in GitHub → Settings → Secrets and variables → Actions, then re-run."

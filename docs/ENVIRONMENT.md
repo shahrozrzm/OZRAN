@@ -26,7 +26,8 @@ Checked at commit `da0e780` (2026-12-10).
 | `JUPITER_API_KEY` | secret | **no** (lite API used) | Jupiter rate limits |
 | `COINGECKO_API_KEY`, `COINGECKO_PRO` | secret / var | key yes | Market data |
 | `BIRDEYE_API_KEY` | secret | no | Optional market data |
-| `PLATFORM_FEE_TREASURY` | var | yes, `DrQADo…Vuwe5` | Default fee treasury |
+| `PLATFORM_FEE_TREASURY` | var | yes, `DrQADo…Vuwe5` | Default fee treasury; also the treasury lock |
+| `FEE_TREASURY_ALLOWLIST` | var | no | Extra addresses (comma-separated) fee rows may use under the lock |
 | `ADMIN_WALLETS`, `ADMIN_EMAILS` | secret | wallets yes, emails **no** | Super Admin bootstrap; alert recipients |
 | `RESEND_API_KEY`, `EMAIL_FROM` | secret / var | **no** | Email and error alerts (needs a domain) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | secret | yes | Web push |

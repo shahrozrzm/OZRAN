@@ -11,7 +11,7 @@ Checked at commit `da0e780` (2026-12-10). Facts come from the read-only producti
 | Hosting | Cloudflare Workers (OpenNext), `ozran.nova-eb45ca.workers.dev`, crons `*/5 * * * *` and `* * * * *` | ✅ |
 | Domain + HTTPS | `workers.dev` certificate only | ⬜ own domain |
 | Database | Neon Postgres (us-east-1) via Hyperdrive `ozran-db`; all migrations applied (incl. `rate_limit_bucket`) | ✅ |
-| Hyperdrive query cache | **On** (default 60 s + 15 s stale) | ⬜ finding M-1: proposal to turn it off |
+| Hyperdrive query cache | **Off**: enforced by the deploy workflow on every deploy (owner-approved 2026-12-10) | ✅ |
 | Migrations | Applied by the deploy workflow (`prisma migrate deploy`) before each deploy | ✅ |
 | RPC | Helius (key set) for both networks; public RPC fallback only if the key is removed | ✅; ⬜ paid plan before real traffic |
 | Rate limiting | App-level shared limiter in Postgres (live) | ✅; ⬜ Cloudflare WAF rule |

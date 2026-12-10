@@ -28,6 +28,7 @@ export function serverEnv() {
     birdeyeApiKey: process.env.BIRDEYE_API_KEY ?? "",
     jupiterApiKey: process.env.JUPITER_API_KEY ?? "",
     feeTreasury: process.env.PLATFORM_FEE_TREASURY ?? "",
+    feeTreasuryAllowlist: process.env.FEE_TREASURY_ALLOWLIST ?? "",
     resendApiKey: process.env.RESEND_API_KEY ?? "",
     /** Web Push (VAPID) key pair, base64url. The public half is served to browsers; the private half stays here. */
     vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? "",

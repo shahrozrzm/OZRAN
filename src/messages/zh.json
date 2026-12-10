@@ -2176,7 +2176,10 @@
       "after": "变更后",
       "by": "操作人",
       "treasuryDiffers": "这不是主金库（{env}）。此行的费用将转到上面的地址。",
-      "willBeOff": "此费用将关闭：此范围内不收取任何费用。"
+      "willBeOff": "此费用将关闭：此范围内不收取任何费用。",
+      "treasuryLocked": "已锁定：费用只能进入在 GitHub 中设置的金库（PLATFORM_FEE_TREASURY 或 FEE_TREASURY_ALLOWLIST）。",
+      "defaultTreasury": "主金库（{env}）",
+      "notAllowed": "不允许 — 使用主金库"
     },
     "projects": {
       "project": "项目",

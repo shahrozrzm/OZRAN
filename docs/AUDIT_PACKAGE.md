@@ -56,7 +56,7 @@ Neither program is on Mainnet. Verify run:
 | Compromised executor key | Drain vaults | Policy caps, mint allow-list, expiry, per-signal receipt, slippage floor; owner withdraw never blocked; admin pause/revoke | `tests/integration/trading-vault.svm.test.ts`, vault program tests, Devnet executor run (15/15) |
 | Web attacker | Session theft, CSRF, IDOR, XSS, SSRF | httpOnly cookies, same-origin check, per-route authz, escaping, strict-public fetch | API probe 149 PASS, admin matrix 48/48 (`qa-audit/2026-12-10/round4/`) |
 | Replay | Re-use a signed login, receipt or signal | Single-use nonce, unique signature keys, on-chain receipts | Probes AUTH-03, DB tests |
-| Malicious admin / stolen admin wallet | Redirect fees | Fee caps (1 % swaps, 10 SOL creation), audit log | **Known risk H-2** |
+| Malicious admin / stolen admin wallet | Redirect fees | Fee caps (1 % swaps, 10 SOL creation), audit log, treasury lock to GitHub-set addresses | Lock tested; single admin key remains (H-2) |
 | Upgrade-key theft | Replace program code | — | **Known risk H-3** (Squads plan in `docs/MAINNET_DEPLOYMENT.md` §3a) |
 
 ## 5. Known risks and open issues
@@ -67,7 +67,7 @@ See `docs/MAINNET_READINESS_REPORT.md` §2 (H-1…H-4, M-1…M-7, L-1…L-6) and
 - the guardian cannot renounce itself (L-2);
 - Rust advisories are present in test tooling only (L-1);
 - pool-trade fees are client-built, so they can be bypassed (accepted);
-- Hyperdrive caching can delay session revocation (M-1).
+- Hyperdrive caching was on until 2026-12-10 (M-1); it is now turned off on every deploy.
 
 ## 6. How to run the tests
 

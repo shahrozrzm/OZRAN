@@ -2176,7 +2176,10 @@
       "after": "Después",
       "by": "Por",
       "treasuryDiffers": "Esta no es la tesorería principal ({env}). Las comisiones de esta fila irán a la dirección de arriba.",
-      "willBeOff": "Esta comisión quedará DESACTIVADA: no se cobra nada en este ámbito."
+      "willBeOff": "Esta comisión quedará DESACTIVADA: no se cobra nada en este ámbito.",
+      "treasuryLocked": "Bloqueado: las comisiones solo pueden ir a la tesorería configurada en GitHub (PLATFORM_FEE_TREASURY o FEE_TREASURY_ALLOWLIST).",
+      "defaultTreasury": "Tesorería principal ({env})",
+      "notAllowed": "no permitida — se usa la tesorería principal"
     },
     "projects": {
       "project": "Proyecto",

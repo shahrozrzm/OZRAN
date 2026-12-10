@@ -59,7 +59,7 @@ Since `866feaa`, program code has not changed; only `programs/ozran-launchpad/te
 | Extra probes: admin self-escalation, draft visibility, stored XSS on 3 pages | all refused / escaped | `qa-audit/2026-12-10/round4/api-probe-extra.log` |
 | `tsc`, `eslint` | 0 errors; 1 old warning | |
 | `next build` | success, no warnings | |
-| i18n check | 2,608 keys × 7 languages, 0 problems | |
+| i18n check | 2,608 keys × 6 languages (2,611 after the treasury lock), 0 problems | |
 
 ### 1.4 Dependency audits
 
@@ -109,8 +109,8 @@ None open.
 
 | ID | Finding | Evidence | Fix | Who |
 |---|---|---|---|---|
-| H-1 | **Mainnet swap fees go to the old wallet.** Row `trading_bps:mainnet` has treasury `Er6D2q…yA4n4o`. All other rows and `PLATFORM_FEE_TREASURY` use `DrQADo…Vuwe5` | Diagnostics run 48525218043 | In Admin → Fees, set the Mainnet swap row's treasury to `DrQADo…`. Code change ready for approval (R-1) | Owner (now) |
-| H-2 | **Single hot key controls fees and admin.** `ADMIN_WALLETS` grants Super Admin, and an admin can point any fee row at any address (capped at 1 % for swaps and 10 SOL per creation). A compromised admin browser wallet redirects revenue | Code: `src/app/api/admin/fees/route.ts` | R-1: lock fee treasuries to `PLATFORM_FEE_TREASURY` (or an allow-list in GitHub variables), so a different treasury needs a deploy, not a click. Use a hardware wallet for the admin | Code + owner |
+| H-1 | **Mainnet swap fees go to the old wallet.** Row `trading_bps:mainnet` has treasury `Er6D2q…yA4n4o`. All other rows and `PLATFORM_FEE_TREASURY` use `DrQADo…Vuwe5` | Diagnostics run 48525218043 | **Fixed by R-1 (treasury lock):** a row outside the lock now pays `PLATFORM_FEE_TREASURY` (DrQA). Verified on the live `/api/trade/fee` after deploy | Done |
+| H-2 | **Single hot key controls fees and admin.** `ADMIN_WALLETS` grants Super Admin, and an admin can point any fee row at any address (capped at 1 % for swaps and 10 SOL per creation). A compromised admin browser wallet redirects revenue | Code: `src/app/api/admin/fees/route.ts` | **R-1 done** (owner-approved 2026-12-10): fees can only go to `PLATFORM_FEE_TREASURY` or `FEE_TREASURY_ALLOWLIST`, both set in GitHub. Still open: move the admin to a hardware wallet | Owner (hardware wallet) |
 | H-3 | **Program upgrade authority is one key** (`ddH2v1x2…`) on Devnet; the Mainnet workflow would use another single key | §1.5 | Squads migration plan, `docs/MAINNET_DEPLOYMENT.md` §3. Required before any Mainnet program | Owner, after approval |
 | H-4 | **No independent audit** of either program or of the server executor | — | `docs/AUDIT_PACKAGE.md` is ready to send | Owner |
 
@@ -118,7 +118,7 @@ None open.
 
 | ID | Finding | Evidence | Fix |
 |---|---|---|---|
-| M-1 | **Hyperdrive query caching is on** (`caching.disabled: false`). Plain reads can be served up to about 60 s (+15 s stale) old. That covers session lookup after logout or revocation, user restriction, role and permission changes, and fee rows. Writes and atomic updates are not affected, so replay protection (nonce burn, signal receipts, rate limiter upserts) still holds. **Not reproduced on production** (it would need writes); based on the documented default | Diagnostics run | R-2: `wrangler hyperdrive update <id> --caching-disabled true`. Reversible; costs a little more DB load. Waits for owner approval because it changes production |
+| M-1 | **Hyperdrive query caching is on** (`caching.disabled: false`). Plain reads can be served up to about 60 s (+15 s stale) old. That covers session lookup after logout or revocation, user restriction, role and permission changes, and fee rows. Writes and atomic updates are not affected, so replay protection (nonce burn, signal receipts, rate limiter upserts) still holds. **Not reproduced on production** (it would need writes); based on the documented default | Diagnostics run | **Done** (owner-approved 2026-12-10): every deploy now runs `wrangler hyperdrive update … --caching-disabled true` and fails if caching is still on |
 | M-2 | **No alerting.** Error alerts are emailed through Resend, which is not configured; no uptime monitor | `src/lib/server/errors.ts` | Set `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`; add an external uptime check on `/api/status` |
 | M-3 | **Mainnet is already enabled in production** (`NEXT_PUBLIC_ENABLE_MAINNET=true`): token creation, swaps, pool trades, DCA and limit orders accept real funds, but no Mainnet transaction has been tested by the owner | `.github/workflows/deploy-cloudflare.yml` | Owner runs the small Mainnet smoke tests M1–M7 (`docs/MAINNET_DEPLOYMENT.md` §0), or sets the GitHub variable `ENABLE_MAINNET=false` until then (emergency switch added after `da0e780`) |
 | M-4 | **Treasury holds 0 SOL on Mainnet.** Swap fees under 890,880 lamports are skipped, so swaps under about 0.3 SOL pay no fee; creation fees (0.05 SOL) are fine | RPC read | Owner sends about 0.002 SOL to `DrQADo…` on Mainnet |
@@ -179,10 +179,10 @@ None open.
 | 4 | Shared rate limiting live | ✅ |
 | 5 | Fees verified on chain, with receipts (Devnet: OZR-000001) | ✅ |
 | 6 | Owner's Devnet tests: token, pool, buy/sell, signing | ✅ (owner, 2026-12-10) |
-| 7 | Mainnet swap treasury corrected (H-1) | ⬜ owner |
+| 7 | Mainnet swap treasury corrected (H-1) | ✅ by the treasury lock |
 | 8 | Treasury funded with about 0.002 SOL on Mainnet (M-4) | ⬜ owner |
-| 9 | Admin on a hardware wallet; fee treasury lock (H-2, R-1) | ⬜ |
-| 10 | Hyperdrive caching disabled (M-1, R-2) | ⬜ needs approval |
+| 9 | Fee treasury lock (R-1) ✅; admin on a hardware wallet ⬜ (H-2) | partly |
+| 10 | Hyperdrive caching disabled (M-1, R-2) | ✅ |
 | 11 | Alerting: Resend plus uptime monitor (M-2) | ⬜ owner |
 | 12 | Owner Mainnet smoke tests M1–M7 with small amounts | ⬜ owner |
 | 13 | Backups: retention checked, restore rehearsed (M-7) | ⬜ owner |
@@ -201,8 +201,8 @@ None open.
 
 | ID | Change | Size | Why |
 |---|---|---|---|
-| R-1 | Lock fee treasuries: a fee row may only use `PLATFORM_FEE_TREASURY` (or addresses in a GitHub variable allow-list); the admin UI cannot type an arbitrary address | Small | H-2, H-1 |
-| R-2 | Disable Hyperdrive caching (one `wrangler` command in CI, or the dashboard) | Config | M-1 |
+| R-1 | Lock fee treasuries: a fee row may only use `PLATFORM_FEE_TREASURY` (or addresses in a GitHub variable allow-list); the admin UI cannot type an arbitrary address | Small | **Done** |
+| R-2 | Disable Hyperdrive caching (one `wrangler` command in CI, or the dashboard) | Config | **Done** |
 | R-3 | Nonce-based CSP | Medium, architectural | M-5 |
 | R-4 | `renounce_guardian` in the launchpad (needs a redeploy and a new audit scope) | Small program change | L-2 |
 | R-5 | A Devnet rehearsal workflow for Squads: create a multisig and move the **Devnet** upgrade authority to it, then upgrade once through a proposal | Medium | H-3 |
@@ -212,10 +212,10 @@ None open.
 
 ## 5. Tasks requiring the owner
 
-1. **Now:** Admin → Fees → Mainnet swap row → treasury `DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5` (H-1).
+1. ~~Fix the Mainnet swap row treasury~~: no longer needed, the treasury lock sends it to `DrQADo…` (H-1). Optionally edit the row once so the stored value matches.
 2. Send about **0.002 SOL** to `DrQADo…` on Mainnet (M-4).
 3. Move the admin wallet (`ADMIN_WALLETS`) to a hardware wallet.
-4. Approve or decline R-1 … R-5.
+4. R-1 and R-2 approved and done (2026-12-10). Approve or decline R-3 … R-5.
 5. Resend account and a **domain** (email needs a domain).
 6. An uptime monitor (for example a free external pinger) on `/api/status`.
 7. Neon: check backup retention; rehearse a restore to a branch (`docs/OPERATIONS.md` §3).

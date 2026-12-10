@@ -2176,7 +2176,10 @@
       "after": "After",
       "by": "By",
       "treasuryDiffers": "This is not the main treasury ({env}). Fees from this row will go to the address above.",
-      "willBeOff": "This fee will be OFF: nothing is charged for this scope."
+      "willBeOff": "This fee will be OFF: nothing is charged for this scope.",
+      "treasuryLocked": "Locked: fees can only go to the treasury set in GitHub (PLATFORM_FEE_TREASURY or FEE_TREASURY_ALLOWLIST).",
+      "defaultTreasury": "Main treasury ({env})",
+      "notAllowed": "not allowed — main treasury is used"
     },
     "projects": {
       "project": "Project",

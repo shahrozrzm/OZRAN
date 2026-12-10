@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { serverEnv } from "@/lib/env";
 import { zAddress } from "@/lib/server/validators";
+import { allowedTreasuries } from "@/lib/server/fees";
 
 /**
  * Fee schedule. A row key is either "<fee>" (all networks) or "<fee>:<network>" (overrides).
@@ -25,7 +26,7 @@ const MAX_BPS = 500; // 5%
 export const GET = route(async () => {
   await requirePermission("admin.fees.view");
   const rows = await db.platformFee.findMany({ orderBy: { key: "asc" } });
-  return ok(serialize({ fees: FEES, rows, envTreasury: serverEnv().feeTreasury ?? null }));
+  return ok(serialize({ fees: FEES, rows, envTreasury: serverEnv().feeTreasury || null, allowedTreasuries: allowedTreasuries() }));
 });
 
 export const PUT = route(async (req) => {
@@ -44,6 +45,8 @@ export const PUT = route(async (req) => {
   if (spec.unit === "bps" && amount > BigInt(MAX_BPS)) throw Errors.badRequest("Fee exceeds the 5% safety limit");
   if (b.fee === "trading_bps" && amount > 100n) throw Errors.badRequest("Swap fee exceeds the 1% safety limit");
   if (b.enabled && amount > 0n && !b.treasury && !serverEnv().feeTreasury) throw Errors.badRequest("Set a treasury address (or PLATFORM_FEE_TREASURY) before enabling a fee");
+  const allowed = allowedTreasuries();
+  if (b.treasury && allowed.length > 0 && !allowed.includes(b.treasury)) throw Errors.badRequest("Treasury is locked: use PLATFORM_FEE_TREASURY or an address in FEE_TREASURY_ALLOWLIST (set in GitHub)");
   const key = b.network ? `${b.fee}:${b.network}` : b.fee;
   const before = await db.platformFee.findUnique({ where: { key } });
   const data = { network: b.network, lamports: spec.unit === "lamports" ? amount : null, bps: spec.unit === "bps" ? Number(amount) : null, treasury: b.treasury, enabled: b.enabled, updatedById: user.id };
