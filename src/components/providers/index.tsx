@@ -9,10 +9,12 @@ import { PreferencesProvider, usePrefsOptional } from "./preferences-provider";
 import { ServiceWorkerRegistrar } from "@/components/pwa/pwa";
 import { ErrorReporter } from "./error-reporter";
 import { Fx } from "./fx";
+import { ApiErrorLocalizer } from "./api-error-localizer";
 
 export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false} storageKey="ozran.theme">
+      <ApiErrorLocalizer />
       <PreferencesProvider>
         <NetworkProvider>
           <SolanaWalletProvider>

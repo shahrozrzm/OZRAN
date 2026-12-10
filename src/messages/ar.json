@@ -3207,7 +3207,37 @@
     "notFoundTitle": "الصفحة غير موجودة",
     "notFoundBody": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
     "markets": "الأسواق",
-    "docs": "التوثيق"
+    "docs": "التوثيق",
+    "api": {
+      "signIn": "يلزم تسجيل الدخول",
+      "forbidden": "ليست لديك صلاحية تنفيذ هذا الإجراء",
+      "notFound": "لم يتم العثور على {resource}",
+      "rateLimited": "طلبات كثيرة جدًا. أعد المحاولة بعد {seconds} ثانية",
+      "invalid": "مدخلات غير صالحة",
+      "internal": "خطأ غير متوقع في الخادم",
+      "badResponse": "استجابة غير متوقعة ({status})",
+      "network": "خطأ في الشبكة. تحقق من اتصالك وحاول مرة أخرى.",
+      "resources": {
+        "token": "الرمز",
+        "project": "المشروع",
+        "watchlist": "قائمة المتابعة",
+        "wallet": "المحفظة",
+        "user": "المستخدم",
+        "tokenCreation": "عملية إنشاء الرمز",
+        "role": "الدور",
+        "followedWallet": "المحفظة المتابَعة",
+        "resource": "المورد",
+        "watchedWallet": "المحفظة المراقَبة",
+        "vault": "الخزينة",
+        "tokenMint": "عنوان سك الرمز",
+        "session": "الجلسة",
+        "receipt": "الإيصال",
+        "network": "الشبكة",
+        "mintAccount": "حساب السك",
+        "asset": "الأصل",
+        "alert": "التنبيه"
+      }
+    }
   },
   "ozrn": {
     "metaTitle": "$OZRN — رمز OZRAN",

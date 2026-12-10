@@ -39,7 +39,7 @@ export function TokenDetail({ id }: { id: string }) {
   const { favorites, toggle } = useFavorites();
 
   if (loading && !data) return <div className="space-y-4"><Skeleton className="h-20" /><Skeleton className="h-96" /></div>;
-  if (error?.message && /not found/i.test(error.message)) return <EmptyState title={td("notFound")} description={td("notFoundDesc")} action={<Button variant="secondary" asChild><Link href={`/app/scanner/token?address=${id}`}><ScanSearch /> {td("openScanner")}</Link></Button>} />;
+  if ((error as { status?: number } | null)?.status === 404) return <EmptyState title={td("notFound")} description={td("notFoundDesc")} action={<Button variant="secondary" asChild><Link href={`/app/scanner/token?address=${id}`}><ScanSearch /> {td("openScanner")}</Link></Button>} />;
   if (error || !data) return <ErrorState message={error?.message} onRetry={refresh} />;
   const { token: tk, pairs } = data;
   const sol = tk.chain === "solana";

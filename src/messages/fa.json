@@ -3207,7 +3207,37 @@
     "notFoundTitle": "صفحه پیدا نشد",
     "notFoundBody": "صفحه‌ای که دنبالش هستید وجود ندارد یا جابه‌جا شده است.",
     "markets": "بازارها",
-    "docs": "مستندات"
+    "docs": "مستندات",
+    "api": {
+      "signIn": "ابتدا وارد حساب شوید",
+      "forbidden": "اجازه انجام این کار را ندارید",
+      "notFound": "{resource} پیدا نشد",
+      "rateLimited": "درخواست‌ها بیش از حد است. {seconds} ثانیه دیگر دوباره تلاش کنید",
+      "invalid": "ورودی نامعتبر است",
+      "internal": "خطای غیرمنتظره در سرور",
+      "badResponse": "پاسخ غیرمنتظره ({status})",
+      "network": "خطای شبکه. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
+      "resources": {
+        "token": "توکن",
+        "project": "پروژه",
+        "watchlist": "فهرست دیده‌بان",
+        "wallet": "کیف پول",
+        "user": "کاربر",
+        "tokenCreation": "ساخت توکن",
+        "role": "نقش",
+        "followedWallet": "کیف پول دنبال‌شده",
+        "resource": "مورد",
+        "watchedWallet": "کیف پول زیر نظر",
+        "vault": "خزانه",
+        "tokenMint": "مینت توکن",
+        "session": "نشست",
+        "receipt": "رسید",
+        "network": "شبکه",
+        "mintAccount": "حساب مینت",
+        "asset": "دارایی",
+        "alert": "هشدار"
+      }
+    }
   },
   "ozrn": {
     "metaTitle": "$OZRN — توکن OZRAN",

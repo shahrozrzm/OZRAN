@@ -57,7 +57,7 @@ export function TokenScanner() {
         <div className="space-y-4" aria-live="polite"><p className="text-sm text-fg-muted">{t("scanning")}</p><Skeleton className="h-28" /><div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-72" /><Skeleton className="h-72" /></div></div>
       )}
 
-      {error && (/not found/i.test(error.message)
+      {error && ((error as { status?: number }).status === 404
         ? <Notice tone="warning" title={t("notMint", { network })}>{t("tryOther")} <Link href={`/app/scanner/wallet?address=${address}`} className="text-accent underline">→</Link></Notice>
         : <ErrorState message={error.message} onRetry={refresh} />)}
 

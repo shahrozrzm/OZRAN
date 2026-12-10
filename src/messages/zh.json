@@ -3207,7 +3207,37 @@
     "notFoundTitle": "页面不存在",
     "notFoundBody": "你要找的页面不存在或已移动。",
     "markets": "市场",
-    "docs": "文档"
+    "docs": "文档",
+    "api": {
+      "signIn": "需要登录",
+      "forbidden": "你没有执行此操作的权限",
+      "notFound": "未找到{resource}",
+      "rateLimited": "请求过多，请在 {seconds} 秒后重试",
+      "invalid": "输入无效",
+      "internal": "服务器发生意外错误",
+      "badResponse": "意外的响应（{status}）",
+      "network": "网络错误，请检查连接后重试。",
+      "resources": {
+        "token": "代币",
+        "project": "项目",
+        "watchlist": "自选列表",
+        "wallet": "钱包",
+        "user": "用户",
+        "tokenCreation": "代币创建记录",
+        "role": "角色",
+        "followedWallet": "已关注的钱包",
+        "resource": "资源",
+        "watchedWallet": "已监控的钱包",
+        "vault": "金库",
+        "tokenMint": "代币铸币地址",
+        "session": "会话",
+        "receipt": "收据",
+        "network": "网络",
+        "mintAccount": "铸币账户",
+        "asset": "资产",
+        "alert": "提醒"
+      }
+    }
   },
   "ozrn": {
     "metaTitle": "$OZRN — OZRAN 代币",

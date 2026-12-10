@@ -12,10 +12,10 @@ export class ApiError extends Error {
 export const Errors = {
   unauthorized: () => new ApiError(401, "UNAUTHORIZED", "Sign in required"),
   forbidden: (msg = "You do not have permission to perform this action") => new ApiError(403, "FORBIDDEN", msg),
-  notFound: (what = "Resource") => new ApiError(404, "NOT_FOUND", `${what} not found`),
+  notFound: (what = "Resource") => new ApiError(404, "NOT_FOUND", `${what} not found`, { resource: what }),
   badRequest: (msg: string, details?: unknown) => new ApiError(400, "BAD_REQUEST", msg, details),
   conflict: (msg: string) => new ApiError(409, "CONFLICT", msg),
-  rateLimited: (retryAfter: number) => new ApiError(429, "RATE_LIMITED", `Too many requests. Retry in ${retryAfter}s`),
+  rateLimited: (retryAfter: number) => new ApiError(429, "RATE_LIMITED", `Too many requests. Retry in ${retryAfter}s`, { retryAfter }),
   unavailable: (msg: string) => new ApiError(503, "FEATURE_UNAVAILABLE", msg),
   upstream: (msg: string) => new ApiError(502, "UPSTREAM_ERROR", msg),
 };

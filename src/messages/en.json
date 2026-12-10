@@ -3207,7 +3207,37 @@
     "notFoundTitle": "Page not found",
     "notFoundBody": "The page you are looking for does not exist or has moved.",
     "markets": "Markets",
-    "docs": "Documentation"
+    "docs": "Documentation",
+    "api": {
+      "signIn": "Sign in required",
+      "forbidden": "You do not have permission to perform this action",
+      "notFound": "{resource} not found",
+      "rateLimited": "Too many requests. Retry in {seconds}s",
+      "invalid": "Invalid input",
+      "internal": "Unexpected server error",
+      "badResponse": "Unexpected response ({status})",
+      "network": "Network error. Check your connection and try again.",
+      "resources": {
+        "token": "Token",
+        "project": "Project",
+        "watchlist": "Watchlist",
+        "wallet": "Wallet",
+        "user": "User",
+        "tokenCreation": "Token creation",
+        "role": "Role",
+        "followedWallet": "Followed wallet",
+        "resource": "Resource",
+        "watchedWallet": "Watched wallet",
+        "vault": "Vault",
+        "tokenMint": "Token mint",
+        "session": "Session",
+        "receipt": "Receipt",
+        "network": "Network",
+        "mintAccount": "Mint account",
+        "asset": "Asset",
+        "alert": "Alert"
+      }
+    }
   },
   "ozrn": {
     "metaTitle": "$OZRN — the OZRAN token",
