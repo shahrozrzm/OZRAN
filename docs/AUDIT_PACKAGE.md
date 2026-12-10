@@ -40,7 +40,7 @@ Detailed design: `docs/ARCHITECTURE.md`, `docs/TRADING_VAULT_DESIGN.md`, `progra
 
 | Program | Devnet ID | Upgrade authority | Hash (verified build MATCH) |
 |---|---|---|---|
-| Launchpad | `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` | `24d540fd…a25a3f8` |
+| Launchpad | `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` | `d0587690…7162e4982` (2026-12-10) |
 | Trading vault | `5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` | `0551b1f5…71862f48` |
 
 Neither program is on Mainnet. Verify run:

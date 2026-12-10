@@ -76,7 +76,7 @@ Since `866feaa`, program code has not changed; only `programs/ozran-launchpad/te
 
 | Program | ID | Upgrade authority | On-chain SHA-256 (trimmed ELF) | Verified build |
 |---|---|---|---|---|
-| Launchpad | `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` (single key) | `24d540fd90daeceea8a37dc07359902ba397edd6660fa116502e0e027a25a3f8` | MATCH |
+| Launchpad | `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` (single key) | `d058769023eda8a10c0e824039b58d8c34e3d80017b060ecbd861787162e4982` (redeployed 2026-12-10 with `renounce_guardian`, slot 531555114) | MATCH (deploy run 48553006110) |
 | Trading vault | `5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` (single key) | `0551b1f586318b2b2163bcf87913c369f9eb485289272de95ba77f7f71862f48` | MATCH |
 
 Neither program exists on Mainnet (checked: `getAccountInfo` returns null).

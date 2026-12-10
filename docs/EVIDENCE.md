@@ -205,3 +205,19 @@ The executor and leader keys were made in the run and discarded; the database wa
   - Mainnet and Devnet swap fees are 30 bps to `DrQADo…`;
   - one warning: the Mainnet treasury holds 0 SOL.
 - **Unit tests:** `tests/unit/uptime-check.test.ts` (3 tests).
+
+### 2026-12-10 — launchpad `renounce_guardian` (commits `544ab77` and CI fix `5ffbc96`), owner-approved
+
+- **Program tests:** 21/21 pass, including the new renounce test and renounce in the account-substitution matrix.
+  - Mutation check: removing the "not while paused" guard fails the new test.
+- **Devnet deploy** [48553006110](https://github.com/shahrozrzm/OZRAN/actions/runs/48553006110):
+  - upgrade signature `43UyzanxPyoZtDVVi1uEfXrcEHmtZ6DmmKikAZRf1kJcGKDHyWvQaVj6J7amxhepwqJgok1V6Cfd8PquRD2Rx8L6`, slot 531555114;
+  - on-chain hash equals the verifiable build: `d058769023eda8a10c0e824039b58d8c34e3d80017b060ecbd861787162e4982`.
+  - The first attempt (48551281800) failed because Devnet now requires program extensions of at least 10,240 bytes. The workflows were fixed.
+- **Devnet e2e** [48555499548](https://github.com/shahrozrzm/OZRAN/actions/runs/48555499548): **29 PASS / 0 FAIL**.
+  - New checks:
+    - renounce refused while paused (`RenounceWhilePaused`);
+    - renounce by a stranger refused (`NotGuardian`);
+    - guardian renounces: tx `3CYiSoi5tNCb9eUqLxoKRiah8zjyHUieVfqstyLBggLR4QuqkCsWW8vV8P5yXHPBm239iC1n6YjD7QtzsEVpoPEQ`;
+    - guardian removed;
+    - former guardian cannot pause.
