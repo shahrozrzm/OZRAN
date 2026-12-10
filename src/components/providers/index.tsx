@@ -10,6 +10,11 @@ import { ServiceWorkerRegistrar } from "@/components/pwa/pwa";
 import { ErrorReporter } from "./error-reporter";
 import { Fx } from "./fx";
 import { ApiErrorLocalizer } from "./api-error-localizer";
+import { z } from "zod";
+
+// The CSP forbids eval, so Zod's compiled ("JIT") validators can never run in the browser. Saying so up front skips
+// Zod's `Function("")` probe, which Trusted Types would otherwise report on every page that validates a form.
+z.config({ jitless: true });
 
 export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {
   return (

@@ -7,6 +7,24 @@ Status: **option A chosen by the owner on 2026-12-10. Steps 1–2 are live:**
 
 **Observation period:** until about 2026-12-24. Then decide step 4 (enforce, or add a narrow policy).
 
+## First results (2026-12-10, Chromium, 12 main pages)
+
+**Before the fixes, every page reported many times:**
+
+- `TrustedScriptURL`: Next.js loads code chunks by setting `script.src`.
+- `TrustedScript`: Zod's `Function("")` feature probe.
+
+**Fixes:**
+
+- A Trusted Types **default policy** (`TRUSTED_TYPES_BOOT_SCRIPT` in `src/lib/prefs-boot.ts`, first script in `<head>`).
+  - It approves script URLs on OZRAN's own origin only, and rejects every other origin, `data:` and `javascript:`.
+  - HTML and script strings get no default conversion, so they stay reported.
+- `z.config({ jitless: true })` in the browser. Eval is already forbidden by the CSP, so Zod never used its compiled mode anyway.
+
+**After the fixes:** 0 violations on all 12 pages (local production build), wallet modal included.
+
+A failed chunk load makes React re-render the root layout. That would report `TrustedHTML` for React's own `<script>` creation.
+
 ## Today
 
 - **Policy** (`next.config.ts`):
