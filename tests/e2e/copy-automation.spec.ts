@@ -32,7 +32,7 @@ test.describe("trading-vault automation", () => {
     const dev = await (await request.get("/api/copy-trade/automation?network=devnet")).json();
     expect(dev.data.status.vaultProgram).toBe("5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg");
     expect(dev.data.status.vaultConfig).toBe("A7C6bFcHK2DgDSN9ff81N24PLWnE7gB5eKKtkhUht1RS");
-    expect(dev.data.vault).toEqual({ automation: null, executions: [] });
+    expect(dev.data.vault).toEqual({ automation: null, executions: [], leaders: [] });
     const main = await (await request.get("/api/copy-trade/automation?network=mainnet")).json();
     expect(main.data.status.vaultProgram).toBeNull(); // not deployed on mainnet, on purpose
     const r = await request.post("/api/copy-trade/automation", { headers: { Origin: baseURL! }, data: { kind: "vault", network: "devnet", ownerWallet: address, days: 7 } });
