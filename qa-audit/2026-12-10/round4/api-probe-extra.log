@@ -1,0 +1,6 @@
+ADMIN-PATCH valid body: anon 401 user 403
+ADMIN-PATCH self-escalation attempt roleId:null as user 403
+draft create 201 public list contains draft: false
+XSS render /en/app/profile {"xss":0,"injectedImg":false,"shownAsText":true} dialog false
+XSS render /en/app {"xss":0,"injectedImg":false,"shownAsText":true} dialog false
+XSS render /en/app/settings {"xss":0,"injectedImg":false,"shownAsText":false} dialog false

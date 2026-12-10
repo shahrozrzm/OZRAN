@@ -1,0 +1,266 @@
+# OZRAN — Final Mainnet readiness and security report
+
+- **Date:** 2026-12-10
+- **Code commit audited:** `da0e780` on `claude/ozran-build`. The documentation commit that adds this file comes after it and changes no code.
+- **Scope:** the owner's "Final Mainnet Readiness & Security Phase" brief (phases 1–6).
+- **Rules followed:**
+  - no Mainnet token, program, pool or fund movement;
+  - no authority change;
+  - no fake credentials.
+- **Evidence:** every result below links to a run, a file or a transaction. Anything not run says so.
+
+Related documents written for this phase:
+
+| Document | Contents |
+|---|---|
+| `docs/AUDIT_PACKAGE.md` | Package for an independent security auditor: architecture, threat model, program IDs, commits, evidence, known risks |
+| `docs/MANUAL_VERIFICATION.md` | Checks that need a real device, account or person (phase 3) |
+| `docs/OPERATIONS.md` | Infrastructure, backups and restore, monitoring, incident response (phase 4) |
+| `docs/ENVIRONMENT.md` | Every environment variable, where it lives, Devnet vs Mainnet (phase 4) |
+| `docs/MAINNET_DEPLOYMENT.md` | Runbook, now with the Squads migration plan (phases 2 and 5) |
+
+---
+
+## 1. Project-wide QA status (phase 1)
+
+### 1.1 Inventory at `da0e780`
+
+| Area | Count / items |
+|---|---|
+| Solana programs | 2: `ozran-launchpad` (Anchor 0.32.1) and `ozran-trading-vault` (Anchor 0.32.1) |
+| API routes | 106 (`src/app/api/**/route.ts`); OpenAPI 3.1 at `/api/openapi.json`, checked by a sync test |
+| GitHub workflows | 8: deploy (Cloudflare), browser matrix, verifiable build, launchpad Devnet, launchpad Mainnet (manual, never run), trading vault Devnet, Devnet evidence, production diagnostics (read-only, new) |
+| Environment variables | 38 read by the code (see `docs/ENVIRONMENT.md`) |
+| External services | Solana RPC (Helius key set), Jupiter (swap, limit, DCA, prices), Raydium CPMM, Metaplex, Squads v4, Swig, DexScreener, GeckoTerminal, CoinGecko (key set), Google OAuth (keys set), Web Push (VAPID keys set), Resend (**not set**), Neon Postgres via Cloudflare Hyperdrive |
+
+### 1.2 Latest CI results
+
+| Workflow | Run | Commit | Result |
+|---|---|---|---|
+| Deploy to Cloudflare (types, lint, i18n, tests, migrations, deploy) | latest on `da0e780` | `da0e780` | success |
+| Browser matrix (Firefox, WebKit) | latest on `da0e780` | `da0e780` | success |
+| Verifiable build | [48495608583](https://github.com/shahrozrzm/OZRAN/actions/runs/48495608583) | `866feaa` | success: both programs MATCH |
+| Launchpad program (Devnet) e2e | [48502884950](https://github.com/shahrozrzm/OZRAN/actions/runs/48502884950) | `2805a45` | success: 25 PASS / 0 FAIL |
+| Devnet evidence: token mode | [48503564539](https://github.com/shahrozrzm/OZRAN/actions/runs/48503564539) | | 51 PASS / 0 FAIL |
+| Devnet evidence: executor mode | [48505952288](https://github.com/shahrozrzm/OZRAN/actions/runs/48505952288) | | 15 PASS / 0 FAIL |
+| Production diagnostics (read-only) | [48525218043](https://github.com/shahrozrzm/OZRAN/actions/runs/48525218043) | `da0e780`'s parent | success |
+
+Since `866feaa`, program code has not changed; only `programs/ozran-launchpad/tests/sale.rs` changed (tests). So the verified build still describes the deployed programs.
+
+### 1.3 Test suites run for this report
+
+| Suite | Result | Notes |
+|---|---|---|
+| Vitest (unit + integration with Postgres) | **221 passed, 1 skipped** (39 files) | The skipped test is the live S3 round-trip; there is no S3 server in this environment |
+| `cargo test -p ozran-launchpad` | **29 passed** | 8 unit, 1 layout, 20 program tests, including 1,542 account substitutions |
+| `cargo test -p ozran-trading-vault` | **21 passed** | 7 + 7 + 7 |
+| API security probe (local production build, local DB) | **149 PASS, 4 INFO, 1 "FAIL"** | The "FAIL" is `GET /api/projects` returning 200 with no session. That is the public list of *approved* projects, so the probe's expectation is wrong, not the code. `qa-audit/2026-12-10/round4/api-probe.json` |
+| Admin permission matrix probe | **48 / 48 PASS** | `qa-audit/2026-12-10/round4/admin-probe.json` |
+| Extra probes: admin self-escalation, draft visibility, stored XSS on 3 pages | all refused / escaped | `qa-audit/2026-12-10/round4/api-probe-extra.log` |
+| `tsc`, `eslint` | 0 errors; 1 old warning | |
+| `next build` | success, no warnings | |
+| i18n check | 2,608 keys × 7 languages, 0 problems | |
+
+### 1.4 Dependency audits
+
+- **`npm audit --omit=dev`:** 7 moderate, **0 high, 0 critical**.
+  - All 7 come from `stream-json` via `jayson` via `@solana/web3.js`. That is the JSON-RPC *server* parser, which OZRAN does not run.
+- **`npm audit` (all):** 11 moderate, 0 high.
+- **`cargo audit`:** 15 advisories and 21 warnings (unmaintained, unsound or yanked crates).
+  - The vulnerable crates are `curve25519-dalek` 3.2/4.1.3, `ed25519-dalek` 1.0.1, `rustls` 0.21, `rustls-webpki` 0.101, `webpki-roots` and `serde_json` 1.0.154.
+  - `cargo tree -e normal` shows that none of them is in either program's runtime dependency tree, except `serde_json`. That one is used only by Anchor's proc-macros at compile time and is not in the on-chain binary.
+  - The rest come from `solana-program-test` and the Solana client crates used by the tests.
+  - Rated **Low**: track, and bump when Anchor/Solana releases allow.
+
+### 1.5 Deployed Devnet programs (read from chain on 2026-12-10)
+
+| Program | ID | Upgrade authority | On-chain SHA-256 (trimmed ELF) | Verified build |
+|---|---|---|---|---|
+| Launchpad | `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` (single key) | `24d540fd90daeceea8a37dc07359902ba397edd6660fa116502e0e027a25a3f8` | MATCH |
+| Trading vault | `5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` (single key) | `0551b1f586318b2b2163bcf87913c369f9eb485289272de95ba77f7f71862f48` | MATCH |
+
+Neither program exists on Mainnet (checked: `getAccountInfo` returns null).
+
+### 1.6 What changed since `QA_FULL_AUDIT_REPORT.md` sections A–K (audited commit `48447b0`)
+
+| Earlier finding | Status at `da0e780` |
+|---|---|
+| F-03 high npm advisories (`bigint-buffer`, prisma/effect) | **Resolved**: 0 high (vendored pure-JS `bigint-buffer`, `effect` override) |
+| Verifiable build mismatch | **Resolved**: both programs MATCH |
+| Rate limiting per instance only | **Resolved**: shared Postgres limiter, live in production (16 buckets seen by the diagnostics run) |
+| Launchpad adversarial coverage | **Extended**: 1,542 substitutions and Devnet attack checks |
+| Copy-trading executor not run live | **Done on Devnet**: 15/15, and 2 bugs fixed |
+| Upload storage on Workers | Production uses `STORAGE_DRIVER=db`, tested against Postgres; S3 path still not run against a real server |
+| CSP without nonce | **Open**: needs an architectural decision |
+| Pool trades charged no OZRAN fee | **Fixed today** (`f6e78c8`), with receipts |
+| Browser crash "readBigUInt64LE is not a function" (pool creation, vault, tx checks) | **Fixed today** (`b32644e`), found by the owner's Devnet test |
+
+---
+
+## 2. Security findings, ranked
+
+Severity reflects impact × likelihood **for the planned controlled Mainnet release**, where Launchpad and automation stay off.
+
+### Critical
+
+None open.
+
+### High
+
+| ID | Finding | Evidence | Fix | Who |
+|---|---|---|---|---|
+| H-1 | **Mainnet swap fees go to the old wallet.** Row `trading_bps:mainnet` has treasury `Er6D2q…yA4n4o`. All other rows and `PLATFORM_FEE_TREASURY` use `DrQADo…Vuwe5` | Diagnostics run 48525218043 | In Admin → Fees, set the Mainnet swap row's treasury to `DrQADo…`. Code change ready for approval (R-1) | Owner (now) |
+| H-2 | **Single hot key controls fees and admin.** `ADMIN_WALLETS` grants Super Admin, and an admin can point any fee row at any address (capped at 1 % for swaps and 10 SOL per creation). A compromised admin browser wallet redirects revenue | Code: `src/app/api/admin/fees/route.ts` | R-1: lock fee treasuries to `PLATFORM_FEE_TREASURY` (or an allow-list in GitHub variables), so a different treasury needs a deploy, not a click. Use a hardware wallet for the admin | Code + owner |
+| H-3 | **Program upgrade authority is one key** (`ddH2v1x2…`) on Devnet; the Mainnet workflow would use another single key | §1.5 | Squads migration plan, `docs/MAINNET_DEPLOYMENT.md` §3. Required before any Mainnet program | Owner, after approval |
+| H-4 | **No independent audit** of either program or of the server executor | — | `docs/AUDIT_PACKAGE.md` is ready to send | Owner |
+
+### Medium
+
+| ID | Finding | Evidence | Fix |
+|---|---|---|---|
+| M-1 | **Hyperdrive query caching is on** (`caching.disabled: false`). Plain reads can be served up to about 60 s (+15 s stale) old. That covers session lookup after logout or revocation, user restriction, role and permission changes, and fee rows. Writes and atomic updates are not affected, so replay protection (nonce burn, signal receipts, rate limiter upserts) still holds. **Not reproduced on production** (it would need writes); based on the documented default | Diagnostics run | R-2: `wrangler hyperdrive update <id> --caching-disabled true`. Reversible; costs a little more DB load. Waits for owner approval because it changes production |
+| M-2 | **No alerting.** Error alerts are emailed through Resend, which is not configured; no uptime monitor | `src/lib/server/errors.ts` | Set `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`; add an external uptime check on `/api/status` |
+| M-3 | **Mainnet is already enabled in production** (`NEXT_PUBLIC_ENABLE_MAINNET=true`): token creation, swaps, pool trades, DCA and limit orders accept real funds, but no Mainnet transaction has been tested by the owner | `.github/workflows/deploy-cloudflare.yml` | Owner runs the small Mainnet smoke tests M1–M7 (`docs/MAINNET_DEPLOYMENT.md` §0), or sets the flag to `false` until then |
+| M-4 | **Treasury holds 0 SOL on Mainnet.** Swap fees under 890,880 lamports are skipped, so swaps under about 0.3 SOL pay no fee; creation fees (0.05 SOL) are fine | RPC read | Owner sends about 0.002 SOL to `DrQADo…` on Mainnet |
+| M-5 | **CSP still allows `'unsafe-inline'` scripts** (no nonce); an XSS sink would execute | `next.config.ts`, QA report fix 6 | Nonce CSP needs dynamic rendering: separate plan for approval |
+| M-6 | **Edge/WAF limits not configured.** The app limiter cannot absorb volumetric floods | — | Cloudflare WAF rate-limit rules on `/api/*` (owner, dashboard) |
+| M-7 | **Database backups not verified.** Neon point-in-time restore exists, but the retention for this plan has not been checked and no restore was rehearsed | — | `docs/OPERATIONS.md` §3: check retention, rehearse a branch restore |
+
+### Low
+
+| ID | Finding | Fix |
+|---|---|---|
+| L-1 | Rust advisories in test and client tooling only (§1.4) | Track; bump with Anchor/Solana |
+| L-2 | Launchpad guardian cannot renounce itself | Decide before Mainnet (add `renounce_guardian` or document) |
+| L-3 | The S3 upload driver is never run against a real S3 server; production uses `db` | Run the live test once against an R2 test bucket if S3 is chosen |
+| L-4 | Production runs on `*.workers.dev`; no own domain | Buy a domain; it is also needed for email |
+| L-5 | The fee edit dialog kept the previous scope's values (contributed to H-1) | **Fixed** in `da0e780` |
+| L-6 | Pool trades are built in the browser, so a user can bypass the OZRAN fee by building their own transaction (as on any Raydium UI) | Accepted: revenue only, not a security issue |
+
+### Verified as holding (re-checked on `da0e780`)
+
+- **Auth:** SIWS nonce is single-use (atomic burn) and expires. Sessions are httpOnly, Secure, SameSite=Lax cookies with a 30-day sliding TTL, revocable per device.
+- **CSRF:** same-origin check on every mutating route.
+- **IDOR:** cross-user access refused on every resource the probe covers. Admin routes are permission-checked (48/48).
+- **SSRF:** Workers flag `global_fetch_strictly_public`; the metadata and upload URLs are app-hosted.
+- **Replay and duplicate execution:**
+  - launchpad receipts and seeds;
+  - vault per-signal on-chain receipt;
+  - executor DB claim;
+  - `tradingHistory`/`feeReceipt` unique keys.
+- **Fees:**
+  - computed on the server;
+  - shown before signing;
+  - in the same transaction as the service;
+  - counted only from on-chain transfers to the configured treasury;
+  - receipt written once.
+- **Server-side feature gates (not only hidden buttons):**
+  - `LAUNCHPAD_MAINNET` refuses Mainnet sale actions (`projects/[id]/sale`);
+  - `MAINNET_AUTOMATION_ALLOWED = false` refuses Mainnet automation in code;
+  - the trading vault has no Mainnet deployment;
+  - swap, DCA, limit, vault build and token prepare all check `NEXT_PUBLIC_ENABLE_MAINNET` on the server.
+- **Secrets:**
+  - only in GitHub secrets and Worker secrets;
+  - the deploy log prints names, never values;
+  - the diagnostics workflow prints no connection string;
+  - the executor key is never logged or returned.
+
+---
+
+## 3. Mainnet readiness checklist
+
+✅ = done with evidence · ⬜ = open · 🚫 = must stay off
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Programs reproducible and matching (verifiable build) | ✅ |
+| 2 | All automated suites green on the audited commit | ✅ |
+| 3 | 0 high/critical npm advisories | ✅ |
+| 4 | Shared rate limiting live | ✅ |
+| 5 | Fees verified on chain, with receipts (Devnet: OZR-000001) | ✅ |
+| 6 | Owner's Devnet tests: token, pool, buy/sell, signing | ✅ (owner, 2026-12-10) |
+| 7 | Mainnet swap treasury corrected (H-1) | ⬜ owner |
+| 8 | Treasury funded with about 0.002 SOL on Mainnet (M-4) | ⬜ owner |
+| 9 | Admin on a hardware wallet; fee treasury lock (H-2, R-1) | ⬜ |
+| 10 | Hyperdrive caching disabled (M-1, R-2) | ⬜ needs approval |
+| 11 | Alerting: Resend plus uptime monitor (M-2) | ⬜ owner |
+| 12 | Owner Mainnet smoke tests M1–M7 with small amounts | ⬜ owner |
+| 13 | Backups: retention checked, restore rehearsed (M-7) | ⬜ owner |
+| 14 | WAF rate limits (M-6) | ⬜ owner |
+| 15 | Own domain + HTTPS (L-4) | ⬜ owner |
+| 16 | Legal review of Terms, Privacy, Risk; legal entity fields set | ⬜ owner |
+| 17 | Squads multisig for program authority (H-3) | ⬜ before any Mainnet program |
+| 18 | Independent audit of launchpad + vault + executor (H-4) | ⬜ before Launchpad/automation |
+| 19 | Launchpad real-money sales | 🚫 off until 17 + 18 + legal |
+| 20 | Automated copy trading on Mainnet | 🚫 off until 17 + 18 + legal |
+| 21 | $OZRN Mainnet token | 🚫 not created; owner decision later |
+
+---
+
+## 4. Remaining code changes (each needs owner approval)
+
+| ID | Change | Size | Why |
+|---|---|---|---|
+| R-1 | Lock fee treasuries: a fee row may only use `PLATFORM_FEE_TREASURY` (or addresses in a GitHub variable allow-list); the admin UI cannot type an arbitrary address | Small | H-2, H-1 |
+| R-2 | Disable Hyperdrive caching (one `wrangler` command in CI, or the dashboard) | Config | M-1 |
+| R-3 | Nonce-based CSP | Medium, architectural | M-5 |
+| R-4 | `renounce_guardian` in the launchpad (needs a redeploy and a new audit scope) | Small program change | L-2 |
+| R-5 | A Devnet rehearsal workflow for Squads: create a multisig and move the **Devnet** upgrade authority to it, then upgrade once through a proposal | Medium | H-3 |
+| R-6 | Copy-trading bot upgrade (separate plan, as agreed earlier) | Large | Product |
+
+---
+
+## 5. Tasks requiring the owner
+
+1. **Now:** Admin → Fees → Mainnet swap row → treasury `DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5` (H-1).
+2. Send about **0.002 SOL** to `DrQADo…` on Mainnet (M-4).
+3. Move the admin wallet (`ADMIN_WALLETS`) to a hardware wallet.
+4. Approve or decline R-1 … R-5.
+5. Resend account and a **domain** (email needs a domain).
+6. An uptime monitor (for example a free external pinger) on `/api/status`.
+7. Neon: check backup retention; rehearse a restore to a branch (`docs/OPERATIONS.md` §3).
+8. Cloudflare WAF rate-limit rule for `/api/*`.
+9. Manual checks in `docs/MANUAL_VERIFICATION.md`: Google login, Phantom extension, Phantom mobile, session revocation, push on a real phone.
+10. Small Mainnet smoke tests M1–M7, run by you with your own wallet (`docs/MAINNET_DEPLOYMENT.md` §0 and §6).
+11. Squads multisig: 2-of-3 on separate hardware wallets, held by different people.
+12. Send `docs/AUDIT_PACKAGE.md` to an independent auditor.
+13. Legal review; set `LEGAL_ENTITY_*`, `SUPPORT_EMAIL`, `SECURITY_EMAIL`.
+
+---
+
+## 6. Estimated costs
+
+These are typical public prices, not quotes. **Verify before buying.**
+
+| Item | Monthly (small launch) | Notes |
+|---|---|---|
+| Cloudflare Workers (Paid) | about $5 + usage | Cron triggers and CPU time; the free tier is too tight for cron + traffic |
+| Neon Postgres | $0 (free) → about $19+ (Launch) | Paid plans give longer point-in-time restore |
+| Solana RPC (Helius) | $0 (free) → about $49+ (Developer) | The main cost driver as users grow |
+| Jupiter API key | $0 (lite) → paid tiers | Needed for higher rate limits |
+| Resend | $0 (3k emails/month free) → about $20 | |
+| Domain | about $10–15 / year | Cloudflare Registrar sells at cost |
+| Uptime monitor | $0 – $10 | |
+| **Running total** | **about $5 – $110 / month** | |
+| Independent audit (one-off) | usually **$10k – $60k+** | Depends on firm and scope: two Anchor programs (~600 + ~900 lines) + executor service |
+| Legal review (one-off) | varies widely by jurisdiction | |
+| Mainnet program deploys (one-off, if Launchpad goes live) | about 3–6 SOL rent per program, refundable on close | Plus Squads transaction fees |
+
+---
+
+## 7. Recommendation
+
+**Controlled Mainnet release of the non-custodial features (token creation, swaps, pool trades, DCA and limit orders): GO, after items 7, 8, 9 and 12 of the checklist.**
+
+- These features already run on Mainnet in code and share their logic with the Devnet paths the owner tested.
+- They touch no OZRAN program.
+- Users sign every transaction.
+- **But** no Mainnet transaction has yet been confirmed by the owner, and the swap treasury is wrong today.
+
+Until items 7, 8, 9 and 12 are done, treat Mainnet as **NO-GO** (or set `NEXT_PUBLIC_ENABLE_MAINNET=false`).
+
+**Launchpad real-money sales: NO-GO.** Needs an independent audit, Squads authority, legal review and the Mainnet program deploy.
+
+**Automated copy trading on Mainnet: NO-GO.** Needs the same, plus an audit of the executor service.
+
+**$OZRN Mainnet token: not part of this release.** Owner decision after the above.
