@@ -61,7 +61,7 @@ export function TokenDetail({ id }: { id: string }) {
         </div>
         <div className="flex flex-wrap items-end gap-6">
           <div><p className="font-display text-3xl font-semibold tabular" dir="ltr">{formatUsd(tk.priceUsd, locale)}</p><p className="text-sm"><ChangePill value={tk.change24h} locale={locale} /> <span className="text-fg-subtle">24h</span></p></div>
-          <div className="flex gap-2">
+          <div className="flex min-w-0 flex-wrap gap-2">
             <Button variant="secondary" size="icon" onClick={() => toggle(tk.id)} aria-label={t("favorite")} aria-pressed={favorites.has(tk.id)}><Star className={cn(favorites.has(tk.id) && "fill-accent text-accent")} /></Button>
             <PriceAlertButton assetId={tk.id} symbol={tk.symbol} priceUsd={tk.priceUsd} />
             {sol && <Button variant="secondary" asChild><Link href={`/app/scanner/token?address=${tk.id}`}><ScanSearch /> {td("openScanner")}</Link></Button>}

@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const cell = (f: { lamports: bigint; configured: boolean }) => f.configured && f.lamports > 0n ? <span className="tabular">{fromBaseUnits(f.lamports, 9)} SOL</span> : <span className="text-fg-muted">{t("notCharged")}</span>;
   return (
     <div className="mx-auto max-w-4xl px-5 pb-16 pt-28">
-      <h1 className="font-display text-4xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-tight [overflow-wrap:anywhere] hyphens-auto">{t("title")}</h1>
       <p className="mt-3 text-lg text-fg-muted">{t("description")}</p>
       <div className="mt-10 overflow-x-auto rounded-2xl border border-border">
         <table className="w-full text-sm">

@@ -16,7 +16,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const { supportEmail, securityEmail } = serverEnv();
   return (
     <div className="mx-auto max-w-4xl px-5 pb-16 pt-28">
-      <h1 className="font-display text-4xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="font-display text-4xl font-semibold tracking-tight [overflow-wrap:anywhere] hyphens-auto">{t("title")}</h1>
       <p className="mt-3 text-lg text-fg-muted">{t("description")}</p>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <Card className="p-6">

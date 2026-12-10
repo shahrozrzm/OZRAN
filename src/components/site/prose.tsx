@@ -19,7 +19,7 @@ export async function ProseDoc({ ns, sections, legal, updated, descriptionKey = 
         </nav>
       </aside>
       <article className="min-w-0">
-        <h1 className="font-display text-4xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight [overflow-wrap:anywhere] hyphens-auto">{t("title")}</h1>
         <p className="mt-3 text-lg text-fg-muted">{t(descriptionKey)}</p>
         {updated && <p className="mt-2 text-xs text-fg-subtle">{s("updated", { date: updated })}</p>}
         {legal && <Notice tone="warning" className="mt-6">{s("draftLegal")}</Notice>}

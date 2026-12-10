@@ -61,7 +61,7 @@ function MarketAnalytics() {
         <Card><CardHeader><CardTitle>{t("mcapShare")}</CardTitle></CardHeader><CardContent><AllocationDonut data={mcap} /></CardContent></Card>
         <Card><CardHeader><div><CardTitle>{t("changeDist")}</CardTitle><p className="mt-1 text-xs text-fg-subtle">{t("changeDistSub")}</p></div></CardHeader><CardContent><BarSeries data={hist} height={200} /></CardContent></Card>
       </div>
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card><CardHeader><CardTitle>{t("gainers")}</CardTitle></CardHeader><CardContent className="divide-y divide-border/60">{movers.slice(0, 8).map((x) => row(x, <span className="text-positive">{formatPct(x.change24h, locale)}</span>))}</CardContent></Card>
         <Card><CardHeader><CardTitle>{t("losers")}</CardTitle></CardHeader><CardContent className="divide-y divide-border/60">{movers.slice(-8).reverse().map((x) => row(x, <span className="text-negative">{formatPct(x.change24h, locale)}</span>))}</CardContent></Card>
         <Card><CardHeader><div><CardTitle>{t("turnover")}</CardTitle><p className="mt-1 text-xs text-fg-subtle">{t("turnoverSub")}</p></div></CardHeader><CardContent className="divide-y divide-border/60">{turnover.map((x) => row(x, `${formatNumber(x.r * 100, locale, { maxFrac: 1 })}%`))}</CardContent></Card>
