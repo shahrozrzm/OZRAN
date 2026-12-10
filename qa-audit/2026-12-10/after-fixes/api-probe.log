@@ -1,0 +1,6 @@
+total 154  PASS 149  FAIL 1  INFO 4  BLOCKED 0
+INFO AUTH-11 GET /api/auth/google (start OAuth) => 307 http://localhost:3000/auth?error=google_not_configured
+FAIL UNAUTH-051 GET /api/projects without session => 200
+INFO CSRF-03 PATCH profile with cookie, no Origin, no Sec-Fetch-Site (non-browser client) => 200
+INFO XSS-01 store <img onerror> in displayName => 200 stored="<img src=x onerror=alert(1)>"
+INFO TRADE-02 GET /api/trade/quote SOL→USDC => 200 {"ok":true,"data":{"quote":{"inputMint":"So11111111111111111111111111111111111111112","inAmount":"10

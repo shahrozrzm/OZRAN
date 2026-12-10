@@ -15,6 +15,37 @@ Status words used: **PASS** (executed, met expectation), **FAIL** (executed, did
 
 ---
 
+## Update — fixes applied after approval (2026-12-10)
+
+The owner approved items 1–7 of section J. They were applied in separate commits after this audit, and the relevant checks were run again. Re-run evidence is in `qa-audit/2026-12-10/after-fixes/`. Sections A–K below still describe the audited commit `48447b0`.
+
+| J # | Fix | Files | Re-check | Result |
+|---|---|---|---|---|
+| 1 | Token-detail action buttons wrap instead of overflowing | `src/components/market/token-detail.tsx` | crawl, 6 locales mobile | PASS, 0 overflow (`after-fixes/crawl.jsonl`) |
+| 2 | Analytics grid gets `grid-cols-1` (column no longer grows with content). Long words in site page headings may wrap: the real cause of the `/ru/legal/privacy` 5 px overflow was the long Russian word in the `<h1>`, not the header | `analytics-view.tsx`, `site/prose.tsx`, 7 site pages | crawl, 16 routes × 6 locales mobile = 96 loads | PASS, 0 overflow, 0 page errors |
+| 3 | Roadmap items are real `<li>` elements (`Reveal as="li"`). Tab triggers no longer emit a dangling `aria-controls` (inactive panels are not mounted; filter tab bars have no panel). Panels still use `aria-labelledby` | `landing/sections.tsx`, `ui/misc.tsx` | axe WCAG A/AA, 11 pages (local) | PASS, 0 violations (`after-fixes/a11y-axe.json`) |
+| 4 | `ErrorState` shows "Not found" (translated) and no Retry button when the API answered 404. Used on the project, project-edit, token, vault and receipt detail pages | `ui/misc.tsx` + 5 components | screenshots en/fa mobile | PASS. The subtitle ("Project not found") comes from the server and is English-only (unchanged limitation) |
+| 5 | `PATCH /api/admin/users/[id]` authenticates and checks permission before reading the body. No other mutating route had this order (scripted check of all handlers) | `src/app/api/admin/users/[id]/route.ts`; `scripts/gen-openapi.ts` (de-duplicate permission names) | `api-probe.ts` again; `admin-probe.ts` again | UNAUTH-017 and ADMINZ-017 now PASS (401/403). API probe 149 PASS / 1 FAIL (UNAUTH-051, by design) / 4 INFO. Admin 48/48 PASS |
+| 6 | CSP adds `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` (dev also `'unsafe-eval'`). Scripts can no longer load from other origins or `data:`. **Not done:** a nonce-based policy without `'unsafe-inline'`, because nonces force dynamic rendering of every page and bypass the static page cache that fixed the earlier 500/1102 errors. That needs a separate architectural approval | `next.config.ts`, `docs/SECURITY.md` | production build (`next build` + `next start`), 17 pages incl. opening the wallet modal | PASS, 0 CSP / eval / page errors (`after-fixes/csp-check.log`) |
+| 7 | `overrides`: `effect` → 3.22.6 (fixes the ReDoS via prisma config), `jayson`'s `uuid` → 11.1.1 | `package.json`, `package-lock.json` | `npm audit --omit=dev` | 23 → **11** (7 moderate, **4 high**, 0 critical). The 4 highs are all `bigint-buffer` (via `@solana/spl-token` and `@sqds/multisig`); no patched version exists. The npm-suggested "fixes" are downgrades to very old majors (`spl-token` 0.1.8, `prisma` 6) and were not applied. `stream-json` (via `jayson`) is only used by jayson's server-side parser, which OZRAN does not run |
+
+Also: `qa-audit/**` was added to the ESLint ignore list (the audit's helper scripts are CommonJS).
+
+Full re-run after the fixes:
+
+| Check | Result |
+|---|---|
+| tsc | 0 errors |
+| eslint | 0 errors, 1 old warning |
+| i18n | 0 problems |
+| Vitest | 179 passed, 1 skipped |
+| Playwright | 151 passed |
+| `next build` | OK |
+
+No Rust code changed, so the cargo tests were not re-run.
+
+---
+
 ## A. Executive summary
 
 | Area | Result | Evidence |

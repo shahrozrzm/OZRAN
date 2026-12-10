@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 (async () => {
-  const P = 'https://ozran.nova-eb45ca.workers.dev'; const b = await chromium.launch(); const all = [];
+  const P = process.env.A11Y_BASE || 'https://ozran.nova-eb45ca.workers.dev'; const b = await chromium.launch(); const all = [];
   for (const r of ['/en', '/fa', '/en/app', '/fa/app', '/en/app/create', '/en/app/trade', '/en/app/market', '/en/app/launchpad', '/en/app/settings', '/en/fees', '/en/docs']) {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
     await p.goto(P + r, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500);

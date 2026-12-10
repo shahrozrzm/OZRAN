@@ -1,0 +1,50 @@
+{
+ "Super Admin": {
+  "/api/admin/overview": 200,
+  "/api/admin/users": 200,
+  "/api/admin/projects": 200,
+  "/api/admin/fees": 200,
+  "/api/admin/fees/history": 200,
+  "/api/admin/revenue": 200,
+  "/api/admin/reports?kind=trades": 200,
+  "/api/admin/audit": 200,
+  "/api/admin/errors": 200,
+  "/api/admin/roles": 200
+ },
+ "Moderator": {
+  "/api/admin/overview": 200,
+  "/api/admin/users": 200,
+  "/api/admin/projects": 200,
+  "/api/admin/fees": 403,
+  "/api/admin/fees/history": 403,
+  "/api/admin/revenue": 403,
+  "/api/admin/reports?kind=trades": 403,
+  "/api/admin/audit": 200,
+  "/api/admin/errors": 200,
+  "/api/admin/roles": 200
+ },
+ "Finance": {
+  "/api/admin/overview": 200,
+  "/api/admin/users": 403,
+  "/api/admin/projects": 403,
+  "/api/admin/fees": 200,
+  "/api/admin/fees/history": 200,
+  "/api/admin/revenue": 200,
+  "/api/admin/reports?kind=trades": 200,
+  "/api/admin/audit": 403,
+  "/api/admin/errors": 403,
+  "/api/admin/roles": 403
+ },
+ "User": {
+  "/api/admin/overview": 403,
+  "/api/admin/users": 403,
+  "/api/admin/projects": 403,
+  "/api/admin/fees": 403,
+  "/api/admin/fees/history": 403,
+  "/api/admin/revenue": 403,
+  "/api/admin/reports?kind=trades": 403,
+  "/api/admin/audit": 403,
+  "/api/admin/errors": 403,
+  "/api/admin/roles": 403
+ }
+}
