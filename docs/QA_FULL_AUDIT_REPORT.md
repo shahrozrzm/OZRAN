@@ -235,6 +235,24 @@ Earlier attempts failed, and their causes were fixed:
 
 ---
 
+## Update 5 — Mainnet readiness phase (2026-12-10, code commit `da0e780`)
+
+The final readiness review is in `docs/MAINNET_READINESS_REPORT.md`. Its §1.6 lists which earlier findings are resolved
+and which are still open. Supporting docs:
+
+- `docs/AUDIT_PACKAGE.md`;
+- `docs/MANUAL_VERIFICATION.md`;
+- `docs/OPERATIONS.md`;
+- `docs/ENVIRONMENT.md`;
+- the Squads plan in `docs/MAINNET_DEPLOYMENT.md` §3a.
+
+Fixed in this phase:
+
+- the browser crash in pool creation, vaults and tx checks (`b32644e`);
+- the 0.3 % OZRAN fee on pool trades, with receipts (`f6e78c8`);
+- fee status reasons (`6da7068`);
+- the admin fee dialog keeping stale values when the scope changes (`da0e780`).
+
 ## A. Executive summary
 
 | Area | Result | Evidence |

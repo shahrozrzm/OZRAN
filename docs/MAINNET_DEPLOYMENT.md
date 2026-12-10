@@ -23,8 +23,13 @@ covered here.
 | Automated copy-trading buys (Swig) | **Refused in code** (`MAINNET_AUTOMATION_ALLOWED = false` in `src/lib/swig/config.ts`) | Devnet run with real signatures; audit of the executor service; legal review; a reviewed commit flipping the constant; then one small mainnet buy (M7) with `COPY_AUTOMATION_NETWORKS` including `mainnet` |
 | Automated buys **and sells** (trading vault, 5b) | **Not deployed on mainnet** (`VAULT_DEPLOYMENTS` has devnet only; the deploy workflow is devnet-only) and refused in code like 5a | Independent audit of `programs/ozran-trading-vault`; a Jupiter CPI route and mainnet-fork test; legal review; Squads multisig as upgrade authority and config admin; a reviewed commit adding the mainnet deployment |
 
-The treasury `Er6D2qSJnEwhyB93H8643j3Qd1Ayu3id8sQZcGyA4n4o` holds 0 SOL on mainnet. Send it about 0.01 SOL so that
-fee transfers into it are rent-exempt (the minimum is 890,880 lamports).
+Since 2026-12-10 the platform treasury (`PLATFORM_FEE_TREASURY`) is `DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5`.
+It holds 0 SOL on mainnet. Send it about 0.002–0.01 SOL so that fee transfers into it are rent-exempt (the minimum is
+890,880 lamports); until then, swap fees under that amount are skipped.
+
+> **Open (H-1 in `docs/MAINNET_READINESS_REPORT.md`):** the fee row `trading_bps:mainnet` still points at the old
+> wallet `Er6D2qSJnEwhyB93H8643j3Qd1Ayu3id8sQZcGyA4n4o` (production diagnostics run 48525218043). Change it in
+> Admin → Fees, or delete that row so the all-networks row (DrQA) applies.
 
 ## 1. Audit sign-off (launchpad)
 
@@ -67,6 +72,43 @@ resolved or explicitly accepted by the owner in writing.
    bug fixes are possible afterwards.
 
 **Evidence:** a devnet upgrade executed through the multisig, with the transaction signatures.
+
+### 3a. Squads migration plan (prepared 2026-12-10, not executed)
+
+Nothing below has been done. Each step that changes an authority is **irreversible in practice** and needs the
+owner's written approval first.
+
+**Signers and threshold**
+
+| Role | Holder | Device |
+|---|---|---|
+| Signer 1 | Owner | Hardware wallet A (Ledger/Keystone), kept at home |
+| Signer 2 | Second trusted person (co-founder or lawyer) | Hardware wallet B, different location |
+| Signer 3 | Backup / recovery | Hardware wallet C, sealed in a safe; seed on metal plate, never digital |
+
+- Threshold **2-of-3**: one lost or stolen key cannot upgrade or block upgrades.
+- Time lock **24 h** on the vault, so a malicious proposal is visible before it executes.
+- Separate multisigs (or at least separate vaults) for: program upgrade authority, launchpad `config.admin`/guardian,
+  trading-vault config admin, and the fee treasury.
+
+**Steps (devnet rehearsal first, R-5)**
+
+1. Create the multisig in the Squads app on devnet with the 3 signers above. Record its address and vault PDA.
+2. Transfer the devnet upgrade authority of both programs from `ddH2v1x2…` to the vault PDA
+   (`solana program set-upgrade-authority <PROGRAM> --new-upgrade-authority <VAULT_PDA> --skip-new-upgrade-authority-signer-check`,
+   signed by the current key **on the owner's machine**, never in CI).
+3. Upload a new buffer (`solana program write-buffer`), set the buffer authority to the vault, create an upgrade
+   proposal in Squads, approve with 2 signers, wait for the time lock, execute.
+4. Run the verifiable build check; record all signatures in `docs/EVIDENCE.md`.
+5. Repeat for mainnet only after the audit (section 1), with the same signers.
+
+**Recovery**
+
+- One signer lost: the other two add a new member and remove the lost one (config proposal, 2-of-3).
+- Two signers lost: authority is unrecoverable; the program stays as it is. This is why signer 3 is sealed offline.
+- A signer compromised: immediately remove it with the other two; if the time lock catches a malicious proposal,
+  reject it and rotate.
+- Emergency: launchpad `set_paused` (guardian) and vault `admin_set_paused_all` / `admin_revoke` (config admin) stop new actions without an upgrade; users can always `withdraw` from their own vault.
 
 ## 4. Deploy
 

@@ -83,3 +83,17 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Legal pages** are drafts pending counsel review.
 - **Dependency advisories.** `npm audit` reports advisories only in transitive packages (`bigint-buffer` via `@solana/spl-token`, `uuid`/`jayson` via `@solana/web3.js`, wallet-adapter sub-packages, `effect` via the Prisma CLI). The "fixes" npm suggests are major downgrades, so they are tracked rather than forced. None of these packages receives user-controlled buffers on the server; re-check after each Solana SDK release.
 - **Untrusted links.** Every URL that comes from token metadata, DEX pairs or project pages goes through `safeHref` (http/https only) before it is rendered as a link.
+
+
+## Open findings (2026-12-10)
+
+The ranked list is in `docs/MAINNET_READINESS_REPORT.md` §2:
+
+- H-1: Mainnet swap treasury points at the old wallet;
+- H-2: a single admin key can redirect fees;
+- H-3: the program upgrade authority is a single key;
+- H-4: no independent audit;
+- M-1: Hyperdrive cache delays session and role revocation;
+- M-2 to M-7, and the Low findings.
+
+Incident steps are in `docs/OPERATIONS.md` §4.

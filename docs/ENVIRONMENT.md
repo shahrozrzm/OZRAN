@@ -1,0 +1,61 @@
+# Environment variables
+
+Checked at commit `da0e780` (2026-12-10).
+
+**Where values live:**
+- **Secrets** are kept only as GitHub Actions secrets. The deploy workflow copies them into Cloudflare Worker secrets and prints only their names.
+- **Non-secret settings** are GitHub Actions variables or `vars` in `wrangler.jsonc`.
+- Nothing secret is in the repository or in any `NEXT_PUBLIC_*` variable. `NEXT_PUBLIC_*` values are compiled into the browser bundle.
+
+## Runtime (Worker)
+
+| Variable | Kind | Set in production? | Purpose |
+|---|---|---|---|
+| `DATABASE_URL` | Hyperdrive binding in production | yes | Postgres connection |
+| `SESSION_SECRET` | secret | build placeholder only; sessions are random DB tokens | Legacy/signing helper |
+| `APP_URL`, `NEXT_PUBLIC_APP_URL` | var | yes (`*.workers.dev`) | Origin for links and same-origin checks |
+| `NEXT_PUBLIC_ENABLE_MAINNET` | var (fixed in `wrangler.jsonc` and the deploy workflow) | **`true`** | Server and UI gate for Mainnet token creation, swaps, DCA, limit orders and vault build |
+| `NEXT_PUBLIC_LAUNCHPAD_MAINNET` | var (`vars.LAUNCHPAD_MAINNET`) | `false` | Server gate: Mainnet launchpad sale actions return 403 |
+| `NEXT_PUBLIC_DEFAULT_NETWORK` | var | `devnet` | Initial network in the UI |
+| `NEXT_PUBLIC_LAUNCHPAD_PROGRAM_ID` | var | not set; code default is the Devnet ID `9Zi8…MXW3` | Launchpad program |
+| `NEXT_PUBLIC_OZRN_MINT` | var (`vars.OZRN_MINT`) | not set | $OZRN mint; **no Mainnet token exists** |
+| `NEXT_PUBLIC_GOOGLE_ENABLED` | var | see deploy workflow | Show Google sign-in |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret | yes | Google OAuth |
+| `SOLANA_RPC_MAINNET`, `SOLANA_RPC_DEVNET` | var | not set: with `HELIUS_API_KEY` set, the Helius endpoints are used (`src/lib/env.ts`) | RPC override (server only) |
+| `HELIUS_API_KEY` | secret | yes | RPC provider key |
+| `JUPITER_API_KEY` | secret | **no** (lite API used) | Jupiter rate limits |
+| `COINGECKO_API_KEY`, `COINGECKO_PRO` | secret / var | key yes | Market data |
+| `BIRDEYE_API_KEY` | secret | no | Optional market data |
+| `PLATFORM_FEE_TREASURY` | var | yes, `DrQADo…Vuwe5` | Default fee treasury |
+| `ADMIN_WALLETS`, `ADMIN_EMAILS` | secret | wallets yes, emails **no** | Super Admin bootstrap; alert recipients |
+| `RESEND_API_KEY`, `EMAIL_FROM` | secret / var | **no** | Email and error alerts (needs a domain) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | secret | yes | Web push |
+| `STORAGE_DRIVER` (+ `S3_*` when `s3`) | var / secret | `db` (`wrangler.jsonc`) | Uploaded images |
+| `RATE_LIMIT_STORE` | var | unset (shared DB limiter) | `memory` turns the shared limiter off |
+| `SWIG_EXECUTOR_KEY` | secret | **no** | Copy-trading executor key; automation is off |
+| `COPY_AUTOMATION_NETWORKS` | var | **no** | Which networks may run automation; Mainnet is refused in code regardless |
+| `SUPPORT_EMAIL`, `SECURITY_EMAIL`, `LEGAL_ENTITY_NAME`, `LEGAL_ENTITY_ADDRESS`, `LEGAL_ENTITY_REGISTRATION` | var | **no** | Legal pages and contact |
+| `NODE_ENV`, `DEBUG` | runtime | — | Standard |
+
+## Scripts and CI only
+
+| Variable | Used by |
+|---|---|
+| `DEVNET_SECRET`, `DEVNET_RPC` | Devnet scripts (`scripts/devnet-create-token.ts`, `scripts/fetch-programs.ts`); a **Devnet-only** test key in GitHub secrets |
+| `NEXT_MINIMAL` | Build patch script for Workers |
+| `PRODUCTION_DATABASE_URL` | Deploy workflow (migrations) and the read-only diagnostics workflow |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploy and diagnostics workflows |
+
+## Devnet / Mainnet separation
+
+- **One deployment serves both networks.** The user picks the network, and every server route validates the `network` value.
+- **Program IDs, the CPMM program and fee rows are per network:**
+  - `CPMM[network]` holds the Raydium CPMM program for each network;
+  - fee keys are written `key:network`;
+  - Jupiter is used on Mainnet only.
+- **Mainnet-only risks are gated on the server, not in the UI:**
+  - `NEXT_PUBLIC_ENABLE_MAINNET` gates Mainnet trading and token creation;
+  - `LAUNCHPAD_MAINNET` gates Mainnet launchpad sales;
+  - `MAINNET_AUTOMATION_ALLOWED = false` blocks Mainnet automation in code;
+  - the trading vault has no Mainnet deployment.
+- **To take the site off Mainnet entirely:** change `NEXT_PUBLIC_ENABLE_MAINNET` to `"false"` in `wrangler.jsonc` and `.github/workflows/deploy-cloudflare.yml` and push. It is not a GitHub variable today; making it one is a one-line change.

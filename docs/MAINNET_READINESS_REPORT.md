@@ -242,7 +242,7 @@ These are typical public prices, not quotes. **Verify before buying.**
 | Domain | about $10–15 / year | Cloudflare Registrar sells at cost |
 | Uptime monitor | $0 – $10 | |
 | **Running total** | **about $5 – $110 / month** | |
-| Independent audit (one-off) | usually **$10k – $60k+** | Depends on firm and scope: two Anchor programs (~600 + ~900 lines) + executor service |
+| Independent audit (one-off) | usually **$10k – $60k+** | Depends on firm and scope: two Anchor programs (about 960 + 890 lines of Rust) + executor service |
 | Legal review (one-off) | varies widely by jurisdiction | |
 | Mainnet program deploys (one-off, if Launchpad goes live) | about 3–6 SOL rent per program, refundable on close | Plus Squads transaction fees |
 
@@ -257,7 +257,7 @@ These are typical public prices, not quotes. **Verify before buying.**
 - Users sign every transaction.
 - **But** no Mainnet transaction has yet been confirmed by the owner, and the swap treasury is wrong today.
 
-Until items 7, 8, 9 and 12 are done, treat Mainnet as **NO-GO** (or set `NEXT_PUBLIC_ENABLE_MAINNET=false`).
+Until items 7, 8, 9 and 12 are done, treat Mainnet as **NO-GO** (or set `NEXT_PUBLIC_ENABLE_MAINNET` to `false` in `wrangler.jsonc` and the deploy workflow).
 
 **Launchpad real-money sales: NO-GO.** Needs an independent audit, Squads authority, legal review and the Mainnet program deploy.
 

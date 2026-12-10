@@ -165,3 +165,24 @@ Run [48505952288](https://github.com/shahrozrzm/OZRAN/actions/runs/48505952288):
 Replay of the copied buy's signal: refused in simulation, because the receipt account already exists.
 The executor and leader keys were made in the run and discarded; the database was a throwaway CI service.
 
+
+## 2026-12-10 — Mainnet readiness phase (code commit `da0e780`)
+
+- **Owner Devnet tests with Phantom.** All verified on chain by reading the transactions:
+  - token creation `4oyuEAh4…`: mint `2LFWmg8TZAhLG7SFWTcZjL77CnHaZTLTHRJv74w82Yzp`, exactly 0.05 SOL to `DrQADo…`, receipt OZR-000001;
+  - CPMM pool creation `3vHv8M5H…`: 1 SOL + 10M tokens;
+  - pool sell `2bmGHAKW…`: 900,000 tokens for about 0.0988 SOL, made before the pool fee existed.
+- **Production diagnostics (read-only)**, run [48525218043](https://github.com/shahrozrzm/OZRAN/actions/runs/48525218043):
+  - migrations applied;
+  - 16 rate-limit buckets, so the shared limiter is live;
+  - fee rows read;
+  - `trading_bps:mainnet` still points at `Er6D…` (H-1);
+  - Hyperdrive caching is on (M-1).
+- **Programs:** on-chain hashes equal the verified build (§1.5 of `docs/MAINNET_READINESS_REPORT.md`). Neither program is on Mainnet.
+- **Suites:**
+  - Vitest 221 passed, 1 skipped (live S3);
+  - cargo: launchpad 29, vault 21;
+  - API probe 149 PASS / 4 INFO / 1 wrong expectation;
+  - admin matrix 48/48.
+  - Outputs: `qa-audit/2026-12-10/round4/`.
+- **Not done (owner):** V1, V3–V6 and V10–V13 in `docs/MANUAL_VERIFICATION.md`; Mainnet M1–M7.
