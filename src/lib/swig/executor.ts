@@ -78,7 +78,9 @@ export async function runCopyAutomation(nowMs = Date.now()): Promise<{ off: true
       try {
         const r = a.kind === "VAULT" ? await runVaultAutomation(a, key, nowMs, signalsOf) : await runOne(a, key, nowMs, signalsOf);
         s.sent += r.sent; s.skipped += r.skipped; s.failed += r.failed;
-        await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: null } });
+        await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs) } });
+        // A run that stopped the automation saved its reason ("Stopped: …"); clear errors only for one still running.
+        await db.copyAutomation.updateMany({ where: { id: a.id, enabled: true }, data: { lastError: null } });
       } catch (e) {
         await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: String((e as Error).message).slice(0, 300) } });
       }
