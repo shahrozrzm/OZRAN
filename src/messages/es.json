@@ -3079,7 +3079,8 @@
         "newPool": "Omitido: el pool tiene menos de 10 minutos",
         "roundTrip": "Omitido: comprar y revender perdería demasiado",
         "blockedMint": "Omitido: este token está en la lista de bloqueo",
-        "blockedLeader": "Omitido: este líder está en la lista de bloqueo"
+        "blockedLeader": "Omitido: este líder está en la lista de bloqueo",
+        "maxPositions": "Omitido: ya tienes el máximo de 5 posiciones"
       },
       "mode": "Modo",
       "modePaper": "Simulado (sin dinero real)",

@@ -19,6 +19,8 @@ import { DEFAULT_BOT, screenQuote } from "@/lib/copy-trade/bot";
 import { CPMM, buildSwapIxs, findSolPools, quoteExactIn, type PoolState } from "@/lib/solana/cpmm";
 import { planBuy } from "@/lib/swig/plan";
 import { blockedReason, screenPool } from "@/lib/copy-trade/screens";
+import { RISK_DEFAULTS, costShare, dailyLossTripped } from "@/lib/copy-trade/risk";
+import { FAILURE_STOP, currentFailureStreak, realisedPnl24h } from "@/lib/copy-trade/risk-server";
 import { buildExecuteBuy, buildExecuteSell, signalId, vaultAta, vaultContext, type VaultContext } from "./program";
 import { loadPosition, loadVault } from "./server";
 import { VAULT_MAX_SIGNAL_AGE_SEC, checkVault, planSell, sellAmount } from "./plan";
@@ -28,7 +30,7 @@ const MAX_SENDS = 3;
 const PRIORITY_MICRO_LAMPORTS = 10_000;
 const CU_LIMIT = 400_000;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
-type Result = { status: "SENT"; signature: string } | { status: "SKIPPED" | "FAILED"; reason: string };
+type Result = { status: "SENT"; signature: string; pnlLamports?: bigint } | { status: "SKIPPED" | "FAILED"; reason: string };
 type Outcome = Result | { status: "RETRY"; reason: string };
 
 /**
@@ -54,6 +56,15 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
   const v = await loadVault(network, c.vault);
   const check = v ? checkVault(v, { owner, config: c.config, executor: key.publicKey, nowSec }) : ({ ok: false, reason: "noExecutor" } as const);
   if (!check.ok) { await stop(`the vault changed (${check.reason})`); return out; }
+  // Risk limits (stage A1). They stop the automation; the owner turning it on again is the explicit reset.
+  let streak = await currentFailureStreak(a);
+  if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
+  const pnl = await realisedPnl24h(a, nowMs);
+  if (pnl < 0n) {
+    const sol = await rpc<{ value: { amount: string } }>(network, "getTokenAccountBalance", [c.wsolAta.toBase58(), { commitment: "confirmed" }]).then((x) => BigInt(x.value.amount));
+    if (dailyLossTripped(pnl, sol)) { await stop(`daily loss limit reached (${RISK_DEFAULTS.maxDailyLossBps / 100}% in 24 h)`); return out; }
+  }
+  let openPositions = v!.openPositions;
   const cap = check.dailyCapLamports < a.dailyCapLamports ? check.dailyCapLamports : a.dailyCapLamports;
 
   const follows = await db.copyFollow.findMany({ where: { userId: a.userId, network: a.network, enabled: true }, take: MAX_FOLLOWS, orderBy: { createdAt: "asc" } });
@@ -76,7 +87,9 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
       if (sig.side === "buy") {
         const p = planBuy({ signal: sig, follow: f, automation: { maxTradeLamports: check.maxBuyLamports < a.maxTradeLamports ? check.maxBuyLamports : a.maxTradeLamports, dailyCapLamports: cap, enabledAtSec }, spentInWindowLamports: spent, nowSec });
         if ("skip" in p && p.skip === "sameMint") continue;
-        const blocked = blockedReason(blocks, network, f.address, sig.mint);
+        let blocked: string | null = blockedReason(blocks, network, f.address, sig.mint);
+        // A new position is not opened at the limit; adding to one the vault already holds is still allowed.
+        if (!blocked && !("skip" in p) && openPositions >= RISK_DEFAULTS.maxOpenPositions && !(await loadPosition(network, c.vault, new PublicKey(sig.mint)))) blocked = "maxPositions";
         plan = blocked ? { side: "buy", skip: blocked } : "skip" in p ? { side: "buy", skip: p.skip } : { side: "buy", lamports: p.lamports };
       } else {
         const pos = await loadPosition(network, c.vault, new PublicKey(sig.mint));
@@ -97,15 +110,18 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
       const r: Outcome = await (plan.side === "buy" ? vaultBuy({ ...args, lamports }) : vaultSell({ ...args, shareBps: plan.shareBps }))
         .catch((e: Error) => ({ status: isTransientRpcError(e) ? ("RETRY" as const) : ("FAILED" as const), reason: e.message }));
       if (r.status !== "SENT" && plan.side === "buy") spent -= lamports;
+      // Counted as a new position even when it adds to one: the limit can only trip early, never late.
+      if (r.status === "SENT" && plan.side === "buy") openPositions++;
       if (r.status === "RETRY") {
         await db.copyExecution.delete({ where: { id: claimed.id } });
         out.retried++; continue;
       }
       await db.copyExecution.update({
         where: { id: claimed.id },
-        data: { status: r.status, reason: "reason" in r ? r.reason.slice(0, 300) : null, signature: "signature" in r ? r.signature : null, lamports: r.status === "SENT" ? lamports : 0n },
+        data: { status: r.status, reason: "reason" in r ? r.reason.slice(0, 300) : null, signature: "signature" in r ? r.signature : null, lamports: r.status === "SENT" ? lamports : 0n, pnlLamports: r.status === "SENT" ? r.pnlLamports ?? null : null },
       });
-      if (r.status === "SENT") out.sent++; else if (r.status === "SKIPPED") out.skipped++; else out.failed++;
+      if (r.status === "SENT") { out.sent++; streak = 0; } else if (r.status === "SKIPPED") out.skipped++; else { out.failed++; streak++; }
+      if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
     }
   }
   return out;
@@ -163,11 +179,12 @@ async function vaultSell(p: Args & { shareBps: number }): Promise<Result> {
   // A sell copies the leader's exit; a high price impact is reported but not a reason to keep holding.
   const { route, data } = routeOf(state, p.c.vault, "sell", amount, q.minOut);
   const ix = buildExecuteSell({ c: p.c, executor: p.key.publicKey, mint: p.mint, signal: await signalId(p.signature), signalTs: p.signalTs, shareBps: p.shareBps, minOut: q.minOut, positionPayer: pos.payer, swapProgram: CPMM.devnet.programId, route, routeData: data });
-  return send(p, [ix], p.c.wsolAta, (before, after) => after - before >= q.minOut);
+  const r = await send(p, [ix], p.c.wsolAta, (before, after) => after - before >= q.minOut);
+  return r.status === "SENT" ? { status: "SENT", signature: r.signature, pnlLamports: r.gained - costShare(pos.cost, amount, pos.amount) } : r;
 }
 
 /** Simulate (and check the account that must grow), then send. */
-async function send(p: Args, ixs: ReturnType<typeof buildExecuteBuy>[], watch: PublicKey, grew: (before: bigint, after: bigint) => boolean): Promise<Result> {
+async function send(p: Args, ixs: ReturnType<typeof buildExecuteBuy>[], watch: PublicKey, grew: (before: bigint, after: bigint) => boolean): Promise<{ status: "SENT"; signature: string; gained: bigint } | { status: "SKIPPED" | "FAILED"; reason: string }> {
   const { value: bh } = await rpc<{ value: { blockhash: string } }>(p.network, "getLatestBlockhash", [{ commitment: "confirmed" }]);
   const msg = new TransactionMessage({
     payerKey: p.key.publicKey, recentBlockhash: bh.blockhash,
@@ -182,7 +199,9 @@ async function send(p: Args, ixs: ReturnType<typeof buildExecuteBuy>[], watch: P
   const before = await rpc<{ value: ({ data: [string, string] } | null)[] }>(p.network, "getMultipleAccounts", [[watch.toBase58()], { encoding: "base64", commitment: "confirmed" }]);
   const sim = await rpc<{ value: { err: unknown; accounts: ({ data: [string, string] } | null)[] | null } }>(p.network, "simulateTransaction", [b64, { encoding: "base64", commitment: "confirmed", accounts: { encoding: "base64", addresses: [watch.toBase58()] } }]);
   if (sim.value.err) return { status: "FAILED", reason: `simulation failed: ${JSON.stringify(sim.value.err).slice(0, 200)}` };
-  if (!grew(amt(before.value[0]), amt(sim.value.accounts?.[0]))) return { status: "FAILED", reason: "simulation refused: output below the minimum" };
+  const was = amt(before.value[0]);
+  const will = amt(sim.value.accounts?.[0]);
+  if (!grew(was, will)) return { status: "FAILED", reason: "simulation refused: output below the minimum" };
   const signature = await rpc<string>(p.network, "sendTransaction", [b64, { encoding: "base64", skipPreflight: true, maxRetries: 3 }]);
-  return { status: "SENT", signature };
+  return { status: "SENT", signature, gained: will - was };
 }

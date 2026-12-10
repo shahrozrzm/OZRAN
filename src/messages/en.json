@@ -3079,7 +3079,8 @@
         "newPool": "Skipped: pool is less than 10 minutes old",
         "roundTrip": "Skipped: buying and selling back would lose too much",
         "blockedMint": "Skipped: this token is on the block-list",
-        "blockedLeader": "Skipped: this leader is on the block-list"
+        "blockedLeader": "Skipped: this leader is on the block-list",
+        "maxPositions": "Skipped: already holding the maximum of 5 positions"
       },
       "mode": "Mode",
       "modePaper": "Paper (simulated, no real money)",

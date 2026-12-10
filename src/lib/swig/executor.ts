@@ -26,6 +26,8 @@ import { leaderSignals } from "@/lib/copy-trade/signals";
 import { DEFAULT_BOT, screenQuote } from "@/lib/copy-trade/bot";
 import { CPMM, buildSwapIxs, findSolPools, quoteExactIn } from "@/lib/solana/cpmm";
 import { blockedReason, screenPool } from "@/lib/copy-trade/screens";
+import { RISK_DEFAULTS } from "@/lib/copy-trade/risk";
+import { FAILURE_STOP, currentFailureStreak } from "@/lib/copy-trade/risk-server";
 import { jupQuoteCompact, jupSwapInstructions, type JupIx } from "@/lib/trade/jupiter";
 import { automationNetworks, executorKeypair } from "./config";
 import { loadSwig } from "./load";
@@ -103,6 +105,9 @@ async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf:
   const wallet = await walletAddress(swig);
   if (wallet.toBase58() !== a.walletAddress) throw new Error("Wallet address mismatch");
   const cap = check.dailyCapLamports < a.dailyCapLamports ? check.dailyCapLamports : a.dailyCapLamports;
+  const stop = (why: string) => db.copyAutomation.update({ where: { id: a.id }, data: { enabled: false, lastError: `Stopped: ${why}` } });
+  let streak = await currentFailureStreak(a);
+  if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
 
   const follows = await db.copyFollow.findMany({ where: { userId: a.userId, network: a.network, enabled: true }, take: MAX_FOLLOWS, orderBy: { createdAt: "asc" } });
   const spentAgg = await db.copyExecution.aggregate({
@@ -140,7 +145,8 @@ async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf:
         where: { id: claimed.id },
         data: { status: r.status, reason: "reason" in r ? String(r.reason).slice(0, 300) : null, signature: "signature" in r ? r.signature : null, lamports: r.status === "SENT" ? plan.lamports : 0n },
       });
-      if (r.status === "SENT") out.sent++; else if (r.status === "SKIPPED") out.skipped++; else out.failed++;
+      if (r.status === "SENT") { out.sent++; streak = 0; } else if (r.status === "SKIPPED") out.skipped++; else { out.failed++; streak++; }
+      if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
     }
   }
   return out;
@@ -263,9 +269,9 @@ async function confirmSent(network: NetworkId, nowMs: number) {
     if (s && s.err == null && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) {
       await db.copyExecution.update({ where: { id: r.id }, data: { status: "CONFIRMED" } }); res.confirmed++;
     } else if (s && s.err != null) {
-      await db.copyExecution.update({ where: { id: r.id }, data: { status: "FAILED", lamports: 0n, reason: `on-chain error: ${JSON.stringify(s.err).slice(0, 200)}` } }); res.failed++;
+      await db.copyExecution.update({ where: { id: r.id }, data: { status: "FAILED", lamports: 0n, pnlLamports: null, reason: `on-chain error: ${JSON.stringify(s.err).slice(0, 200)}` } }); res.failed++;
     } else if (!s && nowMs - r.updatedAt.getTime() > 3 * 60_000) {
-      await db.copyExecution.update({ where: { id: r.id }, data: { status: "FAILED", lamports: 0n, reason: "expired: never landed" } }); res.failed++;
+      await db.copyExecution.update({ where: { id: r.id }, data: { status: "FAILED", lamports: 0n, pnlLamports: null, reason: "expired: never landed" } }); res.failed++;
     }
   }
   return res;

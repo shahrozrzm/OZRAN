@@ -3079,7 +3079,8 @@
         "newPool": "已跳过：池子创建不足 10 分钟",
         "roundTrip": "已跳过：买入再卖出损失过大",
         "blockedMint": "已跳过：该代币在屏蔽列表中",
-        "blockedLeader": "已跳过：该交易员在屏蔽列表中"
+        "blockedLeader": "已跳过：该交易员在屏蔽列表中",
+        "maxPositions": "已跳过：已持有最多 5 个仓位"
       },
       "mode": "模式",
       "modePaper": "模拟（无真实资金）",

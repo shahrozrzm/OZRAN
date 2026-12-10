@@ -164,3 +164,34 @@ Limitations:
 - A pool whose creator set `open_time` in the past passes the age screen; the liquidity and round-trip screens still apply.
 - Screens are server-side checks. The on-chain limits (caps, sell floor, mint rules, fence) are unchanged and remain the
   protection that holds if the server is wrong.
+
+### A1 step 2: risk limits (done)
+
+| Limit | Rule | Effect |
+|---|---|---|
+| Open positions | the vault's on-chain `open_positions` counter is 5 or more and the token is not already held | buy skipped, reason `maxPositions` (adding to a held position is still allowed) |
+| Failures in a row | the last 3 trades since the automation was turned on all `FAILED` (skips do not count) | automation stopped: "Stopped: 3 failed trades in a row" |
+| Daily loss | realised P&L of vault sells in the last 24 h (and since turned on) is a loss of 20 % or more of the vault's SOL before the window | automation stopped: "Stopped: daily loss limit reached (20% in 24 h)" |
+
+Turning the automation on again is the owner's explicit reset: failures and losses before that moment are not counted.
+Realised P&L is stored per sell in the new column `CopyExecution.pnlLamports`: the SOL the pre-send simulation says the
+sale returns, minus the on-chain cost of the tokens sold (same pro-rata rounding as the program). It is cleared when
+the transaction fails. The base for the 20 % leaves out SOL locked in open positions, so the limit trips early, never late.
+
+Files:
+- `src/lib/copy-trade/risk.ts` (new): `RISK_DEFAULTS`, `failureStreak`, `dailyLossTripped`, `costShare`.
+- `src/lib/copy-trade/risk-server.ts` (new): `currentFailureStreak`, `realisedPnl24h`.
+- `prisma/schema.prisma` + `prisma/migrations/20261210165218_copy_execution_pnl/` (one nullable column, additive).
+- `src/lib/vault/executor.ts`: all three limits; `send` now returns the simulated gain; sells record `pnlLamports`.
+- `src/lib/swig/executor.ts`: the failure-streak stop; `pnlLamports` cleared when a sent trade fails.
+- `src/messages/*.json`: `copyTrade.bot.skip.maxPositions` in 6 locales.
+- Tests: `tests/unit/copy-risk.test.ts` (4), `tests/integration/vault-executor-risk.db.test.ts` (5). Mutation check:
+  removing each of the three limits from the vault executor makes one of those tests fail.
+
+Limitations:
+- The Swig executor only buys, so it has no realised P&L and no daily-loss limit, and it keeps no on-chain position
+  counter, so the position limit applies to vault automations only. Its failure stop uses the same tested helper, but
+  has no executor-level test (the Swig wallet loader would need a mock).
+- P&L comes from the simulation, not the landed transaction. The landed result can differ within the slippage limit;
+  the on-chain `minOut` bounds how much worse it can be.
+- The stop reasons are English text in `lastError`, as the existing stop reasons are.

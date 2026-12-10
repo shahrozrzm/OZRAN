@@ -678,6 +678,9 @@ model CopyExecution {
   status          CopyExecutionStatus @default(PENDING)
   reason          String?             @db.VarChar(300)
   signature       String?
+  /// Vault sells only: SOL the sale returned (from the pre-send simulation) minus the on-chain cost of the tokens sold.
+  /// Used for the 24 h loss limit. Cleared when the transaction fails.
+  pnlLamports     BigInt?
   createdAt       DateTime            @default(now())
   updatedAt       DateTime            @updatedAt
 
