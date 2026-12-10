@@ -186,3 +186,13 @@ The executor and leader keys were made in the run and discarded; the database wa
   - admin matrix 48/48.
   - Outputs: `qa-audit/2026-12-10/round4/`.
 - **Not done (owner):** V1, V3–V6 and V10–V13 in `docs/MANUAL_VERIFICATION.md`; Mainnet M1–M7.
+
+### 2026-12-10 — treasury lock and Hyperdrive caching (commit `a536538`, owner-approved)
+
+- **Deploy run** [48546896869](https://github.com/shahrozrzm/OZRAN/actions/runs/48546896869) succeeded.
+  - The new step "Keep Hyperdrive query caching off" printed `caching: {"disabled":true}`.
+- **Live `/api/trade/fee`** after the deploy:
+  - `?network=mainnet` returns `treasury: DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5` (row `trading_bps:mainnet`). Before the lock it returned `Er6D…`.
+  - `?network=devnet` returns the same treasury.
+- **Tests:** `tests/integration/fee-treasury-lock.db.test.ts`, 6 tests; 2 fail when the lock is removed (mutation check).
+  - Full suite: 40 files, 227 passed, 1 skipped (live S3).
