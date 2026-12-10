@@ -42,7 +42,7 @@ jobs:
         run: echo "::warning::LAUNCHPAD_PROGRAM_KEYPAIR / LAUNCHPAD_DEPLOYER_KEYPAIR not set; build only, no deploy."
       - name: Install Solana CLI
         run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.2/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
       - name: Install solana-verify
         run: cargo install solana-verify --locked
