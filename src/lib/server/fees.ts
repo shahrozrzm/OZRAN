@@ -13,6 +13,10 @@ export async function getFee(key: FeeKey, network: NetworkId) {
   const rows = await db.platformFee.findMany({ where: { key: { in: [`${key}:${network}`, key] } } });
   const row = rows.find((r) => r.key === `${key}:${network}`) ?? rows.find((r) => r.key === key);
   const treasury = row?.treasury || serverEnv().feeTreasury || null;
-  if (!row || !row.enabled || !treasury || !isValidSolanaAddress(treasury)) return { lamports: 0n, bps: 0, treasury: null as string | null, configured: false };
-  return { lamports: row.lamports ?? 0n, bps: row.bps ?? 0, treasury, configured: true };
+  const off = (reason: string) => ({ lamports: 0n, bps: 0, treasury: null as string | null, configured: false, reason, row: row?.key ?? null });
+  if (!row) return off("no_row");
+  if (!row.enabled) return off("disabled");
+  if (!treasury) return off("no_treasury");
+  if (!isValidSolanaAddress(treasury)) return off("invalid_treasury");
+  return { lamports: row.lamports ?? 0n, bps: row.bps ?? 0, treasury, configured: true, reason: "ok", row: row.key };
 }

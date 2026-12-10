@@ -12,5 +12,5 @@ export const GET = route(async (req) => {
   await enforceRateLimit(`quote:${clientIp(req)}`, 90, 60_000);
   const { network } = parseQuery(req, z.object({ network: z.enum(["devnet", "mainnet"]) }));
   const fee = await cached(`fee:trading_bps:${network}`, 60_000, () => getFee("trading_bps", network));
-  return ok({ fee: fee.configured && fee.treasury && fee.bps > 0 ? { bps: fee.bps, treasury: fee.treasury } : null });
+  return ok({ fee: fee.configured && fee.treasury && fee.bps > 0 ? { bps: fee.bps, treasury: fee.treasury } : null, status: { reason: fee.configured && fee.bps <= 0 ? "zero_rate" : fee.reason, row: fee.row } });
 });
