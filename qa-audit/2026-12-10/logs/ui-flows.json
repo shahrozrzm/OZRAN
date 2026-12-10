@@ -1,0 +1,65 @@
+[
+ {
+  "id": "UI-01",
+  "action": "open /fa",
+  "expected": "html lang=fa dir=rtl",
+  "actual": "fa rtl",
+  "status": "PASS"
+ },
+ {
+  "id": "UI-02",
+  "action": "after visiting /fa, open / (locale persistence via cookie)",
+  "expected": "served in fa",
+  "actual": "/fa",
+  "status": "PASS"
+ },
+ {
+  "id": "UI-03",
+  "action": "theme stored as light, reload",
+  "expected": "html has class light (not dark)",
+  "actual": "sLJoNW_variable MXaS9a_variable e_rXhq_variable qIkQ4W_variable dark -> sLJoNW_variable MXaS9a_variable e_rXhq_variable qIkQ4W_variable light",
+  "status": "PASS"
+ },
+ {
+  "id": "UI-04",
+  "action": "saved style=cyber, motion=off, reload",
+  "expected": "applied before paint via boot script",
+  "actual": "{\"style\":\"cyber\",\"motion\":\"off\"}",
+  "status": "PASS"
+ },
+ {
+  "id": "UI-05",
+  "action": "Tab 12 times on /en/app",
+  "expected": "focus moves to interactive elements with a visible focus ring",
+  "actual": "12/12 interactive, 12/12 visible ring",
+  "status": "PASS"
+ },
+ {
+  "id": "UI-06",
+  "action": "Ctrl+K on /en/app",
+  "expected": "search palette opens",
+  "actual": "dialog open",
+  "status": "PASS"
+ },
+ {
+  "id": "UI-07",
+  "action": "Escape",
+  "expected": "palette closes",
+  "actual": "closed",
+  "status": "PASS"
+ },
+ {
+  "id": "UI-08",
+  "action": "reload deep link /fa/app/trade/copy",
+  "expected": "200 and same page",
+  "actual": "200 /fa/app/trade/copy",
+  "status": "PASS"
+ },
+ {
+  "id": "UI-09",
+  "action": "signed out: open /en/app/portfolio",
+  "expected": "asks to sign in / connect, shows no private data",
+  "actual": "sign-in prompt shown",
+  "status": "PASS"
+ }
+]

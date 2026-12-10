@@ -1,0 +1,21 @@
+== /en
+HTTP/1.1 200 Connection Established
+HTTP/2 307 
+== /fa/app/create
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+content-security-policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+== /api/status
+HTTP/1.1 200 Connection Established
+HTTP/2 200 
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+content-security-policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY

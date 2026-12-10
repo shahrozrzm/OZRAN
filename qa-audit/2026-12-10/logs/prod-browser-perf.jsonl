@@ -1,0 +1,10 @@
+{"vp":"desktop","route":"/fa","loadMs":1126,"ttfb":176,"dcl":875,"fcp":984,"lcp":2584,"heapMB":16.1,"requests":74,"transferKBknown":274,"jsKBknown":0}
+{"vp":"desktop","route":"/fa/app","loadMs":527,"ttfb":75,"dcl":174,"fcp":324,"lcp":664,"heapMB":15.2,"requests":93,"transferKBknown":274,"jsKBknown":0}
+{"vp":"desktop","route":"/fa/app/market","loadMs":617,"ttfb":109,"dcl":192,"fcp":344,"lcp":1236,"heapMB":18.2,"requests":100,"transferKBknown":274,"jsKBknown":0}
+{"vp":"desktop","route":"/fa/app/create","loadMs":631,"ttfb":107,"dcl":227,"fcp":348,"lcp":792,"heapMB":16.1,"requests":88,"transferKBknown":274,"jsKBknown":0}
+{"vp":"desktop","route":"/fa/app/trade","loadMs":675,"ttfb":85,"dcl":196,"fcp":352,"lcp":868,"heapMB":15.2,"requests":97,"transferKBknown":274,"jsKBknown":0}
+{"vp":"mobile","route":"/fa","loadMs":686,"ttfb":131,"dcl":396,"fcp":444,"lcp":2212,"heapMB":16.1,"requests":63,"transferKBknown":274,"jsKBknown":0}
+{"vp":"mobile","route":"/fa/app","loadMs":576,"ttfb":116,"dcl":207,"fcp":336,"lcp":676,"heapMB":17.1,"requests":90,"transferKBknown":274,"jsKBknown":0}
+{"vp":"mobile","route":"/fa/app/market","loadMs":669,"ttfb":77,"dcl":165,"fcp":288,"lcp":860,"heapMB":16.1,"requests":74,"transferKBknown":274,"jsKBknown":0}
+{"vp":"mobile","route":"/fa/app/create","loadMs":870,"ttfb":65,"dcl":149,"fcp":272,"lcp":1036,"heapMB":15.2,"requests":71,"transferKBknown":274,"jsKBknown":0}
+{"vp":"mobile","route":"/fa/app/trade","loadMs":956,"ttfb":308,"dcl":474,"fcp":568,"lcp":1044,"heapMB":16.1,"requests":67,"transferKBknown":274,"jsKBknown":0}

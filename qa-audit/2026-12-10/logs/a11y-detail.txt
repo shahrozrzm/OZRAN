@@ -1,0 +1,35 @@
+/en [
+ {
+  "id": "list",
+  "html": [
+   "<ol class=\"relative space-y-4 border-s border-border ps-8\">"
+  ],
+  "why": "Fix all of the following:\n  List element has direct children that are not allowed: div"
+ },
+ {
+  "id": "listitem",
+  "html": [
+   "<li class=\"relative\">",
+   "<li class=\"relative\">"
+  ],
+  "why": "Fix any of the following:\n  List item does not have a <ul> or <ol> parent element. Ensure the <li> is a direct child of a <ul> or <ol>, or that the parent has role=\"list\"."
+ }
+]
+/en/app/market [
+ {
+  "id": "aria-valid-attr-value",
+  "html": [
+   "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-controls=\"radix-_r_b_-content-...\" data-state=\"active\" id=\"radix-_r_b_-trigger-...\" class=\"inline-fle"
+  ],
+  "why": "Fix all of the following:\n  Invalid ARIA attribute value: aria-controls=\"radix-_r_b_-content-top\""
+ }
+]
+/en/app/settings [
+ {
+  "id": "aria-valid-attr-value",
+  "html": [
+   "<button type=\"button\" role=\"tab\" aria-selected=\"true\" aria-controls=\"radix-_r_9_-content-...\" data-state=\"active\" id=\"radix-_r_9_-trigger-...\" class=\"inline-fle"
+  ],
+  "why": "Fix all of the following:\n  Invalid ARIA attribute value: aria-controls=\"radix-_r_9_-content-account\""
+ }
+]

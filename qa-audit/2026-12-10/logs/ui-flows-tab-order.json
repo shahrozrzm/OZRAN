@@ -1,0 +1,62 @@
+[
+ {
+  "tag": "A",
+  "label": "Skip to content",
+  "outline": true
+ },
+ {
+  "tag": "A",
+  "label": "OZRAN",
+  "outline": true
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Collapse sidebar",
+  "outline": true
+ },
+ {
+  "tag": "A",
+  "label": "Overview",
+  "outline": true
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Market Data & Scanner",
+  "outline": true
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Token Creator",
+  "outline": true
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Launchpad",
+  "outline": true
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Trading",
+  "outline": true
+ },
+ {
+  "tag": "A",
+  "label": "Vault Management",
+  "outline": true
+ },
+ {
+  "tag": "A",
+  "label": "Portfolio",
+  "outline": true
+ },
+ {
+  "tag": "A",
+  "label": "Analytics",
+  "outline": true
+ },
+ {
+  "tag": "A",
+  "label": "Documentation",
+  "outline": true
+ }
+]

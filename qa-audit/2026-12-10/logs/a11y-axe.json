@@ -1,0 +1,86 @@
+[
+ {
+  "route": "/en",
+  "violations": [
+   {
+    "id": "list",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements"
+   },
+   {
+    "id": "listitem",
+    "impact": "serious",
+    "nodes": 5,
+    "help": "<li> elements must be contained in a <ul> or <ol>"
+   }
+  ]
+ },
+ {
+  "route": "/fa",
+  "violations": [
+   {
+    "id": "list",
+    "impact": "serious",
+    "nodes": 1,
+    "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements"
+   },
+   {
+    "id": "listitem",
+    "impact": "serious",
+    "nodes": 5,
+    "help": "<li> elements must be contained in a <ul> or <ol>"
+   }
+  ]
+ },
+ {
+  "route": "/en/app",
+  "violations": []
+ },
+ {
+  "route": "/fa/app",
+  "violations": []
+ },
+ {
+  "route": "/en/app/create",
+  "violations": []
+ },
+ {
+  "route": "/en/app/trade",
+  "violations": []
+ },
+ {
+  "route": "/en/app/market",
+  "violations": [
+   {
+    "id": "aria-valid-attr-value",
+    "impact": "critical",
+    "nodes": 1,
+    "help": "ARIA attributes must conform to valid values"
+   }
+  ]
+ },
+ {
+  "route": "/en/app/launchpad",
+  "violations": []
+ },
+ {
+  "route": "/en/app/settings",
+  "violations": [
+   {
+    "id": "aria-valid-attr-value",
+    "impact": "critical",
+    "nodes": 1,
+    "help": "ARIA attributes must conform to valid values"
+   }
+  ]
+ },
+ {
+  "route": "/en/fees",
+  "violations": []
+ },
+ {
+  "route": "/en/docs",
+  "violations": []
+ }
+]

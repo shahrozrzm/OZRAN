@@ -1,0 +1,1832 @@
+{
+ "pages": [
+  {
+   "route": "/about",
+   "file": "src/app/[locale]/(site)/about/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/contact",
+   "file": "src/app/[locale]/(site)/contact/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/docs/[slug]",
+   "file": "src/app/[locale]/(site)/docs/[slug]/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/docs",
+   "file": "src/app/[locale]/(site)/docs/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/faq",
+   "file": "src/app/[locale]/(site)/faq/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/fees",
+   "file": "src/app/[locale]/(site)/fees/page.tsx",
+   "dynamic": true,
+   "client": false
+  },
+  {
+   "route": "/legal/[doc]",
+   "file": "src/app/[locale]/(site)/legal/[doc]/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/ozrn",
+   "file": "src/app/[locale]/(site)/ozrn/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/",
+   "file": "src/app/[locale]/(site)/page.tsx",
+   "dynamic": true,
+   "client": false
+  },
+  {
+   "route": "/roadmap",
+   "file": "src/app/[locale]/(site)/roadmap/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/status",
+   "file": "src/app/[locale]/(site)/status/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/transparency",
+   "file": "src/app/[locale]/(site)/transparency/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/[...rest]",
+   "file": "src/app/[locale]/[...rest]/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/admin",
+   "file": "src/app/[locale]/app/admin/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/analytics",
+   "file": "src/app/[locale]/app/analytics/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/create",
+   "file": "src/app/[locale]/app/create/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/launchpad/[id]/edit",
+   "file": "src/app/[locale]/app/launchpad/[id]/edit/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/launchpad/[id]",
+   "file": "src/app/[locale]/app/launchpad/[id]/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/launchpad/liquidity",
+   "file": "src/app/[locale]/app/launchpad/liquidity/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/launchpad/mine",
+   "file": "src/app/[locale]/app/launchpad/mine/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/launchpad/new",
+   "file": "src/app/[locale]/app/launchpad/new/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/launchpad",
+   "file": "src/app/[locale]/app/launchpad/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/market/[id]",
+   "file": "src/app/[locale]/app/market/[id]/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/market",
+   "file": "src/app/[locale]/app/market/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/notifications",
+   "file": "src/app/[locale]/app/notifications/page.tsx",
+   "dynamic": false,
+   "client": true
+  },
+  {
+   "route": "/app",
+   "file": "src/app/[locale]/app/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/portfolio",
+   "file": "src/app/[locale]/app/portfolio/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/profile",
+   "file": "src/app/[locale]/app/profile/page.tsx",
+   "dynamic": false,
+   "client": true
+  },
+  {
+   "route": "/app/receipts/[id]",
+   "file": "src/app/[locale]/app/receipts/[id]/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/receipts",
+   "file": "src/app/[locale]/app/receipts/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/scanner/token",
+   "file": "src/app/[locale]/app/scanner/token/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/scanner/wallet",
+   "file": "src/app/[locale]/app/scanner/wallet/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/settings",
+   "file": "src/app/[locale]/app/settings/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/tokens/[id]",
+   "file": "src/app/[locale]/app/tokens/[id]/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/tokens",
+   "file": "src/app/[locale]/app/tokens/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/trade/copy",
+   "file": "src/app/[locale]/app/trade/copy/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/trade/dca",
+   "file": "src/app/[locale]/app/trade/dca/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/trade/history",
+   "file": "src/app/[locale]/app/trade/history/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/trade/limit",
+   "file": "src/app/[locale]/app/trade/limit/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/trade",
+   "file": "src/app/[locale]/app/trade/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/vaults/[id]",
+   "file": "src/app/[locale]/app/vaults/[id]/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/vaults",
+   "file": "src/app/[locale]/app/vaults/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/app/watchlists",
+   "file": "src/app/[locale]/app/watchlists/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/auth",
+   "file": "src/app/[locale]/auth/page.tsx",
+   "dynamic": false,
+   "client": false
+  },
+  {
+   "route": "/auth/phantom",
+   "file": "src/app/[locale]/auth/phantom/page.tsx",
+   "dynamic": true,
+   "client": false
+  }
+ ],
+ "apis": [
+  {
+   "route": "/api/admin/audit",
+   "file": "src/app/api/admin/audit/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.audit.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/errors/[id]",
+   "file": "src/app/api/admin/errors/[id]/route.ts",
+   "methods": [
+    "PATCH"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.audit.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/errors",
+   "file": "src/app/api/admin/errors/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.audit.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/fees/history",
+   "file": "src/app/api/admin/fees/history/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.fees.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/admin/fees",
+   "file": "src/app/api/admin/fees/route.ts",
+   "methods": [
+    "GET",
+    "PUT"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.fees.manage",
+    "admin.fees.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/overview",
+   "file": "src/app/api/admin/overview/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.access"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/admin/projects/[id]/review",
+   "file": "src/app/api/admin/projects/[id]/review/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.projects.moderate"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/projects",
+   "file": "src/app/api/admin/projects/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.projects.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/reports",
+   "file": "src/app/api/admin/reports/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.reports.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/revenue",
+   "file": "src/app/api/admin/revenue/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.access",
+    "admin.reports.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/roles/[id]",
+   "file": "src/app/api/admin/roles/[id]/route.ts",
+   "methods": [
+    "PATCH",
+    "DELETE"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.roles.manage"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/roles",
+   "file": "src/app/api/admin/roles/route.ts",
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.roles.manage",
+    "admin.users.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/users/[id]",
+   "file": "src/app/api/admin/users/[id]/route.ts",
+   "methods": [
+    "GET",
+    "PATCH"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.users.manage",
+    "admin.users.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/admin/users",
+   "file": "src/app/api/admin/users/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [
+    "admin.users.view"
+   ],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/analytics/me",
+   "file": "src/app/api/analytics/me/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/auth/google/callback",
+   "file": "src/app/api/auth/google/callback/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": true,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/auth/google",
+   "file": "src/app/api/auth/google/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": true,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/auth/logout",
+   "file": "src/app/api/auth/logout/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/auth/session",
+   "file": "src/app/api/auth/session/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/auth/wallet/challenge",
+   "file": "src/app/api/auth/wallet/challenge/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/auth/wallet/verify",
+   "file": "src/app/api/auth/wallet/verify/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/copy-trade/automation",
+   "file": "src/app/api/copy-trade/automation/route.ts",
+   "methods": [
+    "GET",
+    "POST",
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/copy-trade/follows/[id]",
+   "file": "src/app/api/copy-trade/follows/[id]/route.ts",
+   "methods": [
+    "PATCH",
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/copy-trade/follows",
+   "file": "src/app/api/copy-trade/follows/route.ts",
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/copy-trade/leader",
+   "file": "src/app/api/copy-trade/leader/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/copy-trade/signals",
+   "file": "src/app/api/copy-trade/signals/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/cron/copy-automation",
+   "file": "src/app/api/cron/copy-automation/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/cron/price-alerts",
+   "file": "src/app/api/cron/price-alerts/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/errors",
+   "file": "src/app/api/errors/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/fees/receipts/[id]",
+   "file": "src/app/api/fees/receipts/[id]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/fees/receipts",
+   "file": "src/app/api/fees/receipts/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/market/batch",
+   "file": "src/app/api/market/batch/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/market/chart/[id]",
+   "file": "src/app/api/market/chart/[id]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/market/prices",
+   "file": "src/app/api/market/prices/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/market/search",
+   "file": "src/app/api/market/search/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/market/status",
+   "file": "src/app/api/market/status/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/market/token/[id]",
+   "file": "src/app/api/market/token/[id]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/market/tokens",
+   "file": "src/app/api/market/tokens/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/market/trending",
+   "file": "src/app/api/market/trending/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/me/activity",
+   "file": "src/app/api/me/activity/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/me/login-history",
+   "file": "src/app/api/me/login-history/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/me/profile",
+   "file": "src/app/api/me/profile/route.ts",
+   "methods": [
+    "PATCH"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/me",
+   "file": "src/app/api/me/route.ts",
+   "methods": [
+    "GET",
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/me/sessions/[id]",
+   "file": "src/app/api/me/sessions/[id]/route.ts",
+   "methods": [
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/me/sessions",
+   "file": "src/app/api/me/sessions/route.ts",
+   "methods": [
+    "GET",
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/me/settings",
+   "file": "src/app/api/me/settings/route.ts",
+   "methods": [
+    "GET",
+    "PATCH"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/me/summary",
+   "file": "src/app/api/me/summary/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/me/wallets/[id]",
+   "file": "src/app/api/me/wallets/[id]/route.ts",
+   "methods": [
+    "PATCH",
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/notifications",
+   "file": "src/app/api/notifications/route.ts",
+   "methods": [
+    "GET",
+    "PATCH"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/openapi.json",
+   "file": "src/app/api/openapi.json/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/platform/network",
+   "file": "src/app/api/platform/network/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/platform/stats",
+   "file": "src/app/api/platform/stats/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/platform/transparency",
+   "file": "src/app/api/platform/transparency/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/portfolio",
+   "file": "src/app/api/portfolio/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/price-alerts/[id]",
+   "file": "src/app/api/price-alerts/[id]/route.ts",
+   "methods": [
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/price-alerts",
+   "file": "src/app/api/price-alerts/route.ts",
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/projects/[id]/launch",
+   "file": "src/app/api/projects/[id]/launch/route.ts",
+   "methods": [
+    "PUT"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/projects/[id]",
+   "file": "src/app/api/projects/[id]/route.ts",
+   "methods": [
+    "GET",
+    "PATCH",
+    "DELETE"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/projects/[id]/sale",
+   "file": "src/app/api/projects/[id]/sale/route.ts",
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/projects/[id]/submit",
+   "file": "src/app/api/projects/[id]/submit/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/projects/mine",
+   "file": "src/app/api/projects/mine/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/projects",
+   "file": "src/app/api/projects/route.ts",
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/push/key",
+   "file": "src/app/api/push/key/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/push/latest",
+   "file": "src/app/api/push/latest/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/push/subscriptions",
+   "file": "src/app/api/push/subscriptions/route.ts",
+   "methods": [
+    "POST",
+    "DELETE",
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/push/test",
+   "file": "src/app/api/push/test/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/rpc/[network]",
+   "file": "src/app/api/rpc/[network]/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/scanner/token/[address]",
+   "file": "src/app/api/scanner/token/[address]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/scanner/wallet/[address]",
+   "file": "src/app/api/scanner/wallet/[address]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/scanner/wallet/[address]/transactions",
+   "file": "src/app/api/scanner/wallet/[address]/transactions/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/status",
+   "file": "src/app/api/status/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/tokens/[id]/actions",
+   "file": "src/app/api/tokens/[id]/actions/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/tokens/[id]/metadata",
+   "file": "src/app/api/tokens/[id]/metadata/route.ts",
+   "methods": [
+    "PATCH"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/tokens/[id]",
+   "file": "src/app/api/tokens/[id]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/tokens/[id]/state",
+   "file": "src/app/api/tokens/[id]/state/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/tokens/creations/[id]",
+   "file": "src/app/api/tokens/creations/[id]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/tokens/creations/[id]/submit",
+   "file": "src/app/api/tokens/creations/[id]/submit/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/tokens/fees",
+   "file": "src/app/api/tokens/fees/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/tokens/metadata/[id]",
+   "file": "src/app/api/tokens/metadata/[id]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/tokens/prepare",
+   "file": "src/app/api/tokens/prepare/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/tokens",
+   "file": "src/app/api/tokens/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/tokens/similar",
+   "file": "src/app/api/tokens/similar/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/dca/cancel",
+   "file": "src/app/api/trade/dca/cancel/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/dca/create",
+   "file": "src/app/api/trade/dca/create/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/dca/execute",
+   "file": "src/app/api/trade/dca/execute/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/dca/orders",
+   "file": "src/app/api/trade/dca/orders/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/history",
+   "file": "src/app/api/trade/history/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/limit/cancel",
+   "file": "src/app/api/trade/limit/cancel/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/limit/create",
+   "file": "src/app/api/trade/limit/create/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/limit/execute",
+   "file": "src/app/api/trade/limit/execute/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/limit/orders",
+   "file": "src/app/api/trade/limit/orders/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/quote",
+   "file": "src/app/api/trade/quote/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/trade/record",
+   "file": "src/app/api/trade/record/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/trade/swap",
+   "file": "src/app/api/trade/swap/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/uploads/[name]",
+   "file": "src/app/api/uploads/[name]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": false,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/uploads",
+   "file": "src/app/api/uploads/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": false
+  },
+  {
+   "route": "/api/vaults/[id]/proposals",
+   "file": "src/app/api/vaults/[id]/proposals/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/vaults/[id]",
+   "file": "src/app/api/vaults/[id]/route.ts",
+   "methods": [
+    "GET"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/vaults/build",
+   "file": "src/app/api/vaults/build/route.ts",
+   "methods": [
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": true,
+   "zod": true
+  },
+  {
+   "route": "/api/vaults",
+   "file": "src/app/api/vaults/route.ts",
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/watched-wallets/[id]",
+   "file": "src/app/api/watched-wallets/[id]/route.ts",
+   "methods": [
+    "PATCH",
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/watched-wallets",
+   "file": "src/app/api/watched-wallets/route.ts",
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/watchlists/[id]/items",
+   "file": "src/app/api/watchlists/[id]/items/route.ts",
+   "methods": [
+    "POST",
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  },
+  {
+   "route": "/api/watchlists/[id]",
+   "file": "src/app/api/watchlists/[id]/route.ts",
+   "methods": [
+    "DELETE"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": false
+  },
+  {
+   "route": "/api/watchlists",
+   "file": "src/app/api/watchlists/route.ts",
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "requireUser": true,
+   "permissions": [],
+   "cronSecret": false,
+   "rateLimit": false,
+   "zod": true
+  }
+ ],
+ "models": [
+  "User",
+  "UserProfile",
+  "Account",
+  "Session",
+  "LoginEvent",
+  "Wallet",
+  "WalletSignature",
+  "UserSettings",
+  "Notification",
+  "Token",
+  "TokenMetadata",
+  "TokenCreation",
+  "Project",
+  "Launch",
+  "LaunchParticipant",
+  "Contribution",
+  "Claim",
+  "LiquidityPool",
+  "Transaction",
+  "TradingHistory",
+  "Watchlist",
+  "WatchlistItem",
+  "PushSubscription",
+  "WatchedWallet",
+  "CopyFollow",
+  "CopyAutomation",
+  "CopyExecution",
+  "Vault",
+  "VaultMember",
+  "VaultTransaction",
+  "VaultApproval",
+  "PlatformFee",
+  "FeeReceipt",
+  "ErrorEvent",
+  "AdminRole",
+  "AdminPermission",
+  "AuditLog",
+  "ApiKey",
+  "SystemSetting",
+  "PriceAlert",
+  "Upload"
+ ],
+ "enums": [
+  "Network",
+  "UserStatus",
+  "TokenProgramKind",
+  "CreationStatus",
+  "ProjectStatus",
+  "LaunchModel",
+  "LaunchStatus",
+  "VaultKind",
+  "VaultCustody",
+  "TxStatus",
+  "ProposalStatus",
+  "NotificationType",
+  "CopyAutomationKind",
+  "CopyExecutionStatus"
+ ],
+ "migrations": [
+  "20261203131431_init",
+  "20261203203443_launchpad_terms_acceptance",
+  "20261204040902_copy_trading",
+  "20261204042359_price_alerts",
+  "20261204074841_fee_receipts",
+  "20261204080854_error_events",
+  "20261204105737_uploads",
+  "20261205094900_push_subscriptions",
+  "20261205200000_enable_swap_fee",
+  "20261205201000_swap_fee_treasury",
+  "20261209154442_copy_automation",
+  "20261209164409_copy_automation_expiry",
+  "20261209181500_copy_automation_vault",
+  "migration_lock.toml"
+ ],
+ "programs": {
+  "ozran-trading-vault": [
+   "init_config",
+   "admin_set_paused_all",
+   "admin_revoke",
+   "create_vault",
+   "set_policy",
+   "set_executor",
+   "set_paused",
+   "withdraw",
+   "close_token_account",
+   "close_receipt",
+   "close_vault"
+  ],
+  "ozran-launchpad": [
+   "initialize_sale",
+   "contribute",
+   "finalize",
+   "claim",
+   "refund",
+   "cancel",
+   "reclaim_deposit",
+   "set_paused",
+   "sweep",
+   "close_contribution"
+  ]
+ },
+ "envRefs": [
+  "ADMIN_EMAILS",
+  "ADMIN_WALLETS",
+  "APP_URL",
+  "BIRDEYE_API_KEY",
+  "COINGECKO_API_KEY",
+  "COINGECKO_PRO",
+  "DATABASE_URL",
+  "DEBUG",
+  "EMAIL_FROM",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "HELIUS_API_KEY",
+  "JUPITER_API_KEY",
+  "LEGAL_ENTITY_ADDRESS",
+  "LEGAL_ENTITY_NAME",
+  "LEGAL_ENTITY_REGISTRATION",
+  "NEXT_PUBLIC_APP_URL",
+  "NEXT_PUBLIC_DEFAULT_NETWORK",
+  "NEXT_PUBLIC_ENABLE_MAINNET",
+  "NEXT_PUBLIC_GOOGLE_ENABLED",
+  "NEXT_PUBLIC_LAUNCHPAD_MAINNET",
+  "NEXT_PUBLIC_LAUNCHPAD_PROGRAM_ID",
+  "NEXT_PUBLIC_OZRN_MINT",
+  "NODE_ENV",
+  "PLATFORM_FEE_TREASURY",
+  "RESEND_API_KEY",
+  "SECURITY_EMAIL",
+  "SESSION_SECRET",
+  "SOLANA_RPC_DEVNET",
+  "SOLANA_RPC_MAINNET",
+  "SUPPORT_EMAIL",
+  "VAPID_PRIVATE_KEY",
+  "VAPID_PUBLIC_KEY"
+ ],
+ "crons": [
+  "\"*/5 * * * *\", \"* * * * *\""
+ ],
+ "workflows": [
+  "deploy-cloudflare.yml",
+  "devnet-evidence.yml",
+  "launchpad-devnet.yml",
+  "launchpad-mainnet.yml",
+  "trading-vault-devnet.yml",
+  "verifiable-build.yml"
+ ],
+ "tests": {
+  "unit": [
+   "tests/unit/cache.test.ts",
+   "tests/unit/copy-bot.test.ts",
+   "tests/unit/copy-paper-stats.test.ts",
+   "tests/unit/copy-trade.test.ts",
+   "tests/unit/cpmm.test.ts",
+   "tests/unit/i18n.test.ts",
+   "tests/unit/inject-fee.test.ts",
+   "tests/unit/inspect-tx.test.ts",
+   "tests/unit/launchpad-program.test.ts",
+   "tests/unit/mint-more.test.ts",
+   "tests/unit/moderation.test.ts",
+   "tests/unit/openapi.test.ts",
+   "tests/unit/price-alerts.test.ts",
+   "tests/unit/scrub.test.ts",
+   "tests/unit/send-tx-errors.test.ts",
+   "tests/unit/storage.test.ts",
+   "tests/unit/swap-deltas.test.ts",
+   "tests/unit/swap-fee.test.ts",
+   "tests/unit/swig-plan.test.ts",
+   "tests/unit/token-builder.test.ts",
+   "tests/unit/vault-plan.test.ts",
+   "tests/unit/verify-token.test.ts",
+   "tests/unit/web-push.test.ts"
+  ],
+  "integration": [
+   "tests/integration/copy-automation.db.test.ts",
+   "tests/integration/squads.svm.test.ts",
+   "tests/integration/swig-automation.svm.test.ts",
+   "tests/integration/swig-cpmm.svm.test.ts",
+   "tests/integration/token-builder.svm.test.ts",
+   "tests/integration/trading-vault.svm.test.ts"
+  ],
+  "e2e": [
+   "tests/e2e/app.spec.ts",
+   "tests/e2e/copy-automation.spec.ts",
+   "tests/e2e/errors.spec.ts",
+   "tests/e2e/fees.spec.ts",
+   "tests/e2e/helpers.ts",
+   "tests/e2e/launch.spec.ts",
+   "tests/e2e/push.spec.ts",
+   "tests/e2e/pwa.spec.ts",
+   "tests/e2e/smoke.spec.ts",
+   "tests/e2e/swap-fee.spec.ts",
+   "tests/e2e/trade.spec.ts",
+   "tests/e2e/trust-ui.spec.ts",
+   "tests/e2e/wallets.spec.ts"
+  ],
+  "rust": [
+   "programs/ozran-launchpad/tests/layout.rs",
+   "programs/ozran-launchpad/tests/sale.rs",
+   "programs/ozran-trading-vault/tests/cpmm.rs",
+   "programs/ozran-trading-vault/tests/vault.rs"
+  ]
+ },
+ "locales": [
+  "ar",
+  "en",
+  "es",
+  "fa",
+  "ru",
+  "zh"
+ ],
+ "components": [
+  "account",
+  "admin",
+  "alerts",
+  "analytics",
+  "auth",
+  "brand",
+  "charts",
+  "landing",
+  "launchpad",
+  "market",
+  "notifications",
+  "overview",
+  "portfolio",
+  "providers",
+  "pwa",
+  "receipts",
+  "scanner",
+  "shell",
+  "site",
+  "tokens",
+  "trade",
+  "transparency",
+  "ui",
+  "vaults",
+  "watchlists"
+ ]
+}
