@@ -34,6 +34,7 @@ import { loadSwig } from "./load";
 import { buildExecutorSign, checkAutomationRoles, executorPrograms, walletAddress, WSOL_MINT } from "./automation";
 import { checkBuyInstructions, checkSimulatedBuy, MAX_ROUTE_ACCOUNTS, planBuy, stripForSwig } from "./plan";
 import { runVaultAutomation } from "@/lib/vault/executor";
+import { withLease } from "@/lib/server/lease";
 
 const MAX_AUTOMATIONS_PER_RUN = 25;
 const MAX_FOLLOWS = 10;
@@ -43,57 +44,71 @@ const PRIORITY_MICRO_LAMPORTS = 10_000;
 const SWIG_CU_OVERHEAD = 120_000;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
-type Summary = { network: NetworkId; automations: number; sent: number; skipped: number; failed: number; confirmed: number; executorLowFunds?: true };
+type Summary = { network: NetworkId; automations: number; sent: number; skipped: number; failed: number; confirmed: number; executorLowFunds?: true; busy?: true };
+/** Longer than any run should take (25 automations); a crashed run frees the network after this. */
+const LEASE_MS = 120_000;
+/** A webhook-triggered run: only these networks, and only automations of users who follow one of these leaders. */
+export type RunScope = { network?: NetworkId; leaders?: readonly string[] };
 /** Below this the executor cannot pay fees: the run stops before claiming any signal, so none is used up as failed. */
 const MIN_EXECUTOR_LAMPORTS = 5_000_000;
 
-export async function runCopyAutomation(nowMs = Date.now()): Promise<{ off: true } | { runs: Summary[] }> {
+export async function runCopyAutomation(nowMs = Date.now(), scope: RunScope = {}): Promise<{ off: true } | { runs: Summary[] }> {
   const key = executorKeypair();
-  const networks = automationNetworks();
+  const networks = automationNetworks().filter((n) => !scope.network || n === scope.network);
   if (!key || networks.length === 0) return { off: true };
   const runs: Summary[] = [];
   for (const network of networks) {
-    // One read per leader per run, however many users follow them (the job runs every minute).
-    const signalCache = new Map<string, ReturnType<typeof leaderSignals>>();
-    const signalsOf = (leader: string) => {
-      if (!signalCache.has(leader)) signalCache.set(leader, leaderSignals(network, leader, 6).catch(() => []));
-      return signalCache.get(leader)!;
-    };
-    const s: Summary = { network, automations: 0, sent: 0, skipped: 0, failed: 0, confirmed: 0 };
-    // Expired automations stop on their own; the user turns them on again to continue.
-    await db.copyAutomation.updateMany({
-      where: { enabled: true, network, expiresAt: { lte: new Date(nowMs) } },
-      data: { enabled: false, lastError: "Expired: turn it on again to continue" },
-    });
-    const c = await confirmSent(network, nowMs);
-    s.confirmed += c.confirmed; s.failed += c.failed;
-    const active = await db.copyAutomation.count({ where: { enabled: true, network, executor: key.publicKey.toBase58() } });
-    if (active > 0) {
-      const { value: bal } = await rpc<{ value: number }>(network, "getBalance", [key.publicKey.toBase58(), { commitment: "confirmed" }]);
-      if (bal < MIN_EXECUTOR_LAMPORTS) { runs.push({ ...s, executorLowFunds: true }); continue; }
-    }
-    const list = await db.copyAutomation.findMany({
-      where: { enabled: true, network, executor: key.publicKey.toBase58(), OR: [{ expiresAt: null }, { expiresAt: { gt: new Date(nowMs) } }] },
-      orderBy: { lastRunAt: { sort: "asc", nulls: "first" } }, take: MAX_AUTOMATIONS_PER_RUN,
-    });
-    for (const a of list) {
-      s.automations++;
-      try {
-        const r = a.kind === "VAULT" ? await runVaultAutomation(a, key, nowMs, signalsOf) : await runOne(a, key, nowMs, signalsOf);
-        s.sent += r.sent; s.skipped += r.skipped; s.failed += r.failed;
-        await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs) } });
-        // A run that stopped the automation saved its reason ("Stopped: …"); clear errors only for one still running.
-        await db.copyAutomation.updateMany({ where: { id: a.id, enabled: true }, data: { lastError: null } });
-      } catch (e) {
-        await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: String((e as Error).message).slice(0, 300) } });
-      }
-    }
-    runs.push(s);
+    // One run per network at a time (the cron and the webhook can both start one). The replay guard already stops a
+    // signal being used twice; the lease also keeps the per-window spending totals each run reads consistent.
+    const r = await withLease(`copy-automation:${network}`, LEASE_MS, () => runNetwork(network, key, nowMs, scope), nowMs);
+    runs.push(r.busy ? { network, automations: 0, sent: 0, skipped: 0, failed: 0, confirmed: 0, busy: true } : r.value);
   }
   return { runs };
 }
 
-async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf: (leader: string) => ReturnType<typeof leaderSignals>) {
+async function runNetwork(network: NetworkId, key: Keypair, nowMs: number, scope: RunScope): Promise<Summary> {
+  const only = scope.leaders ? new Set(scope.leaders) : null;
+  // One read per leader per run, however many users follow them (the job runs every minute).
+  const signalCache = new Map<string, ReturnType<typeof leaderSignals>>();
+  const signalsOf = (leader: string) => {
+    if (!signalCache.has(leader)) signalCache.set(leader, leaderSignals(network, leader, 6).catch(() => []));
+    return signalCache.get(leader)!;
+  };
+  const s: Summary = { network, automations: 0, sent: 0, skipped: 0, failed: 0, confirmed: 0 };
+  // Expired automations stop on their own; the user turns them on again to continue.
+  await db.copyAutomation.updateMany({
+    where: { enabled: true, network, expiresAt: { lte: new Date(nowMs) } },
+    data: { enabled: false, lastError: "Expired: turn it on again to continue" },
+  });
+  const c = await confirmSent(network, nowMs);
+  s.confirmed += c.confirmed; s.failed += c.failed;
+  const users = only ? (await db.copyFollow.findMany({ where: { network, enabled: true, address: { in: [...only] } }, select: { userId: true }, distinct: ["userId"] })).map((f) => f.userId) : null;
+  if (users?.length === 0) return s;
+  const active = await db.copyAutomation.count({ where: { enabled: true, network, executor: key.publicKey.toBase58() } });
+  if (active > 0) {
+    const { value: bal } = await rpc<{ value: number }>(network, "getBalance", [key.publicKey.toBase58(), { commitment: "confirmed" }]);
+    if (bal < MIN_EXECUTOR_LAMPORTS) return { ...s, executorLowFunds: true };
+  }
+  const list = await db.copyAutomation.findMany({
+    where: { enabled: true, network, executor: key.publicKey.toBase58(), OR: [{ expiresAt: null }, { expiresAt: { gt: new Date(nowMs) } }], ...(users ? { userId: { in: users } } : {}) },
+    orderBy: { lastRunAt: { sort: "asc", nulls: "first" } }, take: MAX_AUTOMATIONS_PER_RUN,
+  });
+  for (const a of list) {
+    s.automations++;
+    try {
+      const r = a.kind === "VAULT" ? await runVaultAutomation(a, key, nowMs, signalsOf, only) : await runOne(a, key, nowMs, signalsOf, only);
+      s.sent += r.sent; s.skipped += r.skipped; s.failed += r.failed;
+      await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs) } });
+      // A run that stopped the automation saved its reason ("Stopped: …"); clear errors only for one still running.
+      await db.copyAutomation.updateMany({ where: { id: a.id, enabled: true }, data: { lastError: null } });
+    } catch (e) {
+      await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: String((e as Error).message).slice(0, 300) } });
+    }
+  }
+  return s;
+}
+
+async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf: (leader: string) => ReturnType<typeof leaderSignals>, only: Set<string> | null = null) {
   const out = { sent: 0, skipped: 0, failed: 0 };
   const network = a.network as NetworkId;
   const swig = await loadSwig(network, a.swigAddress);
@@ -109,7 +124,9 @@ async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf:
   let streak = await currentFailureStreak(a);
   if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
 
-  const follows = await db.copyFollow.findMany({ where: { userId: a.userId, network: a.network, enabled: true }, take: MAX_FOLLOWS, orderBy: { createdAt: "asc" } });
+  // A webhook-triggered run reads only the leaders that just traded; the cron reads them all.
+  const follows = (await db.copyFollow.findMany({ where: { userId: a.userId, network: a.network, enabled: true }, take: MAX_FOLLOWS, orderBy: { createdAt: "asc" } }))
+    .filter((f) => !only || only.has(f.address));
   const spentAgg = await db.copyExecution.aggregate({
     _sum: { lamports: true },
     where: { automationId: a.id, status: { in: ["PENDING", "SENT", "CONFIRMED"] }, createdAt: { gte: new Date(nowMs - WINDOW_MS) } },

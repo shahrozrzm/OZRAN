@@ -45,7 +45,7 @@ export function isTransientRpcError(e: unknown): boolean {
 }
 type Signals = (leader: string) => ReturnType<typeof leaderSignals>;
 
-export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf: Signals) {
+export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf: Signals, only: Set<string> | null = null) {
   const out = { sent: 0, skipped: 0, failed: 0, retried: 0 };
   const network = a.network as NetworkId;
   const owner = new PublicKey(a.ownerWallet);
@@ -67,7 +67,9 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
   let openPositions = v!.openPositions;
   const cap = check.dailyCapLamports < a.dailyCapLamports ? check.dailyCapLamports : a.dailyCapLamports;
 
-  const follows = await db.copyFollow.findMany({ where: { userId: a.userId, network: a.network, enabled: true }, take: MAX_FOLLOWS, orderBy: { createdAt: "asc" } });
+  // A webhook-triggered run reads only the leaders that just traded; the cron reads them all.
+  const follows = (await db.copyFollow.findMany({ where: { userId: a.userId, network: a.network, enabled: true }, take: MAX_FOLLOWS, orderBy: { createdAt: "asc" } }))
+    .filter((f) => !only || only.has(f.address));
   const agg = await db.copyExecution.aggregate({
     _sum: { lamports: true },
     where: { automationId: a.id, side: "buy", status: { in: ["PENDING", "SENT", "CONFIRMED"] }, createdAt: { gte: new Date(nowMs - WINDOW_MS) } },

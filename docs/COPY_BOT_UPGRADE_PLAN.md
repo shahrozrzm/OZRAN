@@ -195,3 +195,47 @@ Limitations:
 - P&L comes from the simulation, not the landed transaction. The landed result can differ within the slippage limit;
   the on-chain `minOut` bounds how much worse it can be.
 - The stop reasons are English text in `lastError`, as the existing stop reasons are.
+
+### A2: webhook signals (done in code; needs the owner's secret to switch on)
+
+What it does: when a followed wallet makes a transaction, Helius calls `POST /api/copy-trade/hook?network=devnet` and
+the executor runs at once for the users who follow that wallet, instead of waiting up to a minute for the cron.
+
+Safety:
+- Off (404) unless `HELIUS_WEBHOOK_SECRET` is set (at least 32 characters). Helius sends it in the `Authorization`
+  header; it is compared in constant time (both sides hashed first). Wrong or missing → 401.
+- The payload is never trusted. Only the wallet addresses it mentions are read (`hookAddresses`, capped at 100
+  transactions × 64 keys), and only to choose which followed leaders to look at. Their transactions are re-read from RPC
+  by the same code the cron uses, so every check, screen, risk limit and the replay guard apply unchanged. A forged
+  payload can at most make the executor look at a wallet early.
+- Answers 200 with `off: true` when automation is off for that network (Mainnet is refused in code), so Helius does
+  not retry pointlessly. Rate limit 120 requests per minute per IP; body capped at 1 MB.
+- New: one executor run per network at a time (`JobLease`, 120 s expiry, freed when the run ends or throws). Before
+  this, a slow cron run could overlap the next one; with the webhook, overlaps would be common. A busy run is skipped
+  and the next cron or webhook picks the signal up.
+- The cron is unchanged and stays the fallback.
+
+Files:
+- `src/app/api/copy-trade/hook/route.ts` (new), `src/lib/copy-trade/hook.ts` (new), `src/lib/server/lease.ts` (new).
+- `prisma/schema.prisma` + `prisma/migrations/20261210172127_job_lease/` (new table `JobLease`, additive).
+- `src/lib/swig/executor.ts`: `runCopyAutomation(nowMs, scope)` runs each network under the lease; a scope limits a
+  run to the followers of given leaders. `src/lib/vault/executor.ts`: the same leader filter.
+- `.github/workflows/deploy-cloudflare.yml`: syncs `HELIUS_WEBHOOK_SECRET` to the Worker. `docs/ENVIRONMENT.md`.
+- Tests: `tests/unit/copy-hook.test.ts` (4), `tests/integration/job-lease.db.test.ts` (3),
+  `tests/integration/copy-hook.db.test.ts` (6). Mutation check: removing the secret check, the follower filter or the
+  lease each makes a test fail.
+
+To switch it on (owner):
+1. Make a random secret of at least 32 characters (for example a password manager's generator).
+2. GitHub → Settings → Secrets and variables → Actions → New repository secret: `HELIUS_WEBHOOK_SECRET` = that value.
+   The next deploy copies it to the Worker.
+3. Helius dashboard → Webhooks → New webhook: network Devnet; type Enhanced; URL
+   `https://ozran.nova-eb45ca.workers.dev/api/copy-trade/hook?network=devnet`; Authentication Header = the same value;
+   account addresses = the leader wallets users follow (Devnet).
+4. The executor itself must also be on (`COPY_AUTOMATION_NETWORKS=devnet` and `SWIG_EXECUTOR_KEY`), otherwise the
+   webhook answers `off: true` and does nothing.
+
+Limitations:
+- The webhook's address list is kept on Helius by hand; new leaders that users follow are covered by the cron until
+  they are added there. Keeping it in sync automatically through the Helius API is a later step.
+- Not yet tested against a live Helius delivery (needs the secret and the executor switched on).

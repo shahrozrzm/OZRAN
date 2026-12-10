@@ -643,6 +643,14 @@ model CopyAutomation {
   @@index([enabled, network])
 }
 
+/// Short-lived lock so one job (e.g. the copy-trading executor for one network) never runs twice at the same time.
+/// A holder that crashes is replaced once expiresAt passes.
+model JobLease {
+  name      String   @id @db.VarChar(64)
+  holder    String   @db.VarChar(40)
+  expiresAt DateTime
+}
+
 /// Admin block-list for automated copy trading: a listed leader or token is never bought by the executor
 /// (sells are never blocked). network null = all networks.
 model CopyBlock {
