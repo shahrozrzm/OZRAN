@@ -8,6 +8,7 @@
  * Devnet liquidity, so Devnet trading goes straight to the pool program; on Mainnet a new pool is
  * also tradable here before aggregators index it.
  */
+import { readU64LE, writeU64LE } from "./u64";
 import {
   ComputeBudgetProgram,
   PublicKey,
@@ -73,11 +74,11 @@ export function decodeConfig(address: PublicKey, d: Uint8Array, network: CpmmNet
     network,
     address,
     disableCreatePool: b[9] !== 0,
-    tradeFeeRate: b.readBigUInt64LE(12),
-    protocolFeeRate: b.readBigUInt64LE(20),
-    fundFeeRate: b.readBigUInt64LE(28),
-    createPoolFee: b.readBigUInt64LE(36),
-    creatorFeeRate: b.length >= 116 ? b.readBigUInt64LE(108) : 0n,
+    tradeFeeRate: readU64LE(b, 12),
+    protocolFeeRate: readU64LE(b, 20),
+    fundFeeRate: readU64LE(b, 28),
+    createPoolFee: readU64LE(b, 36),
+    creatorFeeRate: b.length >= 116 ? readU64LE(b, 108) : 0n,
   };
 }
 
@@ -111,7 +112,7 @@ export type CpmmPool = {
 export function decodePool(address: PublicKey, d: Uint8Array, network: CpmmNetwork = "devnet"): CpmmPool {
   const b = Buffer.from(d);
   const pk = (o: number) => new PublicKey(b.subarray(o, o + 32));
-  const u64 = (o: number) => b.readBigUInt64LE(o);
+  const u64 = (o: number) => readU64LE(b, o);
   const hasCreatorFees = b.length >= 413;
   return {
     network,
@@ -156,7 +157,7 @@ export type PoolState = { pool: CpmmPool; config: CpmmConfig; reserve0: bigint; 
 export async function loadPoolState(connection: Connection, pool: CpmmPool): Promise<PoolState | null> {
   const [cfg, v0, v1] = await connection.getMultipleAccountsInfo([pool.config, pool.vault0, pool.vault1], "confirmed");
   if (!cfg || !v0 || !v1) return null;
-  const amount = (d: Uint8Array) => Buffer.from(d).readBigUInt64LE(64);
+  const amount = (d: Uint8Array) => readU64LE(d, 64);
   const reserve0 = amount(v0.data) - pool.reservedFees0;
   const reserve1 = amount(v1.data) - pool.reservedFees1;
   const solIs0 = pool.mint0.equals(WSOL);
@@ -197,7 +198,7 @@ export function quoteExactIn(state: PoolState, side: "buy" | "sell", amountIn: b
 
 function u64le(...values: bigint[]) {
   const b = Buffer.alloc(8 * values.length);
-  values.forEach((v, i) => b.writeBigUInt64LE(v, i * 8));
+  values.forEach((v, i) => writeU64LE(b, v, i * 8));
   return b;
 }
 

@@ -3,6 +3,7 @@
  * instruction builders. Pure (no I/O), shared by the browser (owner instructions) and the server executor.
  * Devnet only: the program is not audited and has no mainnet deployment.
  */
+import { readI64LE, readU64LE, writeI64LE, writeU64LE } from "@/lib/solana/u64";
 import { PublicKey, SystemProgram, TransactionInstruction, type AccountMeta } from "@solana/web3.js";
 import {
   NATIVE_MINT, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createSyncNativeInstruction,
@@ -67,8 +68,8 @@ export type Policy = {
 // ---- encoding ----
 const u8 = (n: number) => Buffer.from([n]);
 const u16 = (n: number) => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
-const u64 = (n: bigint) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(n); return b; };
-const i64 = (n: bigint) => { const b = Buffer.alloc(8); b.writeBigInt64LE(n); return b; };
+const u64 = (n: bigint) => { const b = Buffer.alloc(8); writeU64LE(b, n); return b; };
+const i64 = (n: bigint) => { const b = Buffer.alloc(8); writeI64LE(b, n); return b; };
 const vec = (b: Uint8Array) => { const l = Buffer.alloc(4); l.writeUInt32LE(b.length); return Buffer.concat([l, Buffer.from(b)]); };
 const data = (d: readonly number[], ...parts: Buffer[]) => Buffer.concat([Buffer.from(d), ...parts]);
 export const encodePolicy = (p: Policy) => Buffer.concat([u64(p.maxBuy), u64(p.dailyBuyCap), u8(p.dailySellCount), i64(p.expiresAt), u8(p.allowSells ? 1 : 0), u16(p.sellFloorBps), u8(p.mintRules)]);
@@ -141,8 +142,8 @@ export function decodeVault(raw: Uint8Array): VaultState {
   const rU8 = () => b[o++];
   const rU16 = () => { const v = b.readUInt16LE(o); o += 2; return v; };
   const rU32 = () => { const v = b.readUInt32LE(o); o += 4; return v; };
-  const rU64 = () => { const v = b.readBigUInt64LE(o); o += 8; return v; };
-  const rI64 = () => { const v = b.readBigInt64LE(o); o += 8; return v; };
+  const rU64 = () => { const v = readU64LE(b, o); o += 8; return v; };
+  const rI64 = () => { const v = readI64LE(b, o); o += 8; return v; };
   const owner = key(), config = key(), executor = key(), paused = rU8() === 1;
   const policy: Policy = { maxBuy: rU64(), dailyBuyCap: rU64(), dailySellCount: rU8(), expiresAt: rI64(), allowSells: rU8() === 1, sellFloorBps: rU16(), mintRules: rU8() };
   return { owner, config, executor, paused, policy, dayStart: rI64(), boughtToday: rU64(), sellsToday: rU8(), executions: rU64(), openPositions: rU32() };
@@ -151,8 +152,8 @@ export type PositionState = { vault: PublicKey; mint: PublicKey; amount: bigint;
 export function decodePosition(raw: Uint8Array): PositionState {
   const b = check(raw, DISC.Position);
   return {
-    vault: new PublicKey(b.subarray(8, 40)), mint: new PublicKey(b.subarray(40, 72)), amount: b.readBigUInt64LE(72), cost: b.readBigUInt64LE(80),
-    openedTs: b.readBigInt64LE(88), payer: new PublicKey(b.subarray(96, 128)),
+    vault: new PublicKey(b.subarray(8, 40)), mint: new PublicKey(b.subarray(40, 72)), amount: readU64LE(b, 72), cost: readU64LE(b, 80),
+    openedTs: readI64LE(b, 88), payer: new PublicKey(b.subarray(96, 128)),
   };
 }
 export const POSITION_SIZE = 8 + 32 + 32 + 8 + 8 + 8 + 32 + 1;

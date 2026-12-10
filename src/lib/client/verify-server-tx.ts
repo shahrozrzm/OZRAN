@@ -5,6 +5,7 @@
  *  2. outcome: a simulation of the exact bytes, compared with what the user agreed to (at most X spent, at least Y received).
  * Either failing throws `TX_REJECTED: <reason>` and nothing is signed.
  */
+import { readU64LE } from "@/lib/solana/u64";
 import { NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { PublicKey, Transaction, TransactionMessage, VersionedTransaction, type Connection, type TransactionInstruction } from "@solana/web3.js";
 import { BASE_PROGRAMS, PROGRAMS, checkDeltas, checkQuoteThreshold, inspectInstructions, sameInstructions, solOverhead, type Expectation, type TxPolicy } from "@/lib/solana/inspect-tx";
@@ -28,7 +29,7 @@ export async function decodeVersioned(connection: Connection, vtx: VersionedTran
 const TOKEN_AMOUNT_OFFSET = 64;
 const tokenAmount = (data: Buffer | Uint8Array | null | undefined) => {
   if (!data || data.length < TOKEN_AMOUNT_OFFSET + 8) return 0n;
-  return Buffer.from(data).readBigUInt64LE(TOKEN_AMOUNT_OFFSET);
+  return readU64LE(data, TOKEN_AMOUNT_OFFSET);
 };
 
 /** Structure check, then simulation of the exact transaction and comparison of the user's balance changes. */
