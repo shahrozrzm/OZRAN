@@ -95,7 +95,11 @@ Checks run on this item:
   - WebKit: 148 passed, 3 failed, all test-harness issues rather than app bugs:
     - Two Phantom deep-link tests used `route.fulfill` with a 302, which WebKit does not support. The fake Phantom page now returns HTML that navigates back.
     - One test read the session with a `Secure` cookie on `http://localhost`. WebKit drops such cookies; production is https, so the flag stays. WebKit now runs against the dev server in CI.
-- **Second run:** see the commit after this one.
+- **Second run (48487763891, commit `7970f01`):** WebKit 151 passed (desktop Safari + iPhone 13), Firefox 130 passed.
+- **Production after deploy 48486690319** (`round2/prod-after-deploy.csv`, median TTFB of 5 requests, warm): `/` 0.11 s, `/fa` 0.15 s (was 1.37 s), all served from the static cache (`x-opennext-cache: HIT`).
+- **Verifiable build run 48486709713:** NO MATCH for both programs, as expected (see item 4).
+  - launchpad: built `1ec1136d…` vs Devnet `24d540fd…`
+  - vault: built `4e6eee4b…` vs Devnet `0551b1f5…`
 
 ### 3. Localized API errors
 
