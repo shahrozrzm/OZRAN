@@ -3748,6 +3748,32 @@
         }
       }
     },
+    "/trade/fee": {
+      "get": {
+        "summary": "OZRAN swap fee for pool trades (rate and treasury)",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/trade/history": {
       "get": {
         "summary": "My swap history (JSON or CSV)",

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { toast } from "sonner";
 import { ExternalLink, FlaskConical, Flame, Layers, RefreshCw, ScanSearch, Search } from "lucide-react";
@@ -20,6 +20,10 @@ import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
 import { fromBaseUnits, shortAddress, cn } from "@/lib/utils";
 import { useTokenBalance } from "./use-balance";
+import { useAuth } from "@/components/providers/auth-provider";
+import { api } from "@/lib/client/api";
+import { useApi } from "@/lib/client/use-fetch";
+import { poolSwapFee } from "@/lib/trade/swap-fee";
 
 type Side = "buy" | "sell";
 type MintInfo = { mint: PublicKey; program: PublicKey; decimals: number };
@@ -44,6 +48,7 @@ const HIGH_IMPACT = 15;
 
 export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const t = useTranslations("devnetTrade");
+  const tTrade = useTranslations("trade");
   const locale = useLocale();
   const { network } = useNetwork();
   const net = network === "mainnet" ? "mainnet" : "devnet";
@@ -71,6 +76,18 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const solBal = useTokenBalance(wallet.publicKey ? NATIVE_MINT : null);
   const tokBal = useTokenBalance(mint && wallet.publicKey ? mint.mint.toBase58() : null);
   const pool = pools?.[0] ?? null;
+  const { user } = useAuth();
+  // OZRAN swap fee (rate and treasury come from the server; the same rule as Jupiter swaps). Shown before review and
+  // added to the transaction as one separate SOL transfer, so a failed trade never pays it.
+  const { data: feeCfg } = useApi<{ fee: { bps: number; treasury: string } | null }>(`/api/trade/fee?network=${net}`);
+  const [treasuryBalance, setTreasuryBalance] = useState<bigint | null>(null);
+  useEffect(() => {
+    const tr = feeCfg?.fee?.treasury;
+    if (!tr) return;
+    let live = true;
+    void connection.getBalance(new PublicKey(tr), "confirmed").then((b) => { if (live) setTreasuryBalance(BigInt(b)); }).catch(() => {});
+    return () => { live = false; };
+  }, [connection, feeCfg]);
 
   const loadWalletTokens = useCallback(async () => {
     if (!wallet.publicKey) return setWalletTokens([]);
@@ -155,8 +172,9 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const inDecimals = side === "buy" ? 9 : mint?.decimals ?? 0;
   const amountIn = useMemo(() => (amount ? parseAmount(amount, inDecimals) : null), [amount, inDecimals]);
   const quote = useMemo(() => (pool && amountIn ? quoteExactIn(pool, side, amountIn, slippage) : null), [pool, amountIn, side, slippage]);
+  const ozranFee = quote && feeCfg?.fee ? poolSwapFee({ side, amountIn: quote.amountIn, quotedOut: quote.out, bps: feeCfg.fee.bps, treasuryBalance }) : 0n;
   const inBalance = side === "buy" ? solBal.balance : tokBal.balance;
-  const insufficient = amountIn != null && inBalance != null && amountIn > (side === "buy" ? (inBalance > FEE_RESERVE ? inBalance - FEE_RESERVE : 0n) : inBalance);
+  const insufficient = amountIn != null && inBalance != null && amountIn + (side === "buy" ? ozranFee : 0n) > (side === "buy" ? (inBalance > FEE_RESERVE ? inBalance - FEE_RESERVE : 0n) : inBalance);
 
   const createSolAmt = createSol ? parseAmount(createSol, 9) : null;
   const createTokAmt = mint && createTok ? parseAmount(createTok, mint.decimals) : null;
@@ -180,13 +198,21 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
       const fresh = (await findSolPools(connection, pool.pool.mint0.toBase58() === NATIVE_MINT ? pool.pool.mint1 : pool.pool.mint0, net)).find((p) => p.pool.address.equals(pool.pool.address)) ?? pool;
       const q = quoteExactIn(fresh, side, quote.amountIn, slippage);
       if (!q) throw new Error(t("noQuote"));
-      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, buildSwapIxs({ owner: wallet.publicKey, state: fresh, side, amountIn: q.amountIn, minOut: q.minOut }));
+      const ixs = buildSwapIxs({ owner: wallet.publicKey, state: fresh, side, amountIn: q.amountIn, minOut: q.minOut });
+      // The fee follows the fresh quote, but never exceeds what was shown in review (a sell quote can only move a little).
+      const cfg = feeCfg?.fee;
+      const fee = cfg ? poolSwapFee({ side, amountIn: q.amountIn, quotedOut: q.out, bps: cfg.bps, treasuryBalance }) : 0n;
+      const charged = fee > ozranFee ? ozranFee : fee;
+      if (cfg && charged > 0n) ixs.push(SystemProgram.transfer({ fromPubkey: wallet.publicKey, toPubkey: new PublicKey(cfg.treasury), lamports: charged }));
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
       setReview(null);
       toast.info(t("submitted"));
       const ok = await waitForConfirmation(connection, signature, lastValidBlockHeight);
       setLastSig(signature);
       if (ok) toast.success(side === "buy" ? t("bought") : t("sold"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, net), "_blank") } });
       else toast.warning(t("pending"));
+      // History and the fee receipt are written by the server from the confirmed transaction, never from this browser.
+      if (ok && user) void api("/api/trade/record", { method: "POST", json: { signature, network: net } }).catch(() => {});
       setAmount("");
       await refreshPool();
     } catch (e) {
@@ -312,6 +338,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
                   <div className="flex justify-between"><dt className="text-fg-muted">{t("youReceive")}</dt><dd className="tabular">≈ {fmt(quote.out, side === "buy" ? mint.decimals : 9, locale)} {side === "buy" ? tokenLabel : "SOL"}</dd></div>
                   <div className="flex justify-between"><dt className="text-fg-muted">{t("minReceived")}</dt><dd className="tabular">{fmt(quote.minOut, side === "buy" ? mint.decimals : 9, locale)}</dd></div>
                   <div className="flex justify-between"><dt className="text-fg-muted">{t("poolFee")}</dt><dd className="tabular">{fmt(quote.fee, inDecimals, locale)} {side === "buy" ? "SOL" : tokenLabel}</dd></div>
+                  {ozranFee > 0n && feeCfg?.fee && <div className="flex justify-between" data-testid="pool-ozran-fee"><dt className="text-fg-muted">{tTrade("ozranFee", { pct: feeCfg.fee.bps / 100 })}</dt><dd className="tabular">{fmt(ozranFee, 9, locale)} SOL</dd></div>}
                   <div className="flex justify-between"><dt className="text-fg-muted">{t("priceImpact")}</dt><dd className={cn("tabular", quote.priceImpactPct > 5 ? "text-negative" : quote.priceImpactPct > 1 ? "text-warning" : "")}>{quote.priceImpactPct < 0.01 ? "< 0.01" : quote.priceImpactPct.toFixed(2)}%</dd></div>
                   <div className="flex items-center justify-between"><dt className="text-fg-muted">{t("slippage")}</dt>
                     <dd className="flex gap-1">{[50, 100, 300].map((b) => <button key={b} type="button" onClick={() => setSlippage(b)} className={cn("rounded-md px-2 py-0.5 text-xs", slippage === b ? "bg-accent text-accent-fg" : "bg-surface-3 text-fg-muted")}>{b / 100}%</button>)}</dd>
@@ -367,7 +394,9 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
               <div className="flex justify-between"><dt className="text-fg-muted">{t("youPay")}</dt><dd className="tabular">{fmt(quote.amountIn, inDecimals, locale)} {side === "buy" ? "SOL" : tokenLabel}</dd></div>
               <div className="flex justify-between"><dt className="text-fg-muted">{t("youReceive")}</dt><dd className="tabular">≈ {fmt(quote.out, side === "buy" ? mint.decimals : 9, locale)} {side === "buy" ? tokenLabel : "SOL"}</dd></div>
               <div className="flex justify-between"><dt className="text-fg-muted">{t("minReceived")}</dt><dd className="tabular">{fmt(quote.minOut, side === "buy" ? mint.decimals : 9, locale)}</dd></div>
+              {ozranFee > 0n && feeCfg?.fee && <div className="flex justify-between" data-testid="pool-ozran-fee-review"><dt className="text-fg-muted">{tTrade("ozranFee", { pct: feeCfg.fee.bps / 100 })}</dt><dd className="tabular">{fmt(ozranFee, 9, locale)} SOL</dd></div>}
               <div className="flex justify-between"><dt className="text-fg-muted">{t("network")}</dt><dd>{netName}</dd></div>
+              {ozranFee > 0n && <p className="text-[11px] text-fg-subtle">{tTrade("feeNote")}</p>}
             </dl>
           )}
           {review === "create" && createSolAmt && createTokAmt && (

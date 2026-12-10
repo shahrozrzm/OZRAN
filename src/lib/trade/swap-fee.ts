@@ -14,3 +14,23 @@ export function swapFeeLamports(q: { inputMint: string; outputMint: string; inAm
   const fee = (solSide * BigInt(bps)) / 10_000n;
   return fee >= MIN_FEE_LAMPORTS ? fee : 0n;
 }
+
+/** Rent-exempt minimum of a plain system account: a transfer that would leave the treasury below it is refused on-chain. */
+export const RENT_EXEMPT_MIN_LAMPORTS = 890_880n;
+
+/**
+ * OZRAN fee for a SOL ⇄ token trade through a Raydium CPMM pool (same rule as Jupiter swaps): `bps` of the SOL spent
+ * on a buy, or of the SOL quoted out on a sell. Returns 0 when no fee applies, or when the treasury could not receive
+ * it (an empty treasury below the rent-exempt minimum), so the user's trade never fails because of the fee.
+ */
+export function poolSwapFee(args: { side: "buy" | "sell"; amountIn: bigint; quotedOut: bigint; bps: number; treasuryBalance: bigint | null }): bigint {
+  const fee = swapFeeLamports({
+    inputMint: args.side === "buy" ? NATIVE_MINT : "token",
+    outputMint: args.side === "buy" ? "token" : NATIVE_MINT,
+    inAmount: args.amountIn.toString(),
+    outAmount: args.quotedOut.toString(),
+  }, args.bps);
+  if (fee === 0n) return 0n;
+  if (fee < RENT_EXEMPT_MIN_LAMPORTS && (args.treasuryBalance ?? 0n) + fee < RENT_EXEMPT_MIN_LAMPORTS) return 0n;
+  return fee;
+}
