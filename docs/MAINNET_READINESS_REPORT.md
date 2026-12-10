@@ -203,7 +203,7 @@ None open.
 |---|---|---|---|
 | R-1 | Lock fee treasuries: a fee row may only use `PLATFORM_FEE_TREASURY` (or addresses in a GitHub variable allow-list); the admin UI cannot type an arbitrary address | Small | **Done** |
 | R-2 | Disable Hyperdrive caching (one `wrangler` command in CI, or the dashboard) | Config | **Done** |
-| R-3 | Nonce-based CSP | Medium, architectural | M-5 |
+| R-3 | CSP hardening: plan in `docs/CSP_PLAN.md` (recommended: Trusted Types, Report-Only first; nonce CSP later only if dynamic rendering is accepted) | Small (A) / medium-large (B) | M-5 |
 | R-4 | `renounce_guardian` in the launchpad (needs a redeploy and a new audit scope) | Small program change | **Done** |
 | R-5 | A Devnet rehearsal workflow for Squads: create a multisig and move the **Devnet** upgrade authority to it, then upgrade once through a proposal | Medium | H-3 |
 | R-6 | Copy-trading bot upgrade (separate plan, as agreed earlier) | Large | Product |
@@ -215,7 +215,7 @@ None open.
 1. ~~Fix the Mainnet swap row treasury~~: no longer needed, the treasury lock sends it to `DrQADo…` (H-1). Optionally edit the row once so the stored value matches.
 2. Send about **0.002 SOL** to `DrQADo…` on Mainnet (M-4).
 3. Move the admin wallet (`ADMIN_WALLETS`) to a hardware wallet.
-4. R-1 and R-2 approved and done (2026-12-10). Approve or decline R-3 … R-5.
+4. R-1, R-2 and R-4 approved and done (2026-12-10). Decide R-3 (`docs/CSP_PLAN.md`) and R-5.
 5. Resend account and a **domain** (email needs a domain).
 6. An uptime monitor (for example a free external pinger) on `/api/status`.
 7. Neon: check backup retention; rehearse a restore to a branch (`docs/OPERATIONS.md` §3).
