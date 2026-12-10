@@ -40,4 +40,11 @@ describe("status: copy executor balance", () => {
     expect((await checks()).find((c) => c.key === "copyExecutorDevnet")).toMatchObject({ state: "operational" });
     expect((await checks()).some((c) => c.key === "copyExecutorMainnet")).toBe(false);
   });
+  it("says the key is malformed when automation is on but the key does not parse", async () => {
+    process.env.COPY_AUTOMATION_NETWORKS = "devnet";
+    process.env.SWIG_EXECUTOR_KEY = "not-a-key";
+    const c = (await checks()).find((x) => x.key === "copyExecutorDevnet");
+    expect(c).toMatchObject({ state: "down", detail: "executor key missing or not a JSON array of 64 numbers" });
+    expect(JSON.stringify(c)).not.toContain("not-a-key");
+  });
 });

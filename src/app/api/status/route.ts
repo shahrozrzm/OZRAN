@@ -28,8 +28,10 @@ async function probe(key: string, fn: () => Promise<unknown>, ok: (v: unknown) =
  */
 async function executorChecks(): Promise<Check[]> {
   const key = executorKeypair();
-  if (!key) return [];
-  return Promise.all(automationNetworks().map(async (network): Promise<Check> => {
+  const networks = automationNetworks();
+  // Switched on but the key does not parse: say so (never the key itself) instead of looking switched off.
+  if (!key) return networks.map((network) => ({ key: network === "devnet" ? "copyExecutorDevnet" : "copyExecutorMainnet", state: "down", latencyMs: null, detail: "executor key missing or not a JSON array of 64 numbers" }));
+  return Promise.all(networks.map(async (network): Promise<Check> => {
     const name = network === "devnet" ? "copyExecutorDevnet" : "copyExecutorMainnet";
     try {
       const { value } = await rpc<{ value: number }>(network, "getBalance", [key.publicKey.toBase58(), { commitment: "confirmed" }]);
