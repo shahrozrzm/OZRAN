@@ -713,3 +713,333 @@ async fn randomized_accounting_invariant() {
 }
 
 fn math_dust(raised: u64, entitled: u64) -> u64 { raised * 13 / 7 - entitled }
+
+// ---------------------------------------------------------------- adversarial: account substitution, time boundaries, replay
+
+/// Simulates (nothing is committed) and returns the instruction error, if the program rejected the instruction.
+/// Anything else (a transport error, a bad blockhash, or success) is returned as Err so callers cannot mistake it for a rejection.
+async fn simulate_rejection(ctx: &mut ProgramTestContext, ixs: &[Instruction], signers: &[&Keypair]) -> Result<InstructionError, String> {
+    let bh = ctx.banks_client.get_latest_blockhash().await.unwrap();
+    let mut all: Vec<&Keypair> = vec![&ctx.payer];
+    all.extend_from_slice(signers);
+    let tx = Transaction::new_signed_with_payer(ixs, Some(&ctx.payer.pubkey()), &all, bh);
+    let sim = ctx.banks_client.simulate_transaction(tx).await.map_err(|e| format!("transport: {e}"))?;
+    match sim.result {
+        Some(Err(TransactionError::InstructionError(_, e))) => Ok(e),
+        Some(Ok(())) => Err("ACCEPTED".into()),
+        other => Err(format!("not a program rejection: {other:?}")),
+    }
+}
+
+/// A token account at a random address whose owner is `owner` (e.g. a sale PDA): looks like a vault, is not the vault.
+async fn fake_token_account(ctx: &mut ProgramTestContext, mint: &Pubkey, owner: &Pubkey) -> Pubkey {
+    let k = Keypair::new();
+    let rent = ctx.banks_client.get_rent().await.unwrap().minimum_balance(spl_token::state::Account::LEN);
+    let ixs = [
+        system_instruction::create_account(&ctx.payer.pubkey(), &k.pubkey(), rent, spl_token::state::Account::LEN as u64, &spl_token::ID),
+        spl_token::instruction::initialize_account3(&spl_token::ID, &k.pubkey(), mint, owner).unwrap(),
+    ];
+    send(ctx, &ixs, &[&k]).await.unwrap();
+    k.pubkey()
+}
+
+/// Two live sales on the same mints but with different creators and treasuries, an attacker (`x`) who contributed to
+/// both, a victim (`v`) who contributed to the first, and a list of look-alike accounts an attacker could pass instead.
+struct World {
+    e: Env,
+    e2: Env,
+    sale: Pubkey,
+    sale2: Pubkey,
+    x: Keypair,
+    v: Keypair,
+    guardian: Keypair,
+    decoys: Vec<Pubkey>,
+}
+
+async fn world(x_amount: u64, v_amount: u64) -> (ProgramTestContext, World) {
+    let (mut ctx, e) = setup().await;
+    let guardian = Keypair::new();
+    let mut a = args(50);
+    a.guardian = Some(guardian.pubkey());
+    let creator = e.creator.insecure_clone();
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 50);
+
+    // Second creator, same mints, own treasury, no guardian.
+    let creator2 = Keypair::new();
+    let fund = system_instruction::transfer(&ctx.payer.pubkey(), &creator2.pubkey(), 5_000_000_000);
+    send(&mut ctx, &[fund], &[]).await.unwrap();
+    mint_to(&mut ctx, &e.sale_mint, &creator, &creator2.pubkey(), 2_000_000_000).await;
+    let e2 = Env { creator: creator2, sale_mint: e.sale_mint, quote_mint: e.quote_mint, quote_auth: e.quote_auth.insecure_clone(), treasury: Pubkey::new_unique() };
+    let c2 = e2.creator.insecure_clone();
+    send(&mut ctx, &[init_ix(&e2, args(50))], &[&c2]).await.unwrap();
+    let sale2 = sale_pda(&c2.pubkey(), 50);
+
+    let x = new_contributor(&mut ctx, &e, 80_000_000).await;
+    let v = new_contributor(&mut ctx, &e, 40_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), x_amount)], &[&x]).await.unwrap();
+    send(&mut ctx, &[contribute_ix(&e, &sale, &v.pubkey(), v_amount)], &[&v]).await.unwrap();
+    send(&mut ctx, &[contribute_ix(&e2, &sale2, &x.pubkey(), 5_000_000)], &[&x]).await.unwrap();
+
+    let other_mint = create_mint(&mut ctx, &x.pubkey(), None).await;
+    let (tv, qv) = vaults(&sale);
+    let (tv2, qv2) = vaults(&sale2);
+    let fake_tv = fake_token_account(&mut ctx, &e.sale_mint, &sale).await;
+    let fake_qv = fake_token_account(&mut ctx, &e.quote_mint, &sale).await;
+    donate(&mut ctx, &e.quote_mint, &e.quote_auth.insecure_clone(), &fake_qv, 1_000_000).await;
+    let x_sale_ata = ata(&mut ctx, &x.pubkey(), &e.sale_mint).await;
+    let v_sale_ata = ata(&mut ctx, &v.pubkey(), &e.sale_mint).await;
+    let t2_quote_ata = ata(&mut ctx, &e2.treasury, &e.quote_mint).await;
+    let decoys = vec![
+        // the other sale and everything that belongs to it
+        sale2, tv2, qv2, e2.creator.pubkey(), e2.treasury, t2_quote_ata,
+        get_associated_token_address(&e2.creator.pubkey(), &e.sale_mint), contribution_pda(&sale2, &x.pubkey()),
+        // the attacker's and the victim's own accounts
+        x.pubkey(), x_sale_ata, get_associated_token_address(&x.pubkey(), &e.quote_mint),
+        v.pubkey(), v_sale_ata, get_associated_token_address(&v.pubkey(), &e.quote_mint), contribution_pda(&sale, &v.pubkey()),
+        contribution_pda(&sale, &x.pubkey()),
+        // look-alikes: token accounts owned by the sale PDA that are not its vaults, a different mint, the swapped vault
+        fake_tv, fake_qv, other_mint, tv, qv,
+        // an account that does not exist, and the wrong program
+        Pubkey::new_unique(), spl_associated_token_account::ID,
+    ];
+    (ctx, World { e, e2, sale, sale2, x, v, guardian, decoys })
+}
+
+/// Replaces every non-signer account of `ix`, one at a time, with every decoy, and requires each attempt to fail.
+/// Returns how many substitutions were tried. The caller then sends `ix` unchanged and requires it to succeed,
+/// which shows that the failures came from the substitution and not from the sale's state.
+async fn substitution_matrix(ctx: &mut ProgramTestContext, name: &str, ix: &Instruction, signers: &[&Keypair], decoys: &[Pubkey]) -> usize {
+    let mut tried = 0;
+    for i in 0..ix.accounts.len() {
+        if ix.accounts[i].is_signer {
+            continue;
+        }
+        for d in decoys {
+            if *d == ix.accounts[i].pubkey {
+                continue;
+            }
+            let mut bad = ix.clone();
+            bad.accounts[i].pubkey = *d;
+            match simulate_rejection(ctx, &[bad], signers).await {
+                Err(why) => panic!("{name}: account #{i} replaced by {d}: {why}"),
+                Ok(InstructionError::Custom(_)) => {}
+                Ok(other) => eprintln!("NON-CUSTOM {name} #{i} <- {d}: {other:?}"),
+            }
+            tried += 1;
+        }
+    }
+    tried
+}
+
+#[tokio::test]
+async fn every_account_substitution_is_rejected_on_the_refund_path() {
+    let (mut ctx, w) = world(20_000_000, 10_000_000).await; // 30 raised: below the soft cap
+    let (x, v, g) = (w.x.insecure_clone(), w.v.insecure_clone(), w.guardian.insecure_clone());
+    let creator = w.e.creator.insecure_clone();
+    let mut n = 0;
+
+    let ix = contribute_ix(&w.e, &w.sale, &x.pubkey(), 5_000_000);
+    n += substitution_matrix(&mut ctx, "contribute", &ix, &[&x], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&x]).await.unwrap();
+
+    let ix = set_paused_ix(&w.sale, &g.pubkey(), true);
+    n += substitution_matrix(&mut ctx, "set_paused", &ix, &[&g], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&g]).await.unwrap();
+    send(&mut ctx, &[set_paused_ix(&w.sale, &g.pubkey(), false)], &[&g]).await.unwrap();
+
+    let ix = cancel_ix(&w.sale, &creator.pubkey());
+    n += substitution_matrix(&mut ctx, "cancel", &ix, &[&creator], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&creator]).await.unwrap();
+
+    let (_, qv) = vaults(&w.sale);
+    let before = balance(&mut ctx, &qv).await;
+    let ix = refund_ix(&w.e, &w.sale, &x.pubkey());
+    n += substitution_matrix(&mut ctx, "refund", &ix, &[&x], &w.decoys).await;
+    assert_eq!(balance(&mut ctx, &qv).await, before, "no failed attempt moved funds");
+    send(&mut ctx, &[ix], &[&x]).await.unwrap();
+    assert_eq!(before - balance(&mut ctx, &qv).await, 25_000_000, "x got exactly its own contribution back");
+
+    let ix = reclaim_ix(&w.e, &w.sale, &creator.pubkey());
+    n += substitution_matrix(&mut ctx, "reclaim_deposit", &ix, &[&creator], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&creator]).await.unwrap();
+
+    // Stray sale tokens after the reclaim are surplus; sweep must still go only to this sale's creator.
+    donate(&mut ctx, &w.e.sale_mint, &creator, &vaults(&w.sale).0, 777).await;
+    let ix = sweep_ix(&w.e, &w.sale, &x.pubkey());
+    n += substitution_matrix(&mut ctx, "sweep (failed sale)", &ix, &[&x], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&x]).await.unwrap();
+
+    let ix = close_ix(&w.sale, &x.pubkey());
+    n += substitution_matrix(&mut ctx, "close_contribution", &ix, &[&x], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&x]).await.unwrap();
+
+    // The victim's refund is untouched by everything above.
+    let vq = get_associated_token_address(&v.pubkey(), &w.e.quote_mint);
+    let vb = balance(&mut ctx, &vq).await;
+    send(&mut ctx, &[refund_ix(&w.e, &w.sale, &v.pubkey())], &[&v]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &vq).await - vb, 10_000_000);
+    // The second sale is untouched too.
+    let s2: Sale = fetch(&mut ctx, &w.sale2).await;
+    assert_eq!((s2.total_raised, s2.cancelled, s2.paused), (5_000_000, false, false));
+    assert!(n > 300, "matrix too small: {n}");
+    println!("refund path: {n} substitutions rejected");
+}
+
+#[tokio::test]
+async fn every_account_substitution_is_rejected_on_the_success_path() {
+    let (mut ctx, w) = world(30_000_000, 20_000_000).await; // 50 raised: soft cap reached
+    let (x, v) = (w.x.insecure_clone(), w.v.insecure_clone());
+    let creator = w.e.creator.insecure_clone();
+    let mut n = 0;
+    set_time(&mut ctx, T0 + 1_000).await;
+
+    let ix = finalize_ix(&w.e, &w.sale, &x.pubkey());
+    n += substitution_matrix(&mut ctx, "finalize", &ix, &[&x], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&x]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &get_associated_token_address(&w.e.treasury, &w.e.quote_mint)).await, 50_000_000, "raised funds reached the sale's own treasury");
+
+    let (tv, _) = vaults(&w.sale);
+    let before = balance(&mut ctx, &tv).await;
+    let cx = contribution_pda(&w.sale, &x.pubkey());
+    let ix = claim_ix(&w.e, &w.sale, &x.pubkey(), cx);
+    n += substitution_matrix(&mut ctx, "claim", &ix, &[&x], &w.decoys).await;
+    assert_eq!(balance(&mut ctx, &tv).await, before, "no failed attempt moved tokens");
+    send(&mut ctx, &[ix], &[&x]).await.unwrap();
+    assert_eq!(before - balance(&mut ctx, &tv).await, 300_000_000 / 4, "x got its own 25% TGE share only");
+
+    donate(&mut ctx, &w.e.sale_mint, &creator, &tv, 999).await;
+    let ix = sweep_ix(&w.e, &w.sale, &v.pubkey());
+    n += substitution_matrix(&mut ctx, "sweep (finalized sale)", &ix, &[&v], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&v]).await.unwrap();
+
+    set_time(&mut ctx, T0 + 5_000).await;
+    send(&mut ctx, &[claim_ix(&w.e, &w.sale, &x.pubkey(), cx)], &[&x]).await.unwrap();
+    let ix = close_ix(&w.sale, &x.pubkey());
+    n += substitution_matrix(&mut ctx, "close_contribution (claimed)", &ix, &[&x], &w.decoys).await;
+    send(&mut ctx, &[ix], &[&x]).await.unwrap();
+
+    // The victim can still claim everything it is owed, and the vault ends with only rounding dust (none at this rate).
+    send(&mut ctx, &[claim_ix(&w.e, &w.sale, &v.pubkey(), contribution_pda(&w.sale, &v.pubkey()))], &[&v]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &get_associated_token_address(&v.pubkey(), &w.e.sale_mint)).await, 200_000_000);
+    assert_eq!(balance(&mut ctx, &tv).await, 0);
+    let _ = &w.e2;
+    assert!(n > 200, "matrix too small: {n}");
+    println!("success path: {n} substitutions rejected");
+}
+
+#[tokio::test]
+async fn time_boundaries_are_exact() {
+    let (mut ctx, e) = setup().await;
+    let sale = create_sale(&mut ctx, &e, 60).await; // runs T0+100 .. T0+1000
+    let x = new_contributor(&mut ctx, &e, 80_000_000).await;
+    let creator = e.creator.insecure_clone();
+
+    set_time(&mut ctx, T0 + 99).await;
+    assert_eq!(code(send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 5_000_000)], &[&x]).await), ours(E::NotStarted), "one second early");
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 5_000_000)], &[&x]).await.unwrap();
+    set_time(&mut ctx, T0 + 999).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 6_000_000)], &[&x]).await.unwrap();
+    assert_eq!(code(send(&mut ctx, &[refund_ix(&e, &sale, &x.pubkey())], &[&x]).await), ours(E::RefundUnavailable), "not over yet");
+    set_time(&mut ctx, T0 + 1_000).await;
+    assert_eq!(code(send(&mut ctx, &[contribute_ix(&e, &sale, &x.pubkey(), 7_000_000)], &[&x]).await), ours(E::Ended), "end is exclusive");
+    assert_eq!(code(send(&mut ctx, &[cancel_ix(&sale, &creator.pubkey())], &[&creator]).await), ours(E::CannotCancel), "no cancel at the end");
+    assert_eq!(code(send(&mut ctx, &[finalize_ix(&e, &sale, &x.pubkey())], &[&x]).await), ours(E::SoftCapNotReached));
+    send(&mut ctx, &[refund_ix(&e, &sale, &x.pubkey())], &[&x]).await.unwrap();
+
+    // Successful sale with a cliff: only the TGE share before the cliff ends, linear after, everything at the end.
+    let mut a = args(61);
+    a.cliff_seconds = 300;
+    a.vesting_seconds = 1_000;
+    set_time(&mut ctx, T0).await;
+    send(&mut ctx, &[init_ix(&e, a)], &[&creator]).await.unwrap();
+    let sale = sale_pda(&creator.pubkey(), 61);
+    let y = new_contributor(&mut ctx, &e, 40_000_000).await;
+    let z = new_contributor(&mut ctx, &e, 40_000_000).await;
+    set_time(&mut ctx, T0 + 100).await;
+    send(&mut ctx, &[contribute_ix(&e, &sale, &y.pubkey(), 40_000_000)], &[&y]).await.unwrap();
+    send(&mut ctx, &[contribute_ix(&e, &sale, &z.pubkey(), 20_000_000)], &[&z]).await.unwrap();
+    set_time(&mut ctx, T0 + 999).await;
+    assert_eq!(code(send(&mut ctx, &[finalize_ix(&e, &sale, &y.pubkey())], &[&y]).await), ours(E::StillRunning), "one second early");
+    set_time(&mut ctx, T0 + 1_000).await;
+    send(&mut ctx, &[finalize_ix(&e, &sale, &y.pubkey())], &[&y]).await.unwrap();
+    let cy = contribution_pda(&sale, &y.pubkey());
+    let ya = get_associated_token_address(&y.pubkey(), &e.sale_mint);
+    send(&mut ctx, &[claim_ix(&e, &sale, &y.pubkey(), cy)], &[&y]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &ya).await, 100_000_000, "25% of 400,000,000 at TGE");
+    set_time(&mut ctx, T0 + 1_299).await;
+    assert_eq!(code(send(&mut ctx, &[claim_ix(&e, &sale, &y.pubkey(), cy)], &[&y]).await), ours(E::NothingToClaim), "cliff not over");
+    set_time(&mut ctx, T0 + 1_300).await;
+    assert_eq!(code(send(&mut ctx, &[claim_ix(&e, &sale, &y.pubkey(), cy)], &[&y]).await), ours(E::NothingToClaim), "cliff end: 0 s vested");
+    set_time(&mut ctx, T0 + 1_301).await;
+    send(&mut ctx, &[claim_ix(&e, &sale, &y.pubkey(), cy)], &[&y]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &ya).await, 100_000_000 + 300_000, "1 s of 1000 s on 300,000,000");
+    set_time(&mut ctx, T0 + 2_299).await;
+    send(&mut ctx, &[claim_ix(&e, &sale, &y.pubkey(), cy)], &[&y]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &ya).await, 100_000_000 + 299_700_000);
+    set_time(&mut ctx, T0 + 2_300).await;
+    send(&mut ctx, &[claim_ix(&e, &sale, &y.pubkey(), cy)], &[&y]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &ya).await, 400_000_000, "fully vested");
+    set_time(&mut ctx, T0 + 99_999).await;
+    assert_eq!(code(send(&mut ctx, &[claim_ix(&e, &sale, &y.pubkey(), cy)], &[&y]).await), ours(E::NothingToClaim), "never more than the entitlement");
+}
+
+#[tokio::test]
+async fn repeating_an_instruction_inside_one_transaction_cannot_pay_twice() {
+    let (mut ctx, w) = world(30_000_000, 20_000_000).await;
+    let (x, v) = (w.x.insecure_clone(), w.v.insecure_clone());
+    let creator = w.e.creator.insecure_clone();
+
+    // Creating the same sale again is impossible: the account already exists.
+    assert!(send(&mut ctx, &[init_ix(&w.e, args(50))], &[&creator]).await.is_err());
+    // Two contributions in one transaction are fine, but only up to the wallet limit, all or nothing.
+    let qa = get_associated_token_address(&x.pubkey(), &w.e.quote_mint);
+    let before = balance(&mut ctx, &qa).await;
+    let c = contribute_ix(&w.e, &w.sale, &x.pubkey(), 6_000_000);
+    let c2 = contribute_ix(&w.e, &w.sale, &x.pubkey(), 5_000_000); // 30 + 6 + 5 = 41 > 40 per wallet
+    assert_eq!(code(send(&mut ctx, &[c, c2], &[&x]).await), ours(E::ExceedsWalletLimit));
+    assert_eq!(balance(&mut ctx, &qa).await, before, "the whole transaction rolled back");
+    // Absurd amounts fail cleanly.
+    assert_eq!(code(send(&mut ctx, &[contribute_ix(&w.e, &w.sale, &x.pubkey(), u64::MAX)], &[&x]).await), ours(E::ExceedsHardCap));
+    assert_eq!(code(send(&mut ctx, &[contribute_ix(&w.e, &w.sale, &x.pubkey(), 0)], &[&x]).await), ours(E::BelowMinimum));
+
+    set_time(&mut ctx, T0 + 1_000).await;
+    let f = finalize_ix(&w.e, &w.sale, &x.pubkey());
+    let mut f2 = f.clone();
+    f2.data = ix::Finalize {}.data();
+    assert_eq!(code(send(&mut ctx, &[f.clone(), f2], &[&x]).await), ours(E::AlreadyFinalized), "double finalize in one tx");
+    let s: Sale = fetch(&mut ctx, &w.sale).await;
+    assert!(!s.finalized, "rolled back");
+    send(&mut ctx, &[f], &[&x]).await.unwrap();
+
+    let cx = contribution_pda(&w.sale, &x.pubkey());
+    let xa = get_associated_token_address(&x.pubkey(), &w.e.sale_mint);
+    let claim = claim_ix(&w.e, &w.sale, &x.pubkey(), cx);
+    assert_eq!(code(send(&mut ctx, &[claim.clone(), claim.clone()], &[&x]).await), ours(E::NothingToClaim), "double claim in one tx");
+    assert_eq!(balance(&mut ctx, &xa).await, 0, "rolled back");
+    send(&mut ctx, &[claim], &[&x]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &xa).await, 75_000_000);
+
+    // Refund path: a cancelled sale, two refunds in one transaction.
+    let (mut ctx, w) = world(20_000_000, 10_000_000).await;
+    let x = w.x.insecure_clone();
+    let creator = w.e.creator.insecure_clone();
+    send(&mut ctx, &[cancel_ix(&w.sale, &creator.pubkey())], &[&creator]).await.unwrap();
+    let qa = get_associated_token_address(&x.pubkey(), &w.e.quote_mint);
+    let before = balance(&mut ctx, &qa).await;
+    let r = refund_ix(&w.e, &w.sale, &x.pubkey());
+    assert_eq!(code(send(&mut ctx, &[r.clone(), r.clone()], &[&x]).await), ours(E::AlreadyRefunded), "double refund in one tx");
+    assert_eq!(balance(&mut ctx, &qa).await, before, "rolled back");
+    send(&mut ctx, &[r.clone()], &[&x]).await.unwrap();
+    assert_eq!(balance(&mut ctx, &qa).await - before, 20_000_000);
+    // Refund, close the record, and try to refund again with a fresh record: the sale no longer accepts contributions.
+    send(&mut ctx, &[close_ix(&w.sale, &x.pubkey())], &[&x]).await.unwrap();
+    assert!(send(&mut ctx, &[r], &[&x]).await.is_err(), "no record, no refund");
+    assert_eq!(code(send(&mut ctx, &[contribute_ix(&w.e, &w.sale, &x.pubkey(), 5_000_000)], &[&x]).await), ours(E::Cancelled));
+    // Reclaiming the deposit twice: the second time fails.
+    let rc = reclaim_ix(&w.e, &w.sale, &creator.pubkey());
+    assert_eq!(code(send(&mut ctx, &[rc.clone(), rc], &[&creator]).await), ours(E::ReclaimUnavailable), "double reclaim in one tx");
+    let _ = v;
+}

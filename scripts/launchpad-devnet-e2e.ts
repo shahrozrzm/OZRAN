@@ -6,20 +6,24 @@
  *   contribute again → wait for the end → finalize (unsold tokens return) → claim → sweep a stray deposit → close the record.
  * Sale B (fails):    create → contribute below the soft cap → creator cancels → refund → reclaim deposit → close record.
  *
+ * Attacks (simulated by the RPC node, never sent): a throwaway ATTACKER key swaps accounts in real instructions:
+ *   another wallet's contribution record, itself as treasury or creator. Each counts only if the launchpad program
+ *   itself rejects it (its "failed" line appears in the logs), not if the transaction fails for some other reason.
+ *
  * The devnet deployer is the creator and guardian. A throwaway CONTRIBUTOR and a throwaway TREASURY key are made in
  * this run and never stored; the contributor's leftover SOL is sent back at the end. Every step uses the app's own
  * builders (src/lib/launchpad/program.ts) and is checked by reading the accounts back from the chain.
  * Usage: npx tsx scripts/launchpad-devnet-e2e.ts <devnetRpcUrl> <creatorKeypairFile>
  */
 import { readFileSync } from "node:fs";
-import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction, type TransactionInstruction } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import {
   MINT_SIZE, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createInitializeMint2Instruction, createMintToInstruction, createTransferCheckedInstruction,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import {
   buildCancel, buildClaim, buildCloseContribution, buildContribute, buildFinalize, buildInitializeSale, buildReclaimDeposit, buildRefund,
-  buildSetPaused, buildSweep, contributionPda, decodeContribution, decodeSale, tokenVaultPda, type SaleParams,
+  LAUNCHPAD_PROGRAM_ID, buildSetPaused, buildSweep, contributionPda, decodeContribution, decodeSale, tokenVaultPda, type SaleParams,
 } from "../src/lib/launchpad/program";
 
 const [rpc, keyFile] = process.argv.slice(2);
@@ -45,6 +49,24 @@ async function main() {
     try { await sendAndConfirmTransaction(c, new Transaction().add(...ixs), signers, { commitment: "confirmed", skipPreflight: false }); return false; }
     catch (e) { const logs = String((e as { logs?: string[] }).logs ?? e); const ok = logs.includes(code); console.log(`      ${name} refused (${ok ? code : "other error"})`); return ok; }
   };
+  /** Expects the launchpad program itself to reject the transaction (simulation only). `expect` lists acceptable
+   *  Anchor error names; empty means any error raised by the program. */
+  const attack = async (name: string, ixs: TransactionInstruction[], signers: Keypair[], expect: string[]) => {
+    try { await sendAndConfirmTransaction(c, new Transaction().add(...ixs), signers, { commitment: "confirmed" }); console.log(`      ${name}: ACCEPTED`); return false; }
+    catch (e) {
+      const logs = ((e as { logs?: string[] }).logs ?? []).join("\n");
+      const byProgram = logs.includes(`Program ${LAUNCHPAD_PROGRAM_ID} failed`);
+      const code = /Error Code: (\w+)/.exec(logs)?.[1] ?? (byProgram ? "program error" : String(e).slice(0, 160));
+      console.log(`      ${name}: refused${byProgram ? " by the program" : " (NOT by the program)"} (${code})`);
+      return byProgram && (expect.length === 0 || expect.includes(code));
+    }
+  };
+  /** The same instructions with some accounts replaced: what a malicious client could sign and send. */
+  const swap = (ixs: TransactionInstruction[], pairs: [PublicKey, PublicKey][]) => ixs.map((ix) => new TransactionInstruction({
+    programId: ix.programId, data: ix.data,
+    keys: ix.keys.map((k) => { const p = pairs.find(([from]) => from.equals(k.pubkey)); return p ? { ...k, pubkey: p[1] } : k; }),
+  }));
+  const attacker = Keypair.generate();
   const sale = async (a: PublicKey) => decodeSale(a, (await c.getAccountInfo(a, "confirmed"))!.data)!;
   const tokens = async (a: PublicKey) => BigInt((await c.getTokenAccountBalance(a, "confirmed").catch(() => ({ value: { amount: "0" } }))).value.amount);
   const contribution = async (s: PublicKey) => { const a = await c.getAccountInfo(contributionPda(s, contributor.publicKey), "confirmed"); return a ? decodeContribution(a.data) : null; };
@@ -61,7 +83,9 @@ async function main() {
     createAssociatedTokenAccountIdempotentInstruction(creator.publicKey, creatorAta, creator.publicKey, mint.publicKey),
     createMintToInstruction(mint.publicKey, creatorAta, creator.publicKey, 100_000_000_000n),
     SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: contributor.publicKey, lamports: 100_000_000 }),
+    SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: attacker.publicKey, lamports: 20_000_000 }),
   ], [creator, mint]);
+  console.log(`Attacker (this run only) ${attacker.publicKey.toBase58()}`);
 
   // 1 lamport buys 1,000 base units: the 0.05 SOL hard cap needs 50,000 tokens in the vault.
   const params = (endIn: number): SaleParams => {
@@ -87,11 +111,16 @@ async function main() {
   await step("A contribute 0.01 SOL", buildContribute({ contributor: contributor.publicKey, sale: a.sale, lamports: SOL / 100n }), [contributor]);
   sA = await sale(a.sale);
   check("A: total raised 0.03 SOL from 1 contributor", sA.totalRaised === (3n * SOL) / 100n && sA.contributors === 1);
+  check("A: attacker cannot contribute through the contributor's record", await attack("A attacker contributes via another record",
+    swap(buildContribute({ contributor: attacker.publicKey, sale: a.sale, lamports: SOL / 100n }), [[contributionPda(a.sale, attacker.publicKey), contributionPda(a.sale, contributor.publicKey)]]), [attacker], ["ConstraintSeeds"]));
   check("A: finalize refused while running", await refused("A finalize early", buildFinalize({ payer: creator.publicKey, sale: sA }), [creator], "StillRunning"));
 
   const wait = sA.endTs - Math.floor(Date.now() / 1000) + 8;
   console.log(`      waiting ${wait}s for the sale to end`);
   await sleep(Math.max(0, wait) * 1000);
+  const attackerWsol = getAssociatedTokenAddressSync(sA.quoteMint, attacker.publicKey, true);
+  check("A: finalize cannot send the raised funds to the attacker", await attack("A finalize with attacker as treasury",
+    swap(buildFinalize({ payer: attacker.publicKey, sale: sA }), [[treasury.publicKey, attacker.publicKey], [getAssociatedTokenAddressSync(sA.quoteMint, treasury.publicKey, true), attackerWsol]]), [attacker], []));
   const beforeFinalize = await tokens(creatorAta);
   await step("A finalize", buildFinalize({ payer: creator.publicKey, sale: sA }), [creator]);
   sA = await sale(a.sale);
@@ -99,6 +128,8 @@ async function main() {
   const treasuryWsol = getAssociatedTokenAddressSync(sA.quoteMint, treasury.publicKey, true);
   check("A: finalized; treasury received exactly the 0.03 SOL raised", sA.finalized && (await tokens(treasuryWsol)) === (3n * SOL) / 100n);
 
+  check("A: attacker cannot claim the contributor's tokens", await attack("A attacker claims via the contributor's record",
+    swap(buildClaim({ contributor: attacker.publicKey, sale: sA }), [[contributionPda(a.sale, attacker.publicKey), contributionPda(a.sale, contributor.publicKey)]]), [attacker], ["ConstraintSeeds"]));
   await step("A claim", buildClaim({ contributor: contributor.publicKey, sale: sA }), [contributor]);
   const contributorAta = getAssociatedTokenAddressSync(mint.publicKey, contributor.publicKey);
   check("A: contributor received 30,000 tokens", (await tokens(contributorAta)) === 30_000_000_000n);
@@ -107,6 +138,8 @@ async function main() {
   check("A: sweep refused while every token is owed", await refused("A sweep (nothing stray)", buildSweep({ payer: creator.publicKey, sale: await sale(a.sale) }), [creator], "NothingToSweep"));
   // Someone sends 1,000 tokens straight into the sale's vault by mistake: sweep returns exactly that surplus.
   await step("A stray 1,000 tokens sent into the vault", [createTransferCheckedInstruction(creatorAta, mint.publicKey, tokenVaultPda(a.sale), creator.publicKey, 1_000_000_000n, 6)], [creator]);
+  check("A: sweep cannot send surplus to the attacker", await attack("A sweep with attacker as creator",
+    swap(buildSweep({ payer: attacker.publicKey, sale: await sale(a.sale) }), [[creator.publicKey, attacker.publicKey], [creatorAta, getAssociatedTokenAddressSync(mint.publicKey, attacker.publicKey)]]), [attacker], []));
   const beforeSweep = await tokens(creatorAta);
   await step("A sweep stray tokens to the creator", buildSweep({ payer: creator.publicKey, sale: await sale(a.sale) }), [creator]);
   check("A: sweep returned exactly the 1,000 stray tokens; vault empty", (await tokens(creatorAta)) - beforeSweep === 1_000_000_000n && (await tokens(tokenVaultPda(a.sale))) === 0n);
@@ -118,8 +151,11 @@ async function main() {
   const b = buildInitializeSale({ creator: creator.publicKey, tokenMint: mint.publicKey, treasury: treasury.publicKey, saleId: baseId + 1n, params: params(3600), guardian: null });
   await step("B create sale", b.ixs, [creator]);
   await step("B contribute 0.01 SOL", buildContribute({ contributor: contributor.publicKey, sale: b.sale, lamports: SOL / 100n }), [contributor]);
-  check("B: a stranger cannot cancel", await refused("B cancel by stranger", buildCancel({ creator: contributor.publicKey, sale: b.sale }), [contributor], "Error"));
+  check("B: a stranger cannot cancel", await attack("B cancel by stranger", buildCancel({ creator: attacker.publicKey, sale: b.sale }), [attacker], ["Unauthorized"]));
   await step("B creator cancels (below soft cap)", buildCancel({ creator: creator.publicKey, sale: b.sale }), [creator]);
+  check("B: attacker cannot take the contributor's refund", await attack("B attacker refunds via the contributor's record",
+    swap(buildRefund({ contributor: attacker.publicKey, sale: await sale(b.sale) }), [[contributionPda(b.sale, attacker.publicKey), contributionPda(b.sale, contributor.publicKey)]]), [attacker], ["ConstraintSeeds"]));
+  check("B: a stranger cannot take the creator's deposit", await attack("B reclaim by stranger", buildReclaimDeposit({ creator: attacker.publicKey, sale: await sale(b.sale) }), [attacker], []));
   const solBefore = BigInt(await c.getBalance(contributor.publicKey, "confirmed"));
   await step("B refund", buildRefund({ contributor: contributor.publicKey, sale: await sale(b.sale) }), [contributor]);
   const solAfter = BigInt(await c.getBalance(contributor.publicKey, "confirmed"));
@@ -135,6 +171,9 @@ async function main() {
   await step("return treasury wSOL", [createCloseAccountInstruction(treasuryWsol, creator.publicKey, treasury.publicKey)], [creator, treasury]);
   const left = await c.getBalance(contributor.publicKey, "confirmed");
   if (left > 5000) await step("return contributor SOL", [SystemProgram.transfer({ fromPubkey: contributor.publicKey, toPubkey: creator.publicKey, lamports: left - 5000 })], [contributor]);
+  const aLeft = await c.getBalance(attacker.publicKey, "confirmed");
+  if (aLeft > 5000) await step("return attacker SOL", [SystemProgram.transfer({ fromPubkey: attacker.publicKey, toPubkey: creator.publicKey, lamports: aLeft - 5000 })], [attacker]);
+  check("attacker spent nothing: every attack was rejected in simulation", aLeft === 20_000_000);
   console.log(`\nSale A ${a.sale.toBase58()}\nSale B ${b.sale.toBase58()}\nToken ${mint.publicKey.toBase58()}`);
   console.log(failed ? "\nE2E FAILED" : "\nE2E OK");
   if (failed) process.exit(1);
