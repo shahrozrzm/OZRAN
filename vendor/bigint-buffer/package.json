@@ -1,0 +1,8 @@
+{
+  "name": "bigint-buffer",
+  "version": "1.1.5-ozran.1",
+  "description": "OZRAN's drop-in replacement for bigint-buffer@1.1.5: the same pure-JS conversions, without the native addon (GHSA-3gc7-fjrx-p6mg) and without the `bindings` dependency.",
+  "license": "Apache-2.0",
+  "main": "index.js",
+  "types": "index.d.ts"
+}

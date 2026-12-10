@@ -2,7 +2,7 @@
   "name": "ozran",
   "version": "0.1.0",
   "private": true,
-  "description": "OZRAN — all-in-one Solana Web3 platform",
+  "description": "OZRAN \u2014 all-in-one Solana Web3 platform",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -35,6 +35,7 @@
     "@sqds/multisig": "^2.1.4",
     "@swig-wallet/classic": "^3.0.0",
     "aws4fetch": "^1.0.20",
+    "bigint-buffer": "file:./vendor/bigint-buffer",
     "bs58": "^6.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -79,6 +80,7 @@
     "effect": "^3.22.6",
     "jayson": {
       "uuid": "^11.1.1"
-    }
+    },
+    "bigint-buffer": "$bigint-buffer"
   }
 }
