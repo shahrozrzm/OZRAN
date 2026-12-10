@@ -34,10 +34,21 @@ const genesis = await c.getGenesisHash();
 if (genesis !== "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG") throw new Error("Not devnet: refusing to run");
 
 const results: string[] = [];
-const check = (label: string, cond: boolean) => { results.push(`${cond ? "PASS" : "FAIL"}  ${label}`); if (!cond) process.exitCode = 1; };
+const check = (label: string, cond: boolean) => { const line = `${cond ? "PASS" : "FAIL"}  ${label}`; results.push(line); console.log(line); if (!cond) process.exitCode = 1; };
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The public devnet RPC rate-limits bursts. The server verifiers do not retry (the API answers "try again"), so the
+ *  script waits between calls and retries a rate-limited one. Any other error is thrown. */
+async function paced<T>(fn: () => Promise<T>): Promise<T> {
+  for (let i = 1; ; i++) {
+    await sleep(1_500);
+    try { return await fn(); }
+    catch (e) { if (i >= 6 || !/RATE_LIMITED|429/.test(`${(e as { code?: string }).code ?? ""} ${(e as Error).message}`)) throw e; await sleep(3_000 * i); }
+  }
+}
 async function send(label: string, ixs: Transaction["instructions"], ...signers: Keypair[]) {
   const sig = await sendAndConfirmTransaction(c, new Transaction().add(...ixs), [payer, ...signers], { commitment: "confirmed" });
   results.push(`tx    ${label}: ${sig}`);
+  console.log(`tx    ${label}: ${sig}`);
   return sig;
 }
 const mintInfo = async (mint: PublicKey, programId: PublicKey) => { const a = (await c.getAccountInfo(mint, "confirmed"))!; return { a, m: unpackMint(mint, a, programId) }; };
@@ -66,7 +77,7 @@ for (const program of ["SPL_TOKEN", "TOKEN_2022"] as const) {
     network: "devnet", wallet: payer.publicKey.toBase58(), mint: mint.publicKey.toBase58(), program, decimals: plan.decimals, supply: plan.supplyBaseUnits,
     uri: plan.uri, revokeMint: plan.revokeMint, revokeFreeze: plan.revokeFreeze, immutableMeta: plan.immutableMetadata, fee: { lamports: FEE, treasury: TREASURY },
   };
-  const v = await verifyTokenCreation(sig, expected);
+  const v = await paced(() => verifyTokenCreation(sig, expected));
   check(`${program}: server verifier confirms the creation and the 0.05 SOL fee`, v.status === "confirmed" && v.platformFeePaid === FEE);
   const wrong: [string, Partial<ExpectedToken>][] = [
     ["another wallet", { wallet: Keypair.generate().publicKey.toBase58() }],
@@ -77,7 +88,7 @@ for (const program of ["SPL_TOKEN", "TOKEN_2022"] as const) {
     ["a different metadata URI", { uri: plan.uri + "x" }],
   ];
   for (const [what, patch] of wrong) {
-    const r = await verifyTokenCreation(sig, { ...expected, ...patch });
+    const r = await paced(() => verifyTokenCreation(sig, { ...expected, ...patch }));
     check(`${program}: server verifier rejects the creation claimed with ${what}`, r.status === "failed");
   }
 
@@ -100,7 +111,7 @@ for (const program of ["SPL_TOKEN", "TOKEN_2022"] as const) {
   }
 
   const mintSig = await send(`${program} mint more 500`, buildMintMoreInstructions(program, mint.publicKey, payer.publicKey, 500n, 6, m.supply));
-  const parsed = await c.getParsedTransaction(mintSig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+  const parsed = await paced(() => c.getParsedTransaction(mintSig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }));
   const ixs = parsed!.transaction.message.instructions.map((ix) => ({ ...ix, programId: ix.programId.toBase58() })) as unknown as ParsedIx[];
   const me = [payer.publicKey.toBase58()];
   check(`${program}: server mint-more check accepts the real transaction`, checkMintMore(ixs, { mint: mint.publicKey.toBase58(), amount: "500", wallets: me }) === null);
@@ -117,13 +128,13 @@ for (const program of ["SPL_TOKEN", "TOKEN_2022"] as const) {
     check("SPL_TOKEN: metadata immutable", decodeMetadata((await c.getAccountInfo(metadataPda(mint.publicKey)))!.data).isMutable === false);
   }
 
-  check(`${program}: server state reader sees the metadata as immutable`, (await readMintState("devnet", mint.publicKey.toBase58(), program))?.isMutable === false);
+  check(`${program}: server state reader sees the metadata as immutable`, (await paced(() => readMintState("devnet", mint.publicKey.toBase58(), program)))?.isMutable === false);
   await send(`${program} revoke mint authority`, [buildRevokeAuthorityInstruction(program, mint.publicKey, payer.publicKey, "mint")]);
   check(`${program}: mint authority revoked`, (await mintInfo(mint.publicKey, programId)).m.mintAuthority === null);
-  check(`${program}: server state reader sees the mint authority revoked`, (await readMintState("devnet", mint.publicKey.toBase58(), program))?.mintAuthority === null);
+  check(`${program}: server state reader sees the mint authority revoked`, (await paced(() => readMintState("devnet", mint.publicKey.toBase58(), program)))?.mintAuthority === null);
   let refused = false;
   try { await send(`${program} mint after revoke (must fail)`, buildMintMoreInstructions(program, mint.publicKey, payer.publicKey, 1n, 6, 0n)); } catch { refused = true; }
   check(`${program}: minting after revoke is refused by the chain`, refused);
 }
 
-console.log(results.join("\n"));
+console.log("\n## Summary\n" + results.join("\n"));
