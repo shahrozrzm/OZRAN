@@ -196,3 +196,12 @@ The executor and leader keys were made in the run and discarded; the database wa
   - `?network=devnet` returns the same treasury.
 - **Tests:** `tests/integration/fee-treasury-lock.db.test.ts`, 6 tests; 2 fail when the lock is removed (mutation check).
   - Full suite: 40 files, 227 passed, 1 skipped (live S3).
+
+### 2026-12-10 — uptime monitor (commit `03f13c3`)
+
+- **First run** [48549103947](https://github.com/shahrozrzm/OZRAN/actions/runs/48549103947) succeeded:
+  - pages return 200;
+  - database, storage and both RPCs are operational;
+  - Mainnet and Devnet swap fees are 30 bps to `DrQADo…`;
+  - one warning: the Mainnet treasury holds 0 SOL.
+- **Unit tests:** `tests/unit/uptime-check.test.ts` (3 tests).
