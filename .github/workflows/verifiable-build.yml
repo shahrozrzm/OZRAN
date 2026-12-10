@@ -1,7 +1,11 @@
-name: Launchpad verifiable build
+name: Verifiable build
 
-# Builds ozran-launchpad reproducibly with solana-verify (Docker, pinned toolchain) and prints the executable hash.
-# No secrets, no deployment. Use it to rehearse the mainnet build and to give auditors a hash for a commit.
+# Builds both on-chain programs reproducibly with solana-verify (Docker, pinned toolchain from
+# [workspace.metadata.cli] in Cargo.toml), prints each executable hash and compares it with the program deployed on
+# Devnet (read-only RPC). No secrets, no deployment, no transactions.
+#
+# A mismatch does not by itself mean tampering: the Devnet deploy workflows build with `cargo build-sbf` and the latest
+# stable Solana CLI, which is not byte-reproducible. A match is only expected once a deploy uses this build's artifact.
 on:
   workflow_dispatch:
     inputs:
@@ -13,28 +17,53 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - library: ozran_launchpad
+            program_id: 9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3
+          - library: ozran_trading_vault
+            program_id: 5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install solana-verify
         run: cargo install solana-verify --locked
+      - name: Check the program ID in the source
+        run: |
+          SRC=$(grep -rhoP 'declare_id!\("\K[^"]+' programs/*/src/lib.rs | grep -x "${{ matrix.program_id }}" || true)
+          if [ -z "$SRC" ]; then echo "::error::declare_id! for ${{ matrix.library }} is not ${{ matrix.program_id }}"; exit 1; fi
       - name: Verifiable build
         env:
           SOLANA: ${{ inputs.solana }}
         run: |
           if [ -n "$SOLANA" ]; then
-            solana-verify build --library-name ozran_launchpad --base-image "solanafoundation/solana-verifiable-build:$SOLANA"
+            solana-verify build --library-name ${{ matrix.library }} --base-image "solanafoundation/solana-verifiable-build:$SOLANA"
           else
-            solana-verify build --library-name ozran_launchpad
+            solana-verify build --library-name ${{ matrix.library }}
           fi
-      - name: Executable hash
+      - name: Compare with Devnet
         run: |
-          HASH=$(solana-verify get-executable-hash target/deploy/ozran_launchpad.so)
-          echo "commit ${GITHUB_SHA} -> executable hash ${HASH}"
-          echo "### ozran_launchpad.so" >> "$GITHUB_STEP_SUMMARY"
-          echo "commit \`${GITHUB_SHA}\`, executable hash \`${HASH}\`" >> "$GITHUB_STEP_SUMMARY"
+          BUILT=$(solana-verify get-executable-hash target/deploy/${{ matrix.library }}.so)
+          ONCHAIN=$(solana-verify get-program-hash -u https://api.devnet.solana.com ${{ matrix.program_id }} 2>/dev/null || echo "unavailable")
+          if [ "$BUILT" = "$ONCHAIN" ]; then RESULT="MATCH"; else RESULT="NO MATCH"; fi
+          echo "commit ${GITHUB_SHA}: built ${BUILT}, devnet ${ONCHAIN}: ${RESULT}"
+          {
+            echo "### ${{ matrix.library }}"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Commit | \`${GITHUB_SHA}\` |"
+            echo "| Program (Devnet) | \`${{ matrix.program_id }}\` |"
+            echo "| Verifiable build hash | \`${BUILT}\` |"
+            echo "| Deployed program hash | \`${ONCHAIN}\` |"
+            echo "| Result | **${RESULT}** |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$RESULT" != "MATCH" ]; then
+            echo "::warning::${{ matrix.library }}: the deployed program was not built with this reproducible build (see the workflow header)."
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ozran_launchpad-verifiable
-          path: target/deploy/ozran_launchpad.so
+          name: ${{ matrix.library }}-verifiable
+          path: target/deploy/${{ matrix.library }}.so
