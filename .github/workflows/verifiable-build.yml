@@ -15,6 +15,21 @@ on:
         default: ""
 
 jobs:
+  toolchain:
+    # Reports the pinned toolchain next to the current stable Solana CLI, so drift between the two is visible.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned vs stable
+        run: |
+          PINNED=$(grep -oP '^solana = "\K[^"]+' Cargo.toml)
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)" >/dev/null
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+          STABLE=$(solana --version)
+          SBF=$(cargo-build-sbf --version 2>/dev/null | tr '\n' ' ')
+          echo "pinned ${PINNED}; stable: ${STABLE}; ${SBF}"
+          { echo "### Toolchain"; echo "- Pinned (Cargo.toml): \`${PINNED}\`"; echo "- Stable CLI: \`${STABLE}\`"; echo "- cargo-build-sbf: \`${SBF}\`"; } >> "$GITHUB_STEP_SUMMARY"
+
   build:
     runs-on: ubuntu-latest
     strategy:
