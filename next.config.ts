@@ -16,6 +16,12 @@ const securityHeaders = [
   // policy would force every page to render dynamically (see docs/SECURITY.md). Dev needs eval for React's tooling.
   { key: "Content-Security-Policy", value: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}` },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  // Trusted Types in report-only mode (docs/CSP_PLAN.md, option A): nothing is blocked yet; browsers that support it
+  // report string-to-HTML/script DOM sinks to /api/csp-report, shown in Admin → Errors. Production only (dev tooling uses eval).
+  ...(process.env.NODE_ENV === "production" ? [
+    { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
+    { key: "Content-Security-Policy-Report-Only", value: "require-trusted-types-for 'script'; report-uri /api/csp-report; report-to csp" },
+  ] : []),
 ];
 
 const nextConfig: NextConfig = {

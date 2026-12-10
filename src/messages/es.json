@@ -2260,7 +2260,8 @@
       "noneResolved": "Aún no hay errores resueltos.",
       "source": {
         "server": "Servidor",
-        "client": "Navegador"
+        "client": "Navegador",
+        "csp": "Seguridad (CSP)"
       },
       "times": "{n}×",
       "lastSeen": "último {date}",

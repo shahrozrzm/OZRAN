@@ -2260,7 +2260,8 @@
       "noneResolved": "暂无已解决的错误。",
       "source": {
         "server": "服务器",
-        "client": "浏览器"
+        "client": "浏览器",
+        "csp": "安全（CSP）"
       },
       "times": "{n} 次",
       "lastSeen": "最近 {date}",

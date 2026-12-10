@@ -15,7 +15,7 @@ function fingerprint(source: string, message: string, stack?: string | null) {
  * Records an error (never throws). The first occurrence of a new error emails the admins listed in
  * ADMIN_EMAILS when email is configured, so problems are noticed without anyone watching logs.
  */
-export async function recordError(e: { source: "server" | "client"; message: string; stack?: string | null; path?: string | null }) {
+export async function recordError(e: { source: "server" | "client" | "csp"; message: string; stack?: string | null; path?: string | null }) {
   try {
     const message = scrub(e.message || "Unknown error", 500);
     const stack = e.stack ? scrub(e.stack, 4000) : null;

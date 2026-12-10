@@ -122,7 +122,7 @@ None open.
 | M-2 | **No alerting.** Error alerts are emailed through Resend, which is not configured; no uptime monitor | `src/lib/server/errors.ts` | **Partly done:** scheduled uptime monitor (`uptime-monitor.yml`, every 15 min; GitHub emails failures). Still to do: Resend email alerts for server errors (needs a domain) |
 | M-3 | **Mainnet is already enabled in production** (`NEXT_PUBLIC_ENABLE_MAINNET=true`): token creation, swaps, pool trades, DCA and limit orders accept real funds, but no Mainnet transaction has been tested by the owner | `.github/workflows/deploy-cloudflare.yml` | Owner runs the small Mainnet smoke tests M1–M7 (`docs/MAINNET_DEPLOYMENT.md` §0), or sets the GitHub variable `ENABLE_MAINNET=false` until then (emergency switch added after `da0e780`) |
 | M-4 | **Treasury holds 0 SOL on Mainnet.** Swap fees under 890,880 lamports are skipped, so swaps under about 0.3 SOL pay no fee; creation fees (0.05 SOL) are fine | RPC read | Owner sends about 0.002 SOL to `DrQADo…` on Mainnet |
-| M-5 | **CSP still allows `'unsafe-inline'` scripts** (no nonce); an XSS sink would execute | `next.config.ts`, QA report fix 6 | Nonce CSP needs dynamic rendering: separate plan for approval |
+| M-5 | **CSP still allows `'unsafe-inline'` scripts** (no nonce); an XSS sink would execute | `next.config.ts`, QA report fix 6 | **In progress** (owner chose option A): Trusted Types Report-Only + `/api/csp-report` live; decide enforcement after about 2 weeks of reports (`docs/CSP_PLAN.md`) |
 | M-6 | **Edge/WAF limits not configured.** The app limiter cannot absorb volumetric floods | — | Cloudflare WAF rate-limit rules on `/api/*` (owner, dashboard) |
 | M-7 | **Database backups not verified.** Neon point-in-time restore exists, but the retention for this plan has not been checked and no restore was rehearsed | — | `docs/OPERATIONS.md` §3: check retention, rehearse a branch restore |
 
@@ -203,7 +203,7 @@ None open.
 |---|---|---|---|
 | R-1 | Lock fee treasuries: a fee row may only use `PLATFORM_FEE_TREASURY` (or addresses in a GitHub variable allow-list); the admin UI cannot type an arbitrary address | Small | **Done** |
 | R-2 | Disable Hyperdrive caching (one `wrangler` command in CI, or the dashboard) | Config | **Done** |
-| R-3 | CSP hardening: plan in `docs/CSP_PLAN.md` (recommended: Trusted Types, Report-Only first; nonce CSP later only if dynamic rendering is accepted) | Small (A) / medium-large (B) | M-5 |
+| R-3 | CSP hardening: plan in `docs/CSP_PLAN.md` (recommended: Trusted Types, Report-Only first; nonce CSP later only if dynamic rendering is accepted) | Small (A) / medium-large (B) | M-5; option A steps 1–2 **done** |
 | R-4 | `renounce_guardian` in the launchpad (needs a redeploy and a new audit scope) | Small program change | **Done** |
 | R-5 | A Devnet rehearsal workflow for Squads: create a multisig and move the **Devnet** upgrade authority to it, then upgrade once through a proposal | Medium | H-3 |
 | R-6 | Copy-trading bot upgrade (separate plan, as agreed earlier) | Large | Product |

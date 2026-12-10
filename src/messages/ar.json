@@ -2260,7 +2260,8 @@
       "noneResolved": "لا توجد أخطاء محلولة بعد.",
       "source": {
         "server": "الخادم",
-        "client": "المتصفح"
+        "client": "المتصفح",
+        "csp": "الأمان (CSP)"
       },
       "times": "{n}×",
       "lastSeen": "آخر مرة {date}",

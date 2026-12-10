@@ -85,6 +85,18 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Untrusted links.** Every URL that comes from token metadata, DEX pairs or project pages goes through `safeHref` (http/https only) before it is rendered as a link.
 
 
+## Trusted Types, report-only (2026-12-10)
+
+- **What is sent:** in production, every page sends `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'`, plus a reporting endpoint.
+- **Effect:** nothing is blocked yet. Supporting browsers (Chrome, Edge) report DOM sinks that turn strings into HTML or script.
+- **Endpoint:** `POST /api/csp-report`.
+  - It needs no session and deliberately skips the origin check, because browsers send reports without one.
+  - It is rate-limited (20 per minute per IP) and capped at 16 KB.
+  - It stores at most 5 entries per request, in the error log as source `csp`.
+  - It keeps only the directive, the sink name, the script path and the page path. It never keeps the script sample, query strings or fragments.
+- **Plan and next step:** `docs/CSP_PLAN.md`.
+- **Tests:** `tests/unit/csp-report.test.ts`.
+
 ## Fee treasury lock (2026-12-10)
 
 Fees are paid only to `PLATFORM_FEE_TREASURY` or an address in `FEE_TREASURY_ALLOWLIST` (both GitHub variables):

@@ -2260,7 +2260,8 @@
       "noneResolved": "No resolved errors yet.",
       "source": {
         "server": "Server",
-        "client": "Browser"
+        "client": "Browser",
+        "csp": "Security (CSP)"
       },
       "times": "{n}×",
       "lastSeen": "last {date}",

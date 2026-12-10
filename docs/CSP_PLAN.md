@@ -1,6 +1,11 @@
 # CSP hardening plan (finding M-5)
 
-Status: **plan only, nothing changed**. Written 2026-12-10 at commit `04e9e19`. Waiting for the owner's decision.
+Status: **option A chosen by the owner on 2026-12-10. Steps 1–2 are live:**
+
+- the report endpoint;
+- the Report-Only header.
+
+**Observation period:** until about 2026-12-24. Then decide step 4 (enforce, or add a narrow policy).
 
 ## Today
 

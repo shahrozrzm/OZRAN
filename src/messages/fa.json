@@ -2260,7 +2260,8 @@
       "noneResolved": "هنوز خطای حل‌شده‌ای نیست.",
       "source": {
         "server": "سرور",
-        "client": "مرورگر"
+        "client": "مرورگر",
+        "csp": "امنیت صفحه (CSP)"
       },
       "times": "{n}×",
       "lastSeen": "آخرین {date}",
