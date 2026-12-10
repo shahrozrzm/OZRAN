@@ -9,7 +9,7 @@ import { swapFeeLamports } from "@/lib/trade/swap-fee";
 
 /** Live Jupiter quote (mainnet). Read-only; nothing is signed or executed. */
 export const GET = route(async (req) => {
-  enforceRateLimit(`quote:${clientIp(req)}`, 90, 60_000);
+  await enforceRateLimit(`quote:${clientIp(req)}`, 90, 60_000);
   const q = parseQuery(req, QuoteQuery);
   const quote = await upstream(() => jupQuote(q));
   // The OZRAN fee this swap would carry (same rule the swap route applies), so it is shown before review.

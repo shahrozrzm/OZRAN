@@ -22,7 +22,7 @@ async function probe(key: string, fn: () => Promise<unknown>, ok: (v: unknown) =
 
 /** Live dependency checks. Results are shared for 20s so the page cannot be used to hammer providers. */
 export const GET = route(async (req) => {
-  enforceRateLimit(`status:${clientIp(req)}`, 30, 60_000);
+  await enforceRateLimit(`status:${clientIp(req)}`, 30, 60_000);
   const checks = await cached("status:checks", 20_000, () => Promise.all([
     probe("database", () => db.$queryRaw`select 1`),
     // Reads a name that never exists: a reachable store answers "not found"; auth or network errors mark it down.

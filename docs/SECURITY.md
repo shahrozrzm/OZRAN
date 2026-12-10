@@ -24,8 +24,10 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **CSRF.** Every mutating API request must come from the app's own origin (`route()` → `assertSameOrigin`), and requests the browser marks as cross-site are rejected. A Playwright test covers this.
 - **Validation.** All input is parsed with zod schemas. Text is length-limited and stripped of control characters. Addresses are validated as base58 public keys.
 - **Rate limits** on authentication, uploads, market and RPC proxies, transaction building and project creation.
-  - The limiter is in-memory and per instance, which is enough for a single instance.
-  - With several instances, add edge rate limiting (CDN or WAF) or a shared store.
+  - Two stages (`src/lib/server/rate-limit.ts`): an in-memory check per instance, then one atomic upsert in the shared Postgres table `RateLimitBucket`, so every Worker instance counts against the same window.
+  - High-volume read prefixes (market, chart, quote, search, similar, network, rpc reads, order lists) stay per instance: they protect upstream APIs, not accounts or funds. `rpc-send` and `rpc-gpa` are shared.
+  - If the database is unreachable the per-instance limit still applies (fail-open to stage 1) and one error is logged. `RATE_LIMIT_STORE=memory` turns the shared stage off.
+  - Tested in `tests/integration/rate-limit-shared.db.test.ts` (shared window across instances, 20 concurrent hits → exactly 10 allowed, window rollover, read prefixes never written).
 - **RPC proxy.** `/api/rpc/{network}` forwards only an allow-list of read methods. It cannot send transactions or sign anything, and RPC API keys stay on the server.
 - **Uploads.** File type is detected from magic bytes; only PNG, JPEG, WebP and GIF are accepted (no SVG). The limit is 2 MB, files get random names, and they are served with their sniffed content type and `Content-Security-Policy: default-src 'none'; sandbox`. With object storage the bucket stays private and its keys are server-only.
 - **Headers.**
@@ -73,7 +75,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 
 ## 7. Known gaps and operator responsibilities
 
-- **Rate limiting** with multiple instances: add an edge or shared limiter.
+- **Rate limiting:** shared across instances since 2026-12-10. Edge (WAF) limits are still recommended against volumetric floods, which an application limiter cannot absorb.
 - **Full CSP** (`script-src`, `connect-src`): set it at the edge for your final provider list.
 - **Uploads** need a persistent volume, or `STORAGE_DRIVER=s3` with a private bucket (see DEPLOYMENT.md).
 - **Launchpad contributions** are intentionally disabled. A sale program must be independently audited before it is enabled.

@@ -9,7 +9,7 @@ import { leaderSignals, suggestedBuyLamports } from "@/lib/copy-trade/signals";
 /** Recent swaps of the wallets the user follows on one network, with a suggested copy size. Read-only. */
 export const GET = route(async (req) => {
   const { user } = await requireUser();
-  enforceRateLimit(`copy-signals:${clientIp(req)}`, 20, 60_000);
+  await enforceRateLimit(`copy-signals:${clientIp(req)}`, 20, 60_000);
   const network = zNetwork.parse(req.nextUrl.searchParams.get("network") ?? "mainnet");
   const follows = await db.copyFollow.findMany({ where: { userId: user.id, network, enabled: true }, take: 10 });
   const results = await Promise.all(

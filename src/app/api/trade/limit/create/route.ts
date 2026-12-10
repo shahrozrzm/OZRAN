@@ -10,7 +10,7 @@ import { publicEnv } from "@/lib/env";
 /** Returns an UNSIGNED Jupiter Trigger order transaction for the maker's wallet to sign. */
 export const POST = route(async (req) => {
   if (!publicEnv.mainnetEnabled) throw Errors.unavailable("Limit orders require Mainnet");
-  enforceRateLimit(`limit:${clientIp(req)}`, 20, 60_000);
+  await enforceRateLimit(`limit:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({
     wallet: zAddress, inputMint: zAddress, outputMint: zAddress, makingAmount: zBaseAmount, takingAmount: zBaseAmount,
     expiresInHours: z.number().int().min(1).max(24 * 90).optional(),

@@ -8,7 +8,7 @@ import { sanitizeNext } from "@/lib/auth/redirect";
 /** Starts the Google OAuth 2.0 authorization-code flow with PKCE + state. */
 export async function GET(req: NextRequest) {
   try {
-    enforceRateLimit(`google-start:${clientIp(req)}`, 20, 60_000);
+    await enforceRateLimit(`google-start:${clientIp(req)}`, 20, 60_000);
     const env = serverEnv();
     if (!env.googleClientId || !env.googleClientSecret) {
       return NextResponse.redirect(new URL("/auth?error=google_not_configured", env.appUrl));

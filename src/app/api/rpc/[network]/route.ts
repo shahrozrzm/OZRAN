@@ -23,7 +23,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ net
     const { network } = await params;
     if (network !== "devnet" && network !== "mainnet") throw Errors.notFound("Network");
     if (network === "mainnet" && !publicEnv.mainnetEnabled) throw Errors.forbidden("Mainnet is disabled on this deployment");
-    enforceRateLimit(`rpc:${clientIp(req)}`, 240, 60_000);
+    await enforceRateLimit(`rpc:${clientIp(req)}`, 240, 60_000);
 
     const text = await req.text();
     if (text.length > MAX_BODY) throw Errors.badRequest("Request too large");
@@ -38,9 +38,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ net
     for (const c of calls) {
       const method = (c as { method?: unknown })?.method;
       if (typeof method !== "string" || !ALLOWED.has(method)) throw Errors.forbidden(`RPC method not allowed: ${String(method)}`);
-      if (method === "sendTransaction") enforceRateLimit(`rpc-send:${clientIp(req)}`, 30, 60_000);
+      if (method === "sendTransaction") await enforceRateLimit(`rpc-send:${clientIp(req)}`, 30, 60_000);
       // Scans whole programs: expensive for the upstream node, so it gets its own, tighter budget.
-      if (method === "getProgramAccounts") enforceRateLimit(`rpc-gpa:${clientIp(req)}`, 40, 60_000);
+      if (method === "getProgramAccounts") await enforceRateLimit(`rpc-gpa:${clientIp(req)}`, 40, 60_000);
     }
 
     const upstream = await fetch(rpcUrlFor(network), {

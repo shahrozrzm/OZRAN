@@ -24,7 +24,7 @@ export const GET = route(async (req) => {
 
 export const POST = route(async (req) => {
   const { user } = await requireActiveUser();
-  enforceRateLimit(`project-create:${user.id}`, 10, 24 * 3600_000);
+  await enforceRateLimit(`project-create:${user.id}`, 10, 24 * 3600_000);
   const b = await parseJson(req, ProjectInput);
   if ((await db.project.count({ where: { ownerId: user.id } })) >= 20) throw Errors.badRequest("Project limit reached (20)");
   const token = b.tokenMint ? await db.token.findUnique({ where: { mint_network: { mint: b.tokenMint, network: b.network } } }) : null;

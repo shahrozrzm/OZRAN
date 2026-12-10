@@ -37,7 +37,7 @@ const Body = z.object({
 /** Step 1 of creation: store the draft and metadata, and return the server-computed fee and metadata URI. */
 export const POST = route(async (req) => {
   const { user } = await requireActiveUser();
-  enforceRateLimit(`token-prepare:${user.id}`, 20, 60 * 60_000);
+  await enforceRateLimit(`token-prepare:${user.id}`, 20, 60 * 60_000);
   const b = await parseJson(req, Body);
   if (b.network === "mainnet" && !publicEnv.mainnetEnabled) throw Errors.forbidden("Mainnet is disabled on this deployment");
   if (b.network === "mainnet" && !b.mainnetAcknowledged) throw Errors.badRequest("Mainnet creation must be acknowledged");

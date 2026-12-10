@@ -16,7 +16,7 @@ type Position = { mint: string; symbol: string | null; name: string | null; icon
  */
 export const GET = route(async (req) => {
   const { user } = await requireUser();
-  enforceRateLimit(`portfolio:${user.id}`, 20, 60_000);
+  await enforceRateLimit(`portfolio:${user.id}`, 20, 60_000);
   const network = zNetwork.parse(req.nextUrl.searchParams.get("network") ?? "mainnet");
   const wallets = await db.wallet.findMany({ where: { userId: user.id }, orderBy: { createdAt: "asc" } });
   if (!wallets.length) return ok({ network, wallets: [], positions: [], totals: null, errors: [] });

@@ -9,7 +9,7 @@ type Epoch = { epoch: number; slotIndex: number; slotsInEpoch: number; absoluteS
 /** Live Solana figures (mainnet unless ?network=devnet), read directly from the RPC and shared for 10s. Nothing here is estimated. */
 export const GET = route(async (req) => {
   // Served from a 10s shared cache, so a generous per-IP limit is safe (many phones share one carrier IP).
-  enforceRateLimit(`network:${clientIp(req)}`, 600, 60_000);
+  await enforceRateLimit(`network:${clientIp(req)}`, 600, 60_000);
   const network = new URL(req.url).searchParams.get("network") === "devnet" ? "devnet" : "mainnet";
   const data = await cached(`platform:network:${network}`, 10_000, async () => {
     const [epoch, samples] = await Promise.all([

@@ -5,7 +5,7 @@ import { recordError } from "@/lib/server/errors";
 
 /** Browser error reports (already scrubbed in the browser; scrubbed again on the server). No auth: errors also happen signed out. */
 export const POST = route(async (req) => {
-  enforceRateLimit(`errors:${clientIp(req)}`, 20, 60_000);
+  await enforceRateLimit(`errors:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({
     message: z.string().max(1000),
     stack: z.string().max(6000).optional(),

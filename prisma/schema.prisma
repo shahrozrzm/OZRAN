@@ -889,3 +889,13 @@ model Upload {
   data        Bytes
   createdAt   DateTime @default(now())
 }
+
+/// Shared fixed-window rate-limit counters (src/lib/server/rate-limit.ts), so every Worker instance enforces the same
+/// limit. One row per key; a row past resetAt starts a new window on the next hit. Expired rows are pruned on the fly.
+model RateLimitBucket {
+  key     String   @id @db.VarChar(200)
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

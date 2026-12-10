@@ -11,7 +11,7 @@ type Match = { mint: string; name: string; symbol: string; verified: boolean; ma
  * Advisory only. Many tokens legitimately share a ticker; the creator decides, nothing is blocked.
  */
 export const GET = route(async (req) => {
-  enforceRateLimit(`similar:${clientIp(req)}`, 60, 60_000);
+  await enforceRateLimit(`similar:${clientIp(req)}`, 60, 60_000);
   const q = parseQuery(req, z.object({
     name: z.string().trim().max(64).default(""),
     symbol: z.string().trim().max(16).default(""),

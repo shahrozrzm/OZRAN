@@ -13,7 +13,7 @@ const DAYS = 30;
  * Fees are platform revenue; user funds never pass through OZRAN and are never counted here.
  */
 export const GET = route(async (req) => {
-  enforceRateLimit(`transparency:${clientIp(req)}`, 30, 60_000);
+  await enforceRateLimit(`transparency:${clientIp(req)}`, 30, 60_000);
   const data = await cached("platform:transparency", 60_000, async () => {
     const since = new Date(Date.now() - DAYS * 86_400_000);
     const [tokensByNet, users, projects, vaults, daily, feeTotal, fee30, receipts, recent, fee] = await Promise.all([

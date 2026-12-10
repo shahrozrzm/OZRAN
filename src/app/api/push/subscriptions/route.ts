@@ -12,7 +12,7 @@ const zKey = z.string().regex(/^[A-Za-z0-9_-]{16,200}$/);
 /** Subscribe this device to push notifications. The endpoint must belong to a known browser push service. */
 export const POST = route(async (req) => {
   const { user } = await requireUser();
-  enforceRateLimit(`push-sub:${clientIp(req)}`, 20, 60_000);
+  await enforceRateLimit(`push-sub:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({ endpoint: zEndpoint, keys: z.object({ p256dh: zKey, auth: zKey }) }));
   const ua = (req.headers.get("user-agent") ?? "").slice(0, 200) || null;
   await db.pushSubscription.upsert({

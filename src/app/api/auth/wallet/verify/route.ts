@@ -15,7 +15,7 @@ const Body = z.object({
 });
 
 export const POST = route(async (req) => {
-  enforceRateLimit(`verify:${clientIp(req)}`, 20, 60_000);
+  await enforceRateLimit(`verify:${clientIp(req)}`, 20, 60_000);
   const { address, nonce, signature } = await parseJson(req, Body);
 
   const challenge = await db.walletSignature.findUnique({ where: { nonce } });

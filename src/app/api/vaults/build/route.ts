@@ -26,7 +26,7 @@ const Body = z.discriminatedUnion("action", [
  */
 export const POST = route(async (req) => {
   const { user } = await requireActiveUser();
-  enforceRateLimit(`vault-build:${clientIp(req)}`, 40, 60_000);
+  await enforceRateLimit(`vault-build:${clientIp(req)}`, 40, 60_000);
   const b = await parseJson(req, Body);
   if (b.network === "mainnet" && !publicEnv.mainnetEnabled) throw Errors.forbidden("Mainnet is disabled on this deployment");
   const actor = b.action === "create" ? b.creator : b.member;

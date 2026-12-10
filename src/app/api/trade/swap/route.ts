@@ -20,7 +20,7 @@ import { addFeeTransfer, canReceiveLamports } from "@/lib/trade/inject-fee";
  */
 export const POST = route(async (req) => {
   if (!publicEnv.mainnetEnabled) throw Errors.unavailable("Swaps require Mainnet, which is disabled on this deployment");
-  enforceRateLimit(`swap:${clientIp(req)}`, 30, 60_000);
+  await enforceRateLimit(`swap:${clientIp(req)}`, 30, 60_000);
   const b = await parseJson(req, z.object({ inputMint: zAddress, outputMint: zAddress, amount: zBaseAmount, slippageBps: zSlippage, wallet: zAddress }));
   if (b.inputMint === b.outputMint) throw Errors.badRequest("Input and output must differ");
   const ctx = await getSession();

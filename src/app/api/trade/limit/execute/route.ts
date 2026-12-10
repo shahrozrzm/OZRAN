@@ -14,7 +14,7 @@ import { triggerExecute } from "@/lib/trade/jupiter";
  * (required by the Trigger API). The server cannot alter it: any change would invalidate the signature.
  */
 export const POST = route(async (req) => {
-  enforceRateLimit(`limit-exec:${clientIp(req)}`, 20, 60_000);
+  await enforceRateLimit(`limit-exec:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({ signedTransaction: z.string().min(100).max(4000), requestId: z.string().min(1).max(200), kind: z.enum(["create", "cancel"]), order: z.string().max(64).optional() }));
   let tx: VersionedTransaction;
   try { tx = VersionedTransaction.deserialize(Buffer.from(b.signedTransaction, "base64")); } catch { throw Errors.badRequest("Invalid transaction"); }

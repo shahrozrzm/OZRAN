@@ -13,7 +13,7 @@ const INTERVALS = [3600, 86_400, 604_800] as const;
 /** Returns an UNSIGNED Jupiter Recurring (DCA) order transaction for the user's wallet to sign. */
 export const POST = route(async (req) => {
   if (!publicEnv.mainnetEnabled) throw Errors.unavailable("Recurring orders require Mainnet");
-  enforceRateLimit(`dca:${clientIp(req)}`, 20, 60_000);
+  await enforceRateLimit(`dca:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({
     wallet: zAddress, inputMint: zAddress, outputMint: zAddress,
     inAmount: zBaseAmount.refine((s) => BigInt(s) <= BigInt(Number.MAX_SAFE_INTEGER), "Amount too large"),

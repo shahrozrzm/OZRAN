@@ -6,7 +6,7 @@ import { zAssetId } from "@/lib/server/validators";
 
 /** GET /api/market/batch?ids=<mint|cg:id>,… — market data for up to 100 assets. */
 export const GET = route(async (req) => {
-  enforceRateLimit(`market:${clientIp(req)}`, 300, 60_000);
+  await enforceRateLimit(`market:${clientIp(req)}`, 300, 60_000);
   const ids = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter(Boolean);
   if (ids.length > 100) throw Errors.badRequest("At most 100 ids");
   for (const id of ids) if (!zAssetId.safeParse(id).success) throw Errors.badRequest(`Invalid asset id: ${id.slice(0, 64)}`);

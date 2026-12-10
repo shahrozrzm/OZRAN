@@ -12,7 +12,7 @@ const WINDOW = 60;
 /** Track record of a wallet from its last on-chain transactions. Read-only; history, not a forecast. */
 export const GET = route(async (req) => {
   await requireUser();
-  enforceRateLimit(`copy-leader:${clientIp(req)}`, 10, 60_000);
+  await enforceRateLimit(`copy-leader:${clientIp(req)}`, 10, 60_000);
   const q = parseQuery(req, z.object({ address: zAddress, network: zNetwork.default("mainnet") }));
   const stats = await cached(`copy-leader:${q.network}:${q.address}`, 10 * 60_000, async () => leaderStats(await leaderSignals(q.network, q.address, WINDOW)));
   return ok({ address: q.address, network: q.network, scanned: WINDOW, stats, readAt: new Date().toISOString() });

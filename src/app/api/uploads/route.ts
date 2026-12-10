@@ -18,7 +18,7 @@ function sniff(b: Buffer): "png" | "jpg" | "webp" | "gif" | null {
 
 export const POST = route(async (req) => {
   const { user } = await requireActiveUser();
-  enforceRateLimit(`upload:${user.id}`, 30, 60 * 60_000);
+  await enforceRateLimit(`upload:${user.id}`, 30, 60 * 60_000);
   const len = Number(req.headers.get("content-length") ?? 0);
   if (len > MAX + 64 * 1024) throw Errors.badRequest("Image must be 2 MB or smaller");
   const form = await req.formData().catch(() => null);

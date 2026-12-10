@@ -6,7 +6,7 @@ import { ALL_TIMEFRAMES, type Timeframe } from "@/lib/market/types";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 
 export const GET = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
-  enforceRateLimit(`chart:${clientIp(req)}`, 150, 60_000);
+  await enforceRateLimit(`chart:${clientIp(req)}`, 150, 60_000);
   const id = decodeURIComponent((await params).id);
   // Only a mint address or a CoinGecko id ever reaches a provider URL.
   if (!isValidSolanaAddress(id) && !/^cg:[a-z0-9-]{1,64}$/.test(id)) throw Errors.badRequest("Unknown asset id");

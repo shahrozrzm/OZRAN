@@ -5,7 +5,7 @@ import { scanWalletTransactions } from "@/lib/solana/scan-wallet";
 import { cached } from "@/lib/market/cache";
 
 export const GET = route<{ params: Promise<{ address: string }> }>(async (req, { params }) => {
-  enforceRateLimit(`scan-tx:${clientIp(req)}`, 20, 60_000);
+  await enforceRateLimit(`scan-tx:${clientIp(req)}`, 20, 60_000);
   const address = zAddress.parse((await params).address);
   const network = zNetwork.parse(req.nextUrl.searchParams.get("network") ?? "mainnet");
   const b = req.nextUrl.searchParams.get("before");
