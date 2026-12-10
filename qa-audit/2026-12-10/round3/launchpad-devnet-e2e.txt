@@ -1,0 +1,68 @@
+Creator/guardian ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK  balance 7.218583012 SOL
+Contributor (this run only) EZjPaaeGAhyALMpg3uHe5DQW8dJdkvhW9qY9iSESTm1U  treasury (this run only) 8J23K8hwNw1DQ6jzihMbREDR6N14haAPbrXEp7y65KcA
+tx    token + fund contributor: https://explorer.solana.com/tx/3LacfYmiVBUofnSQU8DdG3kpMMY2xoTkMTdvFVB8WoZbDEQQWX38APh2iL1T9pm8kCNEj7QoQoCVtGjwRrzyYve1?cluster=devnet
+Attacker (this run only) 7avxiueQcK8AMo9ddkQkx9YsU1YYVAF4E8aM8XziPmuq
+## Sale A (succeeds)
+tx    A create sale (deposits 50,000 tokens): https://explorer.solana.com/tx/4wizuVtXd5PQATtARrQy3FVtPaDRnuWoS5KXrjkN71xYe4PC1ohMNA9JbF4ZUH9LmqCunruJ8WALj9wf7UCgKSRp?cluster=devnet
+PASS  A: 50,000 tokens moved into the sale's vault
+PASS  A: guardian recorded
+tx    A contribute 0.02 SOL: https://explorer.solana.com/tx/2V2m1UEtt3Knkj5Hx4HmY7M8jcj1K18BGWubCE9HyTVu7UrpJVnKAgbG9j7Uei2Tf3HYMi2qfeB4Ux2JnsZVGBGg?cluster=devnet
+tx    A guardian pause: https://explorer.solana.com/tx/3ZZmXPV8iCNLFJyEE25cxLdWja4Vgjsw4DHYSHNP8HyfeweiRRQGMDKsaHFocv2WNM7R4eLtonJrhVjEgFJTqp8M?cluster=devnet
+      A contribute while paused refused (ContributionsPaused)
+PASS  A: contribution refused while paused
+      A pause by stranger refused (NotGuardian)
+PASS  A: a stranger cannot pause
+tx    A guardian resume: https://explorer.solana.com/tx/3aUnUok2JPAn6ne7xnbQ6o4qDqqCST2EfqbjF65XAbtaEzdcYGt9wG8ZwrAaDksaFCk6aK2yhx3g3mXfaW59L8s5?cluster=devnet
+tx    A contribute 0.01 SOL: https://explorer.solana.com/tx/3eqTKKiHZCPzccn69nqCXdhUhV5EPEi5m3faDTWS6hCkZRHdGdmDzDeHsWSb8YdXvRzSkjUt55ud2WdtYawgGmRb?cluster=devnet
+PASS  A: total raised 0.03 SOL from 1 contributor
+      A attacker contributes via another record: refused by the program (ConstraintSeeds)
+PASS  A: attacker cannot contribute through the contributor's record
+      A finalize early refused (StillRunning)
+PASS  A: finalize refused while running
+      waiting 78s for the sale to end
+      A finalize with attacker as treasury: refused by the program (ConstraintHasOne)
+PASS  A: finalize cannot send the raised funds to the attacker
+tx    A finalize: https://explorer.solana.com/tx/UErvdqWMQbnTNurx5dLn5HGTFZ6fWWS547e2Gs1xWMzW7XxntLKHusNeMRNTFvEA9D4Pq1gKAg8AGiUjyApsFCo?cluster=devnet
+PASS  A: finalize returned the 20,000 unsold tokens to the creator
+PASS  A: finalized; treasury received exactly the 0.03 SOL raised
+      A attacker claims via the contributor's record: refused by the program (ConstraintSeeds)
+PASS  A: attacker cannot claim the contributor's tokens
+tx    A claim: https://explorer.solana.com/tx/f61LcAXo4omzDS9uPCkTQKHMvkMfQVH8HozbmrTjmGvDTEpa5ezADd5q2ah6miqv8D9q2oSBLvXkv4pXzdh6yvU?cluster=devnet
+PASS  A: contributor received 30,000 tokens
+      A claim again refused (NothingToClaim)
+PASS  A: second claim refused
+      A sweep (nothing stray) refused (NothingToSweep)
+PASS  A: sweep refused while every token is owed
+tx    A stray 1,000 tokens sent into the vault: https://explorer.solana.com/tx/3Kb6vhc9faFNUJhUuMBWHmuB8UVBwQL2nRWJCoAa9sX9bY4fFBrrMAG5m4qZVxJVZuZ5qfarXhKZWkvp7rpyutf4?cluster=devnet
+      A sweep with attacker as creator: refused by the program (ConstraintAddress)
+PASS  A: sweep cannot send surplus to the attacker
+tx    A sweep stray tokens to the creator: https://explorer.solana.com/tx/MvLfX6gm9RLjtNrFeE8mRb8gC8xoNs7AaS7fCEQDCMu7GBBtt6LVB6K3nvGcQ8BuPBMHwT21B8qByPF6jV8zJbL?cluster=devnet
+PASS  A: sweep returned exactly the 1,000 stray tokens; vault empty
+tx    A close contribution record: https://explorer.solana.com/tx/4CnF8wHknzxgo9RXCe5jAsZvjMH9RGRvTftaiHpMeYEKCsL8FLevLoqa7swrRPgDNHEwU8Bp1np8v7nxgyWvYecW?cluster=devnet
+PASS  A: contribution record closed
+## Sale B (cancelled, refunded)
+tx    B create sale: https://explorer.solana.com/tx/2eikgAhKyhvWSrA5rgbSD8q5kDXfYWpadNX2YaMYXPWs9SpePeHT2NF5ZRHyf83DweRxdBTdLc7BpsSsbiHm1TwX?cluster=devnet
+tx    B contribute 0.01 SOL: https://explorer.solana.com/tx/2t7ucAuA4axVBiD8VoGS1EahvN52vzd9q4LhbCdi6yRTe9EYij4xGGFN96Z6aajqgFu1cNi7Ddaggizaic6xx5A5?cluster=devnet
+      B cancel by stranger: refused by the program (Unauthorized)
+PASS  B: a stranger cannot cancel
+tx    B creator cancels (below soft cap): https://explorer.solana.com/tx/2bB2Brov5yQxD9LjwfrdTR2AJdGB786Weu9CGvroeF2ZhDdiFFRSanfxQMU4YQ2zuBst5K6V5Jg7zprccZY16dUo?cluster=devnet
+      B attacker refunds via the contributor's record: refused by the program (ConstraintSeeds)
+PASS  B: attacker cannot take the contributor's refund
+      B reclaim by stranger: refused by the program (Unauthorized)
+PASS  B: a stranger cannot take the creator's deposit
+tx    B refund: https://explorer.solana.com/tx/2A5XqC9DcbY71t5qVUsoTBeeuoZqXSdXyHcNxdhNxCmyLH4pDa11QCLuyNrSoXMAQjECMSL2geson77qwehsZvUK?cluster=devnet
+PASS  B: contributor got the 0.01 SOL back (minus the fee)
+      B refund again refused (AlreadyRefunded)
+PASS  B: second refund refused
+tx    B creator reclaims the deposit: https://explorer.solana.com/tx/2C1XwPVJNNGGtSzA9pLW8YzXYdCkfUGTfwbLbp7nL4cje7W4XyMuSGZvDFsXN85XzDt22XoaiWBbwULkeSngiLMS?cluster=devnet
+PASS  B: creator got the 50,000 deposited tokens back
+tx    B close contribution record: https://explorer.solana.com/tx/3PmSVjjeMtZkW5q6RxBdvwEBbzKwp46wenL4cRKNbWiAttMRqMWDxnKgZW7hPBKENZt1xVn5tsfcSVHGyJoN2H6u?cluster=devnet
+PASS  B: contribution record closed
+tx    return treasury wSOL: https://explorer.solana.com/tx/4GVuE2KgWuHHieczFZxWiCZPHAtoRUFT7TuiWxzYeGcy7Baxv5BbScXUMS8o3xFfkXZPCSbe3zjcZv8uK5EuYvFq?cluster=devnet
+tx    return contributor SOL: https://explorer.solana.com/tx/27udSrshTvZKPXdyxMiEFWxK6bxodyyw6utR41ZMgGRiiqjaquLMwe9Wz7TtRR5Ta1KmxkjStLcdpBNYSbGL53jH?cluster=devnet
+tx    return attacker SOL: https://explorer.solana.com/tx/2uxZkKosuyDXdKw43giiMrjnT2GP6KytRbtiEdMErMfwvvB2weoMTia1mVsBHD14VcWxJuJC4yBXi5BZga3u4tYT?cluster=devnet
+PASS  attacker spent nothing: every attack was rejected in simulation
+Sale A 7Lyjya559nVpumsxkJkTsCnW6a6Mi58T9SzwphGHfMuF
+Sale B 8tfB15HFX7LBqDjr6jA2Nbubm1t3kXMD45aVvkitxjHU
+Token Fqw1jFAPQW7ZYq4fXMFSVyeirH8zuvaVSq5KJaB1U7ZQ
+E2E OK

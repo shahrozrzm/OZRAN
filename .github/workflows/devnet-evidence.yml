@@ -44,7 +44,7 @@ jobs:
           if [ "${{ inputs.mode }}" = "launchpad" ]; then
             npx tsx scripts/launchpad-devnet-e2e.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            npx tsx scripts/devnet-evidence.mts /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
+            npx tsx --conditions=react-server scripts/devnet-evidence.mts /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - name: Remove keys
         if: always()

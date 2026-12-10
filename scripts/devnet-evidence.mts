@@ -5,7 +5,12 @@
  * accounts back from the chain and checks them independently. Prints every signature so it can be put in
  * docs/EVIDENCE.md. Needs ~0.3 devnet SOL (two 0.05 SOL creation fees go to the devnet treasury).
  *
- *   npx tsx scripts/devnet-evidence.mts <path-to-devnet-keypair.json>
+ * It also runs the SERVER's own verifiers on these real transactions (the code the API uses before recording anything):
+ * verifyTokenCreation for each creation, checkMintMore for the mint-more transaction and readMintState after
+ * make-immutable and revoke. Each verifier must accept the real transaction and reject deliberately wrong expectations.
+ *
+ *   npx tsx --conditions=react-server scripts/devnet-evidence.mts <path-to-devnet-keypair.json>
+ *   (react-server makes the "server-only" guard a no-op outside Next.js)
  */
 import fs from "node:fs";
 import { Connection, Keypair, PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
@@ -13,6 +18,9 @@ import { AccountLayout, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTo
 import { unpack as unpackTokenMetadata } from "@solana/spl-token-metadata";
 import { buildCreateTokenInstructions, buildMakeImmutableInstructions, buildMintMoreInstructions, buildRevokeAuthorityInstruction, mintAccountSize, type TokenPlan } from "../src/lib/solana/token-builder";
 import { decodeMetadata, metadataPda } from "../src/lib/solana/metaplex";
+import { verifyTokenCreation, type ExpectedToken } from "../src/lib/solana/verify-token";
+import { checkMintMore, type ParsedIx } from "../src/lib/solana/mint-more";
+import { readMintState } from "../src/lib/server/token-onchain";
 
 const RPC = "https://api.devnet.solana.com";
 const TREASURY = "Er6D2qSJnEwhyB93H8643j3Qd1Ayu3id8sQZcGyA4n4o"; // OZRAN's devnet fee treasury
@@ -53,6 +61,26 @@ for (const program of ["SPL_TOKEN", "TOKEN_2022"] as const) {
   check(`${program}: treasury received exactly 0.05 SOL in the creation transaction`, ti >= 0 && BigInt(tx!.meta!.postBalances[ti] - tx!.meta!.preBalances[ti]) === FEE);
   check(`${program}: treasury balance grew by the fee`, BigInt(await c.getBalance(new PublicKey(TREASURY))) - before >= FEE);
 
+  // Server verifier: accepts the real creation, rejects every wrong expectation.
+  const expected: ExpectedToken = {
+    network: "devnet", wallet: payer.publicKey.toBase58(), mint: mint.publicKey.toBase58(), program, decimals: plan.decimals, supply: plan.supplyBaseUnits,
+    uri: plan.uri, revokeMint: plan.revokeMint, revokeFreeze: plan.revokeFreeze, immutableMeta: plan.immutableMetadata, fee: { lamports: FEE, treasury: TREASURY },
+  };
+  const v = await verifyTokenCreation(sig, expected);
+  check(`${program}: server verifier confirms the creation and the 0.05 SOL fee`, v.status === "confirmed" && v.platformFeePaid === FEE);
+  const wrong: [string, Partial<ExpectedToken>][] = [
+    ["another wallet", { wallet: Keypair.generate().publicKey.toBase58() }],
+    ["a different supply", { supply: plan.supplyBaseUnits + 1n }],
+    ["a different treasury", { fee: { lamports: FEE, treasury: Keypair.generate().publicKey.toBase58() } }],
+    ["a higher fee", { fee: { lamports: FEE + 1n, treasury: TREASURY } }],
+    ["a revoked mint authority it does not have", { revokeMint: true }],
+    ["a different metadata URI", { uri: plan.uri + "x" }],
+  ];
+  for (const [what, patch] of wrong) {
+    const r = await verifyTokenCreation(sig, { ...expected, ...patch });
+    check(`${program}: server verifier rejects the creation claimed with ${what}`, r.status === "failed");
+  }
+
   const { a, m } = await mintInfo(mint.publicKey, programId);
   check(`${program}: owned by the right token program`, a.owner.equals(programId));
   check(`${program}: supply and decimals`, m.supply === plan.supplyBaseUnits && m.decimals === 6);
@@ -71,7 +99,14 @@ for (const program of ["SPL_TOKEN", "TOKEN_2022"] as const) {
     check("SPL_TOKEN: Metaplex metadata name/symbol/uri", md.name === plan.name && md.symbol === plan.symbol && md.uri === plan.uri);
   }
 
-  await send(`${program} mint more 500`, buildMintMoreInstructions(program, mint.publicKey, payer.publicKey, 500n, 6, m.supply));
+  const mintSig = await send(`${program} mint more 500`, buildMintMoreInstructions(program, mint.publicKey, payer.publicKey, 500n, 6, m.supply));
+  const parsed = await c.getParsedTransaction(mintSig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+  const ixs = parsed!.transaction.message.instructions.map((ix) => ({ ...ix, programId: ix.programId.toBase58() })) as unknown as ParsedIx[];
+  const me = [payer.publicKey.toBase58()];
+  check(`${program}: server mint-more check accepts the real transaction`, checkMintMore(ixs, { mint: mint.publicKey.toBase58(), amount: "500", wallets: me }) === null);
+  check(`${program}: server mint-more check rejects a different amount`, checkMintMore(ixs, { mint: mint.publicKey.toBase58(), amount: "501", wallets: me }) !== null);
+  check(`${program}: server mint-more check rejects someone else's wallets`, checkMintMore(ixs, { mint: mint.publicKey.toBase58(), amount: "500", wallets: [Keypair.generate().publicKey.toBase58()] }) !== null);
+  check(`${program}: server mint-more check rejects another token`, checkMintMore(ixs, { mint: Keypair.generate().publicKey.toBase58(), amount: "500", wallets: me }) !== null);
   check(`${program}: mint more increased supply by exactly 500`, (await mintInfo(mint.publicKey, programId)).m.supply === plan.supplyBaseUnits + 500n);
 
   await send(`${program} make metadata immutable`, buildMakeImmutableInstructions(program, mint.publicKey, payer.publicKey, { update: true, pointer: program === "TOKEN_2022" }));
@@ -82,8 +117,10 @@ for (const program of ["SPL_TOKEN", "TOKEN_2022"] as const) {
     check("SPL_TOKEN: metadata immutable", decodeMetadata((await c.getAccountInfo(metadataPda(mint.publicKey)))!.data).isMutable === false);
   }
 
+  check(`${program}: server state reader sees the metadata as immutable`, (await readMintState("devnet", mint.publicKey.toBase58(), program))?.isMutable === false);
   await send(`${program} revoke mint authority`, [buildRevokeAuthorityInstruction(program, mint.publicKey, payer.publicKey, "mint")]);
   check(`${program}: mint authority revoked`, (await mintInfo(mint.publicKey, programId)).m.mintAuthority === null);
+  check(`${program}: server state reader sees the mint authority revoked`, (await readMintState("devnet", mint.publicKey.toBase58(), program))?.mintAuthority === null);
   let refused = false;
   try { await send(`${program} mint after revoke (must fail)`, buildMintMoreInstructions(program, mint.publicKey, payer.publicKey, 1n, 6, 0n)); } catch { refused = true; }
   check(`${program}: minting after revoke is refused by the chain`, refused);
