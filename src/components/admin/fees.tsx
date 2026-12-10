@@ -60,18 +60,27 @@ export function AdminFees({ permissions }: AdminTabProps) {
         );
       })}
       <FeeHistory />
-      {edit && <FeeDialog fee={edit.fee} unit={data.fees[edit.fee].unit} initialNetwork={edit.network} rows={data.rows} onClose={() => setEdit(null)} onDone={refresh} />}
+      {edit && <FeeDialog fee={edit.fee} unit={data.fees[edit.fee].unit} initialNetwork={edit.network} rows={data.rows} envTreasury={data.envTreasury} onClose={() => setEdit(null)} onDone={refresh} />}
     </div>
   );
 }
 
-function FeeDialog({ fee, unit, initialNetwork, rows, onClose, onDone }: { fee: string; unit: "lamports" | "bps"; initialNetwork: "" | "devnet" | "mainnet"; rows: Row[]; onClose: () => void; onDone: () => void }) {
+function FeeDialog({ fee, unit, initialNetwork, rows, envTreasury, onClose, onDone }: { fee: string; unit: "lamports" | "bps"; initialNetwork: "" | "devnet" | "mainnet"; rows: Row[]; envTreasury: string | null; onClose: () => void; onDone: () => void }) {
   const t = useTranslations("admin");
   const [network, setNetwork] = useState(initialNetwork);
   const row = rows.find((r) => r.key === (network ? `${fee}:${network}` : fee));
   const [amount, setAmount] = useState(() => row ? (unit === "bps" ? String((row.bps ?? 0) / 100) : fromBaseUnits(row.lamports ?? "0", 9)) : "");
   const [treasury, setTreasury] = useState(row?.treasury ?? "");
   const [enabled, setEnabled] = useState(row?.enabled ?? true);
+  // Changing the scope edits a different row: show that row's own values, never the previous row's.
+  function pickNetwork(n: typeof network) {
+    const r = rows.find((x) => x.key === (n ? `${fee}:${n}` : fee));
+    setNetwork(n);
+    setAmount(r ? (unit === "bps" ? String((r.bps ?? 0) / 100) : fromBaseUnits(r.lamports ?? "0", 9)) : "");
+    setTreasury(r?.treasury ?? "");
+    setEnabled(r?.enabled ?? true);
+  }
+  const otherTreasury = !!treasury && !!envTreasury && treasury !== envTreasury;
   const [busy, setBusy] = useState(false);
   async function save() {
     let base: string;
@@ -84,9 +93,11 @@ function FeeDialog({ fee, unit, initialNetwork, rows, onClose, onDone }: { fee: 
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent title={t(`fees.names.${fee}`)} description={t("fees.dialogDesc")}>
         <div className="grid gap-4">
-          <Field label={t("fees.scope")} htmlFor="f-net"><Select id="f-net" value={network} onChange={(e) => setNetwork(e.target.value as typeof network)}><option value="">{t("fees.allNetworks")}</option><option value="devnet">Devnet</option><option value="mainnet">Mainnet</option></Select></Field>
+          <Field label={t("fees.scope")} htmlFor="f-net"><Select id="f-net" value={network} onChange={(e) => pickNetwork(e.target.value as typeof network)}><option value="">{t("fees.allNetworks")}</option><option value="devnet">Devnet</option><option value="mainnet">Mainnet</option></Select></Field>
           <Field label={unit === "bps" ? t("fees.percent") : t("fees.sol")} htmlFor="f-amt" hint={unit === "bps" ? t("fees.maxPct") : t("fees.maxSol")}><Input id="f-amt" inputMode="decimal" className="tabular" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} /></Field>
           <Field label={t("fees.treasury")} htmlFor="f-tr" hint={t("fees.treasuryHint")}><Input id="f-tr" className="font-mono text-xs" value={treasury} onChange={(e) => setTreasury(e.target.value.trim())} /></Field>
+          {otherTreasury && <p className="-mt-2 text-xs text-warning" data-testid="fee-treasury-differs">{t("fees.treasuryDiffers", { env: shortAddress(envTreasury!, 6, 6) })}</p>}
+          {!enabled && <p className="-mt-2 text-xs text-warning" data-testid="fee-will-be-off">{t("fees.willBeOff")}</p>}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-[var(--accent)]" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />{t("fees.enabled")}</label>
           <div className="flex justify-end"><Button variant="metal" loading={busy} onClick={save}>{t("save")}</Button></div>
         </div>

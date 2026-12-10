@@ -2174,7 +2174,9 @@
       "noHistory": "No changes yet.",
       "before": "Before",
       "after": "After",
-      "by": "By"
+      "by": "By",
+      "treasuryDiffers": "This is not the main treasury ({env}). Fees from this row will go to the address above.",
+      "willBeOff": "This fee will be OFF: nothing is charged for this scope."
     },
     "projects": {
       "project": "Project",

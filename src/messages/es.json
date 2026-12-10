@@ -2174,7 +2174,9 @@
       "noHistory": "Aún no hay cambios.",
       "before": "Antes",
       "after": "Después",
-      "by": "Por"
+      "by": "Por",
+      "treasuryDiffers": "Esta no es la tesorería principal ({env}). Las comisiones de esta fila irán a la dirección de arriba.",
+      "willBeOff": "Esta comisión quedará DESACTIVADA: no se cobra nada en este ámbito."
     },
     "projects": {
       "project": "Proyecto",
