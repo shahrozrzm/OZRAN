@@ -119,7 +119,7 @@ None open.
 | ID | Finding | Evidence | Fix |
 |---|---|---|---|
 | M-1 | **Hyperdrive query caching is on** (`caching.disabled: false`). Plain reads can be served up to about 60 s (+15 s stale) old. That covers session lookup after logout or revocation, user restriction, role and permission changes, and fee rows. Writes and atomic updates are not affected, so replay protection (nonce burn, signal receipts, rate limiter upserts) still holds. **Not reproduced on production** (it would need writes); based on the documented default | Diagnostics run | **Done** (owner-approved 2026-12-10): every deploy now runs `wrangler hyperdrive update … --caching-disabled true` and fails if caching is still on |
-| M-2 | **No alerting.** Error alerts are emailed through Resend, which is not configured; no uptime monitor | `src/lib/server/errors.ts` | Set `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`; add an external uptime check on `/api/status` |
+| M-2 | **No alerting.** Error alerts are emailed through Resend, which is not configured; no uptime monitor | `src/lib/server/errors.ts` | **Partly done:** scheduled uptime monitor (`uptime-monitor.yml`, every 15 min; GitHub emails failures). Still to do: Resend email alerts for server errors (needs a domain) |
 | M-3 | **Mainnet is already enabled in production** (`NEXT_PUBLIC_ENABLE_MAINNET=true`): token creation, swaps, pool trades, DCA and limit orders accept real funds, but no Mainnet transaction has been tested by the owner | `.github/workflows/deploy-cloudflare.yml` | Owner runs the small Mainnet smoke tests M1–M7 (`docs/MAINNET_DEPLOYMENT.md` §0), or sets the GitHub variable `ENABLE_MAINNET=false` until then (emergency switch added after `da0e780`) |
 | M-4 | **Treasury holds 0 SOL on Mainnet.** Swap fees under 890,880 lamports are skipped, so swaps under about 0.3 SOL pay no fee; creation fees (0.05 SOL) are fine | RPC read | Owner sends about 0.002 SOL to `DrQADo…` on Mainnet |
 | M-5 | **CSP still allows `'unsafe-inline'` scripts** (no nonce); an XSS sink would execute | `next.config.ts`, QA report fix 6 | Nonce CSP needs dynamic rendering: separate plan for approval |
@@ -183,7 +183,7 @@ None open.
 | 8 | Treasury funded with about 0.002 SOL on Mainnet (M-4) | ⬜ owner |
 | 9 | Fee treasury lock (R-1) ✅; admin on a hardware wallet ⬜ (H-2) | partly |
 | 10 | Hyperdrive caching disabled (M-1, R-2) | ✅ |
-| 11 | Alerting: Resend plus uptime monitor (M-2) | ⬜ owner |
+| 11 | Alerting: uptime monitor ✅; Resend error emails ⬜ (M-2) | partly |
 | 12 | Owner Mainnet smoke tests M1–M7 with small amounts | ⬜ owner |
 | 13 | Backups: retention checked, restore rehearsed (M-7) | ⬜ owner |
 | 14 | WAF rate limits (M-6) | ⬜ owner |

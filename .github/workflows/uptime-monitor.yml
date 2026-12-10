@@ -1,0 +1,35 @@
+name: Uptime monitor
+
+# Read-only health check of production every 15 minutes (GET requests only, no secrets).
+# A failed run means the site, the database, storage or RPC is down, or the live fee treasury differs from
+# PLATFORM_FEE_TREASURY. GitHub emails failed scheduled runs to the account that last changed this schedule; check
+# GitHub → Settings → Notifications → Actions ("Send notifications for failed workflows only").
+# Note: GitHub pauses scheduled workflows after 60 days without repository activity.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/uptime-check.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check production
+        env:
+          PLATFORM_FEE_TREASURY: ${{ vars.PLATFORM_FEE_TREASURY }}
+        run: node scripts/uptime-check.mjs

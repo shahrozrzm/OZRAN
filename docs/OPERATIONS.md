@@ -23,8 +23,16 @@ Checked at commit `da0e780` (2026-12-10). Facts come from the read-only producti
 
 - **Built in, but inactive:** the first occurrence of each server error is emailed to `ADMIN_EMAILS` (`src/lib/server/errors.ts`). This needs `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_EMAILS`, and **none is set**.
 - **Health endpoint:** `/api/status` reports the database, RPC and market providers.
+- **Uptime monitor (live since 2026-12-10):** the workflow `.github/workflows/uptime-monitor.yml` runs every 15 minutes, using `scripts/uptime-check.mjs` (GET requests only, no secrets).
+  - **A run fails when:**
+    - the home page or trade page does not return 200;
+    - the database, storage or either RPC is down;
+    - the live swap-fee treasury differs from `PLATFORM_FEE_TREASURY`.
+  - Before failing, it re-checks once after 60 s to rule out a short blip.
+  - **Warnings only:** an outage at a market-data provider, or a Mainnet treasury below the rent-exempt minimum.
+  - GitHub emails failed scheduled runs. Check GitHub → Settings → Notifications → Actions.
 - **To do (owner):**
-  1. Add an external uptime monitor that calls `/api/status` every 1–5 minutes and alerts by email or phone.
+  1. Optional: a second, external pinger (phone alerts) on `/api/status`.
   2. Watch errors in Cloudflare dashboard → Workers → ozran → Logs / Observability.
   3. Set up Resend once a domain exists.
   4. Watch the treasury balance on the admin Revenue tab.
