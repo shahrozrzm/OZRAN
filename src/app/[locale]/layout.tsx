@@ -8,7 +8,7 @@ import { Providers } from "@/components/providers";
 import { publicEnv } from "@/lib/env";
 import { SOCIAL } from "@/lib/roadmap";
 import "../globals.css";
-import { PREFS_BOOT_SCRIPT, TRUSTED_TYPES_BOOT_SCRIPT } from "@/lib/prefs-boot";
+import { PREFS_BOOT_SCRIPT } from "@/lib/prefs-boot";
 // Each route-group layout adds the messages its client components need (see src/i18n/client-messages.ts).
 import { pickMessages, SHELL_NAMESPACES } from "@/i18n/client-messages";
 
@@ -62,8 +62,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${arabic.variable}`}>
       <head>
-        {/* Trusted Types default policy: only same-origin script URLs (static script, must come first). */}
-        <script dangerouslySetInnerHTML={{ __html: TRUSTED_TYPES_BOOT_SCRIPT }} />
         {/* Applies the saved visual style before paint (static script, reads only this site's localStorage). */}
         <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT_SCRIPT }} />
       </head>

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { cspReportToError } from "@/lib/server/csp-report";
+import { cspReportToError, isOwnChunkReport } from "@/lib/server/csp-report";
 
 const recorded = vi.hoisted(() => [] as { source: string; message: string; path?: string | null }[]);
 vi.mock("@/lib/server/errors", () => ({ recordError: vi.fn(async (e: { source: string; message: string; path?: string | null }) => { recorded.push(e); }) }));
@@ -17,6 +17,20 @@ const tt = {
 };
 
 describe("CSP report parsing", () => {
+  it("drops only Next.js's own chunk loads (same origin, /_next/static/, script src)", () => {
+    const chunk = (sample: string, extra: object = {}) => ({ documentURL: `${SITE}/fa/app/trade`, effectiveDirective: "require-trusted-types-for", sample, ...extra });
+    expect(isOwnChunkReport(chunk(`HTMLScriptElement src|${SITE}/_next/static/chunks/0a1b.js`))).toBe(true);
+    expect(isOwnChunkReport(chunk("HTMLScriptElement src|/_next/static/chunks/0a1b.js"))).toBe(true);
+    expect(isOwnChunkReport(chunk("HTMLScriptElement src|https://evil.example/_next/static/chunks/x.js"))).toBe(false);
+    expect(isOwnChunkReport(chunk(`HTMLScriptElement src|${SITE}/api/x.js`))).toBe(false);
+    expect(isOwnChunkReport(chunk(`HTMLScriptElement src|${SITE}/_next/static/x.js?cb=1`))).toBe(false);
+    expect(isOwnChunkReport(chunk(`Element innerHTML|${SITE}/_next/static/chunks/0a1b.js`))).toBe(false);
+    expect(isOwnChunkReport(chunk(`HTMLScriptElement src|${SITE}/_next/static/x.js`, { effectiveDirective: "script-src-elem" }))).toBe(false);
+    expect(isOwnChunkReport(chunk("HTMLScriptElement src|/_next/static/x.js", { documentURL: "" }))).toBe(false);
+    const own = { type: "csp-violation", body: chunk(`HTMLScriptElement src|${SITE}/_next/static/chunks/0a1b.js`) };
+    expect(cspReportToError([own, tt])).toHaveLength(1);
+  });
+
   it("keeps directive, sink name, script path and page path only (Reporting API format)", () => {
     const [e] = cspReportToError([tt, { type: "deprecation", body: {} }]);
     expect(e.message).toBe("CSP report-only: require-trusted-types-for trusted-types-sink at Element innerHTML (/_next/static/chunks/abc123.js:42)");

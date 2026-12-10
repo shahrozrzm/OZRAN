@@ -11,6 +11,26 @@ function urlPath(v: string): string {
 }
 
 /**
+ * Next.js loads its own code chunks by assigning `script.src`, and without a Trusted Types policy every page reports
+ * that (report-only). Those reports say nothing: same origin, under /_next/static/. They are dropped here instead of
+ * being approved by a browser-side default policy, because that policy broke client-side navigation in Firefox
+ * (docs/CSP_PLAN.md). Any other script URL, and every HTML or script sink, is still recorded.
+ */
+export function isOwnChunkReport(r: Record<string, unknown>): boolean {
+  const directive = str(r.effectiveDirective || r["effective-directive"] || r["violated-directive"], 60).split(" ")[0];
+  if (directive !== "require-trusted-types-for") return false;
+  const sample = str(r.sample ?? r["script-sample"], 500);
+  const bar = sample.indexOf("|");
+  if (bar < 0 || sample.slice(0, bar).trim() !== "HTMLScriptElement src") return false;
+  const doc = str(r.documentURL ?? r["document-uri"], 500);
+  try {
+    const base = new URL(doc);
+    const u = new URL(sample.slice(bar + 1).trim(), base);
+    return u.origin === base.origin && u.pathname.startsWith("/_next/static/") && !u.search && !u.hash;
+  } catch { return false; }
+}
+
+/**
  * Turns a CSP report into error-log entries. Accepts the legacy `report-uri` body ({"csp-report": {...}}) and the
  * Reporting API body ([{type: "csp-violation", body: {...}}]). The script sample is never stored: for Trusted Types
  * only the sink name before "|" is kept (e.g. "Element innerHTML"), because the rest can contain page content.
@@ -19,7 +39,7 @@ export function cspReportToError(body: unknown): Out[] {
   const raw: Record<string, unknown>[] = Array.isArray(body)
     ? body.filter((r) => rec(r).type === "csp-violation").map((r) => rec(rec(r).body))
     : rec(body)["csp-report"] ? [rec(rec(body)["csp-report"])] : [];
-  return raw.map((r) => {
+  return raw.filter((r) => !isOwnChunkReport(r)).map((r) => {
     const directive = str(r.effectiveDirective || r["effective-directive"] || r["violated-directive"], 60).split(" ")[0] || "unknown";
     const blocked = urlPath(str(r.blockedURL ?? r["blocked-uri"], 500));
     const sample = str(r.sample ?? r["script-sample"], 200);

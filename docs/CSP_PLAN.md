@@ -16,12 +16,25 @@ Status: **option A chosen by the owner on 2026-12-10. Steps 1–2 are live:**
 
 **Fixes:**
 
-- A Trusted Types **default policy** (`TRUSTED_TYPES_BOOT_SCRIPT` in `src/lib/prefs-boot.ts`, first script in `<head>`).
+- ~~A Trusted Types **default policy** (`TRUSTED_TYPES_BOOT_SCRIPT` in `src/lib/prefs-boot.ts`, first script in `<head>`).~~ Removed, see the correction below.
   - It approves script URLs on OZRAN's own origin only, and rejects every other origin, `data:` and `javascript:`.
   - HTML and script strings get no default conversion, so they stay reported.
 - `z.config({ jitless: true })` in the browser. Eval is already forbidden by the CSP, so Zod never used its compiled mode anyway.
 
 **After the fixes:** 0 violations on all 12 pages (local production build), wallet modal included.
+
+**Correction (2026-12-10, later the same day): the default policy was removed.**
+
+- The Firefox job of the browser matrix failed on every run from 7f499d2 (the commit that added the policy) on:
+  after signing in through the Phantom app, the page never moved on (`router.replace` did nothing, no page error).
+- Evidence, run 48599185194 on a throwaway branch, Firefox only, same test: with the policy it fails; without the
+  policy it passes; without the Zod change (policy kept) it still fails. Run 48599930680 logged the browser console:
+  no error, no failed request.
+- So the policy broke client-side navigation in Firefox for real users. It is removed; Zod stays jitless.
+- Instead, the report endpoint drops the one harmless report class the policy existed for
+  (`isOwnChunkReport` in `src/lib/server/csp-report.ts`): Trusted Types, sink `HTMLScriptElement src`, a URL on the
+  page's own origin under `/_next/static/`, with no query or fragment. Every other report is still recorded.
+- Lesson recorded: a change to scripts in `<head>` must wait for the browser matrix, not only the Chromium checks.
 
 A failed chunk load makes React re-render the root layout. That would report `TrustedHTML` for React's own `<script>` creation.
 
