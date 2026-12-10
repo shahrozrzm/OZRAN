@@ -206,7 +206,7 @@ None open.
 | R-3 | CSP hardening: plan in `docs/CSP_PLAN.md` (recommended: Trusted Types, Report-Only first; nonce CSP later only if dynamic rendering is accepted) | Small (A) / medium-large (B) | M-5; option A steps 1–2 **done** |
 | R-4 | `renounce_guardian` in the launchpad (needs a redeploy and a new audit scope) | Small program change | **Done** |
 | R-5 | A Devnet rehearsal workflow for Squads: create a multisig and move the **Devnet** upgrade authority to it, then upgrade once through a proposal | Medium | H-3 |
-| R-6 | Copy-trading bot upgrade (separate plan, as agreed earlier) | Large | Product |
+| R-6 | Copy-trading bot upgrade: plan in `docs/COPY_BOT_UPGRADE_PLAN.md` (stages A–D) | Large | Product |
 
 ---
 

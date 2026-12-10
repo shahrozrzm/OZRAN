@@ -1,0 +1,123 @@
+# Copy-trading bot upgrade: plan
+
+- **Status:** plan only, nothing changed. Written 2026-12-10, based on the code at `350d519`. Waiting for the owner's decisions (§6).
+- **Rules that do not change:**
+  - non-custodial, with a per-user vault;
+  - the executor can only swap inside the user's vault, within on-chain limits;
+  - the owner can always withdraw, pause or revoke;
+  - every signal runs at most once;
+  - **Mainnet automation stays refused in code** (`MAINNET_AUTOMATION_ALLOWED = false`) until the independent audit, legal review and Squads authority are done.
+
+## 1. What exists today (with evidence)
+
+| Part | State |
+|---|---|
+| Manual copy: signals from a leader's swaps, user signs each copy | Live on Mainnet and Devnet |
+| Paper mode, leader track record | Live |
+| Swig automation (buys only) | Built and tested in LiteSVM with real Swig. Not sent on a live cluster |
+| OZRAN trading vault (buys **and** sells, on-chain limits, per-signal receipt) | Devnet program `5PTATNYp…`. Live server executor run: 15/15 PASS (run 48505952288) |
+| Executor in production | **Off**: `COPY_AUTOMATION_NETWORKS` and `SWIG_EXECUTOR_KEY` are not set |
+
+## 2. Gaps found
+
+| # | Gap | Effect today |
+|---|---|---|
+| G1 | **Slow signals.** The job runs once a minute and polls `getSignaturesForAddress` for each leader | A copy lags the leader by 1–2 minutes. The program refuses signals older than 120 s, so some copies are **missed** entirely, and the entry price is worse on fast-moving tokens |
+| G2 | **Thin safety filters.** Checks today: no mint or freeze authority, price impact, age of the signal | No minimum liquidity, no "can this token be sold?" check (honeypot), no block-list, no minimum pool age |
+| G3 | **Exits only follow the leader.** Sells copy the leader's sold share. The only extra protection is a sell floor | No stop-loss or take-profit. If the leader never sells, or sells into a token that has already collapsed, the follower holds |
+| G4 | **No account-level risk limits** beyond the daily SOL cap | No daily loss limit, no maximum open positions, no automatic pause after repeated failures |
+| G5 | **No OZRAN fee on automated trades**, and OZRAN pays the network fees | Not sustainable on Mainnet. The manual pool/Jupiter trades already charge 0.3 % |
+| G6 | **The vault program only knows Raydium CPMM** (Devnet) | It cannot route through Jupiter, so it cannot reach most Mainnet liquidity |
+| G7 | **Executor operations:** one hot key, no balance alert, no rotation runbook | A drained or stolen executor key stops all automation. The limits cap the damage, but nobody is told |
+| G8 | **User feedback:** no notification for each automated trade, no P&L per leader on the vault card | Users do not see what the bot did until they open the page |
+
+## 3. What gets built, in stages
+
+Every stage is a separate set of small commits, with tests and docs. Each stage runs on Devnet first. Stages A and B need **no program change**.
+
+### Stage A: faster and safer (server only, Devnet)
+
+1. **Webhook signals (G1).** A Helius webhook on the followed leader addresses calls `POST /api/copy-trade/hook` when a leader trades.
+   - The endpoint checks a shared secret (`HELIUS_WEBHOOK_SECRET`, a new GitHub secret set by the owner).
+   - It never trusts the webhook body: it reads the transaction again from RPC and runs the same parser and the same rules as today.
+   - The per-minute job stays as a fallback.
+   - Target: copy within about 5–15 s.
+   - Test: replaying the same webhook twice copies once (existing DB claim plus on-chain receipt).
+2. **Safety filters (G2):**
+   - **minimum pool liquidity** (default 5 SOL on Mainnet; configurable, never below the default);
+   - **sell-route check before buying:** quote the reverse trade and skip the token if it cannot be sold, or if the round trip loses more than X %;
+   - **minimum pool age** (default 10 min);
+   - an **admin block-list** of mints and leaders.
+   - Each skip is recorded with its reason and shown to the user.
+3. **Account risk limits (G4):**
+   - maximum open positions per vault (default 5);
+   - daily realised-loss limit: pause automation when today's losses pass X % of the deposit;
+   - automatic pause after 3 failed executions in a row.
+   - All are server-side, on top of the on-chain caps, which remain the hard limit.
+4. **Notifications (G8):**
+   - a web push and an in-app notification for each automated buy, sell, skip-with-reason and auto-pause (users opt in; the existing push system);
+   - P&L per leader on the vault card.
+5. **Executor operations (G7):**
+   - the uptime monitor also alerts when the executor balance falls under 0.05 SOL;
+   - a runbook for rotating the executor key (new key → `set_executor` prompt for users → old key revoked);
+   - a separate executor key per network.
+
+### Stage B: exits (server only, Devnet)
+
+6. **Take-profit and stop-loss per position (G3).** The user chooses, for example, TP +50 %, SL −30 %, and an optional trailing stop.
+   - The executor checks automated positions every run and sells when a level is hit.
+   - **Program limit:** today `execute_sell` needs a leader signal, and the receipt is keyed on it. Two ways:
+     - (a) a program change: a `self_exit` signal kind, still with an on-chain receipt and the same floor and limits;
+     - (b) no program change: TP/SL sells only notify the user, who sells with one click.
+   - **Recommendation:** (b) first, then (a) in stage C, so it is covered by the audit.
+
+### Stage C: program changes (Devnet, then audit)
+
+7. **OZRAN fee on automated trades (G5).**
+   - Add `fee_bps` to the vault config, capped on-chain (for example 1 %).
+   - `execute_buy`/`execute_sell` transfer the fee to the fixed treasury in the same instruction.
+   - The user sees it before enabling, and it can never exceed the cap.
+   - It can also cover the executor's network fees.
+8. **Self-exit signal** for TP/SL (from step 6a).
+9. **Jupiter route (G6).**
+   - Add Jupiter to the config's allowed swap programs.
+   - The existing fence (output must arrive in the vault, `min_out`, no spending above `amount_in`) applies unchanged.
+   - Tests against a Mainnet fork (LiteSVM with Jupiter and real pools), never against real Mainnet.
+10. Re-run the 1,500+ account-substitution and hostile-route tests for every new instruction.
+11. Redeploy on Devnet, run the live executor evidence again, and verify the build.
+
+### Stage D: Mainnet (only after all of these)
+
+- Independent audit of the vault program **and** the executor service (`docs/AUDIT_PACKAGE.md`).
+- Squads 2-of-3 as upgrade authority and config admin.
+- Legal review: automated trading for users may be regulated where you operate.
+- A reviewed commit that changes `MAINNET_AUTOMATION_ALLOWED`.
+- **Closed beta:** your own wallet first, then a few invited users. Low caps (for example 0.1 SOL a trade, 0.5 SOL a day), with every trade checked and recorded in `docs/EVIDENCE.md`.
+
+## 4. Estimates (rough)
+
+| Stage | Size | Needs from the owner |
+|---|---|---|
+| A | about 3–5 working sessions | Helius webhook secret (GitHub secret), decisions in §6 |
+| B (option b) | about 1–2 sessions | TP/SL defaults |
+| C | about 4–6 sessions, plus a Devnet redeploy | Fee level and cap |
+| D | weeks; mostly the audit and legal timeline | Audit firm, lawyer, Squads signers |
+
+Running costs added:
+- Helius webhooks are included in the paid Helius plans; the free plan limits the number of addresses.
+- The executor needs a small SOL balance for network fees.
+
+## 5. Risks stated plainly
+
+- Copy trading copies the leader's risk. No filter makes a token safe, and the UI must keep saying so.
+- A stolen executor key can still spend up to each user's on-chain cap per window into a route it chooses, within the fence. Revocation and low caps are the real protection.
+- Faster copying (webhooks) adds a public endpoint. It is authenticated, rate-limited and never trusted for data, because every transaction is re-read from RPC.
+- TP/SL executed by the server depends on the server running. The on-chain sell floor still protects the worst case.
+
+## 6. Decisions needed
+
+1. Approve stage A (server only, Devnet)?
+2. TP/SL: (b) notify-and-one-click first (recommended), or go straight to (a), the program change?
+3. Fee on automated trades: what level (suggested 0.3 %, the same as manual trades) and what on-chain cap (suggested 1 %)?
+4. Defaults: minimum liquidity 5 SOL; minimum pool age 10 min; maximum 5 open positions; pause at a 20 % daily loss; 3 failures → pause.
+5. Should the production executor be switched on for **Devnet only** after stage A, so you can try it on the live site with Devnet SOL?
