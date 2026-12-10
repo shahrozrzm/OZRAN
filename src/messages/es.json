@@ -2053,7 +2053,8 @@
       "reports": "Informes",
       "audit": "Registro de auditoría",
       "revenue": "Ingresos",
-      "errors": "Errores"
+      "errors": "Errores",
+      "copyBlocks": "Bloqueos de copia"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -2269,6 +2270,23 @@
       "reopen": "Reabrir",
       "resolvedToast": "Marcado como resuelto",
       "reopened": "Reabierto"
+    },
+    "copyBlocks": {
+      "note": "El bot de copy trading nunca compra un token de esta lista ni copia compras de un líder de esta lista. Vender nunca se bloquea, así que siempre se puede salir.",
+      "kind": "Tipo",
+      "kindMint": "Token",
+      "kindLeader": "Líder",
+      "network": "Red",
+      "allNetworks": "Todas las redes",
+      "address": "Dirección",
+      "reason": "Motivo",
+      "date": "Añadido",
+      "add": "Bloquear",
+      "added": "Añadido a la lista de bloqueo",
+      "removed": "Eliminado de la lista de bloqueo",
+      "remove": "Eliminar",
+      "confirmRemove": "¿Eliminar {value} de la lista de bloqueo?",
+      "none": "La lista de bloqueo está vacía"
     }
   },
   "analytics": {
@@ -3056,7 +3074,12 @@
         "impact": "Omitida: impacto por encima de tu límite",
         "noQuote": "Omitida: sin cotización o liquidez fiable",
         "nothingToSell": "Omitida: no tienes este token",
-        "dismissed": "Descartada"
+        "dismissed": "Descartada",
+        "lowLiquidity": "Omitido: la liquidez del pool es demasiado baja",
+        "newPool": "Omitido: el pool tiene menos de 10 minutos",
+        "roundTrip": "Omitido: comprar y revender perdería demasiado",
+        "blockedMint": "Omitido: este token está en la lista de bloqueo",
+        "blockedLeader": "Omitido: este líder está en la lista de bloqueo"
       },
       "mode": "Modo",
       "modePaper": "Simulado (sin dinero real)",

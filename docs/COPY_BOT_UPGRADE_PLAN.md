@@ -121,3 +121,46 @@ Running costs added:
 3. Fee on automated trades: what level (suggested 0.3 %, the same as manual trades) and what on-chain cap (suggested 1 %)?
 4. Defaults: minimum liquidity 5 SOL; minimum pool age 10 min; maximum 5 open positions; pause at a 20 % daily loss; 3 failures → pause.
 5. Should the production executor be switched on for **Devnet only** after stage A, so you can try it on the live site with Devnet SOL?
+
+## 7. Decisions taken (owner, 2026-12-10)
+
+All five recommendations approved: stage A on Devnet; TP/SL option (b); fee 0.3 % with a 1 % on-chain cap (stage C);
+the defaults in decision 4; the production executor switched on for Devnet only after stage A.
+
+## 8. Progress log
+
+### A1 step 1: pre-buy screens and block-list (done)
+
+What it does (buys only; sells are never screened or blocked, so a user can always exit):
+
+| Screen | Rule | Skip reason |
+|---|---|---|
+| Block-list | the leader or the token is on the admin block-list (all networks or this one) | `blockedLeader`, `blockedMint` |
+| Liquidity | SOL side of the pool ≥ 5 SOL on Mainnet, ≥ 0.5 SOL on Devnet (test pools are small) | `lowLiquidity` |
+| Pool age | the pool's `open_time` is at least 10 minutes ago | `newPool` |
+| Round trip | buying and selling straight back would lose more than 10 % | `roundTrip` |
+
+On a constant-product pool the price impact of a buy and an immediate sell cancels out, so the round trip measures the
+pool's fees (trade fee plus creator fee on both legs). Price impact itself stays covered by the existing impact screen.
+
+Files:
+- `src/lib/copy-trade/screens.ts` (new): `SCREEN_DEFAULTS`, `roundTripLossBps`, `screenPool`, `blockedReason`.
+- `prisma/schema.prisma` + `prisma/migrations/20261210164125_copy_block/` (new table `CopyBlock`, additive).
+- `src/app/api/admin/copy-blocks/route.ts`, `src/app/api/admin/copy-blocks/[id]/route.ts` (new): list, add, remove;
+  permission `admin.settings.manage`; every change is in the audit log.
+- `src/components/admin/copy-blocks.tsx` (new), `src/components/admin/admin-center.tsx`: admin tab "Copy block-list".
+- `src/lib/vault/executor.ts`, `src/lib/swig/executor.ts`: block-list before the claim is used, pool screens after the
+  pool is read; the skip is recorded once in `CopyExecution` (the replay guard is unchanged).
+- `src/components/trade/vault-automation.tsx`, `src/components/trade/copy-automation.tsx`: skip reasons are now
+  translated in the history list (they were shown as raw codes).
+- `src/messages/*.json` (6 locales), `scripts/gen-openapi.ts`, `src/openapi/openapi.json`.
+- Tests: `tests/unit/copy-screens.test.ts` (9), `tests/integration/copy-blocks.db.test.ts` (4),
+  `tests/integration/vault-executor-screens.db.test.ts` (4). Mutation check: with the two executor hooks removed,
+  all 4 executor tests fail.
+
+Limitations:
+- Mainnet buys go through Jupiter, which returns a route, not a pool; the pool screens apply to the Devnet CPMM route
+  only. Mainnet automation stays off (`MAINNET_AUTOMATION_ALLOWED = false`) and needs this closed before stage D.
+- A pool whose creator set `open_time` in the past passes the age screen; the liquidity and round-trip screens still apply.
+- Screens are server-side checks. The on-chain limits (caps, sell floor, mint rules, fence) are unchanged and remain the
+  protection that holds if the server is wrong.

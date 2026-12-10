@@ -2053,7 +2053,8 @@
       "reports": "报表",
       "audit": "审计日志",
       "revenue": "收入",
-      "errors": "错误"
+      "errors": "错误",
+      "copyBlocks": "跟单屏蔽列表"
     },
     "exportCsv": "导出 CSV",
     "pageOf": "第 {page} 页，共 {pages} 页",
@@ -2269,6 +2270,23 @@
       "reopen": "重新打开",
       "resolvedToast": "已标记为已解决",
       "reopened": "已重新打开"
+    },
+    "copyBlocks": {
+      "note": "跟单机器人绝不买入此列表中的代币，也不跟随此列表中交易员的买入。卖出永不屏蔽，用户随时可以退出。",
+      "kind": "类型",
+      "kindMint": "代币",
+      "kindLeader": "交易员",
+      "network": "网络",
+      "allNetworks": "所有网络",
+      "address": "地址",
+      "reason": "原因",
+      "date": "添加时间",
+      "add": "屏蔽",
+      "added": "已加入屏蔽列表",
+      "removed": "已从屏蔽列表移除",
+      "remove": "移除",
+      "confirmRemove": "将 {value} 从屏蔽列表移除？",
+      "none": "屏蔽列表为空"
     }
   },
   "analytics": {
@@ -3056,7 +3074,12 @@
         "impact": "已跳过：价格影响超过上限",
         "noQuote": "已跳过：无可靠报价或流动性",
         "nothingToSell": "已跳过：你未持有该代币",
-        "dismissed": "已忽略"
+        "dismissed": "已忽略",
+        "lowLiquidity": "已跳过：池子流动性过低",
+        "newPool": "已跳过：池子创建不足 10 分钟",
+        "roundTrip": "已跳过：买入再卖出损失过大",
+        "blockedMint": "已跳过：该代币在屏蔽列表中",
+        "blockedLeader": "已跳过：该交易员在屏蔽列表中"
       },
       "mode": "模式",
       "modePaper": "模拟（无真实资金）",

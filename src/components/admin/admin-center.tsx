@@ -14,6 +14,7 @@ import { AdminProjects } from "./projects";
 import { AdminReports } from "./reports";
 import { AdminAudit } from "./audit";
 import { AdminErrors } from "./errors";
+import { AdminCopyBlocks } from "./copy-blocks";
 
 const TABS = [
   { key: "overview", perm: "admin.access", C: AdminOverview },
@@ -25,6 +26,7 @@ const TABS = [
   { key: "reports", perm: "admin.reports.view", C: AdminReports },
   { key: "audit", perm: "admin.audit.view", C: AdminAudit },
   { key: "errors", perm: "admin.audit.view", C: AdminErrors },
+  { key: "copyBlocks", perm: "admin.settings.manage", C: AdminCopyBlocks },
 ] as const;
 
 /** Tabs are hidden without the matching permission; every API behind them enforces the same permission server-side. */

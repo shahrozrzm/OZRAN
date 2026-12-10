@@ -643,6 +643,20 @@ model CopyAutomation {
   @@index([enabled, network])
 }
 
+/// Admin block-list for automated copy trading: a listed leader or token is never bought by the executor
+/// (sells are never blocked). network null = all networks.
+model CopyBlock {
+  id          String   @id @default(cuid())
+  kind        String   @db.VarChar(8) // "leader" | "mint"
+  value       String   @db.VarChar(64)
+  network     String?  @db.VarChar(8)
+  reason      String   @db.VarChar(200)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@unique([kind, value])
+}
+
 enum CopyExecutionStatus {
   PENDING
   SKIPPED

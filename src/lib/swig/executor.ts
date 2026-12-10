@@ -25,6 +25,7 @@ import { rpc } from "@/lib/server/rpc";
 import { leaderSignals } from "@/lib/copy-trade/signals";
 import { DEFAULT_BOT, screenQuote } from "@/lib/copy-trade/bot";
 import { CPMM, buildSwapIxs, findSolPools, quoteExactIn } from "@/lib/solana/cpmm";
+import { blockedReason, screenPool } from "@/lib/copy-trade/screens";
 import { jupQuoteCompact, jupSwapInstructions, type JupIx } from "@/lib/trade/jupiter";
 import { automationNetworks, executorKeypair } from "./config";
 import { loadSwig } from "./load";
@@ -111,13 +112,16 @@ async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf:
   let spent = spentAgg._sum.lamports ?? 0n;
   const nowSec = Math.floor(nowMs / 1000);
   const enabledAtSec = Math.floor((a.enabledAt ?? a.updatedAt).getTime() / 1000);
+  const blocks = await db.copyBlock.findMany({ select: { kind: true, value: true, network: true } });
 
   for (const f of follows) {
     if (out.sent >= MAX_SENDS_PER_AUTOMATION) break;
     const signals = [...(await signalsOf(f.address))].reverse(); // oldest first (copy: the cached list is shared)
     for (const sig of signals) {
       if (out.sent >= MAX_SENDS_PER_AUTOMATION) break;
-      const plan = planBuy({ signal: sig, follow: f, automation: { maxTradeLamports: a.maxTradeLamports, dailyCapLamports: cap, enabledAtSec }, spentInWindowLamports: spent, nowSec });
+      const planned = planBuy({ signal: sig, follow: f, automation: { maxTradeLamports: a.maxTradeLamports, dailyCapLamports: cap, enabledAtSec }, spentInWindowLamports: spent, nowSec });
+      const blocked = "skip" in planned ? null : blockedReason(blocks, network, f.address, sig.mint);
+      const plan = blocked ? { skip: blocked } : planned;
       if ("skip" in plan && (plan.skip === "side" || plan.skip === "stale" || plan.skip === "beforeStart" || plan.skip === "sameMint")) continue; // not recorded: not a candidate
       // Replay guard: one row per (automation, signal). A second run, or a concurrent one, cannot claim it again.
       const claimed = await db.copyExecution.create({
@@ -129,7 +133,7 @@ async function runOne(a: CopyAutomation, key: Keypair, nowMs: number, signalsOf:
         out.skipped++; continue;
       }
       spent += plan.lamports;
-      const r = await executeBuy({ network, swig, key, wallet, mint: sig.mint, lamports: plan.lamports, slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps })
+      const r = await executeBuy({ network, swig, key, wallet, mint: sig.mint, lamports: plan.lamports, slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps, nowSec })
         .catch((e: Error) => ({ status: "FAILED" as const, reason: e.message }));
       if (r.status !== "SENT") spent -= plan.lamports;
       await db.copyExecution.update({
@@ -199,7 +203,7 @@ async function executeBuy(p: BuyArgs & { swig: NonNullable<Awaited<ReturnType<ty
   return { status: "SENT", signature };
 }
 
-type BuyArgs = { network: NetworkId; wallet: PublicKey; mint: string; lamports: bigint; slippageBps: number; maxImpactBps: number };
+type BuyArgs = { network: NetworkId; wallet: PublicKey; mint: string; lamports: bigint; slippageBps: number; maxImpactBps: number; nowSec: number };
 type Route = { ixs: TransactionInstruction[]; swap: TransactionInstruction; alts: AddressLookupTableAccount[]; cuLimit: number; minOut: bigint };
 type Skip = { status: "SKIPPED" | "FAILED"; reason: string };
 const impactSkip = (pct: number | null, maxImpactBps: number) => screenQuote({ priceImpactPct: pct }, { ...DEFAULT_BOT, maxImpactPct: maxImpactBps / 100 });
@@ -230,6 +234,8 @@ async function cpmmRoute(p: BuyArgs): Promise<Route | Skip> {
   const connection = new Connection(rpcUrlFor(p.network), "confirmed");
   const [pool] = await findSolPools(connection, new PublicKey(p.mint), "devnet").catch(() => []);
   if (!pool) return { status: "SKIPPED", reason: "noPool" };
+  const screened = screenPool(pool, p.lamports, p.network, p.nowSec);
+  if (screened) return { status: "SKIPPED", reason: screened };
   const q = quoteExactIn(pool, "buy", p.lamports, p.slippageBps);
   if (!q) return { status: "SKIPPED", reason: "noQuote" };
   const skip = impactSkip(q.priceImpactPct, p.maxImpactBps);

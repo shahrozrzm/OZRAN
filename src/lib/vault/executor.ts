@@ -18,6 +18,7 @@ import type { leaderSignals } from "@/lib/copy-trade/signals";
 import { DEFAULT_BOT, screenQuote } from "@/lib/copy-trade/bot";
 import { CPMM, buildSwapIxs, findSolPools, quoteExactIn, type PoolState } from "@/lib/solana/cpmm";
 import { planBuy } from "@/lib/swig/plan";
+import { blockedReason, screenPool } from "@/lib/copy-trade/screens";
 import { buildExecuteBuy, buildExecuteSell, signalId, vaultAta, vaultContext, type VaultContext } from "./program";
 import { loadPosition, loadVault } from "./server";
 import { VAULT_MAX_SIGNAL_AGE_SEC, checkVault, planSell, sellAmount } from "./plan";
@@ -62,6 +63,8 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
   });
   let spent = agg._sum.lamports ?? 0n;
   const enabledAtSec = Math.floor((a.enabledAt ?? a.updatedAt).getTime() / 1000);
+  // Admin block-list (stage A): listed leaders and tokens are never bought. Sells are never blocked.
+  const blocks = await db.copyBlock.findMany({ select: { kind: true, value: true, network: true } });
 
   for (const f of follows) {
     if (out.sent >= MAX_SENDS) break;
@@ -73,7 +76,8 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
       if (sig.side === "buy") {
         const p = planBuy({ signal: sig, follow: f, automation: { maxTradeLamports: check.maxBuyLamports < a.maxTradeLamports ? check.maxBuyLamports : a.maxTradeLamports, dailyCapLamports: cap, enabledAtSec }, spentInWindowLamports: spent, nowSec });
         if ("skip" in p && p.skip === "sameMint") continue;
-        plan = "skip" in p ? { side: "buy", skip: p.skip } : { side: "buy", lamports: p.lamports };
+        const blocked = blockedReason(blocks, network, f.address, sig.mint);
+        plan = blocked ? { side: "buy", skip: blocked } : "skip" in p ? { side: "buy", skip: p.skip } : { side: "buy", lamports: p.lamports };
       } else {
         const pos = await loadPosition(network, c.vault, new PublicKey(sig.mint));
         const p = planSell({ signal: sig, copySells: f.copySells, allowSells: check.allowSells, enabledAtSec, nowSec, positionAmount: pos?.amount ?? null });
@@ -89,7 +93,7 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
         out.skipped++; continue;
       }
       if (plan.side === "buy") spent += lamports;
-      const args = { network, c, key, mint: new PublicKey(sig.mint), signature: sig.signature, signalTs: BigInt(sig.blockTime), slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps };
+      const args = { network, c, key, mint: new PublicKey(sig.mint), signature: sig.signature, signalTs: BigInt(sig.blockTime), slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps, nowSec };
       const r: Outcome = await (plan.side === "buy" ? vaultBuy({ ...args, lamports }) : vaultSell({ ...args, shareBps: plan.shareBps }))
         .catch((e: Error) => ({ status: isTransientRpcError(e) ? ("RETRY" as const) : ("FAILED" as const), reason: e.message }));
       if (r.status !== "SENT" && plan.side === "buy") spent -= lamports;
@@ -107,7 +111,7 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
   return out;
 }
 
-type Args = { network: NetworkId; c: VaultContext; key: Keypair; mint: PublicKey; signature: string; signalTs: bigint; slippageBps: number; maxImpactBps: number };
+type Args = { network: NetworkId; c: VaultContext; key: Keypair; mint: PublicKey; signature: string; signalTs: bigint; slippageBps: number; maxImpactBps: number; nowSec: number };
 
 async function pool(network: NetworkId, mint: PublicKey): Promise<PoolState | null> {
   const connection = new Connection(rpcUrlFor(network), "confirmed");
@@ -133,6 +137,8 @@ async function vaultBuy(p: Args & { lamports: bigint }): Promise<Result> {
   if (info.freezeAuthority) return { status: "SKIPPED", reason: "freezeAuthority" };
   const state = await pool(p.network, p.mint);
   if (!state) return { status: "SKIPPED", reason: "noPool" };
+  const screened = screenPool(state, p.lamports, p.network, p.nowSec);
+  if (screened) return { status: "SKIPPED", reason: screened };
   const q = quoteExactIn(state, "buy", p.lamports, p.slippageBps);
   if (!q) return { status: "SKIPPED", reason: "noQuote" };
   const skip = impact(q.priceImpactPct, p.maxImpactBps);

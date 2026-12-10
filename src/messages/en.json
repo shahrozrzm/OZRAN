@@ -2053,7 +2053,8 @@
       "reports": "Reports",
       "audit": "Audit log",
       "revenue": "Revenue",
-      "errors": "Errors"
+      "errors": "Errors",
+      "copyBlocks": "Copy block-list"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -2269,6 +2270,23 @@
       "reopen": "Reopen",
       "resolvedToast": "Marked as resolved",
       "reopened": "Reopened"
+    },
+    "copyBlocks": {
+      "note": "The copy-trading bot never buys a token on this list and never copies a buy from a leader on this list. Selling is never blocked, so users can always exit.",
+      "kind": "Type",
+      "kindMint": "Token",
+      "kindLeader": "Leader",
+      "network": "Network",
+      "allNetworks": "All networks",
+      "address": "Address",
+      "reason": "Reason",
+      "date": "Added",
+      "add": "Block",
+      "added": "Added to the block-list",
+      "removed": "Removed from the block-list",
+      "remove": "Remove",
+      "confirmRemove": "Remove {value} from the block-list?",
+      "none": "The block-list is empty"
     }
   },
   "analytics": {
@@ -3056,7 +3074,12 @@
         "impact": "Skipped: price impact above your limit",
         "noQuote": "Skipped: no reliable quote or liquidity",
         "nothingToSell": "Skipped: you hold none of this token",
-        "dismissed": "Dismissed"
+        "dismissed": "Dismissed",
+        "lowLiquidity": "Skipped: pool liquidity is too low",
+        "newPool": "Skipped: pool is less than 10 minutes old",
+        "roundTrip": "Skipped: buying and selling back would lose too much",
+        "blockedMint": "Skipped: this token is on the block-list",
+        "blockedLeader": "Skipped: this leader is on the block-list"
       },
       "mode": "Mode",
       "modePaper": "Paper (simulated, no real money)",

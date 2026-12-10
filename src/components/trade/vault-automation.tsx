@@ -43,6 +43,7 @@ const MAX_TOKENS_PER_TX = 4;
 export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const t = useTranslations("copyTrade.vault");
   const ta = useTranslations("copyTrade.auto");
+  const tsk = useTranslations("copyTrade.bot.skip");
   const locale = useLocale();
   const wallet = useWallet();
   const { connection } = useConnection();
@@ -229,7 +230,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
                     <span>{x.side === "sell" ? t("sold") : t("bought")}</span>
                     <span>{shortAddress(x.mint)}</span>
                     {x.lamports !== "0" && <span className="tabular">{sol(x.lamports, locale)} SOL</span>}
-                    {x.reason && <span className="text-fg-muted">{x.reason}</span>}
+                    {x.reason && <span className="text-fg-muted">{/^[a-zA-Z]+$/.test(x.reason) && tsk.has(x.reason) ? tsk(x.reason) : x.reason}</span>}
                     {x.signature && <a className="inline-flex items-center gap-1 hover:text-accent" href={explorerUrl("tx", x.signature, network)} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-3" /></a>}
                   </li>
                 ))}
