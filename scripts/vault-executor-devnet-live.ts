@@ -15,7 +15,8 @@
  *  4. The leader sells everything. The job copies the sell; the vault's position closes.
  *  5. Emergency stop: the owner pauses the vault; the job stops the automation and the program refuses any
  *     execution. Then the owner revokes the executor; the program refuses it again.
- *  6. The owner withdraws the vault's SOL; the throwaway keys return their leftover SOL.
+ *  6. The owner withdraws the vault's SOL; the throwaway keys return their leftover SOL. This clean-up (and revoking
+ *     the executor) runs even when a step above fails.
  *
  * Usage (devnet only, local database only):
  *   DATABASE_URL=postgresql://…@localhost/… npx tsx --conditions=react-server scripts/vault-executor-devnet-live.ts <devnetRpcUrl> <ownerKeypairFile>
@@ -80,11 +81,25 @@ async function main() {
     const why = (r.value.logs ?? []).find((l) => /Error Code|already in use|failed/.test(l)) ?? JSON.stringify(r.value.err);
     return r.value.err ? why : null;
   };
+  /** One run of the scheduled job. The public devnet RPC rate-limits bursts; in production the next minute's run
+   *  simply tries again, so here a rate-limited run is retried after a pause. */
+  const job = async () => {
+    for (let i = 1; ; i++) {
+      try {
+        const r = await runCopyAutomation(Date.now());
+        console.log(`      job run: ${JSON.stringify(r)}`);
+        return r;
+      } catch (e) {
+        if (i >= 6 || !/rate limit/i.test((e as Error).message)) throw e;
+        console.log(`      job run hit the RPC rate limit; retrying in ${5 * i}s`);
+        await sleep(5_000 * i);
+      }
+    }
+  };
   /** Runs the scheduled job until the leader's signal has an execution row (signals reach the RPC a few seconds late). */
   const runUntil = async (autoId: string, signal: string) => {
     for (let i = 0; i < 8; i++) {
-      const r = await runCopyAutomation(Date.now());
-      console.log(`      job run: ${JSON.stringify(r, (_, v) => (typeof v === "bigint" ? v.toString() : v))}`);
+      await job();
       const e = await db.copyExecution.findUnique({ where: { automationId_signalSignature: { automationId: autoId, signalSignature: signal } } });
       if (e) return e;
       await sleep(6_000);
@@ -135,6 +150,28 @@ async function main() {
     SystemProgram.transfer({ fromPubkey: owner.publicKey, toPubkey: leader.publicKey, lamports: 50_000_000 }),
   ], [owner]);
 
+  try {
+    await scenario();
+  } finally {
+    // Always: revoke the executor, unpause, withdraw the vault's SOL, return the throwaway keys' SOL.
+    const v = decodeVault((await connection.getAccountInfo(c.vault, "confirmed"))!.data);
+    const fix = [...(v.paused ? [buildSetPaused(c, owner.publicKey, false)] : []), ...(v.executor.equals(PublicKey.default) ? [] : [buildSetExecutor(c, owner.publicKey, PublicKey.default)])];
+    if (fix.length) await step("cleanup: owner revokes the executor", fix, [owner]);
+    const ownerWsol = getAssociatedTokenAddressSync(NATIVE_MINT, owner.publicKey);
+    const vaultWsol = await tokens(c.wsolAta);
+    if (vaultWsol > 0n) await step("owner withdraws all vault SOL", [...buildWithdraw(c, owner.publicKey, NATIVE_MINT, vaultWsol), createCloseAccountInstruction(ownerWsol, owner.publicKey, owner.publicKey)], [owner]);
+    check("the vault holds no SOL after the owner's withdrawal", (await tokens(c.wsolAta)) === 0n);
+    for (const [name, k] of [["executor", executor], ["leader", leader]] as const) {
+      const left = await connection.getBalance(k.publicKey, "confirmed");
+      if (left > 5_000) await step(`${name} returns leftover SOL`, [SystemProgram.transfer({ fromPubkey: k.publicKey, toPubkey: owner.publicKey, lamports: left - 5_000 })], [k]);
+    }
+    console.log(`\nToken ${mint.publicKey.toBase58()}  pool ${pool.toBase58()}`);
+  }
+  console.log(failed ? "\nEXECUTOR RUN FAILED" : "\nEXECUTOR RUN OK");
+  await db.$disconnect();
+  if (failed) process.exit(1);
+
+  async function scenario() {
   // The app's database rows, as the API creates them after the owner signs (src/app/api/copy-trade/automation).
   const user = await db.user.create({ data: {} });
   await db.wallet.create({ data: { address: owner.publicKey.toBase58(), userId: user.id, verifiedAt: new Date() } });
@@ -164,8 +201,7 @@ async function main() {
 
   // 3. Replay protection.
   console.log("\n## Replay");
-  const again = await runCopyAutomation(Date.now());
-  console.log(`      job run: ${JSON.stringify(again)}`);
+  const again = await job();
   const rows = await db.copyExecution.count({ where: { automationId: auto.id, signalSignature: leaderBuy } });
   check("running the job again does not copy the same signal twice", rows === 1 && "runs" in again && again.runs.every((r) => r.sent === 0));
   const replay = await simulateBuy(leaderBuy, mint.publicKey, await poolState());
@@ -186,7 +222,7 @@ async function main() {
   check("the executor's sell is confirmed on devnet with no error", !!sell?.signature && (await waitConfirmed(sell.signature)));
   check("the vault sold its whole position and the SOL came back to the vault", (await tokens(out)) === 0n && (await tokens(c.wsolAta)) > wsolBefore);
   check("the position record is closed", (await connection.getAccountInfo(positionAddress(c.programId, c.vault, mint.publicKey), "confirmed")) === null);
-  await runCopyAutomation(Date.now()); // confirms SENT rows
+  await job(); // confirms SENT rows
   const states = await db.copyExecution.findMany({ where: { automationId: auto.id }, select: { side: true, status: true } });
   console.log(`      rows: ${JSON.stringify(states)}`);
   check("the job marked both executions CONFIRMED after reading the chain", states.length === 2 && states.every((r) => r.status === "CONFIRMED"));
@@ -194,7 +230,7 @@ async function main() {
   // 5. Emergency stop and permission revocation, by the owner.
   console.log("\n## Pause and revoke");
   await step("owner pauses the vault", [buildSetPaused(c, owner.publicKey, true)], [owner]);
-  await runCopyAutomation(Date.now());
+  await job();
   const stopped = await db.copyAutomation.findUniqueOrThrow({ where: { id: auto.id } });
   console.log(`      automation: enabled=${stopped.enabled} lastError=${stopped.lastError}`);
   check("the job stops the automation when the vault is paused", !stopped.enabled && /Stopped/.test(stopped.lastError ?? ""));
@@ -206,18 +242,7 @@ async function main() {
   console.log(`      execute_buy after revoke: ${afterRevoke ?? "ACCEPTED"}`);
   check("the program refuses the revoked executor", afterRevoke !== null);
 
-  // 6. Clean up: the owner withdraws; throwaway keys return their SOL.
-  const ownerWsol = getAssociatedTokenAddressSync(NATIVE_MINT, owner.publicKey);
-  const vaultWsol = await tokens(c.wsolAta);
-  if (vaultWsol > 0n) await step("owner withdraws all vault SOL", [...buildWithdraw(c, owner.publicKey, NATIVE_MINT, vaultWsol), createCloseAccountInstruction(ownerWsol, owner.publicKey, owner.publicKey)], [owner]);
-  check("the vault holds no SOL after the owner's withdrawal", (await tokens(c.wsolAta)) === 0n);
-  for (const [name, k] of [["executor", executor], ["leader", leader]] as const) {
-    const left = await connection.getBalance(k.publicKey, "confirmed");
-    if (left > 5_000) await step(`${name} returns leftover SOL`, [SystemProgram.transfer({ fromPubkey: k.publicKey, toPubkey: owner.publicKey, lamports: left - 5_000 })], [k]);
+  // 6. Clean-up (the finally block above): the owner withdraws; throwaway keys return their SOL.
   }
-  console.log(`\nToken ${mint.publicKey.toBase58()}  pool ${pool.toBase58()}`);
-  console.log(failed ? "\nEXECUTOR RUN FAILED" : "\nEXECUTOR RUN OK");
-  await db.$disconnect();
-  if (failed) process.exit(1);
 }
 main().catch((e) => { console.error(e instanceof Error ? e.stack ?? e.message : e); process.exit(1); });
