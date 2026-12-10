@@ -1,0 +1,46 @@
+name: Production diagnostics (read-only)
+
+# Manual, read-only checks of the production setup, for audits and incident work. Nothing is written:
+# the database session is READ ONLY, and wrangler is only asked to describe the Hyperdrive config.
+# Output holds no secret values: no connection strings, no keys, no user data (counts and fee settings only;
+# fee settings are public on the fees page).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Database (read-only)
+        env:
+          PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          if [ -z "$PRODUCTION_DATABASE_URL" ]; then echo "PRODUCTION_DATABASE_URL not set"; exit 1; fi
+          export PGOPTIONS="-c default_transaction_read_only=on"
+          q() { psql "$PRODUCTION_DATABASE_URL" -v ON_ERROR_STOP=1 -X -q -P pager=off -c "$1"; }
+          echo "== read-only session check (must say on)"; q "SHOW default_transaction_read_only;"
+          echo "== platform fees"; q "SELECT key, network, bps, lamports, treasury, enabled, \"updatedAt\" FROM \"PlatformFee\" ORDER BY key;"
+          echo "== fee changes in the audit log (last 20)"; q "SELECT \"createdAt\", \"targetId\", meta->'after'->>'enabled' AS enabled_after, meta->'after'->>'treasury' AS treasury_after FROM \"AuditLog\" WHERE action = 'admin.fee.updated' ORDER BY \"createdAt\" DESC LIMIT 20;"
+          echo "== migrations"; q "SELECT migration_name, finished_at IS NOT NULL AS applied FROM _prisma_migrations ORDER BY started_at DESC LIMIT 5;"
+          echo "== shared rate limiter in use"; q "SELECT count(*) AS buckets, count(*) FILTER (WHERE \"resetAt\" > now()) AS active FROM \"RateLimitBucket\";"
+          echo "== fee receipts by network"; q "SELECT network, \"feeKey\", count(*), sum(lamports) FROM \"FeeReceipt\" GROUP BY 1,2 ORDER BY 1,2;"
+          echo "== table sizes"; q "SELECT relname, n_live_tup FROM pg_stat_user_tables ORDER BY n_live_tup DESC LIMIT 12;"
+      - name: Hyperdrive caching
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+        run: |
+          id=$(node -e "const s=require('fs').readFileSync('wrangler.jsonc','utf8');console.log(/\"hyperdrive\":\s*\[\{[^}]*\"id\":\s*\"([a-f0-9]+)\"/.exec(s)[1])")
+          # Only the caching settings and the origin host are printed; never the user or password.
+          npx wrangler hyperdrive get "$id" 2>/dev/null | node -e '
+            let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
+              const j=s.slice(s.indexOf("{"));let o;try{o=JSON.parse(j)}catch{console.log("could not parse wrangler output");return}
+              console.log(JSON.stringify({name:o.name,caching:o.caching??"(default: enabled, max_age 60s, stale_while_revalidate 15s)",origin_host:o.origin?.host},null,2))})'
