@@ -221,16 +221,17 @@ Earlier attempts failed, and their causes were fixed:
 
 ---
 
-## Update 4 — items 15 and shared rate limiting (2026-12-10)
+## Update 4 — item 15, shared rate limiting, upload storage (2026-12-10)
 
 | Item | Change | Files | Check | Result |
 |---|---|---|---|---|
 | 15. `bigint-buffer` (4 high advisories) | Replaced the package with a vendored copy of its own pure-JS fallback (`1.1.5-ozran.1`). It has no native addon, so the vulnerable native `toBigIntLE` is gone. Wired in with a direct `file:` dependency plus an `overrides` entry, so `@solana/spl-token` and `@sqds/multisig` resolve to it | `vendor/bigint-buffer/*`, `package.json`, `package-lock.json`, `tests/unit/bigint-buffer.test.ts`, `tests/fixtures/bigint-buffer-1.1.5.json` | 400 conversions recorded from the original package must match; u64 round-trip through `buffer-layout-utils`; a real devnet mint decoded through spl-token (supply 1000000500, correct); `npm audit` | PASS; `npm audit`: 11 moderate, **0 high** |
 | Shared rate limiting (gap F/§7) | The limiter was in memory per Worker instance, so N instances allowed N × the limit. Now stage 1 stays in memory and stage 2 is one atomic upsert in the new Postgres table `RateLimitBucket`. High-volume read prefixes stay per instance; auth, uploads, project creation, swap/DCA/limit building, push, `rpc-send`, `rpc-gpa`, scanners and error reports are shared. If the database fails, the per-instance limit still applies. `enforceRateLimit` is now async; every call site awaits it | `src/lib/server/rate-limit.ts`, `prisma/schema.prisma`, `prisma/migrations/20261210084215_rate_limit_bucket/`, 41 call sites in `src/app/api/**`, `tests/integration/rate-limit-shared.db.test.ts`, `docs/SECURITY.md` | new DB test: 5 requests on 5 "instances" with limit 3 → 200,200,200,429,429; 20 concurrent hits with limit 10 → exactly 10 allowed; window rollover; read prefixes write no rows. Mutation check: with stage 2 removed, the first test fails | PASS |
+| Upload storage | Production (Cloudflare) uses `STORAGE_DRIVER=db`: images as rows in Postgres, which survive redeploys. Its driver had no test against a real database; added one | `tests/integration/storage-db.db.test.ts` | exact bytes round-trip (incl. a 2 MB image), content type and size stored, missing name → null, a duplicate name is refused and the first image is kept, unsafe names refused | PASS (5/5). **S3 driver against a real S3 server: still not run.** Running a local S3 server (MinIO binary, moto) was blocked in this session, so the S3 test stays skipped; the S3 driver is covered only by the fake-endpoint unit tests. Production does not use it |
 
 **Limitation:** an application limiter cannot absorb a volumetric flood; edge (WAF) limits are still recommended. The migration only adds a table.
 
-**Tests after these changes:** tsc 0 errors; eslint 0 errors; Vitest 35 files, 201 passed, 1 skipped; `npm run build` OK.
+**Tests after these changes:** tsc 0 errors; eslint 0 errors; Vitest 36 files, 206 passed, 1 skipped (the live S3 test); `npm run build` OK.
 
 ---
 

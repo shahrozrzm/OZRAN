@@ -77,7 +77,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 
 - **Rate limiting:** shared across instances since 2026-12-10. Edge (WAF) limits are still recommended against volumetric floods, which an application limiter cannot absorb.
 - **Full CSP** (`script-src`, `connect-src`): set it at the edge for your final provider list.
-- **Uploads** need a persistent volume, or `STORAGE_DRIVER=s3` with a private bucket (see DEPLOYMENT.md).
+- **Uploads** need a persistent volume, `STORAGE_DRIVER=db` (the Cloudflare default, tested against Postgres) or `STORAGE_DRIVER=s3` with a private bucket (see DEPLOYMENT.md). The S3 driver has not yet been run against a real S3 server.
 - **Launchpad contributions** are intentionally disabled. A sale program must be independently audited before it is enabled.
 - **Independent review.** The code has not had an external security audit. Commission one before handling significant mainnet value.
 - **Legal pages** are drafts pending counsel review.
