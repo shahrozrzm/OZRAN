@@ -5,6 +5,9 @@ name: Devnet evidence
 # and discarded.
 #   mode=launchpad : full sale lifecycle on the deployed launchpad program (scripts/launchpad-devnet-e2e.ts)
 #   mode=token     : token creation, mint more, make immutable, revoke (scripts/devnet-evidence.mts)
+#   mode=executor  : the server's copy-trading executor copies a real leader's buy and sell into the trading vault,
+#                    then replay, pause and revoke checks (scripts/vault-executor-devnet-live.ts). The database is a
+#                    throwaway Postgres service in this job; the executor key is generated in the run and discarded.
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +16,7 @@ on:
         required: true
         default: launchpad
         type: choice
-        options: [launchpad, token]
+        options: [launchpad, token, executor]
 
 concurrency: { group: devnet-evidence, cancel-in-progress: false }
 
@@ -23,6 +26,17 @@ jobs:
     env:
       HAS_KEYS: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR != '' }}
       RPC: https://api.devnet.solana.com
+      DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ozran
+          POSTGRES_PASSWORD: ozran
+          POSTGRES_DB: ozran
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ozran" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +48,9 @@ jobs:
           exit 1
       - name: Install
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Database (executor mode)
+        if: inputs.mode == 'executor'
+        run: npx prisma generate && npx prisma migrate deploy
       - name: Run
         env:
           DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
@@ -43,6 +60,8 @@ jobs:
           set -o pipefail
           if [ "${{ inputs.mode }}" = "launchpad" ]; then
             npx tsx scripts/launchpad-devnet-e2e.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ inputs.mode }}" = "executor" ]; then
+            npx tsx --conditions=react-server scripts/vault-executor-devnet-live.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           else
             npx tsx --conditions=react-server scripts/devnet-evidence.mts /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           fi
