@@ -1,3 +1,4 @@
+import bs58 from "bs58";
 /** Pure rules of the automated copy-trading executor (src/lib/swig/plan.ts) and its server switches (config.ts). */
 import { describe, expect, it } from "vitest";
 import { Keypair, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
@@ -96,6 +97,13 @@ describe("automation switches", () => {
     expect(executorKeypair({ SWIG_EXECUTOR_KEY: JSON.stringify([1, 2, 3]) })).toBeNull();
     const kp = Keypair.generate();
     expect(executorKeypair({ SWIG_EXECUTOR_KEY: JSON.stringify(Array.from(kp.secretKey)) })?.publicKey.equals(kp.publicKey)).toBe(true);
+    // The base58 form wallets export, also with the spaces, newline or quotes a paste can bring.
+    const b58 = bs58.encode(kp.secretKey);
+    for (const v of [b58, ` ${b58}\n`, `"${b58}"`, `\n${JSON.stringify(Array.from(kp.secretKey))} `]) expect(executorKeypair({ SWIG_EXECUTOR_KEY: v })?.publicKey.equals(kp.publicKey)).toBe(true);
+    // 64 bytes whose second half is not the first half's public key are refused.
+    const bad = Uint8Array.from(kp.secretKey); bad[40] ^= 1;
+    expect(executorKeypair({ SWIG_EXECUTOR_KEY: bs58.encode(bad) })).toBeNull();
+    expect(executorKeypair({ SWIG_EXECUTOR_KEY: bs58.encode(kp.secretKey.slice(0, 32)) })).toBeNull();
   });
   it("expiry: 1, 7 or 30 days, 7 by default", () => {
     expect(AUTOMATION_DAYS).toEqual([1, 7, 30]);

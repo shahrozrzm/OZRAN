@@ -3,7 +3,8 @@ import "server-only";
  * Server switches for automated copy-trading (option 5a). Everything defaults to OFF.
  *
  *  - COPY_AUTOMATION_NETWORKS: comma list of networks where the executor may run, e.g. "devnet". Empty = off.
- *  - SWIG_EXECUTOR_KEY: the executor's own key (JSON array of 64 numbers), set only as a Worker/GitHub secret by the
+ *  - SWIG_EXECUTOR_KEY: the executor's own key (JSON array of 64 numbers, or the base58 string wallets such as
+ *    Phantom export), set only as a Worker/GitHub secret by the
  *    operator. It is a hot key with no access to users' wallets beyond the capped role each user grants on-chain.
  *    It pays network fees for the trades it sends, so it holds a small SOL balance and nothing else.
  *
@@ -11,6 +12,7 @@ import "server-only";
  * and this constant is changed in a reviewed commit.
  */
 import { Keypair } from "@solana/web3.js";
+import bs58 from "bs58";
 import type { NetworkId } from "@/lib/env";
 
 export const MAINNET_AUTOMATION_ALLOWED = false;
@@ -29,8 +31,11 @@ export function executorKeypair(env: Record<string, string | undefined> = proces
   const raw = env.SWIG_EXECUTOR_KEY ?? "";
   if (cached?.raw === raw) return cached.key;
   let key: Keypair | null = null;
+  // Pasted values often carry spaces, a newline or quotes around them.
+  const text = raw.trim().replace(/^["']|["']$/g, "").trim();
   try {
-    const bytes = JSON.parse(raw) as unknown;
+    const bytes = (text.startsWith("[") ? JSON.parse(text) : Array.from(bs58.decode(text))) as unknown;
+    // fromSecretKey checks that the second half is the public key of the first, so random bytes are refused.
     if (Array.isArray(bytes) && bytes.length === 64 && bytes.every((b) => Number.isInteger(b) && b >= 0 && b < 256)) key = Keypair.fromSecretKey(Uint8Array.from(bytes));
   } catch { key = null; }
   cached = { raw, key };
