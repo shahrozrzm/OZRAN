@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { Inter, Space_Grotesk, JetBrains_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { routing, isRtl } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
@@ -9,6 +9,8 @@ import { publicEnv } from "@/lib/env";
 import { SOCIAL } from "@/lib/roadmap";
 import "../globals.css";
 import { PREFS_BOOT_SCRIPT } from "@/lib/prefs-boot";
+// Each route-group layout adds the messages its client components need (see src/i18n/client-messages.ts).
+import { pickMessages, SHELL_NAMESPACES } from "@/i18n/client-messages";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
@@ -66,7 +68,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body className="min-h-dvh">
         {/* Links the site to its official accounts for search engines. Static data only: no user input. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "OZRAN", url: publicEnv.appUrl, logo: `${publicEnv.appUrl}/icon.svg`, sameAs: [SOCIAL.x, SOCIAL.telegram] }) }} />
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={pickMessages(await getMessages(), SHELL_NAMESPACES)}>
           <Providers dir={dir}>{children}</Providers>
         </NextIntlClientProvider>
       </body>

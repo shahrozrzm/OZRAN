@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
-import { cn } from "@/lib/utils";
+import { cn, fromBaseUnits } from "@/lib/utils";
 import { Reveal } from "./sections";
 
 /** Third-party Solana programs and wallets OZRAN builds for. Names only: OZRAN is not affiliated with them. */
@@ -116,8 +116,13 @@ function AddressRow({ value, network }: { value: string; network: "devnet" | "ma
 }
 
 /** "Don't trust, verify": the addresses that matter, each one a link to a public explorer. */
-export function VerifySection({ programId, treasury, feeSol }: { programId: string; treasury: string | null; feeSol: string | null }) {
+export function VerifySection({ programId }: { programId: string }) {
   const t = useTranslations("landing.verify");
+  // Loaded in the browser so the landing page itself can be served as static HTML.
+  const fee = useApi<{ lamports: string; treasury: string | null; configured: boolean }>("/api/tokens/fees?network=mainnet").data;
+  const charged = !!fee?.configured && !!fee.treasury && BigInt(fee.lamports) > 0n;
+  const treasury = charged ? fee!.treasury : null;
+  const feeSol = charged ? fromBaseUnits(fee!.lamports, 9) : null;
   const never = [
     { k: "seed", icon: KeyRound },
     { k: "sign", icon: PenLine },
