@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ok, parseJson, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
-import { requirePermission } from "@/lib/server/session";
+import { requirePermission, requireUser } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
 import { zText } from "@/lib/server/validators";
@@ -27,6 +27,10 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { par
 /** Change account status or admin role. Status needs users.manage; role needs roles.manage. Admins cannot change themselves. */
 export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
   const { id } = await params;
+  // Authenticate and check for at least one of the two permissions before reading the body, so callers without
+  // access get 401/403 rather than validation details. The exact permission is re-checked below.
+  const gate = await requireUser();
+  if (!gate.permissions.includes("admin.users.manage") && !gate.permissions.includes("admin.roles.manage")) await requirePermission("admin.users.manage");
   const b = await parseJson(req, z.object({ status: z.enum(["ACTIVE", "RESTRICTED", "SUSPENDED"]).optional(), roleId: z.string().max(40).nullable().optional(), reason: zText(500).optional() }).refine((v) => v.status !== undefined || v.roleId !== undefined, "Nothing to change"));
   const ctx = await requirePermission(b.roleId !== undefined ? "admin.roles.manage" : "admin.users.manage");
   if (b.status !== undefined && b.roleId !== undefined) await requirePermission("admin.users.manage");

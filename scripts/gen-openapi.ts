@@ -86,7 +86,7 @@ export function buildSpec() {
       const method = m[1];
       // Inspect only this handler's body (up to the next exported handler) so per-method auth is accurate.
       const body = src.slice(m.index, exports[i + 1]?.index ?? src.length);
-      const perms = [...body.matchAll(/requirePermission\("([^"]+)"\)/g)].map((x) => x[1]);
+      const perms = [...new Set([...body.matchAll(/requirePermission\("([^"]+)"\)/g)].map((x) => x[1]))];
       const perm = perms.length ? perms.join(" | ") : undefined;
       const auth = perm ? "admin" : /require(Active)?User\(\)|requirePermission\(|forEdit: true/.test(body) ? "session" : "public";
       const key = `${method} ${p}`;
