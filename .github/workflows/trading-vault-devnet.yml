@@ -82,9 +82,11 @@ jobs:
             # Make room first if the new binary is larger than the space the program has on chain.
             HAVE=$(solana program show ${{ steps.pid.outputs.id }} --output json 2>/dev/null | jq -r '.dataLen // 0')
             NEED=$(stat -c%s target/deploy/ozran_trading_vault.so)
-            if [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then solana program extend ${{ steps.pid.outputs.id }} $((NEED - HAVE + 1024)); fi
+            if [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then solana program extend ${{ steps.pid.outputs.id }} $((NEED - HAVE + 1024)); sleep 15; fi
           fi
-          solana program deploy target/deploy/ozran_trading_vault.so --program-id "$TARGET" --max-sign-attempts 30 --with-compute-unit-price 1000
+          # A buffer key file made here, so a failed deploy never prints a recovery phrase to the log.
+          solana-keygen new --no-bip39-passphrase --silent --force -o /tmp/buffer.json >/dev/null
+          solana program deploy target/deploy/ozran_trading_vault.so --buffer /tmp/buffer.json --program-id "$TARGET" --max-sign-attempts 30 --with-compute-unit-price 1000
           solana program show ${{ steps.pid.outputs.id }}
           rm -f /tmp/vault-program.json
       - name: Deployed program equals this build
@@ -118,6 +120,16 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx tsx scripts/vault-devnet-smoke.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           rm -f /tmp/deployer.json
+      - name: Close leftover buffers (returns their Devnet SOL to the deployer)
+        if: always() && env.HAS_KEYS == 'true'
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          command -v solana >/dev/null || exit 0
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer-close.json
+          solana program close --buffers --keypair /tmp/deployer-close.json --url https://api.devnet.solana.com || true
+          rm -f /tmp/deployer-close.json
       - name: Remove keys
         if: always()
-        run: rm -f /tmp/deployer.json /tmp/vault-program.json
+        run: rm -f /tmp/buffer.json /tmp/deployer.json /tmp/vault-program.json
