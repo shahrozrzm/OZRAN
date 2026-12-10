@@ -44,7 +44,7 @@ export function TokenManager({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  if (error) return <ErrorState message={error.message} onRetry={refresh} />;
+  if (error) return <ErrorState error={error} message={error.message} onRetry={refresh} />;
   if (loading || !data) return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-72" /></div>;
   const { token, history } = data;
   const s = st.data?.state;

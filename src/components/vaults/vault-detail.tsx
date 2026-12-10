@@ -48,7 +48,7 @@ export function VaultDetail({ id }: { id: string }) {
   const [proposing, setProposing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
-  if (error) return <ErrorState message={error.message} onRetry={refresh} />;
+  if (error) return <ErrorState error={error} message={error.message} onRetry={refresh} />;
   if (loading || !data) return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-80" /></div>;
   const { vault, onchain, holdings, proposals } = data;
   const me = wallet.publicKey?.toBase58();

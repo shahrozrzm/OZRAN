@@ -49,7 +49,7 @@ export function ReceiptView({ id }: { id: string }) {
   const t = useTranslations("receipts");
   const locale = useLocale();
   const { data, error, refresh } = useApi<{ receipt: Receipt; issuer: Issuer }>(`/api/fees/receipts/${id}`);
-  if (error) return <ErrorState message={error.message} onRetry={refresh} />;
+  if (error) return <ErrorState error={error} message={error.message} onRetry={refresh} />;
   if (!data) return <Skeleton className="h-96" />;
   const { receipt: r, issuer } = data;
   const rows: [string, React.ReactNode][] = [

@@ -19,7 +19,10 @@ export function TabsList({ className, ...p }: React.ComponentProps<typeof T.List
   return <T.List className={cn("inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-surface-2/60 p-1 scrollbar-thin", className)} {...p} />;
 }
 export function TabsTrigger({ className, ...p }: React.ComponentProps<typeof T.Trigger>) {
-  return <T.Trigger className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-fg-muted transition-colors hover:text-fg data-[state=active]:bg-surface data-[state=active]:text-fg data-[state=active]:shadow-sm", className)} {...p} />;
+  // Radix points aria-controls at the panel id, but inactive panels are not mounted (and filter-style tab bars have
+  // no panel at all), which leaves a dangling reference (axe: aria-valid-attr-value). The attribute is optional in the
+  // ARIA tabs pattern; panels still reference their tab through aria-labelledby.
+  return <T.Trigger aria-controls={undefined} className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-fg-muted transition-colors hover:text-fg data-[state=active]:bg-surface data-[state=active]:text-fg data-[state=active]:shadow-sm", className)} {...p} />;
 }
 export const TabsContent = T.Content;
 
@@ -50,8 +53,10 @@ export function EmptyState({ icon, title, description, action, className }: { ic
   );
 }
 
-export function ErrorState({ title, message, onRetry, className }: { title?: string; message?: string; onRetry?: () => void; className?: string }) {
+export function ErrorState({ title, message, onRetry, className, error }: { title?: string; message?: string; onRetry?: () => void; className?: string; /** When given and it is a 404, the card says "Not found" and offers no retry. */ error?: unknown }) {
   const t = useTranslations("common");
+  const notFound = (error as { status?: unknown } | null | undefined)?.status === 404;
+  if (notFound) { title = title ?? t("notFound"); onRetry = undefined; }
   return (
     <div role="alert" className={cn("flex flex-col items-center justify-center rounded-2xl border border-negative/25 bg-negative/5 px-6 py-10 text-center", className)}>
       <AlertTriangle className="mb-2 size-5 text-negative" />

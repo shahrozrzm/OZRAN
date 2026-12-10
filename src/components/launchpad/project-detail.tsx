@@ -40,7 +40,7 @@ export function ProjectDetail({ id }: { id: string }) {
   const [termsOpen, setTermsOpen] = useState(false);
   const [termsOk, setTermsOk] = useState(false);
 
-  if (error) return <ErrorState message={error.message} onRetry={refresh} />;
+  if (error) return <ErrorState error={error} message={error.message} onRetry={refresh} />;
   if (loading && !data) return <Skeleton className="h-96" />;
   if (!data) return null;
   const { project: p, token, isOwner, isMod, canModerate } = data;
