@@ -114,3 +114,54 @@ Anyone can reproduce the result:
 solana-verify build --library-name ozran_launchpad --base-image solanafoundation/solana-verifiable-build:4.4.2
 solana-verify get-program-hash -u https://api.devnet.solana.com 9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3
 ```
+
+## Launchpad attack checks (devnet, 2026-12-10)
+
+Run [48502884950](https://github.com/shahrozrzm/OZRAN/actions/runs/48502884950): `scripts/launchpad-devnet-e2e.ts`, 25 PASS, 0 FAIL.
+
+- Sales:
+  - Sale A `7Lyjya559nVpumsxkJkTsCnW6a6Mi58T9SzwphGHfMuF`
+  - Sale B `8tfB15HFX7LBqDjr6jA2Nbubm1t3kXMD45aVvkitxjHU`
+- Throwaway attacker `7avxiueQcK8AMo9ddkQkx9YsU1YYVAF4E8aM8XziPmuq`. Each attack was refused by the program in simulation, and the attacker's balance did not change:
+  - contribute through the victim's record: `ConstraintSeeds`;
+  - finalize to the attacker as treasury: `ConstraintHasOne`;
+  - claim through the victim's record: `ConstraintSeeds`;
+  - sweep to the attacker as creator: `ConstraintAddress`;
+  - refund through the victim's record: `ConstraintSeeds`;
+  - cancel or reclaim by a stranger: `Unauthorized`.
+- Full log: `qa-audit/2026-12-10/round3/launchpad-devnet-e2e.txt`.
+
+## Token creation through the server verifiers (devnet, 2026-12-10)
+
+Run [48503564539](https://github.com/shahrozrzm/OZRAN/actions/runs/48503564539): 51 PASS, 0 FAIL. Log: `qa-audit/2026-12-10/round3/token-devnet-evidence.txt`.
+
+| Step | Signature |
+|---|---|
+| SPL create `BTd5uvEe…` (fee 0.05 SOL) | `A9hqzj1prwuNxUuZTstRUXw5EjdZYft2Na2dZssnFefuHyyyqcgteW5UYCTec31yfAYFA6kqLG78hTAeQDVJZwZ` |
+| SPL mint more 500 | `3cDvLjLKEse7v6GdzNdhnppVUXuJYKwHsVMDq3NmcDZU8zbswP9vv28KiHRW5FTLMWbZC6yLyf6D44Z8QyYKf2TP` |
+| SPL make immutable | `2VuefzA1WTLdkMrFvEERacyGh6JrTLAZb3uVTsatemZ5MTZcc8ksQxmfDcz6wsLsrdKtrrKPxBfQXdFzjJEpwV6q` |
+| SPL revoke mint authority | `3TGXdrrtQbjpSpzynXe6i9EyfsLNqrBZRNWeTQxvHd4wN6qpT6e4uWAdNLUU1AHAzZST4qTkuxkpv8sGC3GRU5s7` |
+| Token-2022 create `6kDv5idH…` (fee 0.05 SOL) | `2B1kbZH46Fd1KoreMqqFhbegX5UvCAZukanDaSPWJtS89bQDt76wFajrFXbeh1d6dvbUajk7KFreZqb8LBUHgvjH` |
+| Token-2022 mint more 500 | `oPcxsgcgMmxtYAtYkgAqCWorz9F9KhCJk51BcY19KUMLAhCfxfugm8sUj7qf41Hnxfb2k11H67R3p9T4uXnvMq7` |
+| Token-2022 make immutable | `54MYan83UxZqEn6FzXeqd2iFyjqzDDA38hZzVUVd2kxQeZz1mCTzs9gRmJnk9KvjNNNStxZ1bCPRP7aygEDFWqag` |
+| Token-2022 revoke mint authority | `3Gw3cReCSEacpKpChnU44SPwgSxTkoLrYuqMqB83Zp21F2Us9QHHfGcdT4f37J5Dxaatn4QDYq8hmrxUdNJHwVbQ` |
+
+On these transactions, the server's verifiers accepted the real ones and rejected 6 false creation claims and 3 false mint-more claims for each token program.
+
+## Server copy-trading executor, live (devnet, 2026-12-10)
+
+Run [48505952288](https://github.com/shahrozrzm/OZRAN/actions/runs/48505952288): `scripts/vault-executor-devnet-live.ts`, 15 PASS, 0 FAIL. Log: `qa-audit/2026-12-10/round3/executor-devnet-live.txt`.
+
+| Step | Signature |
+|---|---|
+| Leader buys 0.01 SOL | `52s7FZp2UpWmhA1exJsRiZRtknMtuE1etfJifcsDj6ZqyH92FJhKQXp5KARhMat9bjmW8FsJcj5AnJR4EpqbDgUf` |
+| **Server executor copies the buy** (0.005 SOL into the vault) | `3UuVc2WgsNwb8uhB5sJw82ASSMkuP4WQ3Yp7pye2B8sd8XeZC8RE22XAqNDVhR3KtfY7nkQ6zp3hGGC7ZxL7ifKz` |
+| Leader sells 100% | `3kXAHR9UZh1pZ1wtu6787Vud1n1eKkBfjnkWzWAasncHDhQ1eqiLzdBfDC3bQpNYvvPANzr7nBm7h2xLFW8GoXEV` |
+| **Server executor copies the sell** (position closed) | `PYpuRvt9VrqQZxRzW3zKY2YVimefGsVBRpT277i7WjxcAyKSPjmEb1BbKqppvbyLi9tMsNJNcLMLsixbHJYvh7s` |
+| Owner pauses the vault: the job stops, the program refuses (`ExecutionPaused`) | `4vqsH48iaWJqWDG4ahmULDteNeQ4ukMNeKFQzTzJX9X264BtptBTTcJDGyV9EdrWWbsE2GzDpEhb6AgBAVvaJkjg` |
+| Owner resumes and revokes the executor: the program refuses it (`NotExecutor`) | `2UPz1S4j8pgCnmzhY6rvm5xaXGDJ5WBMJxw7NMfcxiuvTM8uJTvHpv3SsXdNfccgaBYMuCpMZ1pwgg11C6ZjZyWv` |
+| Owner withdraws all vault SOL | `4mBcJxWtv86Z5BsCzmvfdj1wSXUoicGhsYMpqJGf5FUQeL7uwcTVwbpkzpUHhXM2JZN6NYBuqqMvRv7MzMYt7T6x` |
+
+Replay of the copied buy's signal: refused in simulation, because the receipt account already exists.
+The executor and leader keys were made in the run and discarded; the database was a throwaway CI service.
+

@@ -151,6 +151,76 @@ Finding from this work:
 
 ---
 
+## Update 3 — Devnet items 6–8 (2026-12-10)
+
+All runs below are real Devnet transactions, paid in Devnet SOL. Nothing touched Mainnet.
+
+### 6. Launchpad hardening
+
+- **New program tests** in `programs/ozran-launchpad/tests/sale.rs`, 4 tests (20 program tests in total; with 8 unit and 1 layout test, 29 pass):
+  - **Account substitution matrix.** For each of the 9 instructions, every non-signer account is replaced, one at a time, by 23 look-alikes:
+    - the other sale's accounts;
+    - the attacker's and the victim's own accounts and records;
+    - token accounts owned by the sale PDA that are not its vaults;
+    - another mint, a missing account, and the wrong program.
+
+    There are **1,542 attempts** in total, and each must be refused by the program itself; a transport error does not count.
+    The unchanged instruction must then succeed, and the victim and the other sale must be untouched.
+    The checks run through simulation, so a failure caused by test infrastructure cannot pass as a refusal.
+  - **Exact time boundaries:** start, end, finalize, refund and cancel at ±1 s, and the cliff and linear vesting at the exact second.
+  - **Repeats inside one transaction:** double finalize, claim, refund and reclaim each roll back the whole transaction; contributions above the per-wallet limit are all-or-nothing; `u64::MAX` and 0 fail cleanly.
+- **Devnet e2e** (run [48502884950](https://github.com/shahrozrzm/OZRAN/actions/runs/48502884950)): 25 PASS, 0 FAIL.
+  - Six account-swap attacks by a throwaway attacker key were refused by the program's real (SBF) code:
+    - contribute through another record: `ConstraintSeeds`;
+    - finalize to the attacker as treasury: `ConstraintHasOne`;
+    - claim through another record: `ConstraintSeeds`;
+    - sweep to the attacker as creator: `ConstraintAddress`;
+    - refund through another record: `ConstraintSeeds`;
+    - reclaim by a stranger: `Unauthorized`.
+  - The attacker spent nothing.
+  - The "stranger cannot cancel" check now requires `Unauthorized`; before, it accepted any error.
+- No bug was found in the program.
+- Remaining gap: the per-sale guardian cannot give up its pause right (there is no `renounce_guardian` instruction). Adding one changes the program and its audit scope, so it waits for your decision.
+
+### 7. Token creation proof through the server verifiers
+
+Run [48503564539](https://github.com/shahrozrzm/OZRAN/actions/runs/48503564539): 51 PASS, 0 FAIL, for SPL and Token-2022.
+The run created, minted more, made immutable and revoked; it also ran the API's own verifiers on these real transactions:
+
+- `verifyTokenCreation` confirms each creation and the 0.05 SOL fee. It rejects the same transaction claimed with:
+  - another wallet;
+  - a different supply;
+  - a different treasury;
+  - a higher fee;
+  - a revoked authority that was not revoked;
+  - a different URI.
+- `checkMintMore` accepts the real mint and rejects a different amount, another user's wallets and another token.
+- `readMintState` sees "immutable" and "mint authority revoked".
+
+The first attempt (run 48503335311) hit the public RPC's rate limit after four transactions. The script now paces and retries its reads.
+
+### 8. Live run of the server copy-trading executor
+
+Run [48505952288](https://github.com/shahrozrzm/OZRAN/actions/runs/48505952288): 15 PASS, 0 FAIL. Details are in `docs/AUTO_SELL_PLAN.md` (S7 part 2) and `docs/EVIDENCE.md`.
+
+The production code path copied a real leader's buy and sell into the trading vault, then passed four more checks: replay (database and on-chain), pause, revoke and owner withdrawal.
+
+Earlier attempts failed, and their causes were fixed:
+
+- 48504078953: the public RPC's rate limit; the script now retries.
+- 48504400231: ran a previous commit.
+- 48504731164: found **bug 1**.
+- 48505277653: found **bug 2**.
+
+**Bugs fixed (server):**
+
+- **Bug 1:** a stopped automation lost its "Stopped: …" reason. Fixed in `src/lib/swig/executor.ts`; tested in `tests/integration/copy-automation-stop.db.test.ts`.
+- **Bug 2:** a transient RPC error used up a leader's signal as FAILED, so an exit was never copied. Fixed in `src/lib/vault/executor.ts`; tested in `tests/integration/vault-executor-retry.db.test.ts` (fails without the fix).
+
+**Tests after these changes:** tsc 0 errors; eslint 0 errors (1 old warning); Vitest 192 passed, 1 skipped; cargo launchpad 29 passed.
+
+---
+
 ## A. Executive summary
 
 | Area | Result | Evidence |
@@ -420,7 +490,7 @@ The full list is in `qa-audit/2026-12-10/MISSING_COVERAGE.md`. Short version:
 | Website, auth, profile, market data | Production live, all checks PASS | Operational on production URL (read-only data from Mainnet APIs) | Fix the findings in B/F/G; real-browser matrix |
 | Token Creator | 25 PASS devnet run, signatures finalized | **Not proven on Mainnet** | One supervised Mainnet token creation (M-test), fee treasury set |
 | Swap / limit / DCA (Jupiter) | Quote PASS; Jupiter is Mainnet-only | **Not proven** | Supervised small Mainnet swap with explicit approval |
-| Copy trading / auto-sell executor | Tests PASS; live executor BLOCKED | **Not ready** | Devnet live run, executor key in secrets, audit |
+| Copy trading / auto-sell executor | Tests PASS; live server executor run on Devnet 15/15 PASS (run 48505952288, after audit) | **Not ready** | Executor switched on by the operator, audit |
 | Trading vault program | 21 tests + smoke run | **Not ready** | Audit (F-02), multisig authority (F-01), Mainnet deploy approval |
 | Launchpad program | 24 tests + 18 PASS e2e | **Not ready** (real-money sales disabled by rule) | Audit, multisig, legal entity config, approval |
 | Admin / fees / receipts | 48/48 PASS | Ready to operate, depending on the above | `PLATFORM_FEE_TREASURY` set |

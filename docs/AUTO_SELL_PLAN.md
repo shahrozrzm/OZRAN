@@ -301,12 +301,27 @@ in the form); 5 sells per day by default; devnet deploy with the launchpad's dep
       WSOL went up 0.019905840 against a minimum of 0.019707273, and the position closed.
     - owner revoke and withdraw all:
       [`5xe5yH6b…`](https://explorer.solana.com/tx/5xe5yH6bR5qX39xifVfvcdqbgcAakap6fyfTZDfkHBBhyaH8doHoEY6MhTKR6uwR8PA79XVzvHMHiJTMe2ogCiCa?cluster=devnet).
-- **S7, part 2 (blocked on the operator):** the same, driven by the **server executor** from a real leader signal.
-  It needs:
-  - `COPY_AUTOMATION_NETWORKS=devnet`;
-  - the `SWIG_EXECUTOR_KEY` secret (the same key serves both kinds);
-  - about 0.05 devnet SOL on that executor;
-  - a user wallet with devnet SOL;
-  - a followed leader trading a token that has a CPMM pool.
-
-  No live result of the server path is claimed until signatures exist.
+- **S7, part 2 (done 2026-12-10): the server executor, live on devnet.**
+  - Workflow `Devnet evidence` with `mode=executor`, run
+    [48505952288](https://github.com/shahrozrzm/OZRAN/actions/runs/48505952288), script
+    `scripts/vault-executor-devnet-live.ts`: 15 checks PASS, 0 FAIL.
+  - The production code path decides, builds, simulates and sends every copy: `runCopyAutomation()` →
+    `runVaultAutomation()` → `leaderSignals()` reading a throwaway leader's real CPMM swaps.
+  - It runs against a throwaway Postgres service in the CI job, with an executor key generated in the run and never
+    stored. The production `SWIG_EXECUTOR_KEY` is not needed and was not used.
+  - Copied buy `3UuVc2Wg…` (0.005 SOL, the follow's fixed size) and copied sell `PYpuRvt9…` (100%, position closed).
+    Both are confirmed with `err: null`, and both database rows are marked CONFIRMED by the job's own confirmation step.
+  - Replay: a second job run does not claim the same signal again, and an `execute_buy` with the same signal is refused
+    on-chain (its receipt account already exists).
+  - Pause: the owner pauses the vault. The job switches the automation off with the reason
+    "Stopped: the vault changed (paused)", and the program refuses the executor (`ExecutionPaused`).
+  - Revoke: the owner revokes the executor, and the program refuses it (`NotExecutor`).
+  - The owner then withdraws everything.
+  - **Two bugs found by this run and fixed, each with a regression test that fails without the fix:**
+    1. A stopped automation lost its stop reason: the dispatcher cleared `lastError` after the run.
+    2. A rate-limited RPC read after a signal was claimed marked the signal FAILED, so a leader's **exit was never
+       copied**. Transient RPC errors now release the claim, and the next run retries. This is safe because of the
+       program's per-signal receipt. The Swig path has no on-chain receipt, so it keeps FAILED and never risks a
+       double buy.
+  - Still open: the production Worker's executor (secrets `COPY_AUTOMATION_NETWORKS`, `SWIG_EXECUTOR_KEY`) is not
+    switched on. That is the operator's decision.
