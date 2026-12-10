@@ -221,3 +221,19 @@ The executor and leader keys were made in the run and discarded; the database wa
     - guardian renounces: tx `3CYiSoi5tNCb9eUqLxoKRiah8zjyHUieVfqstyLBggLR4QuqkCsWW8vV8P5yXHPBm239iC1n6YjD7QtzsEVpoPEQ`;
     - guardian removed;
     - former guardian cannot pause.
+
+### 2026-12-10 — CSP option A: Trusted Types report-only (commits `72d54ea`, `7f499d2`)
+
+- **Live headers** after deploy:
+  - `content-security-policy-report-only: require-trusted-types-for 'script'; report-uri /api/csp-report; report-to csp`;
+  - `reporting-endpoints: csp="/api/csp-report"`.
+- **Live endpoint:** `POST /api/csp-report` returns 204 for an empty report list and 400 for non-JSON.
+- **Chromium on 12 main pages, before the default policy:**
+  - every page reported `TrustedScriptURL` (Next.js chunk loading);
+  - `/fa/app/launchpad` also reported `TrustedScript` (Zod `Function("")` probe).
+  - These live test runs sent real reports. Expect a few "Security (CSP)" entries in Admin → Errors from 2026-12-10; they can be marked resolved.
+- **After `7f499d2`:**
+  - local production build: 0 violations on all 12 pages;
+  - live: 11/12 clean on the first run after deploy (one root re-render on `/fa`, consistent with a page cached from the previous deploy); 0 on two further runs.
+- **Tests:** `tests/unit/csp-report.test.ts` (6) and `tests/unit/trusted-types-boot.test.ts` (3).
+  - Full suite: 43 files, 239 passed, 1 skipped (live S3).
