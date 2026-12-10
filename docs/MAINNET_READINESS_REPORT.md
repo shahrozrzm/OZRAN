@@ -120,7 +120,7 @@ None open.
 |---|---|---|---|
 | M-1 | **Hyperdrive query caching is on** (`caching.disabled: false`). Plain reads can be served up to about 60 s (+15 s stale) old. That covers session lookup after logout or revocation, user restriction, role and permission changes, and fee rows. Writes and atomic updates are not affected, so replay protection (nonce burn, signal receipts, rate limiter upserts) still holds. **Not reproduced on production** (it would need writes); based on the documented default | Diagnostics run | R-2: `wrangler hyperdrive update <id> --caching-disabled true`. Reversible; costs a little more DB load. Waits for owner approval because it changes production |
 | M-2 | **No alerting.** Error alerts are emailed through Resend, which is not configured; no uptime monitor | `src/lib/server/errors.ts` | Set `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`; add an external uptime check on `/api/status` |
-| M-3 | **Mainnet is already enabled in production** (`NEXT_PUBLIC_ENABLE_MAINNET=true`): token creation, swaps, pool trades, DCA and limit orders accept real funds, but no Mainnet transaction has been tested by the owner | `.github/workflows/deploy-cloudflare.yml` | Owner runs the small Mainnet smoke tests M1–M7 (`docs/MAINNET_DEPLOYMENT.md` §0), or sets the flag to `false` until then |
+| M-3 | **Mainnet is already enabled in production** (`NEXT_PUBLIC_ENABLE_MAINNET=true`): token creation, swaps, pool trades, DCA and limit orders accept real funds, but no Mainnet transaction has been tested by the owner | `.github/workflows/deploy-cloudflare.yml` | Owner runs the small Mainnet smoke tests M1–M7 (`docs/MAINNET_DEPLOYMENT.md` §0), or sets the GitHub variable `ENABLE_MAINNET=false` until then (emergency switch added after `da0e780`) |
 | M-4 | **Treasury holds 0 SOL on Mainnet.** Swap fees under 890,880 lamports are skipped, so swaps under about 0.3 SOL pay no fee; creation fees (0.05 SOL) are fine | RPC read | Owner sends about 0.002 SOL to `DrQADo…` on Mainnet |
 | M-5 | **CSP still allows `'unsafe-inline'` scripts** (no nonce); an XSS sink would execute | `next.config.ts`, QA report fix 6 | Nonce CSP needs dynamic rendering: separate plan for approval |
 | M-6 | **Edge/WAF limits not configured.** The app limiter cannot absorb volumetric floods | — | Cloudflare WAF rate-limit rules on `/api/*` (owner, dashboard) |
@@ -257,7 +257,7 @@ These are typical public prices, not quotes. **Verify before buying.**
 - Users sign every transaction.
 - **But** no Mainnet transaction has yet been confirmed by the owner, and the swap treasury is wrong today.
 
-Until items 7, 8, 9 and 12 are done, treat Mainnet as **NO-GO** (or set `NEXT_PUBLIC_ENABLE_MAINNET` to `false` in `wrangler.jsonc` and the deploy workflow).
+Until items 7, 8, 9 and 12 are done, treat Mainnet as **NO-GO** (or set the GitHub variable `ENABLE_MAINNET` to `false` and redeploy).
 
 **Launchpad real-money sales: NO-GO.** Needs an independent audit, Squads authority, legal review and the Mainnet program deploy.
 

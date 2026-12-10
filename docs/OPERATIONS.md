@@ -54,7 +54,7 @@ Checked at commit `da0e780` (2026-12-10). Facts come from the read-only producti
 
 | Situation | First action (minutes) | Then |
 |---|---|---|
-| Site bug harming users on Mainnet | Change `NEXT_PUBLIC_ENABLE_MAINNET` to `"false"` and push (Mainnet trading stops; about 5 min deploy) | Fix, test on Devnet, re-enable |
+| Site bug harming users on Mainnet | Set the GitHub variable `ENABLE_MAINNET` = `false` and re-run "Deploy to Cloudflare" (Mainnet trading stops; about 5 min) | Fix, test on Devnet, re-enable |
 | Admin wallet compromised | Remove it from the `ADMIN_WALLETS` secret and redeploy. Revoke its sessions (Admin → Users) | Check the fee audit log (Admin → Fees → history) and reset treasuries |
 | Fee treasury key compromised | Set `PLATFORM_FEE_TREASURY` to a new address. Update every fee row | Move remaining funds |
 | Database credential leak | Rotate the Neon password. Update Hyperdrive and `PRODUCTION_DATABASE_URL` | Revoke all sessions (`UPDATE "Session" SET "revokedAt" = now()`) |
