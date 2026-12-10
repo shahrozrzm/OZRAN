@@ -127,6 +127,28 @@ Finding from this work:
 - **The binaries are not reproducible.** They were built with `cargo build-sbf` and an unpinned `stable` Solana CLI, so a NO MATCH is expected and does not by itself indicate tampering.
 - **To get a MATCH,** the next Devnet upgrade must deploy the `solana-verify` artifact. That needs approval, because it is a deploy and spends Devnet SOL.
 
+**Resolved: redeploy from the verifiable build (approved), 2026-12-10**
+
+- **First two launchpad attempts failed** (runs 48490612867 and 48491987632) with `invalid account data for instruction`.
+  - They used the image pinned at the time, Solana 3.1.14 (platform-tools v1.52), whose ELF Devnet rejected on upgrade.
+  - That build also warned that `Finalize`/`Sweep` exceed the 4096-byte stack limit by 8 bytes.
+  - No program code changed. Launchpad programData was extended to fit.
+  - Attempt 1 printed an ephemeral *buffer* recovery phrase in the CI log. It only controlled a temporary buffer whose authority is the deployer, and that buffer has since been closed (account no longer exists).
+  - Since then, deploys use a `--buffer` keypair file and close leftover buffers.
+- **Root cause:** the original deploys used the stable CLI, Solana 4.4.2 (platform-tools v1.57).
+  - Run 48493597599 rebuilt with the 4.4.2 image. Both hashes **MATCH** Devnet, with no stack warnings.
+  - `Cargo.toml` now pins `solana = "4.4.2"`, and every workflow passes that image explicitly (`--base-image`; solana-verify has no built-in 4.4.2 entry).
+- **Redeploy from the verifiable build at `866feaa`:**
+
+| Program | Run | Signature (finalized, err null) | Slot | Hash (built = on-chain) |
+|---|---|---|---|---|
+| Launchpad `9Zi8ZDHr…XMW3` | 48495606450 | `2AXRS5sSvyaqBP1E42KiiqKDqKsECkqzR7tZsJVVdmVEeNabsBQn5tN6YeZQCCDzx92GkK4ja6yGamKMA86JxQ8u` | 531468939 | `24d540fd90daeceea8a37dc07359902ba397edd6660fa116502e0e027a25a3f8` |
+| Trading vault `5PTATNYp…2kAg` | 48495604638 | `LC9rykgtMjedKtDjDn2KLgdUi1HCdC5TRo8KumC8r2Hbmm1c1vi2M4UhXgL5jVi8sCeNjH8QjN2b2sczFqTnjx7` | 531469023 | `0551b1f586318b2b2163bcf87913c369f9eb485289272de95ba77f7f71862f48` |
+
+- The independent `verifiable-build.yml` run 48495608583 reports **MATCH for both**.
+- The redeploy was byte-identical to what was already live, so on-chain behaviour did not change.
+- **Limitation:** this proves Devnet bytecode = source. It is **not** a security audit and says nothing about Mainnet.
+
 ---
 
 ## A. Executive summary
@@ -266,7 +288,7 @@ The 4 INFOs:
 | Program IDs used by the frontend | Match the deployed programs | source + `devnet/programs.txt` |
 | Contract tests | 46 / 46 PASS: launchpad 8 unit + 1 layout + 16 sale; vault 7 unit + 7 cpmm + 7 vault | `contracts/cargo-test.log` |
 | Devnet transactions in the docs (token run 48419444410, launchpad run 48420568256, vault smoke 48373904937, auto-sell) | 32 / 32 signatures found, `finalized`, `err: null` | `devnet/signature-status.json` |
-| Deployed bytecode = source build | NOT TESTED: needs a verifiable (`solana-verify`/anchor docker) build | — |
+| Deployed bytecode = source build | PASS (after the audit): `solana-verify` 4.4.2 build MATCHES both Devnet programs; run 48495608583 | Update 2, item 4 |
 | New Devnet transactions in this audit | None. The audit decided to spend no SOL and re-verify only | — |
 
 ---

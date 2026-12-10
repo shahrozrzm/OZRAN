@@ -51,6 +51,8 @@ jobs:
           IMAGE="solanafoundation/solana-verifiable-build:$(grep -oP '^solana = "\K[^"]+' Cargo.toml)"
           solana-verify build --library-name ozran_launchpad --base-image "$IMAGE"
           echo "BUILT_HASH=$(solana-verify get-executable-hash target/deploy/ozran_launchpad.so)" >> "$GITHUB_ENV"
+          # The Docker build leaves target/ owned by root; later cargo steps need to write there.
+          sudo chown -R "$(id -u):$(id -g)" target
       - name: Deploy to Devnet
         if: env.HAS_KEYS == 'true'
         env:

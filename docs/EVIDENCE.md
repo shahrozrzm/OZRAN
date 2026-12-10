@@ -92,3 +92,25 @@ These are made by the owner with their own wallet and small amounts; OZRAN never
 | B close contribution record | [`3fv4h9Qz…`](https://explorer.solana.com/tx/3fv4h9Qzn8FTTXGCSgcQFqVCaY7zQ68pxJefHok56XVhAFzHP3Ugh73skF5HXRiHiSc9D7N1ijx6TG1ZVax1rgKr?cluster=devnet) |
 | return treasury wSOL | [`5Zb77Gvz…`](https://explorer.solana.com/tx/5Zb77GvzVP3u5bwwzXiHJRLwWLf48PCGP4bUnYgWQTX5tzMdVRfYc4faDUqJZyodfoWSRZcJGXZRhxA2GemSQxbu?cluster=devnet) |
 | return contributor SOL | [`3V4FpEW7…`](https://explorer.solana.com/tx/3V4FpEW7rW9jN6yMoADYcZ4Fva1y6sjZYT4Qeae7hXqVtPxjVmBCKmeCC8iHZXta6H1M5U4fZZWgLQGbf3651vyB?cluster=devnet) |
+
+## Verifiable redeploy (devnet, 2026-12-10)
+
+Both programs were rebuilt with `solana-verify` (image `solanafoundation/solana-verifiable-build:4.4.2`, pinned in `Cargo.toml`) at commit `866feaa` and upgraded on Devnet.
+The workflows fail unless the on-chain hash equals the build hash.
+
+- **Launchpad** `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3`:
+  - run 48495606450, slot 531468939;
+  - signature `2AXRS5sSvyaqBP1E42KiiqKDqKsECkqzR7tZsJVVdmVEeNabsBQn5tN6YeZQCCDzx92GkK4ja6yGamKMA86JxQ8u`;
+  - hash `24d540fd…a3f8`: MATCH.
+- **Trading vault** `5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg`:
+  - run 48495604638, slot 531469023;
+  - signature `LC9rykgtMjedKtDjDn2KLgdUi1HCdC5TRo8KumC8r2Hbmm1c1vi2M4UhXgL5jVi8sCeNjH8QjN2b2sczFqTnjx7`;
+  - hash `0551b1f5…2f48`: MATCH.
+- **Independent check:** `verifiable-build.yml` run 48495608583 gives MATCH for both. Both signatures were checked with `getSignatureStatuses`: `finalized`, `err: null`.
+
+Anyone can reproduce the result:
+
+```bash
+solana-verify build --library-name ozran_launchpad --base-image solanafoundation/solana-verifiable-build:4.4.2
+solana-verify get-program-hash -u https://api.devnet.solana.com 9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3
+```
