@@ -83,7 +83,7 @@ jobs:
             # Make room first if the new binary is larger than the space the program has on chain.
             HAVE=$(solana program show ${{ steps.pid.outputs.id }} --output json 2>/dev/null | jq -r '.dataLen // 0')
             NEED=$(stat -c%s target/deploy/ozran_trading_vault.so)
-            if [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then solana program extend ${{ steps.pid.outputs.id }} $((NEED - HAVE + 1024)); sleep 15; fi
+            if [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then EXTRA=$((NEED - HAVE + 1024)); [ "$EXTRA" -lt 10240 ] && EXTRA=10240; solana program extend ${{ steps.pid.outputs.id }} "$EXTRA"; sleep 15; fi
           fi
           # A buffer key file made here, so a failed deploy never prints a recovery phrase to the log.
           solana-keygen new --no-bip39-passphrase --silent --force -o /tmp/buffer.json >/dev/null
