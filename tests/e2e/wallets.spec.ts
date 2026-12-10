@@ -64,6 +64,10 @@ test.describe("phone browser → Phantom app → back to OZRAN", () => {
   test("connects in Phantom, returns, signs in Phantom, returns signed in", async ({ page, context }) => {
     const { routeFakePhantomDeeplinks } = await import("./helpers");
     const { address } = await routeFakePhantomDeeplinks(context);
+    page.on("console", (m) => console.log(`DIAG console.${m.type()}: ${m.text()}`));
+    page.on("pageerror", (e) => console.log(`DIAG pageerror: ${e.message}\n${e.stack}`));
+    page.on("requestfailed", (r) => console.log(`DIAG requestfailed: ${r.url()} ${r.failure()?.errorText}`));
+    page.on("framenavigated", (f) => { if (f === page.mainFrame()) console.log(`DIAG nav: ${f.url()}`); });
     await page.goto("/fa/auth?next=/app/portfolio");
     await page.getByTestId("auth-connect-wallet").click();
     await page.getByTestId("phantom-connect").click();

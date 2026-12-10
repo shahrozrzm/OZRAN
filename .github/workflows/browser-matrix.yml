@@ -21,8 +21,6 @@ jobs:
       matrix:
         include:
           - { browser: firefox, server: npm run build && npm run start, variant: current }
-          - { browser: firefox, server: npm run build && npm run start, variant: noTT }
-          - { browser: firefox, server: npm run build && npm run start, variant: noZod }
     env:
       CI: "true"
       DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
@@ -62,7 +60,7 @@ jobs:
         env:
           E2E_BROWSERS: ${{ matrix.browser }}
           E2E_SERVER_COMMAND: ${{ matrix.server }}
-        run: npx playwright test tests/e2e/wallets.spec.ts --trace ${{ matrix.variant == 'current' && 'on' || 'off' }}
+        run: npx playwright test tests/e2e/wallets.spec.ts -g 'returns signed in' --retries 0 --reporter line --trace ${{ matrix.variant == 'current' && 'on' || 'off' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
