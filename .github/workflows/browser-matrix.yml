@@ -19,7 +19,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox, webkit]
+        include:
+          - browser: firefox
+            server: npm run build && npm run start
+          # The dev server, because production sets the session cookie Secure (correct on https), and WebKit, unlike
+          # Chromium and Firefox, does not keep Secure cookies on http://localhost.
+          - browser: webkit
+            server: npm run dev
     env:
       CI: "true"
       DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
@@ -53,7 +59,7 @@ jobs:
       - name: End-to-end tests (${{ matrix.browser }})
         env:
           E2E_BROWSERS: ${{ matrix.browser }}
-          E2E_SERVER_COMMAND: npm run build && npm run start
+          E2E_SERVER_COMMAND: ${{ matrix.server }}
         run: npx playwright test --trace off
       - uses: actions/upload-artifact@v4
         if: always()

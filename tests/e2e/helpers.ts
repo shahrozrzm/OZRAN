@@ -123,7 +123,8 @@ export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: {
         ? back(redirect, { errorCode: "4001", errorMessage: "User rejected the request." })
         : back(redirect, seal({ signature }));
     }
-    await route.fulfill({ status: 302, headers: { location } });
+    // An HTML page that sends the browser back, rather than an HTTP 302: WebKit cannot fulfil a route with a redirect.
+    await route.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><script>location.replace(${JSON.stringify(location)})</script>` });
   });
   return { address };
 }

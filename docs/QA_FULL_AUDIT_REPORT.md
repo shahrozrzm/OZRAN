@@ -90,7 +90,12 @@ Checks run on this item:
   - in WebKit, the Safari engine: desktop Safari plus iPhone 13 (151 tests).
 - **No impact on deploys.** It uses no secrets and does not gate the deploy.
 - **Config.** `playwright.config.ts` enables the extra engines only when `E2E_BROWSERS` is set, so local runs are unchanged (this container has Chromium only).
-- **Status.** Results come from the first CI run after the push; see the final message for that run.
+- **First run (48486690198):**
+  - Firefox: 130 passed.
+  - WebKit: 148 passed, 3 failed, all test-harness issues rather than app bugs:
+    - Two Phantom deep-link tests used `route.fulfill` with a 302, which WebKit does not support. The fake Phantom page now returns HTML that navigates back.
+    - One test read the session with a `Secure` cookie on `http://localhost`. WebKit drops such cookies; production is https, so the flag stays. WebKit now runs against the dev server in CI.
+- **Second run:** see the commit after this one.
 
 ### 3. Localized API errors
 
