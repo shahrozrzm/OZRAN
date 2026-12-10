@@ -6,11 +6,21 @@ import { existsSync, readFileSync } from "node:fs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Keypair, PublicKey } from "@solana/web3.js";
 
-const chain = vi.hoisted(() => ({ calls: [] as string[], wsol: "0" }));
+const chain = vi.hoisted(() => ({ calls: [] as string[], wsol: "0", held: 0n }));
 vi.mock("@/lib/server/rpc", () => ({
-  rpc: vi.fn(async (_n: string, method: string) => {
+  rpc: vi.fn(async (_n: string, method: string, params: unknown[]) => {
     chain.calls.push(method);
     if (method === "getTokenAccountBalance") return { value: { amount: chain.wsol } };
+    if (method === "getMultipleAccounts") {
+      const { AccountLayout } = await import("@solana/spl-token");
+      const { PublicKey: PK } = await import("@solana/web3.js");
+      const keys = (params[0] as string[]);
+      return { value: keys.map(() => {
+        const b = Buffer.alloc(AccountLayout.span);
+        AccountLayout.encode({ mint: PK.default, owner: PK.default, amount: chain.held, delegateOption: 0, delegate: PK.default, state: 1, isNativeOption: 0, isNative: 0n, delegatedAmount: 0n, closeAuthorityOption: 0, closeAuthority: PK.default }, b);
+        return { data: [b.toString("base64"), "base64"] };
+      }) };
+    }
     // A token with a live mint authority: any buy that gets this far is skipped, never sent.
     return { value: { owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data: { parsed: { info: { mintAuthority: "Someone1111111111111111111111111111111111111", freezeAuthority: null } } } } };
   }),
@@ -30,7 +40,7 @@ describe.skipIf(!url)("vault executor: stage A1 risk limits", async () => {
   const { loadVault } = await import("@/lib/vault/server");
   const users: string[] = [];
   afterAll(async () => { await db.user.deleteMany({ where: { id: { in: users } } }); });
-  beforeEach(() => { chain.calls = []; chain.wsol = "0"; });
+  beforeEach(() => { chain.calls = []; chain.wsol = "0"; chain.held = 0n; });
 
   async function setup(openPositions = 0) {
     const key = Keypair.generate();
@@ -83,12 +93,23 @@ describe.skipIf(!url)("vault executor: stage A1 risk limits", async () => {
     expect(await s.state()).toMatchObject({ enabled: true, lastError: null });
   });
 
-  it("does not open a sixth position", async () => {
+  it("does not open a sixth position while five are really held", async () => {
     const s = await setup(5);
+    for (const n of [1, 2, 3, 4, 5]) await s.past(n, { side: "buy", status: "CONFIRMED", mint: Keypair.generate().publicKey.toBase58() });
+    chain.held = 1_000n;
     expect(await s.run()).toMatchObject({ sent: 0, skipped: 1 });
-    const rows = await db.copyExecution.findMany({ where: { automationId: s.a.id } });
+    const rows = await db.copyExecution.findMany({ where: { automationId: s.a.id, signalSignature: { startsWith: "buy-" } } });
     expect(rows.map((r) => [r.status, r.reason])).toEqual([["SKIPPED", "maxPositions"]]);
-    expect(chain.calls).toEqual([]); // refused before the token was even read
+    expect(chain.calls).toEqual(["getMultipleAccounts"]); // refused before the token was even read
+  });
+
+  it("allows a buy when the on-chain counter is stale (tokens moved out by the owner)", async () => {
+    const s = await setup(5);
+    for (const n of [1, 2, 3, 4, 5]) await s.past(n, { side: "buy", status: "CONFIRMED", mint: Keypair.generate().publicKey.toBase58() });
+    chain.held = 0n;
+    await s.run();
+    const rows = await db.copyExecution.findMany({ where: { automationId: s.a.id, signalSignature: { startsWith: "buy-" } } });
+    expect(rows.map((r) => r.reason)).toEqual(["mintAuthority"]); // passed the position limit, stopped at the token screen
   });
 
   it("stops at a 20 % realised loss in 24 h, and keeps going below it", async () => {

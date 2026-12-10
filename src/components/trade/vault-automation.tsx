@@ -33,7 +33,7 @@ import {
 
 type Exec = { id: string; side: string; mint: string; lamports: string; status: "PENDING" | "SKIPPED" | "SENT" | "CONFIRMED" | "FAILED"; reason: string | null; signature: string | null };
 type Auto = { enabled: boolean; lastRunAt: string | null; lastError: string | null; expiresAt: string | null };
-type Resp = { status: { available: boolean; executor: string | null; vaultProgram: string | null }; vault: { automation: Auto | null; executions: Exec[] } };
+type Resp = { status: { available: boolean; executor: string | null; vaultProgram: string | null }; vault: { automation: Auto | null; executions: Exec[]; leaders?: { leader: string; buys: number; sells: number; spentLamports: string; realisedLamports: string }[] } };
 type Holding = { mint: string; amount: bigint; decimals: number; cost: bigint | null };
 
 const sol = (v: string | bigint, locale: string) => Number(fromBaseUnits(v, 9)).toLocaleString(locale, { maximumFractionDigits: 4 });
@@ -216,6 +216,26 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
                     <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`tok-${h.mint}`, () => buildWithdraw(c!, owner, new PublicKey(h.mint), h.amount))}>{ta("moveToWallet")}</Button>
                   </li>
                 ))}
+              </ul>
+            </div>
+          )}
+
+          {!!res.data.vault.leaders?.length && (
+            <div>
+              <h3 className="mb-1 text-sm font-medium">{t("byLeader")}</h3>
+              <p className="mb-2 text-xs text-fg-muted">{t("byLeaderNote")}</p>
+              <ul className="space-y-1 text-xs">
+                {res.data.vault.leaders.map((l) => {
+                  const r = BigInt(l.realisedLamports);
+                  return (
+                    <li key={l.leader} className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono" dir="ltr">{shortAddress(l.leader)}</span>
+                      <span className="text-fg-muted">{t("leaderTrades", { buys: l.buys, sells: l.sells })}</span>
+                      <span className="tabular text-fg-muted">{t("leaderSpent", { sol: sol(l.spentLamports, locale) })}</span>
+                      <span className={`tabular ${r > 0n ? "text-positive" : r < 0n ? "text-negative" : "text-fg-muted"}`} dir="ltr">{r > 0n ? "+" : r < 0n ? "−" : ""}{sol(r < 0n ? -r : r, locale)} SOL</span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

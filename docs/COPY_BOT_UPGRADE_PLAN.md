@@ -264,3 +264,16 @@ Files: `src/lib/copy-trade/notify.ts`, `src/lib/copy-trade/executor-health.ts` (
 Tests: `tests/integration/copy-notify.db.test.ts` (3), `tests/integration/status-executor.test.ts` (2),
 `tests/unit/executor-health.test.ts` (1), `tests/unit/uptime-check.test.ts` (+1). Mutation check: removing the
 confirmation notice or the `always` override makes a test fail.
+
+### A3 part 4: results by leader (done) and a fix to the A1 position limit
+
+- `GET /api/copy-trade/automation` returns `vault.leaders`: per followed leader, confirmed buys and the SOL spent,
+  confirmed sells and their realised result (`src/lib/copy-trade/leader-pnl.ts`). The vault card shows it.
+  Open positions have no result yet; the note under the list says so.
+- Fix: the vault program decrements `open_positions` only when the executor sells a whole position. `withdraw` (the
+  owner moving tokens out) does not touch position records, so the counter can stay high after manual exits, and the
+  A1 limit could then block buys for good. The counter is now treated as an upper bound: at 5, the executor counts the
+  tokens this automation bought that the vault really still holds (one `getMultipleAccounts` call) and uses that.
+  Tests: `tests/integration/vault-executor-risk.db.test.ts` (held → refused; moved out → allowed), `tests/unit/leader-pnl.test.ts`.
+- Program-level gap noted for stage C: there is no owner instruction to close a position record. Worth adding with
+  the other program changes so the counter and `cost` stay exact.

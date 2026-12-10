@@ -13,6 +13,7 @@ import { requireUser } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { zAddress, zNetwork } from "@/lib/server/validators";
 import { automationStatus } from "@/lib/swig/config";
+import { leaderPnl } from "@/lib/copy-trade/leader-pnl";
 import { loadSwig } from "@/lib/swig/load";
 import { checkAutomationRoles, walletAddress } from "@/lib/swig/automation";
 import { AUTOMATION_DAYS, DEFAULT_AUTOMATION_DAYS, expiryFrom } from "@/lib/swig/plan";
@@ -36,11 +37,16 @@ export const GET = route(async (req) => {
   };
   const swig = await pick("SWIG");
   const vault = await pick("VAULT");
+  // Results per followed leader, over every confirmed trade of the vault automation (bounded).
+  const leaders = vault.automation ? leaderPnl(await db.copyExecution.findMany({
+    where: { automationId: vault.automation.id, status: "CONFIRMED" }, orderBy: { createdAt: "desc" }, take: 2_000,
+    select: { leader: true, side: true, status: true, lamports: true, pnlLamports: true },
+  })) : [];
   const vaultInfo = vaultContext(network, PublicKey.default);
   return ok(serialize({
     status: { ...automationStatus(network), vaultProgram: vaultInfo?.programId.toBase58() ?? null, vaultConfig: vaultInfo?.config.toBase58() ?? null },
     // `automation` and `executions` stay for the Swig card (unchanged API); `vault` is the 5b automation.
-    automation: swig.automation, executions: swig.executions, vault,
+    automation: swig.automation, executions: swig.executions, vault: { ...vault, leaders },
   }));
 });
 

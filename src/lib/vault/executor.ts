@@ -68,7 +68,11 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
     const sol = await rpc<{ value: { amount: string } }>(network, "getTokenAccountBalance", [c.wsolAta.toBase58(), { commitment: "confirmed" }]).then((x) => BigInt(x.value.amount));
     if (dailyLossTripped(pnl, sol)) { await stop(`daily loss limit reached (${RISK_DEFAULTS.maxDailyLossBps / 100}% in 24 h)`); return out; }
   }
+  // The on-chain counter only goes down when the executor sells a whole position; tokens the owner moved out or sold
+  // themselves stay counted. It is an upper bound, so the real count (positions whose vault account still holds tokens)
+  // is read only when the counter is at the limit.
   let openPositions = v!.openPositions;
+  if (openPositions >= RISK_DEFAULTS.maxOpenPositions) openPositions = await heldPositions(network, c, a.id);
   const cap = check.dailyCapLamports < a.dailyCapLamports ? check.dailyCapLamports : a.dailyCapLamports;
 
   // A webhook-triggered run reads only the leaders that just traded; the cron reads them all.
@@ -131,6 +135,15 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
     }
   }
   return out;
+}
+
+/** Tokens this automation bought that the vault still holds (one RPC call for all of them). */
+async function heldPositions(network: NetworkId, c: VaultContext, automationId: string): Promise<number> {
+  const mints = (await db.copyExecution.findMany({ where: { automationId, side: "buy", status: { in: ["SENT", "CONFIRMED"] } }, select: { mint: true }, distinct: ["mint"], take: 100 })).map((m) => m.mint);
+  if (mints.length === 0) return 0;
+  const atas = mints.map((m) => vaultAta(c.vault, new PublicKey(m)).toBase58());
+  const r = await rpc<{ value: ({ data: [string, string] } | null)[] }>(network, "getMultipleAccounts", [atas, { encoding: "base64", commitment: "confirmed" }]);
+  return r.value.filter((acc) => acc && acc.data[0] && AccountLayout.decode(Buffer.from(acc.data[0], "base64")).amount > 0n).length;
 }
 
 type Args = { network: NetworkId; c: VaultContext; key: Keypair; mint: PublicKey; signature: string; signalTs: bigint; slippageBps: number; maxImpactBps: number; nowSec: number };

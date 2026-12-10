@@ -3226,7 +3226,11 @@
       "err": {
         "sellsPerDay": "Las ventas al día deben ser un número entero de 1 a 50.",
         "floor": "El suelo de venta debe estar entre 0 y 100%."
-      }
+      },
+      "byLeader": "Resultados por líder",
+      "byLeaderNote": "Solo operaciones confirmadas. El resultado cuenta las ventas del bot; los tokens que aún tienes no tienen resultado todavía.",
+      "leaderTrades": "{buys} compras · {sells} ventas",
+      "leaderSpent": "gastado {sol} SOL"
     }
   },
   "alerts": {

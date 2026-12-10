@@ -3226,7 +3226,11 @@
       "err": {
         "sellsPerDay": "Sells per day must be a whole number from 1 to 50.",
         "floor": "The sell floor must be between 0 and 100%."
-      }
+      },
+      "byLeader": "Results by leader",
+      "byLeaderNote": "Confirmed trades only. The result counts sells the bot made; tokens still held have no result yet.",
+      "leaderTrades": "{buys} buys · {sells} sells",
+      "leaderSpent": "spent {sol} SOL"
     }
   },
   "alerts": {

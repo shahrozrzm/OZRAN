@@ -3226,7 +3226,11 @@
       "err": {
         "sellsPerDay": "每日卖出次数须为 1 到 50 的整数。",
         "floor": "卖出底线须在 0 到 100% 之间。"
-      }
+      },
+      "byLeader": "按交易员的结果",
+      "byLeaderNote": "仅计已确认的交易。结果来自机器人完成的卖出；仍持有的代币暂无结果。",
+      "leaderTrades": "{buys} 次买入 · {sells} 次卖出",
+      "leaderSpent": "已花费 {sol} SOL"
     }
   },
   "alerts": {
