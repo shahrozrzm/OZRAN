@@ -1,6 +1,8 @@
 name: Launchpad program (Devnet)
 
-# Builds the ozran-launchpad program and deploys it to Solana Devnet only.
+# Builds the ozran-launchpad program reproducibly (solana-verify, pinned toolchain from [workspace.metadata.cli] in
+# Cargo.toml) and deploys it to Solana Devnet only. After the deploy the on-chain hash must equal the build's hash, so
+# anyone can check the deployed program against this commit with the Verifiable build workflow.
 # Needs two repository secrets (Devnet keys, never Mainnet):
 #   LAUNCHPAD_PROGRAM_KEYPAIR  - keypair JSON whose public key matches declare_id! in programs/ozran-launchpad/src/lib.rs
 #   LAUNCHPAD_DEPLOYER_KEYPAIR - keypair JSON of a wallet funded with ~3 Devnet SOL (pays for and upgrades the program)
@@ -33,6 +35,8 @@ jobs:
       HAS_KEYS: ${{ secrets.LAUNCHPAD_PROGRAM_KEYPAIR != '' && secrets.LAUNCHPAD_DEPLOYER_KEYPAIR != '' }}
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
       - name: Keys missing
         if: env.HAS_KEYS != 'true'
         run: echo "::warning::LAUNCHPAD_PROGRAM_KEYPAIR / LAUNCHPAD_DEPLOYER_KEYPAIR not set; build only, no deploy."
@@ -40,8 +44,12 @@ jobs:
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
-      - name: Build (SBF)
-        run: cargo build-sbf --manifest-path programs/ozran-launchpad/Cargo.toml --sbf-out-dir target/deploy
+      - name: Install solana-verify
+        run: cargo install solana-verify --locked
+      - name: Build (verifiable, pinned toolchain)
+        run: |
+          solana-verify build --library-name ozran_launchpad
+          echo "BUILT_HASH=$(solana-verify get-executable-hash target/deploy/ozran_launchpad.so)" >> "$GITHUB_ENV"
       - name: Deploy to Devnet
         if: env.HAS_KEYS == 'true'
         env:
@@ -57,9 +65,25 @@ jobs:
           if [ "$PROGRAM_ID" != "$DECLARED" ]; then echo "::error::program keypair ($PROGRAM_ID) does not match declare_id ($DECLARED)"; exit 1; fi
           echo "Deployer: $(solana address)  balance: $(solana balance)"
           for i in 1 2 3; do solana airdrop 2 >/dev/null 2>&1 && break || sleep 10; done
+          # Make room first if the new binary is larger than the space the program has on chain.
+          HAVE=$(solana program show "$PROGRAM_ID" --output json 2>/dev/null | jq -r '.dataLen // 0')
+          NEED=$(stat -c%s target/deploy/ozran_launchpad.so)
+          if [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then solana program extend "$PROGRAM_ID" $((NEED - HAVE + 1024)); fi
           solana program deploy target/deploy/ozran_launchpad.so --program-id /tmp/program.json --max-sign-attempts 30 --with-compute-unit-price 1000
           solana program show "$PROGRAM_ID"
           rm -f /tmp/program.json /tmp/deployer.json
+          echo "PROGRAM_ID=$PROGRAM_ID" >> "$GITHUB_ENV"
+      - name: Deployed program equals this build
+        if: env.HAS_KEYS == 'true'
+        run: |
+          for i in 1 2 3 4 5 6; do ONCHAIN=$(solana-verify get-program-hash -u https://api.devnet.solana.com "$PROGRAM_ID" 2>/dev/null) && [ "$ONCHAIN" = "$BUILT_HASH" ] && break; sleep 10; done
+          echo "### ozran_launchpad (devnet)" >> "$GITHUB_STEP_SUMMARY"
+          echo "commit \`${GITHUB_SHA}\`: build \`${BUILT_HASH}\`, on chain \`${ONCHAIN}\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ONCHAIN" != "$BUILT_HASH" ]; then echo "::error::on-chain hash ${ONCHAIN} != build hash ${BUILT_HASH}"; exit 1; fi
+          echo "MATCH: ${BUILT_HASH}"
+      - name: Remove keys
+        if: always()
+        run: rm -f /tmp/program.json /tmp/deployer.json
       # Trading vault (Phase 5b): built after the launchpad deploy, to prove it compiles for the chain. Not deployed until stage S4.
       - name: Build trading vault (SBF, no deploy)
         run: cargo build-sbf --manifest-path programs/ozran-trading-vault/Cargo.toml --sbf-out-dir target/deploy
