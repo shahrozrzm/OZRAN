@@ -1,0 +1,42 @@
+name: Squads multisig rehearsal (Devnet)
+
+# R-5 (docs/MAINNET_DEPLOYMENT.md §3a): rehearses moving a program's upgrade authority to a Squads v4 2-of-3 multisig
+# with a time lock, and upgrading it through a proposal, on DEVNET only. It uses a THROWAWAY program (public SPL Memo /
+# SPL Noop binaries under a new program ID) and throwaway member keys that exist only inside this job; OZRAN's own
+# programs and their authorities are not touched. The throwaway program is closed at the end through the multisig,
+# so its rent returns to the payer. Paid by the launchpad's devnet deployer (secret LAUNCHPAD_DEPLOYER_KEYPAIR).
+on:
+  workflow_dispatch:
+
+concurrency: { group: trading-vault-devnet, cancel-in-progress: false }
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYS: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR != '' }}
+      RPC: https://api.devnet.solana.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Deployer key missing
+        if: env.HAS_KEYS != 'true'
+        run: |
+          echo "::error::LAUNCHPAD_DEPLOYER_KEYPAIR is not set"
+          exit 1
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts
+      - name: Rehearsal (2-of-3, time lock, upgrade through a proposal)
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
+          npx tsx scripts/squads-devnet-rehearsal.ts "$RPC" /tmp/deployer.json
+      - name: Remove key
+        if: always()
+        run: rm -f /tmp/deployer.json
