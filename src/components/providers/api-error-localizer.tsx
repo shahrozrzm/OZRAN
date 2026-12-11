@@ -37,6 +37,10 @@ export function ApiErrorLocalizer() {
           return t("badResponse", { status });
         case "NETWORK":
           return t("network");
+        case "BAD_REQUEST":
+          return d.code === "SECRET_DETECTED" ? t("secretDetected") : undefined;
+        case "FEATURE_UNAVAILABLE":
+          return message.startsWith("Temporarily paused by OZRAN operators") ? t("paused") : undefined;
         default:
           return undefined;
       }

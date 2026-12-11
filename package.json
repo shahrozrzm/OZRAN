@@ -2,7 +2,7 @@
   "name": "ozran",
   "version": "0.1.0",
   "private": true,
-  "description": "OZRAN \u2014 all-in-one Solana Web3 platform",
+  "description": "OZRAN — all-in-one Solana Web3 platform",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -26,6 +26,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@scure/bip39": "^2.5.0",
     "@solana/spl-token": "^0.4.15",
     "@solana/spl-token-metadata": "^0.1.6",
     "@solana/wallet-adapter-base": "^0.9.28",

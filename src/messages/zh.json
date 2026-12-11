@@ -146,7 +146,8 @@
     "transparency": "透明度",
     "dca": "定投 (DCA)",
     "trustScore": "信任评分",
-    "launchSimulator": "发行模拟器"
+    "launchSimulator": "发行模拟器",
+    "support": "支持"
   },
   "network": {
     "title": "网络",
@@ -2100,7 +2101,8 @@
       "revenue": "收入",
       "errors": "错误",
       "copyBlocks": "跟单屏蔽列表",
-      "ops": "监控"
+      "ops": "监控",
+      "support": "支持"
     },
     "exportCsv": "导出 CSV",
     "pageOf": "第 {page} 页，共 {pages} 页",
@@ -3453,7 +3455,9 @@
         "mintAccount": "铸币账户",
         "asset": "资产",
         "alert": "提醒"
-      }
+      },
+      "secretDetected": "此消息似乎包含助记词或私钥，因此未发送也未保存。OZRAN 工作人员绝不会索要它们。如果您曾在任何地方分享过，请立即将资金转移到新钱包。",
+      "paused": "已被 OZRAN 运营人员临时暂停。提现和退款不受影响。"
     }
   },
   "ozrn": {
@@ -3927,5 +3931,57 @@
   },
   "emergency": {
     "notice": "已被 OZRAN 运营人员临时暂停。提现和退款不受影响。"
+  },
+  "support": {
+    "eyebrow": "帮助",
+    "title": "支持",
+    "description": "向 OZRAN 团队求助。回复会显示在这里和您的通知中。",
+    "seedTitle": "切勿分享您的助记词或私钥",
+    "seedBody": "OZRAN 工作人员绝不会为了“验证”您而索要助记词、私钥或钱包签名。任何这样做的人都是骗子。包含这些内容的消息会被自动拒绝。",
+    "faqHint": "许多问题的答案在<faq>常见问题</faq>中。",
+    "newTicket": "新工单",
+    "none": "还没有工单",
+    "noneDesc": "提交工单后，团队会在这里回复。",
+    "subject": "主题",
+    "category": "类别",
+    "message": "消息",
+    "messageHint": "描述发生了什么。如有帮助，请附上交易签名或钱包地址。切勿包含机密信息。",
+    "send": "发送",
+    "cancel": "取消",
+    "opened": "工单已提交",
+    "back": "全部工单",
+    "fromStaff": "OZRAN 支持",
+    "fromYou": "您",
+    "internalNote": "内部备注（仅工作人员）",
+    "replyPlaceholder": "写下回复…",
+    "internalToggle": "内部备注（不向用户显示）",
+    "closeTicket": "关闭工单",
+    "reopen": "重新打开",
+    "markAs": "标记为{status}",
+    "priorityLabel": "优先级",
+    "ownerInfo": "用户 {user} · 账户 {status} · 钱包：{wallets}",
+    "queueEmpty": "此队列中没有工单",
+    "status": {
+      "open": "未处理",
+      "waiting_user": "等待用户",
+      "resolved": "已解决",
+      "closed": "已关闭"
+    },
+    "priority": {
+      "normal": "普通",
+      "high": "高",
+      "urgent": "紧急"
+    },
+    "cat": {
+      "account": "账户",
+      "wallet": "钱包连接",
+      "trading": "交易",
+      "token": "代币创建",
+      "launchpad": "发射台",
+      "copy": "跟单交易",
+      "fees": "费用和收据",
+      "security": "安全",
+      "other": "其他"
+    }
   }
 }

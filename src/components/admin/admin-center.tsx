@@ -16,6 +16,7 @@ import { AdminAudit } from "./audit";
 import { AdminErrors } from "./errors";
 import { AdminCopyBlocks } from "./copy-blocks";
 import { AdminOps } from "./ops";
+import { AdminSupport } from "./support";
 
 const TABS = [
   { key: "overview", perm: "admin.access", C: AdminOverview },
@@ -28,6 +29,7 @@ const TABS = [
   { key: "audit", perm: "admin.audit.view", C: AdminAudit },
   { key: "errors", perm: "admin.audit.view", C: AdminErrors },
   { key: "ops", perm: "admin.audit.view", C: AdminOps },
+  { key: "support", perm: "admin.users.view", C: AdminSupport },
   { key: "copyBlocks", perm: "admin.settings.manage", C: AdminCopyBlocks },
 ] as const;
 

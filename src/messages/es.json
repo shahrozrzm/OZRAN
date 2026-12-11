@@ -146,7 +146,8 @@
     "transparency": "Transparencia",
     "dca": "Compra recurrente (DCA)",
     "trustScore": "Índice de confianza",
-    "launchSimulator": "Simulador de lanzamiento"
+    "launchSimulator": "Simulador de lanzamiento",
+    "support": "Soporte"
   },
   "network": {
     "title": "Red",
@@ -2100,7 +2101,8 @@
       "revenue": "Ingresos",
       "errors": "Errores",
       "copyBlocks": "Bloqueos de copia",
-      "ops": "Monitoreo"
+      "ops": "Monitoreo",
+      "support": "Soporte"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -3453,7 +3455,9 @@
         "mintAccount": "cuenta mint",
         "asset": "activo",
         "alert": "alerta"
-      }
+      },
+      "secretDetected": "Este mensaje parece contener una frase semilla o una clave privada, así que no se envió ni se guardó. El equipo de OZRAN nunca las pedirá. Si las compartiste en algún sitio, mueve tus fondos a una billetera nueva ahora.",
+      "paused": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados."
     }
   },
   "ozrn": {
@@ -3927,5 +3931,57 @@
   },
   "emergency": {
     "notice": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados."
+  },
+  "support": {
+    "eyebrow": "Ayuda",
+    "title": "Soporte",
+    "description": "Pide ayuda al equipo de OZRAN. Las respuestas llegan aquí y a tus notificaciones.",
+    "seedTitle": "Nunca compartas tu frase semilla ni tu clave privada",
+    "seedBody": "El equipo de OZRAN nunca te pedirá tu frase de recuperación, tu clave privada ni una firma de la billetera para \"verificarte\". Quien lo haga es un estafador. Los mensajes que las contengan se rechazan automáticamente.",
+    "faqHint": "Muchas preguntas tienen respuesta en las <faq>preguntas frecuentes</faq>.",
+    "newTicket": "Nuevo ticket",
+    "none": "Aún no hay tickets",
+    "noneDesc": "Abre un ticket y el equipo responderá aquí.",
+    "subject": "Asunto",
+    "category": "Categoría",
+    "message": "Mensaje",
+    "messageHint": "Describe lo que pasó. Incluye la firma de la transacción o la dirección de la billetera si ayuda. Nunca incluyas secretos.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "opened": "Ticket abierto",
+    "back": "Todos los tickets",
+    "fromStaff": "Soporte de OZRAN",
+    "fromYou": "Tú",
+    "internalNote": "Nota interna (solo equipo)",
+    "replyPlaceholder": "Escribe una respuesta…",
+    "internalToggle": "Nota interna (no se muestra al usuario)",
+    "closeTicket": "Cerrar ticket",
+    "reopen": "Reabrir",
+    "markAs": "Marcar como {status}",
+    "priorityLabel": "Prioridad",
+    "ownerInfo": "Usuario {user} · cuenta {status} · billeteras: {wallets}",
+    "queueEmpty": "No hay tickets en esta cola",
+    "status": {
+      "open": "Abierto",
+      "waiting_user": "Esperando al usuario",
+      "resolved": "Resuelto",
+      "closed": "Cerrado"
+    },
+    "priority": {
+      "normal": "Normal",
+      "high": "Alta",
+      "urgent": "Urgente"
+    },
+    "cat": {
+      "account": "Cuenta",
+      "wallet": "Conexión de billetera",
+      "trading": "Trading",
+      "token": "Creación de tokens",
+      "launchpad": "Launchpad",
+      "copy": "Copy trading",
+      "fees": "Comisiones y recibos",
+      "security": "Seguridad",
+      "other": "Otro"
+    }
   }
 }

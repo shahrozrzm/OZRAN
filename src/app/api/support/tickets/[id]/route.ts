@@ -1,0 +1,63 @@
+import { z } from "zod";
+import { Errors, ok, parseJson, route, serialize } from "@/lib/server/api";
+import { db } from "@/lib/server/db";
+import { requireUser } from "@/lib/server/session";
+import { enforceRateLimit } from "@/lib/server/rate-limit";
+import { audit } from "@/lib/server/audit";
+import { notify } from "@/lib/server/notify";
+import { PRIORITIES, STAFF_ACT, STAFF_VIEW, STATUSES, assertNoSecret, bodySchema } from "@/lib/support/tickets";
+
+type Ctx = { params: Promise<{ id: string }> };
+
+/** Owner or staff. Ids that are not yours read as not found. */
+async function load(req: { id: string }, staffPerm: string) {
+  const ctx = await requireUser();
+  const t = await db.supportTicket.findUnique({ where: { id: req.id } });
+  const staff = ctx.permissions.includes(staffPerm);
+  if (!t || (t.userId !== ctx.user.id && !staff)) throw Errors.notFound("Ticket");
+  return { ...ctx, t, staff: staff && t.userId !== ctx.user.id };
+}
+
+export const GET = route<Ctx>(async (_req, { params }) => {
+  const { t, staff } = await load({ id: (await params).id }, STAFF_VIEW);
+  const messages = await db.supportMessage.findMany({ where: { ticketId: t.id, ...(staff ? {} : { internal: false }) }, orderBy: { createdAt: "asc" }, take: 500, select: { id: true, body: true, fromStaff: true, internal: true, createdAt: true } });
+  const owner = staff ? await db.user.findUnique({ where: { id: t.userId }, select: { id: true, username: true, status: true, wallets: { select: { address: true }, take: 3 } } }) : null;
+  return ok(serialize({ ticket: t, messages, owner, staff }));
+});
+
+/** Reply. Staff replies need admin.users.manage; `internal` notes are staff-only. */
+export const POST = route<Ctx>(async (req, { params }) => {
+  const { user, t, permissions } = await load({ id: (await params).id }, STAFF_VIEW);
+  const isOwner = t.userId === user.id;
+  const asStaff = !isOwner;
+  if (asStaff && !permissions.includes(STAFF_ACT)) throw Errors.forbidden();
+  await enforceRateLimit(`support-msg:${user.id}`, 30, 3_600_000);
+  const b = await parseJson(req, z.object({ body: bodySchema, internal: z.boolean().default(false) }));
+  if (b.internal && !asStaff) throw Errors.forbidden();
+  assertNoSecret(b.body);
+  if (t.status === "closed" && isOwner) throw Errors.conflict("This ticket is closed. Please open a new one.");
+  const now = new Date();
+  await db.$transaction([
+    db.supportMessage.create({ data: { ticketId: t.id, authorId: user.id, fromStaff: asStaff, internal: b.internal, body: b.body } }),
+    db.supportTicket.update({ where: { id: t.id }, data: b.internal ? {} : { lastMessageAt: now, status: asStaff ? "waiting_user" : "open" } }),
+  ]);
+  if (asStaff) {
+    await audit({ action: b.internal ? "support.note.added" : "support.reply.sent", category: "admin", actorId: user.id, targetType: "SupportTicket", targetId: t.id });
+    if (!b.internal) await notify(t.userId, "ACCOUNT_UPDATE", { title: `Support replied to ticket #${t.number}`, body: t.subject, href: `/app/support?ticket=${t.id}` }, { always: true }).catch(() => null);
+  }
+  return ok({ sent: true });
+});
+
+/** Status and priority. Owners may only close (or reopen a resolved ticket); staff may set anything. */
+export const PATCH = route<Ctx>(async (req, { params }) => {
+  const { user, t, permissions } = await load({ id: (await params).id }, STAFF_VIEW);
+  const b = await parseJson(req, z.object({ status: z.enum(STATUSES).optional(), priority: z.enum(PRIORITIES).optional() }));
+  const isOwner = t.userId === user.id;
+  if (!isOwner && !permissions.includes(STAFF_ACT)) throw Errors.forbidden();
+  if (isOwner && !permissions.includes(STAFF_ACT)) {
+    if (b.priority || !b.status || !(b.status === "closed" || (b.status === "open" && t.status === "resolved"))) throw Errors.forbidden("You can close the ticket, or reopen a resolved one.");
+  }
+  const row = await db.supportTicket.update({ where: { id: t.id }, data: { ...(b.status ? { status: b.status } : {}), ...(b.priority ? { priority: b.priority } : {}) } });
+  await audit({ action: "support.ticket.updated", category: isOwner ? "user" : "admin", actorId: user.id, targetType: "SupportTicket", targetId: t.id, meta: { from: t.status, to: row.status, priority: row.priority } });
+  return ok({ ticket: serialize(row) });
+});

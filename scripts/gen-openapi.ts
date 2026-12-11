@@ -11,6 +11,11 @@ const API = path.join(ROOT, "src/app/api");
 const OUT = path.join(ROOT, "src/openapi/openapi.json");
 
 const SUMMARIES: Record<string, string> = {
+  "GET /support/tickets": "Your support tickets", "POST /support/tickets": "Open a support ticket (messages with a seed phrase or private key are refused)",
+  "GET /support/tickets/{id}": "A support ticket and its messages (owner or support staff)",
+  "POST /support/tickets/{id}": "Reply to a support ticket (staff may add internal notes)",
+  "PATCH /support/tickets/{id}": "Close or reopen a ticket (owner); set status or priority (staff)",
+  "GET /admin/support": "Support queue by status",
   "GET /admin/expenses": "Expense ledger for a period (JSON or CSV); voided rows included and marked",
   "POST /admin/expenses": "Record an operating expense in its own currency (USD or SOL)",
   "PATCH /admin/expenses/{id}": "Void an expense with a reason (rows are never deleted)",

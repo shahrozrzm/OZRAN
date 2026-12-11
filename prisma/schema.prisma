@@ -151,6 +151,7 @@ model User {
   auditLogs         AuditLog[]          @relation("AuditActor")
   apiKeys           ApiKey[]
   pushSubscriptions PushSubscription[]
+  supportTickets    SupportTicket[]     @relation("SupportTickets")
 
   @@index([status])
   @@index([createdAt])
@@ -994,4 +995,38 @@ model Expense {
   voidReason  String?
 
   @@index([incurredAt])
+}
+
+/// Support tickets. Messages that look like a seed phrase or private key are refused before storage.
+model SupportTicket {
+  id            String           @id @default(cuid())
+  number        Int              @unique @default(autoincrement())
+  userId        String
+  user          User             @relation("SupportTickets", fields: [userId], references: [id], onDelete: Cascade)
+  subject       String
+  category      String // account | wallet | trading | token | launchpad | copy | fees | security | other
+  status        String           @default("open") // open | waiting_user | resolved | closed
+  priority      String           @default("normal") // normal | high | urgent
+  assignedToId  String?
+  lastMessageAt DateTime         @default(now())
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  messages      SupportMessage[]
+
+  @@index([userId, lastMessageAt])
+  @@index([status, lastMessageAt])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String?
+  fromStaff Boolean       @default(false)
+  /// Staff-only note, never shown to the user.
+  internal  Boolean       @default(false)
+  body      String
+  createdAt DateTime      @default(now())
+
+  @@index([ticketId, createdAt])
 }

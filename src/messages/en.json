@@ -146,7 +146,8 @@
     "transparency": "Transparency",
     "dca": "Recurring buy (DCA)",
     "trustScore": "Trust Score",
-    "launchSimulator": "Launch simulator"
+    "launchSimulator": "Launch simulator",
+    "support": "Support"
   },
   "network": {
     "title": "Network",
@@ -2100,7 +2101,8 @@
       "revenue": "Revenue",
       "errors": "Errors",
       "copyBlocks": "Copy block-list",
-      "ops": "Monitoring"
+      "ops": "Monitoring",
+      "support": "Support"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -3453,7 +3455,9 @@
         "mintAccount": "Mint account",
         "asset": "Asset",
         "alert": "Alert"
-      }
+      },
+      "secretDetected": "This message looks like it contains a seed phrase or private key, so it was not sent or stored. OZRAN staff will never ask for them. If you shared them anywhere, move your funds to a new wallet now.",
+      "paused": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected."
     }
   },
   "ozrn": {
@@ -3927,5 +3931,57 @@
   },
   "emergency": {
     "notice": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected."
+  },
+  "support": {
+    "eyebrow": "Help",
+    "title": "Support",
+    "description": "Ask the OZRAN team for help. Replies arrive here and in your notifications.",
+    "seedTitle": "Never share your seed phrase or private key",
+    "seedBody": "OZRAN staff will never ask for your recovery phrase, private key or a wallet signature to \"verify\" you. Anyone who does is a scammer. Messages that contain them are refused automatically.",
+    "faqHint": "Many questions are answered in the <faq>FAQ</faq>.",
+    "newTicket": "New ticket",
+    "none": "No tickets yet",
+    "noneDesc": "Open a ticket and the team will reply here.",
+    "subject": "Subject",
+    "category": "Category",
+    "message": "Message",
+    "messageHint": "Describe what happened. Include a transaction signature or wallet address if it helps. Never include secrets.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "opened": "Ticket opened",
+    "back": "All tickets",
+    "fromStaff": "OZRAN support",
+    "fromYou": "You",
+    "internalNote": "Internal note (staff only)",
+    "replyPlaceholder": "Write a reply…",
+    "internalToggle": "Internal note (not shown to the user)",
+    "closeTicket": "Close ticket",
+    "reopen": "Reopen",
+    "markAs": "Mark as {status}",
+    "priorityLabel": "Priority",
+    "ownerInfo": "User {user} · account {status} · wallets: {wallets}",
+    "queueEmpty": "No tickets in this queue",
+    "status": {
+      "open": "Open",
+      "waiting_user": "Waiting for user",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "priority": {
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "cat": {
+      "account": "Account",
+      "wallet": "Wallet connection",
+      "trading": "Trading",
+      "token": "Token creation",
+      "launchpad": "Launchpad",
+      "copy": "Copy trading",
+      "fees": "Fees and receipts",
+      "security": "Security",
+      "other": "Other"
+    }
   }
 }
