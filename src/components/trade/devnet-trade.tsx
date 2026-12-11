@@ -21,6 +21,7 @@ import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
 import { fromBaseUnits, shortAddress, cn } from "@/lib/utils";
 import { useTokenBalance } from "./use-balance";
+import { AmountPresets } from "./amount-presets";
 import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
@@ -333,6 +334,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
                   {inBalance != null && <span>{t("balance")}: {fmt(inBalance, inDecimals, locale)}</span>}
                 </div>
                 <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} placeholder="0" aria-label={t("youPay")} className="h-auto border-0 bg-transparent p-0 text-3xl font-medium tabular shadow-none focus-visible:ring-0" data-testid="devnet-amount" />
+                {wallet.publicKey && <AmountPresets key={side} balance={inBalance} decimals={inDecimals} isSol={side === "buy"} extraBps={side === "buy" ? feeCfg?.fee?.bps : undefined} onPick={setAmount} testId={`devnet-${side}-presets`} />}
               </div>
 
               {quote && (

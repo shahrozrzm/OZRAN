@@ -15,6 +15,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { TokenSelect, type TradeToken } from "./token-select";
 import { useTokenBalance } from "./use-balance";
+import { AmountPresets } from "./amount-presets";
 import { DevnetTrade, PoolTrade } from "./devnet-trade";
 import { api } from "@/lib/client/api";
 import { waitForConfirmation } from "@/lib/client/send-tx";
@@ -185,6 +186,7 @@ export function SwapPanel() {
           <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} placeholder="0" aria-label={t("youPay")} className="h-auto border-0 bg-transparent p-0 text-3xl font-medium tabular shadow-none focus-visible:ring-0" />
           <TokenSelect value={from} exclude={to.mint} onChange={(tk) => { setFrom(tk); setQuote(null); }} />
         </div>
+        {wallet.publicKey && <AmountPresets balance={bal.balance} decimals={from.decimals} isSol={from.mint === NATIVE_MINT} onPick={setAmount} testId="swap-presets" />}
       </div>
 
       <div className="relative z-10 -my-3 flex justify-center">
@@ -208,6 +210,7 @@ export function SwapPanel() {
           <div className="flex justify-between gap-4"><dt className="text-fg-muted">{t("route")}</dt><dd className="truncate text-end">{quote.routePlan.map((r) => r.swapInfo.label).join(" → ")}</dd></div>
           {platformFee && <div className="flex justify-between gap-4" data-testid="swap-ozran-fee"><dt className="text-fg-muted">{t("ozranFee", { pct: platformFee.bps / 100 })}</dt><dd className="tabular">{fmt(platformFee.lamports, 9, locale)} SOL</dd></div>}
           <div className="flex justify-between"><dt className="text-fg-muted">{t("platformFee")}</dt><dd>{tc("none")}</dd></div>
+          <div className="flex justify-between gap-4" data-testid="swap-network-fee"><dt className="text-fg-muted">{t("networkFee")}</dt><dd className="text-end tabular">{t("networkFeeValue")}</dd></div>
           {quoteAt && <p className="pt-1 text-xs text-fg-subtle">{t("quoteSource")}</p>}
         </dl>
       )}

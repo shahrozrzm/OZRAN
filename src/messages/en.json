@@ -1589,7 +1589,13 @@
     },
     "ozranFee": "OZRAN fee ({pct}%)",
     "feeNote": "Sent to the OZRAN treasury as a separate transfer in the same transaction.",
-    "txRejected": "OZRAN stopped this transaction before signing because it did not match what you confirmed: {reason}. Nothing was signed."
+    "txRejected": "OZRAN stopped this transaction before signing because it did not match what you confirmed: {reason}. Nothing was signed.",
+    "presetAria": "{pct}% of balance",
+    "customPct": "Custom %",
+    "applyPct": "Apply",
+    "reserveNote": "0.01 SOL kept for fees",
+    "networkFee": "Network fee",
+    "networkFeeValue": "≈ 0.000005 SOL + priority fee (max 0.001 SOL)"
   },
   "portfolio": {
     "title": "Portfolio",

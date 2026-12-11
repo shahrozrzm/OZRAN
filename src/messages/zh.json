@@ -1589,7 +1589,13 @@
     },
     "ozranFee": "OZRAN 费用（{pct}%）",
     "feeNote": "在同一笔交易中作为单独转账发送至 OZRAN 金库。",
-    "txRejected": "OZRAN 在签名前拦截了此交易，因为它与您确认的内容不符：{reason}。未签署任何内容。"
+    "txRejected": "OZRAN 在签名前拦截了此交易，因为它与您确认的内容不符：{reason}。未签署任何内容。",
+    "presetAria": "余额的 {pct}%",
+    "customPct": "自定义 %",
+    "applyPct": "应用",
+    "reserveNote": "保留 0.01 SOL 用于手续费",
+    "networkFee": "网络手续费",
+    "networkFeeValue": "≈ 0.000005 SOL + 优先费（最多 0.001 SOL）"
   },
   "portfolio": {
     "title": "资产组合",

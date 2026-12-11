@@ -1589,7 +1589,13 @@
     },
     "ozranFee": "Comisión de OZRAN ({pct}%)",
     "feeNote": "Se envía a la tesorería de OZRAN como transferencia aparte en la misma transacción.",
-    "txRejected": "OZRAN detuvo esta transacción antes de firmarla porque no coincidía con lo que confirmaste: {reason}. No se firmó nada."
+    "txRejected": "OZRAN detuvo esta transacción antes de firmarla porque no coincidía con lo que confirmaste: {reason}. No se firmó nada.",
+    "presetAria": "{pct}% del saldo",
+    "customPct": "% personalizado",
+    "applyPct": "Aplicar",
+    "reserveNote": "Se reservan 0,01 SOL para comisiones",
+    "networkFee": "Comisión de red",
+    "networkFeeValue": "≈ 0,000005 SOL + comisión de prioridad (máx. 0,001 SOL)"
   },
   "portfolio": {
     "title": "Portafolio",
