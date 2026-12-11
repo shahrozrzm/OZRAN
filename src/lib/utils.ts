@@ -15,7 +15,7 @@ export function formatUsd(v: number | null | undefined, locale = "en", opts: { c
   if (v == null || !Number.isFinite(v)) return "—";
   const abs = Math.abs(v);
   if (opts.compact && abs >= 10_000) {
-    return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v);
+    return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(v);
   }
   const digits = abs === 0 ? 2 : abs < 0.0001 ? 10 : abs < 0.01 ? 6 : abs < 1 ? 4 : 2;
   return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: digits, minimumFractionDigits: Math.min(2, digits) }).format(v);
