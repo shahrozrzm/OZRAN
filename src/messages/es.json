@@ -352,7 +352,7 @@
     },
     "copyTradeFailed": {
       "title": "La operación copiada no se completó",
-      "body": "La operación de {tokenAddress} en {network} no se completó. El saldo de tu bóveda no cambió por ella."
+      "body": "La operación de {tokenAddress} en {network} no se completó. Tu saldo no cambió por ella."
     },
     "copyTradeSkipped": {
       "title": "El bot de copia omitió operaciones",

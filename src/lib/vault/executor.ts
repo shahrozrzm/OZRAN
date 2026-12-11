@@ -173,7 +173,7 @@ async function checkExits(a: CopyAutomation, network: NetworkId, c: VaultContext
 
 /** Tokens this automation bought that the vault still holds (one RPC call for all of them). */
 async function heldPositions(network: NetworkId, c: VaultContext, automationId: string): Promise<number> {
-  const mints = (await db.copyExecution.findMany({ where: { automationId, side: "buy", status: { in: ["SENT", "CONFIRMED"] } }, select: { mint: true }, distinct: ["mint"], take: 100 })).map((m) => m.mint);
+  const mints = (await db.copyExecution.findMany({ where: { automationId, side: "buy", status: { in: ["SENT", "CONFIRMED"] } }, select: { mint: true }, distinct: ["mint"], orderBy: { createdAt: "desc" }, take: 100 })).map((m) => m.mint);
   if (mints.length === 0) return 0;
   const atas = mints.map((m) => vaultAta(c.vault, new PublicKey(m)).toBase58());
   const r = await rpc<{ value: ({ data: [string, string] } | null)[] }>(network, "getMultipleAccounts", [atas, { encoding: "base64", commitment: "confirmed" }]);

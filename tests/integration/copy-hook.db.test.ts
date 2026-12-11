@@ -104,4 +104,26 @@ describe.skipIf(!url)("copy-trading webhook", async () => {
       await db.jobLease.deleteMany({ where: { name: "copy-automation:devnet", holder: "other-run" } });
     }
   });
+
+  it("refuses a body over 1 MB even without Content-Length (chunked)", async () => {
+    on();
+    const chunk = new TextEncoder().encode(" ".repeat(64 * 1024));
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({ pull(c) { if (sent++ < 20) c.enqueue(chunk); else c.close(); } });
+    const r = await POST(new NextRequest("http://localhost/api/copy-trade/hook?network=devnet", { method: "POST", body, duplex: "half", headers: { authorization: SECRET, "x-forwarded-for": "10.8.0.1" } } as ConstructorParameters<typeof NextRequest>[1]));
+    expect(r.status).toBe(400);
+    expect(sent).toBeLessThan(20); // stopped reading once past the limit
+  });
+
+  it("frees claims a stopped run left PENDING, without counting them as failures", async () => {
+    on();
+    const leader = Keypair.generate().publicKey.toBase58();
+    const a = await follower(leader);
+    const old = await db.copyExecution.create({ data: { automationId: a.id, leader, signalSignature: `cut-${a.id}`, mint: "M", lamports: 5_000_000n, createdAt: new Date(Date.now() - 11 * 60_000) } });
+    const fresh = await db.copyExecution.create({ data: { automationId: a.id, leader, signalSignature: `live-${a.id}`, mint: "M", lamports: 5_000_000n } });
+    await call([{ feePayer: leader }]);
+    expect(await db.copyExecution.findUniqueOrThrow({ where: { id: old.id } })).toMatchObject({ status: "SKIPPED", reason: "interrupted" });
+    expect((await db.copyExecution.findUniqueOrThrow({ where: { id: fresh.id } })).status).toBe("PENDING");
+  });
+
 });

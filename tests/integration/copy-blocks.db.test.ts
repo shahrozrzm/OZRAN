@@ -36,8 +36,14 @@ describe.skipIf(!url)("copy-trading block-list API", async () => {
   it("adds a block, refuses a duplicate, and audits it", async () => {
     const r = await post({ kind: "mint", value: MINT, network: "devnet", reason: "test entry" });
     expect(r.status).toBe(200);
-    expect((await post({ kind: "mint", value: MINT, network: null, reason: "again" })).status).toBe(409);
+    expect((await post({ kind: "mint", value: MINT, network: "devnet", reason: "again" })).status).toBe(409);
     expect(await db.auditLog.count({ where: { actorId: user.id, action: "admin.copyBlock.added" } })).toBe(1);
+    // Blocking it on another network widens the one row to all networks; after that every block of it is a duplicate.
+    const w = await post({ kind: "mint", value: MINT, network: "mainnet", reason: "rug on mainnet too" });
+    expect(w.status).toBe(200);
+    expect(await db.copyBlock.findMany({ where: { kind: "mint", value: MINT } })).toMatchObject([{ network: null, reason: "rug on mainnet too" }]);
+    expect(await db.auditLog.count({ where: { actorId: user.id, action: "admin.copyBlock.widened" } })).toBe(1);
+    expect((await post({ kind: "mint", value: MINT, network: "devnet", reason: "again" })).status).toBe(409);
     const got = await (await list.GET(new NextRequest("http://localhost/api/admin/copy-blocks"), { params: Promise.resolve({}) })).json();
     expect(JSON.stringify(got)).toContain(MINT);
   });
@@ -54,6 +60,8 @@ describe.skipIf(!url)("copy-trading block-list API", async () => {
     expect(r.status).toBe(200);
     expect(await db.copyBlock.findUnique({ where: { id: row.id } })).toBeNull();
     expect(await db.auditLog.count({ where: { actorId: user.id, action: "admin.copyBlock.removed" } })).toBe(1);
+    // Removing it again (a second admin at the same moment) is "not found", not a server error.
+    expect((await one.DELETE(new NextRequest(`http://localhost/api/admin/copy-blocks/${row.id}`, { method: "DELETE" }), { params: Promise.resolve({ id: row.id }) })).status).toBe(404);
   });
 
   it("refuses without the settings permission", async () => {

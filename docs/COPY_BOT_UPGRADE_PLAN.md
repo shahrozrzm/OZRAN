@@ -323,3 +323,26 @@ does not, because a zero holding has zero cost and `exitAlert` already ignores i
   bot did not trade. The card now shows which wallet the bot runs for, does not show "running" for another wallet's
   vault, and asks before moving it (`src/lib/copy-trade/vault-owner.ts`, `tests/unit/vault-elsewhere.test.ts`).
 - Next: stage C (program changes), only with the owner's approval.
+
+### Code review of stages A1–A3 (2026-12-11)
+
+A review of everything since `141f1c7` found 5 issues and 4 minor ones. All are fixed:
+
+- **Webhook run cut off by Workers.** `waitUntil` keeps a run alive only about 30 s after the reply. A webhook run now
+  starts no new automation after 15 s (`SCOPED_RUN_BUDGET_MS`), and every run first turns claims left PENDING for
+  10 minutes into SKIPPED "interrupted". SKIPPED, not FAILED: this releases the daily cap and does not count towards
+  the failure stop. If such a transaction did land, the on-chain limits and the per-signal receipt applied to it.
+- **The cron could lose a minute to a webhook run.** A full run now waits up to 30 s for the lease (6 × 5 s); a webhook
+  run that finds the network busy stops, because the cron covers its leaders.
+- **Webhook runs could not see the trade that fired them.** Leader history is now read at `confirmed` (the RPC
+  default is finalized, 10–15 s later).
+- **Lease timing.** It used the run's start time for every network, so a second network's lease could expire early.
+  It now always uses the real clock.
+- **Block-list.** Blocking an address again on another network was refused (409). It now widens the row to all
+  networks, with audit `admin.copyBlock.widened`. Removing a row twice gives 404, not 500.
+- Minor: the held-positions count reads the newest 100 mints; the webhook stops reading a body at 1 MB even without
+  Content-Length; the "trade failed" notification no longer mentions a vault (Swig users have none).
+
+Tests: `tests/unit/copy-lease-retry.test.ts` (3), and additions to `tests/integration/copy-hook.db.test.ts` and
+`tests/integration/copy-blocks.db.test.ts`. Mutation check: undoing the cron wait, the stale-claim cleanup, the body
+cap or the widening makes a test fail.

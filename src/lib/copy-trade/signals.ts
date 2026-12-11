@@ -10,7 +10,7 @@ export { suggestedBuyLamports, type CopySignal } from "./parse";
 
 /** The leader's most recent swaps (newest first). */
 export async function leaderSignals(network: NetworkId, leader: string, limit = 15): Promise<CopySignal[]> {
-  const sigs = await rpc<{ signature: string; err: unknown }[]>(network, "getSignaturesForAddress", [leader, { limit }]);
+  const sigs = await rpc<{ signature: string; err: unknown }[]>(network, "getSignaturesForAddress", [leader, { limit, commitment: "confirmed" }]);
   const out: CopySignal[] = [];
   const queue = sigs.filter((s) => !s.err);
   const worker = async () => {

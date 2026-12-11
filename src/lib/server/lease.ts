@@ -6,7 +6,9 @@ import { db } from "./db";
  * Runs `fn` only if no other holder has the lease `name`; returns `{ busy: true }` otherwise. The lease expires after
  * `ttlMs` so a crashed holder cannot block the job for ever; `fn` should finish well within it.
  */
-export async function withLease<T>(name: string, ttlMs: number, fn: () => Promise<T>, nowMs = Date.now()): Promise<{ busy: true } | { busy: false; value: T }> {
+export async function withLease<T>(name: string, ttlMs: number, fn: () => Promise<T>): Promise<{ busy: true } | { busy: false; value: T }> {
+  // Always the real clock: a caller's "now" may have been taken long before (one run over several networks).
+  const nowMs = Date.now();
   const holder = randomUUID();
   const expiresAt = new Date(nowMs + ttlMs);
   const got = await db.jobLease.create({ data: { name, holder, expiresAt } }).then(() => true).catch(async (e: { code?: string }) => {

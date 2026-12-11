@@ -352,7 +352,7 @@
     },
     "copyTradeFailed": {
       "title": "跟单交易未完成",
-      "body": "{tokenAddress} 在 {network} 上的交易未完成。您的金库余额未因此改变。"
+      "body": "{tokenAddress} 在 {network} 上的交易未完成。您的余额未因此改变。"
     },
     "copyTradeSkipped": {
       "title": "跟单机器人跳过了交易",

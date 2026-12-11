@@ -352,7 +352,7 @@
     },
     "copyTradeFailed": {
       "title": "لم تكتمل صفقة النسخ",
-      "body": "لم تكتمل صفقة {tokenAddress} على {network}. لم يتغير رصيد خزنتك بسببها."
+      "body": "لم تكتمل صفقة {tokenAddress} على {network}. لم يتغير رصيدك بسببها."
     },
     "copyTradeSkipped": {
       "title": "تخطى روبوت النسخ صفقات",

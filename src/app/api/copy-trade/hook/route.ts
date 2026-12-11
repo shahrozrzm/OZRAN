@@ -38,8 +38,7 @@ export async function POST(req: NextRequest) {
 
     const len = Number(req.headers.get("content-length") ?? "0");
     if (len > MAX_BYTES) throw Errors.badRequest("Payload too large");
-    const text = await req.text();
-    if (text.length > MAX_BYTES) throw Errors.badRequest("Payload too large");
+    const text = await readCapped(req, MAX_BYTES);
     let body: unknown;
     try { body = JSON.parse(text); } catch { throw Errors.badRequest("Body must be valid JSON"); }
 
@@ -59,4 +58,23 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return fail(err, "/api/copy-trade/hook");
   }
+}
+
+/** Reads the body, counting bytes as they arrive, and stops at `max` (a chunked request has no Content-Length). */
+async function readCapped(req: Request, max: number): Promise<string> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) { await reader.cancel().catch(() => {}); throw Errors.badRequest("Payload too large"); }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) { all.set(p, at); at += p.byteLength; }
+  return new TextDecoder().decode(all);
 }

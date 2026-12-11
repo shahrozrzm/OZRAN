@@ -352,7 +352,7 @@
     },
     "copyTradeFailed": {
       "title": "معامله کپی انجام نشد",
-      "body": "معامله {tokenAddress} در {network} کامل نشد. موجودی صندوق شما به خاطر آن تغییری نکرد."
+      "body": "معامله {tokenAddress} در {network} کامل نشد. موجودی شما به خاطر آن تغییری نکرد."
     },
     "copyTradeSkipped": {
       "title": "ربات کپی چند معامله را رد کرد",

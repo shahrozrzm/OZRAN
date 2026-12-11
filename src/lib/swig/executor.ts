@@ -51,6 +51,16 @@ type Summary = { network: NetworkId; automations: number; sent: number; skipped:
 const LEASE_MS = 120_000;
 /** A webhook-triggered run: only these networks, and only automations of users who follow one of these leaders. */
 export type RunScope = { network?: NetworkId; leaders?: readonly string[] };
+/** How long the cron waits for a webhook-triggered run on the same network to finish (6 × 5 s). */
+const CRON_LEASE_RETRIES = 6;
+const CRON_LEASE_WAIT_MS = 5_000;
+/**
+ * A webhook-triggered run continues after the reply only for a limited time on Workers (about 30 s), so it starts no
+ * new automation after this. The cron has no such limit.
+ */
+export const SCOPED_RUN_BUDGET_MS = 15_000;
+/** A claim still PENDING after this was cut off before it was sent or recorded (for example a stopped Worker). */
+const STALE_CLAIM_MS = 10 * 60_000;
 /** Below this the executor cannot pay fees: the run stops before claiming any signal, so none is used up as failed. */
 const MIN_EXECUTOR_LAMPORTS = EXECUTOR_MIN_LAMPORTS;
 
@@ -62,7 +72,15 @@ export async function runCopyAutomation(nowMs = Date.now(), scope: RunScope = {}
   for (const network of networks) {
     // One run per network at a time (the cron and the webhook can both start one). The replay guard already stops a
     // signal being used twice; the lease also keeps the per-window spending totals each run reads consistent.
-    const r = await withLease(`copy-automation:${network}`, LEASE_MS, () => runNetwork(network, key, nowMs, scope), nowMs);
+    const name = `copy-automation:${network}`;
+    const work = () => runNetwork(network, key, nowMs, scope);
+    let r = await withLease(name, LEASE_MS, work);
+    // The full (cron) run must not lose a minute to a webhook run that only covers a few leaders: wait for it a while.
+    // A webhook run that finds the lease taken just stops; the cron covers its leaders.
+    for (let i = 0; r.busy && !scope.leaders && i < CRON_LEASE_RETRIES; i++) {
+      await new Promise((ok) => setTimeout(ok, CRON_LEASE_WAIT_MS));
+      r = await withLease(name, LEASE_MS, work);
+    }
     runs.push(r.busy ? { network, automations: 0, sent: 0, skipped: 0, failed: 0, confirmed: 0, busy: true } : r.value);
   }
   return { runs };
@@ -82,6 +100,13 @@ async function runNetwork(network: NetworkId, key: Keypair, nowMs: number, scope
     where: { enabled: true, network, expiresAt: { lte: new Date(nowMs) } },
     data: { enabled: false, lastError: "Expired: turn it on again to continue" },
   });
+  // Claims cut off mid-run would otherwise block their signal for good and count against the daily cap. They become
+  // SKIPPED, not FAILED: an interruption is not the trade's fault and must not count towards the failure stop. If the
+  // transaction did reach the chain, the on-chain limits and the per-signal receipt still applied to it.
+  await db.copyExecution.updateMany({
+    where: { status: "PENDING", createdAt: { lt: new Date(Date.now() - STALE_CLAIM_MS) }, automation: { network } },
+    data: { status: "SKIPPED", reason: "interrupted" },
+  });
   const c = await confirmSent(network, nowMs);
   s.confirmed += c.confirmed; s.failed += c.failed;
   const users = only ? (await db.copyFollow.findMany({ where: { network, enabled: true, address: { in: [...only] } }, select: { userId: true }, distinct: ["userId"] })).map((f) => f.userId) : null;
@@ -95,7 +120,9 @@ async function runNetwork(network: NetworkId, key: Keypair, nowMs: number, scope
     where: { enabled: true, network, executor: key.publicKey.toBase58(), OR: [{ expiresAt: null }, { expiresAt: { gt: new Date(nowMs) } }], ...(users ? { userId: { in: users } } : {}) },
     orderBy: { lastRunAt: { sort: "asc", nulls: "first" } }, take: MAX_AUTOMATIONS_PER_RUN,
   });
+  const started = Date.now();
   for (const a of list) {
+    if (only && Date.now() - started > SCOPED_RUN_BUDGET_MS) break; // the rest wait for the cron, a minute at most
     s.automations++;
     try {
       const r = a.kind === "VAULT" ? await runVaultAutomation(a, key, nowMs, signalsOf, only) : await runOne(a, key, nowMs, signalsOf, only);

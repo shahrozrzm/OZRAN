@@ -352,7 +352,7 @@
     },
     "copyTradeFailed": {
       "title": "Copy trade did not complete",
-      "body": "The trade for {tokenAddress} on {network} did not complete. Your vault balance was not changed by it."
+      "body": "The trade for {tokenAddress} on {network} did not complete. Your balance was not changed by it."
     },
     "copyTradeSkipped": {
       "title": "Copy bot skipped trades",
