@@ -274,3 +274,18 @@ Workflow run [48810465167](https://github.com/shahrozrzm/OZRAN/actions/runs/4881
 
 Upgrade authority is still the Devnet deployer `ddH2v1x2…`. Existing vaults must turn automation on again (one `set_terms`
 signature accepting the fee) before the executor trades for them; until then the executor stops with a clear reason.
+
+### Live smoke after the stage C upgrade (Devnet, 2026-12-11)
+
+Workflow run [48812169487](https://github.com/shahrozrzm/OZRAN/actions/runs/48812169487) (mode `smoke`, throwaway token, pool and executor key; Devnet SOL only). Printed `SMOKE OK`.
+
+| Step | Transaction | Checked |
+|---|---|---|
+| Vault setup by the owner (includes `set_terms`) | [KCZsMeJS…](https://explorer.solana.com/tx/KCZsMeJSaPBJgTs5s5orEtio4CUDjzh5GojSR4FcnxEmKkH9WifehE18Xi1FnShFnwpxumegihwoBaV5wcPCSXy?cluster=devnet) | fee read on chain: 30 bps to `DrQADo…` |
+| Executor buy 0.02 SOL (swap + fee) | [242nmvEm…](https://explorer.solana.com/tx/242nmvEm2SmYdaQ9W23dV8tgu6wHhn24kpmiav7SnBmovM38W5qF5ETx6rajgNjjiYryJfy1WxJeqf6ZAxDxSRxV?cluster=devnet) | 31,089,292,577 token units received (min 30,778,399,651); vault WSOL 50,000,000 → 30,000,001 |
+| Executor sell 100% | [X2jUeyBU…](https://explorer.solana.com/tx/X2jUeyBUYdRpJSBeRwKsTYw7K3ZG9aNmn8ZA5PjWzTM7rSFVnATZyjPAGDn2vcTD2nUCs5cr29AMpYcAEPU4Yux?cluster=devnet) | vault +19,786,746 lamports (min 19,648,311); treasury WSOL 0 → 119,358 (buy + sell fees); position closed |
+| Owner revoke + withdraw all | [3P9fidW3…](https://explorer.solana.com/tx/3P9fidW3JaPTBBYp58RQAT5rRcJVzDhhEUV5XBvhc5m2xuLxqqagpNFoznDtyQTV64EnAqUBD8tZpgtEBnNatagg?cluster=devnet) | |
+| Executor returns leftover SOL | [5Jvjku7c…](https://explorer.solana.com/tx/5Jvjku7c7QGet1E6PUqVSEUZktuUHYk7AY9EGmz6aqjyLmArEYiZdCChv6Z8oncjuL9KmQCkbB63MWhorQXFKss2?cluster=devnet) | |
+
+Not shown live on Devnet: an automatic take-profit/stop-loss exit (`execute_exit`). It is covered by the program tests
+(`cargo test`, LiteSVM) and the executor tests, not by a live transaction.
