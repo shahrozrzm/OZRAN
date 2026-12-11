@@ -24,7 +24,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import * as multisig from "@sqds/multisig";
 import {
-  Connection, Keypair, PublicKey, SYSVAR_CLOCK_PUBKEY, SYSVAR_RENT_PUBKEY, Transaction, TransactionInstruction, TransactionMessage,
+  Connection, Keypair, PublicKey, SYSVAR_CLOCK_PUBKEY, SYSVAR_RENT_PUBKEY, SystemProgram, Transaction, TransactionInstruction, TransactionMessage,
   sendAndConfirmTransaction,
 } from "@solana/web3.js";
 
@@ -43,8 +43,12 @@ const keyFile = (k: Keypair, name: string) => { const f = path.join(dir, name); 
 let failed = false;
 const check = (label: string, ok: boolean) => { console.log(`${ok ? "PASS" : "FAIL"}  ${label}`); if (!ok) failed = true; };
 
-async function refused(label: string, f: () => Promise<unknown>) {
-  try { await f(); check(`${label} (should be refused)`, false); } catch { check(`${label} is refused`, true); }
+async function refused(label: string, f: () => Promise<unknown>, reason: RegExp) {
+  try { await f(); check(`${label} (should be refused)`, false); } catch (e) {
+    const text = `${e instanceof Error ? e.message : String(e)}\n${((e as { logs?: string[] }).logs ?? []).join("\n")}`;
+    check(`${label} is refused (${reason.source})`, reason.test(text));
+    if (!reason.test(text)) console.log(text);
+  }
 }
 
 async function main() {
@@ -81,6 +85,10 @@ async function main() {
 
   // 2. Multisig: 2-of-3, time lock, no config authority (changes need a member vote).
   const members = [Keypair.generate(), Keypair.generate(), Keypair.generate()];
+  // The proposal's rent is paid by the member who creates it (the SDK does not pass rentPayer on to it), so each member
+  // gets a little Devnet SOL; what is left goes back to the payer at the end.
+  const fund = new Transaction().add(...members.map((m) => SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: m.publicKey, lamports: 10_000_000 })));
+  await sendAndConfirmTransaction(connection, fund, [payer], { commitment: "confirmed" });
   const createKey = Keypair.generate();
   const [multisigPda] = multisig.getMultisigPda({ createKey: createKey.publicKey });
   const [vault] = multisig.getVaultPda({ multisigPda, index: 0 });
@@ -153,9 +161,9 @@ async function main() {
 
   await propose(1n, upgrade, "upgrade to the new binary");
   await approve(1n, members[0], 1);
-  await refused("executing with 1 of 2 approvals", () => execute(1n));
+  await refused("executing with 1 of 2 approvals", () => execute(1n), /InvalidProposalStatus/);
   await approve(1n, members[1], 2);
-  await refused(`executing before the ${TIME_LOCK_SECONDS} s time lock`, () => execute(1n));
+  await refused(`executing before the ${TIME_LOCK_SECONDS} s time lock`, () => execute(1n), /TimeLockNotReleased/);
   await sleep((TIME_LOCK_SECONDS + 10) * 1000);
   const done = await execute(1n);
   console.log(`tx    upgrade executed through the multisig: ${link(done)}`);
@@ -188,6 +196,14 @@ async function main() {
   console.log(`tx    throwaway program closed through the multisig: ${link(closed)}`);
   check("program data account closed (rent returned)", (await connection.getAccountInfo(programData, "confirmed")) === null);
 
+  for (const m of members) {
+    const left = await connection.getBalance(m.publicKey, "confirmed");
+    if (left > 0) {
+      const back = new Transaction().add(SystemProgram.transfer({ fromPubkey: m.publicKey, toPubkey: payer.publicKey, lamports: left }));
+      back.feePayer = payer.publicKey;
+      await sendAndConfirmTransaction(connection, back, [payer, m], { commitment: "confirmed" });
+    }
+  }
   console.log(`Payer after: ${(await connection.getBalance(payer.publicKey)) / 1e9} SOL`);
   console.log(failed ? "REHEARSAL FAILED" : "REHEARSAL OK");
   if (failed) process.exitCode = 1;
