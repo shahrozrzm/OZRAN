@@ -147,7 +147,9 @@
     "dca": "Compra recurrente (DCA)",
     "trustScore": "Índice de confianza",
     "launchSimulator": "Simulador de lanzamiento",
-    "support": "Soporte"
+    "support": "Soporte",
+    "unlocks": "Rastreador de desbloqueos",
+    "governance": "Encuestas de la comunidad"
   },
   "network": {
     "title": "Red",
@@ -3983,5 +3985,82 @@
       "security": "Seguridad",
       "other": "Otro"
     }
+  },
+  "unlocks": {
+    "eyebrow": "Launchpad",
+    "title": "Rastreador de desbloqueos",
+    "description": "Cuándo se desbloquean los tokens del launchpad, leído de las condiciones de vesting on-chain de cada venta.",
+    "note": "Cada número aquí se lee de la cuenta de venta del launchpad de OZRAN en la cadena, con la misma fórmula que el programa. Los importes están en la unidad mínima del token.",
+    "none": "Aún no hay ventas on-chain",
+    "noneDesc": "Aquí aparecen los proyectos aprobados con una venta on-chain de OZRAN.",
+    "saleAccount": "Cuenta de venta",
+    "terms": "Condiciones: {tge}% al finalizar, {cliff} días de cliff y luego lineal durante {vesting} días.",
+    "unlocked": "Desbloqueado ahora",
+    "locked": "Aún bloqueado",
+    "next30d": "Se desbloquea en 30 días",
+    "fullyAt": "Desbloqueo total",
+    "dates": "Finalizada {tge} · el cliff termina {cliff}",
+    "pendingNote": "El calendario empieza cuando la venta se finaliza.",
+    "state": {
+      "pending": "Sin finalizar",
+      "vesting": "En vesting",
+      "fullyUnlocked": "Totalmente desbloqueado",
+      "cancelled": "Cancelada"
+    }
+  },
+  "governance": {
+    "eyebrow": "Comunidad",
+    "title": "Encuestas de la comunidad",
+    "description": "Encuestas no vinculantes en las que cada billetera vinculada tiene un voto.",
+    "howTitle": "Cómo funciona la votación",
+    "how": "Firma un mensaje con una billetera vinculada a tu cuenta; no se envía ninguna transacción ni se gasta nada. Cada cuenta y cada billetera vota una vez por encuesta. Los resultados son orientativos y no se ponderan por tokens. Varias billeteras pueden ser de una misma persona, así que lee los resultados como señales, no como decisiones.",
+    "none": "Aún no hay encuestas",
+    "phase": {
+      "upcoming": "Próxima",
+      "open": "Abierta",
+      "closed": "Cerrada"
+    },
+    "window": "{start} → {end}",
+    "votes": "{n} votos",
+    "vote": "Votar",
+    "voted": "Voto registrado",
+    "yourVote": "Tu voto",
+    "youVoted": "Votaste con {wallet}.",
+    "signIn": "Inicia sesión para votar.",
+    "connectLinked": "Conecta una billetera vinculada a tu cuenta para votar.",
+    "newPoll": "Nueva encuesta",
+    "pollTitle": "Pregunta",
+    "pollDescription": "Contexto",
+    "pollOptions": "Opciones",
+    "pollOptionsHint": "Una opción por línea (2–10).",
+    "pollDays": "Abierta durante (días)",
+    "create": "Crear encuesta",
+    "created": "Encuesta creada",
+    "cancel": "Cancelar"
+  },
+  "portfolioRisk": {
+    "title": "Riesgo del portafolio",
+    "description": "Trust Score de tus tenencias, ponderado por valor. Se ejecuta a pedido.",
+    "run": "Analizar riesgo",
+    "rerun": "Analizar de nuevo",
+    "score": "Trust Score ponderado",
+    "scoreSub": "SOL y las stablecoins principales cuentan como 100",
+    "riskyShare": "En tokens de riesgo elevado o alto",
+    "riskySub": "proporción del valor con precio",
+    "largest": "Mayor posición en un token",
+    "class": {
+      "lower": "Menor",
+      "moderate": "Moderado",
+      "elevated": "Elevado",
+      "high": "Alto",
+      "unscored": "Sin puntuar"
+    },
+    "flag": {
+      "highRiskShare": "Un cuarto o más de tu valor está en tokens con riesgo detectado elevado o alto.",
+      "concentration": "Un solo token es la mitad o más de tu valor.",
+      "unscored": "No se pudo puntuar un cuarto o más de tu valor.",
+      "unpriced": "{n} tenencias no tienen precio y no se cuentan."
+    },
+    "disclaimer": "Los {n} tokens más grandes se puntúan con las mismas comprobaciones que la página Trust Score. El riesgo detectado no es una predicción ni asesoramiento financiero."
   }
 }

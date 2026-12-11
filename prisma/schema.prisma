@@ -1030,3 +1030,36 @@ model SupportMessage {
 
   @@index([ticketId, createdAt])
 }
+
+/// Community polls. Wallet-based and NON-BINDING: one linked, signing wallet = one vote, no token weighting
+/// (token governance needs the owner's approval). Admin-created; results are public.
+model GovProposal {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  options     String[]
+  startsAt    DateTime
+  endsAt      DateTime
+  createdById String?
+  closedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  votes       GovVote[]
+
+  @@index([endsAt])
+}
+
+model GovVote {
+  id         String      @id @default(cuid())
+  proposalId String
+  proposal   GovProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  userId     String
+  wallet     String
+  option     Int
+  /// The exact message the wallet signed, and the signature, so anyone can re-verify the vote.
+  message    String
+  signature  String
+  createdAt  DateTime    @default(now())
+
+  @@unique([proposalId, userId])
+  @@unique([proposalId, wallet])
+}

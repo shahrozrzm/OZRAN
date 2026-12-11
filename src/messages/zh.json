@@ -147,7 +147,9 @@
     "dca": "定投 (DCA)",
     "trustScore": "信任评分",
     "launchSimulator": "发行模拟器",
-    "support": "支持"
+    "support": "支持",
+    "unlocks": "解锁追踪",
+    "governance": "社区投票"
   },
   "network": {
     "title": "网络",
@@ -3983,5 +3985,82 @@
       "security": "安全",
       "other": "其他"
     }
+  },
+  "unlocks": {
+    "eyebrow": "发射台",
+    "title": "解锁追踪",
+    "description": "发射台代币何时解锁，读取自每个销售在链上的归属条款。",
+    "note": "这里的每个数字都读取自 OZRAN 发射台在链上的销售账户，使用与程序相同的公式。数量以代币最小单位表示。",
+    "none": "还没有链上销售",
+    "noneDesc": "拥有 OZRAN 链上销售的已批准项目会显示在这里。",
+    "saleAccount": "销售账户",
+    "terms": "条款：完成时解锁 {tge}%，锁定期 {cliff} 天，然后在 {vesting} 天内线性解锁。",
+    "unlocked": "当前已解锁",
+    "locked": "仍锁定",
+    "next30d": "未来 30 天解锁",
+    "fullyAt": "完全解锁",
+    "dates": "完成于 {tge} · 锁定期结束 {cliff}",
+    "pendingNote": "计划从销售完成时开始。",
+    "state": {
+      "pending": "未完成",
+      "vesting": "归属中",
+      "fullyUnlocked": "已完全解锁",
+      "cancelled": "已取消"
+    }
+  },
+  "governance": {
+    "eyebrow": "社区",
+    "title": "社区投票",
+    "description": "不具约束力的投票，每个绑定钱包一票。",
+    "howTitle": "投票方式",
+    "how": "用绑定到账户的钱包签署一条消息；不会发送任何交易，也不花费任何资金。每个账户和每个钱包在每次投票中只能投一次。结果仅供参考，不按代币加权。一个人可能拥有多个钱包，因此请把结果当作信号，而非决定。",
+    "none": "还没有投票",
+    "phase": {
+      "upcoming": "即将开始",
+      "open": "进行中",
+      "closed": "已结束"
+    },
+    "window": "{start} → {end}",
+    "votes": "{n} 票",
+    "vote": "投票",
+    "voted": "投票已记录",
+    "yourVote": "您的选择",
+    "youVoted": "您已用 {wallet} 投票。",
+    "signIn": "登录后投票。",
+    "connectLinked": "请连接已绑定到账户的钱包后投票。",
+    "newPoll": "新建投票",
+    "pollTitle": "问题",
+    "pollDescription": "背景",
+    "pollOptions": "选项",
+    "pollOptionsHint": "每行一个选项（2–10 个）。",
+    "pollDays": "开放天数",
+    "create": "创建投票",
+    "created": "投票已创建",
+    "cancel": "取消"
+  },
+  "portfolioRisk": {
+    "title": "投资组合风险",
+    "description": "按价值加权的持仓信任评分。按需运行。",
+    "run": "分析风险",
+    "rerun": "重新分析",
+    "score": "加权信任评分",
+    "scoreSub": "SOL 和主要稳定币计为 100",
+    "riskyShare": "较高或高风险代币占比",
+    "riskySub": "占有价格资产价值的比例",
+    "largest": "最大代币仓位",
+    "class": {
+      "lower": "较低",
+      "moderate": "中等",
+      "elevated": "较高",
+      "high": "高",
+      "unscored": "未评分"
+    },
+    "flag": {
+      "highRiskShare": "您四分之一或更多的价值在检测风险较高或高的代币中。",
+      "concentration": "单一代币占您价值的一半或更多。",
+      "unscored": "您四分之一或更多的价值无法评分。",
+      "unpriced": "{n} 项持仓没有价格，未计入。"
+    },
+    "disclaimer": "最大的 {n} 个代币使用与信任评分页面相同的检查进行评分。检测到的风险不是预测，也不是财务建议。"
   }
 }

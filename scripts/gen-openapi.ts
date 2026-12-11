@@ -11,6 +11,11 @@ const API = path.join(ROOT, "src/app/api");
 const OUT = path.join(ROOT, "src/openapi/openapi.json");
 
 const SUMMARIES: Record<string, string> = {
+  "GET /launchpad/unlocks": "Unlock schedules of launchpad sales, read from the on-chain sale accounts",
+  "POST /portfolio/risk": "Value-weighted Trust Score risk of your portfolio positions",
+  "GET /governance": "Community polls with live tallies (wallet-based, non-binding)",
+  "GET /governance/{id}/vote": "The exact message to sign for a vote", "POST /governance/{id}/vote": "Cast a vote signed by one of your linked wallets",
+  "POST /admin/governance": "Create a community poll", "PATCH /admin/governance": "Close a community poll early",
   "GET /support/tickets": "Your support tickets", "POST /support/tickets": "Open a support ticket (messages with a seed phrase or private key are refused)",
   "GET /support/tickets/{id}": "A support ticket and its messages (owner or support staff)",
   "POST /support/tickets/{id}": "Reply to a support ticket (staff may add internal notes)",

@@ -147,7 +147,9 @@
     "dca": "Recurring buy (DCA)",
     "trustScore": "Trust Score",
     "launchSimulator": "Launch simulator",
-    "support": "Support"
+    "support": "Support",
+    "unlocks": "Unlock tracker",
+    "governance": "Community polls"
   },
   "network": {
     "title": "Network",
@@ -3983,5 +3985,82 @@
       "security": "Security",
       "other": "Other"
     }
+  },
+  "unlocks": {
+    "eyebrow": "Launchpad",
+    "title": "Unlock tracker",
+    "description": "When launchpad tokens unlock, read from each sale's on-chain vesting terms.",
+    "note": "Every number here is read from the OZRAN launchpad sale account on the chain, using the same formula as the program. Amounts are in the token's smallest units.",
+    "none": "No on-chain sales yet",
+    "noneDesc": "Approved projects with an on-chain OZRAN sale appear here.",
+    "saleAccount": "Sale account",
+    "terms": "Terms: {tge}% at finalization, {cliff}-day cliff, then linear over {vesting} days.",
+    "unlocked": "Unlocked now",
+    "locked": "Still locked",
+    "next30d": "Unlocks in next 30 days",
+    "fullyAt": "Fully unlocked",
+    "dates": "Finalized {tge} · cliff ends {cliff}",
+    "pendingNote": "The schedule starts when the sale is finalized.",
+    "state": {
+      "pending": "Not finalized",
+      "vesting": "Vesting",
+      "fullyUnlocked": "Fully unlocked",
+      "cancelled": "Cancelled"
+    }
+  },
+  "governance": {
+    "eyebrow": "Community",
+    "title": "Community polls",
+    "description": "Non-binding polls where each linked wallet has one vote.",
+    "howTitle": "How voting works",
+    "how": "Sign one message with a wallet linked to your account; no transaction is sent and nothing is spent. Each account and each wallet votes once per poll. Results are advisory and not weighted by tokens. Several wallets can belong to one person, so read results as signals, not as decisions.",
+    "none": "No polls yet",
+    "phase": {
+      "upcoming": "Upcoming",
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "window": "{start} → {end}",
+    "votes": "{n} votes",
+    "vote": "Vote",
+    "voted": "Vote recorded",
+    "yourVote": "Your vote",
+    "youVoted": "You voted with {wallet}.",
+    "signIn": "Sign in to vote.",
+    "connectLinked": "Connect a wallet linked to your account to vote.",
+    "newPoll": "New poll",
+    "pollTitle": "Question",
+    "pollDescription": "Context",
+    "pollOptions": "Options",
+    "pollOptionsHint": "One option per line (2–10).",
+    "pollDays": "Open for (days)",
+    "create": "Create poll",
+    "created": "Poll created",
+    "cancel": "Cancel"
+  },
+  "portfolioRisk": {
+    "title": "Portfolio risk",
+    "description": "Trust Scores of your holdings, weighted by value. Runs on demand.",
+    "run": "Analyze risk",
+    "rerun": "Analyze again",
+    "score": "Weighted Trust Score",
+    "scoreSub": "SOL and major stablecoins count as 100",
+    "riskyShare": "In elevated or high risk tokens",
+    "riskySub": "share of priced value",
+    "largest": "Largest token position",
+    "class": {
+      "lower": "Lower",
+      "moderate": "Moderate",
+      "elevated": "Elevated",
+      "high": "High",
+      "unscored": "Not scored"
+    },
+    "flag": {
+      "highRiskShare": "A quarter or more of your value is in tokens with elevated or high detected risk.",
+      "concentration": "One token is half or more of your value.",
+      "unscored": "A quarter or more of your value could not be scored.",
+      "unpriced": "{n} holdings have no price and are not counted."
+    },
+    "disclaimer": "The {n} largest tokens are scored with the same checks as the Trust Score page. Detected risk is not a prediction and not financial advice."
   }
 }
