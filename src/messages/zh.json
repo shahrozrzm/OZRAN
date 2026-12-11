@@ -2296,7 +2296,15 @@
       "date": "日期",
       "service": "服务",
       "payer": "付款方",
-      "tx": "交易"
+      "tx": "交易",
+      "period": "期间",
+      "periods": {
+        "month": "本月",
+        "30d": "30 天",
+        "quarter": "本季度",
+        "year": "本年",
+        "all": "全部"
+      }
     },
     "errors": {
       "open": "未处理",
@@ -2387,6 +2395,54 @@
       "ack": "确认",
       "resolve": "解决",
       "reopen": "重新打开"
+    },
+    "finance": {
+      "expensesUsd": "支出（USD）",
+      "expensesSol": "支出（SOL）",
+      "netSol": "净结果（SOL）",
+      "entries": "{n} 条",
+      "netNote": "以 SOL 计的手续费收入减去以 SOL 支付的支出。美元支出不做换算。",
+      "netDevnet": "Devnet 手续费是测试 SOL，因此不显示净结果。",
+      "bySource": "按来源的收入",
+      "bySourceDesc": "本期链上收到的手续费，按服务分类。",
+      "noRevenue": "本期没有手续费收入。",
+      "source": "来源",
+      "count": "笔数",
+      "amount": "金额",
+      "share": "占比",
+      "sources": {
+        "token_creation": "代币创建费",
+        "trading_bps": "兑换服务费"
+      },
+      "expenses": "支出",
+      "expensesDesc": "由管理员录入。记录永不删除：错误记录需填写原因作废。每次更改都记入审计日志。",
+      "add": "添加支出",
+      "addDesc": "按原币种记录一项运营成本。不做任何换算。",
+      "added": "支出已记录",
+      "voided": "支出已作废",
+      "noExpenses": "本期没有支出。",
+      "date": "日期",
+      "category": "类别",
+      "description": "说明",
+      "currency": "币种",
+      "reference": "参考（发票号、链接）",
+      "save": "保存",
+      "cancel": "取消",
+      "void": "已作废",
+      "voidAction": "作废",
+      "voidTitle": "作废这笔支出？",
+      "voidDesc": "该行会保留在账本中并标记为已作废。此操作不可撤销；请改为录入一条更正记录。",
+      "voidReason": "原因（至少 5 个字符）",
+      "cat": {
+        "hosting": "托管",
+        "rpc": "RPC / 节点",
+        "data": "市场数据",
+        "security_audit": "安全审计",
+        "legal": "法律",
+        "marketing": "营销",
+        "salaries": "薪资",
+        "other": "其他"
+      }
     }
   },
   "analytics": {

@@ -975,3 +975,23 @@ model RateLimitBucket {
 
   @@index([resetAt])
 }
+
+/// Operating expenses entered by admins (hosting, RPC, audits, legal...). Never deleted: a wrong entry is voided
+/// with a reason, so the ledger stays auditable. Amounts keep their own currency; nothing is converted.
+model Expense {
+  id          String    @id @default(cuid())
+  incurredAt  DateTime
+  category    String // hosting | rpc | data | security_audit | legal | marketing | salaries | other
+  description String
+  currency    String // USD | SOL
+  /// USD in cents, SOL in lamports.
+  amount      BigInt
+  reference   String?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  voidedAt    DateTime?
+  voidedById  String?
+  voidReason  String?
+
+  @@index([incurredAt])
+}

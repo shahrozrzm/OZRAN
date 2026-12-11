@@ -9,6 +9,8 @@ import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber, shortAddress } from "@/lib/utils";
 import { CsvButton, Pager, lamportsToSol, td, th, type AdminTabProps } from "./shared";
+import { FinancePanel, type Finance, type Source } from "./finance";
+import { PERIODS, type Period } from "@/lib/finance/ledger";
 
 type Receipt = { id: string; number: number; network: "devnet" | "mainnet"; feeKey: string; payerWallet: string; treasury: string; lamports: string; signature: string; paidAt: string; description: string };
 type Data = {
@@ -16,14 +18,16 @@ type Data = {
   monthly: { month: string; lamports: string; count: number }[];
   treasuries: { address: string; lamports: string | null; current: boolean }[];
   currentFee: { lamports: string; treasury: string | null; configured: boolean };
+  bySource: Source[]; finance: Finance;
 };
 
-export function AdminRevenue(_props: AdminTabProps) { void _props;
+export function AdminRevenue({ permissions }: AdminTabProps) {
   const t = useTranslations("admin.revenue");
   const locale = useLocale();
   const [network, setNetwork] = useState<"mainnet" | "devnet">("mainnet");
   const [page, setPage] = useState(1);
-  const { data, error, refresh } = useApi<Data>(`/api/admin/revenue?network=${network}&page=${page}`);
+  const [period, setPeriod] = useState<Period>("all");
+  const { data, error, refresh } = useApi<Data>(`/api/admin/revenue?network=${network}&page=${page}&period=${period}`);
   const sol = (l: string | null) => (l == null ? "—" : `${formatNumber(lamportsToSol(l), locale, { maxFrac: 6 })} SOL`);
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
 
@@ -35,7 +39,12 @@ export function AdminRevenue(_props: AdminTabProps) { void _props;
             <button key={n} onClick={() => { setNetwork(n); setPage(1); }} aria-pressed={n === network} className={`rounded-lg px-3 py-1.5 text-sm ${n === network ? "bg-surface-3 text-fg" : "text-fg-muted"}`}>{n === "mainnet" ? t("mainnet") : t("devnet")}</button>
           ))}
         </div>
-        <CsvButton href={`/api/admin/revenue?network=${network}&format=csv`} />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-1 rounded-xl border border-border p-1" role="group" aria-label={t("period")} data-testid="revenue-period">
+            {PERIODS.map((p) => <button key={p} onClick={() => { setPeriod(p); setPage(1); }} aria-pressed={p === period} className={`rounded-lg px-2.5 py-1.5 text-xs ${p === period ? "bg-surface-3 text-fg" : "text-fg-muted"}`}>{t(`periods.${p}`)}</button>)}
+          </div>
+          <CsvButton href={`/api/admin/revenue?network=${network}&format=csv&period=${period}`} />
+        </div>
       </div>
       <Notice tone={network === "mainnet" ? "neutral" : "warning"} icon={<ShieldCheck />}>{network === "mainnet" ? t("noteMainnet") : t("noteDevnet")}</Notice>
 
@@ -46,6 +55,8 @@ export function AdminRevenue(_props: AdminTabProps) { void _props;
             <Card><CardContent className="pt-5"><Stat label={t("currentFee")} value={data.currentFee.configured ? sol(data.currentFee.lamports) : t("notCharged")} sub={t("perToken")} /></CardContent></Card>
             <Card><CardContent className="pt-5"><Stat label={t("thisMonth")} value={sol(data.monthly.find((m) => m.month === new Date().toISOString().slice(0, 7))?.lamports ?? "0")} /></CardContent></Card>
           </div>
+
+          <FinancePanel period={period} finance={data.finance} bySource={data.bySource} totalLamports={data.totalLamports} canManage={permissions.includes("admin.fees.manage")} onChange={refresh} />
 
           <Card>
             <CardHeader><div><CardTitle className="flex items-center gap-2"><Landmark className="size-4" /> {t("treasury")}</CardTitle><CardDescription className="mt-1">{t("treasuryDesc")}</CardDescription></div></CardHeader>

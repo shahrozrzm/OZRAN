@@ -2296,7 +2296,15 @@
       "date": "Date",
       "service": "Service",
       "payer": "Payer",
-      "tx": "Transaction"
+      "tx": "Transaction",
+      "period": "Period",
+      "periods": {
+        "month": "This month",
+        "30d": "30 days",
+        "quarter": "Quarter",
+        "year": "Year",
+        "all": "All time"
+      }
     },
     "errors": {
       "open": "Open",
@@ -2387,6 +2395,54 @@
       "ack": "Acknowledge",
       "resolve": "Resolve",
       "reopen": "Reopen"
+    },
+    "finance": {
+      "expensesUsd": "Expenses (USD)",
+      "expensesSol": "Expenses (SOL)",
+      "netSol": "Net result (SOL)",
+      "entries": "{n} entries",
+      "netNote": "Fee revenue in SOL minus expenses paid in SOL. USD expenses are not converted.",
+      "netDevnet": "Devnet fees are test SOL, so no net result is shown.",
+      "bySource": "Revenue by source",
+      "bySourceDesc": "Fees received on-chain in this period, by service.",
+      "noRevenue": "No fee revenue in this period.",
+      "source": "Source",
+      "count": "Payments",
+      "amount": "Amount",
+      "share": "Share",
+      "sources": {
+        "token_creation": "Token creation fee",
+        "trading_bps": "Swap service fee"
+      },
+      "expenses": "Expenses",
+      "expensesDesc": "Entered by admins. Rows are never deleted: a wrong entry is voided with a reason. Every change is in the audit log.",
+      "add": "Add expense",
+      "addDesc": "Record an operating cost in its own currency. Nothing is converted.",
+      "added": "Expense recorded",
+      "voided": "Expense voided",
+      "noExpenses": "No expenses in this period.",
+      "date": "Date",
+      "category": "Category",
+      "description": "Description",
+      "currency": "Currency",
+      "reference": "Reference (invoice no., link)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "void": "Voided",
+      "voidAction": "Void",
+      "voidTitle": "Void this expense?",
+      "voidDesc": "The row stays in the ledger, marked as voided. This cannot be undone; enter a corrected row instead.",
+      "voidReason": "Reason (at least 5 characters)",
+      "cat": {
+        "hosting": "Hosting",
+        "rpc": "RPC / node",
+        "data": "Market data",
+        "security_audit": "Security audit",
+        "legal": "Legal",
+        "marketing": "Marketing",
+        "salaries": "Salaries",
+        "other": "Other"
+      }
     }
   },
   "analytics": {

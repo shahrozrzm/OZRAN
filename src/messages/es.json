@@ -2296,7 +2296,15 @@
       "date": "Fecha",
       "service": "Servicio",
       "payer": "Pagador",
-      "tx": "Transacción"
+      "tx": "Transacción",
+      "period": "Periodo",
+      "periods": {
+        "month": "Este mes",
+        "30d": "30 días",
+        "quarter": "Trimestre",
+        "year": "Año",
+        "all": "Todo"
+      }
     },
     "errors": {
       "open": "Abiertos",
@@ -2387,6 +2395,54 @@
       "ack": "Reconocer",
       "resolve": "Resolver",
       "reopen": "Reabrir"
+    },
+    "finance": {
+      "expensesUsd": "Gastos (USD)",
+      "expensesSol": "Gastos (SOL)",
+      "netSol": "Resultado neto (SOL)",
+      "entries": "{n} registros",
+      "netNote": "Ingresos por comisiones en SOL menos gastos pagados en SOL. Los gastos en USD no se convierten.",
+      "netDevnet": "Las comisiones de Devnet son SOL de prueba, así que no se muestra resultado neto.",
+      "bySource": "Ingresos por fuente",
+      "bySourceDesc": "Comisiones recibidas on-chain en este periodo, por servicio.",
+      "noRevenue": "No hay ingresos por comisiones en este periodo.",
+      "source": "Fuente",
+      "count": "Pagos",
+      "amount": "Importe",
+      "share": "Proporción",
+      "sources": {
+        "token_creation": "Comisión de creación de token",
+        "trading_bps": "Comisión del servicio de swap"
+      },
+      "expenses": "Gastos",
+      "expensesDesc": "Los registran los administradores. Las filas nunca se borran: un registro erróneo se anula con un motivo. Cada cambio queda en el log de auditoría.",
+      "add": "Añadir gasto",
+      "addDesc": "Registra un costo operativo en su propia moneda. No se convierte nada.",
+      "added": "Gasto registrado",
+      "voided": "Gasto anulado",
+      "noExpenses": "No hay gastos en este periodo.",
+      "date": "Fecha",
+      "category": "Categoría",
+      "description": "Descripción",
+      "currency": "Moneda",
+      "reference": "Referencia (n.º de factura, enlace)",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "void": "Anulado",
+      "voidAction": "Anular",
+      "voidTitle": "¿Anular este gasto?",
+      "voidDesc": "La fila queda en el libro marcada como anulada. No se puede deshacer; registra una fila corregida en su lugar.",
+      "voidReason": "Motivo (al menos 5 caracteres)",
+      "cat": {
+        "hosting": "Hosting",
+        "rpc": "RPC / nodo",
+        "data": "Datos de mercado",
+        "security_audit": "Auditoría de seguridad",
+        "legal": "Legal",
+        "marketing": "Marketing",
+        "salaries": "Salarios",
+        "other": "Otros"
+      }
     }
   },
   "analytics": {

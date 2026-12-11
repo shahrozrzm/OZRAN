@@ -7,6 +7,7 @@ import { csvResponse } from "@/lib/server/csv";
 import { rpc } from "@/lib/server/rpc";
 import { getFee } from "@/lib/server/fees";
 import { fromBaseUnits } from "@/lib/utils";
+import { PERIODS, formatMoney, periodRange, summarize } from "@/lib/finance/ledger";
 
 /**
  * Revenue ledger. Every row is a FeeReceipt: a platform fee the chain showed arriving in the treasury,
@@ -21,9 +22,11 @@ export const GET = route(async (req) => {
   const q = parseQuery(req, z.object({
     network: z.enum(["devnet", "mainnet"]).default("mainnet"),
     from: z.coerce.date().optional(), to: z.coerce.date().optional(),
+    period: z.enum(PERIODS).optional(),
     page: z.coerce.number().int().min(1).max(5000).default(1),
     format: z.enum(["json", "csv"]).default("json"),
   }));
+  if (q.period) { const r = periodRange(q.period, new Date()); q.from = r.from ?? undefined; q.to = r.to; }
   const where = { network: q.network, ...(q.from || q.to ? { paidAt: { ...(q.from ? { gte: q.from } : {}), ...(q.to ? { lte: q.to } : {}) } } : {}) } as const;
 
   if (q.format === "csv") {
@@ -34,7 +37,7 @@ export const GET = route(async (req) => {
       rows.map((r) => [r.number, r.paidAt, r.network, r.feeKey, fromBaseUnits(r.lamports, 9), r.lamports.toString(), r.payerWallet, r.treasury, r.signature, r.description]));
   }
 
-  const [items, total, sum, monthly, fee] = await Promise.all([
+  const [items, total, sum, monthly, fee, bySource, expenses] = await Promise.all([
     db.feeReceipt.findMany({ where, orderBy: { paidAt: "desc" }, take: 25, skip: (q.page - 1) * 25 }),
     db.feeReceipt.count({ where }),
     db.feeReceipt.aggregate({ where, _sum: { lamports: true } }),
@@ -42,7 +45,10 @@ export const GET = route(async (req) => {
       select to_char(date_trunc('month', "paidAt"), 'YYYY-MM') as month, sum("lamports")::text as lamports, count(*) as n
       from "FeeReceipt" where network = ${q.network}::"Network" group by 1 order by 1 desc limit 24`,
     getFee("token_creation", q.network),
+    db.feeReceipt.groupBy({ by: ["feeKey"], where, _sum: { lamports: true }, _count: { _all: true } }),
+    db.expense.findMany({ where: q.from || q.to ? { incurredAt: { ...(q.from ? { gte: q.from } : {}), ...(q.to ? { lte: q.to } : {}) } } : {}, select: { currency: true, amount: true, category: true, voidedAt: true } }),
   ]);
+  const fin = summarize(sum._sum.lamports ?? 0n, expenses);
 
   // Live on-chain balance of every treasury that has received fees, plus the one configured now.
   const treasuries = [...new Set([...(await db.feeReceipt.findMany({ where: { network: q.network }, distinct: ["treasury"], select: { treasury: true } })).map((r) => r.treasury), ...(fee.treasury ? [fee.treasury] : [])])];
@@ -54,6 +60,14 @@ export const GET = route(async (req) => {
   return ok(serialize({
     network: q.network, items, total, page: q.page, pageSize: 25,
     totalLamports: (sum._sum.lamports ?? 0n).toString(),
+    period: q.period ?? null,
+    bySource: bySource.map((b) => ({ feeKey: b.feeKey, lamports: (b._sum.lamports ?? 0n).toString(), count: b._count._all })).sort((a, b) => (BigInt(b.lamports) > BigInt(a.lamports) ? 1 : -1)),
+    // Expenses are not per network; the SOL net result is only meaningful against Mainnet revenue.
+    finance: {
+      expensesUsd: formatMoney(fin.expensesUsdCents, "USD"), expensesLamports: fin.expensesLamports.toString(),
+      netLamports: q.network === "mainnet" ? fin.netLamports.toString() : null, expenseCount: fin.count,
+      byCategory: Object.entries(fin.byCategory).map(([category, v]) => ({ category, usd: formatMoney(v.USD, "USD"), lamports: v.SOL.toString() })),
+    },
     monthly: monthly.map((m) => ({ month: m.month, lamports: m.lamports, count: Number(m.n) })),
     treasuries: balances,
     currentFee: { lamports: fee.lamports.toString(), treasury: fee.treasury, configured: fee.configured },
