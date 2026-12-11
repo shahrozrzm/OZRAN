@@ -989,6 +989,44 @@
         }
       }
     },
+    "/admin/reconcile": {
+      "get": {
+        "summary": "Fee reconciliation: re-read recent fee receipts from the chain and report discrepancies (read-only)",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "admin.reports.view",
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/admin/reports": {
       "get": {
         "summary": "Daily report series or CSV export",

@@ -1,0 +1,20 @@
+# Advisories reviewed on 2026-12-11 (docs/SUPPLY_CHAIN.md). Each one is in the Solana/Anchor 0.32 dependency tree.
+# The on-chain programs run on SBF, where there is no TLS, no AVX-512, no ed25519 signing and no JSON parsing of
+# untrusted input, and they verify signatures only through the runtime. They are ignored so CI fails on any NEW
+# advisory. Before Mainnet: upgrade with the Anchor/Solana release that drops them, rebuild verifiably, and re-audit.
+[advisories]
+ignore = [
+  "RUSTSEC-2026-0620", # curve25519-dalek AVX-512 backend (host CPUs only; SBF has no AVX-512)
+  "RUSTSEC-2024-0344", # curve25519-dalek timing (host-side; programs do no secret-scalar math)
+  "RUSTSEC-2022-0093", # ed25519-dalek signing oracle (programs never sign)
+  "RUSTSEC-2026-0346", # rustls Debug (test/client tooling only; not in program binaries)
+  "RUSTSEC-2026-0349", # rustls downgrade (test/client tooling only)
+  "RUSTSEC-2026-0099", # rustls-webpki (test/client tooling only)
+  "RUSTSEC-2026-0382", # rustls-webpki (test/client tooling only)
+  "RUSTSEC-2026-0104", # rustls-webpki (test/client tooling only)
+  "RUSTSEC-2026-0098", # rustls-webpki (test/client tooling only)
+  "RUSTSEC-2026-0381", # webpki-roots (test/client tooling only)
+  "RUSTSEC-2026-0650", # serde_json stack overflow (programs parse no JSON from users)
+  "RUSTSEC-2026-0659", # serde_json bool map key (programs parse no JSON from users)
+  "RUSTSEC-2026-0649", # serde_json RawValue (programs parse no JSON from users)
+]

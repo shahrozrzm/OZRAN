@@ -49,6 +49,7 @@ describe.skipIf(!url)("fee treasury lock", async () => {
   it("refuses to save a treasury outside the lock, and accepts the main one or an allow-listed one", async () => {
     process.env.PLATFORM_FEE_TREASURY = MAIN;
     process.env.FEE_TREASURY_ALLOWLIST = EXTRA;
+    await row(null); // start from a known row, whatever earlier local runs left behind
     const bad = await put({ fee: "trading_bps", network: "mainnet", amount: "30", treasury: OLD, enabled: true });
     expect(bad.status).toBe(400);
     expect((await db.platformFee.findUnique({ where: { key: "trading_bps:mainnet" } }))?.treasury ?? null).not.toBe(OLD);

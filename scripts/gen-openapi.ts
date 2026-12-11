@@ -24,6 +24,7 @@ const SUMMARIES: Record<string, string> = {
   "GET /admin/expenses": "Expense ledger for a period (JSON or CSV); voided rows included and marked",
   "POST /admin/expenses": "Record an operating expense in its own currency (USD or SOL)",
   "PATCH /admin/expenses/{id}": "Void an expense with a reason (rows are never deleted)",
+  "GET /admin/reconcile": "Fee reconciliation: re-read recent fee receipts from the chain and report discrepancies (read-only)",
   "GET /admin/alerts": "Operations alerts (monitoring) with status filter and notification channel status",
   "PATCH /admin/alerts/{id}": "Acknowledge, resolve or reopen an operations alert",
   "POST /admin/alerts/test": "Send a test notification to the configured Telegram/email channels",

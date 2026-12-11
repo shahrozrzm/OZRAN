@@ -1,0 +1,40 @@
+name: Security scans
+
+# Dependency advisories (npm + RustSec) and a scan of tracked files for wallet secrets. Read-only: no secrets used,
+# nothing deployed. Reviewed exceptions live in .cargo/audit.toml and docs/SUPPLY_CHAIN.md.
+on:
+  push:
+    branches: [claude/ozran-build]
+    paths: ["package.json", "package-lock.json", "Cargo.toml", "Cargo.lock", "programs/**/Cargo.toml", ".cargo/audit.toml", "scripts/scan-secrets.ts", ".github/workflows/security-scans.yml"]
+  schedule:
+    - cron: "17 4 * * 1" # weekly, Monday 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Secret scan (tracked files)
+        run: npx tsx scripts/scan-secrets.ts
+      - name: npm audit (production dependencies; fails on high or critical)
+        run: |
+          npm audit --omit=dev --json > npm-audit.json || true
+          node -e 'const a=require("./npm-audit.json").metadata.vulnerabilities;console.log(a);let s="### npm audit (prod)\n";for(const k of ["critical","high","moderate","low"])s+=`- ${k}: ${a[k]}\n`;require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY,s)'
+          npm audit --omit=dev --audit-level=high
+
+  cargo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+      - name: cargo audit (fails on any advisory not reviewed in .cargo/audit.toml)
+        run: cargo audit
