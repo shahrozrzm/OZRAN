@@ -26,6 +26,7 @@ anchor-spl = { version = "=0.32.1", default-features = false, features = ["token
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("custom-heap", "custom-panic", "anchor-debug"))'] }
 
 [dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
 solana-program-test = "2.3"
 solana-sdk = "2.3"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
