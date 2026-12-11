@@ -1,0 +1,18 @@
+# A throwaway program for the Squads Devnet rehearsal (scripts/squads-devnet-rehearsal.ts). Not part of OZRAN.
+# Two builds: default (logs "rehearsal v1") and --features v2 (logs "rehearsal v2"). No dependencies.
+[package]
+name = "ozran-rehearsal"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+v2 = []
+
+[workspace]
+
+[profile.release]
+panic = "abort"

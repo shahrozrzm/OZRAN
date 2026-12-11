@@ -1,8 +1,8 @@
 name: Squads multisig rehearsal (Devnet)
 
 # R-5 (docs/MAINNET_DEPLOYMENT.md §3a): rehearses moving a program's upgrade authority to a Squads v4 2-of-3 multisig
-# with a time lock, and upgrading it through a proposal, on DEVNET only. It uses a THROWAWAY program (public SPL Memo /
-# SPL Noop binaries under a new program ID) and throwaway member keys that exist only inside this job; OZRAN's own
+# with a time lock, and upgrading it through a proposal, on DEVNET only. It uses a THROWAWAY program (scripts/rehearsal-program,
+# built here in two versions, under a new program ID) and throwaway member keys that exist only inside this job; OZRAN's own
 # programs and their authorities are not touched. The throwaway program is closed at the end through the multisig,
 # so its rent returns to the payer. Paid by the launchpad's devnet deployer (secret LAUNCHPAD_DEPLOYER_KEYPAIR).
 on:
@@ -18,6 +18,7 @@ jobs:
       RPC: https://api.devnet.solana.com
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - name: Deployer key missing
@@ -29,6 +30,11 @@ jobs:
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.2/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build the throwaway program (v1 and v2)
+        working-directory: scripts/rehearsal-program
+        run: |
+          cargo-build-sbf --arch v0 --sbf-out-dir /tmp/reh-v1
+          cargo-build-sbf --arch v0 --features v2 --sbf-out-dir /tmp/reh-v2
       - run: npm ci --ignore-scripts
       - name: Rehearsal (2-of-3, time lock, upgrade through a proposal)
         env:
@@ -36,7 +42,7 @@ jobs:
         run: |
           umask 077
           printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
-          npx tsx scripts/squads-devnet-rehearsal.ts "$RPC" /tmp/deployer.json
+          npx tsx scripts/squads-devnet-rehearsal.ts "$RPC" /tmp/deployer.json /tmp/reh-v1/ozran_rehearsal.so /tmp/reh-v2/ozran_rehearsal.so
       - name: Remove key
         if: always()
         run: rm -f /tmp/deployer.json

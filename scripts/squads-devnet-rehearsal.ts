@@ -1,20 +1,21 @@
 /**
  * R-5: Squads v4 upgrade-authority rehearsal on DEVNET, end to end, with a THROWAWAY program.
  *
- * OZRAN's own programs are not touched: this deploys a small public program binary (SPL Memo v2) under a new,
- * throwaway program ID, then rehearses exactly what the Mainnet move will be:
+ * OZRAN's own programs are not touched: this deploys a tiny throwaway program (scripts/rehearsal-program, which only
+ * logs "rehearsal v1" or "rehearsal v2") under a new program ID, then rehearses exactly what the Mainnet move will be:
  *   1. create a 2-of-3 Squads multisig with a time lock;
  *   2. move the program's upgrade authority to the multisig's vault;
- *   3. write a new binary (SPL Noop) to a buffer owned by the vault;
+ *   3. write the v2 binary to a buffer owned by the vault;
  *   4. propose the upgrade, show that one approval is not enough and that the time lock holds, approve with a second
  *      member, wait for the time lock, execute;
- *   5. check on chain that the program now runs the new binary and that the authority is still the vault;
+ *   5. check on chain that the program data holds v2, that calling the program now logs "rehearsal v2", and that the
+ *      authority is still the vault;
  *   6. close the throwaway program through a second proposal, returning its rent to the payer.
  *
  * The three member keys exist only in this process (Devnet, throwaway); they are never printed or written to disk.
  * On Mainnet the members are the owner's hardware wallets (docs/MAINNET_DEPLOYMENT.md §3a) and nothing runs in CI.
  *
- * Usage (CI): npx tsx scripts/squads-devnet-rehearsal.ts <devnetRpcUrl> <payerKeypairFile>
+ * Usage (CI): npx tsx scripts/squads-devnet-rehearsal.ts <devnetRpcUrl> <payerKeypairFile> <v1.so> <v2.so>
  * Needs the Solana CLI (`solana`) on PATH.
  */
 import { execFileSync } from "node:child_process";
@@ -23,15 +24,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import * as multisig from "@sqds/multisig";
 import {
-  Connection, Keypair, PublicKey, SYSVAR_CLOCK_PUBKEY, SYSVAR_RENT_PUBKEY, TransactionInstruction, TransactionMessage,
+  Connection, Keypair, PublicKey, SYSVAR_CLOCK_PUBKEY, SYSVAR_RENT_PUBKEY, Transaction, TransactionInstruction, TransactionMessage,
+  sendAndConfirmTransaction,
 } from "@solana/web3.js";
 
-const [rpc, payerFile] = process.argv.slice(2);
-if (!rpc || !payerFile || !/devnet/.test(rpc)) throw new Error("usage: squads-devnet-rehearsal.ts <devnetRpcUrl> <payerKeypairFile> (devnet only)");
+const [rpc, payerFile, v1, v2] = process.argv.slice(2);
+if (!rpc || !payerFile || !v1 || !v2 || !/devnet/.test(rpc)) throw new Error("usage: squads-devnet-rehearsal.ts <devnetRpcUrl> <payerKeypairFile> <v1.so> <v2.so> (devnet only)");
 
 const LOADER = new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111");
-const MEMO_V2 = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"; // the first binary
-const NOOP = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV"; // the upgrade
 const TIME_LOCK_SECONDS = 20;
 const { Permissions } = multisig.types;
 const link = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
@@ -53,12 +53,10 @@ async function main() {
   const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(payerFile, "utf8")) as number[]));
   console.log(`Payer ${payer.publicKey.toBase58()}: ${(await connection.getBalance(payer.publicKey)) / 1e9} SOL`);
 
-  // 0. Binaries: two public programs, dumped from Devnet.
-  const v1 = path.join(dir, "v1.so"), v2 = path.join(dir, "v2.so");
-  cli("program", "dump", MEMO_V2, v1);
-  cli("program", "dump", NOOP, v2);
+  // 0. Binaries: the two builds of scripts/rehearsal-program.
   const [b1, b2] = [readFileSync(v1), readFileSync(v2)];
-  console.log(`Binaries: v1 (SPL Memo v2) ${b1.length} bytes, v2 (SPL Noop) ${b2.length} bytes`);
+  if (b1.equals(b2)) throw new Error("v1 and v2 are the same binary");
+  console.log(`Binaries: v1 ${b1.length} bytes, v2 ${b2.length} bytes`);
 
   // 1. Throwaway program, deployed with the payer as upgrade authority.
   const program = Keypair.generate();
@@ -66,6 +64,20 @@ async function main() {
     "--max-len", String(Math.max(b1.length, b2.length) + 1024), "--with-compute-unit-price", "1000", "--max-sign-attempts", "30");
   const [programData] = PublicKey.findProgramAddressSync([program.publicKey.toBuffer()], LOADER);
   console.log(`Throwaway program: ${addr(program.publicKey)}`);
+  // Calls the program and returns what it logged.
+  const call = async () => {
+    for (let i = 0; i < 10; i++) {
+      try {
+        const sig = await sendAndConfirmTransaction(connection, new Transaction().add(new TransactionInstruction({ programId: program.publicKey, keys: [], data: Buffer.alloc(0) })), [payer], { commitment: "confirmed" });
+        const tx = await connection.getTransaction(sig, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+        return { sig, logs: (tx?.meta?.logMessages ?? []).join("\n") };
+      } catch (e) { if (i === 9) throw e; await sleep(3000); } // a just-deployed program is callable from the next slot
+    }
+    throw new Error("unreachable");
+  };
+  const before = await call();
+  console.log(`tx    call before the upgrade: ${link(before.sig)}`);
+  check("the program logs \"rehearsal v1\" before the upgrade", before.logs.includes("rehearsal v1"));
 
   // 2. Multisig: 2-of-3, time lock, no config authority (changes need a member vote).
   const members = [Keypair.generate(), Keypair.generate(), Keypair.generate()];
@@ -144,6 +156,9 @@ async function main() {
   check("program data now holds the new binary (byte for byte)", pd.subarray(45, 45 + b2.length).equals(b2));
   check("upgrade authority is still the multisig vault", (await authorityOf())?.equals(vault) === true);
   check("the payer alone can no longer upgrade (authority is not the payer)", !(await authorityOf())?.equals(payer.publicKey));
+  const after = await call();
+  console.log(`tx    call after the upgrade: ${link(after.sig)}`);
+  check("the program logs \"rehearsal v2\" after the upgrade", after.logs.includes("rehearsal v2") && !after.logs.includes("rehearsal v1"));
 
   // 7. Clean up through the multisig too: close the throwaway program (loader instruction 5 = Close), rent to the payer.
   const close = new TransactionInstruction({
