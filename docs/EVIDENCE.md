@@ -260,3 +260,17 @@ pointed the user's single vault automation at it. Nothing unsafe (the program ch
   sell 10 s later: `4v5aeTVV9cYBehT2CM9jfRxPTmM9YKwMtJ65wubz8zD8USQ3jAYCumMHNm1pfHDfWvfZxJzvss6eNABjJQdisBRK`
   (`ExecuteSell` → `SwapBaseInput`). The vault sold the same share of its position (80,130.97 → 40,073.50 tokens,
   rounded down) and received 0.004488289 SOL into the vault (0.09 → 0.094488289). Nothing left the vault.
+
+## 2026-12-11 — Copy bot stage C: trading-vault upgrade on Devnet (commit `6d124fc`)
+
+Workflow run [48810465167](https://github.com/shahrozrzm/OZRAN/actions/runs/48810465167) ("Trading vault program (Devnet)", mode `upgrade`), all steps green.
+
+| Item | Value |
+|---|---|
+| Program | [`5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg`](https://explorer.solana.com/address/5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg?cluster=devnet), 449,952 bytes, slot 531945388 |
+| Upgrade transaction | [56oZxTq7…](https://explorer.solana.com/tx/56oZxTq7sHVHt1hUxeLSsXfoPUBtWJdJwV4UQT953Zw8HsWPWkCSQ79mCPsodV5EkwteaLS1noMEFxFw21fJR9fx?cluster=devnet) |
+| Verifiable build hash = on-chain hash | `56bdf9fec3991e6f4f0c1dba0c132a293843c04e93bddc4fb7679c25ea0f74a4` (step printed `MATCH`) |
+| `set_fee` (30 bps, treasury `DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5`) | [4rEpyTip…](https://explorer.solana.com/tx/4rEpyTipfqXD9Tcvuikw55BBC8iGxSdCampECn3x2Wd5WU9NfnsczC3WJ3BqFZcdxHgGbuB5RhA1MS4nc4hCcBYj?cluster=devnet), fee config `26Lds4QKos6dnTLf4MR6LhJWpkHRqa5scw5UR9sZEass` |
+
+Upgrade authority is still the Devnet deployer `ddH2v1x2…`. Existing vaults must turn automation on again (one `set_terms`
+signature accepting the fee) before the executor trades for them; until then the executor stops with a clear reason.
