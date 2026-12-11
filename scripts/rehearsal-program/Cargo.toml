@@ -1,5 +1,6 @@
 # A throwaway program for the Squads Devnet rehearsal (scripts/squads-devnet-rehearsal.ts). Not part of OZRAN.
-# Two builds: default (logs "rehearsal v1") and --features v2 (logs "rehearsal v2"). No dependencies.
+# Two builds: default (logs "rehearsal v1") and --features v2 (logs "rehearsal v2"). Only dependency: the official
+# syscall declarations (so the log works on SBPF v3, the format Devnet accepts for new deployments).
 [package]
 name = "ozran-rehearsal"
 version = "0.0.0"
@@ -8,6 +9,9 @@ publish = false
 
 [lib]
 crate-type = ["cdylib"]
+
+[dependencies]
+solana-define-syscall = "=5.4.0"
 
 [features]
 v2 = []

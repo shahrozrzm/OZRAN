@@ -33,8 +33,8 @@ jobs:
       - name: Build the throwaway program (v1 and v2)
         working-directory: scripts/rehearsal-program
         run: |
-          cargo-build-sbf --arch v0 --sbf-out-dir /tmp/reh-v1
-          cargo-build-sbf --arch v0 --features v2 --sbf-out-dir /tmp/reh-v2
+          cargo-build-sbf --arch v3 --sbf-out-dir /tmp/reh-v1
+          cargo-build-sbf --arch v3 --features v2 --sbf-out-dir /tmp/reh-v2
       - run: npm ci --ignore-scripts
       - name: Rehearsal (2-of-3, time lock, upgrade through a proposal)
         env:
@@ -43,6 +43,11 @@ jobs:
           umask 077
           printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
           npx tsx scripts/squads-devnet-rehearsal.ts "$RPC" /tmp/deployer.json /tmp/reh-v1/ozran_rehearsal.so /tmp/reh-v2/ozran_rehearsal.so
+      - name: Close leftover buffers (returns their Devnet SOL to the deployer)
+        if: always() && env.HAS_KEYS == 'true'
+        run: |
+          [ -f /tmp/deployer.json ] || exit 0
+          solana program close --buffers -u "$RPC" -k /tmp/deployer.json || true
       - name: Remove key
         if: always()
         run: rm -f /tmp/deployer.json

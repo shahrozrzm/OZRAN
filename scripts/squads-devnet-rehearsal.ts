@@ -2,7 +2,7 @@
  * R-5: Squads v4 upgrade-authority rehearsal on DEVNET, end to end, with a THROWAWAY program.
  *
  * OZRAN's own programs are not touched: this deploys a tiny throwaway program (scripts/rehearsal-program, which only
- * logs "rehearsal v1" or "rehearsal v2") under a new program ID, then rehearses exactly what the Mainnet move will be:
+ * logs "rehearsal v1" or "rehearsal v2", SBPF v3) under a new program ID, then rehearses exactly what the Mainnet move will be:
  *   1. create a 2-of-3 Squads multisig with a time lock;
  *   2. move the program's upgrade authority to the multisig's vault;
  *   3. write the v2 binary to a buffer owned by the vault;

@@ -1,9 +1,7 @@
 //! Throwaway program for the Squads Devnet rehearsal. It only logs its version.
 #![no_std]
 
-extern "C" {
-    fn sol_log_(message: *const u8, len: u64);
-}
+use solana_define_syscall::definitions::sol_log_;
 
 #[cfg(not(feature = "v2"))]
 const VERSION: &[u8] = b"rehearsal v1";
