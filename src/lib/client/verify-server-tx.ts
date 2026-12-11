@@ -5,6 +5,7 @@
  *  2. outcome: a simulation of the exact bytes, compared with what the user agreed to (at most X spent, at least Y received).
  * Either failing throws `TX_REJECTED: <reason>` and nothing is signed.
  */
+import { assertBakedTreasury } from "@/lib/fee-treasuries";
 import { readU64LE } from "@/lib/solana/u64";
 import { NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { PublicKey, Transaction, TransactionMessage, VersionedTransaction, type Connection, type TransactionInstruction } from "@solana/web3.js";
@@ -114,6 +115,7 @@ export async function verifySwapTx(connection: Connection, a: {
   if (a.platformFee) {
     const expected = swapFeeLamports({ inputMint: a.inputMint, outputMint: a.outputMint, inAmount: q.inAmount, outAmount: q.outAmount }, a.shownFeeBps);
     if (BigInt(a.platformFee.lamports) !== expected || expected === 0n) throw new TxRejected("The OZRAN fee differs from the amount shown");
+    try { assertBakedTreasury(a.platformFee.treasury); } catch (e) { throw new TxRejected((e as Error).message); }
     fee = { treasury: a.platformFee.treasury, lamports: expected };
   }
   const vtx = VersionedTransaction.deserialize(Buffer.from(a.b64, "base64"));

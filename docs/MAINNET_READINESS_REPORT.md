@@ -264,3 +264,26 @@ Until items 7, 8, 9 and 12 are done, treat Mainnet as **NO-GO** (or set the GitH
 **Automated copy trading on Mainnet: NO-GO.** Needs the same, plus an audit of the executor service.
 
 **$OZRN Mainnet token: not part of this release.** Owner decision after the above.
+
+## Code review of Mainnet paths (2026-12-11)
+
+A review of the code that runs with real funds (sign-in, swaps, fee, trade record, token creation, exports).
+Each fix has a test that fails against the old code.
+
+| # | Finding | Fix | Files | Test |
+|---|---------|-----|-------|------|
+| 1 | Open redirect: `?next=` accepted `/\evil.com` and control characters | `sanitizeNext` refuses backslashes, control chars, `//`, `://`, and anything that resolves to another origin | `src/lib/auth/redirect.ts` | `tests/unit/redirect.test.ts` |
+| 2 | Fee ledger missed fees paid to an older, still allowed treasury | `trade/record` looks for the fee across the current treasury and the allowlist | `src/app/api/trade/record/route.ts` | `tests/integration/trade-record-pool.db.test.ts` |
+| 3 | The browser trusted the server's treasury address without a check | Build bakes `NEXT_PUBLIC_FEE_TREASURIES` (from the GitHub vars `PLATFORM_FEE_TREASURY` and `FEE_TREASURY_ALLOWLIST`); the client refuses to sign a fee to any other address | `src/lib/fee-treasuries.ts`, `src/lib/client/verify-server-tx.ts`, `src/components/trade/devnet-trade.tsx`, `.github/workflows/deploy-cloudflare.yml` | `tests/unit/fee-treasuries.test.ts` |
+| 4 | Token creation could be finalized twice (two notifications, two audit rows) | Claim the row with a conditional `updateMany` before side effects | `src/lib/server/token-creations.ts` | `tests/integration/token-finalize-race.db.test.ts` |
+| 5 | `trade/record` returned another user's row for a known signature | 409 instead | `src/app/api/trade/record/route.ts` | `trade-record-pool.db.test.ts` |
+| 6 | Two parallel records of one signature gave a 500 | P2002 caught: own row returned, other user 409 | same | same |
+| 7 | A failed transaction that never touched the swap program was still recorded | Program check runs before the failed-transaction branch | same | same |
+| 8 | Quote used a cached fee that could differ from the fee checked at record time | `getFee` read fresh | `src/app/api/trade/quote/route.ts` | covered by existing quote tests |
+| 9 | Anyone could lock a wallet out of sign-in by flooding challenges for its address | Per-address limit now counts per (IP, address); the per-IP limit stays | `src/app/api/auth/wallet/challenge/route.ts` | `tests/integration/wallet-challenge-limit.db.test.ts` |
+| 10 | Trade history CSV did not guard against spreadsheet formulas | Uses the shared `csvCell` (prefixes `'` to cells starting with `= + - @`) | `src/app/api/trade/history/route.ts` | `tests/unit/csv-cell.test.ts` |
+
+Checks run: `tsc`, lint (0 errors), i18n check, full Vitest (64 files, 314 passed, 1 skipped), production build.
+
+Remaining limitations: the baked treasury check is only as good as the GitHub vars at build time (empty list = no
+check); the Mainnet swap path is still unproven on-chain until the owner runs smoke test M1.

@@ -126,4 +126,41 @@ describe.skipIf(!url)("recording pool trades with the OZRAN fee", async () => {
     expect(body.data!.trade).toMatchObject({ route: "jupiter", network: "mainnet" });
     expect(await db.feeReceipt.count({ where: { signature: s, network: "mainnet" } })).toBe(1);
   });
+
+  it("records a fee paid to an allowed treasury even after the fee row moved to another one", async () => {
+    const old = k();
+    const saved = { t: process.env.PLATFORM_FEE_TREASURY, a: process.env.FEE_TREASURY_ALLOWLIST };
+    process.env.PLATFORM_FEE_TREASURY = treasury; process.env.FEE_TREASURY_ALLOWLIST = old;
+    try {
+      const s = sig();
+      chain.txs.set(`devnet:${s}`, poolSell(payer, k(), 1_000n, 2_000_000n, CPMM_DEVNET, { treasury: old, lamports: 6_000 }));
+      expect((await post({ signature: s, network: "devnet" })).status).toBe(200);
+      expect(await db.feeReceipt.findMany({ where: { signature: s } })).toMatchObject([{ treasury: old, lamports: 6_000n }]);
+    } finally {
+      for (const [n, v] of [["PLATFORM_FEE_TREASURY", saved.t], ["FEE_TREASURY_ALLOWLIST", saved.a]] as const) { if (v === undefined) delete process.env[n]; else process.env[n] = v; }
+    }
+  });
+
+  it("never shows one user's recorded trade to another", async () => {
+    const s = sig();
+    chain.txs.set(`devnet:${s}`, poolSell(payer, k(), 1_000n, 2_000_000n, CPMM_DEVNET));
+    expect((await post({ signature: s, network: "devnet" })).status).toBe(200);
+    const other = await db.user.create({ data: {} });
+    who.id = other.id;
+    try {
+      const r = await post({ signature: s, network: "devnet" });
+      expect(r.status).toBe(409);
+      expect(JSON.stringify(await r.json())).not.toContain(user.id);
+    } finally { who.id = user.id; await db.user.delete({ where: { id: other.id } }); }
+  });
+
+  it("does not record a failed transaction that is not a swap", async () => {
+    const s = sig();
+    const tx = poolSell(payer, k(), 1n, 1n, k()) as { meta: { err: unknown } };
+    tx.meta.err = { InstructionError: [0, "Custom"] };
+    chain.txs.set(`devnet:${s}`, tx);
+    expect((await json(await post({ signature: s, network: "devnet" }))).error?.message).toMatch(/Not a supported swap/);
+    expect(await db.transaction.count({ where: { signature: s } })).toBe(0);
+  });
 });
+

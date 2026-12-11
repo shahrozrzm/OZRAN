@@ -42,7 +42,10 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
   const network = c.network;
   const netLabel = network;
   if (result.status === "failed") {
-    const updated = await db.tokenCreation.update({ where: { id: c.id }, data: { status: "FAILED", error: result.reason } });
+    // Claimed atomically: the submit route and the status poll can both get here for one creation.
+    const claimed = await db.tokenCreation.updateMany({ where: { id: c.id, status: "SUBMITTED" }, data: { status: "FAILED", error: result.reason } });
+    const updated = await db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } });
+    if (claimed.count === 0) return updated;
     await db.transaction.upsert({ where: { signature_network: { signature: c.signature, network } }, update: { status: "FAILED", error: result.reason }, create: { userId: c.userId, network, signature: c.signature, kind: "token_create", status: "FAILED", wallet: c.wallet, error: result.reason } });
     await notify(c.userId, "TX_FAILED", { title: "notifications.txFailed.title", body: "notifications.txFailed.body", data: { kind: "token_create" }, href: `/app/create?resume=${c.id}` });
     await audit({ action: "token.create_failed", category: "tx", actorId: c.userId, targetType: "TokenCreation", targetId: c.id, meta: { reason: result.reason, signature: c.signature } });
@@ -50,6 +53,10 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
   }
   const meta = await db.tokenMetadata.findUniqueOrThrow({ where: { id: c.metadataId } });
   const updated = await db.$transaction(async (tx) => {
+    // Claim first: a second caller (submit route and status poll at once) waits on this row, then finds it already
+    // confirmed and does nothing, so there is one token row, one receipt, one notification and one audit entry.
+    const claimed = await tx.tokenCreation.updateMany({ where: { id: c.id, status: "SUBMITTED" }, data: { status: "CONFIRMED" } });
+    if (claimed.count === 0) return null;
     const token = await tx.token.upsert({
       where: { mint_network: { mint: c.mint!, network } },
       update: {},
@@ -71,6 +78,7 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
     }
     return tx.tokenCreation.update({ where: { id: c.id }, data: { status: "CONFIRMED", tokenId: token.id, error: null } });
   });
+  if (!updated) return db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } });
   await notify(c.userId, "TOKEN_CREATED", { title: "notifications.tokenCreated.title", body: "notifications.tokenCreated.body", data: { symbol: meta.symbol, network: netLabel }, href: `/app/tokens/${updated.tokenId}` });
   await audit({ action: "token.created", category: "tx", actorId: c.userId, targetType: "Token", targetId: updated.tokenId ?? undefined, meta: { mint: c.mint, network: netLabel, signature: c.signature, program: c.program } });
   return updated;

@@ -18,7 +18,7 @@ const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 export const POST = route(async (req) => {
   await enforceRateLimit(`challenge:${clientIp(req)}`, 20, 60_000);
   const { address, purpose } = await parseJson(req, Body);
-  await enforceRateLimit(`challenge-addr:${address}`, 10, 60_000);
+  await enforceRateLimit(`challenge-addr:${clientIp(req)}:${address}`, 10, 60_000);
 
   const domain = new URL(serverEnv().appUrl).host;
   const nonce = randomBytes(16).toString("hex");

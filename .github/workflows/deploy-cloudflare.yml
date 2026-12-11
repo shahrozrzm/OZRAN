@@ -77,6 +77,8 @@ jobs:
           # Set the repository variable OZRN_MINT to the official $OZRN mint once it is launched; empty = pre-launch.
           NEXT_PUBLIC_OZRN_MINT: ${{ vars.OZRN_MINT }}
           NEXT_PUBLIC_LAUNCHPAD_MAINNET: ${{ vars.LAUNCHPAD_MAINNET || 'false' }}
+          # Baked into the browser bundle: it refuses to sign a fee transfer to any other address (see src/lib/fee-treasuries.ts).
+          NEXT_PUBLIC_FEE_TREASURIES: ${{ vars.PLATFORM_FEE_TREASURY }},${{ vars.FEE_TREASURY_ALLOWLIST }}
           SESSION_SECRET: build-only-not-used-at-runtime
         run: |
           case "$NEXT_PUBLIC_ENABLE_MAINNET" in true|false) ;; *) echo "ENABLE_MAINNET must be true or false"; exit 1;; esac

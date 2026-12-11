@@ -1,4 +1,5 @@
 "use client";
+import { assertBakedTreasury } from "@/lib/fee-treasuries";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
@@ -203,6 +204,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
       const cfg = feeCfg?.fee;
       const fee = cfg ? poolSwapFee({ side, amountIn: q.amountIn, quotedOut: q.out, bps: cfg.bps, treasuryBalance }) : 0n;
       const charged = fee > ozranFee ? ozranFee : fee;
+      if (cfg && charged > 0n) assertBakedTreasury(cfg.treasury);
       if (cfg && charged > 0n) ixs.push(SystemProgram.transfer({ fromPubkey: wallet.publicKey, toPubkey: new PublicKey(cfg.treasury), lamports: charged }));
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
       setReview(null);

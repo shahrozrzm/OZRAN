@@ -8,7 +8,7 @@ import { notify } from "@/lib/server/notify";
 import { zSignature } from "@/lib/server/validators";
 import { getPrices } from "@/lib/market";
 import { JUPITER_PROGRAMS, feeTransferLamports, swapDeltas, type SwapTx } from "@/lib/trade/record";
-import { getFee } from "@/lib/server/fees";
+import { allowedTreasuries, getFee } from "@/lib/server/fees";
 import { NATIVE_MINT } from "@/lib/solana/constants";
 import { CPMM } from "@/lib/solana/cpmm";
 
@@ -23,8 +23,11 @@ export const POST = route(async (req) => {
   const { user } = await requireActiveUser();
   const { signature, network } = await parseJson(req, z.object({ signature: zSignature, network: z.enum(["devnet", "mainnet"]).default("mainnet") }));
   const existing = await db.tradingHistory.findUnique({ where: { signature } });
-  // A signature is unique across networks; only one record is ever kept.
-  if (existing) return ok({ trade: serialize(existing) });
+  // A signature is unique across networks; only one record is ever kept, and only its owner may see it.
+  if (existing) {
+    if (existing.userId !== user.id) throw Errors.conflict("This transaction was already recorded");
+    return ok({ trade: serialize(existing) });
+  }
 
   let tx: SwapTx | null = null;
   for (let i = 0; i < 6 && !tx; i++) {
@@ -36,21 +39,29 @@ export const POST = route(async (req) => {
   const wallet = await db.wallet.findFirst({ where: { userId: user.id, address: payer } });
   if (!wallet) throw Errors.forbidden("This transaction was not paid by one of your linked wallets");
 
+  // Only swaps are recorded here, failed or not: anything else from the same wallet is not this route's business.
+  const programs = tx.transaction.message.instructions.map((i) => i.programId);
+  const viaJupiter = network === "mainnet" && programs.some((p) => JUPITER_PROGRAMS.has(p));
+  const viaPool = programs.includes(CPMM[network].programId.toBase58());
+  if (!viaJupiter && !viaPool) throw Errors.badRequest("Not a supported swap transaction");
+
   if (tx.meta?.err) {
     await db.transaction.upsert({ where: { signature_network: { signature, network } }, update: {}, create: { userId: user.id, network, signature, kind: "swap", status: "FAILED", wallet: payer, feeLamports: BigInt(tx.meta.fee), error: "Transaction failed on-chain" } });
     await notify(user.id, "TX_FAILED", { title: "notifications.txFailed.title", body: "notifications.txFailed.body", data: { kind: "swap" }, href: "/app/trade/history" });
     throw Errors.badRequest("The swap failed on-chain. No tokens were exchanged; only the network fee was charged.");
   }
-  const programs = tx.transaction.message.instructions.map((i) => i.programId);
-  const viaJupiter = network === "mainnet" && programs.some((p) => JUPITER_PROGRAMS.has(p));
-  const viaPool = programs.includes(CPMM[network].programId.toBase58());
-  if (!viaJupiter && !viaPool) throw Errors.badRequest("Not a supported swap transaction");
   const d = swapDeltas(tx, payer);
   if (!d) throw Errors.badRequest("Could not determine the swapped amounts from the transaction");
   // The OZRAN fee, if any, as the chain shows it: a transfer from the payer to the treasury in this transaction.
   // It is kept out of the traded amounts and recorded once in the revenue ledger.
-  const treasury = (await getFee("trading_bps", network)).treasury;
-  const feePaid = treasury ? feeTransferLamports(tx, payer, treasury) : 0n;
+  // Any treasury fees may go to (the fee row can change between signing and recording, or be turned off).
+  const candidates = [...new Set([(await getFee("trading_bps", network)).treasury, ...allowedTreasuries()].filter((x): x is string => !!x))];
+  let treasury: string | null = null;
+  let feePaid = 0n;
+  for (const c of candidates) {
+    const paid = feeTransferLamports(tx, payer, c);
+    if (paid > 0n) { treasury = c; feePaid = paid; break; }
+  }
   if (feePaid > 0n) {
     if (d.inputMint === NATIVE_MINT) d.inAmount -= feePaid;
     else if (d.outputMint === NATIVE_MINT) d.outAmount += feePaid;
@@ -70,7 +81,14 @@ export const POST = route(async (req) => {
       });
     }
     return t.tradingHistory.create({ data: { userId: user.id, network, wallet: payer, signature, inputMint: d.inputMint, outputMint: d.outputMint, inAmount: d.inAmount.toString(), outAmount: d.outAmount.toString(), route: viaJupiter ? "jupiter" : "raydium-cpmm", usdValue: network === "mainnet" ? usdValue : null } });
+  }).catch(async (e: { code?: string }) => {
+    // Two record requests for the same new swap at once (a retry, a second tab): the other one recorded it.
+    if (e.code !== "P2002") throw e;
+    const row = await db.tradingHistory.findUnique({ where: { signature } });
+    if (!row || row.userId !== user.id) throw Errors.conflict("This transaction was already recorded");
+    return { ...row, duplicate: true as const };
   });
+  if ("duplicate" in trade) { const { duplicate: _d, ...row } = trade; void _d; return ok({ trade: serialize(row) }); }
   await notify(user.id, "TX_CONFIRMED", { title: "notifications.txConfirmed.title", body: "notifications.txConfirmed.body", data: { kind: "swap" }, href: "/app/trade/history" });
   await audit({ action: "trade.swap_recorded", category: "tx", actorId: user.id, targetType: "TradingHistory", targetId: trade.id, meta: { signature } });
   return ok({ trade: serialize(trade) });
