@@ -289,3 +289,31 @@ Workflow run [48812169487](https://github.com/shahrozrzm/OZRAN/actions/runs/4881
 
 Not shown live on Devnet: an automatic take-profit/stop-loss exit (`execute_exit`). It is covered by the program tests
 (`cargo test`, LiteSVM) and the executor tests, not by a live transaction.
+
+## 2026-12-11 — R-5: Squads v4 multisig rehearsal (Devnet, throwaway program)
+
+Workflow run [48816641246](https://github.com/shahrozrzm/OZRAN/actions/runs/48816641246) (`squads-devnet-rehearsal.yml`, script `scripts/squads-devnet-rehearsal.ts`). Printed `REHEARSAL OK`.
+OZRAN's own programs were **not** touched: the program here is `scripts/rehearsal-program` (it only logs its version),
+deployed under a new throwaway ID and closed at the end. The three members were throwaway keys that existed only inside
+the job; on Mainnet the members are the owner's hardware wallets (`docs/MAINNET_DEPLOYMENT.md` §3a).
+Cost: 0.0064 Devnet SOL (3.851911 → 3.845506).
+
+| Step | Transaction / result |
+|---|---|
+| Throwaway program (v1) | [`GxbW4S1W…`](https://explorer.solana.com/address/GxbW4S1WehDzKH3xcSyVXEWcBadZDDN3UvS2WJeb9LeV?cluster=devnet); call logs `rehearsal v1`: [9pWrNxEa…](https://explorer.solana.com/tx/9pWrNxEao4X4d1JXvJuWttw7KV5pnhLbSth7jKC6LfSo2yUcrM4L8zstskCPXrRhPsgnoFFWoLWdZYLjNBeeQhY?cluster=devnet) |
+| Multisig 2-of-3, time lock 20 s, no config authority | [2RS6ZFdD…](https://explorer.solana.com/tx/2RS6ZFdDQcM6R7PdE3ybdULYs3EUP2NRogGBASfkAC8EsdCHcTvbLJ2YJP7Y1p2kVdMwWv1t1iWMeX83iy4SAMuW?cluster=devnet); multisig [`DYuBqZNp…`](https://explorer.solana.com/address/DYuBqZNpQ7AjGFm4G99YDobcGCErwGvkXXKLLRiSDvAj?cluster=devnet), vault [`5mgKv43v…`](https://explorer.solana.com/address/5mgKv43vzjzcQKTypzgjSde3HUTrapWT3tsDdQx8c39x?cluster=devnet) |
+| Upgrade authority → vault | PASS (read back from the program data account) |
+| Proposal #1: upgrade to v2 | [551D5A6f…](https://explorer.solana.com/tx/551D5A6facXbhRPpfxFzsac2JodhTURxyGie1ZKMGLMiTxpd9Q8ucnz19desYo6Zmo37hihnVA8iTZuLZJqdsgn9?cluster=devnet) |
+| Approval 1 | [5yBPcnRT…](https://explorer.solana.com/tx/5yBPcnRTKz45fQpdXMvkmqMmnFgfmSaKwZGykXvEJLSS4XTZBjkt4jRcotPNQh6xkqnmC6af4NqpDvEqmUu4Bh7L?cluster=devnet) → execute refused with `InvalidProposalStatus` (PASS) |
+| Approval 2 | [M8xRxeEh…](https://explorer.solana.com/tx/M8xRxeEhCnYNWb5ANbqBfe1ZC12pFucwtYRbWYf3RSbBufiM3iD7Y8MCzBUGgzrKhKYwZ1ZWbLCM7mq29H81VKL?cluster=devnet) → execute before the time lock refused with `TimeLockNotReleased` (PASS) |
+| Upgrade executed after the time lock | [2XU1HKVX…](https://explorer.solana.com/tx/2XU1HKVXWqec52T9QJcUo9tcPjgygwUuuDy3KnRSApV5Rrwj1SotpSFSGBBpaXFmSD5MhGqwLFiL9rJUQW7iaDhL?cluster=devnet) |
+| After the upgrade | program data equals v2 byte for byte; authority still the vault; call logs `rehearsal v2`: [67LpuLmg…](https://explorer.solana.com/tx/67LpuLmgDkQwYDq9jsNGcipKZHqfR9MkhLZYEDvYoeHbshoRz4WDBE3nCsqVJGgsTsEkJwNsS3564x79eD3SsfRS?cluster=devnet) (all PASS) |
+| Proposal #2: close the program, 2 approvals, executed | [51YWcSNz…](https://explorer.solana.com/tx/51YWcSNzvh7XEULa748Yos8VbgrXViEgDp3xnM5z93Nahh9yyrLpYHrh9LXEvNL4cbaSKmy6RjQj71U2H5qgxrqx?cluster=devnet), [5HaiJbsh…](https://explorer.solana.com/tx/5HaiJbsheMpVXfDhLQNym2ssKFFTvsVENHtf6qomGGjad8umjM3WkQyu2Le2knBxj9iW9NcskgamAjFNHaDB1BKp?cluster=devnet), [2WmavYCX…](https://explorer.solana.com/tx/2WmavYCX8tDmjYmRj94AJQgSERULuVTcjUBBiLtkwJoRnb53BrNms27pExhJE7shzRazX9awkgutp1j55PwXUo7?cluster=devnet), [NHBVt9A8…](https://explorer.solana.com/tx/NHBVt9A8L7dd7g1DVnT7EVjhrYzZgBcwgWePbtLDuuTHfFpFPMMaydZkuaPcVz7CRsufjKtrCfRwoDvFxJAqam1?cluster=devnet); program data account closed (PASS) |
+
+Earlier attempts (runs 48812173368, 48813907615, 48814492276, 48815206628) failed before any upgrade: a legacy SPL Memo
+binary and an SBPF v0 build were refused by Devnet's loader, and the throwaway members had no SOL for the proposal rent.
+Each was fixed in the script (commits on 2026-12-11); the full flow also passed on a local test validator with the
+Squads program cloned from Devnet before run 48816641246.
+
+What this does **not** cover (owner tasks): the same steps with the owner's three hardware wallets in the Squads app,
+the 24 h time lock, and moving the authority of OZRAN's real programs (`docs/MAINNET_DEPLOYMENT.md` §3a, steps 1–5).

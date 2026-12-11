@@ -93,6 +93,10 @@ owner's written approval first.
 
 **Steps (devnet rehearsal first, R-5)**
 
+> An automated version of these steps (throwaway program, throwaway member keys, 20 s time lock) passed on Devnet on
+> 2026-12-11: `.github/workflows/squads-devnet-rehearsal.yml`, evidence in `docs/EVIDENCE.md`. It proves the flow; the
+> owner still rehearses it with the real hardware wallets below.
+
 1. Create the multisig in the Squads app on devnet with the 3 signers above. Record its address and vault PDA.
 2. Transfer the devnet upgrade authority of both programs from `ddH2v1x2…` to the vault PDA
    (`solana program set-upgrade-authority <PROGRAM> --new-upgrade-authority <VAULT_PDA> --skip-new-upgrade-authority-signer-check`,

@@ -205,7 +205,7 @@ None open.
 | R-2 | Disable Hyperdrive caching (one `wrangler` command in CI, or the dashboard) | Config | **Done** |
 | R-3 | CSP hardening: plan in `docs/CSP_PLAN.md` (recommended: Trusted Types, Report-Only first; nonce CSP later only if dynamic rendering is accepted) | Small (A) / medium-large (B) | M-5; option A steps 1–2 **done** |
 | R-4 | `renounce_guardian` in the launchpad (needs a redeploy and a new audit scope) | Small program change | **Done** |
-| R-5 | A Devnet rehearsal workflow for Squads: create a multisig and move the **Devnet** upgrade authority to it, then upgrade once through a proposal | Medium | H-3 |
+| R-5 | A Devnet rehearsal workflow for Squads: create a multisig and move the **Devnet** upgrade authority to it, then upgrade once through a proposal | Medium | H-3; **automated rehearsal done** 2026-12-11 with a throwaway program (`docs/EVIDENCE.md`). The owner's run with hardware wallets is still open |
 | R-6 | Copy-trading bot upgrade: plan in `docs/COPY_BOT_UPGRADE_PLAN.md` (stages A–D) | Large | Product |
 
 ---
@@ -215,7 +215,7 @@ None open.
 1. ~~Fix the Mainnet swap row treasury~~: no longer needed, the treasury lock sends it to `DrQADo…` (H-1). Optionally edit the row once so the stored value matches.
 2. Send about **0.002 SOL** to `DrQADo…` on Mainnet (M-4).
 3. Move the admin wallet (`ADMIN_WALLETS`) to a hardware wallet.
-4. R-1, R-2 and R-4 approved and done (2026-12-10). Decide R-3 (`docs/CSP_PLAN.md`) and R-5.
+4. R-1, R-2 and R-4 approved and done (2026-12-10); R-5 automated rehearsal done (2026-12-11). Decide R-3 (`docs/CSP_PLAN.md`).
 5. Resend account and a **domain** (email needs a domain).
 6. An uptime monitor (for example a free external pinger) on `/api/status`.
 7. Neon: check backup retention; rehearse a restore to a branch (`docs/OPERATIONS.md` §3).
@@ -287,3 +287,25 @@ Checks run: `tsc`, lint (0 errors), i18n check, full Vitest (64 files, 314 passe
 
 Remaining limitations: the baked treasury check is only as good as the GitHub vars at build time (empty list = no
 check); the Mainnet swap path is still unproven on-chain until the owner runs smoke test M1.
+
+---
+
+## Completeness status (2026-12-11)
+
+Work the owner approved on 2026-12-11 ("finish the site first, then Mainnet"):
+
+| Item | Result | Evidence |
+|---|---|---|
+| Full site check: 37 paths × 6 locales × desktop and mobile (444 page loads, signed in) | No console errors, no failed same-origin requests, no horizontal overflow, no broken images, no raw message keys. Only finding: the intentional 404 page | Local crawl against a production build (`next start`) |
+| Code review fixes (redirect, fee treasury allow-list, trade ledger races, challenge limit, CSV) | Fixed with tests | Commit `582c850` |
+| Copy bot stage C: OZRAN fee capped at 1% on chain (30 bps set), owner terms, take-profit/stop-loss self-exits, owner close-position | Devnet program upgraded, build hash = on-chain hash; live buy/sell smoke with the fee paid to the treasury | `docs/EVIDENCE.md` (2026-12-11 sections), `docs/COPY_BOT_UPGRADE_PLAN.md` "Stage C" |
+| R-5 Squads 2-of-3 rehearsal | Passed on Devnet with a throwaway program | `docs/EVIDENCE.md` R-5 section |
+
+Not done, by design or still open:
+
+- Copy bot: Jupiter routes inside the vault (no Devnet deployment to test on), trailing stop, closing `Terms` together
+  with the vault. A live automatic take-profit/stop-loss exit has not been shown on Devnet (tests only).
+- Existing Devnet vaults (including the owner's) must turn automation on again once to accept the fee terms.
+- Independent security audit of both programs (required before any real-money launchpad sale or vault use on Mainnet).
+- Owner tasks in section 5 (hardware wallets and the real Squads setup, backups, WAF, domain and email, manual checks,
+  the small Mainnet smoke tests M1–M7). No Mainnet program, token, pool or transaction was created in this work.
