@@ -3367,6 +3367,32 @@
         }
       }
     },
+    "/simulator": {
+      "post": {
+        "summary": "Run the Launch Simulator on a configuration (simulation only: no chain access)",
+        "tags": [
+          "simulator"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/status": {
       "get": {
         "summary": "Live dependency health",
@@ -4140,6 +4166,42 @@
         "summary": "Build an unsigned swap transaction from a server-side quote",
         "tags": [
           "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/trust/{address}": {
+      "get": {
+        "summary": "OZRAN Trust Score: rule-based risk report for a token mint (cached about 2 minutes)",
+        "tags": [
+          "trust"
+        ],
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {

@@ -17,7 +17,7 @@ const buckets = new Map<string, Bucket>();
 let lastSweep = Date.now();
 
 /** Key prefixes (the part before the first ":") that stay per instance. Everything else is shared. */
-export const LOCAL_ONLY = new Set(["network", "market", "chart", "rpc", "quote", "search", "similar", "dca-orders", "limit-orders"]);
+export const LOCAL_ONLY = new Set(["network", "market", "chart", "rpc", "quote", "search", "similar", "dca-orders", "limit-orders", "sim"]);
 
 const prefix = (key: string) => key.split(":", 1)[0];
 /** Off in unit tests (no database) unless a test turns it on; RATE_LIMIT_STORE=memory turns it off anywhere. */

@@ -144,7 +144,9 @@
     "ozrn": "$OZRN",
     "receipts": "Recibos",
     "transparency": "Transparencia",
-    "dca": "Compra recurrente (DCA)"
+    "dca": "Compra recurrente (DCA)",
+    "trustScore": "Índice de confianza",
+    "launchSimulator": "Simulador de lanzamiento"
   },
   "network": {
     "title": "Red",
@@ -3476,5 +3478,334 @@
     "address": "Dirección",
     "network": "Red",
     "generated": "Cifras generadas {time} y actualizadas cada minuto."
+  },
+  "trustScore": {
+    "title": "Índice de confianza OZRAN",
+    "description": "Una evaluación transparente, con reglas fijas, de las señales de riesgo on-chain de un token de Solana. Solo describe el riesgo detectado; no es una calificación de seguridad ni una predicción.",
+    "reportTitle": "Informe del índice de confianza",
+    "reportDescription": "Cada factor muestra el valor medido, su impacto en el índice, la fuente de datos y si está verificado, estimado o no disponible.",
+    "placeholder": "Dirección del mint del token",
+    "analyze": "Analizar",
+    "analyzing": "Leyendo mint, titulares, liquidez e historial…",
+    "notMint": "Esta dirección no es un mint de token en {network}.",
+    "notMintHint": "Revisa la dirección y la red. Para una dirección de wallet usa el escáner de wallets.",
+    "incomplete": "Análisis incompleto",
+    "incompleteBody": "No se pudieron obtener algunos datos críticos ({factors}). El índice es provisional: los datos ausentes no se consideran prueba de seguridad.",
+    "provisional": "Provisional",
+    "classNote": "La categoría describe las señales de riesgo halladas en los datos disponibles. Nunca significa que un token sea seguro o que vaya a subir.",
+    "explorer": "Solana Explorer",
+    "openScanner": "Abrir en el escáner de tokens",
+    "fetchedAt": "Datos obtenidos {time}",
+    "supply": "Suministro total",
+    "decimals": "{count, plural, one {# decimal} other {# decimales}}",
+    "program": "Programa del token",
+    "noExtensions": "Sin extensiones",
+    "mintAuth": "Autoridad de mint",
+    "freezeAuth": "Autoridad de congelación",
+    "present": "Presente",
+    "revoked": "Revocada",
+    "verifiedOnChain": "Verificado on-chain",
+    "holdersTitle": "Distribución de titulares",
+    "holdersNote": "Las cuentas de token más grandes. Las cuentas de programa (pools, bloqueos, vesting) no son wallets y se cuentan aparte.",
+    "noHolders": "No se pudieron obtener datos de titulares.",
+    "liquidityTitle": "Liquidez",
+    "liquidityNote": "Liquidez de pools según DexScreener (estimada). La quema de LP solo se verifica on-chain para pools Raydium CPMM.",
+    "liquidityDevnet": "Devnet no tiene datos de mercado, así que aquí no se mide la liquidez.",
+    "liquidity": "Liquidez",
+    "marketCap": "Capitalización de mercado",
+    "fdv": "Valoración totalmente diluida",
+    "volume": "Volumen 24 h",
+    "lpVerified": "LP quemado (verificado on-chain, pool Raydium CPMM {pool}): {pct}%. Los bloqueos en lockers de terceros no se verifican.",
+    "lpUnverified": "No se pudo verificar la quema o el bloqueo de LP de este token. No es evidencia ni a favor ni en contra.",
+    "factorsTitle": "Desglose de factores de riesgo",
+    "factorsNote": "El índice empieza en 100. Los factores solo pueden bajarlo; los datos ausentes no restan ni suman nada.",
+    "colFactor": "Factor",
+    "colValue": "Valor",
+    "colImpact": "Impacto",
+    "colStatus": "Estado",
+    "colSource": "Fuente",
+    "limitsTitle": "Limitaciones del análisis",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "programAccount": "Programa",
+    "wallet": "Wallet",
+    "otherHolders": "Todas las demás cuentas",
+    "disclaimerTitle": "No es asesoramiento financiero",
+    "disclaimer": "El índice de confianza resume señales de riesgo on-chain con reglas fijas y publicadas. Un índice alto no significa que un token sea seguro y uno bajo no prueba un fraude. Investiga siempre por tu cuenta.",
+    "rulesTitle": "Cómo se calcula el índice",
+    "rulesNote": "Empieza en 100, resta las penalizaciones de abajo y se limita a 0–100. Los datos no disponibles no tienen impacto y se marcan como no disponibles.",
+    "tryTitle": "Prueba un token conocido",
+    "tryNote": "Los resultados se guardan en caché unos dos minutos; cada análisis lee un RPC público, por lo que las solicitudes están limitadas.",
+    "class": {
+      "lower": "Riesgo detectado bajo",
+      "moderate": "Riesgo detectado moderado",
+      "elevated": "Riesgo detectado elevado",
+      "high": "Riesgo detectado alto"
+    },
+    "range": {
+      "lower": "80–100",
+      "moderate": "60–79",
+      "elevated": "40–59",
+      "high": "0–39"
+    },
+    "status": {
+      "verified": "Verificado",
+      "estimated": "Estimado",
+      "unavailable": "No disponible"
+    },
+    "source": {
+      "solana-rpc": "Solana RPC",
+      "metaplex": "Metadatos Metaplex",
+      "token-2022": "Extensiones Token-2022",
+      "raydium-cpmm": "Raydium CPMM (on-chain)",
+      "dexscreener": "DexScreener",
+      "jupiter": "Jupiter",
+      "none": "Sin fuente fiable"
+    },
+    "rule": {
+      "mintAuthority": "−25 si la autoridad de mint aún puede emitir nuevos tokens.",
+      "freezeAuthority": "−20 si la autoridad de congelación puede congelar cuentas de titulares.",
+      "extensions": "−25 delegado permanente, −15 hook de transferencia; −5 cada una por comisión de transferencia, estado de cuenta por defecto, no transferible o autoridad de cierre del mint (máximo −15 por estas).",
+      "topHolders": "Top 10 wallets (sin cuentas de programa): −20 por encima del 50%, −10 por encima del 30%, −5 por encima del 15%.",
+      "largestHolder": "Wallet más grande: −15 por encima del 20%, −7 por encima del 10%, −3 por encima del 5%.",
+      "creatorHolding": "Wallet del creador entre los mayores titulares: −10 por encima del 10%, −5 por encima del 5%.",
+      "liquidity": "Liquidez de pools: −20 por debajo de 10 mil $, −10 por debajo de 50 mil $, −5 por debajo de 250 mil $.",
+      "liquidityDepth": "Liquidez como parte de la capitalización: −10 por debajo del 2%, −5 por debajo del 5%.",
+      "lpBurn": "Solo pools Raydium CPMM: −5 si se ha quemado menos del 95% del LP.",
+      "holderCount": "Número de titulares: −10 por debajo de 100, −5 por debajo de 1.000.",
+      "metadata": "−5 si faltan los metadatos o aún pueden modificarse.",
+      "age": "−10 si el token tiene menos de un día, −5 menos de una semana (solo con fecha de creación exacta).",
+      "tradePattern": "−20 si hubo al menos 50 compras y ninguna venta en 24 h (posible bloqueo de ventas); −5 con un índice de actividad orgánica muy bajo."
+    },
+    "factor": {
+      "mintAuthority": {
+        "title": "Autoridad de mint",
+        "present": "Alguien aún puede emitir nuevos tokens y diluir a los titulares.",
+        "revoked": "Revocada: el suministro es fijo."
+      },
+      "freezeAuthority": {
+        "title": "Autoridad de congelación",
+        "present": "Alguien puede congelar cuentas de token e impedir la venta.",
+        "revoked": "Revocada: las cuentas no se pueden congelar."
+      },
+      "extensions": {
+        "title": "Extensiones Token-2022",
+        "risky": "Una extensión permite mover o bloquear tokens sin el consentimiento del titular.",
+        "caution": "Una extensión cambia cómo funcionan las transferencias (comisiones, estado por defecto o cierre).",
+        "none": "Sin extensiones de riesgo.",
+        "classic": "Token SPL clásico: sin extensiones."
+      },
+      "topHolders": {
+        "title": "Concentración del top 10 de wallets",
+        "unavailable": "No se pudieron leer las cuentas más grandes.",
+        "high": "Más de la mitad del suministro está en diez wallets.",
+        "elevated": "Una parte importante del suministro está en diez wallets.",
+        "moderate": "Hay cierta concentración en las wallets más grandes.",
+        "low": "El suministro está repartido más allá de las diez wallets más grandes."
+      },
+      "largestHolder": {
+        "title": "Wallet más grande",
+        "unavailable": "No se pudieron leer las cuentas más grandes.",
+        "high": "Una wallet tiene más de una quinta parte del suministro.",
+        "elevated": "Una wallet tiene más de una décima parte del suministro.",
+        "moderate": "La wallet más grande tiene una parte notable.",
+        "low": "Ninguna wallet tiene una parte grande."
+      },
+      "programHeld": {
+        "title": "En cuentas de programa",
+        "info": "Pools, lockers o contratos de vesting; no cuentan como concentración de wallets."
+      },
+      "creatorHolding": {
+        "title": "Tenencia del creador",
+        "unavailable": "El creador solo se conoce si se encuentra con exactitud la primera transacción del token.",
+        "high": "La wallet del creador aún tiene más del 10% del suministro.",
+        "elevated": "La wallet del creador aún tiene más del 5% del suministro.",
+        "some": "La wallet del creador tiene una parte pequeña.",
+        "none": "La wallet del creador no está entre los mayores titulares."
+      },
+      "creatorHistory": {
+        "title": "Historial del creador",
+        "unavailable": "Ver otros tokens de este creador requiere un índice de historial completo que el RPC estándar no ofrece; no se puntúa."
+      },
+      "liquidity": {
+        "title": "Liquidez de pools",
+        "devnet": "Devnet no tiene datos de mercado.",
+        "unavailable": "No se encontraron datos de liquidez.",
+        "veryLow": "Liquidez muy baja: las operaciones mueven mucho el precio y salir puede ser difícil.",
+        "low": "Liquidez baja.",
+        "moderate": "Liquidez moderada.",
+        "deep": "Liquidez profunda."
+      },
+      "liquidityDepth": {
+        "title": "Liquidez frente a capitalización",
+        "thin": "La liquidez es una parte muy pequeña de la capitalización.",
+        "low": "La liquidez es una parte pequeña de la capitalización.",
+        "ok": "La liquidez es una parte razonable de la capitalización.",
+        "unavailable": "Se necesitan tanto la liquidez como la capitalización."
+      },
+      "lpBurn": {
+        "title": "Quema de LP",
+        "unavailable": "Ningún pool Raydium CPMM pudo verificarse on-chain; otros métodos de bloqueo no se verifican.",
+        "burned": "Al menos el 95% del LP está quemado: esa liquidez no se puede retirar.",
+        "partly": "Parte del LP está quemado; el resto lo pueden retirar sus titulares.",
+        "notBurned": "El LP no está quemado; la liquidez se puede retirar salvo que esté bloqueada en otro sitio."
+      },
+      "holderCount": {
+        "title": "Número de titulares",
+        "unavailable": "Número de titulares no disponible.",
+        "veryFew": "Muy pocos titulares.",
+        "few": "Pocos titulares.",
+        "many": "Muchos titulares."
+      },
+      "metadata": {
+        "title": "Metadatos",
+        "missing": "Sin metadatos: el nombre y el símbolo no están registrados on-chain.",
+        "mutable": "El titular de la autoridad de actualización aún puede cambiar los metadatos.",
+        "immutable": "Los metadatos son inmutables."
+      },
+      "age": {
+        "title": "Antigüedad del token",
+        "unavailable": "No se pudo leer la fecha de creación.",
+        "veryNew": "Creado hace menos de un día.",
+        "new": "Creado hace menos de una semana.",
+        "established": "Creado hace más de una semana.",
+        "atLeast": "Token activo: solo se conoce un mínimo de antigüedad."
+      },
+      "tradePattern": {
+        "title": "Patrón de operaciones (24 h)",
+        "unavailable": "Número de operaciones no disponible.",
+        "noSells": "Muchas compras y ninguna venta: es posible que no se pueda vender.",
+        "lowOrganic": "Índice de actividad orgánica muy bajo: las operaciones pueden ser automatizadas.",
+        "normal": "No se detectó un patrón inusual de compras y ventas."
+      }
+    },
+    "limit": {
+      "holders": "No se pudieron obtener los mayores titulares del RPC.",
+      "creation": "El token tiene muchas transacciones; no se pudo determinar la fecha exacta de creación ni el creador.",
+      "market": "Datos de mercado no disponibles.",
+      "pairs": "Datos de pools no disponibles.",
+      "devnetMarket": "Devnet no tiene datos de mercado: no se miden liquidez, número de titulares ni operaciones.",
+      "programOwned": "Las cuentas de programa se identifican por el tipo de dirección; no se verifica qué hace cada programa.",
+      "general": "Solo se leen las 20 cuentas de token más grandes; los conjuntos de titulares muy grandes no se analizan por completo.",
+      "creator": "No se pudo leer la transacción del creador.",
+      "lp": "No se pudieron leer las cuentas de pool para verificar la quema de LP.",
+      "score": "El índice se basa en datos públicos y reglas fijas y no puede detectar todos los riesgos (promesas off-chain, comportamiento del equipo, lógica de otros contratos)."
+    }
+  },
+  "launchSim": {
+    "title": "Simulador de lanzamiento",
+    "description": "Prueba una configuración de lanzamiento antes de crear el token: valoración, liquidez, impacto en el precio, escenarios y vesting.",
+    "disclaimerTitle": "Solo simulación",
+    "disclaimer": "Resultados hipotéticos de un modelo AMM de producto constante. No se crea, negocia ni firma nada. La ejecución real en un DEX (Raydium u otros) será distinta y estas cifras no son una predicción del mercado.",
+    "inputs": "Configuración",
+    "reset": "Restablecer",
+    "groupToken": "Token",
+    "groupLiquidity": "Precio y liquidez",
+    "groupAllocation": "Asignación y vesting",
+    "groupMarket": "Supuestos de mercado",
+    "field": {
+      "name": "Nombre del token",
+      "symbol": "Símbolo",
+      "totalSupply": "Suministro total (tokens)",
+      "initialPriceSol": "Precio inicial (SOL por token)",
+      "liquiditySol": "Liquidez inicial (SOL)",
+      "liquidityTokens": "Liquidez inicial (tokens)",
+      "feeBps": "Comisión del pool (puntos básicos)",
+      "creatorPct": "Creador (%)",
+      "communityPct": "Comunidad (%)",
+      "marketingPct": "Marketing (%)",
+      "teamPct": "Equipo (%)",
+      "vestingMonths": "Vesting (meses)",
+      "buyVolumeSol": "Volumen de compra esperado (SOL)",
+      "sellVolumeSol": "Volumen de venta esperado (SOL)",
+      "buyers": "Compradores hipotéticos",
+      "solUsd": "Supuesto de precio de SOL (USD)"
+    },
+    "matchPrice": "Ajustar tokens del pool al precio",
+    "allocationOk": "La asignación suma 100%. Los tokens del pool salen de la parte de la comunidad.",
+    "invalidTitle": "Corrige la configuración para ver resultados",
+    "invalidBody": "{count, plural, one {# error} other {# errores}} en la configuración. Cada uno se muestra junto a su campo.",
+    "exportCsv": "Exportar CSV",
+    "exportJson": "Exportar informe (JSON)",
+    "print": "Imprimir",
+    "kpi": {
+      "price": "Precio de apertura",
+      "marketCap": "Capitalización inicial",
+      "fdv": "FDV inicial",
+      "liquidityRatio": "Ratio de liquidez",
+      "poolValue": "Valor del pool {value}"
+    },
+    "warningsTitle": "Avisos de riesgo",
+    "warning": {
+      "thinLiquidity": "El pool vale solo el {value}% de la capitalización: ventas pequeñas mueven mucho el precio.",
+      "smallPool": "Solo {value} SOL de liquidez: el precio es muy fácil de mover.",
+      "highConcentration": "Creador y equipo tienen el {value}% del suministro.",
+      "shortVesting": "Los tokens de los insiders se desbloquean en {value} meses.",
+      "insiderDrain": "Solo los tokens del creador y del equipo pueden vaciar la mitad del SOL del pool (se necesita el {value}% del suministro).",
+      "highImpact": "Una compra de 1 SOL mueve el precio un {value}%.",
+      "sellPressure": "En el escenario conservador el precio cae un {value}%."
+    },
+    "allocationTitle": "Asignación de tokens",
+    "allocationNote": "Tokens del pool: {liq} del suministro. Creador y equipo: {insiders}.",
+    "alloc": {
+      "creator": "Creador",
+      "community": "Comunidad",
+      "marketing": "Marketing",
+      "team": "Equipo"
+    },
+    "pathTitle": "Trayectoria hipotética del precio",
+    "pathNote": "Cambio respecto al precio de apertura alternando compras y ventas. Un modelo, no una predicción.",
+    "scenario": {
+      "conservative": "Conservador",
+      "balanced": "Equilibrado",
+      "aggressive": "Agresivo"
+    },
+    "round": "Ronda {n}",
+    "compareTitle": "Comparación de escenarios",
+    "compareNote": "Conservador: mitad de compras, ventas ×1,5. Equilibrado: según lo introducido. Agresivo: compras ×2, mitad de ventas.",
+    "metric": "Métrica",
+    "cmp": {
+      "buy": "Volumen de compra",
+      "sell": "Volumen de venta",
+      "final": "Precio final",
+      "change": "Cambio de precio",
+      "drawdown": "Mayor caída desde el máximo",
+      "poolEnd": "SOL del pool al final",
+      "mcapEnd": "Capitalización al final"
+    },
+    "impactTitle": "Impacto en el precio",
+    "impactNote": "Operaciones individuales contra el pool inicial. El deslizamiento incluye la comisión del pool de {fee}.",
+    "trade": "Operación",
+    "priceImpact": "Impacto en el precio",
+    "slippage": "Deslizamiento",
+    "buy": "Compra",
+    "sell": "Venta",
+    "depletionTitle": "Agotamiento de liquidez",
+    "depletionNote": "Cuántos tokens hay que vender para retirar esta parte del SOL del pool.",
+    "drain": "SOL retirado",
+    "tokensNeeded": "Tokens vendidos (parte del suministro)",
+    "insidersCan": "¿Bastan creador + equipo?",
+    "yes": "Sí",
+    "no": "No",
+    "vestingTitle": "Vesting y desbloqueos",
+    "vestingNote": "Los tokens del creador y del equipo se desbloquean linealmente cada mes durante {months} meses; los de comunidad y marketing están disponibles desde el inicio.",
+    "circulating": "En circulación",
+    "month": "Mes {n}",
+    "monthCol": "Mes",
+    "modelNote": "Modelo: x · y = k, con la comisión descontada de la entrada. No se modelan: otros traders, arbitraje, MEV, enrutamiento, niveles de comisión ni movimientos de precio entre operaciones.",
+    "error": {
+      "number": "Introduce un número.",
+      "negative": "No puede ser negativo.",
+      "tooLarge": "Valor demasiado grande.",
+      "tooLong": "Demasiado largo.",
+      "symbolChars": "Solo letras, números y $ . _ -",
+      "integer": "Solo números enteros.",
+      "atLeastOne": "Al menos 1.",
+      "allocationSum": "La asignación suma {sum}%; debe ser 100%.",
+      "zeroSupply": "El suministro debe ser mayor que 0.",
+      "zeroLiquidity": "Ambas cantidades de liquidez deben ser mayores que 0.",
+      "liquidityExceedsCommunity": "Los tokens del pool superan la parte de la comunidad.",
+      "priceMismatch": "El pool abre a {poolPrice} SOL por token, lo que no coincide con el precio inicial.",
+      "zeroPrice": "El precio debe ser mayor que 0."
+    }
   }
 }

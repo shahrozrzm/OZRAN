@@ -1,6 +1,7 @@
 import {
   LayoutGrid, LineChart, ScanSearch, Wallet as WalletIcon, Star, Coins, Rocket, ArrowLeftRight, Landmark, PieChart,
   BarChart3, BookOpen, Settings, Shield, PlusCircle, ListChecks, Droplets, History, Clock, Repeat, FolderKanban, Copy, ReceiptText,
+  Gauge, FlaskConical,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -13,6 +14,7 @@ export const NAV: NavItem[] = [
     children: [
       { key: "markets", href: "/app/market", icon: LineChart },
       { key: "tokenScanner", href: "/app/scanner/token", icon: ScanSearch },
+      { key: "trustScore", href: "/app/trust", icon: Gauge },
       { key: "walletScanner", href: "/app/scanner/wallet", icon: WalletIcon },
       { key: "watchlists", href: "/app/watchlists", icon: Star },
     ],
@@ -20,6 +22,7 @@ export const NAV: NavItem[] = [
   {
     key: "tokenCreator", href: "/app/create", icon: Coins,
     children: [
+      { key: "launchSimulator", href: "/app/simulator", icon: FlaskConical },
       { key: "createToken", href: "/app/create", icon: PlusCircle },
       { key: "myTokens", href: "/app/tokens", icon: ListChecks },
       { key: "receipts", href: "/app/receipts", icon: ReceiptText },

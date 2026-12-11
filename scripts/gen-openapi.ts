@@ -19,6 +19,8 @@ const SUMMARIES: Record<string, string> = {
   "GET /market/prices": "Prices for up to 100 mints", "GET /market/batch": "Market data for up to 100 assets", "GET /market/status": "Market data provider health",
   "GET /scanner/token/{address}": "On-chain token scan with indicators", "GET /scanner/wallet/{address}": "Public wallet holdings and indicators",
   "GET /scanner/wallet/{address}/transactions": "Recent wallet transactions",
+  "GET /trust/{address}": "OZRAN Trust Score: rule-based risk report for a token mint (cached about 2 minutes)",
+  "POST /simulator": "Run the Launch Simulator on a configuration (simulation only: no chain access)",
   "POST /tokens/prepare": "Prepare a token creation (server-computed fee, metadata URI)", "GET /tokens/fees": "Current token creation fee for a network",
   "GET /tokens": "My tokens and creation attempts", "GET /tokens/{id}": "One of my tokens", "GET /tokens/{id}/state": "Live on-chain mint state",
   "POST /tokens/{id}/actions": "Record an authority change after on-chain verification", "PATCH /tokens/{id}/metadata": "Update off-chain metadata (mutable tokens only)",

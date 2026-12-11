@@ -144,7 +144,9 @@
     "ozrn": "$OZRN",
     "receipts": "收据",
     "transparency": "透明度",
-    "dca": "定投 (DCA)"
+    "dca": "定投 (DCA)",
+    "trustScore": "信任评分",
+    "launchSimulator": "发行模拟器"
   },
   "network": {
     "title": "网络",
@@ -3476,5 +3478,334 @@
     "address": "地址",
     "network": "网络",
     "generated": "数据生成于 {time}，每分钟刷新。"
+  },
+  "trustScore": {
+    "title": "OZRAN 信任评分",
+    "description": "按固定规则透明地评估 Solana 代币的链上风险信号。它只描述已检测到的风险，不是安全评级，也不是预测。",
+    "reportTitle": "信任评分报告",
+    "reportDescription": "每个因素都会显示测量值、对评分的影响、数据来源，以及状态：已验证、估算或不可用。",
+    "placeholder": "代币铸币地址",
+    "analyze": "分析",
+    "analyzing": "正在读取铸币、持有人、流动性和历史…",
+    "notMint": "该地址在 {network} 上不是代币铸币地址。",
+    "notMintHint": "请检查地址和网络。钱包地址请使用钱包扫描器。",
+    "incomplete": "分析不完整",
+    "incompleteBody": "部分关键数据无法获取（{factors}）。以下评分为暂定值：缺失的数据不会被视为安全的证据。",
+    "provisional": "暂定",
+    "classNote": "类别描述的是在可用数据中检测到的风险信号，绝不表示代币安全或会上涨。",
+    "explorer": "Solana 浏览器",
+    "openScanner": "在代币扫描器中打开",
+    "fetchedAt": "数据获取于 {time}",
+    "supply": "总供应量",
+    "decimals": "{count, plural, other {# 位小数}}",
+    "program": "代币程序",
+    "noExtensions": "无扩展",
+    "mintAuth": "铸币权限",
+    "freezeAuth": "冻结权限",
+    "present": "存在",
+    "revoked": "已撤销",
+    "verifiedOnChain": "已链上验证",
+    "holdersTitle": "持有人分布",
+    "holdersNote": "最大的代币账户。程序账户（资金池、锁仓、归属合约）不是钱包，单独统计。",
+    "noHolders": "无法获取持有人数据。",
+    "liquidityTitle": "流动性",
+    "liquidityNote": "资金池流动性来自 DexScreener（估算）。LP 销毁仅针对 Raydium CPMM 资金池进行链上验证。",
+    "liquidityDevnet": "Devnet 没有市场数据，因此这里不测量流动性。",
+    "liquidity": "流动性",
+    "marketCap": "市值",
+    "fdv": "完全稀释估值",
+    "volume": "24 小时成交量",
+    "lpVerified": "已销毁 LP（链上验证，Raydium CPMM 资金池 {pool}）：{pct}%。第三方锁仓合约中的锁定不做验证。",
+    "lpUnverified": "无法验证该代币的 LP 销毁或锁定。这既不是利好也不是利空的证据。",
+    "factorsTitle": "风险因素明细",
+    "factorsNote": "评分从 100 开始。因素只能降低评分；缺失的数据既不扣分也不加分。",
+    "colFactor": "因素",
+    "colValue": "数值",
+    "colImpact": "影响",
+    "colStatus": "状态",
+    "colSource": "来源",
+    "limitsTitle": "分析局限",
+    "days": "{count, plural, other {# 天}}",
+    "programAccount": "程序",
+    "wallet": "钱包",
+    "otherHolders": "其他所有账户",
+    "disclaimerTitle": "非投资建议",
+    "disclaimer": "信任评分按固定公开规则汇总链上风险信号。高分不代表代币安全，低分也不证明是诈骗。请务必自行研究。",
+    "rulesTitle": "评分如何计算",
+    "rulesNote": "从 100 开始，减去下列扣分，并限制在 0–100。不可用的数据不产生影响，并标记为不可用。",
+    "tryTitle": "试试知名代币",
+    "tryNote": "结果缓存约两分钟；每次分析都会读取公共 RPC，因此请求次数受限。",
+    "class": {
+      "lower": "检测到的风险较低",
+      "moderate": "检测到的风险中等",
+      "elevated": "检测到的风险偏高",
+      "high": "检测到的风险很高"
+    },
+    "range": {
+      "lower": "80–100",
+      "moderate": "60–79",
+      "elevated": "40–59",
+      "high": "0–39"
+    },
+    "status": {
+      "verified": "已验证",
+      "estimated": "估算",
+      "unavailable": "不可用"
+    },
+    "source": {
+      "solana-rpc": "Solana RPC",
+      "metaplex": "Metaplex 元数据",
+      "token-2022": "Token-2022 扩展",
+      "raydium-cpmm": "Raydium CPMM（链上）",
+      "dexscreener": "DexScreener",
+      "jupiter": "Jupiter",
+      "none": "无可靠来源"
+    },
+    "rule": {
+      "mintAuthority": "如果铸币权限仍可发行新代币，−25。",
+      "freezeAuthority": "如果冻结权限可冻结持有人账户，−20。",
+      "extensions": "永久委托 −25，转账钩子 −15；转账手续费、默认账户状态、不可转让或铸币关闭权限各 −5（这些合计最多 −15）。",
+      "topHolders": "前 10 个钱包（不含程序账户）：超过 50% −20，超过 30% −10，超过 15% −5。",
+      "largestHolder": "最大钱包：超过 20% −15，超过 10% −7，超过 5% −3。",
+      "creatorHolding": "创建者钱包位于最大持有人之列：超过 10% −10，超过 5% −5。",
+      "liquidity": "资金池流动性：低于 1 万美元 −20，低于 5 万美元 −10，低于 25 万美元 −5。",
+      "liquidityDepth": "流动性占市值比例：低于 2% −10，低于 5% −5。",
+      "lpBurn": "仅限 Raydium CPMM 资金池：销毁的 LP 少于 95% 时 −5。",
+      "holderCount": "持有人数量：少于 100 −10，少于 1,000 −5。",
+      "metadata": "元数据缺失或仍可修改时 −5。",
+      "age": "代币创建不足一天 −10，不足一周 −5（仅在创建时间确切时）。",
+      "tradePattern": "24 小时内至少 50 笔买入且没有卖出 −20（可能无法卖出）；自然活跃度评分极低 −5。"
+    },
+    "factor": {
+      "mintAuthority": {
+        "title": "铸币权限",
+        "present": "仍有人可以发行新代币并稀释持有人。",
+        "revoked": "已撤销：供应量固定。"
+      },
+      "freezeAuthority": {
+        "title": "冻结权限",
+        "present": "有人可以冻结代币账户，阻止卖出。",
+        "revoked": "已撤销：账户无法被冻结。"
+      },
+      "extensions": {
+        "title": "Token-2022 扩展",
+        "risky": "某个扩展允许在未经持有人同意的情况下转移或锁定代币。",
+        "caution": "某个扩展改变了转账方式（手续费、默认状态或关闭）。",
+        "none": "没有风险扩展。",
+        "classic": "经典 SPL 代币：无扩展。"
+      },
+      "topHolders": {
+        "title": "前 10 钱包集中度",
+        "unavailable": "无法读取最大账户。",
+        "high": "超过一半的供应量在十个钱包中。",
+        "elevated": "相当大比例的供应量在十个钱包中。",
+        "moderate": "最大钱包存在一定集中度。",
+        "low": "供应量分布超出前十个钱包。"
+      },
+      "largestHolder": {
+        "title": "最大钱包",
+        "unavailable": "无法读取最大账户。",
+        "high": "单个钱包持有超过五分之一的供应量。",
+        "elevated": "单个钱包持有超过十分之一的供应量。",
+        "moderate": "最大钱包持有明显份额。",
+        "low": "没有钱包持有大额份额。"
+      },
+      "programHeld": {
+        "title": "程序账户持有",
+        "info": "资金池、锁仓或归属合约；不计入钱包集中度。"
+      },
+      "creatorHolding": {
+        "title": "创建者持仓",
+        "unavailable": "只有准确找到代币的第一笔交易时，创建者才可知。",
+        "high": "创建者钱包仍持有超过 10% 的供应量。",
+        "elevated": "创建者钱包仍持有超过 5% 的供应量。",
+        "some": "创建者钱包持有少量份额。",
+        "none": "创建者钱包不在最大持有人之列。"
+      },
+      "creatorHistory": {
+        "title": "创建者历史",
+        "unavailable": "查询该创建者的其他代币需要完整的历史索引，标准 RPC 不提供；不计分。"
+      },
+      "liquidity": {
+        "title": "资金池流动性",
+        "devnet": "Devnet 没有市场数据。",
+        "unavailable": "未找到流动性数据。",
+        "veryLow": "流动性极低：交易会大幅推动价格，退出可能困难。",
+        "low": "流动性低。",
+        "moderate": "流动性中等。",
+        "deep": "流动性充足。"
+      },
+      "liquidityDepth": {
+        "title": "流动性与市值之比",
+        "thin": "流动性只占市值的极小部分。",
+        "low": "流动性只占市值的小部分。",
+        "ok": "流动性占市值的比例合理。",
+        "unavailable": "需要同时有流动性和市值。"
+      },
+      "lpBurn": {
+        "title": "LP 销毁",
+        "unavailable": "没有可在链上验证的 Raydium CPMM 资金池；其他锁定方式不做验证。",
+        "burned": "至少 95% 的 LP 已销毁：这部分流动性无法撤出。",
+        "partly": "部分 LP 已销毁；其余可被持有人撤出。",
+        "notBurned": "LP 未销毁；除非在别处锁定，否则流动性可被撤出。"
+      },
+      "holderCount": {
+        "title": "持有人数量",
+        "unavailable": "持有人数量不可用。",
+        "veryFew": "持有人极少。",
+        "few": "持有人较少。",
+        "many": "持有人众多。"
+      },
+      "metadata": {
+        "title": "元数据",
+        "missing": "没有元数据：名称和符号未记录在链上。",
+        "mutable": "元数据仍可被更新权限持有人修改。",
+        "immutable": "元数据不可修改。"
+      },
+      "age": {
+        "title": "代币年龄",
+        "unavailable": "无法读取创建时间。",
+        "veryNew": "创建不足一天。",
+        "new": "创建不足一周。",
+        "established": "创建超过一周。",
+        "atLeast": "活跃代币：仅知道年龄下限。"
+      },
+      "tradePattern": {
+        "title": "交易模式（24 小时）",
+        "unavailable": "交易笔数不可用。",
+        "noSells": "大量买入而没有卖出：可能无法卖出。",
+        "lowOrganic": "自然活跃度评分极低：交易可能是自动化的。",
+        "normal": "未检测到异常的买卖模式。"
+      }
+    },
+    "limit": {
+      "holders": "无法从 RPC 获取最大持有人。",
+      "creation": "该代币交易很多；无法确定确切的创建时间和创建者。",
+      "market": "市场数据不可用。",
+      "pairs": "资金池数据不可用。",
+      "devnetMarket": "Devnet 没有市场数据：不测量流动性、持有人数量和交易。",
+      "programOwned": "程序账户按地址类型识别；不核查每个程序的具体行为。",
+      "general": "只读取最大的 20 个代币账户；超大规模持有人集合无法完整分析。",
+      "creator": "无法读取创建者交易。",
+      "lp": "无法读取资金池账户以验证 LP 销毁。",
+      "score": "评分基于公开数据和固定规则，无法发现所有风险（链下承诺、团队行为、其他合约的逻辑）。"
+    }
+  },
+  "launchSim": {
+    "title": "发行模拟器",
+    "description": "在创建代币之前测试发行配置：估值、流动性、价格影响、情景和归属。",
+    "disclaimerTitle": "仅为模拟",
+    "disclaimer": "基于恒定乘积 AMM 模型的假设结果。不会创建、交易或签署任何内容。真实 DEX（Raydium 等）的执行会有所不同，这些数字不是市场预测。",
+    "inputs": "配置",
+    "reset": "重置",
+    "groupToken": "代币",
+    "groupLiquidity": "价格与流动性",
+    "groupAllocation": "分配与归属",
+    "groupMarket": "市场假设",
+    "field": {
+      "name": "代币名称",
+      "symbol": "代币符号",
+      "totalSupply": "总供应量（代币）",
+      "initialPriceSol": "初始价格（每个代币的 SOL）",
+      "liquiditySol": "初始流动性（SOL）",
+      "liquidityTokens": "初始流动性（代币）",
+      "feeBps": "资金池手续费（基点）",
+      "creatorPct": "创建者（%）",
+      "communityPct": "社区（%）",
+      "marketingPct": "营销（%）",
+      "teamPct": "团队（%）",
+      "vestingMonths": "归属期（月）",
+      "buyVolumeSol": "预期买入量（SOL）",
+      "sellVolumeSol": "预期卖出量（SOL）",
+      "buyers": "假设买家数",
+      "solUsd": "SOL 价格假设（美元）"
+    },
+    "matchPrice": "按价格匹配资金池代币",
+    "allocationOk": "分配合计 100%。资金池代币来自社区份额。",
+    "invalidTitle": "请修正配置以查看结果",
+    "invalidBody": "配置中有 {count, plural, other {# 个错误}}。每个错误都显示在对应字段旁。",
+    "exportCsv": "导出 CSV",
+    "exportJson": "导出报告（JSON）",
+    "print": "打印",
+    "kpi": {
+      "price": "开盘价",
+      "marketCap": "初始市值",
+      "fdv": "初始 FDV",
+      "liquidityRatio": "流动性比率",
+      "poolValue": "资金池价值 {value}"
+    },
+    "warningsTitle": "风险警告",
+    "warning": {
+      "thinLiquidity": "资金池仅为市值的 {value}%：少量卖出就会大幅推动价格。",
+      "smallPool": "只有 {value} SOL 的流动性：价格非常容易被推动。",
+      "highConcentration": "创建者和团队持有 {value}% 的供应量。",
+      "shortVesting": "内部人士的代币在 {value} 个月内解锁。",
+      "insiderDrain": "仅创建者和团队的代币就能抽走资金池一半的 SOL（需要 {value}% 的供应量）。",
+      "highImpact": "1 SOL 的买入会使价格变动 {value}%。",
+      "sellPressure": "在保守情景下价格下跌 {value}%。"
+    },
+    "allocationTitle": "代币分配",
+    "allocationNote": "资金池代币：供应量的 {liq}。创建者和团队：{insiders}。",
+    "alloc": {
+      "creator": "创建者",
+      "community": "社区",
+      "marketing": "营销",
+      "team": "团队"
+    },
+    "pathTitle": "假设价格路径",
+    "pathNote": "买卖交替时相对开盘价的变化。这是模型，不是预测。",
+    "scenario": {
+      "conservative": "保守",
+      "balanced": "平衡",
+      "aggressive": "激进"
+    },
+    "round": "第 {n} 轮",
+    "compareTitle": "情景对比",
+    "compareNote": "保守：买入减半、卖出 ×1.5。平衡：按输入。激进：买入 ×2、卖出减半。",
+    "metric": "指标",
+    "cmp": {
+      "buy": "买入量",
+      "sell": "卖出量",
+      "final": "最终价格",
+      "change": "价格变化",
+      "drawdown": "自峰值最大回撤",
+      "poolEnd": "期末资金池 SOL",
+      "mcapEnd": "期末市值"
+    },
+    "impactTitle": "价格影响",
+    "impactNote": "针对初始资金池的单笔交易。滑点包含 {fee} 的资金池手续费。",
+    "trade": "交易",
+    "priceImpact": "价格影响",
+    "slippage": "滑点",
+    "buy": "买入",
+    "sell": "卖出",
+    "depletionTitle": "流动性耗尽",
+    "depletionNote": "要从资金池抽走这部分 SOL 需要卖出多少代币。",
+    "drain": "抽走的 SOL",
+    "tokensNeeded": "卖出的代币（占供应量）",
+    "insidersCan": "创建者 + 团队是否足够？",
+    "yes": "是",
+    "no": "否",
+    "vestingTitle": "归属与解锁",
+    "vestingNote": "创建者和团队的代币在 {months} 个月内按月线性解锁；社区和营销代币立即可用。",
+    "circulating": "流通量",
+    "month": "第 {n} 个月",
+    "monthCol": "月份",
+    "modelNote": "模型：x · y = k，手续费从输入中扣除。未建模：其他交易者、套利、MEV、路由、手续费档位以及交易之间的价格变动。",
+    "error": {
+      "number": "请输入数字。",
+      "negative": "不能为负数。",
+      "tooLarge": "数值过大。",
+      "tooLong": "过长。",
+      "symbolChars": "只能使用字母、数字和 $ . _ -",
+      "integer": "只能是整数。",
+      "atLeastOne": "至少为 1。",
+      "allocationSum": "分配合计 {sum}%；必须为 100%。",
+      "zeroSupply": "供应量必须大于 0。",
+      "zeroLiquidity": "两项流动性都必须大于 0。",
+      "liquidityExceedsCommunity": "资金池代币超过了社区份额。",
+      "priceMismatch": "资金池开盘价为每个代币 {poolPrice} SOL，与初始价格不符。",
+      "zeroPrice": "价格必须大于 0。"
+    }
   }
 }
