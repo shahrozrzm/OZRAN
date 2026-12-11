@@ -32,8 +32,8 @@ import {
 } from "@solana/spl-token";
 import { CPMM, buildCreatePoolIxs, buildSwapIxs, decodePool, loadPoolState, pickCreateConfig, quoteExactIn } from "../src/lib/solana/cpmm";
 import {
-  RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol, buildExecuteBuy, buildSetExecutor, buildSetPaused,
-  buildSetPolicy, buildWithdraw, decodeVault, positionAddress, signalId, vaultAta, vaultContext,
+  MAX_FEE_BPS, RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol, buildExecuteBuy, buildSetExecutor, buildSetPaused,
+  buildSetPolicy, buildSetTerms, buildWithdraw, decodeFeeConfig, decodeVault, positionAddress, signalId, vaultAta, vaultContext,
 } from "../src/lib/vault/program";
 
 const [rpcUrl, keyFile] = process.argv.slice(2);
@@ -70,9 +70,10 @@ async function main() {
   const simulateBuy = async (signal: string, mint: PublicKey, poolState: Awaited<ReturnType<typeof loadPoolState>>) => {
     const q = quoteExactIn(poolState!, "buy", SOL / 200n, 300)!;
     const swap = buildSwapIxs({ owner: c.vault, state: poolState!, side: "buy", amountIn: SOL / 200n, minOut: q.minOut }).find((ix) => ix.programId.equals(CPMM.devnet.programId))!;
+    const fee = decodeFeeConfig((await connection.getAccountInfo(c.feeConfig, "confirmed"))!.data);
     const ix = buildExecuteBuy({
       c, executor: executor.publicKey, mint, signal: await signalId(signal), signalTs: BigInt(Math.floor(Date.now() / 1000)), amountIn: SOL / 200n, minOut: q.minOut,
-      swapProgram: CPMM.devnet.programId, route: swap.keys.map((k) => ({ ...k, isSigner: false })), routeData: swap.data,
+      swapProgram: CPMM.devnet.programId, route: swap.keys.map((k) => ({ ...k, isSigner: false })), routeData: swap.data, treasury: fee.treasury,
     });
     const { blockhash } = await connection.getLatestBlockhash("confirmed");
     const tx = new VersionedTransaction(new TransactionMessage({ payerKey: executor.publicKey, recentBlockhash: blockhash, instructions: [ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }), ix] }).compileToV0Message());
@@ -146,6 +147,7 @@ async function main() {
     ...buildDepositSol(c, owner.publicKey, SOL / 20n),
     buildSetPolicy(c, owner.publicKey, policy),
     buildSetExecutor(c, owner.publicKey, executor.publicKey),
+    buildSetTerms(c, owner.publicKey, MAX_FEE_BPS, 0), // stage C: accept the fee
     SystemProgram.transfer({ fromPubkey: owner.publicKey, toPubkey: executor.publicKey, lamports: 30_000_000 }),
     SystemProgram.transfer({ fromPubkey: owner.publicKey, toPubkey: leader.publicKey, lamports: 50_000_000 }),
   ], [owner]);

@@ -155,12 +155,23 @@ fn swap_data(amount_in: u64, min_out: u64) -> Vec<u8> {
     d
 }
 
-struct Env { owner: Keypair, exec: Keypair, admin: Keypair, config: Pubkey, vault: Pubkey, mint: Pubkey, pool: Pool, creator: Keypair }
+struct Env { owner: Keypair, exec: Keypair, admin: Keypair, config: Pubkey, vault: Pubkey, mint: Pubkey, pool: Pool, creator: Keypair, treasury: Pubkey }
 
 fn config_pda(admin: &Pubkey) -> Pubkey { Pubkey::find_program_address(&[CONFIG_SEED, admin.as_ref()], &ID).0 }
 fn vault_pda(config: &Pubkey, owner: &Pubkey) -> Pubkey { Pubkey::find_program_address(&[VAULT_SEED, config.as_ref(), owner.as_ref()], &ID).0 }
 fn receipt_pda(vault: &Pubkey, signal: &[u8; 32]) -> Pubkey { Pubkey::find_program_address(&[RECEIPT_SEED, vault.as_ref(), signal], &ID).0 }
 fn position_pda(vault: &Pubkey, mint: &Pubkey) -> Pubkey { Pubkey::find_program_address(&[POSITION_SEED, vault.as_ref(), mint.as_ref()], &ID).0 }
+fn fee_pda(config: &Pubkey) -> Pubkey { Pubkey::find_program_address(&[FEE_SEED, config.as_ref()], &ID).0 }
+fn terms_pda(vault: &Pubkey) -> Pubkey { Pubkey::find_program_address(&[TERMS_SEED, vault.as_ref()], &ID).0 }
+
+fn set_fee_ix(admin: &Pubkey, config: &Pubkey, treasury: Pubkey, fee_bps: u16) -> Instruction {
+    Instruction { program_id: ID, accounts: acc::SetFee { admin: *admin, config: *config, fee_config: fee_pda(config), system_program: system_program::ID }.to_account_metas(None),
+        data: ix::SetFee { treasury, fee_bps }.data() }
+}
+fn set_terms_ix(owner: &Pubkey, vault: &Pubkey, max_fee_bps: u16, exit_floor_bps: u32) -> Instruction {
+    Instruction { program_id: ID, accounts: acc::SetTerms { owner: *owner, vault: *vault, terms: terms_pda(vault), system_program: system_program::ID }.to_account_metas(None),
+        data: ix::SetTerms { max_fee_bps, exit_floor_bps }.data() }
+}
 
 fn policy(now: i64) -> Policy {
     Policy { max_buy: SOL / 10, daily_buy_cap: 3 * SOL / 10, daily_sell_count: 5, expires_at: now + 7 * 86_400, allow_sells: true,
@@ -197,7 +208,9 @@ async fn setup() -> (ProgramTestContext, Env) {
         accounts: acc::InitConfig { admin: admin.pubkey(), config, system_program: system_program::ID }.to_account_metas(None),
         data: ix::InitConfig { swap_programs: [CPMM, Pubkey::default()], wsol_mint: WSOL }.data(),
     };
-    send(&mut ctx, &[init], &[&admin]).await.unwrap();
+    // Stage C: fee config (0 % to start, so the older tests keep exact balances) and the treasury's WSOL account.
+    let treasury = Pubkey::new_unique();
+    send(&mut ctx, &[init, set_fee_ix(&admin.pubkey(), &config, treasury, 0), create_ata(&admin.pubkey(), &treasury, &WSOL)], &[&admin]).await.unwrap();
     let o = owner.pubkey();
     let vault = vault_pda(&config, &o);
     let owner_ix = |data: Vec<u8>| Instruction { program_id: ID, accounts: acc::OwnerOnly { owner: o, vault, config }.to_account_metas(None), data };
@@ -209,8 +222,9 @@ async fn setup() -> (ProgramTestContext, Env) {
     ixs.extend(wrap(&o, &vault, 2 * SOL)); // deposit 2 SOL as WSOL
     ixs.push(owner_ix(ix::SetPolicy { policy: policy(T0 + 60) }.data()));
     ixs.push(owner_ix(ix::SetExecutor { executor: exec.pubkey() }.data()));
+    ixs.push(set_terms_ix(&o, &vault, MAX_FEE_BPS, 0));
     send(&mut ctx, &ixs, &[&owner]).await.unwrap();
-    (ctx, Env { owner, exec, admin, config, vault, mint, pool, creator })
+    (ctx, Env { owner, exec, admin, config, vault, mint, pool, creator, treasury })
 }
 
 struct Buy { signal: [u8; 32], signal_ts: i64, amount_in: u64, min_out: u64, route_amount: u64, out_override: Option<Pubkey>, extra: Vec<AccountMeta>, swap_program: Pubkey, mint: Pubkey }
@@ -225,7 +239,8 @@ fn buy_ix(e: &Env, pool: &Pool, b: &Buy) -> Vec<Instruction> {
         executor: e.exec.pubkey(), config: e.config, vault: v, receipt: receipt_pda(&v, &b.signal), position: position_pda(&v, &b.mint),
         wsol_mint: WSOL, token_mint: b.mint, vault_wsol: get_associated_token_address(&v, &WSOL),
         vault_token: get_associated_token_address(&v, &b.mint), swap_program: b.swap_program, token_program: spl_token::ID,
-        system_program: system_program::ID,
+        system_program: system_program::ID, terms: terms_pda(&v), fee_config: fee_pda(&e.config),
+        treasury_wsol: get_associated_token_address(&e.treasury, &WSOL),
     }.to_account_metas(None);
     accounts.extend(swap_accounts(&v, pool, &b.mint, b.out_override));
     accounts.extend(b.extra.clone());
@@ -418,8 +433,9 @@ fn sell_accounts(owner: &Pubkey, pool: &Pool, mint: &Pubkey, out_override: Optio
     ]
 }
 
-struct Sell { signal: [u8; 32], signal_ts: i64, share_bps: u16, min_out: u64, route_amount: Option<u64>, out_override: Option<Pubkey> }
-fn sell(n: u8, ts: i64, share_bps: u16) -> Sell { Sell { signal: [n; 32], signal_ts: ts, share_bps, min_out: 1, route_amount: None, out_override: None } }
+struct Sell { signal: [u8; 32], signal_ts: i64, share_bps: u16, min_out: u64, route_amount: Option<u64>, out_override: Option<Pubkey>, exit: bool }
+fn sell(n: u8, ts: i64, share_bps: u16) -> Sell { Sell { signal: [n; 32], signal_ts: ts, share_bps, min_out: 1, route_amount: None, out_override: None, exit: false } }
+fn exit(n: u8, ts: i64, share_bps: u16) -> Sell { Sell { exit: true, ..sell(n, ts, share_bps) } }
 
 async fn sell_ix(ctx: &mut ProgramTestContext, e: &Env, s: &Sell) -> Instruction {
     let v = e.vault;
@@ -441,13 +457,11 @@ async fn sell_ix(ctx: &mut ProgramTestContext, e: &Env, s: &Sell) -> Instruction
         executor: e.exec.pubkey(), config: e.config, vault: v, receipt: receipt_pda(&v, &s.signal), position: pos, position_payer: payer,
         wsol_mint: WSOL, token_mint: e.mint, vault_wsol: get_associated_token_address(&v, &WSOL),
         vault_token: get_associated_token_address(&v, &e.mint), swap_program: CPMM, token_program: spl_token::ID, system_program: system_program::ID,
+        terms: terms_pda(&v), fee_config: fee_pda(&e.config), treasury_wsol: get_associated_token_address(&e.treasury, &WSOL),
     }.to_account_metas(None);
     accounts.extend(sell_accounts(&v, &e.pool, &e.mint, s.out_override));
-    Instruction {
-        program_id: ID, accounts,
-        data: ix::ExecuteSell { args: SellArgs { signal: s.signal, signal_ts: s.signal_ts, share_bps: s.share_bps, min_out: s.min_out,
-            route_data: swap_data(s.route_amount.unwrap_or(amount), 1) } }.data(),
-    }
+    let args = SellArgs { signal: s.signal, signal_ts: s.signal_ts, share_bps: s.share_bps, min_out: s.min_out, route_data: swap_data(s.route_amount.unwrap_or(amount), 1) };
+    Instruction { program_id: ID, accounts, data: if s.exit { ix::ExecuteExit { args }.data() } else { ix::ExecuteSell { args }.data() } }
 }
 
 async fn set_policy(ctx: &mut ProgramTestContext, e: &Env, p: Policy) {
@@ -580,4 +594,123 @@ async fn close_vault_needs_positions_closed() {
     let i = sell_ix(&mut ctx, &e, &sell(2, now, 10_000)).await;
     send(&mut ctx, &[i], &[&e.exec]).await.unwrap();
     send(&mut ctx, &[close], &[&e.owner]).await.unwrap();
+}
+
+// ---- Stage C ----
+
+#[tokio::test]
+async fn fee_is_paid_from_the_budget_and_capped() {
+    if !ready() { return; }
+    let (mut ctx, e) = setup().await;
+    let now = T0 + 60;
+    let (vw, tw) = (get_associated_token_address(&e.vault, &WSOL), get_associated_token_address(&e.treasury, &WSOL));
+    let admin = e.admin.pubkey();
+    // The admin cannot set more than 1 %, nor a missing treasury; nobody else can set it at all.
+    assert_eq!(code(send(&mut ctx, &[set_fee_ix(&admin, &e.config, e.treasury, MAX_FEE_BPS + 1)], &[&e.admin]).await), ours(E::InvalidFee));
+    assert_eq!(code(send(&mut ctx, &[set_fee_ix(&admin, &e.config, Pubkey::default(), 30)], &[&e.admin]).await), ours(E::InvalidFee));
+    let o = e.owner.pubkey();
+    assert_eq!(code(send(&mut ctx, &[set_fee_ix(&o, &e.config, o, 30)], &[&e.owner]).await), ours(E::NotAdmin));
+    send(&mut ctx, &[set_fee_ix(&admin, &e.config, e.treasury, 30)], &[&e.admin]).await.unwrap();
+
+    // Swap plus fee must fit in amount_in: a route that spends all of it leaves no room for the fee.
+    assert_eq!(code(send(&mut ctx, &buy_ix(&e, &e.pool, &Buy::new(&e, 1, now)), &[&e.exec]).await), ours(E::OverSpent));
+    let mut b = Buy::new(&e, 2, now);
+    b.route_amount = SOL / 10 * 9_970 / 10_000;
+    send(&mut ctx, &buy_ix(&e, &e.pool, &b), &[&e.exec]).await.unwrap();
+    let fee = b.route_amount * 30 / 10_000;
+    assert_eq!(balance(&mut ctx, &tw).await, fee);
+    assert_eq!(balance(&mut ctx, &vw).await, 2 * SOL - b.route_amount - fee);
+    let p: Position = fetch(&mut ctx, &position_pda(&e.vault, &e.mint)).await;
+    assert_eq!(p.cost, b.route_amount); // cost is the swap; the fee is shown separately
+
+    // Sell: the fee comes out of the proceeds; min_out is checked after it.
+    let before = (balance(&mut ctx, &vw).await, balance(&mut ctx, &tw).await);
+    let i = sell_ix(&mut ctx, &e, &sell(3, now, 10_000)).await;
+    send(&mut ctx, &[i], &[&e.exec]).await.unwrap();
+    let (net, paid) = (balance(&mut ctx, &vw).await - before.0, balance(&mut ctx, &tw).await - before.1);
+    assert!(net > 0 && paid > 0);
+    assert_eq!(paid, (net + paid) * 30 / 10_000);
+
+    // The owner lowers what they accept below the config's fee: every execution is refused.
+    send(&mut ctx, &[set_terms_ix(&o, &e.vault, 10, 0)], &[&e.owner]).await.unwrap();
+    let mut b = Buy::new(&e, 4, now);
+    b.route_amount = SOL / 20;
+    assert_eq!(code(send(&mut ctx, &buy_ix(&e, &e.pool, &b), &[&e.exec]).await), ours(E::FeeNotAccepted));
+    // Owner terms are validated, and only the owner can set them.
+    assert_eq!(code(send(&mut ctx, &[set_terms_ix(&o, &e.vault, MAX_FEE_BPS + 1, 0)], &[&e.owner]).await), ours(E::InvalidFee));
+    assert_eq!(code(send(&mut ctx, &[set_terms_ix(&o, &e.vault, 0, MAX_EXIT_FLOOR_BPS + 1)], &[&e.owner]).await), ours(E::InvalidTerms));
+    let x = e.exec.pubkey();
+    assert_eq!(code(send(&mut ctx, &[set_terms_ix(&x, &e.vault, MAX_FEE_BPS, 0)], &[&e.exec]).await), ours(E::NotOwner));
+}
+
+#[tokio::test]
+async fn fee_goes_only_to_the_configured_treasury() {
+    if !ready() { return; }
+    let (mut ctx, mut e) = setup().await;
+    let now = T0 + 60;
+    send(&mut ctx, &[set_fee_ix(&e.admin.pubkey(), &e.config, e.treasury, 30)], &[&e.admin]).await.unwrap();
+    // The executor passes its own WSOL account as the treasury: refused by the account constraint.
+    send(&mut ctx, &[create_ata(&e.exec.pubkey(), &e.exec.pubkey(), &WSOL)], &[&e.exec]).await.unwrap();
+    e.treasury = e.exec.pubkey();
+    let mut b = Buy::new(&e, 1, now);
+    b.route_amount = SOL / 20;
+    let r = send(&mut ctx, &buy_ix(&e, &e.pool, &b), &[&e.exec]).await;
+    assert!(r.is_err());
+    assert_ne!(code(r), None);
+}
+
+#[tokio::test]
+async fn self_exits_need_owner_terms_and_respect_the_floor() {
+    if !ready() { return; }
+    let (mut ctx, e) = setup().await;
+    let now = T0 + 60;
+    send(&mut ctx, &buy_ix(&e, &e.pool, &Buy::new(&e, 1, now)), &[&e.exec]).await.unwrap();
+    let o = e.owner.pubkey();
+    // Off by default.
+    let i = sell_ix(&mut ctx, &e, &exit(10, now, 10_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::ExitsOff));
+    // Take-profit at +50 %: the price has not moved, so the exit is refused.
+    send(&mut ctx, &[set_terms_ix(&o, &e.vault, MAX_FEE_BPS, 15_000)], &[&e.owner]).await.unwrap();
+    let i = sell_ix(&mut ctx, &e, &exit(11, now, 10_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::FloorNotMet));
+    // Stop-loss at −30 %: the executor can exit, but never below 70 % of the cost.
+    send(&mut ctx, &[set_terms_ix(&o, &e.vault, MAX_FEE_BPS, 7_000)], &[&e.owner]).await.unwrap();
+    let i = sell_ix(&mut ctx, &e, &exit(12, now, 5_000)).await;
+    send(&mut ctx, &[i], &[&e.exec]).await.unwrap();
+    // Replay of the exit id is refused; freshness applies.
+    let i = sell_ix(&mut ctx, &e, &exit(12, now, 5_000)).await;
+    assert!(send(&mut ctx, &[i], &[&e.exec]).await.is_err());
+    let i = sell_ix(&mut ctx, &e, &exit(13, now - 121, 5_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::StaleSignal));
+    // The owner's pause stops exits too.
+    let i = Instruction { program_id: ID, accounts: acc::OwnerOnly { owner: o, vault: e.vault, config: e.config }.to_account_metas(None), data: ix::SetPaused { paused: true }.data() };
+    send(&mut ctx, &[i], &[&e.owner]).await.unwrap();
+    let i = sell_ix(&mut ctx, &e, &exit(14, now, 10_000)).await;
+    assert_eq!(code(send(&mut ctx, &[i], &[&e.exec]).await), ours(E::ExecutionPaused));
+}
+
+#[tokio::test]
+async fn owner_closes_a_position_record() {
+    if !ready() { return; }
+    let (mut ctx, e) = setup().await;
+    let now = T0 + 60;
+    send(&mut ctx, &buy_ix(&e, &e.pool, &Buy::new(&e, 1, now)), &[&e.exec]).await.unwrap();
+    let pos = position_pda(&e.vault, &e.mint);
+    let ix_for = |owner: Pubkey, payer: Pubkey| Instruction { program_id: ID,
+        accounts: acc::ClosePosition { owner, vault: e.vault, position: pos, position_payer: payer }.to_account_metas(None), data: ix::ClosePosition {}.data() };
+    let (o, x) = (e.owner.pubkey(), e.exec.pubkey());
+    // Only the owner; rent only back to who paid it.
+    assert_eq!(code(send(&mut ctx, &[ix_for(x, x)], &[&e.exec]).await), ours(E::NotOwner));
+    assert!(send(&mut ctx, &[ix_for(o, o)], &[&e.owner]).await.is_err());
+    let rent_before = ctx.banks_client.get_balance(x).await.unwrap();
+    let held = balance(&mut ctx, &get_associated_token_address(&e.vault, &e.mint)).await;
+    send(&mut ctx, &[ix_for(o, x)], &[&e.owner]).await.unwrap();
+    assert!(ctx.banks_client.get_account(pos).await.unwrap().is_none());
+    assert!(ctx.banks_client.get_balance(x).await.unwrap() > rent_before);
+    let v: Vault = fetch(&mut ctx, &e.vault).await;
+    assert_eq!(v.open_positions, 0);
+    // The tokens stay in the vault, and automation can no longer sell them.
+    assert_eq!(balance(&mut ctx, &get_associated_token_address(&e.vault, &e.mint)).await, held);
+    let i = sell_ix(&mut ctx, &e, &sell(2, now, 10_000)).await;
+    assert!(send(&mut ctx, &[i], &[&e.exec]).await.is_err());
 }

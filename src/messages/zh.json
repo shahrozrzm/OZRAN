@@ -369,6 +369,14 @@
     "copyStopLoss": {
       "title": "已达止损",
       "body": "{tokenAddress} 现约值 {value} SOL（{pct}%），成本 {cost} SOL。点按卖出。"
+    },
+    "copyTakeProfitSold": {
+      "title": "止盈：已卖出",
+      "body": "机器人以约 {value} SOL（{pct}%）卖出了 {tokenAddress}，成本为 {cost} SOL。"
+    },
+    "copyStopLossSold": {
+      "title": "止损：已卖出",
+      "body": "机器人以约 {value} SOL（{pct}%）卖出了 {tokenAddress}，成本为 {cost} SOL。"
     }
   },
   "search": {
@@ -3240,7 +3248,7 @@
       "leaderTrades": "{buys} 次买入 · {sells} 次卖出",
       "leaderSpent": "已花费 {sol} SOL",
       "exits": "止盈和止损提醒",
-      "exitsNote": "OZRAN 每隔几分钟检查一次您的仓位，当某个仓位相对成本涨跌达到设定幅度时提醒您一次。不会自动卖出：您一键签名即可卖出。留空即关闭该提醒。",
+      "exitsNote": "OZRAN 每隔几分钟检查一次您的持仓。当某个持仓相对成本涨跌达到此幅度时，您会收到一次通知。留空即可关闭该水平。",
       "tpLabel": "止盈（+%）",
       "slLabel": "止损（−%）",
       "off": "关闭",
@@ -3251,7 +3259,18 @@
       "sellConfirm": "以约 {sol} SOL（至少 {min} SOL）卖出 {amount} 个代币？钱包会请您签名一笔交易：把代币从金库转到您的钱包并卖出。",
       "noPool": "未找到该代币流动性足够的池子。",
       "elsewhere": "机器人正在为钱包 {wallet} 的金库运行，而不是当前连接的钱包。请切换到 {wallet} 进行管理。",
-      "moveConfirm": "机器人正在为 {wallet} 的金库运行。在此开启会将其转到此钱包的金库，并不再为 {wallet} 交易。继续吗？"
+      "moveConfirm": "机器人正在为 {wallet} 的金库运行。在此开启会将其转到此钱包的金库，并不再为 {wallet} 交易。继续吗？",
+      "fee": "自动交易的 OZRAN 手续费",
+      "feeValue": "{pct}%（链上上限 1%）",
+      "feeMissing": "此网络尚未设置 OZRAN 手续费，因此无法开启自动化。",
+      "feeNote": "开启即同时接受每笔自动交易 {pct}% 的 OZRAN 手续费，在同一笔交易中收取。程序绝不允许超过 1%；如果 OZRAN 将其提高到超出您接受的水平，自动化会停止，直到您再次接受。",
+      "autoSell": "在这些水平自动卖出",
+      "autoSellNote": "开启后，到达某个水平时机器人会自行卖出整个持仓。若卖出所得低于您的止损水平（未设止损时为止盈水平），程序会拒绝该笔卖出。保存时需用钱包签名一次。",
+      "autoSellOn": "自动，最低为成本的 {pct}%",
+      "autoSellOff": "仅通知",
+      "autoSellRow": "止盈 / 止损",
+      "release": "停止管理",
+      "releaseConfirm": "机器人将不再卖出此代币。代币仍留在您的金库中。继续吗？"
     }
   },
   "alerts": {

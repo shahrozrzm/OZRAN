@@ -110,3 +110,37 @@ pub struct Position {
     pub payer: Pubkey,
     pub bump: u8,
 }
+
+// ---- Stage C: OZRAN fee and owner terms ----
+
+pub const FEE_SEED: &[u8] = b"fee";
+pub const TERMS_SEED: &[u8] = b"terms";
+/// Hard ceiling on the OZRAN fee for automated trades: 1 %. No instruction can set more.
+pub const MAX_FEE_BPS: u16 = 100;
+/// Highest self-exit floor an owner can set: 10× the cost (a take-profit of +900 %).
+pub const MAX_EXIT_FLOOR_BPS: u32 = 100_000;
+
+/// The OZRAN fee for one config. Only the config's admin sets it, never above `MAX_FEE_BPS`. A vault pays it only up
+/// to the ceiling its owner accepted in `Terms`; above that, executions are refused.
+#[account]
+#[derive(InitSpace)]
+pub struct FeeConfig {
+    pub config: Pubkey,
+    /// Wallet that receives the fee (in WSOL, to its associated token account).
+    pub treasury: Pubkey,
+    pub fee_bps: u16,
+    pub bump: u8,
+}
+
+/// What one vault's owner accepted, signed by the owner only.
+#[account]
+#[derive(InitSpace)]
+pub struct Terms {
+    pub vault: Pubkey,
+    /// Most OZRAN fee (bps) the owner accepts on automated trades. Executions are refused while the config's fee is higher.
+    pub max_fee_bps: u16,
+    /// 0 = self-exits off. Otherwise the executor may sell an automated position without a leader signal (take-profit
+    /// or stop-loss), but only if the sale returns at least this share (bps) of what the sold part cost.
+    pub exit_floor_bps: u32,
+    pub bump: u8,
+}

@@ -19,8 +19,9 @@ import { loadSwig } from "@/lib/swig/load";
 import { checkAutomationRoles, walletAddress } from "@/lib/swig/automation";
 import { AUTOMATION_DAYS, DEFAULT_AUTOMATION_DAYS, expiryFrom } from "@/lib/swig/plan";
 import { vaultContext } from "@/lib/vault/program";
-import { loadVault } from "@/lib/vault/server";
+import { loadFeeConfig, loadTerms, loadVault } from "@/lib/vault/server";
 import { checkVault } from "@/lib/vault/plan";
+import { EXIT_LEADER } from "@/lib/vault/exit-leader";
 
 const zNet = z.object({ network: zNetwork });
 const zKind = z.enum(["swig", "vault"]);
@@ -39,8 +40,9 @@ export const GET = route(async (req) => {
   const swig = await pick("SWIG");
   const vault = await pick("VAULT");
   // Results per followed leader, over every confirmed trade of the vault automation (bounded).
+  // Take-profit / stop-loss exits (leader "exit") belong to no leader.
   const leaders = vault.automation ? leaderPnl(await db.copyExecution.findMany({
-    where: { automationId: vault.automation.id, status: "CONFIRMED" }, orderBy: { createdAt: "desc" }, take: 2_000,
+    where: { automationId: vault.automation.id, status: "CONFIRMED", leader: { not: EXIT_LEADER } }, orderBy: { createdAt: "desc" }, take: 2_000,
     select: { leader: true, side: true, status: true, lamports: true, pnlLamports: true },
   })) : [];
   const vaultInfo = vaultContext(network, PublicKey.default);
@@ -63,6 +65,10 @@ async function enableVault(userId: string, b: { network: "devnet" | "mainnet"; o
   const nowSec = Math.floor(Date.now() / 1000);
   const check = checkVault(v, { owner, config: c.config, executor: new PublicKey(status.executor), nowSec });
   if (!check.ok) throw Errors.badRequest(`The vault is not set up for automation (${check.reason})`);
+  // Stage C: the program refuses every execution until the owner has accepted the current fee.
+  const [fee, terms] = await Promise.all([loadFeeConfig(b.network, c.config), loadTerms(b.network, c.vault)]);
+  if (!fee) throw Errors.badRequest("The OZRAN fee is not set up on this network yet");
+  if (!terms || fee.feeBps > terms.maxFeeBps) throw Errors.badRequest("Accept the OZRAN fee first (turn automation on again)");
   const vaultAddr = c.vault.toBase58();
   const other = await db.copyAutomation.findUnique({ where: { swigAddress_network: { swigAddress: vaultAddr, network: b.network } } });
   if (other && other.userId !== userId) throw Errors.conflict("This vault is registered to another account");

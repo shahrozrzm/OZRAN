@@ -5,21 +5,32 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Keypair } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
+import { ACCOUNT_SIZE, AccountLayout } from "@solana/spl-token";
 import { NextRequest } from "next/server";
 
-const chain = vi.hoisted(() => ({ calls: [] as string[], balance: "1000", value: 0n, who: { id: "" } }));
+const chain = vi.hoisted(() => ({ calls: [] as string[], balance: "1000", value: 0n, who: { id: "" }, simErr: null as unknown, wsolAfter: "" }));
 vi.mock("@/lib/server/rpc", () => ({
   rpc: vi.fn(async (_n: string, method: string) => {
     chain.calls.push(method);
     if (method === "getTokenAccountBalance") return { value: { amount: chain.balance } };
+    // Stage C self-exit: the send path (blockhash, balance before, simulation with the WSOL balance after, send).
+    if (method === "getLatestBlockhash") return { value: { blockhash: "11111111111111111111111111111111" } };
+    if (method === "getMultipleAccounts") return { value: [null] };
+    if (method === "simulateTransaction") return { value: { err: chain.simErr, accounts: [{ data: [chain.wsolAfter, "base64"] }] } };
+    if (method === "sendTransaction") return "exit-signature";
     throw new Error(`unexpected ${method}`);
   }),
 }));
-vi.mock("@/lib/vault/server", () => ({ loadVault: vi.fn(), loadPosition: vi.fn() }));
+vi.mock("@/lib/vault/server", async () => {
+  const { PublicKey } = await import("@solana/web3.js");
+  // Stage C: a 0.3 % fee the owner accepted, self-exits off unless a test says otherwise.
+  return { loadVault: vi.fn(), loadPosition: vi.fn(), loadFeeConfig: vi.fn(async () => ({ config: PublicKey.default, treasury: new PublicKey(new Uint8Array(32).fill(7)), feeBps: 30 })), loadTerms: vi.fn(async () => ({ vault: PublicKey.default, maxFeeBps: 100, exitFloorBps: 0 })) };
+});
 vi.mock("@/lib/solana/cpmm", async (orig) => ({
   ...(await orig<typeof import("@/lib/solana/cpmm")>()),
   findSolPools: vi.fn(async () => [{}]),
+  buildSwapIxs: vi.fn(() => [{ programId: (globalThis as { __cpmm?: unknown }).__cpmm, keys: [], data: Buffer.alloc(0) }]),
   quoteExactIn: vi.fn(() => ({ amountIn: 0n, out: chain.value, minOut: chain.value, fee: 0n, priceImpactPct: 0 })),
 }));
 vi.mock("@/lib/server/session", () => ({ requireUser: vi.fn(async () => ({ user: { id: chain.who.id, status: "ACTIVE" } })) }));
@@ -32,11 +43,19 @@ describe.skipIf(!url)("copy bot take-profit / stop-loss alerts", async () => {
   const { db } = await import("@/lib/server/db");
   const { runVaultAutomation } = await import("@/lib/vault/executor");
   const { vaultContext } = await import("@/lib/vault/program");
-  const { loadVault, loadPosition } = await import("@/lib/vault/server");
+  const { loadVault, loadPosition, loadTerms, loadFeeConfig } = await import("@/lib/vault/server");
+  const { CPMM } = await import("@/lib/solana/cpmm");
+  (globalThis as { __cpmm?: unknown }).__cpmm = CPMM.devnet.programId;
   const { PATCH } = await import("@/app/api/copy-trade/automation/route");
   const users: string[] = [];
   afterAll(async () => { await db.user.deleteMany({ where: { id: { in: users } } }); });
-  beforeEach(() => { chain.calls = []; chain.balance = "1000"; chain.value = 0n; });
+  beforeEach(() => { chain.calls = []; chain.balance = "1000"; chain.value = 0n; chain.simErr = null; chain.wsolAfter = ""; });
+  /** A token account (WSOL) holding `amount`, base64, as the simulation returns it. */
+  const wsolAccount = (amount: bigint) => {
+    const b = Buffer.alloc(ACCOUNT_SIZE);
+    AccountLayout.encode({ mint: PublicKey.default, owner: PublicKey.default, amount, delegateOption: 0, delegate: PublicKey.default, state: 1, isNativeOption: 0, isNative: 0n, delegatedAmount: 0n, closeAuthorityOption: 0, closeAuthority: PublicKey.default }, b);
+    return b.toString("base64");
+  };
 
   async function setup(tp: number | null, sl: number | null) {
     const key = Keypair.generate();
@@ -116,5 +135,56 @@ describe.skipIf(!url)("copy bot take-profit / stop-loss alerts", async () => {
     expect((await patch({ network: "devnet", takeProfitBps: 5_000, stopLossBps: 2_000 })).status).toBe(200);
     expect(await db.copyAutomation.findUniqueOrThrow({ where: { id: s.a.id } })).toMatchObject({ takeProfitBps: 5_000, stopLossBps: 2_000, exitsCheckedAt: null });
     expect(await db.auditLog.count({ where: { actorId: s.user.id, action: "copy.automation.exits" } })).toBe(1);
+  });
+
+  // ---- Stage C ----
+
+  it("stops with a clear reason when the owner has not accepted the current fee", async () => {
+    const s = await setup(5_000, null);
+    vi.mocked(loadTerms).mockResolvedValueOnce(null);
+    await s.runFresh();
+    expect(await db.copyAutomation.findUniqueOrThrow({ where: { id: s.a.id } })).toMatchObject({ enabled: false, lastError: "Stopped: turn automation on again to accept the updated terms" });
+    const t = await setup(5_000, null);
+    vi.mocked(loadTerms).mockResolvedValueOnce({ vault: PublicKey.default, maxFeeBps: 20, exitFloorBps: 0 });
+    await t.runFresh();
+    expect((await db.copyAutomation.findUniqueOrThrow({ where: { id: t.a.id } })).lastError).toMatch(/0\.3%\) is above what you accepted/);
+    const u = await setup(5_000, null);
+    vi.mocked(loadFeeConfig).mockResolvedValueOnce(null);
+    await u.runFresh();
+    expect((await db.copyAutomation.findUniqueOrThrow({ where: { id: u.a.id } })).lastError).toMatch(/fee is not set up/);
+    expect(chain.calls).toEqual([]); // stopped before any trade
+  });
+
+  it("sells the whole position itself when the owner signed the matching floor, and says so", async () => {
+    const s = await setup(5_000, 2_500);
+    vi.mocked(loadTerms).mockResolvedValue({ vault: PublicKey.default, maxFeeBps: 100, exitFloorBps: 7_500 }); // = stop-loss level
+    chain.value = 16_000_000n; // +60 %
+    chain.wsolAfter = wsolAccount(15_952_000n);
+    await s.runFresh();
+    vi.mocked(loadTerms).mockResolvedValue({ vault: PublicKey.default, maxFeeBps: 100, exitFloorBps: 0 });
+    expect(chain.calls).toContain("sendTransaction");
+    const ex = await db.copyExecution.findFirstOrThrow({ where: { automationId: s.a.id, leader: "exit" } });
+    expect(ex).toMatchObject({ side: "sell", status: "SENT", signature: "exit-signature", reason: "tp", mint: s.mint });
+    const [n, ...rest] = await s.alerts();
+    expect(rest).toEqual([]);
+    expect(n.title).toBe("notifications.copyTakeProfitSold.title");
+  });
+
+  it("only notifies when the signed floor does not match the saved levels, or the exit is refused", async () => {
+    const stale = await setup(5_000, 2_500);
+    vi.mocked(loadTerms).mockResolvedValue({ vault: PublicKey.default, maxFeeBps: 100, exitFloorBps: 15_000 }); // signed before the stop-loss was added
+    chain.value = 16_000_000n;
+    await stale.runFresh();
+    expect(chain.calls).not.toContain("sendTransaction");
+    expect((await stale.alerts()).map((n) => n.title)).toEqual(["notifications.copyTakeProfit.title"]);
+
+    const refused = await setup(5_000, null);
+    vi.mocked(loadTerms).mockResolvedValue({ vault: PublicKey.default, maxFeeBps: 100, exitFloorBps: 15_000 });
+    chain.simErr = { InstructionError: [2, { Custom: 6022 }] }; // FloorNotMet
+    const t = Date.now();
+    await refused.runFresh(t);
+    vi.mocked(loadTerms).mockResolvedValue({ vault: PublicKey.default, maxFeeBps: 100, exitFloorBps: 0 });
+    expect(await db.copyExecution.count({ where: { automationId: refused.a.id, leader: "exit" } })).toBe(0); // claim released: may retry later
+    expect((await refused.alerts()).map((n) => n.title)).toEqual(["notifications.copyTakeProfit.title"]);
   });
 });

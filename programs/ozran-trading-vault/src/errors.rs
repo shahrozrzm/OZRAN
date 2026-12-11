@@ -56,4 +56,12 @@ pub enum VaultError {
     InvalidShare,
     #[msg("The sale would return less than the owner's sell floor")]
     FloorNotMet,
+    #[msg("The fee is above the 1 % ceiling, or the treasury is not set")]
+    InvalidFee,
+    #[msg("The config's fee is higher than the owner accepted")]
+    FeeNotAccepted,
+    #[msg("Self-exit floor is out of range")]
+    InvalidTerms,
+    #[msg("Self-exits are off for this vault")]
+    ExitsOff,
 }

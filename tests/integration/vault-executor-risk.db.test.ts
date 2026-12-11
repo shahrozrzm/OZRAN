@@ -25,7 +25,11 @@ vi.mock("@/lib/server/rpc", () => ({
     return { value: { owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data: { parsed: { info: { mintAuthority: "Someone1111111111111111111111111111111111111", freezeAuthority: null } } } } };
   }),
 }));
-vi.mock("@/lib/vault/server", () => ({ loadVault: vi.fn(), loadPosition: vi.fn(async () => null) }));
+vi.mock("@/lib/vault/server", async () => {
+  const { PublicKey } = await import("@solana/web3.js");
+  // Stage C: a 0.3 % fee the owner accepted, self-exits off.
+  return { loadVault: vi.fn(), loadPosition: vi.fn(async () => null), loadFeeConfig: vi.fn(async () => ({ config: PublicKey.default, treasury: new PublicKey(new Uint8Array(32).fill(7)), feeBps: 30 })), loadTerms: vi.fn(async () => ({ vault: PublicKey.default, maxFeeBps: 100, exitFloorBps: 0 })) };
+});
 
 const fromEnvFile = existsSync(".env") ? /^DATABASE_URL="?([^"\n]+)"?/m.exec(readFileSync(".env", "utf8"))?.[1] : undefined;
 const url = process.env.DATABASE_URL ?? fromEnvFile;

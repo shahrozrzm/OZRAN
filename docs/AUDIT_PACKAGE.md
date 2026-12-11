@@ -7,7 +7,7 @@ Prepared 2026-12-10 for an external auditor. Nothing in OZRAN has been independe
 | Component | Path | Size | Priority |
 |---|---|---|---|
 | Launchpad program (Anchor 0.32.1) | `programs/ozran-launchpad` | about 960 lines of Rust | Required before real-money sales |
-| Trading vault program (Anchor 0.32.1) | `programs/ozran-trading-vault` | about 890 lines of Rust | Required before Mainnet automation |
+| Trading vault program (Anchor 0.32.1) | `programs/ozran-trading-vault` | about 1,110 lines of Rust (stage C added the fee, owner terms, `execute_exit` and `close_position`; see `docs/COPY_BOT_UPGRADE_PLAN.md`) | Required before Mainnet automation |
 | Copy-trading / vault executor (server) | `src/lib/swig/`, `src/lib/vault/`, cron routes | TypeScript | Required before Mainnet automation |
 | Transaction building and verification | `src/lib/solana/`, `src/lib/trade/`, `src/lib/client/verify-server-tx.ts`, `src/app/api/trade/*`, `src/app/api/tokens/*` | TypeScript | Recommended |
 | Auth, sessions, admin, fees | `src/lib/server/`, `src/app/api/auth/*`, `src/app/api/admin/*` | TypeScript | Recommended |
@@ -53,7 +53,7 @@ Neither program is on Mainnet. Verify run:
 | Malicious contributor | Take more tokens or refund than owed; double-claim | Per-contribution PDA; checked math; claim/refund flags | `programs/ozran-launchpad/tests` (20 program tests; 1,542 account substitutions) |
 | Malicious creator | Withdraw raised funds early; rug | Funds go only to the fixed treasury, after finalize; `sweep` moves only surplus | Same, plus Devnet attack checks (run 48502884950) |
 | Guardian | Steal funds | Guardian can only pause contributions | Program tests |
-| Compromised executor key | Drain vaults | Policy caps, mint allow-list, expiry, per-signal receipt, slippage floor; owner withdraw never blocked; admin pause/revoke | `tests/integration/trading-vault.svm.test.ts`, vault program tests, Devnet executor run (15/15) |
+| Compromised executor key | Drain vaults | Policy caps, mint allow-list, expiry, per-signal receipt, slippage floor; owner withdraw never blocked; admin pause/revoke; fee only to the configured treasury and never above the owner's accepted ceiling (≤ 1 %); self-exits only above the owner's signed floor | `tests/integration/trading-vault.svm.test.ts`, vault program tests, Devnet executor run (15/15) |
 | Web attacker | Session theft, CSRF, IDOR, XSS, SSRF | httpOnly cookies, same-origin check, per-route authz, escaping, strict-public fetch | API probe 149 PASS, admin matrix 48/48 (`qa-audit/2026-12-10/round4/`) |
 | Replay | Re-use a signed login, receipt or signal | Single-use nonce, unique signature keys, on-chain receipts | Probes AUTH-03, DB tests |
 | Malicious admin / stolen admin wallet | Redirect fees | Fee caps (1 % swaps, 10 SOL creation), audit log, treasury lock to GitHub-set addresses | Lock tested; single admin key remains (H-2) |

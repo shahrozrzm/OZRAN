@@ -99,8 +99,11 @@ jobs:
           echo "commit \`${GITHUB_SHA}\`: build \`${BUILT_HASH}\`, on chain \`${ONCHAIN}\`" >> "$GITHUB_STEP_SUMMARY"
           if [ "$ONCHAIN" != "$BUILT_HASH" ]; then echo "::error::on-chain hash ${ONCHAIN} != build hash ${BUILT_HASH}"; exit 1; fi
           echo "MATCH: ${BUILT_HASH}"
-      - name: Create config (once)
+      - name: Create config (once) and set the OZRAN fee (stage C)
         if: inputs.mode != 'smoke'
+        env:
+          FEE_TREASURY: ${{ vars.PLATFORM_FEE_TREASURY }}
+          FEE_BPS: "30"
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npx tsx scripts/vault-init-config.ts "$RPC" /tmp/deployer.json ${{ steps.pid.outputs.id }} | tee -a "$GITHUB_STEP_SUMMARY"

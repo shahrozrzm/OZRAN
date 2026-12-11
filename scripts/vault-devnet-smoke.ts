@@ -20,8 +20,9 @@ import {
 } from "@solana/spl-token";
 import { CPMM, buildCreatePoolIxs, buildSwapIxs, decodePool, loadPoolState, pickCreateConfig, quoteExactIn } from "../src/lib/solana/cpmm";
 import {
-  RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol, buildExecuteBuy, buildExecuteSell, buildSetExecutor,
-  buildSetPolicy, buildWithdraw, decodePosition, decodeVault, positionAddress, signalId, vaultAta, vaultContext,
+  MAX_FEE_BPS, RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol, buildExecuteBuy, buildExecuteSell, buildSetExecutor,
+  buildSetPolicy, buildSetTerms, buildWithdraw, decodeFeeConfig, decodePosition, decodeVault, feeOf, positionAddress, signalId, swapBudget,
+  treasuryWsol, vaultAta, vaultContext,
 } from "../src/lib/vault/program";
 import { sellAmount } from "../src/lib/vault/plan";
 
@@ -69,8 +70,13 @@ async function main() {
     ...buildDepositSol(c, owner.publicKey, SOL / 20n),
     buildSetPolicy(c, owner.publicKey, policy),
     buildSetExecutor(c, owner.publicKey, executor.publicKey),
+    buildSetTerms(c, owner.publicKey, MAX_FEE_BPS, 0), // stage C: accept the fee (at most the 1 % ceiling)
     SystemProgram.transfer({ fromPubkey: owner.publicKey, toPubkey: executor.publicKey, lamports: 20_000_000 }),
   ], [owner]);
+  // Stage C: the config's fee and the treasury that receives it.
+  const fee = decodeFeeConfig((await connection.getAccountInfo(c.feeConfig, "confirmed"))!.data);
+  const tw = treasuryWsol(fee.treasury);
+  console.log(`  OZRAN fee ${fee.feeBps} bps to ${fee.treasury.toBase58()}`);
 
   const poolAcc = await connection.getAccountInfo(pool, "confirmed");
   const state = async () => (await loadPoolState(connection, decodePool(pool, poolAcc!.data, "devnet")))!;
@@ -83,11 +89,15 @@ async function main() {
   const out = vaultAta(c.vault, mint.publicKey);
   const wsol0 = await tokens(c.wsolAta);
   let s = await state();
-  const qb = quoteExactIn(s, "buy", SOL / 50n, 100)!;
-  await step("executor BUY 0.02 SOL", [
+  const swapIn = swapBudget(SOL / 50n, fee.feeBps);
+  const qb = quoteExactIn(s, "buy", swapIn, 100)!;
+  const tw0 = await tokens(tw);
+  await step("executor BUY 0.02 SOL (swap + fee)", [
     createAssociatedTokenAccountIdempotentInstruction(executor.publicKey, out, c.vault, mint.publicKey),
-    buildExecuteBuy({ c, executor: executor.publicKey, mint: mint.publicKey, signal: await signalId(`smoke-buy-${now}`), signalTs: BigInt(Math.floor(Date.now() / 1000)), amountIn: SOL / 50n, minOut: qb.minOut, swapProgram: CPMM.devnet.programId, ...route(s, "buy", SOL / 50n, qb.minOut) }),
+    createAssociatedTokenAccountIdempotentInstruction(executor.publicKey, tw, fee.treasury, NATIVE_MINT),
+    buildExecuteBuy({ c, executor: executor.publicKey, mint: mint.publicKey, signal: await signalId(`smoke-buy-${now}`), signalTs: BigInt(Math.floor(Date.now() / 1000)), amountIn: SOL / 50n, minOut: qb.minOut, swapProgram: CPMM.devnet.programId, treasury: fee.treasury, ...route(s, "buy", swapIn, qb.minOut) }),
   ], [executor]);
+  if ((await tokens(tw)) - tw0 !== feeOf(swapIn, fee.feeBps)) throw new Error("treasury did not receive the buy fee");
   const bought = await tokens(out);
   if (bought < qb.minOut) throw new Error(`bought ${bought} < minOut ${qb.minOut}`);
   console.log(`  vault received ${bought} token units (min ${qb.minOut}); vault WSOL ${wsol0} -> ${await tokens(c.wsolAta)}`);
@@ -98,10 +108,11 @@ async function main() {
   const qs = quoteExactIn(s, "sell", amountIn, 100)!;
   const wsol1 = await tokens(c.wsolAta);
   await step("executor SELL 100% of the position", [
-    buildExecuteSell({ c, executor: executor.publicKey, mint: mint.publicKey, signal: await signalId(`smoke-sell-${now}`), signalTs: BigInt(Math.floor(Date.now() / 1000)), shareBps: 10_000, minOut: qs.minOut, positionPayer: pos.payer, swapProgram: CPMM.devnet.programId, ...route(s, "sell", amountIn, qs.minOut) }),
+    buildExecuteSell({ c, executor: executor.publicKey, mint: mint.publicKey, signal: await signalId(`smoke-sell-${now}`), signalTs: BigInt(Math.floor(Date.now() / 1000)), shareBps: 10_000, minOut: qs.minOut - feeOf(qs.minOut, fee.feeBps), positionPayer: pos.payer, swapProgram: CPMM.devnet.programId, treasury: fee.treasury, ...route(s, "sell", amountIn, qs.minOut) }),
   ], [executor]);
   const wsol2 = await tokens(c.wsolAta);
-  if (await tokens(out) !== 0n || wsol2 - wsol1 < qs.minOut) throw new Error("sell did not settle as expected");
+  if (await tokens(out) !== 0n || wsol2 - wsol1 < qs.minOut - feeOf(qs.minOut, fee.feeBps)) throw new Error("sell did not settle as expected");
+  console.log(`  treasury WSOL ${tw0} -> ${await tokens(tw)} (buy and sell fees)`);
   if (await connection.getAccountInfo(positionAddress(c.programId, c.vault, mint.publicKey), "confirmed")) throw new Error("position still open");
   console.log(`  vault WSOL ${wsol1} -> ${wsol2} (+${wsol2 - wsol1}, min ${qs.minOut}); position closed`);
   const v = decodeVault((await connection.getAccountInfo(c.vault, "confirmed"))!.data);

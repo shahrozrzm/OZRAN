@@ -369,6 +369,14 @@
     "copyStopLoss": {
       "title": "Stop loss alcanzado",
       "body": "{tokenAddress} vale ahora unos {value} SOL ({pct}%) frente a {cost} SOL de costo. Toca para vender."
+    },
+    "copyTakeProfitSold": {
+      "title": "Take-profit: vendido",
+      "body": "El bot vendió {tokenAddress} por unos {value} SOL ({pct}%) frente a un coste de {cost} SOL."
+    },
+    "copyStopLossSold": {
+      "title": "Stop-loss: vendido",
+      "body": "El bot vendió {tokenAddress} por unos {value} SOL ({pct}%) frente a un coste de {cost} SOL."
     }
   },
   "search": {
@@ -3240,7 +3248,7 @@
       "leaderTrades": "{buys} compras · {sells} ventas",
       "leaderSpent": "gastado {sol} SOL",
       "exits": "Alertas de toma de ganancias y stop loss",
-      "exitsNote": "OZRAN revisa tus posiciones cada pocos minutos y te avisa una vez cuando una posición sube o baja tanto respecto a lo que costó. No se vende nada automáticamente: vendes con un toque y una firma. Deja una casilla vacía para desactivar esa alerta.",
+      "exitsNote": "OZRAN revisa tus posiciones cada pocos minutos. Cuando una posición sube o baja esta cantidad respecto a su coste, recibes una notificación una vez. Deja una casilla vacía para desactivar ese nivel.",
       "tpLabel": "Toma de ganancias (+%)",
       "slLabel": "Stop loss (−%)",
       "off": "Desactivado",
@@ -3251,7 +3259,18 @@
       "sellConfirm": "¿Vender {amount} tokens por unos {sol} SOL (al menos {min} SOL)? Tu billetera te pedirá firmar una transacción: mueve los tokens de la bóveda a tu billetera y los vende.",
       "noPool": "No se encontró un pool con suficiente liquidez para este token.",
       "elsewhere": "El bot está activo para la bóveda de la billetera {wallet}, no de la conectada ahora. Cambia a {wallet} para gestionarlo.",
-      "moveConfirm": "El bot opera la bóveda de {wallet}. Activarlo aquí lo pasa a la bóveda de esta billetera y deja de operar para {wallet}. ¿Continuar?"
+      "moveConfirm": "El bot opera la bóveda de {wallet}. Activarlo aquí lo pasa a la bóveda de esta billetera y deja de operar para {wallet}. ¿Continuar?",
+      "fee": "Comisión de OZRAN en operaciones automáticas",
+      "feeValue": "{pct}% (límite en cadena 1%)",
+      "feeMissing": "La comisión de OZRAN aún no está configurada en esta red, así que no se puede activar la automatización.",
+      "feeNote": "Al activar también aceptas la comisión de OZRAN del {pct}% por operación automática, cobrada en la misma transacción. El programa nunca permite que supere el 1%, y si OZRAN la sube por encima de lo que aceptaste, la automatización se detiene hasta que vuelvas a aceptarla.",
+      "autoSell": "Vender automáticamente en estos niveles",
+      "autoSellNote": "Si está activado, el bot vende toda la posición por sí mismo al alcanzar un nivel. El programa rechaza cualquier venta así que devuelva menos que tu nivel de stop-loss (o de take-profit si no hay stop-loss). Guardar requiere una firma de tu cartera.",
+      "autoSellOn": "Automático, mínimo {pct}% del coste",
+      "autoSellOff": "Solo notificar",
+      "autoSellRow": "Take-profit / stop-loss",
+      "release": "Dejar de gestionar",
+      "releaseConfirm": "El bot ya no venderá este token. Los tokens se quedan en tu bóveda. ¿Continuar?"
     }
   },
   "alerts": {

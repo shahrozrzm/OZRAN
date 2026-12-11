@@ -23,8 +23,11 @@ import { RISK_DEFAULTS, costShare, dailyLossTripped } from "@/lib/copy-trade/ris
 import { FAILURE_STOP, currentFailureStreak, realisedPnl24h } from "@/lib/copy-trade/risk-server";
 import { notifyCopyExit, notifyCopyStopped } from "@/lib/copy-trade/notify";
 import { EXIT_CHECK_EVERY_MS, MAX_EXIT_POSITIONS, changePct, exitAlert } from "@/lib/copy-trade/exits";
-import { buildExecuteBuy, buildExecuteSell, signalId, vaultAta, vaultContext, type VaultContext } from "./program";
-import { loadPosition, loadVault } from "./server";
+import {
+  WSOL, buildExecuteBuy, buildExecuteExit, buildExecuteSell, exitFloorBps, feeOf, signalId, swapBudget, treasuryWsol, vaultAta, vaultContext,
+  type FeeConfigState, type TermsState, type VaultContext,
+} from "./program";
+import { loadFeeConfig, loadPosition, loadTerms, loadVault } from "./server";
 import { VAULT_MAX_SIGNAL_AGE_SEC, checkVault, planSell, sellAmount } from "./plan";
 
 const MAX_FOLLOWS = 10;
@@ -33,6 +36,7 @@ const PRIORITY_MICRO_LAMPORTS = 10_000;
 const CU_LIMIT = 400_000;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 type Result = { status: "SENT"; signature: string; pnlLamports?: bigint } | { status: "SKIPPED" | "FAILED"; reason: string };
+import { EXIT_LEADER } from "./exit-leader";
 type Outcome = Result | { status: "RETRY"; reason: string };
 
 /**
@@ -61,6 +65,12 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
   const v = await loadVault(network, c.vault);
   const check = v ? checkVault(v, { owner, config: c.config, executor: key.publicKey, nowSec }) : ({ ok: false, reason: "noExecutor" } as const);
   if (!check.ok) { await stop(`the vault changed (${check.reason})`); return out; }
+  // Stage C: the OZRAN fee (admin-set, at most 1 % on-chain) and what the owner accepted. The program refuses every
+  // execution while the fee is above the owner's ceiling, so stop with a reason the owner can act on instead.
+  const [fee, terms] = await Promise.all([loadFeeConfig(network, c.config), loadTerms(network, c.vault)]);
+  if (!fee) { await stop("the OZRAN fee is not set up on this network yet"); return out; }
+  if (!terms) { await stop("turn automation on again to accept the updated terms"); return out; }
+  if (fee.feeBps > terms.maxFeeBps) { await stop(`the OZRAN fee (${fee.feeBps / 100}%) is above what you accepted; turn automation on again to accept it`); return out; }
   // Risk limits (stage A1). They stop the automation; the owner turning it on again is the explicit reset.
   let streak = await currentFailureStreak(a);
   if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
@@ -117,7 +127,7 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
         out.skipped++; continue;
       }
       if (plan.side === "buy") spent += lamports;
-      const args = { network, c, key, mint: new PublicKey(sig.mint), signature: sig.signature, signalTs: BigInt(sig.blockTime), slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps, nowSec };
+      const args = { network, c, key, fee, mint: new PublicKey(sig.mint), signature: sig.signature, signalTs: BigInt(sig.blockTime), slippageBps: Math.min(f.slippageBps, 300), maxImpactBps: a.maxImpactBps, nowSec };
       const r: Outcome = await (plan.side === "buy" ? vaultBuy({ ...args, lamports }) : vaultSell({ ...args, shareBps: plan.shareBps }))
         .catch((e: Error) => ({ status: isTransientRpcError(e) ? ("RETRY" as const) : ("FAILED" as const), reason: e.message }));
       if (r.status !== "SENT" && plan.side === "buy") spent -= lamports;
@@ -135,16 +145,18 @@ export async function runVaultAutomation(a: CopyAutomation, key: Keypair, nowMs:
       if (streak >= RISK_DEFAULTS.maxConsecutiveFailures) { await stop(FAILURE_STOP); return out; }
     }
   }
-  await checkExits(a, network, c, nowMs).catch((e: Error) => console.error("[copy-bot] exit check failed", e.message));
+  await checkExits(a, network, c, nowMs, key, fee, check.allowSells ? terms : { ...terms, exitFloorBps: 0 }).catch((e: Error) => console.error("[copy-bot] exit check failed", e.message));
   return out;
 }
 
 /**
- * Take-profit / stop-loss alerts (option b): at most every 5 minutes, for up to 5 tokens this automation bought and the
- * vault still holds, quote selling them now and compare with their on-chain cost. Notify once per position and kind.
- * Nothing is sold here: the owner decides and signs.
+ * Take-profit / stop-loss: at most every 5 minutes, for up to 5 tokens this automation bought and the vault still holds,
+ * quote selling them now and compare with their on-chain cost.
+ * - Owner turned self-exits on (stage C, `Terms.exit_floor_bps` > 0): sell the whole position with `execute_exit`. The
+ *   program refuses any exit that returns less than the owner's floor (after the fee).
+ * - Otherwise (option b), or when the exit does not go through: notify once per position and kind; the owner signs.
  */
-async function checkExits(a: CopyAutomation, network: NetworkId, c: VaultContext, nowMs: number) {
+async function checkExits(a: CopyAutomation, network: NetworkId, c: VaultContext, nowMs: number, key: Keypair, fee: FeeConfigState, terms: TermsState) {
   if (a.takeProfitBps == null && a.stopLossBps == null) return;
   if (a.exitsCheckedAt && nowMs - a.exitsCheckedAt.getTime() < EXIT_CHECK_EVERY_MS) return;
   await db.copyAutomation.update({ where: { id: a.id }, data: { exitsCheckedAt: new Date(nowMs) } });
@@ -165,10 +177,39 @@ async function checkExits(a: CopyAutomation, network: NetworkId, c: VaultContext
     const cost = costShare(pos.cost, held, pos.amount);
     const kind = exitAlert(cost, q.out, a.takeProfitBps, a.stopLossBps);
     if (!kind) continue;
+    // The floor the owner signed must still match these settings (it changes only with their signature).
+    if (terms.exitFloorBps > 0 && terms.exitFloorBps === exitFloorBps(a.takeProfitBps, a.stopLossBps)) {
+      const sold = await autoExit(a, { network, c, key, fee, mint, kind, openedTs: pos.openedTs, nowSec: Math.floor(nowMs / 1000) });
+      if (sold) {
+        await db.copyAlert.create({ data: { automationId: a.id, mint: m, kind, openedTs: pos.openedTs } }).catch(() => {});
+        await notifyCopyExit(a.userId, { kind, mint: m, valueLamports: sold.gained, costLamports: cost, pct: changePct(cost, sold.gained), sold: true });
+        continue;
+      }
+    }
     const fresh = await db.copyAlert.create({ data: { automationId: a.id, mint: m, kind, openedTs: pos.openedTs } })
       .then(() => true).catch((e: { code?: string }) => { if (e.code === "P2002") return false; throw e; });
     if (fresh) await notifyCopyExit(a.userId, { kind, mint: m, valueLamports: q.out, costLamports: cost, pct: changePct(cost, q.out) });
   }
+}
+
+/**
+ * One take-profit / stop-loss exit. Claimed once per position and kind; a refusal releases the claim so the next check
+ * (5 minutes later) may try again while the price still qualifies. Returns what the vault received, or null.
+ */
+async function autoExit(a: CopyAutomation, p: { network: NetworkId; c: VaultContext; key: Keypair; fee: FeeConfigState; mint: PublicKey; kind: "tp" | "sl"; openedTs: bigint; nowSec: number }) {
+  const tag = `exit:${p.kind}:${p.mint.toBase58()}:${p.openedTs}`;
+  const claimed = await db.copyExecution.create({ data: { automationId: a.id, leader: EXIT_LEADER, signalSignature: tag, side: "sell", mint: p.mint.toBase58(), lamports: 0n } })
+    .catch((e: { code?: string }) => { if (e.code === "P2002") return null; throw e; });
+  if (!claimed) return null;
+  const r = await vaultSell({ ...p, signature: tag, signalTs: BigInt(p.nowSec), slippageBps: 300, maxImpactBps: a.maxImpactBps, shareBps: 10_000, exit: true })
+    .catch((e: Error) => ({ status: "FAILED" as const, reason: e.message }));
+  if (r.status !== "SENT") {
+    await db.copyExecution.delete({ where: { id: claimed.id } });
+    console.warn("[copy-bot] exit not sent", r.reason);
+    return null;
+  }
+  await db.copyExecution.update({ where: { id: claimed.id }, data: { status: "SENT", signature: r.signature, pnlLamports: r.pnlLamports ?? null, reason: p.kind } });
+  return { gained: r.gained ?? 0n };
 }
 
 /** Tokens this automation bought that the vault still holds (one RPC call for all of them). */
@@ -180,7 +221,10 @@ async function heldPositions(network: NetworkId, c: VaultContext, automationId: 
   return r.value.filter((acc) => acc && acc.data[0] && AccountLayout.decode(Buffer.from(acc.data[0], "base64")).amount > 0n).length;
 }
 
-type Args = { network: NetworkId; c: VaultContext; key: Keypair; mint: PublicKey; signature: string; signalTs: bigint; slippageBps: number; maxImpactBps: number; nowSec: number };
+type Args = { network: NetworkId; c: VaultContext; key: Keypair; fee: FeeConfigState; mint: PublicKey; signature: string; signalTs: bigint; slippageBps: number; maxImpactBps: number; nowSec: number };
+
+/** Creates the fee treasury's WSOL account if missing (paid by the executor, once). */
+const treasuryAtaIx = (p: Args) => createAssociatedTokenAccountIdempotentInstruction(p.key.publicKey, treasuryWsol(p.fee.treasury), p.fee.treasury, WSOL, TOKEN_PROGRAM_ID);
 
 async function pool(network: NetworkId, mint: PublicKey): Promise<PoolState | null> {
   const connection = new Connection(rpcUrlFor(network), "confirmed");
@@ -206,19 +250,21 @@ async function vaultBuy(p: Args & { lamports: bigint }): Promise<Result> {
   if (info.freezeAuthority) return { status: "SKIPPED", reason: "freezeAuthority" };
   const state = await pool(p.network, p.mint);
   if (!state) return { status: "SKIPPED", reason: "noPool" };
-  const screened = screenPool(state, p.lamports, p.network, p.nowSec);
+  // The fee comes out of the same budget (the program checks swap + fee <= amount_in).
+  const swapIn = swapBudget(p.lamports, p.fee.feeBps);
+  const screened = screenPool(state, swapIn, p.network, p.nowSec);
   if (screened) return { status: "SKIPPED", reason: screened };
-  const q = quoteExactIn(state, "buy", p.lamports, p.slippageBps);
+  const q = quoteExactIn(state, "buy", swapIn, p.slippageBps);
   if (!q) return { status: "SKIPPED", reason: "noQuote" };
   const skip = impact(q.priceImpactPct, p.maxImpactBps);
   if (skip) return { status: "SKIPPED", reason: skip };
-  const { route, data } = routeOf(state, p.c.vault, "buy", p.lamports, q.minOut);
-  const ix = buildExecuteBuy({ c: p.c, executor: p.key.publicKey, mint: p.mint, signal: await signalId(p.signature), signalTs: p.signalTs, amountIn: p.lamports, minOut: q.minOut, swapProgram: CPMM.devnet.programId, route, routeData: data });
+  const { route, data } = routeOf(state, p.c.vault, "buy", swapIn, q.minOut);
+  const ix = buildExecuteBuy({ c: p.c, executor: p.key.publicKey, mint: p.mint, signal: await signalId(p.signature), signalTs: p.signalTs, amountIn: p.lamports, minOut: q.minOut, swapProgram: CPMM.devnet.programId, route, routeData: data, treasury: p.fee.treasury });
   const createAta = createAssociatedTokenAccountIdempotentInstruction(p.key.publicKey, vaultAta(p.c.vault, p.mint), p.c.vault, p.mint, TOKEN_PROGRAM_ID);
-  return send(p, [createAta, ix], vaultAta(p.c.vault, p.mint), (before, after) => after - before >= q.minOut);
+  return send(p, [createAta, treasuryAtaIx(p), ix], vaultAta(p.c.vault, p.mint), (before, after) => after - before >= q.minOut);
 }
 
-async function vaultSell(p: Args & { shareBps: number }): Promise<Result> {
+async function vaultSell(p: Args & { shareBps: number; exit?: boolean }): Promise<Result & { gained?: bigint }> {
   const pos = await loadPosition(p.network, p.c.vault, p.mint);
   if (!pos) return { status: "SKIPPED", reason: "nothingToSell" };
   const ata = vaultAta(p.c.vault, p.mint);
@@ -231,9 +277,12 @@ async function vaultSell(p: Args & { shareBps: number }): Promise<Result> {
   if (!q) return { status: "SKIPPED", reason: "noQuote" };
   // A sell copies the leader's exit; a high price impact is reported but not a reason to keep holding.
   const { route, data } = routeOf(state, p.c.vault, "sell", amount, q.minOut);
-  const ix = buildExecuteSell({ c: p.c, executor: p.key.publicKey, mint: p.mint, signal: await signalId(p.signature), signalTs: p.signalTs, shareBps: p.shareBps, minOut: q.minOut, positionPayer: pos.payer, swapProgram: CPMM.devnet.programId, route, routeData: data });
-  const r = await send(p, [ix], p.c.wsolAta, (before, after) => after - before >= q.minOut);
-  return r.status === "SENT" ? { status: "SENT", signature: r.signature, pnlLamports: r.gained - costShare(pos.cost, amount, pos.amount) } : r;
+  // The program checks min_out after the fee: the swap returns at least q.minOut, so the vault keeps at least this.
+  const minNet = q.minOut - feeOf(q.minOut, p.fee.feeBps);
+  const build = p.exit ? buildExecuteExit : buildExecuteSell;
+  const ix = build({ c: p.c, executor: p.key.publicKey, mint: p.mint, signal: await signalId(p.signature), signalTs: p.signalTs, shareBps: p.shareBps, minOut: minNet, positionPayer: pos.payer, swapProgram: CPMM.devnet.programId, route, routeData: data, treasury: p.fee.treasury });
+  const r = await send(p, [treasuryAtaIx(p), ix], p.c.wsolAta, (before, after) => after - before >= minNet);
+  return r.status === "SENT" ? { status: "SENT", signature: r.signature, pnlLamports: r.gained - costShare(pos.cost, amount, pos.amount), gained: r.gained } : r;
 }
 
 /** Simulate (and check the account that must grow), then send. */

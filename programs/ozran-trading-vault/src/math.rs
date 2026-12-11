@@ -70,6 +70,28 @@ pub fn floor_out(cost_of_sold: u64, floor_bps: u16) -> u64 {
     ((cost_of_sold as u128) * (floor_bps as u128) / 10_000) as u64
 }
 
+/// OZRAN fee on `amount` at `fee_bps`, rounded down (never more than the stated rate).
+pub fn fee_of(amount: u64, fee_bps: u16) -> u64 {
+    ((amount as u128) * (fee_bps as u128) / 10_000) as u64
+}
+
+/// Lamports a self-exit must return: `cost × exit_floor_bps / 10000`, saturating (the floor may exceed the cost).
+pub fn exit_floor(cost_of_sold: u64, exit_floor_bps: u32) -> u64 {
+    let v = (cost_of_sold as u128) * (exit_floor_bps as u128) / 10_000;
+    if v > u64::MAX as u128 { u64::MAX } else { v as u64 }
+}
+
+pub fn validate_fee(fee_bps: u16, treasury: &Pubkey) -> Result<()> {
+    require!(fee_bps <= MAX_FEE_BPS && *treasury != Pubkey::default(), VaultError::InvalidFee);
+    Ok(())
+}
+
+pub fn validate_terms(max_fee_bps: u16, exit_floor_bps: u32) -> Result<()> {
+    require!(max_fee_bps <= MAX_FEE_BPS, VaultError::InvalidFee);
+    require!(exit_floor_bps <= MAX_EXIT_FLOOR_BPS, VaultError::InvalidTerms);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -158,5 +180,23 @@ mod tests {
         assert_eq!(check_buy(100_000_000, 400_000_000, &p).unwrap(), 500_000_000);
         assert!(check_buy(1, 500_000_000, &p).is_err());
         assert!(check_buy(1, u64::MAX, &p).is_err());
+    }
+
+    #[test]
+    fn fees_and_exit_floor() {
+        assert_eq!(fee_of(1_000_000, 30), 3_000);
+        assert_eq!(fee_of(1_000_000, 0), 0);
+        assert_eq!(fee_of(333, 30), 0); // rounds down
+        assert_eq!(fee_of(u64::MAX, MAX_FEE_BPS), u64::MAX / 100);
+        assert_eq!(exit_floor(1_000, 7_000), 700);
+        assert_eq!(exit_floor(1_000, 15_000), 1_500);
+        assert_eq!(exit_floor(u64::MAX, MAX_EXIT_FLOOR_BPS), u64::MAX);
+        let t = Pubkey::new_unique();
+        assert!(validate_fee(MAX_FEE_BPS, &t).is_ok());
+        assert!(validate_fee(MAX_FEE_BPS + 1, &t).is_err());
+        assert!(validate_fee(0, &Pubkey::default()).is_err());
+        assert!(validate_terms(MAX_FEE_BPS, MAX_EXIT_FLOOR_BPS).is_ok());
+        assert!(validate_terms(MAX_FEE_BPS + 1, 0).is_err());
+        assert!(validate_terms(0, MAX_EXIT_FLOOR_BPS + 1).is_err());
     }
 }

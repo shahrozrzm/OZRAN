@@ -27,6 +27,9 @@ export const RULE_NO_MINT_AUTHORITY = 2;
 export const MAX_DAILY_BUY_LAMPORTS = 5_000_000_000n;
 export const MAX_EXPIRY_SECONDS = 30 * 86_400;
 export const DEFAULT_DAILY_SELLS = 5;
+/** On-chain ceiling of the OZRAN fee on automated trades (stage C): 1 %. */
+export const MAX_FEE_BPS = 100;
+export const MAX_EXIT_FLOOR_BPS = 100_000;
 
 const DISC = {
   createVault: [29, 237, 247, 208, 193, 82, 54, 135],
@@ -38,6 +41,13 @@ const DISC = {
   closeVault: [141, 103, 17, 126, 72, 75, 29, 29],
   executeBuy: [14, 137, 248, 5, 172, 244, 183, 152],
   executeSell: [105, 247, 168, 116, 231, 104, 224, 46],
+  // Stage C
+  setFee: [18, 154, 24, 18, 237, 214, 19, 80],
+  setTerms: [198, 18, 197, 226, 220, 230, 87, 173],
+  closePosition: [123, 134, 81, 0, 49, 68, 98, 98],
+  executeExit: [130, 90, 198, 58, 73, 242, 0, 236],
+  FeeConfig: [143, 52, 146, 187, 219, 123, 76, 155],
+  Terms: [223, 24, 40, 223, 249, 219, 14, 97],
   Vault: [211, 8, 232, 43, 2, 152, 117, 119],
   Position: [170, 188, 143, 228, 122, 64, 247, 208],
   Config: [155, 12, 170, 224, 30, 250, 204, 130],
@@ -50,6 +60,8 @@ export const vaultAddress = (programId: PublicKey, config: PublicKey, owner: Pub
 export const positionAddress = (programId: PublicKey, vault: PublicKey, mint: PublicKey) => pda(programId, [Buffer.from("pos"), vault.toBuffer(), mint.toBuffer()]);
 export const receiptAddress = (programId: PublicKey, vault: PublicKey, signal: Uint8Array) => pda(programId, [Buffer.from("exec"), vault.toBuffer(), signal]);
 export const vaultAta = (vault: PublicKey, mint: PublicKey) => getAssociatedTokenAddressSync(mint, vault, true, TOKEN_PROGRAM_ID);
+export const feeConfigAddress = (programId: PublicKey, config: PublicKey) => pda(programId, [Buffer.from("fee"), config.toBuffer()]);
+export const termsAddress = (programId: PublicKey, vault: PublicKey) => pda(programId, [Buffer.from("terms"), vault.toBuffer()]);
 
 /** Everything the app needs for one user's vault on a network, or null where the program is not deployed. */
 export function vaultContext(network: NetworkId, owner: PublicKey) {
@@ -57,7 +69,7 @@ export function vaultContext(network: NetworkId, owner: PublicKey) {
   if (!d) return null;
   const config = configAddress(d.programId, d.admin);
   const vault = vaultAddress(d.programId, config, owner);
-  return { programId: d.programId, admin: d.admin, config, vault, wsolAta: vaultAta(vault, WSOL) };
+  return { programId: d.programId, admin: d.admin, config, vault, wsolAta: vaultAta(vault, WSOL), feeConfig: feeConfigAddress(d.programId, config), terms: termsAddress(d.programId, vault) };
 }
 export type VaultContext = NonNullable<ReturnType<typeof vaultContext>>;
 
@@ -108,15 +120,33 @@ export function buildCloseTokenAccount(c: VaultContext, owner: PublicKey, mint: 
   return ix(c.programId, [w(owner, true), r(c.vault), w(acct), r(tokenProgram)], data(DISC.closeTokenAccount));
 }
 export const buildCloseVault = (c: VaultContext, owner: PublicKey) => ix(c.programId, [w(owner, true), w(c.vault)], data(DISC.closeVault));
+/** Stage C: accept a fee ceiling and set the self-exit floor (0 = off). Needed once before automation can trade. */
+export function buildSetTerms(c: VaultContext, owner: PublicKey, maxFeeBps: number, exitFloorBps: number) {
+  if (!Number.isInteger(maxFeeBps) || maxFeeBps < 0 || maxFeeBps > MAX_FEE_BPS) throw new Error("fee ceiling out of range");
+  if (!Number.isInteger(exitFloorBps) || exitFloorBps < 0 || exitFloorBps > MAX_EXIT_FLOOR_BPS) throw new Error("exit floor out of range");
+  const f = Buffer.alloc(4); f.writeUInt32LE(exitFloorBps);
+  return ix(c.programId, [w(owner, true), r(c.vault), w(c.terms), r(SystemProgram.programId)], data(DISC.setTerms, u16(maxFeeBps), f));
+}
+/** Stage C: stop automation from managing one token; the tokens stay in the vault as the owner's own. */
+export const buildClosePosition = (c: VaultContext, owner: PublicKey, mint: PublicKey, positionPayer: PublicKey) =>
+  ix(c.programId, [r(owner, true), w(c.vault), w(positionAddress(c.programId, c.vault, mint)), w(positionPayer)], data(DISC.closePosition));
+/** The self-exit floor for take-profit / stop-loss: the stop-loss level when set, else the take-profit level. */
+export function exitFloorBps(takeProfitBps: number | null, stopLossBps: number | null): number {
+  if (stopLossBps != null) return Math.max(1, 10_000 - stopLossBps);
+  if (takeProfitBps != null) return Math.min(MAX_EXIT_FLOOR_BPS, 10_000 + takeProfitBps);
+  return 0;
+}
 
 // ---- executor instructions ----
-type Exec = { c: VaultContext; executor: PublicKey; mint: PublicKey; signal: Uint8Array; signalTs: bigint; minOut: bigint; swapProgram: PublicKey; route: AccountMeta[]; routeData: Uint8Array };
+/** `treasury`: the fee wallet read from the config's FeeConfig; its WSOL account receives the fee. */
+type Exec = { c: VaultContext; executor: PublicKey; mint: PublicKey; signal: Uint8Array; signalTs: bigint; minOut: bigint; swapProgram: PublicKey; route: AccountMeta[]; routeData: Uint8Array; treasury: PublicKey };
 function execKeys(p: Exec, positionPayer?: PublicKey) {
   const position = positionAddress(p.c.programId, p.c.vault, p.mint);
   return [
     w(p.executor, true), r(p.c.config), w(p.c.vault), w(receiptAddress(p.c.programId, p.c.vault, p.signal)), w(position),
     ...(positionPayer ? [w(positionPayer)] : []),
     r(WSOL), r(p.mint), w(p.c.wsolAta), w(vaultAta(p.c.vault, p.mint)), r(p.swapProgram), r(TOKEN_PROGRAM_ID), r(SystemProgram.programId),
+    r(p.c.terms), r(p.c.feeConfig), w(getAssociatedTokenAddressSync(WSOL, p.treasury, true, TOKEN_PROGRAM_ID)),
     ...p.route,
   ];
 }
@@ -128,6 +158,19 @@ export function buildExecuteSell(p: Exec & { shareBps: number; positionPayer: Pu
   if (p.signal.length !== 32) throw new Error("signal must be 32 bytes");
   return ix(p.c.programId, execKeys(p, p.positionPayer), data(DISC.executeSell, Buffer.from(p.signal), i64(p.signalTs), u16(p.shareBps), u64(p.minOut), vec(p.routeData)));
 }
+/** Stage C: take-profit / stop-loss exit. Same accounts and arguments as a sell; `signal` is the executor's own id. */
+export function buildExecuteExit(p: Exec & { shareBps: number; positionPayer: PublicKey }) {
+  if (p.signal.length !== 32) throw new Error("signal must be 32 bytes");
+  return ix(p.c.programId, execKeys(p, p.positionPayer), data(DISC.executeExit, Buffer.from(p.signal), i64(p.signalTs), u16(p.shareBps), u64(p.minOut), vec(p.routeData)));
+}
+/** WSOL account of the fee treasury (created idempotently by the executor before a trade). */
+export const treasuryWsol = (treasury: PublicKey) => getAssociatedTokenAddressSync(WSOL, treasury, true, TOKEN_PROGRAM_ID);
+/** Swap budget so that swap + fee (rounded down, as on-chain) never exceed `amountIn`. */
+export function swapBudget(amountIn: bigint, feeBps: number): bigint {
+  return (amountIn * 10_000n) / BigInt(10_000 + feeBps);
+}
+/** The program's fee on `amount` (rounded down). */
+export const feeOf = (amount: bigint, feeBps: number) => (amount * BigInt(feeBps)) / 10_000n;
 
 // ---- decoding ----
 function check(d: Uint8Array, disc: readonly number[]) {
@@ -165,6 +208,17 @@ export function decodeConfig(raw: Uint8Array): ConfigState {
   const revoked = Array.from({ length: 8 }, (_, i) => at(41 + i * 32)).filter((k) => !k.equals(PublicKey.default));
   const swapPrograms = [at(41 + 256), at(41 + 288)].filter((k) => !k.equals(PublicKey.default));
   return { admin: at(8), pausedAll: b[40] === 1, revoked, swapPrograms, wsolMint: at(41 + 320) };
+}
+
+export type FeeConfigState = { config: PublicKey; treasury: PublicKey; feeBps: number };
+export function decodeFeeConfig(raw: Uint8Array): FeeConfigState {
+  const b = check(raw, DISC.FeeConfig);
+  return { config: new PublicKey(b.subarray(8, 40)), treasury: new PublicKey(b.subarray(40, 72)), feeBps: b.readUInt16LE(72) };
+}
+export type TermsState = { vault: PublicKey; maxFeeBps: number; exitFloorBps: number };
+export function decodeTerms(raw: Uint8Array): TermsState {
+  const b = check(raw, DISC.Terms);
+  return { vault: new PublicKey(b.subarray(8, 40)), maxFeeBps: b.readUInt16LE(40), exitFloorBps: b.readUInt32LE(42) };
 }
 
 /** The 32-byte signal id for a leader transaction: SHA-256 of its signature string. */

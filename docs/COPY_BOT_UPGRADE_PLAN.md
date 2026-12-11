@@ -346,3 +346,55 @@ A review of everything since `141f1c7` found 5 issues and 4 minor ones. All are 
 Tests: `tests/unit/copy-lease-retry.test.ts` (3), and additions to `tests/integration/copy-hook.db.test.ts` and
 `tests/integration/copy-blocks.db.test.ts`. Mutation check: undoing the cron wait, the stale-claim cleanup, the body
 cap or the widening makes a test fail.
+
+### Stage C: program changes (2026-12-11, owner approved; Devnet only, NOT AUDITED)
+
+Program `ozran-trading-vault` (same ID on Devnet, upgraded in place). Changes:
+
+| Change | Instruction / account | Who signs | On-chain rule |
+|---|---|---|---|
+| OZRAN fee on automated trades | `set_fee`, `FeeConfig` PDA `["fee", config]` | config admin | `fee_bps` ≤ 100 (1 %); treasury not empty |
+| Owner accepts the fee and sets the self-exit floor | `set_terms`, `Terms` PDA `["terms", vault]` | vault owner | `max_fee_bps` ≤ 100; `exit_floor_bps` ≤ 100 000 |
+| Fee on buys | `execute_buy` (+ `terms`, `fee_config`, `treasury_wsol`) | executor | refused if config fee > owner's ceiling; swap **plus** fee ≤ `amount_in`; fee only to the WSOL account of the configured treasury |
+| Fee on sells | `execute_sell` (same accounts) | executor | fee taken from the proceeds; `min_out` and the sell floor are checked **after** the fee |
+| Take-profit / stop-loss sells | `execute_exit` | executor | only if the owner set `exit_floor_bps` > 0; the sale must return ≥ cost × floor (after the fee); all `execute_sell` rules apply (pause, expiry, freshness, replay receipt, daily sell count, fence) |
+| Owner stops automation for one token | `close_position` | vault owner | closes the position record (rent back to whoever paid it); tokens stay in the vault, now never sold by automation |
+
+What the server does (`src/lib/vault/executor.ts`):
+- Reads the fee config and the owner's terms every run. No fee config, no terms, or a fee above what the owner
+  accepted: the automation stops with a reason the owner can act on (no transaction is attempted).
+- Buys: the swap gets `amount × 10000 / (10000 + fee)`, so swap plus fee always fit the owner's per-trade limit.
+- Sells: `min_out` is lowered by the fee on the quoted minimum (the program checks it after the fee).
+- Take-profit / stop-loss: when the owner turned automatic selling on **and** the floor they signed still matches the
+  saved levels (stop-loss level if set, else take-profit level), the executor sells the whole position with
+  `execute_exit` and notifies "sold". Otherwise, or when the exit is refused, it only notifies (as before). A refused
+  exit releases its claim, so the next check (5 minutes later) may try again.
+- The fee treasury's WSOL account is created idempotently in the trade transaction (paid by the executor, once).
+
+What the page does (`src/components/trade/vault-automation.tsx`): shows the fee; turning on signs `set_terms` with
+exactly the fee shown (a later rise stops automation until accepted again); a checkbox "sell automatically at these
+levels" signs a new floor when the levels are saved; "Stop managing" signs `close_position`.
+
+Upgrade note: existing vaults keep working after the upgrade only once their owner turns automation on again (one
+signature: `set_terms`). Until then the executor stops them with "turn automation on again to accept the updated terms".
+
+Tests:
+- Rust (`programs/ozran-trading-vault`): `fees_and_exit_floor` (math), and in `tests/cpmm.rs` against the real Raydium
+  CPMM binary: `fee_is_paid_from_the_budget_and_capped`, `fee_goes_only_to_the_configured_treasury`,
+  `self_exits_need_owner_terms_and_respect_the_floor`, `owner_closes_a_position_record`. All 11 CPMM tests pass.
+  Mutation check: removing the exit floor, the owner's fee ceiling, or the fee from the spend check makes a test fail.
+- LiteSVM with the built SBF binary (`tests/integration/trading-vault.svm.test.ts`, `VAULT_SO=…` before the upgrade):
+  terms required, fee ceiling, fee amounts to the treasury, self-exit off / floor not met / allowed, fee thief refused,
+  close position. It fails against the old deployed binary, as expected.
+- `tests/unit/vault-plan.test.ts` (account order, encoding, swap budget, exit floor) and
+  `tests/integration/vault-exits.db.test.ts` (stop reasons; automatic exit sells and says so; stale floor or refused
+  exit only notifies).
+
+Not done in stage C:
+- **Jupiter route (item 9).** Jupiter has no Devnet deployment, so it cannot be tested live there. The swap programs of
+  a config are fixed at creation: a Mainnet config would be created with Jupiter, and the existing fence and
+  after-swap checks apply unchanged. A Mainnet-fork test of Jupiter routes is still to be written before any audit.
+- Self-exits count as sells: they need sells turned on in the limits (and use the daily sell count). With buys only,
+  take-profit / stop-loss stay notifications.
+- Trailing stop: not implemented.
+- `Terms` is not closed with the vault (a few thousand lamports of rent stay; recreating the vault reuses it).

@@ -3,7 +3,10 @@ import "server-only";
 import { PublicKey } from "@solana/web3.js";
 import type { NetworkId } from "@/lib/env";
 import { rpc } from "@/lib/server/rpc";
-import { decodePosition, decodeVault, positionAddress, vaultDeployment, type PositionState, type VaultState } from "./program";
+import {
+  decodeFeeConfig, decodePosition, decodeTerms, decodeVault, feeConfigAddress, positionAddress, termsAddress, vaultDeployment,
+  type FeeConfigState, type PositionState, type TermsState, type VaultState,
+} from "./program";
 
 type Raw = { value: { owner: string; data: [string, string] } | null };
 async function programAccount(network: NetworkId, address: PublicKey) {
@@ -24,4 +27,20 @@ export async function loadPosition(network: NetworkId, vault: PublicKey, mint: P
   if (!d) return null;
   const b = await programAccount(network, positionAddress(d.programId, vault, mint));
   try { return b ? decodePosition(b) : null; } catch { return null; }
+}
+
+/** Stage C: the config's OZRAN fee (null until the admin has set it). */
+export async function loadFeeConfig(network: NetworkId, config: PublicKey): Promise<FeeConfigState | null> {
+  const d = vaultDeployment(network);
+  if (!d) return null;
+  const b = await programAccount(network, feeConfigAddress(d.programId, config));
+  try { return b ? decodeFeeConfig(b) : null; } catch { return null; }
+}
+
+/** Stage C: what the vault's owner accepted (null until they have signed it once). */
+export async function loadTerms(network: NetworkId, vault: PublicKey): Promise<TermsState | null> {
+  const d = vaultDeployment(network);
+  if (!d) return null;
+  const b = await programAccount(network, termsAddress(d.programId, vault));
+  try { return b ? decodeTerms(b) : null; } catch { return null; }
 }

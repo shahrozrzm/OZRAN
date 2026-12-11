@@ -31,14 +31,14 @@ import { buildSwapIxs, findSolPools, quoteExactIn } from "@/lib/solana/cpmm";
 import { SL_RANGE, TP_RANGE } from "@/lib/copy-trade/exits";
 import {
   DEFAULT_DAILY_SELLS, MAX_DAILY_BUY_LAMPORTS, RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol,
-  buildSetExecutor, buildSetPaused, buildSetPolicy, buildWithdraw, decodePosition, decodeVault, positionAddress, vaultContext,
-  type VaultState,
+  buildClosePosition, buildSetExecutor, buildSetPaused, buildSetPolicy, buildSetTerms, buildWithdraw, decodeFeeConfig, decodePosition,
+  decodeTerms, decodeVault, exitFloorBps, positionAddress, vaultContext, type FeeConfigState, type TermsState, type VaultState,
 } from "@/lib/vault/program";
 
 type Exec = { id: string; side: string; mint: string; lamports: string; status: "PENDING" | "SKIPPED" | "SENT" | "CONFIRMED" | "FAILED"; reason: string | null; signature: string | null };
 type Auto = { enabled: boolean; ownerWallet: string; lastRunAt: string | null; lastError: string | null; expiresAt: string | null; takeProfitBps: number | null; stopLossBps: number | null };
 type Resp = { status: { available: boolean; executor: string | null; vaultProgram: string | null }; vault: { automation: Auto | null; executions: Exec[]; leaders?: { leader: string; buys: number; sells: number; spentLamports: string; realisedLamports: string }[] } };
-type Holding = { mint: string; amount: bigint; decimals: number; cost: bigint | null };
+type Holding = { mint: string; amount: bigint; decimals: number; cost: bigint | null; payer: PublicKey | null };
 
 const sol = (v: string | bigint, locale: string) => Number(fromBaseUnits(v, 9)).toLocaleString(locale, { maximumFractionDigits: 4 });
 const TONE: Record<Exec["status"], "positive" | "negative" | "neutral" | "warning"> = { CONFIRMED: "positive", SENT: "warning", PENDING: "neutral", SKIPPED: "neutral", FAILED: "negative" };
@@ -67,6 +67,10 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
   const [vault, setVault] = useState<VaultState | null | undefined>(undefined);
   const [wsol, setWsol] = useState(0n);
   const [holdings, setHoldings] = useState<Holding[]>([]);
+  // Stage C: the config's OZRAN fee and what this vault's owner accepted (null = not set yet).
+  const [fee, setFee] = useState<FeeConfigState | null>(null);
+  const [terms, setTerms] = useState<TermsState | null>(null);
+  const [autoSell, setAutoSell] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [amount, setAmount] = useState("0.1");
   const [cap, setCap] = useState("0.5");
@@ -82,7 +86,11 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
 
   const reload = useCallback(async () => {
     if (!c) { setVault(undefined); return; }
-    const info = await connection.getAccountInfo(c.vault, "confirmed");
+    const [info, feeInfo, termsInfo] = await connection.getMultipleAccountsInfo([c.vault, c.feeConfig, c.terms], "confirmed");
+    setFee(feeInfo ? decodeFeeConfig(Uint8Array.from(feeInfo.data)) : null);
+    const tm = termsInfo ? decodeTerms(Uint8Array.from(termsInfo.data)) : null;
+    setTerms(tm);
+    setAutoSell((tm?.exitFloorBps ?? 0) > 0);
     if (!info) { setVault(null); setWsol(0n); setHoldings([]); return; }
     setVault(decodeVault(Uint8Array.from(info.data)));
     const toks = await connection.getParsedTokenAccountsByOwner(c.vault, { programId: TOKEN_PROGRAM_ID }, "confirmed");
@@ -94,7 +102,8 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
       if (i.mint === NATIVE_MINT.toBase58()) { w = n; continue; }
       if (n === 0n) continue;
       const p = await connection.getAccountInfo(positionAddress(c.programId, c.vault, new PublicKey(i.mint)), "confirmed");
-      hs.push({ mint: i.mint, amount: n, decimals: i.tokenAmount.decimals, cost: p ? decodePosition(Uint8Array.from(p.data)).cost : null });
+      const pos = p ? decodePosition(Uint8Array.from(p.data)) : null;
+      hs.push({ mint: i.mint, amount: n, decimals: i.tokenAmount.decimals, cost: pos?.cost ?? null, payer: pos?.payer ?? null });
     }
     setWsol(w);
     setHoldings(hs);
@@ -137,14 +146,22 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
     return () => clearTimeout(id);
   }, [auto]);
   const tpBps = pctToBps(tp, TP_RANGE), slBps = pctToBps(sl, SL_RANGE);
+  // The floor the program will enforce for self-exits: derived from the levels, 0 when automatic selling is off.
+  const wantFloor = autoSell && typeof tpBps !== "undefined" && typeof slBps !== "undefined" ? exitFloorBps(tpBps, slBps) : 0;
   const saveExits = async () => {
     setBusy("exits");
     try {
       await api("/api/copy-trade/automation", { method: "PATCH", json: { network, takeProfitBps: tpBps, stopLossBps: slBps } });
       exitsLoaded.current = `${tpBps}:${slBps}`;
-      toast.success(t("exitsSaved"));
       res.refresh();
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error((e as Error).message); setBusy(null); return; }
+    // A changed self-exit floor needs the owner's signature (the fee ceiling they accepted stays as it is).
+    if (owner && c && terms && terms.exitFloorBps !== wantFloor) {
+      await run("exits", () => [buildSetTerms(c, owner, terms.maxFeeBps, wantFloor)]);
+      return;
+    }
+    toast.success(t("exitsSaved"));
+    setBusy(null);
   };
   /**
    * One-click sell (option b): move the tokens from the vault to the owner's wallet and sell them for SOL in the same
@@ -167,6 +184,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
   const executor = st?.executor ? new PublicKey(st.executor) : null;
   const lam = (v: string) => parseAmount(v, 9) ?? 0n;
   const capL = lam(cap), perL = lam(perTrade), spd = Number(sellsPerDay), floor = Number(floorPct);
+  const feePct = fee ? String(fee.feeBps / 100) : "—";
   const formErr = capL <= 0n ? "capZero" : capL > MAX_DAILY_BUY_LAMPORTS ? "capTooHigh" : perL <= 0n || perL > capL ? "perTrade"
     : sells && (!Number.isInteger(spd) || spd < 1 || spd > 50) ? "sellsPerDay" : !Number.isFinite(floor) || floor < 0 || floor > 100 ? "floor" : null;
   const authorised = !!(vault && executor && vault.executor.equals(executor));
@@ -183,7 +201,12 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
       maxBuy: perL, dailyBuyCap: capL, dailySellCount: sells ? spd : 0, allowSells: sells,
       expiresAt: nowSec + BigInt(days) * 86_400n, sellFloorBps: Math.round(floor * 100), mintRules: RULE_NO_FREEZE_AUTHORITY | RULE_NO_MINT_AUTHORITY,
     };
-    return [buildSetPolicy(c!, owner!, policy), ...(authorised ? [] : [buildSetExecutor(c!, owner!, executor!)]), ...(vault?.paused ? [buildSetPaused(c!, owner!, false)] : [])];
+    // Stage C: accept exactly the fee shown (a later rise stops automation until accepted again); keep the self-exit floor.
+    const keepFloor = terms?.exitFloorBps ?? 0;
+    return [
+      buildSetPolicy(c!, owner!, policy), ...(authorised ? [] : [buildSetExecutor(c!, owner!, executor!)]), ...(vault?.paused ? [buildSetPaused(c!, owner!, false)] : []),
+      buildSetTerms(c!, owner!, fee!.feeBps, keepFloor),
+    ];
   };
   const withdrawSol = (n: bigint) => {
     const ownerWsol = getAssociatedTokenAddressSync(NATIVE_MINT, owner!);
@@ -224,6 +247,8 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
               <dt className="text-fg-muted">{t("floor")}</dt><dd className="text-end">{vault.policy.sellFloorBps ? `${vault.policy.sellFloorBps / 100}%` : t("floorOff")}</dd>
               <dt className="text-fg-muted">{ta("until")}</dt><dd className="text-end">{new Date(Number(vault.policy.expiresAt) * 1000).toLocaleString(locale)}</dd>
             </>}
+            <dt className="text-fg-muted">{t("fee")}</dt><dd className="text-end" data-testid="vault-fee">{fee ? t("feeValue", { pct: feePct }) : "—"}</dd>
+            {terms && <><dt className="text-fg-muted">{t("autoSellRow")}</dt><dd className="text-end">{terms.exitFloorBps > 0 ? t("autoSellOn", { pct: terms.exitFloorBps / 100 }) : t("autoSellOff")}</dd></>}
             {vault.paused && <><dt className="text-fg-muted">{t("state")}</dt><dd className="text-end">{t("paused")}</dd></>}
             {auto && <><dt className="text-fg-muted">{ta("lastRun")}</dt><dd className="text-end">{auto.lastRunAt ? new Date(auto.lastRunAt).toLocaleString(locale) : "—"}</dd></>}
           </dl>
@@ -252,7 +277,9 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
               </div>
               {sells && <p className="text-xs text-fg-muted">{t("floorNote")}</p>}
               {formErr && <p className="text-xs text-negative">{formErr === "sellsPerDay" || formErr === "floor" ? t(`err.${formErr}`) : ta(`err.${formErr}`)}</p>}
-              <Button disabled={!!busy || !!formErr || !executor} onClick={() => { if (elsewhere && !window.confirm(t("moveConfirm", { wallet: shortAddress(auto!.ownerWallet) }))) return; void run("on", turnOn, enable); }} data-testid="vault-turn-on">
+              {!fee && <Notice tone="warning">{t("feeMissing")}</Notice>}
+              {fee && <p className="text-xs text-fg-muted" data-testid="vault-fee-note">{t("feeNote", { pct: feePct })}</p>}
+              <Button disabled={!!busy || !!formErr || !executor || !fee} onClick={() => { if (elsewhere && !window.confirm(t("moveConfirm", { wallet: shortAddress(auto!.ownerWallet) }))) return; void run("on", turnOn, enable); }} data-testid="vault-turn-on">
                 {busy === "on" && <Loader2 className="animate-spin" />} {ta("turnOn")}
               </Button>
               <p className="text-xs text-fg-muted">{t("turnOnNote", { executor: executor ? shortAddress(executor.toBase58()) : "—" })}</p>
@@ -273,6 +300,12 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
                 <Field label={t("slLabel")} className="w-32"><Input inputMode="decimal" placeholder={t("off")} value={sl} onChange={(e) => setSl(e.target.value)} /></Field>
                 <Button variant="secondary" disabled={!!busy || tpBps === undefined || slBps === undefined} onClick={saveExits}>{busy === "exits" && <Loader2 className="animate-spin" />} {t("exitsSave")}</Button>
               </div>
+              {terms && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" className="mt-1" checked={autoSell} onChange={(e) => setAutoSell(e.target.checked)} data-testid="vault-auto-sell" />
+                  <span>{t("autoSell")}<span className="block text-xs text-fg-muted">{t("autoSellNote")}</span></span>
+                </label>
+              )}
               {(tpBps === undefined || slBps === undefined) && <p className="text-xs text-negative">{t("exitsRange")}</p>}
             </div>
           )}
@@ -291,6 +324,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
                     <span className="flex gap-2">
                       {network === "devnet" && <Button size="sm" disabled={!!busy} onClick={() => sellNow(h)} data-testid="vault-sell-now">{busy === `sell-${h.mint}` && <Loader2 className="animate-spin" />} {t("sellNow")}</Button>}
                       <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`tok-${h.mint}`, () => buildWithdraw(c!, owner, new PublicKey(h.mint), h.amount))}>{ta("moveToWallet")}</Button>
+                      {h.payer && <Button size="sm" variant="ghost" disabled={!!busy} data-testid="vault-release" onClick={() => { if (window.confirm(t("releaseConfirm"))) void run(`rel-${h.mint}`, () => [buildClosePosition(c!, owner, new PublicKey(h.mint), h.payer!)]); }}>{t("release")}</Button>}
                     </span>
                   </li>
                 ))}

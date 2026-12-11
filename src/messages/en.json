@@ -369,6 +369,14 @@
     "copyStopLoss": {
       "title": "Stop-loss reached",
       "body": "{tokenAddress} is now worth about {value} SOL ({pct}%) against {cost} SOL it cost. Tap to sell."
+    },
+    "copyTakeProfitSold": {
+      "title": "Take-profit: sold",
+      "body": "The bot sold {tokenAddress} for about {value} SOL ({pct}%) against {cost} SOL it cost."
+    },
+    "copyStopLossSold": {
+      "title": "Stop-loss: sold",
+      "body": "The bot sold {tokenAddress} for about {value} SOL ({pct}%) against {cost} SOL it cost."
     }
   },
   "search": {
@@ -3240,7 +3248,7 @@
       "leaderTrades": "{buys} buys · {sells} sells",
       "leaderSpent": "spent {sol} SOL",
       "exits": "Take-profit and stop-loss alerts",
-      "exitsNote": "OZRAN checks your positions every few minutes and notifies you once when a position is up or down by this much against what it cost. Nothing is sold automatically: you sell with one tap and one signature. Leave a box empty to turn that alert off.",
+      "exitsNote": "OZRAN checks your positions every few minutes. When a position is up or down by this much against what it cost, you get a notification once. Leave a box empty to turn that level off.",
       "tpLabel": "Take profit (+%)",
       "slLabel": "Stop loss (−%)",
       "off": "Off",
@@ -3251,7 +3259,18 @@
       "sellConfirm": "Sell {amount} tokens for about {sol} SOL (at least {min} SOL)? Your wallet will ask you to sign one transaction: it moves the tokens from the vault to your wallet and sells them.",
       "noPool": "No pool with enough liquidity was found for this token.",
       "elsewhere": "The bot is running for the vault of wallet {wallet}, not the wallet connected now. Switch your wallet to {wallet} to manage it.",
-      "moveConfirm": "The bot runs for the vault of {wallet}. Turning it on here moves it to this wallet's vault, and {wallet}'s vault is no longer traded. Continue?"
+      "moveConfirm": "The bot runs for the vault of {wallet}. Turning it on here moves it to this wallet's vault, and {wallet}'s vault is no longer traded. Continue?",
+      "fee": "OZRAN fee on automated trades",
+      "feeValue": "{pct}% (on-chain ceiling 1%)",
+      "feeMissing": "The OZRAN fee is not set up on this network yet, so automation cannot be turned on.",
+      "feeNote": "Turning on also accepts the OZRAN fee of {pct}% per automated trade, taken in the same transaction. The program never lets it exceed 1%, and if OZRAN raises it above what you accepted, automation stops until you accept again.",
+      "autoSell": "Sell automatically at these levels",
+      "autoSellNote": "When on, the bot sells the whole position itself when a level is reached. The program refuses any such sale that returns less than your stop-loss level (or your take-profit level if no stop-loss is set). Saving signs this once with your wallet.",
+      "autoSellOn": "Automatic, floor {pct}% of cost",
+      "autoSellOff": "Notify only",
+      "autoSellRow": "Take-profit / stop-loss",
+      "release": "Stop managing",
+      "releaseConfirm": "The bot will no longer sell this token. The tokens stay in your vault. Continue?"
     }
   },
   "alerts": {
