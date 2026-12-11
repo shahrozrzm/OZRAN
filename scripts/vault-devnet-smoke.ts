@@ -6,6 +6,9 @@
  *  2. As vault OWNER it creates (or reuses) its trading vault, deposits 0.05 SOL, signs limits and authorises a
  *     throwaway EXECUTOR key generated in this run (never stored).
  *  3. The executor buys 0.02 SOL of the token through the program, then sells 100% of the position.
+ *  3b. Stage C self-exit: the executor buys again, the owner signs a take-profit floor (+10 %) in Terms, an exit before
+ *      the price moves is refused on chain (FloorNotMet), the price rises (an outside buyer in the pool), and the
+ *      executor's execute_exit sells the whole position at or above the floor.
  *  4. The owner revokes the executor and withdraws the vault's SOL.
  * Every step uses the same builders the app and server use (src/lib/vault/program.ts) and prints its signature.
  * Usage: npx tsx scripts/vault-devnet-smoke.ts <devnetRpcUrl> <ownerKeypairFile>
@@ -20,9 +23,9 @@ import {
 } from "@solana/spl-token";
 import { CPMM, buildCreatePoolIxs, buildSwapIxs, decodePool, loadPoolState, pickCreateConfig, quoteExactIn } from "../src/lib/solana/cpmm";
 import {
-  MAX_FEE_BPS, RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol, buildExecuteBuy, buildExecuteSell, buildSetExecutor,
+  MAX_FEE_BPS, RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol, buildExecuteBuy, buildExecuteExit, buildExecuteSell, buildSetExecutor,
   buildSetPolicy, buildSetTerms, buildWithdraw, decodeFeeConfig, decodePosition, decodeVault, feeOf, positionAddress, signalId, swapBudget,
-  treasuryWsol, vaultAta, vaultContext,
+  exitFloorBps, treasuryWsol, vaultAta, vaultContext,
 } from "../src/lib/vault/program";
 import { sellAmount } from "../src/lib/vault/plan";
 
@@ -115,6 +118,48 @@ async function main() {
   console.log(`  treasury WSOL ${tw0} -> ${await tokens(tw)} (buy and sell fees)`);
   if (await connection.getAccountInfo(positionAddress(c.programId, c.vault, mint.publicKey), "confirmed")) throw new Error("position still open");
   console.log(`  vault WSOL ${wsol1} -> ${wsol2} (+${wsol2 - wsol1}, min ${qs.minOut}); position closed`);
+  // 3b. Take-profit self-exit (stage C).
+  const tpBps = 1_000;
+  const floorBps = exitFloorBps(tpBps, null);
+  s = await state();
+  const qb2 = quoteExactIn(s, "buy", swapIn, 100)!;
+  await step("executor BUY 0.02 SOL again (for the self-exit)", [
+    buildExecuteBuy({ c, executor: executor.publicKey, mint: mint.publicKey, signal: await signalId(`smoke-buy2-${now}`), signalTs: BigInt(Math.floor(Date.now() / 1000)), amountIn: SOL / 50n, minOut: qb2.minOut, swapProgram: CPMM.devnet.programId, treasury: fee.treasury, ...route(s, "buy", swapIn, qb2.minOut) }),
+  ], [executor]);
+  await step(`owner signs take-profit +${tpBps / 100} % (Terms exit floor ${floorBps} bps)`, [buildSetTerms(c, owner.publicKey, MAX_FEE_BPS, floorBps)], [owner]);
+  const pos2 = decodePosition((await connection.getAccountInfo(positionAddress(c.programId, c.vault, mint.publicKey), "confirmed"))!.data);
+  const held = await tokens(out);
+  const exitIx = async (tag: string, minNet: bigint) => {
+    const st = await state();
+    const q = quoteExactIn(st, "sell", held, 100)!;
+    return { q, ix: buildExecuteExit({ c, executor: executor.publicKey, mint: mint.publicKey, signal: await signalId(`smoke-${tag}-${now}`), signalTs: BigInt(Math.floor(Date.now() / 1000)), shareBps: 10_000, minOut: minNet, positionPayer: pos2.payer, swapProgram: CPMM.devnet.programId, treasury: fee.treasury, ...route(st, "sell", held, q.minOut) }) };
+  };
+  // Before the price moves: an exit (with min_out 1, so only the Terms floor can stop it) must be refused.
+  const early = await exitIx("exit-early", 1n);
+  const tx = new Transaction().add(early.ix);
+  tx.feePayer = executor.publicKey;
+  tx.recentBlockhash = (await connection.getLatestBlockhash("confirmed")).blockhash;
+  tx.sign(executor);
+  const sim = await connection.simulateTransaction(tx);
+  const simLogs = (sim.value.logs ?? []).join("\n");
+  if (!sim.value.err || !/FloorNotMet/.test(simLogs)) throw new Error(`early exit was not refused with FloorNotMet:\n${simLogs}`);
+  console.log(`  exit before the price moved: refused on chain (FloorNotMet); cost ${pos2.cost}, floor ${(pos2.cost * BigInt(floorBps)) / 10_000n}, would get ~${early.q.out - feeOf(early.q.out, fee.feeBps)}`);
+  // The price rises: the owner, outside the vault, buys 0.15 SOL of the token straight from the pool.
+  s = await state();
+  const pump = quoteExactIn(s, "buy", (15n * SOL) / 100n, 500)!;
+  await step("outside buyer pushes the price up (0.15 SOL, not the vault)", buildSwapIxs({ owner: owner.publicKey, state: s, side: "buy", amountIn: (15n * SOL) / 100n, minOut: pump.minOut }), [owner]);
+  const late = await exitIx("exit-tp", 1n);
+  const net = late.q.minOut - feeOf(late.q.minOut, fee.feeBps);
+  const lateIx = (await exitIx("exit-tp", net)).ix;
+  const wsol3 = await tokens(c.wsolAta);
+  await step("executor EXIT (take-profit reached)", [lateIx], [executor]);
+  const gained = (await tokens(c.wsolAta)) - wsol3;
+  const floor = (pos2.cost * BigInt(floorBps)) / 10_000n;
+  if (gained < floor || (await tokens(out)) !== 0n) throw new Error(`exit did not settle at or above the floor: got ${gained}, floor ${floor}`);
+  if (await connection.getAccountInfo(positionAddress(c.programId, c.vault, mint.publicKey), "confirmed")) throw new Error("position still open after the exit");
+  console.log(`  exit: vault +${gained} lamports net of fee (floor ${floor}, cost ${pos2.cost}); position closed`);
+  await step("owner turns self-exits off again (Terms exit floor 0)", [buildSetTerms(c, owner.publicKey, MAX_FEE_BPS, 0)], [owner]);
+
   const v = decodeVault((await connection.getAccountInfo(c.vault, "confirmed"))!.data);
   console.log(`  vault state: executions ${v.executions}, bought today ${v.boughtToday}, sells today ${v.sellsToday}, open positions ${v.openPositions}`);
 
@@ -122,7 +167,7 @@ async function main() {
   const ownerWsol = getAssociatedTokenAddressSync(NATIVE_MINT, owner.publicKey);
   await step("owner revoke + withdraw all SOL", [
     buildSetExecutor(c, owner.publicKey, PublicKey.default),
-    ...buildWithdraw(c, owner.publicKey, NATIVE_MINT, wsol2),
+    ...buildWithdraw(c, owner.publicKey, NATIVE_MINT, await tokens(c.wsolAta)),
     createCloseAccountInstruction(ownerWsol, owner.publicKey, owner.publicKey),
   ], [owner]);
   const left = await connection.getBalance(executor.publicKey, "confirmed");
