@@ -3249,7 +3249,9 @@
       "exitsRange": "止盈：1 至 1000%。止损：1 至 95%。",
       "sellNow": "立即卖出",
       "sellConfirm": "以约 {sol} SOL（至少 {min} SOL）卖出 {amount} 个代币？钱包会请您签名一笔交易：把代币从金库转到您的钱包并卖出。",
-      "noPool": "未找到该代币流动性足够的池子。"
+      "noPool": "未找到该代币流动性足够的池子。",
+      "elsewhere": "机器人正在为钱包 {wallet} 的金库运行，而不是当前连接的钱包。请切换到 {wallet} 进行管理。",
+      "moveConfirm": "机器人正在为 {wallet} 的金库运行。在此开启会将其转到此钱包的金库，并不再为 {wallet} 交易。继续吗？"
     }
   },
   "alerts": {

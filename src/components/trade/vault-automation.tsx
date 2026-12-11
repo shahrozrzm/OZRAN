@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { runsElsewhere } from "@/lib/copy-trade/vault-owner";
 import { PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import { NATIVE_MINT, TOKEN_PROGRAM_ID, createCloseAccountInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
@@ -35,7 +36,7 @@ import {
 } from "@/lib/vault/program";
 
 type Exec = { id: string; side: string; mint: string; lamports: string; status: "PENDING" | "SKIPPED" | "SENT" | "CONFIRMED" | "FAILED"; reason: string | null; signature: string | null };
-type Auto = { enabled: boolean; lastRunAt: string | null; lastError: string | null; expiresAt: string | null; takeProfitBps: number | null; stopLossBps: number | null };
+type Auto = { enabled: boolean; ownerWallet: string; lastRunAt: string | null; lastError: string | null; expiresAt: string | null; takeProfitBps: number | null; stopLossBps: number | null };
 type Resp = { status: { available: boolean; executor: string | null; vaultProgram: string | null }; vault: { automation: Auto | null; executions: Exec[]; leaders?: { leader: string; buys: number; sells: number; spentLamports: string; realisedLamports: string }[] } };
 type Holding = { mint: string; amount: bigint; decimals: number; cost: bigint | null };
 
@@ -169,7 +170,10 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
   const formErr = capL <= 0n ? "capZero" : capL > MAX_DAILY_BUY_LAMPORTS ? "capTooHigh" : perL <= 0n || perL > capL ? "perTrade"
     : sells && (!Number.isInteger(spd) || spd < 1 || spd > 50) ? "sellsPerDay" : !Number.isFinite(floor) || floor < 0 || floor > 100 ? "floor" : null;
   const authorised = !!(vault && executor && vault.executor.equals(executor));
-  const running = !!(auto?.enabled && authorised && !vault?.paused);
+  // One vault automation per account: it runs the vault of the wallet that turned it on. Another connected wallet sees
+  // its own vault here, so say which wallet the bot runs for, and ask before moving it.
+  const elsewhere = runsElsewhere(auto, owner?.toBase58() ?? null);
+  const running = !!(auto?.enabled && authorised && !vault?.paused && !elsewhere);
 
   const enable = () => api("/api/copy-trade/automation", { method: "POST", json: { kind: "vault", network, ownerWallet: owner!.toBase58(), days } });
   const disable = () => api(`/api/copy-trade/automation?network=${network}&kind=vault`, { method: "DELETE" });
@@ -201,6 +205,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
       </div>
       <Notice tone="signal" className="mb-2">{t("explain")}</Notice>
       <Notice tone="warning" icon={<TriangleAlert className="size-4" />} className="mb-3">{t("risk")}</Notice>
+      {elsewhere && <div data-testid="vault-elsewhere"><Notice tone="warning" className="mb-3">{t("elsewhere", { wallet: shortAddress(auto!.ownerWallet) })}</Notice></div>}
 
       {!st.available ? <Notice tone="warning">{ta("unavailable")}</Notice> : !owner ? <WalletButton /> : vault === undefined ? <Loader2 className="size-4 animate-spin" /> : vault === null ? (
         <Button disabled={!!busy} onClick={() => run("create", () => [buildCreateVault(c!, owner)])} data-testid="vault-create">
@@ -247,7 +252,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
               </div>
               {sells && <p className="text-xs text-fg-muted">{t("floorNote")}</p>}
               {formErr && <p className="text-xs text-negative">{formErr === "sellsPerDay" || formErr === "floor" ? t(`err.${formErr}`) : ta(`err.${formErr}`)}</p>}
-              <Button disabled={!!busy || !!formErr || !executor} onClick={() => run("on", turnOn, enable)} data-testid="vault-turn-on">
+              <Button disabled={!!busy || !!formErr || !executor} onClick={() => { if (elsewhere && !window.confirm(t("moveConfirm", { wallet: shortAddress(auto!.ownerWallet) }))) return; void run("on", turnOn, enable); }} data-testid="vault-turn-on">
                 {busy === "on" && <Loader2 className="animate-spin" />} {ta("turnOn")}
               </Button>
               <p className="text-xs text-fg-muted">{t("turnOnNote", { executor: executor ? shortAddress(executor.toBase58()) : "—" })}</p>

@@ -310,3 +310,16 @@ Tests: `tests/unit/copy-exits.test.ts` (3), `tests/integration/vault-exits.db.te
 sell link, stop-loss with the 5-minute pause, off / not held, PATCH ranges + 404 + audit). Mutation check: removing
 the once-only rule, the 5-minute pause or the "both off" guard makes a test fail. Removing the "nothing held" guard
 does not, because a zero holding has zero cost and `exitAlert` already ignores it.
+
+### Stage A done; production executor on for Devnet (2026-12-10)
+
+- The owner set `COPY_AUTOMATION_NETWORKS=devnet` and `SWIG_EXECUTOR_KEY`; `/api/status` shows the executor as
+  operational. `SWIG_EXECUTOR_KEY` now also accepts the base58 form wallets export, and `/api/status` reports a key
+  that does not parse as "down" instead of hiding the check.
+- Live evidence on Devnet (`docs/EVIDENCE.md`): one buy skipped by the price-impact screen, one buy copied, one sell
+  copied with the same share. Take-profit / stop-loss alerts are covered by tests only; **not yet run live**.
+- Found in the owner test and fixed: turning the bot on while the wallet extension was on another account silently
+  moved the account's single vault automation to that account's vault, and the card showed "running" for a vault the
+  bot did not trade. The card now shows which wallet the bot runs for, does not show "running" for another wallet's
+  vault, and asks before moving it (`src/lib/copy-trade/vault-owner.ts`, `tests/unit/vault-elsewhere.test.ts`).
+- Next: stage C (program changes), only with the owner's approval.

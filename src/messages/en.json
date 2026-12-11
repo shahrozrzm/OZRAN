@@ -3249,7 +3249,9 @@
       "exitsRange": "Take profit: 1 to 1000 %. Stop loss: 1 to 95 %.",
       "sellNow": "Sell now",
       "sellConfirm": "Sell {amount} tokens for about {sol} SOL (at least {min} SOL)? Your wallet will ask you to sign one transaction: it moves the tokens from the vault to your wallet and sells them.",
-      "noPool": "No pool with enough liquidity was found for this token."
+      "noPool": "No pool with enough liquidity was found for this token.",
+      "elsewhere": "The bot is running for the vault of wallet {wallet}, not the wallet connected now. Switch your wallet to {wallet} to manage it.",
+      "moveConfirm": "The bot runs for the vault of {wallet}. Turning it on here moves it to this wallet's vault, and {wallet}'s vault is no longer traded. Continue?"
     }
   },
   "alerts": {

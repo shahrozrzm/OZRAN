@@ -3249,7 +3249,9 @@
       "exitsRange": "Toma de ganancias: 1 a 1000 %. Stop loss: 1 a 95 %.",
       "sellNow": "Vender ahora",
       "sellConfirm": "¿Vender {amount} tokens por unos {sol} SOL (al menos {min} SOL)? Tu billetera te pedirá firmar una transacción: mueve los tokens de la bóveda a tu billetera y los vende.",
-      "noPool": "No se encontró un pool con suficiente liquidez para este token."
+      "noPool": "No se encontró un pool con suficiente liquidez para este token.",
+      "elsewhere": "El bot está activo para la bóveda de la billetera {wallet}, no de la conectada ahora. Cambia a {wallet} para gestionarlo.",
+      "moveConfirm": "El bot opera la bóveda de {wallet}. Activarlo aquí lo pasa a la bóveda de esta billetera y deja de operar para {wallet}. ¿Continuar?"
     }
   },
   "alerts": {

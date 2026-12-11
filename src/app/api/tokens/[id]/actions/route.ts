@@ -1,3 +1,4 @@
+import { ownTokenWhere } from "@/lib/server/token-ref";
 import { z } from "zod";
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
@@ -20,7 +21,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
     z.object({ action: z.literal("mint_more"), signature: zSignature, amount: z.string().regex(/^[1-9]\d{0,19}$/) }),
   ]));
   const { action, signature } = body;
-  const token = await db.token.findFirst({ where: { id, creatorId: user.id } });
+  const token = await db.token.findFirst({ where: ownTokenWhere(id, user.id) });
   if (!token) throw Errors.notFound("Token");
 
   // One record per signature: a confirmed transaction (or one recorded for another user, token or action) is never

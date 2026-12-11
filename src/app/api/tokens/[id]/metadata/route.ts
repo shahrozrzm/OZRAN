@@ -1,3 +1,4 @@
+import { ownTokenWhere } from "@/lib/server/token-ref";
 import { z } from "zod";
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
@@ -19,7 +20,7 @@ export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { pa
     image: z.string().trim().max(300).refine((u) => u === "" || /^https:\/\//.test(u) || /^\/api\/uploads\/[a-f0-9]{32}\.(png|jpg|webp|gif)$/.test(u), "Invalid image").optional(),
     website: zOptUrl, twitter: zOptUrl, telegram: zOptUrl, discord: zOptUrl,
   }));
-  const token = await db.token.findFirst({ where: { id, creatorId: user.id }, include: { metadata: true } });
+  const token = await db.token.findFirst({ where: ownTokenWhere(id, user.id), include: { metadata: true } });
   if (!token?.metadata) throw Errors.notFound("Token");
   const state = await readMintState(token.network, token.mint, token.program);
   // Only the real metadata update authority counts. For Token-2022 the metadata-pointer authority alone is not enough:
