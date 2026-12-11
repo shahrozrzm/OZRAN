@@ -28,7 +28,6 @@ describe.skipIf(!url)("copy-trading block-list API", async () => {
   who.id = user.id;
   afterAll(async () => {
     await db.copyBlock.deleteMany({ where: { createdById: user.id } });
-    await db.auditLog.deleteMany({ where: { actorId: user.id } });
     await db.user.delete({ where: { id: user.id } });
   });
   const post = (body: object) => list.POST(new NextRequest("http://localhost/api/admin/copy-blocks", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }), { params: Promise.resolve({}) });

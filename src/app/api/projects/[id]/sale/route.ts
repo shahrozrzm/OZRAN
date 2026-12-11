@@ -7,6 +7,7 @@ import { loadProject } from "@/lib/server/projects";
 import { programDeployed, readSale } from "@/lib/server/launchpad-sale";
 import { LAUNCHPAD_MAINNET_ENABLED, LAUNCHPAD_PROGRAM_ID, salePhase, serializeSale } from "@/lib/launchpad/program";
 import { zAddress } from "@/lib/server/validators";
+import { assertNotPaused } from "@/lib/ops/emergency";
 
 type Ctx = { params: Promise<{ id: string }> };
 const STATUS = { upcoming: "SCHEDULED", live: "LIVE", soldOut: "LIVE", succeeded: "ENDED", failed: "ENDED", cancelled: "CANCELLED", finalized: "FINALIZED" } as const;
@@ -38,6 +39,7 @@ export const GET = route<Ctx>(async (_req, { params }) => {
  * the server reads the account and checks program, creator (one of the owner's verified wallets), token and quote mint.
  */
 export const POST = route<Ctx>(async (req, { params }) => {
+  await assertNotPaused("launchpadNew");
   const { project, ctx } = await loadProject((await params).id, { forEdit: true });
   const { saleAccount } = await parseJson(req, z.object({ saleAccount: zAddress }));
   if (project.status !== "APPROVED") throw Errors.badRequest("Only approved projects can open a sale");

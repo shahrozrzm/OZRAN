@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker entry: the OpenNext app, plus two scheduled jobs: price alerts every 5 minutes, and automated
+ * Cloudflare Worker entry: the OpenNext app, plus scheduled jobs: price alerts and the monitor every 5 minutes, and automated
  * copy-trading buys every minute (off unless COPY_AUTOMATION_NETWORKS and SWIG_EXECUTOR_KEY are set; never on mainnet).
  * The job calls the app's own /api/cron/* routes in-process (no network hop) with a key derived from SESSION_SECRET,
  * so nobody else can trigger them.
@@ -22,7 +22,7 @@ export default {
     const base = env.APP_URL || "https://localhost";
     const key = await cronKey(env.SESSION_SECRET);
     // "*/5 * * * *" runs price alerts; "* * * * *" runs the copy-trading executor (see wrangler.jsonc).
-    for (const job of event.cron === "*/5 * * * *" ? ["price-alerts"] : ["copy-automation"]) {
+    for (const job of event.cron === "*/5 * * * *" ? ["price-alerts", "monitor"] : ["copy-automation"]) {
       const req = new Request(`${base}/api/cron/${job}`, { method: "POST", headers: { "x-ozran-cron": key } });
       ctx.waitUntil(
         handler.fetch(req, env, ctx).then(async (r: Response) => console.log(`[cron] ${job}`, r.status, (await r.text()).slice(0, 200))),

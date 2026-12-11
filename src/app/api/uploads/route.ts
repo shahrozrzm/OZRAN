@@ -4,6 +4,7 @@ import { requireActiveUser } from "@/lib/server/session";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { audit } from "@/lib/server/audit";
 import { UPLOAD_TYPES, uploadStore } from "@/lib/server/storage";
+import { assertNotPaused } from "@/lib/ops/emergency";
 
 const MAX = 2 * 1024 * 1024;
 
@@ -17,6 +18,7 @@ function sniff(b: Buffer): "png" | "jpg" | "webp" | "gif" | null {
 }
 
 export const POST = route(async (req) => {
+  await assertNotPaused("uploads");
   const { user } = await requireActiveUser();
   await enforceRateLimit(`upload:${user.id}`, 30, 60 * 60_000);
   const len = Number(req.headers.get("content-length") ?? 0);

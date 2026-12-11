@@ -2099,7 +2099,8 @@
       "audit": "审计日志",
       "revenue": "收入",
       "errors": "错误",
-      "copyBlocks": "跟单屏蔽列表"
+      "copyBlocks": "跟单屏蔽列表",
+      "ops": "监控"
     },
     "exportCsv": "导出 CSV",
     "pageOf": "第 {page} 页，共 {pages} 页",
@@ -2332,6 +2333,60 @@
       "remove": "移除",
       "confirmRemove": "将 {value} 从屏蔽列表移除？",
       "none": "屏蔽列表为空"
+    },
+    "ops": {
+      "emergencyTitle": "紧急开关",
+      "emergencyNote": "这些开关只会停止 OZRAN 网站和 API 上的新活动。它们绝不会转移、冻结或没收用户资金。提现和退款始终可用。",
+      "onchainNote": "链上暂停是独立的：每个销售的守护者可以暂停该销售，交易金库管理员可以暂停所有执行。参见 docs/INCIDENT_RESPONSE.md。",
+      "switch": {
+        "tokenCreation": "代币创建",
+        "launchpadNew": "新的发射台销售",
+        "launchpadContribute": "发射台认购",
+        "trading": "交易（兑换、限价、定投、池）",
+        "copyAutomation": "跟单自动化",
+        "uploads": "文件上传"
+      },
+      "paused": "已暂停",
+      "active": "运行中",
+      "running": "正常运行",
+      "pausedSince": "自 {date} 暂停 — {reason}",
+      "pause": "暂停",
+      "resume": "恢复",
+      "pausedToast": "开关已打开",
+      "resumedToast": "开关已关闭",
+      "confirmPause": "暂停{name}？",
+      "confirmResume": "恢复{name}？",
+      "confirmPauseDesc": "在恢复之前，此类新活动将被拒绝。此操作会记入审计日志并作为严重警报发送。",
+      "confirmResumeDesc": "此类活动将再次被允许。此操作会记入审计日志。",
+      "reason": "原因",
+      "reasonPlaceholder": "为什么暂停？（至少 5 个字符）",
+      "cancel": "取消",
+      "status": {
+        "open": "未处理",
+        "acknowledged": "已确认",
+        "resolved": "已解决"
+      },
+      "severity": {
+        "info": "信息",
+        "warning": "警告",
+        "critical": "严重"
+      },
+      "channels": "Telegram：{telegram} · 邮件：{email}",
+      "on": "开",
+      "off": "关",
+      "test": "发送测试警报",
+      "testSent": "测试警报已发送",
+      "testNotSent": "没有渠道送达测试警报。请检查 Telegram 和邮件设置。",
+      "noChannels": "未配置任何警报渠道。警报会记录在这里，但不会通知任何人。请设置 TELEGRAM_BOT_TOKEN 和 TELEGRAM_CHAT_ID，或 RESEND_API_KEY 和 ADMIN_EMAILS。",
+      "verifyChain": "校验审计日志",
+      "chainOk": "审计日志完整：{n} 条记录，哈希链已校验。",
+      "chainBroken": "审计日志哈希链在第 #{seq} 条断开：{reason}",
+      "none": "这里没有警报",
+      "times": "{n}×",
+      "lastSeen": "最近 {date}",
+      "ack": "确认",
+      "resolve": "解决",
+      "reopen": "重新打开"
     }
   },
   "analytics": {
@@ -3813,5 +3868,8 @@
       "priceMismatch": "资金池开盘价为每个代币 {poolPrice} SOL，与初始价格不符。",
       "zeroPrice": "价格必须大于 0。"
     }
+  },
+  "emergency": {
+    "notice": "已被 OZRAN 运营人员临时暂停。提现和退款不受影响。"
   }
 }

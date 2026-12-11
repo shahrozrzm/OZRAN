@@ -2099,7 +2099,8 @@
       "audit": "Audit log",
       "revenue": "Revenue",
       "errors": "Errors",
-      "copyBlocks": "Copy block-list"
+      "copyBlocks": "Copy block-list",
+      "ops": "Monitoring"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -2332,6 +2333,60 @@
       "remove": "Remove",
       "confirmRemove": "Remove {value} from the block-list?",
       "none": "The block-list is empty"
+    },
+    "ops": {
+      "emergencyTitle": "Emergency switches",
+      "emergencyNote": "Switches stop new activity on the OZRAN website and API only. They never move, freeze or seize user funds. Withdrawals and refunds always stay available.",
+      "onchainNote": "On-chain stops are separate: each sale's guardian can pause that sale, and the trading-vault admin can pause all vault executions. See docs/INCIDENT_RESPONSE.md.",
+      "switch": {
+        "tokenCreation": "Token creation",
+        "launchpadNew": "New launchpad sales",
+        "launchpadContribute": "Launchpad contributions",
+        "trading": "Trading (swap, limit, DCA, pools)",
+        "copyAutomation": "Copy-trading automation",
+        "uploads": "File uploads"
+      },
+      "paused": "Paused",
+      "active": "Active",
+      "running": "Running normally",
+      "pausedSince": "Paused {date} — {reason}",
+      "pause": "Pause",
+      "resume": "Resume",
+      "pausedToast": "Switch turned on",
+      "resumedToast": "Switch turned off",
+      "confirmPause": "Pause {name}?",
+      "confirmResume": "Resume {name}?",
+      "confirmPauseDesc": "New activity of this kind is refused until you resume it. This is logged in the audit log and sent as a critical alert.",
+      "confirmResumeDesc": "Activity of this kind is allowed again. This is logged in the audit log.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Why is this paused? (at least 5 characters)",
+      "cancel": "Cancel",
+      "status": {
+        "open": "Open",
+        "acknowledged": "Acknowledged",
+        "resolved": "Resolved"
+      },
+      "severity": {
+        "info": "Info",
+        "warning": "Warning",
+        "critical": "Critical"
+      },
+      "channels": "Telegram: {telegram} · Email: {email}",
+      "on": "on",
+      "off": "off",
+      "test": "Send test alert",
+      "testSent": "Test alert sent",
+      "testNotSent": "No channel delivered the test. Check the Telegram and email settings.",
+      "noChannels": "No alert channel is configured. Alerts are recorded here, but nobody is notified. Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, or RESEND_API_KEY and ADMIN_EMAILS.",
+      "verifyChain": "Verify audit log",
+      "chainOk": "Audit log intact: {n} entries, hash chain verified.",
+      "chainBroken": "Audit log chain broken at entry #{seq}: {reason}",
+      "none": "No alerts here",
+      "times": "{n}×",
+      "lastSeen": "last {date}",
+      "ack": "Acknowledge",
+      "resolve": "Resolve",
+      "reopen": "Reopen"
     }
   },
   "analytics": {
@@ -3813,5 +3868,8 @@
       "priceMismatch": "The pool opens at {poolPrice} SOL per token, which does not match the initial price.",
       "zeroPrice": "Price must be above 0."
     }
+  },
+  "emergency": {
+    "notice": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected."
   }
 }

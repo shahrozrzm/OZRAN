@@ -2099,7 +2099,8 @@
       "audit": "Registro de auditoría",
       "revenue": "Ingresos",
       "errors": "Errores",
-      "copyBlocks": "Bloqueos de copia"
+      "copyBlocks": "Bloqueos de copia",
+      "ops": "Monitoreo"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -2332,6 +2333,60 @@
       "remove": "Eliminar",
       "confirmRemove": "¿Eliminar {value} de la lista de bloqueo?",
       "none": "La lista de bloqueo está vacía"
+    },
+    "ops": {
+      "emergencyTitle": "Interruptores de emergencia",
+      "emergencyNote": "Los interruptores solo detienen la actividad nueva en el sitio web y la API de OZRAN. Nunca mueven, congelan ni confiscan fondos de usuarios. Los retiros y reembolsos siempre siguen disponibles.",
+      "onchainNote": "Las pausas on-chain son aparte: el guardián de cada venta puede pausarla y el administrador de la bóveda de trading puede pausar todas las ejecuciones. Ver docs/INCIDENT_RESPONSE.md.",
+      "switch": {
+        "tokenCreation": "Creación de tokens",
+        "launchpadNew": "Nuevas ventas del launchpad",
+        "launchpadContribute": "Aportes al launchpad",
+        "trading": "Trading (swap, límite, DCA, pools)",
+        "copyAutomation": "Automatización de copy trading",
+        "uploads": "Subida de archivos"
+      },
+      "paused": "Pausado",
+      "active": "Activo",
+      "running": "Funcionando con normalidad",
+      "pausedSince": "Pausado {date} — {reason}",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "pausedToast": "Interruptor activado",
+      "resumedToast": "Interruptor desactivado",
+      "confirmPause": "¿Pausar {name}?",
+      "confirmResume": "¿Reanudar {name}?",
+      "confirmPauseDesc": "La actividad nueva de este tipo se rechaza hasta que la reanudes. Se registra en el log de auditoría y se envía como alerta crítica.",
+      "confirmResumeDesc": "La actividad de este tipo vuelve a estar permitida. Se registra en el log de auditoría.",
+      "reason": "Motivo",
+      "reasonPlaceholder": "¿Por qué se pausa? (al menos 5 caracteres)",
+      "cancel": "Cancelar",
+      "status": {
+        "open": "Abiertas",
+        "acknowledged": "Reconocidas",
+        "resolved": "Resueltas"
+      },
+      "severity": {
+        "info": "Info",
+        "warning": "Advertencia",
+        "critical": "Crítica"
+      },
+      "channels": "Telegram: {telegram} · Email: {email}",
+      "on": "sí",
+      "off": "no",
+      "test": "Enviar alerta de prueba",
+      "testSent": "Alerta de prueba enviada",
+      "testNotSent": "Ningún canal entregó la prueba. Revisa la configuración de Telegram y email.",
+      "noChannels": "No hay canal de alertas configurado. Las alertas se registran aquí, pero nadie recibe aviso. Configura TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID, o RESEND_API_KEY y ADMIN_EMAILS.",
+      "verifyChain": "Verificar log de auditoría",
+      "chainOk": "Log de auditoría íntegro: {n} entradas, cadena de hashes verificada.",
+      "chainBroken": "Cadena del log de auditoría rota en la entrada #{seq}: {reason}",
+      "none": "No hay alertas aquí",
+      "times": "{n}×",
+      "lastSeen": "última {date}",
+      "ack": "Reconocer",
+      "resolve": "Resolver",
+      "reopen": "Reabrir"
     }
   },
   "analytics": {
@@ -3813,5 +3868,8 @@
       "priceMismatch": "El pool abre a {poolPrice} SOL por token, lo que no coincide con el precio inicial.",
       "zeroPrice": "El precio debe ser mayor que 0."
     }
+  },
+  "emergency": {
+    "notice": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados."
   }
 }

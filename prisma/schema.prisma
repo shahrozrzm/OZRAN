@@ -883,9 +883,40 @@ model AuditLog {
   ipAddress  String?
   meta       Json?
   createdAt  DateTime @default(now())
+  /// Actor at write time, kept even if the user is later deleted (actorId is then set to null). Part of the hash.
+  actorRef   String?
+  /// Tamper evidence: hash = SHA-256(prevHash + canonical record). A database trigger refuses UPDATE (except the
+  /// actorId → null that a user deletion makes) and DELETE, so the table is append-only.
+  seq        Int?     @unique
+  prevHash   String?
+  hash       String?
 
   @@index([category, createdAt])
   @@index([actorId, createdAt])
+}
+
+/// Operational alert raised by the monitor (RPC, database, jobs, treasury, programs, copy trading, errors).
+/// One row per fingerprint while open: repeats only bump count/lastSeen, so notifications are not duplicated.
+model OpsAlert {
+  id               String    @id @default(cuid())
+  fingerprint      String    @unique
+  severity         String // info | warning | critical
+  category         String // rpc | database | job | treasury | program | copy | errors | security | liquidity
+  title            String
+  detail           String?
+  reference        String? // tx signature, program id, URL or request id
+  count            Int       @default(1)
+  firstSeen        DateTime  @default(now())
+  lastSeen         DateTime  @default(now())
+  status           String    @default("open") // open | acknowledged | resolved
+  acknowledgedById String?
+  acknowledgedAt   DateTime?
+  resolvedById     String?
+  resolvedAt       DateTime?
+  notifiedAt       DateTime?
+
+  @@index([status, lastSeen])
+  @@index([category, lastSeen])
 }
 
 model ApiKey {

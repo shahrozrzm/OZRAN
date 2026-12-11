@@ -30,6 +30,9 @@ export function serverEnv() {
     feeTreasury: process.env.PLATFORM_FEE_TREASURY ?? "",
     feeTreasuryAllowlist: process.env.FEE_TREASURY_ALLOWLIST ?? "",
     resendApiKey: process.env.RESEND_API_KEY ?? "",
+    /** Ops alerts to a Telegram chat (both needed; set as secrets, never in the frontend). */
+    telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? "",
+    telegramChatId: process.env.TELEGRAM_CHAT_ID ?? "",
     /** Web Push (VAPID) key pair, base64url. The public half is served to browsers; the private half stays here. */
     vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? "",
     vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? "",

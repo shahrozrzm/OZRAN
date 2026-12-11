@@ -30,6 +30,7 @@ Checked at commit `da0e780` (2026-12-10).
 | `FEE_TREASURY_ALLOWLIST` | var | no | Extra addresses (comma-separated) fee rows may use under the lock |
 | `ADMIN_WALLETS`, `ADMIN_EMAILS` | secret | wallets yes, emails **no** | Super Admin bootstrap; alert recipients |
 | `RESEND_API_KEY`, `EMAIL_FROM` | secret / var | **no** | Email and error alerts (needs a domain) |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | secret | **no** | Operations alerts to a Telegram chat (create a bot with @BotFather; the chat id of a private group). Without them, and without `RESEND_API_KEY` + `ADMIN_EMAILS`, alerts are only recorded in Admin → Monitoring. See docs/INCIDENT_RESPONSE.md |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | secret | yes | Web push |
 | `STORAGE_DRIVER` (+ `S3_*` when `s3`) | var / secret | `db` (`wrangler.jsonc`) | Uploaded images |
 | `RATE_LIMIT_STORE` | var | unset (shared DB limiter) | `memory` turns the shared limiter off |

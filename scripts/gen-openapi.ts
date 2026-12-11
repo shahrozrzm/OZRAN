@@ -11,6 +11,13 @@ const API = path.join(ROOT, "src/app/api");
 const OUT = path.join(ROOT, "src/openapi/openapi.json");
 
 const SUMMARIES: Record<string, string> = {
+  "GET /admin/alerts": "Operations alerts (monitoring) with status filter and notification channel status",
+  "PATCH /admin/alerts/{id}": "Acknowledge, resolve or reopen an operations alert",
+  "POST /admin/alerts/test": "Send a test notification to the configured Telegram/email channels",
+  "GET /admin/emergency": "Emergency switch state", "PUT /admin/emergency": "Turn an emergency switch on or off (reason required to turn on)",
+  "GET /admin/audit/verify": "Verify the audit log hash chain",
+  "GET /platform/emergency": "Which actions are temporarily paused by the operators",
+  "POST /cron/monitor": "Run the monitoring checks (cron only)",
   "GET /auth/session": "Current session and user", "POST /auth/wallet/challenge": "Create a sign-in message (nonce) for a wallet",
   "POST /auth/wallet/verify": "Verify a signed sign-in message and start a session (or link a wallet)", "POST /auth/logout": "End the current session",
   "GET /auth/google": "Start Google sign-in", "GET /auth/google/callback": "Google OAuth callback",

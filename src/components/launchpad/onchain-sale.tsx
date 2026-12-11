@@ -14,6 +14,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/input";
 import { Address, Notice, Skeleton, Stat } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
@@ -86,6 +87,7 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
   const [busy, setBusy] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const contribPaused = useEmergency("launchpadContribute").paused;
   const [vaults, setVaults] = useState<{ tokens: bigint; quote: bigint } | null>(null);
   const me = wallet.publicKey;
   const sol = (x: bigint) => formatNumber(Number(fromBaseUnits(x, SOL)), locale, { maxFrac: 4 });
@@ -193,12 +195,13 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
             )}
 
             {phase === "live" && s.paused && <Notice tone="warning" title={t("pausedTitle")}>{t("pausedDesc")}</Notice>}
+            {phase === "live" && !s.paused && <EmergencyNotice s="launchpadContribute" />}
             {phase === "live" && !s.paused && (
               <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                 <Field label={t("amount")} htmlFor="sale-amt" hint={amountErr ? undefined : lamports ? t("youGet", { n: tok(tokensFor(lamports, s.rateNum, s.rateDen)), symbol }) : t("amountHint", { min: sol(s.minContribution), max: sol(walletRoom > 0n ? walletRoom : 0n) })} error={amountErr ? t(`amountErr.${amountErr}`) : undefined}>
                   <Input id="sale-amt" value={amount} onChange={(e) => setAmount(e.target.value.replace(",", "."))} inputMode="decimal" placeholder="0.5" dir="ltr" data-testid="sale-amount" />
                 </Field>
-                <Button variant="metal" disabled={!lamports || !!amountErr} onClick={() => setConfirmOpen(true)}><Coins /> {t("contribute")}</Button>
+                <Button variant="metal" disabled={!lamports || !!amountErr || contribPaused} onClick={() => setConfirmOpen(true)}><Coins /> {t("contribute")}</Button>
               </div>
             )}
 

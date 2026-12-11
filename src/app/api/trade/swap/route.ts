@@ -11,6 +11,7 @@ import { publicEnv } from "@/lib/env";
 import { getFee } from "@/lib/server/fees";
 import { swapFeeLamports } from "@/lib/trade/swap-fee";
 import { addFeeTransfer, canReceiveLamports } from "@/lib/trade/inject-fee";
+import { assertNotPaused } from "@/lib/ops/emergency";
 
 /**
  * Returns an UNSIGNED swap transaction for the user's wallet to review and sign.
@@ -19,6 +20,7 @@ import { addFeeTransfer, canReceiveLamports } from "@/lib/trade/inject-fee";
  * (amount computed here from Jupiter's quote). The response states the fee so the wallet screen can be checked.
  */
 export const POST = route(async (req) => {
+  await assertNotPaused("trading");
   if (!publicEnv.mainnetEnabled) throw Errors.unavailable("Swaps require Mainnet, which is disabled on this deployment");
   await enforceRateLimit(`swap:${clientIp(req)}`, 30, 60_000);
   const b = await parseJson(req, z.object({ inputMint: zAddress, outputMint: zAddress, amount: zBaseAmount, slippageBps: zSlippage, wallet: zAddress }));

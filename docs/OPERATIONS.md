@@ -21,6 +21,8 @@ Checked at commit `da0e780` (2026-12-10). Facts come from the read-only producti
 
 ## 2. Monitoring and alerting
 
+- **Built-in monitor and alerts (2026-12-11):** checks every 5 minutes, alert history, Telegram/email channels, emergency switches and the audit-chain check. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md). Channels need `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` or Resend; **none is set yet**.
+
 - **Built in, but inactive:** the first occurrence of each server error is emailed to `ADMIN_EMAILS` (`src/lib/server/errors.ts`). This needs `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_EMAILS`, and **none is set**.
 - **Health endpoint:** `/api/status` reports the database, RPC and market providers.
 - **Uptime monitor (live since 2026-12-10):** the workflow `.github/workflows/uptime-monitor.yml` runs every 15 minutes, using `scripts/uptime-check.mjs` (GET requests only, no secrets).
@@ -59,6 +61,8 @@ Checked at commit `da0e780` (2026-12-10). Facts come from the read-only producti
 - **Extra off-site copy (recommended):** a weekly `pg_dump` to storage the owner controls. Not set up.
 
 ## 4. Incident response
+
+The full procedure, the emergency switches and what is possible on-chain are in [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md). The table below is the key-specific quick reference.
 
 | Situation | First action (minutes) | Then |
 |---|---|---|

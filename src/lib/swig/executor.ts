@@ -37,6 +37,7 @@ import { checkBuyInstructions, checkSimulatedBuy, MAX_ROUTE_ACCOUNTS, planBuy, s
 import { runVaultAutomation } from "@/lib/vault/executor";
 import { withLease } from "@/lib/server/lease";
 import { EXECUTOR_MIN_LAMPORTS } from "@/lib/copy-trade/executor-health";
+import { emergencyState } from "@/lib/ops/emergency";
 
 const MAX_AUTOMATIONS_PER_RUN = 25;
 const MAX_FOLLOWS = 10;
@@ -65,6 +66,8 @@ const STALE_CLAIM_MS = 10 * 60_000;
 const MIN_EXECUTOR_LAMPORTS = EXECUTOR_MIN_LAMPORTS;
 
 export async function runCopyAutomation(nowMs = Date.now(), scope: RunScope = {}): Promise<{ off: true } | { runs: Summary[] }> {
+  // Emergency switch (admin): no automated trade is sent while it is on. Covers the cron and the webhook.
+  if ((await emergencyState(true)).copyAutomation.paused) return { off: true };
   const key = executorKeypair();
   const networks = automationNetworks().filter((n) => !scope.network || n === scope.network);
   if (!key || networks.length === 0) return { off: true };

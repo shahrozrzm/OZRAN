@@ -25,7 +25,6 @@ describe.skipIf(!url)("admin fee history", async () => {
   afterAll(async () => {
     await db.platformFee.deleteMany({ where: { key: { startsWith: "trading_bps" } } });
     for (const r of before) await db.platformFee.create({ data: r });
-    await db.auditLog.deleteMany({ where: { actorId: user.id } });
     await db.user.delete({ where: { id: user.id } });
   });
 

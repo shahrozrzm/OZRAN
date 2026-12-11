@@ -23,6 +23,7 @@ import { verifySwapTx } from "@/lib/client/verify-server-tx";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
 import { fromBaseUnits, cn } from "@/lib/utils";
+import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
 
 type Quote = { inAmount: string; outAmount: string; otherAmountThreshold: string; priceImpactPct: string; slippageBps: number; routePlan: { swapInfo: { label: string }; percent: number }[] };
 
@@ -44,6 +45,7 @@ const fmt = (base: string | bigint, decimals: number, locale: string, max = 6) =
 };
 
 export function SwapPanel() {
+  const tradingPaused = useEmergency("trading").paused;
   const t = useTranslations("trade");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -160,7 +162,7 @@ export function SwapPanel() {
   if (mode === "pool") return <div>{modeTabs}<PoolTrade initialMint={linkedMint} /></div>;
 
   const cta = !wallet.publicKey ? null : !validAmount ? t("enterAmount") : insufficient ? t("insufficient", { symbol: from.symbol }) : !quote ? (quoting ? t("fetchingQuote") : t("noQuote")) : t("review");
-  const ctaDisabled = !validAmount || insufficient || !quote || !!busy;
+  const ctaDisabled = !validAmount || insufficient || !quote || !!busy || tradingPaused;
 
   return (
     <div>{modeTabs}
@@ -215,7 +217,8 @@ export function SwapPanel() {
         </dl>
       )}
 
-      <div className="mt-5">
+      <div className="mt-5 space-y-3">
+        <EmergencyNotice s="trading" />
         {!wallet.publicKey ? <WalletButton fullWidth /> : (
           <Button variant="metal" size="lg" className="w-full" disabled={ctaDisabled} loading={!!busy} onClick={() => (confirmPref || highImpact ? setConfirming(true) : execute())}>{busy ? t(`busy.${busy}`) : cta}</Button>
         )}

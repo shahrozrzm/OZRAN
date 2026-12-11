@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
 import { buildBurnLpIxs, buildCreatePoolIxs, buildSwapIxs, cpmmConfigAddress, decodeConfig, findSolPools, lpStatus, pickCreateConfig, quoteExactIn, type PoolState } from "@/lib/solana/cpmm";
 import { useNetwork } from "@/components/providers/network-provider";
@@ -49,6 +50,7 @@ export function DevnetTrade(props: { initialMint?: string }) {
 const HIGH_IMPACT = 15;
 
 export function PoolTrade({ initialMint }: { initialMint?: string }) {
+  const tradingPaused = useEmergency("trading").paused;
   const t = useTranslations("devnetTrade");
   const tTrade = useTranslations("trade");
   const locale = useLocale();
@@ -351,7 +353,8 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
               )}
               {quote && quote.priceImpactPct > HIGH_IMPACT && <Notice tone="negative" className="mt-3">{t("highImpact", { pct: quote.priceImpactPct.toFixed(1) })}</Notice>}
               {insufficient && <Notice tone="warning" className="mt-3">{t("notEnough")}</Notice>}
-              <Button variant="metal" size="lg" className="mt-5 w-full" disabled={!quote || insufficient || busy} loading={busy} onClick={() => setReview("swap")} data-testid="devnet-review">
+              <div className="mt-3"><EmergencyNotice s="trading" /></div>
+              <Button variant="metal" size="lg" className="mt-5 w-full" disabled={!quote || insufficient || busy || tradingPaused} loading={busy} onClick={() => setReview("swap")} data-testid="devnet-review">
                 {!amountIn ? t("enterAmount") : side === "buy" ? t("reviewBuy") : t("reviewSell")}
               </Button>
             </div>
@@ -374,7 +377,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
               {initialPrice != null && <p className="text-sm text-fg-muted">{t("initialPrice", { price: initialPrice.toLocaleString(locale, { maximumSignificantDigits: 6 }), token: tokenLabel })}</p>}
               {createFee != null && <p className="text-xs text-fg-subtle">{t("createFee", { fee: fmt(createFee, 9, locale) })}</p>}
               {createInsufficient && <Notice tone="warning">{t("notEnough")}</Notice>}
-              <Button variant="metal" size="lg" className="w-full" disabled={!createSolAmt || !createTokAmt || createInsufficient || busy} loading={busy} onClick={() => setReview("create")}>{t("reviewCreate")}</Button>
+              <Button variant="metal" size="lg" className="w-full" disabled={!createSolAmt || !createTokAmt || createInsufficient || busy || tradingPaused} loading={busy} onClick={() => setReview("create")}>{t("reviewCreate")}</Button>
             </div>
           )}
 

@@ -9,6 +9,7 @@ import { publicEnv } from "@/lib/env";
 import { TERMS_VERSION } from "@/lib/legal";
 import { ApiError } from "@/lib/server/api";
 import { zAddress, zNetwork, zOptUrl, zText } from "@/lib/server/validators";
+import { assertNotPaused } from "@/lib/ops/emergency";
 
 const bytes = (max: number) => z.string().trim().min(1).refine((s) => Buffer.byteLength(s, "utf8") <= max, `At most ${max} bytes`);
 const Body = z.object({
@@ -36,6 +37,7 @@ const Body = z.object({
 
 /** Step 1 of creation: store the draft and metadata, and return the server-computed fee and metadata URI. */
 export const POST = route(async (req) => {
+  await assertNotPaused("tokenCreation");
   const { user } = await requireActiveUser();
   await enforceRateLimit(`token-prepare:${user.id}`, 20, 60 * 60_000);
   const b = await parseJson(req, Body);
