@@ -105,6 +105,7 @@ jobs:
           FEE_TREASURY: ${{ vars.PLATFORM_FEE_TREASURY }}
           FEE_BPS: "30"
         run: |
+          set -o pipefail
           npm ci --ignore-scripts --no-audit --no-fund
           npx tsx scripts/vault-init-config.ts "$RPC" /tmp/deployer.json ${{ steps.pid.outputs.id }} | tee -a "$GITHUB_STEP_SUMMARY"
           rm -f /tmp/deployer.json
@@ -119,6 +120,7 @@ jobs:
         env:
           DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
         run: |
+          set -o pipefail  # a failing smoke must fail the step, not be hidden by tee
           umask 077
           printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
           npm ci --ignore-scripts --no-audit --no-fund

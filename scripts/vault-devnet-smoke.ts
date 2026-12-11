@@ -67,7 +67,7 @@ async function main() {
   // 2. Vault, deposit, limits, executor; and the executor's fee money.
   const exists = await connection.getAccountInfo(c.vault, "confirmed");
   const now = BigInt(Math.floor(Date.now() / 1000));
-  const policy = { maxBuy: SOL / 50n, dailyBuyCap: SOL / 20n, dailySellCount: 5, expiresAt: now + 86_400n, allowSells: true, sellFloorBps: 0, mintRules: RULE_NO_FREEZE_AUTHORITY | RULE_NO_MINT_AUTHORITY };
+  const policy = { maxBuy: SOL / 50n, dailyBuyCap: SOL / 10n, dailySellCount: 5, expiresAt: now + 86_400n, allowSells: true, sellFloorBps: 0, mintRules: RULE_NO_FREEZE_AUTHORITY | RULE_NO_MINT_AUTHORITY };
   await step("vault setup (owner)", [
     ...(exists ? [] : [buildCreateVault(c, owner.publicKey)]),
     ...buildDepositSol(c, owner.publicKey, SOL / 20n),
