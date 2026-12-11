@@ -26,7 +26,9 @@ export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; forma
     const a1 = (ends[i] / total) * Math.PI * 2;
     const gap = data.length > 1 ? 0.012 : 0; // 2px surface gap between segments
     const s = a0 + gap, e = Math.max(s, a1 - gap);
-    const p = (ang: number, rad: number) => `${C + rad * Math.sin(ang)} ${C - rad * Math.cos(ang)}`;
+    // Rounded so server and browser engines (whose sin/cos can differ in the last digit) render the same path.
+    const r3 = (x: number) => Math.round(x * 1000) / 1000;
+    const p = (ang: number, rad: number) => `${r3(C + rad * Math.sin(ang))} ${r3(C - rad * Math.cos(ang))}`;
     const large = e - s > Math.PI ? 1 : 0;
     return { d: `M${p(s, R)} A${R} ${R} 0 ${large} 1 ${p(e, R)} L${p(e, r)} A${r} ${r} 0 ${large} 0 ${p(s, r)} Z`, color: colorFor(d, i), ...d };
   });
