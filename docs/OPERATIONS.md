@@ -4,6 +4,9 @@ Checked at commit `da0e780` (2026-12-10). Facts come from the read-only producti
 [48525218043](https://github.com/shahrozrzm/OZRAN/actions/runs/48525218043) and the repository config. Items marked
 ⬜ are not done and not verified.
 
+Related: `docs/SUPPLY_CHAIN.md` (dependency audits, secret scan, reconciliation, backups) and `docs/LAUNCH_ROADMAP.md`
+(liquidity, Mainnet gates, legal questions, execution order).
+
 ## 1. Infrastructure
 
 | Part | Today | Status |

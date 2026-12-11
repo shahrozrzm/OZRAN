@@ -55,3 +55,18 @@ OZRAN caches provider responses for 20 s–5 min per instance, which keeps reque
 - **Independent security audit** of the application. Strongly recommended before handling significant value.
 - **Audit of the sale program** (`programs/ozran-launchpad`, ~600 lines of Anchor). Required before enabling launchpad contributions.
 - **Legal review** of the Terms, Privacy and Risk pages.
+
+## 6. Items added in the December 2026 round (no paid service was activated)
+
+| Item | Cost | Notes |
+|---|---|---|
+| Telegram ops alerts | free | A Bot API bot plus a private group, created by the owner |
+| Email ops alerts (Resend) | free tier, then usage-based | Needs a verified domain |
+| Cloudflare cron (monitor every 5 minutes, copy automation every minute) | included in the Workers plan's cron limits | Check your plan's limit on CPU time per invocation |
+| Security scans (GitHub Actions) | free minutes on public repositories; billed minutes on private ones | The weekly run plus runs on dependency changes. `cargo install cargo-audit` takes a few minutes per run |
+| Fee reconciliation | RPC calls only | Up to 100 `getTransaction` calls per run, started manually from the admin API |
+| Production backups (logical dump) | storage for the dump (for example R2 has a free tier) | Owner action, see `docs/SUPPLY_CHAIN.md` §5 |
+| Independent audits of the two Anchor programs | **get quotes** | Price depends on the auditor, the scope (~2 programs) and the timeline. No figure is assumed here |
+| Raydium CPMM pool creation | a protocol creation fee plus account rent, and the SOL/OZRN liquidity itself | Read the current fee in the Raydium UI. The liquidity is the owner's capital, not a cost, but it is at market risk |
+| Legal review | **get quotes** | The questions are listed in `docs/LAUNCH_ROADMAP.md` §3 |
+| Centralized-exchange listing | set by the exchange | Not pursued. See `docs/LAUNCH_ROADMAP.md` §1.2 |
