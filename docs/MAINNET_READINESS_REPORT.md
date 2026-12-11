@@ -304,7 +304,8 @@ Work the owner approved on 2026-12-11 ("finish the site first, then Mainnet"):
 Not done, by design or still open:
 
 - Copy bot: Jupiter routes inside the vault (no Devnet deployment to test on), trailing stop, closing `Terms` together
-  with the vault. A live automatic take-profit/stop-loss exit has not been shown on Devnet (tests only).
+  with the vault (trailing stop: owner decided not to build it, 2026-12-11). A live take-profit exit was shown on
+  Devnet; stop-loss exits are covered by tests only.
 - Existing Devnet vaults (including the owner's) must turn automation on again once to accept the fee terms.
 - Independent security audit of both programs (required before any real-money launchpad sale or vault use on Mainnet).
 - Owner tasks in section 5 (hardware wallets and the real Squads setup, backups, WAF, domain and email, manual checks,

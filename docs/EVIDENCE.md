@@ -287,8 +287,29 @@ Workflow run [48812169487](https://github.com/shahrozrzm/OZRAN/actions/runs/4881
 | Owner revoke + withdraw all | [3P9fidW3…](https://explorer.solana.com/tx/3P9fidW3JaPTBBYp58RQAT5rRcJVzDhhEUV5XBvhc5m2xuLxqqagpNFoznDtyQTV64EnAqUBD8tZpgtEBnNatagg?cluster=devnet) | |
 | Executor returns leftover SOL | [5Jvjku7c…](https://explorer.solana.com/tx/5Jvjku7c7QGet1E6PUqVSEUZktuUHYk7AY9EGmz6aqjyLmArEYiZdCChv6Z8oncjuL9KmQCkbB63MWhorQXFKss2?cluster=devnet) | |
 
-Not shown live on Devnet: an automatic take-profit/stop-loss exit (`execute_exit`). It is covered by the program tests
-(`cargo test`, LiteSVM) and the executor tests, not by a live transaction.
+The automatic exit (`execute_exit`) is shown live in the next section.
+
+### Live take-profit self-exit (Devnet, 2026-12-11)
+
+Workflow run [48879789751](https://github.com/shahrozrzm/OZRAN/actions/runs/48879789751) (mode `smoke`), printed `SMOKE OK`.
+The run before it, [48879463467](https://github.com/shahrozrzm/OZRAN/actions/runs/48879463467), **failed** at its second
+buy (`OverLimit`: the vault's daily buy cap of 0.05 SOL already held an earlier run's buy) but showed green because the
+step piped through `tee` without `pipefail`. Both were fixed in commit "Vault Devnet workflow: pipefail…"; the vault
+WSOL that run left behind was withdrawn by this run.
+
+| Step | Transaction | Checked |
+|---|---|---|
+| Executor buys 0.02 SOL again | [5SU7fhk1…](https://explorer.solana.com/tx/5SU7fhk1Xs5qB16NAmDT4isZWoThov1UFma8tPe9FngP3ALGt5BNT38mmKvWctVjgG1FaeSFAWqVMHhLRQgCKayT?cluster=devnet) | position cost 19,940,179 lamports |
+| Owner signs take-profit +10 % (Terms exit floor 11,000 bps) | [2dmKPkEG…](https://explorer.solana.com/tx/2dmKPkEGGUc9wK3wQTzH4L3FHFHh38KSX6F6Q8jeyYqAfWpPiqG3m2EhzrbYFpbEY4wmuRRtfkyGMqUrTF4fVBx8?cluster=devnet) | floor 21,934,196 lamports |
+| Exit before the price moved (min_out 1) | simulated against Devnet | refused with `FloorNotMet` (would have returned ~19,787,238) |
+| Outside buyer (not the vault) buys 0.15 SOL in the pool | [2j6SUeuG…](https://explorer.solana.com/tx/2j6SUeuGSkQTJYLPztofz9JZt2VXj1DRj4tmMoKs1qBYEJSmNBpJ8zg3BEvTUEPYZLaoKG3yrpyaJH9ozsc7Fpm9?cluster=devnet) | price up |
+| Executor `execute_exit`, 100 % | [4nnkbTg2…](https://explorer.solana.com/tx/4nnkbTg2bjcecrebyVPCvzNCf7agdPrdzYJsPzVdFkFyHn8N9RcyZoxY9w3Rg5WX7w4LNX7EzEwJbYt3ft4BtjT5?cluster=devnet) | vault +41,441,812 lamports net of the fee (≥ floor); position closed |
+| Owner turns self-exits off again | [2B3SJuRC…](https://explorer.solana.com/tx/2B3SJuRCtrgmECLcYUK4GnVRHgE4LjYviLYUWiGKN2XJLr4NDSp1ttdkjXZpcuG683aNA4iPaRoN3cpz412AtNww?cluster=devnet) | |
+| Owner revoke + withdraw all | [5xt5a4PE…](https://explorer.solana.com/tx/5xt5a4PENK95MFeeYKpgtYej4Qzv6aG7jYJXVQfVGeNERWWLobkMLZBHM3cJ6PhpafsRnnusonbz6ctzMW5YWnLv?cluster=devnet) | vault WSOL 0 |
+
+A stop-loss exit uses the same instruction with a floor below 100 %; it is covered by the program and executor tests,
+not by a live transaction. The server's own exit trigger (`checkExits` → `autoExit`) is covered by
+`tests/integration/vault-exits.db.test.ts`; this smoke sends the exit from the script.
 
 ## 2026-12-11 — R-5: Squads v4 multisig rehearsal (Devnet, throwaway program)
 
