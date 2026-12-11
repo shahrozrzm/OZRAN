@@ -105,7 +105,16 @@ async function main() {
 
   // 4. New binary in a buffer owned by the vault.
   const buffer = Keypair.generate();
-  cli("program", "write-buffer", v2, "--buffer", keyFile(buffer, "buffer.json"), "--with-compute-unit-price", "1000", "--max-sign-attempts", "30");
+  try {
+    cli("program", "write-buffer", v2, "--buffer", keyFile(buffer, "buffer.json"), "--with-compute-unit-price", "1000", "--max-sign-attempts", "30", "--use-rpc");
+  } catch (e) {
+    // The CLI can resend a transaction that already landed and then report "already initialized". Go on only if the
+    // buffer on chain holds exactly v2 and is still owned by the payer (buffer header: 4 + 1 + 32 bytes).
+    const b = (await connection.getAccountInfo(buffer.publicKey, "confirmed"))?.data;
+    const ok = !!b && b[4] === 1 && new PublicKey(b.subarray(5, 37)).equals(payer.publicKey) && b.subarray(37, 37 + b2.length).equals(b2);
+    if (!ok) throw e;
+    console.log("write-buffer reported an error after the buffer was written; the buffer holds v2, going on");
+  }
   cli("program", "set-buffer-authority", buffer.publicKey.toBase58(), "--new-buffer-authority", vault.toBase58());
 
   // 5. Proposal: upgrade, signed by the vault (BPF upgradeable loader instruction 3 = Upgrade).
