@@ -180,6 +180,7 @@ Re-read from Devnet and Mainnet RPC on 2026-12-12. No transaction was sent.
 | FA-3 | Medium (UX, user funds not at risk) | Client treated on-chain failure or expiry as "still pending". A failed sale purchase showed a pending toast, and a failed multisig creation went on to register. Server-verified flows (tokens) were never marked done, but the user saw the wrong reason | Fixed `7649e4f`: only a timeout means pending; `TX_FAILED`/`TX_EXPIRED` show a translated reason |
 | FA-4 | Low | `script-src 'unsafe-inline'` | Open, plan in `CSP_PLAN.md` (owner decision) |
 | FA-5 | Info | Cron routes refuse every call when `SESSION_SECRET` is empty (fail closed) | Holds |
+| FA-6 | Low (ops) | "Launchpad program (Devnet)" redeployed the Devnet program on *any* change under `programs/`, a README included. This is why the Launchpad programData slot (532054462, from the `6e33fa3` run) is newer than the documented upgrade, with identical bytes. The docs-only run on `36e044f` was cancelled before its build step, so nothing was deployed | Fixed: `!programs/**/*.md` path filter, guard test `tests/unit/workflow-guards.test.ts` |
 
 Fund-safety principles re-checked:
 
@@ -218,3 +219,19 @@ Fund-safety principles re-checked:
 10. Optional: a chart data key (Birdeye) to avoid shared rate limits.
 
 Costs are in `docs/COSTS.md` §7.
+
+## 7. Test results at this audit (run locally, real numbers)
+
+| Suite | Result |
+|---|---|
+| TypeScript (`tsc --noEmit`) | clean |
+| ESLint (whole repo) | 0 errors, 3 warnings |
+| i18n checker | 3,302 keys, 0 problems |
+| Vitest (with Postgres) | 428 passed, 1 skipped; run three times, all green. Plus 2 workflow-guard tests |
+| Playwright e2e, Chromium desktop, production build | 151 passed, 0 failed |
+| Rust (`cargo test`, both programs, incl. LiteSVM CPMM and proptest) | 67 passed, 0 failed |
+| `next build` | success |
+| `npm audit --omit=dev` | 0 critical, 0 high, 7 moderate |
+| Secret patterns (private keys, keypair arrays, cloud keys) in tracked files | 0 matches |
+
+Firefox and WebKit run in CI ("Browser matrix"). See the CI links in the final report.

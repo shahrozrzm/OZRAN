@@ -85,7 +85,7 @@ Neither program exists on Mainnet (checked: `getAccountInfo` returns null).
 
 | Program | programData last-deploy slot | On-chain SHA-256 (trimmed ELF) | Matches |
 |---|---|---|---|
-| Launchpad | 532054462 | `d058769023eda8a10c0e824039b58d8c34e3d80017b060ecbd861787162e4982` | same bytes as the row above and `EVIDENCE.md` (the slot is newer than 531555114; the code is identical) |
+| Launchpad | 532054462 | `d058769023eda8a10c0e824039b58d8c34e3d80017b060ecbd861787162e4982` | same bytes as the row above and `EVIDENCE.md`. The newer slot is a redeploy of identical code by the "Launchpad program (Devnet)" workflow on commit `6e33fa3` (it then ran on any `programs/**` change; now limited to code) |
 | Trading vault | 531945388 | `56bdf9fec3991e6f4f0c1dba0c132a293843c04e93bddc4fb7679c25ea0f74a4` | `EVIDENCE.md` 2026-12-11, copy-bot stage C upgrade, run 48810465167 |
 
 Program sources have not changed since these deploys (later commits only added Rust property tests). Both programs are

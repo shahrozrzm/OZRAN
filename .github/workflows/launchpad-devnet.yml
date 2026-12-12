@@ -10,7 +10,9 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/ozran-build]
-    paths: ["programs/**", ".github/workflows/launchpad-devnet.yml"]
+    # Program code only: a documentation edit under programs/ must not redeploy the Devnet program. Editing this
+    # workflow no longer deploys on its own either; run it by hand (workflow_dispatch) after changing it.
+    paths: ["programs/**", "!programs/**/*.md"]
 
 concurrency: { group: launchpad-devnet, cancel-in-progress: false }
 
