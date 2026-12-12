@@ -338,3 +338,17 @@ Squads program cloned from Devnet before run 48816641246.
 
 What this does **not** cover (owner tasks): the same steps with the owner's three hardware wallets in the Squads app,
 the 24 h time lock, and moving the authority of OZRAN's real programs (`docs/MAINNET_DEPLOYMENT.md` §3a, steps 1–5).
+
+## 2026-12-12 — Database restore rehearsal (M-7, owner in the Neon console)
+
+Done by the owner, guided step by step; no change to production.
+
+| Step | Result |
+|---|---|
+| Project / plan | `my-first-project`, branch `production` (default), **Free plan**, Postgres 18, AWS US East 1 |
+| Restore window | **History retention: 6 hours** |
+| Restore | "Create child branch" from `production` with "Branch data and schema from a past point in time" (about 1 hour earlier) → branch `test-restore`, auto-delete after 1 day (expires 2026-12-14) |
+| Check | `test-restore` holds the full table list (Launch … VaultTransaction) and the `User` table with 4 rows, matching the production user base at that time. No personal data is recorded here |
+| Production | Untouched (no restore or reset on `production`) |
+
+Conclusion: point-in-time restore works, but only within 6 hours on this plan. See `OPERATIONS.md` §3 and `REMAINING_ISSUES.md` M-7 for the longer-term copy.
