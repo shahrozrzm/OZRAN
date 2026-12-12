@@ -69,7 +69,7 @@ The full procedure, the emergency switches and what is possible on-chain are in 
 
 | Situation | First action (minutes) | Then |
 |---|---|---|
-| Site bug harming users on Mainnet | Set the GitHub variable `ENABLE_MAINNET` = `false` and re-run "Deploy to Cloudflare" (Mainnet trading stops; about 5 min) | Fix, test on Devnet, re-enable |
+| Site bug harming users on Mainnet | Set the GitHub variable `ENABLE_MAINNET` = `false` and re-run "Deploy to Cloudflare" (Mainnet trading and new orders stop; cancelling existing limit/DCA orders keeps working; about 5 min) | Fix, test on Devnet, re-enable |
 | Admin wallet compromised | Remove it from the `ADMIN_WALLETS` secret and redeploy. Revoke its sessions (Admin → Users) | Check the fee audit log (Admin → Fees → history) and reset treasuries |
 | Fee treasury key compromised | Set `PLATFORM_FEE_TREASURY` to a new address. Update every fee row | Move remaining funds |
 | Database credential leak | Rotate the Neon password. Update Hyperdrive and `PRODUCTION_DATABASE_URL` | Revoke all sessions (`UPDATE "Session" SET "revokedAt" = now()`) |

@@ -14,7 +14,7 @@ Checked at commit `da0e780` (2026-12-10).
 | `DATABASE_URL` | Hyperdrive binding in production | yes | Postgres connection |
 | `SESSION_SECRET` | secret | build placeholder only; sessions are random DB tokens | Legacy/signing helper |
 | `APP_URL`, `NEXT_PUBLIC_APP_URL` | var | yes (`*.workers.dev`) | Origin for links and same-origin checks |
-| `NEXT_PUBLIC_ENABLE_MAINNET` | GitHub variable `ENABLE_MAINNET` (unset = `true`) | **`true`** | Server and UI gate for Mainnet token creation, swaps, DCA, limit orders and vault build |
+| `NEXT_PUBLIC_ENABLE_MAINNET` | GitHub variable `ENABLE_MAINNET`, read by `scripts/resolve-mainnet-flags.mjs`: unset/empty = `false`, `true`/`false` accepted, anything else stops the deploy | `true` only if the variable is set to `true` (the deploy log and run summary print the value) | Server and UI gate for Mainnet token creation, swaps, DCA, limit orders and vault build |
 | `NEXT_PUBLIC_LAUNCHPAD_MAINNET` | var (`vars.LAUNCHPAD_MAINNET`) | `false` | Server gate: Mainnet launchpad sale actions return 403 |
 | `NEXT_PUBLIC_DEFAULT_NETWORK` | var | `devnet` | Initial network in the UI |
 | `NEXT_PUBLIC_LAUNCHPAD_PROGRAM_ID` | var | not set; code default is the Devnet ID `9Zi8…MXW3` | Launchpad program |
@@ -61,4 +61,4 @@ Checked at commit `da0e780` (2026-12-10).
   - `LAUNCHPAD_MAINNET` gates Mainnet launchpad sales;
   - `MAINNET_AUTOMATION_ALLOWED = false` blocks Mainnet automation in code;
   - the trading vault has no Mainnet deployment.
-- **To take the site off Mainnet entirely:** set the repository variable `ENABLE_MAINNET` to `false` (GitHub → Settings → Secrets and variables → Actions → Variables) and re-run the "Deploy to Cloudflare" workflow. The deploy writes the same value into `wrangler.jsonc` before building. Delete the variable (or set `true`) to turn Mainnet back on.
+- **To take the site off Mainnet entirely:** set the repository variable `ENABLE_MAINNET` to `false` (GitHub → Settings → Secrets and variables → Actions → Variables) and re-run the "Deploy to Cloudflare" workflow. The deploy writes the same value into `wrangler.jsonc` before building. Set it to `true` to turn Mainnet back on. **Since December 2026 a missing or empty variable means Mainnet OFF** (it used to mean on); an invalid value such as `yes` stops the deploy instead of guessing. `LAUNCHPAD_MAINNET=true` without `ENABLE_MAINNET=true` also stops the deploy. Tests: `tests/unit/mainnet-flags.test.ts`.

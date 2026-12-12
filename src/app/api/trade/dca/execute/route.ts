@@ -7,6 +7,7 @@ import { upstream } from "@/lib/server/upstream";
 import { getSession } from "@/lib/server/session";
 import { db } from "@/lib/server/db";
 import { audit } from "@/lib/server/audit";
+import { publicEnv } from "@/lib/env";
 import { recurringExecute } from "@/lib/trade/jupiter";
 
 /**
@@ -16,6 +17,8 @@ import { recurringExecute } from "@/lib/trade/jupiter";
 export const POST = route(async (req) => {
   await enforceRateLimit(`dca-exec:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({ signedTransaction: z.string().min(100).max(4000), requestId: z.string().min(1).max(200), kind: z.enum(["create", "cancel"]), order: z.string().max(64).optional() }));
+  // Mainnet switch off: no new orders, but cancelling an existing one must always work so funds are never stuck.
+  if (b.kind === "create" && !publicEnv.mainnetEnabled) throw Errors.unavailable("Recurring orders require Mainnet, which is disabled on this deployment");
   let tx: VersionedTransaction;
   try { tx = VersionedTransaction.deserialize(Buffer.from(b.signedTransaction, "base64")); } catch { throw Errors.badRequest("Invalid transaction"); }
   const payer = tx.message.staticAccountKeys[0]?.toBase58();

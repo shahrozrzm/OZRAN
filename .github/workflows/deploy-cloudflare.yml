@@ -71,20 +71,22 @@ jobs:
           APP_URL: https://ozran.nova-eb45ca.workers.dev
           NEXT_PUBLIC_APP_URL: https://ozran.nova-eb45ca.workers.dev
           NEXT_PUBLIC_DEFAULT_NETWORK: devnet
-          # Emergency switch: set the repository variable ENABLE_MAINNET to "false" and re-run this workflow to turn
-          # Mainnet off everywhere (server gates included). Unset = "true" (current behaviour).
-          NEXT_PUBLIC_ENABLE_MAINNET: ${{ vars.ENABLE_MAINNET || 'true' }}
+          # Mainnet switch, read strictly by scripts/resolve-mainnet-flags.mjs: unset or empty = Mainnet OFF (safe
+          # default), "true" = on, anything else stops the deploy. Never give this a 'true' fallback.
+          RAW_ENABLE_MAINNET: ${{ vars.ENABLE_MAINNET }}
           # Set the repository variable OZRN_MINT to the official $OZRN mint once it is launched; empty = pre-launch.
           NEXT_PUBLIC_OZRN_MINT: ${{ vars.OZRN_MINT }}
-          NEXT_PUBLIC_LAUNCHPAD_MAINNET: ${{ vars.LAUNCHPAD_MAINNET || 'false' }}
+          RAW_LAUNCHPAD_MAINNET: ${{ vars.LAUNCHPAD_MAINNET }}
           # Baked into the browser bundle: it refuses to sign a fee transfer to any other address (see src/lib/fee-treasuries.ts).
           NEXT_PUBLIC_FEE_TREASURIES: ${{ vars.PLATFORM_FEE_TREASURY }},${{ vars.FEE_TREASURY_ALLOWLIST }}
           SESSION_SECRET: build-only-not-used-at-runtime
         run: |
-          case "$NEXT_PUBLIC_ENABLE_MAINNET" in true|false) ;; *) echo "ENABLE_MAINNET must be true or false"; exit 1;; esac
+          flags="$(node scripts/resolve-mainnet-flags.mjs)"
+          eval "$flags"
           sed -i -E "s/(\"NEXT_PUBLIC_ENABLE_MAINNET\": )\"[a-z]+\"/\1\"$NEXT_PUBLIC_ENABLE_MAINNET\"/" wrangler.jsonc
           grep -q "\"NEXT_PUBLIC_ENABLE_MAINNET\": \"$NEXT_PUBLIC_ENABLE_MAINNET\"" wrangler.jsonc
-          echo "Mainnet enabled: $NEXT_PUBLIC_ENABLE_MAINNET"
+          echo "Mainnet enabled: $NEXT_PUBLIC_ENABLE_MAINNET · Launchpad Mainnet: $NEXT_PUBLIC_LAUNCHPAD_MAINNET"
+          echo "### Network selection: Mainnet **$NEXT_PUBLIC_ENABLE_MAINNET**, Launchpad Mainnet **$NEXT_PUBLIC_LAUNCHPAD_MAINNET**" >> "$GITHUB_STEP_SUMMARY"
           npx prisma migrate deploy
           npm run cf:deploy
       - name: Sync optional secrets to the Worker

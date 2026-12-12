@@ -19,7 +19,7 @@ Copy `.env.example` and set at least:
 | `APP_URL`, `NEXT_PUBLIC_APP_URL` | Public origin, e.g. `https://ozran.io`. Token metadata URIs embed this URL on-chain, so it must be stable. |
 | `SESSION_SECRET` | 32+ random bytes (`openssl rand -hex 32`) |
 | `SOLANA_RPC_MAINNET` / `SOLANA_RPC_DEVNET` or `HELIUS_API_KEY` | Production RPC |
-| `NEXT_PUBLIC_ENABLE_MAINNET` | `true` to allow mainnet features |
+| `NEXT_PUBLIC_ENABLE_MAINNET` | `true` to allow mainnet features. In CI it comes from the variable `ENABLE_MAINNET`; missing = off |
 | `ADMIN_WALLETS` | Your admin wallet address(es). Super Admin is granted at sign-in. |
 
 Optional settings:

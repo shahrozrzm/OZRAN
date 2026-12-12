@@ -21,6 +21,6 @@
     "APP_URL": "https://ozran.nova-eb45ca.workers.dev",
     "NEXT_PUBLIC_APP_URL": "https://ozran.nova-eb45ca.workers.dev",
     "NEXT_PUBLIC_DEFAULT_NETWORK": "devnet",
-    "NEXT_PUBLIC_ENABLE_MAINNET": "true"
+    "NEXT_PUBLIC_ENABLE_MAINNET": "false"
   }
 }
