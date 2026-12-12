@@ -69,9 +69,11 @@ async function main() {
   const readCurve = async (a: PublicKey) => decodeCurve(a, (await c.getAccountInfo(a, "confirmed"))!.data)!;
   const balance = async (owner: PublicKey, mint: PublicKey) => BigInt((await c.getTokenAccountBalance(getAssociatedTokenAddressSync(mint, owner, true)).catch(() => ({ value: { amount: "0" } }))).value.amount);
 
-  await step("fund throwaway buyer and migrator", [
+  await step("fund throwaway buyer, migrator and treasury", [
     SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: buyer.publicKey, lamports: 150_000_000 }),
     SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: migrator.publicKey, lamports: 20_000_000 }),
+    // A fee recipient must already hold its rent-exempt minimum: a fee smaller than that cannot open a new account.
+    SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: treasury.publicKey, lamports: 1_000_000 }),
   ], [creator]);
 
   /** A fresh 6-decimal SPL mint: 1B tokens to the creator, then the mint authority is revoked (no freeze authority). */
@@ -88,8 +90,10 @@ async function main() {
     return mint.publicKey;
   }
 
-  const G = 360_000_000n, RES = 200_000_000n, VS = SOL, SUPPLY = 800_000_000n * TOK;
+  const G = 360_000_000n, RES = 200_000_000n, VS = SOL, SUPPLY = 700_000_000n * TOK;
+  // Curve supply + migration tokens must fit in the 1B minted (about 885M here); the rest funds the lock test.
   const d = deriveCurve({ curveSupply: SUPPLY, virtualSol: VS, graduationSol: G, migrationReserve: RES, sellThroughBps: 8_000 });
+  if (SUPPLY + d.migrationTokens > 1_000_000_000n * TOK) throw new Error("curve deposit exceeds the minted supply");
   const argsFor = (now: number, over: Partial<CreateCurveArgs>): CreateCurveArgs => ({
     virtualSol: VS, virtualToken: d.virtualToken, curveSupply: SUPPLY, migrationTokens: d.migrationTokens, graduationSol: G, migrationReserve: RES,
     platformFeeBps: 100, creatorFeeBps: 50, maxBuySol: 0n, maxSellTokens: 0n, maxWalletTokens: 0n, startTs: now, protectionSeconds: 0,
@@ -207,9 +211,9 @@ async function main() {
   check("lock: exactly the first tranche released", lock.claimed === first && (await balance(buyer.publicKey, mintB)) === first);
   check("lock: second claim refused (next tranche not due)", await refused("early second claim", buildClaimLock({ beneficiary: buyer.publicKey, lock, tokenProgram: TOKEN_PROGRAM_ID }), [buyer], "NothingToClaim"));
 
-  for (const k of [buyer, migrator]) {
+  for (const [name, k] of [["buyer", buyer], ["migrator", migrator], ["treasury", treasury]] as const) {
     const left = await c.getBalance(k.publicKey);
-    if (left > 10_000) await step(`return ${k === buyer ? "buyer" : "migrator"} SOL`, [SystemProgram.transfer({ fromPubkey: k.publicKey, toPubkey: creator.publicKey, lamports: left - 5000 })], [k]).catch(() => console.log("      (some SOL stays as token-account rent)"));
+    if (left > 10_000) await step(`return ${name} SOL`, [SystemProgram.transfer({ fromPubkey: k.publicKey, toPubkey: creator.publicKey, lamports: left - 5000 })], [k]).catch(() => console.log("      (some SOL stays as token-account rent)"));
   }
   console.log(`\ncreator balance after: ${(await c.getBalance(creator.publicKey)) / 1e9} SOL`);
   console.log(failed ? "\nRESULT: FAIL" : "\nRESULT: PASS");
