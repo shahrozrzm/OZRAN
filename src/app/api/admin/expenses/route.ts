@@ -5,14 +5,14 @@ import { requirePermission } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { csvResponse } from "@/lib/server/csv";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
-import { EXPENSE_CATEGORIES, PERIODS, formatMoney, parseMoney, periodRange, type Currency } from "@/lib/finance/ledger";
+import { EXPENSE_CATEGORIES, PERIODS, formatMoney, parseMoney, periodRange, endOfUtcDay, type Currency } from "@/lib/finance/ledger";
 
 /** Expense ledger: list (with voided rows, marked) and CSV. Needs admin.reports.view. */
 export const GET = route(async (req) => {
   const { user } = await requirePermission("admin.reports.view");
   const q = parseQuery(req, z.object({ period: z.enum(PERIODS).default("all"), page: z.coerce.number().int().min(1).max(5000).default(1), format: z.enum(["json", "csv"]).default("json") }));
   const { from, to } = periodRange(q.period, new Date());
-  const where = { incurredAt: { ...(from ? { gte: from } : {}), lte: to } };
+  const where = { incurredAt: { ...(from ? { gte: from } : {}), lte: endOfUtcDay(to) } };
   if (q.format === "csv") {
     const rows = await db.expense.findMany({ where, orderBy: { incurredAt: "asc" }, take: 100_000 });
     await audit({ action: "admin.expenses.exported", category: "admin", actorId: user.id, meta: { rows: rows.length, period: q.period } });

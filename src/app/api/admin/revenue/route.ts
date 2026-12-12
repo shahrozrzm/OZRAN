@@ -7,7 +7,7 @@ import { csvResponse } from "@/lib/server/csv";
 import { rpc } from "@/lib/server/rpc";
 import { getFee } from "@/lib/server/fees";
 import { fromBaseUnits } from "@/lib/utils";
-import { PERIODS, formatMoney, periodRange, summarize } from "@/lib/finance/ledger";
+import { PERIODS, endOfUtcDay, formatMoney, periodRange, summarize } from "@/lib/finance/ledger";
 
 /**
  * Revenue ledger. Every row is a FeeReceipt: a platform fee the chain showed arriving in the treasury,
@@ -46,7 +46,7 @@ export const GET = route(async (req) => {
       from "FeeReceipt" where network = ${q.network}::"Network" group by 1 order by 1 desc limit 24`,
     getFee("token_creation", q.network),
     db.feeReceipt.groupBy({ by: ["feeKey"], where, _sum: { lamports: true }, _count: { _all: true } }),
-    db.expense.findMany({ where: q.from || q.to ? { incurredAt: { ...(q.from ? { gte: q.from } : {}), ...(q.to ? { lte: q.to } : {}) } } : {}, select: { currency: true, amount: true, category: true, voidedAt: true } }),
+    db.expense.findMany({ where: q.from || q.to ? { incurredAt: { ...(q.from ? { gte: q.from } : {}), ...(q.to ? { lte: endOfUtcDay(q.to) } : {}) } } : {}, select: { currency: true, amount: true, category: true, voidedAt: true } }),
   ]);
   const fin = summarize(sum._sum.lamports ?? 0n, expenses);
 

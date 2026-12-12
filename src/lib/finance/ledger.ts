@@ -34,6 +34,11 @@ export function periodRange(p: Period, now: Date): { from: Date | null; to: Date
   }
 }
 
+/** Expenses carry a date, not a time (stored at 12:00 UTC): include the whole UTC day of `to`. */
+export function endOfUtcDay(d: Date) {
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - 1);
+}
+
 export interface ExpenseLike { currency: string; amount: bigint; category: string; voidedAt: Date | null }
 
 /** Totals per currency and category (voided rows excluded) and the SOL net result: SOL revenue minus SOL expenses. */

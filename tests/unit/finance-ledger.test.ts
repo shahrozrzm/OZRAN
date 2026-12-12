@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, parseMoney, periodRange, summarize } from "@/lib/finance/ledger";
+import { endOfUtcDay, formatMoney, parseMoney, periodRange, summarize } from "@/lib/finance/ledger";
 
 describe("money parsing", () => {
   it("parses exact decimals per currency", () => {
@@ -26,6 +26,8 @@ describe("periods", () => {
     expect(periodRange("year", now).from?.toISOString()).toBe("2026-01-01T00:00:00.000Z");
     expect(periodRange("30d", now).from?.toISOString()).toBe("2026-07-18T10:00:00.000Z");
     expect(periodRange("all", now).from).toBeNull();
+    // An expense dated today (stored at 12:00 UTC) stays inside the period in the morning too.
+    expect(endOfUtcDay(new Date("2026-12-12T06:14:00Z")).toISOString()).toBe("2026-12-12T23:59:59.999Z");
   });
 });
 
