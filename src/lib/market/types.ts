@@ -67,6 +67,8 @@ export interface ChartSeries {
   candles: Candle[];
   supported: Timeframe[];
   pool?: string;
+  /** The server could not reach the provider (rate limit on shared egress): the browser should ask it directly. */
+  clientFetch?: boolean;
 }
 
 export interface ProviderHealth {

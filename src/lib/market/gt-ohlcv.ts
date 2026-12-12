@@ -1,0 +1,38 @@
+/**
+ * GeckoTerminal OHLCV URL and parser, shared by the server provider and the browser fallback.
+ * Plain functions only (no server imports), so the price chart can call the same public API from the user's
+ * browser when the server's shared egress is rate-limited.
+ */
+import type { Candle, Timeframe } from "./types";
+
+export const GT_TIMEFRAMES: Timeframe[] = ["1m", "5m", "15m", "1h", "4h", "1d"];
+const MAP: Partial<Record<Timeframe, { tf: "minute" | "hour" | "day"; agg: number }>> = {
+  "1m": { tf: "minute", agg: 1 },
+  "5m": { tf: "minute", agg: 5 },
+  "15m": { tf: "minute", agg: 15 },
+  "1h": { tf: "hour", agg: 1 },
+  "4h": { tf: "hour", agg: 4 },
+  "1d": { tf: "day", agg: 1 },
+};
+export const GT_ACCEPT = "application/json;version=20230302";
+const POOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+export function gtOhlcvUrl(pool: string, timeframe: Timeframe, mint?: string): string {
+  const m = MAP[timeframe];
+  if (!m) throw new Error(`Unsupported timeframe ${timeframe}`);
+  // Only base58 addresses ever reach the URL.
+  if (!POOL_RE.test(pool) || (mint && !POOL_RE.test(mint))) throw new Error("Invalid address");
+  const token = mint ? `&token=${mint}` : "";
+  return `https://api.geckoterminal.com/api/v2/networks/solana/pools/${pool}/ohlcv/${m.tf}?aggregate=${m.agg}&limit=300&currency=usd${token}`;
+}
+
+type GtOhlcvBody = { data?: { attributes?: { ohlcv_list?: unknown } } };
+
+export function parseGtOhlcv(body: unknown): Candle[] {
+  const list = (body as GtOhlcvBody)?.data?.attributes?.ohlcv_list;
+  if (!Array.isArray(list)) throw new Error("Unexpected chart response");
+  return list
+    .filter((r): r is number[] => Array.isArray(r) && r.length >= 6 && r.every((x) => typeof x === "number" && Number.isFinite(x)))
+    .map(([t, o, h, l, c, v]) => ({ time: t, open: o, high: h, low: l, close: c, volume: v }))
+    .sort((a, b) => a.time - b.time);
+}

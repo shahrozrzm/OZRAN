@@ -6,7 +6,8 @@ import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, type IChar
 import { Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { cn } from "@/lib/utils";
-import type { ChartSeries, Timeframe } from "@/lib/market/types";
+import type { Candle, ChartSeries, Timeframe } from "@/lib/market/types";
+import { GT_ACCEPT, gtOhlcvUrl, parseGtOhlcv } from "@/lib/market/gt-ohlcv";
 
 import { cssVar, useThemeKey, withAlpha } from "@/lib/client/theme-colors";
 
@@ -27,12 +28,29 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
     const id = setTimeout(() => { setAttempt({ key, n: tries + 1 }); refresh(); }, 10_000 * 2 ** tries);
     return () => clearTimeout(id);
   }, [retrying, tries, key, refresh]);
+  // When the server is rate-limited by the free provider, it hands back the pool and the browser asks the same public
+  // API itself (from the visitor's own connection). Same data, same provider; refreshed with each server poll.
+  const directKey = data?.clientFetch && data.pool ? `${data.pool}:${data.timeframe}` : null;
+  const [direct, setDirect] = useState<{ key: string; candles?: Candle[]; error?: string } | null>(null);
+  useEffect(() => {
+    if (!data?.clientFetch || !data.pool || !directKey) return;
+    const ctl = new AbortController();
+    fetch(gtOhlcvUrl(data.pool, data.timeframe, assetId.startsWith("cg:") ? undefined : assetId), { headers: { Accept: GT_ACCEPT }, signal: ctl.signal })
+      .then((r) => { if (!r.ok) throw new Error(r.status === 429 ? "rate limited" : `HTTP ${r.status}`); return r.json(); })
+      .then((j) => setDirect({ key: directKey, candles: parseGtOhlcv(j) }))
+      .catch((e: Error) => { if (e.name !== "AbortError") setDirect((d) => ({ key: directKey, candles: d?.key === directKey ? d.candles : undefined, error: e.message })); });
+    return () => ctl.abort();
+  }, [data, directKey, assetId]);
+  const directNow = directKey && direct?.key === directKey ? direct : null;
+  const candles: Candle[] | undefined = directKey ? directNow?.candles : data?.candles;
+  const directWaiting = !!directKey && !directNow;
+  const directFailed = !!directKey && !!directNow?.error && !directNow.candles;
   const el = useRef<HTMLDivElement>(null);
   const chart = useRef<IChartApi | null>(null);
   const themeKey = useThemeKey();
 
   useEffect(() => {
-    if (!el.current || !data?.candles.length) return;
+    if (!el.current || !candles?.length) return;
     const c = createChart(el.current, {
       height,
       autoSize: true,
@@ -45,23 +63,23 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
     });
     const pos = cssVar("--positive");
     const neg = cssVar("--negative");
-    const candles = data.candles.map((k) => ({ ...k, time: k.time as UTCTimestamp }));
+    const bars = candles.map((k) => ({ ...k, time: k.time as UTCTimestamp }));
     if (mode === "candles") {
-      c.addSeries(CandlestickSeries, { upColor: pos, downColor: neg, borderVisible: false, wickUpColor: pos, wickDownColor: neg }).setData(candles);
+      c.addSeries(CandlestickSeries, { upColor: pos, downColor: neg, borderVisible: false, wickUpColor: pos, wickDownColor: neg }).setData(bars);
     } else {
       const accent = cssVar("--accent");
       c.addSeries(AreaSeries, { lineColor: accent, topColor: withAlpha(accent, 0.25), bottomColor: withAlpha(accent, 0), lineWidth: 2 })
-        .setData(candles.map((k) => ({ time: k.time, value: k.close })));
+        .setData(bars.map((k) => ({ time: k.time, value: k.close })));
     }
-    if (candles.some((k) => k.volume)) {
+    if (bars.some((k) => k.volume)) {
       const vol = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" } });
       c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-      vol.setData(candles.map((k) => ({ time: k.time, value: k.volume ?? 0, color: withAlpha(k.close >= k.open ? pos : neg, 0.33) })));
+      vol.setData(bars.map((k) => ({ time: k.time, value: k.volume ?? 0, color: withAlpha(k.close >= k.open ? pos : neg, 0.33) })));
     }
     c.timeScale().fitContent();
     chart.current = c;
     return () => { c.remove(); chart.current = null; };
-  }, [data, mode, height, themeKey, tf]);
+  }, [candles, mode, height, themeKey, tf]);
 
   return (
     <div>
@@ -78,7 +96,7 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
         </div>
       </div>
       <div className="relative" style={{ height }}>
-        {((loading && !data) || retrying) && <Skeleton className="absolute inset-0 h-full" />}
+        {((loading && !data) || retrying || directWaiting) && <Skeleton className="absolute inset-0 h-full" />}
         {retrying && <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-muted" data-testid="chart-retrying">{t("busy")}</div>}
         {error && !data && !retrying && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-fg-muted" data-testid="chart-failed">
@@ -86,7 +104,13 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
             <Button size="sm" variant="secondary" onClick={() => { setAttempt({ key, n: 0 }); refresh(); }}>{tc("retry")}</Button>
           </div>
         )}
-        {data && !data.candles.length && <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-muted">{t("noData", { provider: data.provider })}</div>}
+        {directFailed && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-fg-muted" data-testid="chart-failed">
+            <span>{t("loadFailed")} {directNow?.error}</span>
+            <Button size="sm" variant="secondary" onClick={() => { setDirect(null); refresh(); }}>{tc("retry")}</Button>
+          </div>
+        )}
+        {data && candles && !candles.length && <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-muted">{t("noData", { provider: data.provider })}</div>}
         <div ref={el} className="h-full w-full" />
       </div>
       <p className="mt-2 text-[11px] text-fg-subtle">{data && t("provider", { provider: data.provider })} · {t("unsupported")}</p>
