@@ -86,4 +86,34 @@ describe.skipIf(!url)("project verification (review route + public history)", as
     expect(rows.map((r) => `${r.fromStatus}>${r.toStatus}`)).toEqual(["PENDING_REVIEW>APPROVED", "APPROVED>SUSPENDED", "SUSPENDED>PENDING_REVIEW", "PENDING_REVIEW>REJECTED"]);
     expect(rows.every((r) => r.reviewerId === admin.id)).toBe(true);
   });
+
+  it("a rejected project cannot be rejected again or suspended twice; a listed one is suspended, not rejected", async () => {
+    expect((await decide({ decision: "reject", note: "again" })).status).toBe(400);
+    await db.project.update({ where: { id: p.id }, data: { status: "APPROVED" } });
+    expect((await decide({ decision: "reject", note: "use suspend" })).status).toBe(400);
+    expect((await decide({ decision: "suspend", note: "x" })).status).toBe(200);
+    expect((await decide({ decision: "suspend", note: "x" })).status).toBe(400);
+    await db.projectReview.deleteMany({ where: { projectId: p.id } });
+  });
+
+  it("two simultaneous approvals: exactly one applies, recorded once", async () => {
+    await db.project.update({ where: { id: p.id }, data: { status: "PENDING_REVIEW" } });
+    const res = await Promise.all([decide({ decision: "approve" }), decide({ decision: "approve" })]);
+    expect(res.map((r) => r.status).sort()).toEqual([200, 409]);
+    const rows = await db.projectReview.findMany({ where: { projectId: p.id } });
+    expect(rows.map((r) => `${r.fromStatus}>${r.toStatus}`)).toEqual(["PENDING_REVIEW>APPROVED"]);
+  });
+
+  it("an owner edit of an approved listing sends it back to review and records why", async () => {
+    const edit = await import("@/app/api/projects/[id]/route");
+    who.viewer = { id: owner.id, perms: [] };
+    const body = { name: "Review Test 2", tokenName: "RT", tokenSymbol: "RT", network: "devnet", description: "An edited description that is certainly longer than forty characters." };
+    const r = await edit.PATCH(new NextRequest(`http://localhost/api/projects/${p.id}`, { method: "PATCH", body: JSON.stringify(body), headers: { "content-type": "application/json" } }), { params: Promise.resolve({ id: p.id }) });
+    expect(r.status).toBe(200);
+    expect(await status()).toBe("PENDING_REVIEW");
+    const last = (await read()).body!.items.at(-1)!;
+    expect(last).toMatchObject({ from: "APPROVED", to: "PENDING_REVIEW", byReviewer: false });
+    expect(last.note).toMatch(/Edited by the owner/);
+    expect((await db.project.findUniqueOrThrow({ where: { id: p.id } })).name).toBe("Review Test 2");
+  });
 });

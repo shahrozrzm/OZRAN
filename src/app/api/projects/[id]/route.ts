@@ -4,7 +4,7 @@ import { audit } from "@/lib/server/audit";
 import { rpc } from "@/lib/server/rpc";
 import { cached } from "@/lib/market/cache";
 import { getPairs, getToken } from "@/lib/market";
-import { loadProject } from "@/lib/server/projects";
+import { EDITED_BACK_TO_REVIEW, loadProject, transitionProject } from "@/lib/server/projects";
 import { ProjectInput } from "@/lib/launchpad/schema";
 
 type MintInfo = { mintAuthority: string | null; freezeAuthority: string | null; supply: string; decimals: number };
@@ -28,9 +28,13 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { par
 export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
   const { project, ctx } = await loadProject((await params).id, { forEdit: true });
   const b = await parseJson(req, ProjectInput);
-  // Editing an approved listing sends it back to review so moderators see the new content first.
-  const status = project.status === "APPROVED" ? "PENDING_REVIEW" : project.status;
-  const p = await db.project.update({ where: { id: project.id }, data: { ...b, tokenMint: b.tokenMint ?? null, status } });
+  // Editing an approved listing sends it back to review so moderators see the new content first. The change only
+  // applies if the status is still the one read above, and the move back to review is kept in the history.
+  const data = { ...b, tokenMint: b.tokenMint ?? null };
+  const p = project.status === "APPROVED"
+    ? await transitionProject(project.id, "APPROVED", "PENDING_REVIEW", { data, note: EDITED_BACK_TO_REVIEW })
+    : await transitionProject(project.id, project.status, project.status, { data });
+  const status = p.status;
   await audit({ action: "project.updated", category: "user", actorId: ctx!.user.id, targetType: "Project", targetId: p.id, meta: { statusBefore: project.status, statusAfter: status } });
   return ok({ project: serialize(p) });
 });

@@ -1,7 +1,7 @@
 import { ok, parseJson, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { audit } from "@/lib/server/audit";
-import { loadProject } from "@/lib/server/projects";
+import { EDITED_BACK_TO_REVIEW, loadProject, transitionProject } from "@/lib/server/projects";
 import { LaunchInput } from "@/lib/launchpad/schema";
 
 /**
@@ -19,7 +19,7 @@ export const PUT = route<{ params: Promise<{ id: string }> }>(async (req, { para
   const launch = existing
     ? await db.launch.update({ where: { id: existing.id }, data })
     : await db.launch.create({ data: { ...data, projectId: project.id } });
-  if (project.status === "APPROVED") await db.project.update({ where: { id: project.id }, data: { status: "PENDING_REVIEW" } });
+  if (project.status === "APPROVED") await transitionProject(project.id, "APPROVED", "PENDING_REVIEW", { note: EDITED_BACK_TO_REVIEW }).catch(() => null); // already moved by a concurrent edit
   await audit({ action: existing ? "launch.updated" : "launch.created", category: "user", actorId: ctx!.user.id, targetType: "Launch", targetId: launch.id });
   return ok({ launch: serialize(launch) });
 });

@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { broadcast, notify } from "@/lib/server/notify";
 import { zText } from "@/lib/server/validators";
+import { transitionProject } from "@/lib/server/projects";
 
 export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
   const { user } = await requirePermission("admin.projects.moderate");
@@ -18,6 +19,8 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const p = await db.project.findUnique({ where: { id } });
   if (!p) throw Errors.notFound("Project");
   if (b.decision === "reject" && !b.note) throw Errors.badRequest("A reason is required when rejecting");
+  if (b.decision === "reject" && p.status !== "PENDING_REVIEW") throw Errors.badRequest("Only projects pending review can be rejected; suspend a listed project instead");
+  if (b.decision === "suspend" && p.status === "SUSPENDED") throw Errors.badRequest("The project is already suspended");
   if (b.decision === "approve" && p.status !== "PENDING_REVIEW") throw Errors.badRequest("Only projects pending review can be approved");
   if (b.decision === "suspend" && !b.note) throw Errors.badRequest("A reason is required when suspending");
   if (b.decision === "reinstate" && p.status !== "SUSPENDED") throw Errors.badRequest("Only suspended projects can be reinstated");
@@ -29,11 +32,14 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
     b.decision === "reinstate" ? { status: "PENDING_REVIEW" as const } :
     { featured: b.decision === "feature" };
   if (b.decision === "feature" && p.status !== "APPROVED") throw Errors.badRequest("Only approved projects can be featured");
-  const updated = await db.project.update({ where: { id }, data: { ...data, reviewNote: b.note ?? p.reviewNote, reviewedById: user.id, reviewedAt: new Date() } });
-  const toStatus = "status" in data ? data.status : undefined;
-  if (toStatus && toStatus !== p.status) {
-    await db.projectReview.create({ data: { projectId: id, fromStatus: p.status, toStatus, note: b.note ?? null, checklist: b.checklist ?? undefined, reviewerId: user.id } });
-  }
+  const meta = { reviewNote: b.note ?? p.reviewNote, reviewedById: user.id, reviewedAt: new Date() };
+  // Atomic: applies only while the project still has the status read above (no double approval or broadcast).
+  const toStatus = ({ approve: "APPROVED", reject: "REJECTED", suspend: "SUSPENDED", reinstate: "PENDING_REVIEW" } as const)[b.decision as "approve"] ?? null;
+  const { status: _status, ...rest } = data as { status?: string; featured?: boolean };
+  void _status;
+  const updated = toStatus
+    ? await transitionProject(id, p.status, toStatus, { data: { ...rest, ...meta }, note: b.note ?? null, checklist: b.checklist, reviewerId: user.id })
+    : await db.project.update({ where: { id }, data: { ...rest, ...meta } });
   const key = { approve: "projectApproved", reject: "projectRejected", suspend: "projectSuspended" }[b.decision as "approve"];
   if (key) await notify(p.ownerId, "PROJECT_UPDATE", { title: `notifications.${key}.title`, body: `notifications.${key}.body`, data: { name: p.name, reason: b.note ?? "" }, href: `/app/launchpad/${p.slug}` });
   // Tell opted-in users about a newly approved project, once (approval only happens from PENDING_REVIEW).

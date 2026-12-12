@@ -21,3 +21,27 @@ export async function loadProject(idOrSlug: string, opts: { forEdit?: boolean } 
   const canModerate = !!ctx?.permissions.includes("admin.projects.moderate");
   return { project, ctx, isOwner, isMod, canModerate };
 }
+
+type ProjectStatus = "DRAFT" | "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "SUSPENDED";
+
+/**
+ * Moves a project from one status to another and records it in the public review history, atomically: the update only
+ * applies while the project is still in `from`. Two clicks, two moderators, or an owner edit racing a decision cannot
+ * both apply (the loser gets 409), so a transition is never recorded twice or approved on a stale status.
+ */
+export async function transitionProject(
+  id: string,
+  from: ProjectStatus,
+  to: ProjectStatus,
+  opts: { data?: Record<string, unknown>; note?: string | null; checklist?: Record<string, boolean>; reviewerId?: string | null } = {},
+) {
+  return db.$transaction(async (tx) => {
+    const res = await tx.project.updateMany({ where: { id, status: from }, data: { ...opts.data, status: to } });
+    if (res.count === 0) throw Errors.conflict("The project changed in the meantime. Reload and try again.");
+    if (from !== to) await tx.projectReview.create({ data: { projectId: id, fromStatus: from, toStatus: to, note: opts.note ?? null, checklist: opts.checklist ?? undefined, reviewerId: opts.reviewerId ?? null } });
+    return tx.project.findUniqueOrThrow({ where: { id } });
+  });
+}
+
+/** An owner edit to an approved listing sends it back to review (recorded in the history like any other change). */
+export const EDITED_BACK_TO_REVIEW = "Edited by the owner after approval; back in review.";
