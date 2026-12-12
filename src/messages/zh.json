@@ -149,7 +149,8 @@
     "launchSimulator": "发行模拟器",
     "support": "支持",
     "unlocks": "解锁追踪",
-    "governance": "社区投票"
+    "governance": "社区投票",
+    "verifySale": "验证任意发售"
   },
   "network": {
     "title": "网络",
@@ -1833,7 +1834,8 @@
       "token": "代币",
       "tokenomics": "代币经济",
       "roadmap": "路线图",
-      "team": "团队"
+      "team": "团队",
+      "room": "实时房间"
     },
     "links": "链接",
     "noLinks": "未提供链接。",
@@ -2085,7 +2087,8 @@
           "body": "达到软顶则领取代币；未达到时，每位参与者都可取回自己的 SOL。"
         }
       }
-    }
+    },
+    "cardRaised": "已募集"
   },
   "admin": {
     "title": "管理中心",
@@ -4062,5 +4065,151 @@
       "unpriced": "{n} 项持仓没有价格，未计入。"
     },
     "disclaimer": "最大的 {n} 个代币使用与信任评分页面相同的检查进行评分。检测到的风险不是预测，也不是财务建议。"
+  },
+  "saleRoom": {
+    "eyebrow": "发射台",
+    "pageTitle": "验证任意发售",
+    "pageDescription": "粘贴 OZRAN 发售地址，直接从链上查看其实时房间和诚信护照。未在此列出的发售同样适用。",
+    "verifyTitle": "参与前先检查发售",
+    "verifyIntro": "每项检查都读取链上数据：发售账户、代币铸造、代币金库和每一笔参与。项目方填写的内容一律不用。",
+    "network": "网络",
+    "saleAddress": "发售账户地址",
+    "verify": "验证",
+    "allSales": "此网络上的所有 OZRAN 发售",
+    "allSalesNote": "从链上读取，无论是否在 OZRAN 列出。选择一个打开其房间。",
+    "noSalesOnNetwork": "此网络上还没有 OZRAN 发售。",
+    "grade": "等级 {grade} · {score}",
+    "contributorsN": "{n, plural, other {# 位参与者}}",
+    "phase": {
+      "upcoming": "即将开始",
+      "live": "进行中",
+      "soldOut": "已售罄",
+      "succeeded": "已结束：达到软顶",
+      "failed": "已结束：未达软顶",
+      "cancelled": "已取消",
+      "finalized": "已完成"
+    },
+    "units": {
+      "d": "天",
+      "h": "时",
+      "m": "分",
+      "s": "秒"
+    },
+    "raised": "已募集",
+    "ofHard": "共 {hard}",
+    "paused": "已暂停",
+    "startsIn": "距开始",
+    "endsIn": "距结束",
+    "contributors": "参与者",
+    "softCap": "软顶",
+    "reached": "已达到",
+    "perWallet": "每钱包上限",
+    "activity": "实时动态",
+    "fromChain": "来自链上，每几秒刷新",
+    "noActivity": "暂无动态。",
+    "failed": "失败",
+    "kind": {
+      "contribute": "参与",
+      "refund": "退款",
+      "claim": "领取代币",
+      "finalize": "发售完成",
+      "sweep": "资金释放给项目",
+      "cancel": "发售取消",
+      "reclaim_deposit": "取回存入",
+      "initialize_sale": "创建发售",
+      "set_paused": "暂停状态变更",
+      "close_contribution": "关闭凭证",
+      "renounce_guardian": "放弃守护者"
+    },
+    "distribution": "参与者分布",
+    "noContributors": "暂无参与。",
+    "top1": "最大钱包",
+    "top10": "前 10 钱包",
+    "hhi": "集中度 (HHI)",
+    "buckets": "按金额分布",
+    "passport": "诚信护照",
+    "passportIntro": "根据链上数据对此发售的自动检查。护照不是审计也不是建议：它展示你可以自行核实的事实。",
+    "score": "分",
+    "checks": {
+      "program": {
+        "title": "运行在 OZRAN 发售程序上",
+        "pass": "发售账户归 OZRAN 发射台程序所有，因此以下规则由代码保证，而非承诺。"
+      },
+      "deposit": {
+        "title": "代币锁定在发售金库",
+        "pass": "金库持有 {held} 代币；应付买家最多 {owed}。",
+        "fail": "金库持有 {held} 代币，但应付买家可达 {owed}。无法支付所有买家。",
+        "info": "此发售不欠代币（已取消或未达软顶）；买家取回 SOL。"
+      },
+      "mintAuthority": {
+        "title": "无人能增发代币",
+        "pass": "铸造权限已撤销：供应量固定。",
+        "warn": "铸造权限仍有效：创建者可增发代币稀释买家。",
+        "fail": "无法读取代币铸造账户。"
+      },
+      "freezeAuthority": {
+        "title": "无人能冻结钱包",
+        "pass": "冻结权限已撤销。",
+        "warn": "冻结权限有效：创建者可冻结代币账户。",
+        "fail": "无法读取代币铸造账户。"
+      },
+      "softCap": {
+        "title": "有意义的软顶",
+        "pass": "软顶为硬顶的 {pct}%。",
+        "warn": "软顶仅为硬顶的 {pct}%：少量募集也能成功。"
+      },
+      "walletCap": {
+        "title": "防巨鲸单钱包上限",
+        "pass": "单个钱包最多购买发售的 {pct}%。",
+        "warn": "单个钱包最多可购买发售的 {pct}%。",
+        "fail": "单个钱包最多可购买发售的 {pct}%：少数钱包可能买走全部。"
+      },
+      "vesting": {
+        "title": "买家解锁计划（链上）",
+        "info": "{instant, select, 1 {完成时全部代币解锁。} other {完成时解锁 {tge}%，{cliffDays} 天锁定期后在 {days} 天内线性解锁。}}"
+      },
+      "guardian": {
+        "title": "无隐藏控制",
+        "pass": "没有守护者密钥：无人能暂停此发售。",
+        "info": "守护者密钥只能暂停新的参与，不能转移资金、取消发售或阻止退款。"
+      },
+      "concentration": {
+        "title": "参与者分散度",
+        "pass": "{count} 个钱包中前 10 个持有募集额的 {top10}%。",
+        "warn": "{count} 个钱包中前 10 个持有募集额的 {top10}%。",
+        "fail": "{count} 个钱包中前 10 个持有募集额的 {top10}%：高度集中。",
+        "info": "参与者太少（{count}），暂无法判断。"
+      },
+      "refunds": {
+        "title": "代码保证退款",
+        "pass": "如果未达软顶或发售取消，每位参与者都可直接从程序取回 SOL。"
+      },
+      "paused": {
+        "title": "接受参与",
+        "pass": "发售未暂停。",
+        "warn": "参与目前已被守护者暂停。"
+      }
+    },
+    "fingerprint": "护照指纹",
+    "fingerprintNote": "以上所有事实的 SHA-256，读取于槽位 {slot}。对同一状态运行同样的检查会得到同一指纹。",
+    "rawJson": "原始数据 (JSON)",
+    "saleOnExplorer": "在浏览器中查看发售",
+    "disclaimer": "自动检查无法看到一切（团队身份、链下承诺、市场风险）。切勿投入超过你能承受损失的金额。",
+    "noSaleYet": "尚无链上发售",
+    "noSaleYetDesc": "项目关联链上发售后，实时房间即会开启。",
+    "verifyOther": "验证其他发售",
+    "hero": {
+      "badge": "新功能：诚信护照",
+      "title": "实时自证的发射台",
+      "body": "每个 OZRAN 发售都有实时房间和诚信护照，实时根据链上数据计算：锁定代币、铸造与冻结权限、上限、解锁计划以及谁在购买。任何人都能验证任何发售，即使未在此列出。",
+      "verify": "验证发售",
+      "submit": "提交项目",
+      "sales": "链上发售",
+      "raised": "累计募集",
+      "contributors": "参与笔数",
+      "avgScore": "平均护照分",
+      "statsNote": "实时来自 Devnet。在程序完成独立审计前，Mainnet 发售保持关闭。"
+    },
+    "receiptsClosed": "共 {n} 个钱包参与；领取后其凭证已关闭，因此金额分布已不在链上。"
   }
 }

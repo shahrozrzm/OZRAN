@@ -149,7 +149,8 @@
     "launchSimulator": "Simulador de lanzamiento",
     "support": "Soporte",
     "unlocks": "Rastreador de desbloqueos",
-    "governance": "Encuestas de la comunidad"
+    "governance": "Encuestas de la comunidad",
+    "verifySale": "Verificar una venta"
   },
   "network": {
     "title": "Red",
@@ -1833,7 +1834,8 @@
       "token": "Token",
       "tokenomics": "Tokenomics",
       "roadmap": "Hoja de ruta",
-      "team": "Equipo"
+      "team": "Equipo",
+      "room": "Sala en vivo"
     },
     "links": "Enlaces",
     "noLinks": "No se proporcionaron enlaces.",
@@ -2085,7 +2087,8 @@
           "body": "Si se alcanza el soft cap reclamas tus tokens; si no, cada participante puede recuperar su SOL."
         }
       }
-    }
+    },
+    "cardRaised": "Recaudado"
   },
   "admin": {
     "title": "Centro de administración",
@@ -4062,5 +4065,151 @@
       "unpriced": "{n} tenencias no tienen precio y no se cuentan."
     },
     "disclaimer": "Los {n} tokens más grandes se puntúan con las mismas comprobaciones que la página Trust Score. El riesgo detectado no es una predicción ni asesoramiento financiero."
+  },
+  "saleRoom": {
+    "eyebrow": "Launchpad",
+    "pageTitle": "Verificar cualquier venta",
+    "pageDescription": "Pega la dirección de una venta de OZRAN y mira su sala en vivo y su Pasaporte de Integridad, directamente desde la cadena. También funciona con ventas que no están listadas aquí.",
+    "verifyTitle": "Revisa una venta antes de contribuir",
+    "verifyIntro": "Cada comprobación lee la cadena: la cuenta de la venta, el mint del token, la bóveda de tokens y cada contribución. No se usa nada de lo que escribió el proyecto.",
+    "network": "Red",
+    "saleAddress": "Dirección de la cuenta de venta",
+    "verify": "Verificar",
+    "allSales": "Todas las ventas de OZRAN en esta red",
+    "allSalesNote": "Leídas de la cadena, listadas en OZRAN o no. Elige una para abrir su sala.",
+    "noSalesOnNetwork": "Aún no hay ventas de OZRAN en esta red.",
+    "grade": "Nota {grade} · {score}",
+    "contributorsN": "{n, plural, one {# contribuyente} other {# contribuyentes}}",
+    "phase": {
+      "upcoming": "Próxima",
+      "live": "En vivo",
+      "soldOut": "Agotada",
+      "succeeded": "Terminada: soft cap alcanzado",
+      "failed": "Terminada: soft cap no alcanzado",
+      "cancelled": "Cancelada",
+      "finalized": "Finalizada"
+    },
+    "units": {
+      "d": "días",
+      "h": "h",
+      "m": "min",
+      "s": "s"
+    },
+    "raised": "Recaudado",
+    "ofHard": "de {hard}",
+    "paused": "En pausa",
+    "startsIn": "Empieza en",
+    "endsIn": "Termina en",
+    "contributors": "Contribuyentes",
+    "softCap": "Soft cap",
+    "reached": "Alcanzado",
+    "perWallet": "Máx. por wallet",
+    "activity": "Actividad en vivo",
+    "fromChain": "desde la cadena, se actualiza cada pocos segundos",
+    "noActivity": "Aún no hay actividad.",
+    "failed": "fallida",
+    "kind": {
+      "contribute": "Contribución",
+      "refund": "Reembolso",
+      "claim": "Tokens reclamados",
+      "finalize": "Venta finalizada",
+      "sweep": "Fondos liberados al proyecto",
+      "cancel": "Venta cancelada",
+      "reclaim_deposit": "Depósito recuperado",
+      "initialize_sale": "Venta creada",
+      "set_paused": "Pausa cambiada",
+      "close_contribution": "Recibo cerrado",
+      "renounce_guardian": "Guardián renunciado"
+    },
+    "distribution": "Quién contribuyó",
+    "noContributors": "Aún no hay contribuciones.",
+    "top1": "Mayor wallet",
+    "top10": "Top 10 wallets",
+    "hhi": "Concentración (HHI)",
+    "buckets": "Contribuciones por tamaño",
+    "passport": "Pasaporte de Integridad",
+    "passportIntro": "Comprobaciones automáticas de esta venta contra la cadena. Un pasaporte no es una auditoría ni un consejo: muestra hechos que puedes verificar tú mismo.",
+    "score": "puntos",
+    "checks": {
+      "program": {
+        "title": "Funciona en el programa de ventas de OZRAN",
+        "pass": "La cuenta de la venta pertenece al programa del launchpad de OZRAN, así que las reglas de abajo las garantiza el código, no las promesas."
+      },
+      "deposit": {
+        "title": "Los tokens están bloqueados en la bóveda",
+        "pass": "La bóveda tiene {held} tokens; a los compradores se les puede deber como máximo {owed}.",
+        "fail": "La bóveda tiene {held} tokens pero a los compradores se les puede deber {owed}. No se podría pagar a todos.",
+        "info": "Esta venta no debe tokens (se canceló o no llegó al soft cap); los compradores recuperan su SOL."
+      },
+      "mintAuthority": {
+        "title": "Nadie puede emitir más tokens",
+        "pass": "La autoridad de mint está revocada: el suministro es fijo.",
+        "warn": "La autoridad de mint sigue activa: el creador puede emitir más y diluir a los compradores.",
+        "fail": "No se pudo leer el mint del token."
+      },
+      "freezeAuthority": {
+        "title": "Nadie puede congelar wallets",
+        "pass": "La autoridad de congelación está revocada.",
+        "warn": "La autoridad de congelación está activa: el creador podría congelar cuentas de token.",
+        "fail": "No se pudo leer el mint del token."
+      },
+      "softCap": {
+        "title": "Soft cap significativo",
+        "pass": "El soft cap es el {pct}% del hard cap.",
+        "warn": "El soft cap es solo el {pct}% del hard cap: la venta puede salir adelante con poco recaudado."
+      },
+      "walletCap": {
+        "title": "Límite anti-ballenas por wallet",
+        "pass": "Una wallet puede comprar como máximo el {pct}% de la venta.",
+        "warn": "Una wallet puede comprar hasta el {pct}% de la venta.",
+        "fail": "Una wallet puede comprar hasta el {pct}% de la venta: unas pocas podrían llevárselo todo."
+      },
+      "vesting": {
+        "title": "Calendario de desbloqueo (en cadena)",
+        "info": "{instant, select, 1 {Todos los tokens se desbloquean al finalizar.} other {{tge}% al finalizar y luego de forma lineal durante {days} días tras un periodo de espera de {cliffDays} días.}}"
+      },
+      "guardian": {
+        "title": "Sin controles ocultos",
+        "pass": "No hay clave guardiana: nadie puede pausar esta venta.",
+        "info": "Una clave guardiana puede pausar nuevas contribuciones. No puede mover fondos, cancelar la venta ni bloquear reembolsos."
+      },
+      "concentration": {
+        "title": "Reparto de contribuyentes",
+        "pass": "Las 10 mayores de {count} wallets tienen el {top10}% de lo recaudado.",
+        "warn": "Las 10 mayores de {count} wallets tienen el {top10}% de lo recaudado.",
+        "fail": "Las 10 mayores de {count} wallets tienen el {top10}% de lo recaudado: muy concentrado.",
+        "info": "Muy pocos contribuyentes ({count}) para juzgar todavía."
+      },
+      "refunds": {
+        "title": "Reembolsos garantizados por código",
+        "pass": "Si no se alcanza el soft cap o se cancela la venta, cada contribuyente recupera su SOL directamente del programa."
+      },
+      "paused": {
+        "title": "Acepta contribuciones",
+        "pass": "La venta no está en pausa.",
+        "warn": "Las contribuciones están en pausa por el guardián ahora mismo."
+      }
+    },
+    "fingerprint": "Huella del pasaporte",
+    "fingerprintNote": "SHA-256 de todos los hechos de arriba, leídos en el slot {slot}. La misma comprobación sobre el mismo estado da la misma huella.",
+    "rawJson": "Datos en bruto (JSON)",
+    "saleOnExplorer": "Venta en el explorador",
+    "disclaimer": "Las comprobaciones automáticas no lo ven todo (identidad del equipo, promesas fuera de la cadena, riesgo de mercado). Nunca aportes más de lo que puedes permitirte perder.",
+    "noSaleYet": "Aún no hay venta en cadena",
+    "noSaleYetDesc": "La sala en vivo se abre en cuanto el proyecto vincula su venta en cadena.",
+    "verifyOther": "Verificar otra venta",
+    "hero": {
+      "badge": "Nuevo: Pasaporte de Integridad",
+      "title": "El launchpad que se demuestra a sí mismo, en vivo",
+      "body": "Cada venta de OZRAN tiene una sala en vivo y un Pasaporte de Integridad calculados desde la cadena en tiempo real: tokens bloqueados, autoridades de mint y congelación, límites, calendario de desbloqueo y quién compra. Cualquiera puede verificar cualquier venta, incluso las que no están listadas aquí.",
+      "verify": "Verificar una venta",
+      "submit": "Enviar un proyecto",
+      "sales": "Ventas en cadena",
+      "raised": "Total recaudado",
+      "contributors": "Contribuciones",
+      "avgScore": "Pasaporte medio",
+      "statsNote": "En vivo desde Devnet. Las ventas en Mainnet siguen desactivadas hasta que el programa tenga una auditoría independiente."
+    },
+    "receiptsClosed": "{n, plural, one {# wallet contribuyó;} other {# wallets contribuyeron;}} sus recibos se cerraron tras reclamar, así que el desglose por tamaño ya no está en la cadena."
   }
 }

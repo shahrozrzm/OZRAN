@@ -4,6 +4,8 @@ import { Rocket, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/misc";
+import { GlowCard, LiveDot } from "@/components/ui/live";
 import { launchPhase } from "@/lib/launchpad/schema";
 import { STATUS_TONE, type ProjectView } from "./types";
 
@@ -26,7 +28,8 @@ export function ProjectCard({ p, showStatus }: { p: ProjectView; showStatus?: bo
   const locale = useLocale();
   const l = p.launches[0];
   return (
-    <Link href={`/app/launchpad/${p.slug}`} className="group">
+    <Link href={`/app/launchpad/${p.slug}`} className="group block h-full">
+      <GlowCard>
       <Card className="flex h-full flex-col p-5 transition-colors group-hover:border-border-strong">
         <div className="mb-4 flex items-start gap-3">
           <ProjectLogo p={p} />
@@ -41,8 +44,18 @@ export function ProjectCard({ p, showStatus }: { p: ProjectView; showStatus?: bo
           <PhaseBadge launch={l} />
           <Badge tone={p.network === "mainnet" ? "warning" : "neutral"}>{p.network === "mainnet" ? "Mainnet" : "Devnet"}</Badge>
         </div>
+        {l?.saleProgramId && Number(l.hardCap) > 0 && (
+          <div className="mt-4 grid gap-1.5" data-testid="card-progress">
+            <div className="flex items-center justify-between text-[11px] text-fg-muted">
+              <span className="flex items-center gap-1.5">{l.status === "LIVE" && <LiveDot />}{t("cardRaised")}</span>
+              <span className="tabular">{Math.min(100, Math.round((Number(l.totalRaised) / Number(l.hardCap)) * 100))}%</span>
+            </div>
+            <Progress value={(Number(l.totalRaised) / Number(l.hardCap)) * 100} tone={l.status === "LIVE" ? "positive" : "metal"} />
+          </div>
+        )}
         {l && <p className="mt-3 flex items-center gap-1.5 text-xs text-fg-subtle"><Rocket className="size-3" />{t("plannedWindow", { start: new Date(l.startsAt).toLocaleDateString(locale), end: new Date(l.endsAt).toLocaleDateString(locale) })}</p>}
       </Card>
+      </GlowCard>
     </Link>
   );
 }

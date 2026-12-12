@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test";
+
+test("launchpad shows the live hero and links to sale verification", async ({ page }) => {
+  await page.goto("/app/launchpad");
+  await expect(page.getByTestId("launchpad-hero")).toContainText("The launchpad that proves itself, live");
+  await page.getByTestId("launchpad-hero").getByRole("link", { name: "Verify a sale" }).click();
+  await expect(page).toHaveURL(/\/app\/launchpad\/verify/);
+  await expect(page.getByTestId("verify-submit")).toBeDisabled();
+});
+
+test("verify page opens the live room and Integrity Passport of an on-chain sale", async ({ page }) => {
+  const res = await page.request.get("/api/launchpad/sales?network=devnet");
+  expect(res.status()).toBe(200);
+  const sales: { sale: string }[] = (await res.json()).data.items;
+  await page.goto("/app/launchpad/verify");
+  if (!sales.length) { await expect(page.getByText("No OZRAN sales on this network yet.")).toBeVisible(); return; }
+  await expect(page.getByTestId("all-sales")).toBeVisible();
+  await page.getByTestId("verify-input").fill(sales[0].sale);
+  await page.getByTestId("verify-submit").click();
+  await expect(page).toHaveURL(new RegExp(`sale=${sales[0].sale}`));
+  const passport = page.getByTestId("integrity-passport");
+  await expect(passport).toContainText("Integrity Passport");
+  await expect(passport.locator('[data-check="program"]')).toHaveAttribute("data-state", "pass");
+  await expect(passport).toContainText(/[a-f0-9]{64}/);
+  await expect(page.getByTestId("sale-room")).toContainText("Live activity");
+  // Persian locale renders the same room.
+  await page.goto(`/fa/app/launchpad/verify?network=devnet&sale=${sales[0].sale}`);
+  await expect(page.getByTestId("integrity-passport")).toContainText("گذرنامهٔ شفافیت");
+});
+
+test("passport API rejects a bad address and 404s for a non-sale account", async ({ request }) => {
+  expect((await request.get("/api/launchpad/passport?sale=nope")).status()).toBe(400);
+  expect((await request.get("/api/launchpad/passport?network=devnet&sale=11111111111111111111111111111111")).status()).toBe(404);
+});

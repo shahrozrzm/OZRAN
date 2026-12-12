@@ -2268,6 +2268,84 @@
         }
       }
     },
+    "/launchpad/activity": {
+      "get": {
+        "summary": "Recent on-chain activity of an OZRAN sale (contributions, refunds, claims)",
+        "tags": [
+          "launchpad"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/launchpad/passport": {
+      "get": {
+        "summary": "Integrity Passport of any OZRAN sale, computed from the chain, with a SHA-256 fingerprint of the facts",
+        "tags": [
+          "launchpad"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/launchpad/sales": {
+      "get": {
+        "summary": "Every OZRAN sale on the network with its passport grade (read from the chain)",
+        "tags": [
+          "launchpad"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/launchpad/unlocks": {
       "get": {
         "summary": "Unlock schedules of launchpad sales, read from the on-chain sale accounts",

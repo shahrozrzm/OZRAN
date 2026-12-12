@@ -16,7 +16,7 @@ export const LAUNCHPAD_PROGRAM_ID = process.env.NEXT_PUBLIC_LAUNCHPAD_PROGRAM_ID
 /** Mainnet sales stay off until the program has an independent audit; flipping this is an explicit owner decision. */
 export const LAUNCHPAD_MAINNET_ENABLED = process.env.NEXT_PUBLIC_LAUNCHPAD_MAINNET === "true";
 
-const IX = {
+export const IX = {
   initialize_sale: [208, 103, 34, 154, 179, 6, 125, 208],
   contribute: [82, 33, 68, 131, 32, 0, 205, 95],
   finalize: [171, 61, 218, 56, 127, 115, 12, 217],

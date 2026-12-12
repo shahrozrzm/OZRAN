@@ -8,6 +8,8 @@ import { Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { ProjectCard } from "./project-card";
+import { LaunchpadHero } from "./launchpad-hero";
+import { motion } from "motion/react";
 import type { ProjectView } from "./types";
 
 export function ProjectList() {
@@ -20,6 +22,7 @@ export function ProjectList() {
   const pages = data ? Math.max(1, Math.ceil(data.total / 24)) : 1;
   return (
     <div className="grid gap-5">
+      <LaunchpadHero />
       <Notice tone="signal" title={t("noSalesTitle")}>{t("noSales")}</Notice>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-56 flex-1">
@@ -37,7 +40,9 @@ export function ProjectList() {
         <EmptyState icon={<Rocket className="size-5" />} title={q || network ? t("noMatches") : t("emptyDirectory")} description={t("emptyDirectoryDesc")} />
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{data.items.map((p) => <ProjectCard key={p.id} p={p} />)}</div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{data.items.map((p, i) => (
+            <motion.div key={p.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.05, duration: 0.4 }}><ProjectCard p={p} /></motion.div>
+          ))}</div>
           {pages > 1 && (
             <div className="flex items-center justify-center gap-3 text-sm">
               <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("prev")}</Button>

@@ -476,3 +476,23 @@ html[data-style="minimal"] body::after { display: none; }
   ::-webkit-scrollbar-track { background: transparent; }
 }
 html[data-motion="subtle"] .aurora, html[data-motion="subtle"] .glow-ring::after { animation: none; }
+
+/* GlowCard: a soft light that follows the pointer over launchpad cards. */
+.glow-card::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; z-index: 1;
+  transition: opacity .3s ease;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in oklab, var(--color-accent) 22%, transparent), transparent 45%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; padding: 1px;
+}
+.glow-card:hover::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .glow-card::before { display: none; } }
+
+/* Launchpad hero: slow aurora behind the headline. */
+.lp-hero { position: relative; overflow: hidden; isolation: isolate; }
+.lp-hero::before, .lp-hero::after {
+  content: ""; position: absolute; z-index: -1; width: 60%; aspect-ratio: 1; border-radius: 9999px; filter: blur(70px); opacity: .2;
+  animation: aurora 14s ease-in-out infinite;
+}
+.lp-hero::before { inset-inline-start: -10%; top: -40%; background: var(--color-accent); }
+.lp-hero::after { inset-inline-end: -15%; bottom: -55%; background: var(--color-signal); animation-delay: -7s; }
+@media (prefers-reduced-motion: reduce) { .lp-hero::before, .lp-hero::after { animation: none; } }

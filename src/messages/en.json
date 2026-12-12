@@ -149,7 +149,8 @@
     "launchSimulator": "Launch simulator",
     "support": "Support",
     "unlocks": "Unlock tracker",
-    "governance": "Community polls"
+    "governance": "Community polls",
+    "verifySale": "Verify any sale"
   },
   "network": {
     "title": "Network",
@@ -1833,7 +1834,8 @@
       "token": "Token",
       "tokenomics": "Tokenomics",
       "roadmap": "Roadmap",
-      "team": "Team"
+      "team": "Team",
+      "room": "Live room"
     },
     "links": "Links",
     "noLinks": "No links provided.",
@@ -2085,7 +2087,8 @@
           "body": "If the soft cap is reached you claim tokens; if not, every contributor can take their SOL back."
         }
       }
-    }
+    },
+    "cardRaised": "Raised"
   },
   "admin": {
     "title": "Admin Control Center",
@@ -4062,5 +4065,151 @@
       "unpriced": "{n} holdings have no price and are not counted."
     },
     "disclaimer": "The {n} largest tokens are scored with the same checks as the Trust Score page. Detected risk is not a prediction and not financial advice."
+  },
+  "saleRoom": {
+    "eyebrow": "Launchpad",
+    "pageTitle": "Verify any sale",
+    "pageDescription": "Paste an OZRAN sale address and see its live room and Integrity Passport, straight from the chain. It works for sales that are not listed here too.",
+    "verifyTitle": "Check a sale before you contribute",
+    "verifyIntro": "Every check reads the chain: the sale account, the token mint, the token vault and every contribution. Nothing the project typed is used.",
+    "network": "Network",
+    "saleAddress": "Sale account address",
+    "verify": "Verify",
+    "allSales": "Every OZRAN sale on this network",
+    "allSalesNote": "Read from the chain, listed on OZRAN or not. Pick one to open its room.",
+    "noSalesOnNetwork": "No OZRAN sales on this network yet.",
+    "grade": "Grade {grade} · {score}",
+    "contributorsN": "{n, plural, one {# contributor} other {# contributors}}",
+    "phase": {
+      "upcoming": "Upcoming",
+      "live": "Live",
+      "soldOut": "Sold out",
+      "succeeded": "Ended: soft cap reached",
+      "failed": "Ended: soft cap missed",
+      "cancelled": "Cancelled",
+      "finalized": "Finalized"
+    },
+    "units": {
+      "d": "days",
+      "h": "hrs",
+      "m": "min",
+      "s": "sec"
+    },
+    "raised": "Raised",
+    "ofHard": "of {hard}",
+    "paused": "Paused",
+    "startsIn": "Starts in",
+    "endsIn": "Ends in",
+    "contributors": "Contributors",
+    "softCap": "Soft cap",
+    "reached": "Reached",
+    "perWallet": "Max per wallet",
+    "activity": "Live activity",
+    "fromChain": "from the chain, refreshed every few seconds",
+    "noActivity": "No activity yet.",
+    "failed": "failed",
+    "kind": {
+      "contribute": "Contribution",
+      "refund": "Refund",
+      "claim": "Tokens claimed",
+      "finalize": "Sale finalized",
+      "sweep": "Funds released to the project",
+      "cancel": "Sale cancelled",
+      "reclaim_deposit": "Deposit reclaimed",
+      "initialize_sale": "Sale created",
+      "set_paused": "Pause changed",
+      "close_contribution": "Receipt closed",
+      "renounce_guardian": "Guardian renounced"
+    },
+    "distribution": "Who contributed",
+    "noContributors": "No contributions yet.",
+    "top1": "Largest wallet",
+    "top10": "Top 10 wallets",
+    "hhi": "Concentration (HHI)",
+    "buckets": "Contributions by size",
+    "passport": "Integrity Passport",
+    "passportIntro": "Automatic checks of this sale against the chain. A passport is not an audit and not advice: it shows facts you can verify yourself.",
+    "score": "score",
+    "checks": {
+      "program": {
+        "title": "Runs on the OZRAN sale program",
+        "pass": "The sale account is owned by the OZRAN launchpad program, so the rules below are enforced by code, not by promises."
+      },
+      "deposit": {
+        "title": "Tokens are locked in the sale vault",
+        "pass": "The vault holds {held} tokens; buyers can be owed at most {owed}.",
+        "fail": "The vault holds {held} tokens but buyers can be owed {owed}. Not every buyer could be paid.",
+        "info": "This sale owes no tokens (it was cancelled or missed its soft cap); buyers get SOL refunds instead."
+      },
+      "mintAuthority": {
+        "title": "No one can mint more tokens",
+        "pass": "Mint authority is revoked: the supply is fixed.",
+        "warn": "Mint authority is still active: the creator can mint more tokens and dilute buyers.",
+        "fail": "The token mint could not be read."
+      },
+      "freezeAuthority": {
+        "title": "No one can freeze wallets",
+        "pass": "Freeze authority is revoked.",
+        "warn": "Freeze authority is active: the creator could freeze token accounts.",
+        "fail": "The token mint could not be read."
+      },
+      "softCap": {
+        "title": "Meaningful soft cap",
+        "pass": "The soft cap is {pct}% of the hard cap.",
+        "warn": "The soft cap is only {pct}% of the hard cap: the sale can succeed with a small raise."
+      },
+      "walletCap": {
+        "title": "Anti-whale wallet limit",
+        "pass": "One wallet can buy at most {pct}% of the sale.",
+        "warn": "One wallet can buy up to {pct}% of the sale.",
+        "fail": "One wallet can buy up to {pct}% of the sale: a few wallets could take it all."
+      },
+      "vesting": {
+        "title": "Buyer unlock schedule (on-chain)",
+        "info": "{instant, select, 1 {All tokens unlock at finalization.} other {{tge}% at finalization, then linear over {days} days after a {cliffDays}-day cliff.}}"
+      },
+      "guardian": {
+        "title": "No hidden controls",
+        "pass": "There is no guardian key: nobody can pause this sale.",
+        "info": "A guardian key can pause new contributions. It cannot move funds, cancel the sale or block refunds."
+      },
+      "concentration": {
+        "title": "Spread of contributors",
+        "pass": "The top 10 of {count} wallets hold {top10}% of the raise.",
+        "warn": "The top 10 of {count} wallets hold {top10}% of the raise.",
+        "fail": "The top 10 of {count} wallets hold {top10}% of the raise: highly concentrated.",
+        "info": "Too few contributors ({count}) to judge yet."
+      },
+      "refunds": {
+        "title": "Refunds are guaranteed by code",
+        "pass": "If the soft cap is missed or the sale is cancelled, every contributor can take their SOL back directly from the program."
+      },
+      "paused": {
+        "title": "Accepting contributions",
+        "pass": "The sale is not paused.",
+        "warn": "Contributions are paused by the guardian right now."
+      }
+    },
+    "fingerprint": "Passport fingerprint",
+    "fingerprintNote": "SHA-256 of every fact above, read at slot {slot}. Run the same check on the same state and you get the same fingerprint.",
+    "rawJson": "Raw data (JSON)",
+    "saleOnExplorer": "Sale on the explorer",
+    "disclaimer": "Automatic checks cannot see everything (team identity, off-chain promises, market risk). Never contribute more than you can afford to lose.",
+    "noSaleYet": "No on-chain sale yet",
+    "noSaleYetDesc": "The live room opens as soon as the project attaches its on-chain sale.",
+    "verifyOther": "Verify another sale",
+    "hero": {
+      "badge": "New: Integrity Passport",
+      "title": "The launchpad that proves itself, live",
+      "body": "Every OZRAN sale gets a live room and an Integrity Passport, computed from the chain in real time: locked tokens, mint and freeze authority, caps, unlock schedule and who is buying. Anyone can verify any sale, even ones not listed here.",
+      "verify": "Verify a sale",
+      "submit": "Submit a project",
+      "sales": "On-chain sales",
+      "raised": "Total raised",
+      "contributors": "Contributions",
+      "avgScore": "Average passport",
+      "statsNote": "Live from Devnet. Mainnet sales stay off until the program is independently audited."
+    },
+    "receiptsClosed": "{n, plural, one {# wallet contributed;} other {# wallets contributed;}} their receipts were closed after claiming, so the size breakdown is no longer on-chain."
   }
 }

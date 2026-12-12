@@ -1,7 +1,7 @@
 import {
   LayoutGrid, LineChart, ScanSearch, Wallet as WalletIcon, Star, Coins, Rocket, ArrowLeftRight, Landmark, PieChart,
   BarChart3, BookOpen, Settings, Shield, PlusCircle, ListChecks, Droplets, History, Clock, Repeat, FolderKanban, Copy, ReceiptText,
-  Gauge, FlaskConical, LifeBuoy, CalendarClock, Vote,
+  Gauge, FlaskConical, LifeBuoy, CalendarClock, Vote, ShieldCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -32,6 +32,7 @@ export const NAV: NavItem[] = [
     key: "launchpad", href: "/app/launchpad", icon: Rocket,
     children: [
       { key: "browseProjects", href: "/app/launchpad", icon: Rocket },
+      { key: "verifySale", href: "/app/launchpad/verify", icon: ShieldCheck },
       { key: "submitProject", href: "/app/launchpad/new", icon: PlusCircle },
       { key: "myProjects", href: "/app/launchpad/mine", icon: FolderKanban },
       { key: "liquidity", href: "/app/launchpad/liquidity", icon: Droplets },

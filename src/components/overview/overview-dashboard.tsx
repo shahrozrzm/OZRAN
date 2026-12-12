@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Notice, Skeleton, ChangePill, ErrorState, Stat } from "@/components/ui/misc";
+import { AnimatedNumber, GlowCard } from "@/components/ui/live";
 import { Badge } from "@/components/ui/badge";
 import { MarketTable } from "@/components/market/market-table";
 import { TokenIcon } from "@/components/market/token-icon";
@@ -36,11 +37,11 @@ function Majors() {
         {loading && !data && Array.from({ length: 6 }).map((_, i) => <Card key={i} className="p-4"><Skeleton className="h-3 w-12" /><Skeleton className="mt-3 h-5 w-20" /></Card>)}
         {data?.items.map((tk, i) => (
           <motion.div key={tk.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-            <Link href={`/app/market/${tk.id}`} className="card block p-4 transition-colors hover:border-border-strong">
+            <GlowCard><Link href={`/app/market/${tk.id}`} className="card block h-full p-4 transition-colors hover:border-border-strong">
               <div className="flex items-center gap-2"><TokenIcon src={tk.icon} symbol={tk.symbol} size={20} /><span className="text-sm font-medium">{tk.symbol}</span></div>
-              <p className="mt-3 font-display text-lg font-semibold tabular" dir="ltr">{formatUsd(tk.priceUsd, locale)}</p>
+              <p className="mt-3 font-display text-lg font-semibold tabular" dir="ltr">{tk.priceUsd == null ? "—" : <AnimatedNumber value={tk.priceUsd} format={(v) => formatUsd(v, locale)} />}</p>
               <p className="text-xs"><ChangePill value={tk.change24h} locale={locale} /></p>
-            </Link>
+            </Link></GlowCard>
           </motion.div>
         ))}
       </div>

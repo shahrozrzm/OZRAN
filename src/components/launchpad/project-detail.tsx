@@ -20,6 +20,8 @@ import type { MarketPair, MarketToken } from "@/lib/market/types";
 import { PhaseBadge, ProjectLogo } from "./project-card";
 import { LaunchEditor } from "./launch-editor";
 import { OnchainSale } from "./onchain-sale";
+import { SaleRoom } from "./sale-room";
+import { LiveDot } from "@/components/ui/live";
 import { acceptedInfo, STATUS_TONE, type ProjectView } from "./types";
 import { LAUNCHPAD_TERMS_VERSION } from "@/lib/launchpad/terms";
 
@@ -110,6 +112,7 @@ export function ProjectDetail({ id }: { id: string }) {
       <Tabs defaultValue="overview">
         <TabsList className="flex-wrap">
           <TabsTrigger value="overview">{t("tabs.overview")}</TabsTrigger>
+          <TabsTrigger value="room" data-testid="tab-room"><LiveDot className="me-1.5" />{t("tabs.room")}</TabsTrigger>
           <TabsTrigger value="sale">{t("tabs.sale")}</TabsTrigger>
           <TabsTrigger value="token">{t("tabs.token")}</TabsTrigger>
           <TabsTrigger value="tokenomics">{t("tabs.tokenomics")}</TabsTrigger>
@@ -128,6 +131,10 @@ export function ProjectDetail({ id }: { id: string }) {
               <p className="mt-2 text-[11px] leading-relaxed text-fg-subtle">{t("selfReported")}</p>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="room" className="mt-4">
+          <ProjectRoom id={p.id} network={p.network} />
         </TabsContent>
 
         <TabsContent value="sale" className="mt-4 grid gap-4">
@@ -294,4 +301,14 @@ function ModerationBar({ project: p, onDone }: { project: ProjectView; onDone: (
       </Dialog>
     </Card>
   );
+}
+
+/** The Live Sale Room for the project's on-chain sale, or a note when it has none yet. */
+function ProjectRoom({ id, network }: { id: string; network: "devnet" | "mainnet" }) {
+  const t = useTranslations("saleRoom");
+  const { data, error, refresh } = useApi<{ sale: { address: string } | null }>(`/api/projects/${encodeURIComponent(id)}/sale`);
+  if (error) return <ErrorState error={error} message={error.message} onRetry={refresh} />;
+  if (!data) return <Skeleton className="h-96" />;
+  if (!data.sale) return <EmptyState title={t("noSaleYet")} description={t("noSaleYetDesc")} action={<Button asChild variant="secondary" size="sm"><Link href="/app/launchpad/verify">{t("verifyOther")}</Link></Button>} />;
+  return <SaleRoom network={network} sale={data.sale.address} />;
 }
