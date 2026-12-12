@@ -18,6 +18,7 @@ import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency"
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
+import { txCommonKey } from "@/lib/client/tx-errors";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
 import { explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
@@ -54,10 +55,6 @@ function useNow(ms = 1000) {
   return now;
 }
 
-/** Wallet/network outcomes shared by every flow (translated in `common`). */
-function txCommonKey(m: string) {
-  return m === "TX_FAILED" ? "txFailed" : m === "TX_EXPIRED" ? "txExpired" : null;
-}
 
 function errKey(m: string) {
   if (/reject/i.test(m)) return "rejected";

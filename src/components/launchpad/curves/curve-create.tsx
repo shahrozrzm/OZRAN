@@ -18,7 +18,7 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useTokenBalance } from "@/components/trade/use-balance";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
-import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { cn, formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import {
@@ -115,7 +115,7 @@ export function CurveCreate() {
       const args = { ...plan.args, startTs: Math.floor(Date.now() / 1000) + Math.max(0, Math.round(Number(f.startDelayMin) || 0)) * 60 };
       const { curve, ixs } = buildCreateCurve({ creator: wallet.publicKey, mint: new PublicKey(mint.trim()), platformTreasury: treasury, network: cfg.data.network, ammConfig: new PublicKey(cfg.data.ammConfig), args });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
-      await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      await confirmOrThrow(connection, signature, lastValidBlockHeight);
       await api(`/api/launchpad/curves/${curve.toBase58()}/sync`, { method: "POST", json: { network, signature } }).catch(() => {});
       toast.success(t("created"));
       router.push(`/app/launchpad/curves/${curve.toBase58()}`);

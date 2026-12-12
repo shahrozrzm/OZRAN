@@ -84,7 +84,8 @@
       "never": "OZRAN never asks for your seed phrase or private key."
     },
     "txFailed": "The transaction failed on-chain. Only the network fee was charged.",
-    "txExpired": "The transaction expired before it was confirmed. Nothing changed."
+    "txExpired": "The transaction expired before it was confirmed. Nothing changed.",
+    "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again."
   },
   "nav": {
     "overview": "Overview",
@@ -4886,7 +4887,8 @@
         "tooLong": "A lock can last at most 10 years.",
         "tranches": "Each tranche needs a later date than the one before and an amount above zero.",
         "balance": "This is more than your balance."
-      }
+      },
+      "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again."
     }
   }
 }

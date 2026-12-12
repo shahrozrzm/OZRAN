@@ -21,7 +21,8 @@ import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
-import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
+import { txCommonKey } from "@/lib/client/tx-errors";
 import { explorerUrl } from "@/lib/solana/constants";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { fromBaseUnits, shortAddress } from "@/lib/utils";
@@ -41,6 +42,7 @@ const STATUS_TONE: Record<Exec["status"], "positive" | "negative" | "neutral" | 
 
 export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const t = useTranslations("copyTrade.auto");
+  const tcm = useTranslations("common");
   const tsk = useTranslations("copyTrade.bot.skip");
   const locale = useLocale();
   const wallet = useWallet();
@@ -86,11 +88,12 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
     setBusy(label);
     try {
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, await build());
-      await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      await confirmOrThrow(connection, signature, lastValidBlockHeight);
       if (after) await after();
       toast.success(t("done"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, network), "_blank", "noopener") } });
     } catch (e) {
-      toast.error((e as Error).message === "INSUFFICIENT_FUNDS" ? t("noFunds") : (e as Error).message);
+      const m = (e as Error).message; const c = txCommonKey(m);
+      toast.error(m === "INSUFFICIENT_FUNDS" ? t("noFunds") : c ? tcm(c) : m);
     } finally {
       setBusy(null);
       await reload().catch(() => {});

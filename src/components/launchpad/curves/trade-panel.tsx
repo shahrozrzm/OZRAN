@@ -14,7 +14,7 @@ import { useTokenBalance } from "@/components/trade/use-balance";
 import { SELL_PRESETS_BPS, sellPreset } from "@/lib/trade/amount-presets";
 import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
 import { api } from "@/lib/client/api";
-import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { NATIVE_MINT, explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import {
@@ -103,7 +103,7 @@ export function TradePanel({ curve, decimals, network, now, onTraded }: { curve:
         : buildSell({ trader: wallet.publicKey, curve, tokensIn: quote.tokensIn, minSolOut: quote.minOut });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
       toast.message(t("sent"));
-      await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      await confirmOrThrow(connection, signature, lastValidBlockHeight);
       await api(`/api/launchpad/curves/${curve.address.toBase58()}/sync`, { method: "POST", json: { network, signature } }).catch(() => {});
       toast.success(t("done"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, network), "_blank", "noopener") } });
       setAmount("");

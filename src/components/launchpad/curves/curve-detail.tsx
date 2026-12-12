@@ -13,7 +13,7 @@ import { Address, ErrorState, Notice, Progress, Skeleton, Stat } from "@/compone
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
-import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber, fromBaseUnits, shortAddress } from "@/lib/utils";
 import { buildMigrate, buildWithdrawLp, curveSolVaultPda, parseCurveJson, spotPrice, vestedAt } from "@/lib/launchpad/curve";
@@ -172,7 +172,7 @@ function MigrationCard({ data, autoMigration, onDone, now }: { data: DetailRes; 
         ? buildMigrate({ payer: wallet.publicKey, curve: chain })
         : buildWithdrawLp({ creator: wallet.publicKey, curve: { address: chain.address, lpMint: new PublicKey(c.lpMint!) } });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
-      await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      await confirmOrThrow(connection, signature, lastValidBlockHeight);
       const path = kind === "migrate" ? "migrate" : "sync";
       await api(`/api/launchpad/curves/${c.address}/${path}`, { method: "POST", json: { network, signature } }).catch(() => {});
       toast.success(t(kind === "migrate" ? "migrated" : "withdrawn"));

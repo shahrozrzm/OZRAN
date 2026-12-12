@@ -22,7 +22,8 @@ import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
-import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
+import { txCommonKey } from "@/lib/client/tx-errors";
 import { explorerUrl } from "@/lib/solana/constants";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { fromBaseUnits, shortAddress } from "@/lib/utils";
@@ -57,6 +58,7 @@ const pctToBps = (v: string, range: { min: number; max: number }): number | null
 export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const t = useTranslations("copyTrade.vault");
   const ta = useTranslations("copyTrade.auto");
+  const tcm = useTranslations("common");
   const tsk = useTranslations("copyTrade.bot.skip");
   const locale = useLocale();
   const wallet = useWallet();
@@ -119,11 +121,12 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
     setBusy(label);
     try {
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, build());
-      await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      await confirmOrThrow(connection, signature, lastValidBlockHeight);
       if (after) await after();
       toast.success(ta("done"), { action: { label: ta("view"), onClick: () => window.open(explorerUrl("tx", signature, network), "_blank", "noopener") } });
     } catch (e) {
-      toast.error((e as Error).message === "INSUFFICIENT_FUNDS" ? ta("noFunds") : (e as Error).message);
+      const m = (e as Error).message; const c = txCommonKey(m);
+      toast.error(m === "INSUFFICIENT_FUNDS" ? ta("noFunds") : c ? tcm(c) : m);
     } finally {
       setBusy(null);
       await reload().catch(() => {});

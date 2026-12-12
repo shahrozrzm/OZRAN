@@ -47,6 +47,7 @@ export function txErrorKey(message: string): string {
   if (message === "INSUFFICIENT_FUNDS") return "insufficient";
   if (message === "TX_FAILED") return "txFailed";
   if (message === "TX_EXPIRED") return "txExpired";
+  if (message === "TX_UNCONFIRMED") return "txUnconfirmed";
   if (message === "WALLET_NOT_CONNECTED") return "connect";
   return "unknown";
 }

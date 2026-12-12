@@ -17,7 +17,8 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { PublicKey } from "@solana/web3.js";
-import { sendSerializedWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { sendSerializedWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
+import { txCommonKey } from "@/lib/client/tx-errors";
 import { verifyVaultExecute, verifyVaultProposal, verifyVaultVote } from "@/lib/client/verify-vault-tx";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { parseAmount } from "@/lib/solana/token-builder";
@@ -67,10 +68,10 @@ export function VaultDetail({ id }: { id: string }) {
       if (action === "execute") verifyVaultExecute(r.transaction, target);
       else verifyVaultVote(r.transaction, { ...target, decision: action });
       const sig = await sendSerializedWithWallet(connection, wallet, r.transaction);
-      await waitForConfirmation(connection, sig, r.lastValidBlockHeight);
+      await confirmOrThrow(connection, sig, r.lastValidBlockHeight);
       toast.success(t(`done.${action}`));
       void refresh();
-    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m); } finally { setBusy(null); }
+    } catch (e) { const m = (e as Error).message; const c = txCommonKey(m); toast.error(c ? tc(c) : m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m); } finally { setBusy(null); }
   }
 
   return (
@@ -190,11 +191,11 @@ function ProposeDialog({ vault, holdings, onClose, onDone }: { vault: Res["vault
       // Rebuilt in this browser from the recipient, amount and token entered: the server's transaction must match exactly.
       await verifyVaultProposal(connection, r.transaction, { multisig: new PublicKey(vault.multisig!), member: new PublicKey(me), transactionIndex: BigInt(r.transactionIndex), recipient: new PublicKey(recipient.trim()), amount: base, mint, memo: memo || undefined });
       const sig = await sendSerializedWithWallet(connection, wallet, r.transaction);
-      await waitForConfirmation(connection, sig, r.lastValidBlockHeight);
+      await confirmOrThrow(connection, sig, r.lastValidBlockHeight);
       await api(`/api/vaults/${vault.id}/proposals`, { method: "POST", json: { signature: sig, transactionIndex: r.transactionIndex, recipient: recipient.trim(), mint, amount: base.toString(), category: category || undefined, memo: memo || undefined } }).catch(() => {});
       toast.success(t("proposalCreated"));
       onDone();
-    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m); } finally { setBusy(false); }
+    } catch (e) { const m = (e as Error).message; const c = txCommonKey(m); toast.error(c ? tc(c) : m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m); } finally { setBusy(false); }
   }
 
   return (

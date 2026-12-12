@@ -84,7 +84,8 @@
       "never": "OZRAN nunca te pedirá tu frase semilla ni tu clave privada."
     },
     "txFailed": "La transacción falló on-chain. Solo se cobró la comisión de red.",
-    "txExpired": "La transacción caducó antes de confirmarse. No cambió nada."
+    "txExpired": "La transacción caducó antes de confirmarse. No cambió nada.",
+    "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo."
   },
   "nav": {
     "overview": "Resumen",
@@ -4886,7 +4887,8 @@
         "tooLong": "Un bloqueo puede durar como máximo 10 años.",
         "tranches": "Cada tramo necesita una fecha posterior al anterior y una cantidad mayor que cero.",
         "balance": "Supera tu saldo."
-      }
+      },
+      "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo."
     }
   }
 }

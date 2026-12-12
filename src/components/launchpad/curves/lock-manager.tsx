@@ -16,7 +16,7 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useTokenBalance } from "@/components/trade/use-balance";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
-import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import { LOCK_CATEGORIES, MAX_TRANCHES, buildClaimLock, buildCreateLock, validateLockArgs, vestedAt, type CreateLockArgs, type LockCategory } from "@/lib/launchpad/curve";
@@ -82,7 +82,7 @@ function LockRow({ l, me, onChanged }: { l: LockView; me: string | null; onChang
     try {
       const ixs = buildClaimLock({ beneficiary: wallet.publicKey, lock: { address: new PublicKey(l.address), mint: new PublicKey(l.mint) }, tokenProgram: meta.program });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
-      await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      await confirmOrThrow(connection, signature, lastValidBlockHeight);
       await api(`/api/launchpad/locks?network=${network}&address=${l.address}`).catch(() => {});
       toast.success(t("claimed"));
       onChanged();
@@ -160,7 +160,7 @@ function CreateLock({ defaultMint, onCreated }: { defaultMint: string; onCreated
       const args = { ...built.args, lockId: BigInt(Date.now()), startTs: built.args.startTs + shift, cliffTs: built.args.cliffTs + shift, endTs: built.args.endTs + shift, tranches: built.args.tranches.map((x) => ({ ...x, ts: x.ts + shift })) };
       const { lock, ixs } = buildCreateLock({ funder: wallet.publicKey, mint: new PublicKey(mint), tokenProgram: meta.program, args });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
-      await waitForConfirmation(connection, signature, lastValidBlockHeight);
+      await confirmOrThrow(connection, signature, lastValidBlockHeight);
       await api(`/api/launchpad/locks?network=${network}&address=${lock.toBase58()}`).catch(() => {});
       toast.success(t("created"));
       setAmount("");

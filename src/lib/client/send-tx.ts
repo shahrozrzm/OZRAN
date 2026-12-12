@@ -2,6 +2,7 @@
 import { Transaction, type Connection, type Keypair, type PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import type { WalletContextState } from "@solana/wallet-adapter-react";
 import { haptic } from "@/components/providers/preferences-provider";
+import { TX_UNCONFIRMED } from "./tx-errors";
 
 /**
  * Builds a transaction, asks the connected wallet to sign and send it (the user approves in their
@@ -44,6 +45,14 @@ export async function waitForConfirmation(connection: Connection, signature: str
     await new Promise((r) => setTimeout(r, 1500));
   }
   return false;
+}
+
+/**
+ * Like waitForConfirmation, but a timeout is an error (TX_UNCONFIRMED) instead of `false`. Use it wherever the next
+ * step would report success: a transaction that is not confirmed must never be shown as done.
+ */
+export async function confirmOrThrow(connection: Connection, signature: string, lastValidBlockHeight: number, timeoutMs = 90_000) {
+  if (!(await waitForConfirmation(connection, signature, lastValidBlockHeight, timeoutMs))) throw new Error(TX_UNCONFIRMED);
 }
 
 /** Sign (in the wallet) and send a server-built unsigned legacy transaction; extra local signers sign first. */

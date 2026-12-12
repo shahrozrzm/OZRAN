@@ -42,7 +42,7 @@ export function AdminOps({ permissions }: AdminTabProps) {
     catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
   async function test() {
-    try { const r = await api<{ sent: boolean }>("/api/admin/alerts/test", { method: "POST" }); r.sent ? toast.success(t("testSent")) : toast.error(t("testNotSent")); } catch (e) { toast.error((e as Error).message); }
+    try { const r = await api<{ sent: boolean }>("/api/admin/alerts/test", { method: "POST" }); if (r.sent) toast.success(t("testSent")); else toast.error(t("testNotSent")); } catch (e) { toast.error((e as Error).message); }
   }
   async function verify() {
     try { setChain(await api("/api/admin/audit/verify")); } catch (e) { toast.error((e as Error).message); }
