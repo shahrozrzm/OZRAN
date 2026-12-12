@@ -67,15 +67,20 @@ test.describe("Launch Simulator", () => {
     await expect(page.getByTestId("sim-compare")).toBeVisible();
     await expect(page.getByTestId("sim-warning-sellPressure")).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await page.getByTestId("sim-sellVolumeSol").fill("10");
-    await expect(page.getByTestId("sim-warning-sellPressure")).toHaveCount(0);
+    // Under the dev server a fill can land before hydration and be reset; retry until React has taken it.
+    await expect(async () => {
+      await page.getByTestId("sim-sellVolumeSol").fill("10");
+      await expect(page.getByTestId("sim-warning-sellPressure")).toHaveCount(0, { timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
   });
 
   test("validation errors replace the results, and reset restores the example", async ({ page }) => {
     await page.goto("/app/simulator");
     await page.waitForLoadState("networkidle");
-    await page.getByTestId("sim-creatorPct").fill("30");
-    await expect(page.getByTestId("sim-alloc-sum")).toContainText("120");
+    await expect(async () => {
+      await page.getByTestId("sim-creatorPct").fill("30");
+      await expect(page.getByTestId("sim-alloc-sum")).toContainText("120", { timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
     await expect(page.getByTestId("sim-invalid")).toBeVisible();
     await expect(page.getByTestId("sim-results")).toHaveCount(0);
     await page.getByTestId("sim-liquiditySol").fill("-1");
