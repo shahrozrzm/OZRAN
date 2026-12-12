@@ -1917,7 +1917,9 @@
       "feature": "Feature",
       "unfeature": "Unfeature",
       "reason": "Reason (shown to the owner)",
-      "done": "Decision recorded"
+      "done": "Decision recorded",
+      "reinstate": "Reinstate (back to review)",
+      "noteOptional": "Note (optional, shown to the owner)"
     },
     "liq": {
       "title": "Read-only view",
@@ -2093,7 +2095,46 @@
         }
       }
     },
-    "cardRaised": "Raised"
+    "cardRaised": "Raised",
+    "verification": {
+      "title": "Project verification",
+      "label": {
+        "DRAFT": "Unreviewed",
+        "PENDING_REVIEW": "Pending review",
+        "APPROVED": "Approved for listing",
+        "REJECTED": "Rejected",
+        "SUSPENDED": "Suspended"
+      },
+      "explain": {
+        "DRAFT": "This project has not been submitted for review. Nothing it says has been checked by OZRAN.",
+        "PENDING_REVIEW": "The owner has submitted this project. OZRAN staff have not decided yet.",
+        "APPROVED": "OZRAN staff looked at what the project submitted and allowed it to be listed.",
+        "REJECTED": "OZRAN staff did not approve this project for listing.",
+        "SUSPENDED": "OZRAN staff suspended this listing. It is hidden from discovery and cannot be edited."
+      },
+      "notAudit": "A listing review is not a security audit. It does not check smart-contract code, verify identities beyond what is listed, or guarantee the project is safe. Check the on-chain facts and the Trust Score yourself.",
+      "checklistTitle": "What the reviewer checked",
+      "checklistNone": "No checklist was recorded with this approval.",
+      "checklistMeaning": "A tick means the reviewer looked at this item and found nothing that stopped the listing. It is not a guarantee.",
+      "checked": "checked",
+      "notChecked": "not checked",
+      "items": {
+        "identity": "Project contact and identity details",
+        "website": "Website is live and matches the project",
+        "socials": "Social accounts match the project",
+        "team": "Team list is present",
+        "tokenomics": "Tokenomics are disclosed and add up",
+        "mintAuthority": "Mint and freeze authority status",
+        "liquidityPlan": "Liquidity plan is disclosed",
+        "vestingDisclosed": "Team and investor vesting is disclosed"
+      },
+      "historyTitle": "Review history",
+      "historyEmpty": "No review decisions yet.",
+      "transition": "{from} → {to}",
+      "byReviewer": "by an OZRAN reviewer",
+      "byOwner": "by the project owner",
+      "approveHint": "Tick only what you actually checked. The ticks are shown publicly with the approval."
+    }
   },
   "admin": {
     "title": "Admin Control Center",
@@ -3690,7 +3731,9 @@
       "raydium-cpmm": "Raydium CPMM (on chain)",
       "dexscreener": "DexScreener",
       "jupiter": "Jupiter",
-      "none": "No reliable source"
+      "none": "No reliable source",
+      "ozran-launchpad": "OZRAN launchpad program (on chain)",
+      "ozran-platform": "OZRAN project records"
     },
     "rule": {
       "mintAuthority": "−25 if a mint authority can still create new tokens.",
@@ -3705,7 +3748,10 @@
       "holderCount": "Number of holders: −10 below 100, −5 below 1,000.",
       "metadata": "−5 if metadata is missing or can still be changed.",
       "age": "−10 if the token is less than a day old, −5 if less than a week (only when the creation date is exact).",
-      "tradePattern": "−20 if there were at least 50 buys and no sells in 24h (a possible sell block); −5 for a very low organic-activity score."
+      "tradePattern": "−20 if there were at least 50 buys and no sells in 24h (a possible sell block); −5 for a very low organic-activity score.",
+      "ozranLp": "OZRAN bonding curves only: −10 if locked LP was withdrawn, −5 if the LP lock has expired or a burn is below 95%. Burned or still-locked LP: 0.",
+      "vestingLocks": "Declared team/investor allocations vs OZRAN locker accounts: −10 if a declared allocation has no lock, −5 if it is only partly locked.",
+      "creatorHistory": "Creator's record on OZRAN only: −15 for a suspended project, −10 if they sold at least 80% of what they bought on their own curves, −5 if they withdrew locked LP. No history is neutral."
     },
     "factor": {
       "mintAuthority": {
@@ -3755,7 +3801,12 @@
       },
       "creatorHistory": {
         "title": "Creator's history",
-        "unavailable": "Other tokens launched by this creator would need a full history index that standard RPC does not provide; not scored."
+        "unavailable": "The creator is not known exactly, or OZRAN's records could not be read; not scored. Launches elsewhere are never visible.",
+        "suspended": "A project of this creator was suspended by OZRAN staff.",
+        "soldOwn": "On their own OZRAN curves the creator sold most of what they bought.",
+        "lpWithdrawn": "The creator withdrew locked LP from an earlier OZRAN launch after its lock ended.",
+        "none": "No earlier OZRAN launches or listings. Launches on other platforms are not checked.",
+        "clean": "Earlier OZRAN launches show no suspension, LP withdrawal or heavy selling. Other platforms are not checked."
       },
       "liquidity": {
         "title": "Pool liquidity",
@@ -3778,7 +3829,8 @@
         "unavailable": "No Raydium CPMM pool could be checked on chain; other lock methods are not verified.",
         "burned": "At least 95% of the LP is burned: that liquidity cannot be withdrawn.",
         "partly": "Part of the LP is burned; the rest can be withdrawn by its holders.",
-        "notBurned": "No LP is burned; liquidity can be withdrawn unless it is locked elsewhere."
+        "notBurned": "No LP is burned; liquidity can be withdrawn unless it is locked elsewhere.",
+        "lockedOzran": "The LP is not burned, but the OZRAN curve vault holds it under a time lock (see the OZRAN liquidity factor)."
       },
       "holderCount": {
         "title": "Number of holders",
@@ -3807,6 +3859,27 @@
         "noSells": "Many buys and no sells: selling may be blocked.",
         "lowOrganic": "Very low organic-activity score: trading may be automated.",
         "normal": "No unusual buy/sell pattern detected."
+      },
+      "ozranLp": {
+        "title": "OZRAN curve liquidity",
+        "notOzran": "This token was not launched on an OZRAN bonding curve; not scored.",
+        "onCurve": "The token still trades on its OZRAN bonding curve. The SOL is held by the program; the creator cannot withdraw it.",
+        "unreadable": "The curve migrated, but its pool's LP could not be read on chain right now.",
+        "burned": "The LP tokens from the migration are burned on chain: that liquidity cannot be withdrawn.",
+        "notBurned": "The curve was set to burn its LP, but less than 95% of the pool's LP is burned.",
+        "locked": "The LP from the migration is held by the OZRAN program until the unlock date; nobody can withdraw it before then.",
+        "unlockable": "The LP lock has expired: the creator can withdraw the liquidity at any time.",
+        "withdrawn": "The creator has withdrawn the LP that was locked."
+      },
+      "vestingLocks": {
+        "title": "Vesting locks",
+        "unavailable": "Vesting could not be compared; not scored.",
+        "noDeclaration": "No approved project declares an allocation and no OZRAN locks were found; not scored.",
+        "undeclared": "Tokens are held in OZRAN locker accounts, but no approved project declares how the supply is allocated.",
+        "notExpected": "The declared allocations do not include team or investor shares that would need a lock.",
+        "notLocked": "A declared team or investor allocation has no OZRAN lock. It may be locked elsewhere; that is not verified.",
+        "partial": "Declared team or investor allocations are only partly held in OZRAN locks.",
+        "covered": "Declared team and investor allocations are held in OZRAN locker accounts (the declaration itself is self-reported)."
       }
     },
     "limit": {
@@ -3819,8 +3892,12 @@
       "general": "Only the 20 largest token accounts are read; very large holder sets are not fully analysed.",
       "creator": "The creator's transaction could not be read.",
       "lp": "Pool accounts could not be read to check LP burn.",
-      "score": "The score uses fixed rules on public data. It cannot detect every risk (off-chain promises, team behaviour, smart-contract logic outside the token)."
-    }
+      "score": "The score uses fixed rules on public data. It cannot detect every risk (off-chain promises, team behaviour, smart-contract logic outside the token).",
+      "ozran": "OZRAN launchpad records could not be read; curve, lock and creator factors are not scored."
+    },
+    "daysLeft": "{count, plural, one {# day left} other {# days left}}",
+    "launches": "{count, plural, one {# launch} other {# launches}}",
+    "creatorProfile": "Creator profile →"
   },
   "launchSim": {
     "title": "Launch simulator",

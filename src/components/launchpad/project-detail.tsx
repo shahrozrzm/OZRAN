@@ -23,6 +23,7 @@ import { OnchainSale } from "./onchain-sale";
 import { SaleRoom } from "./sale-room";
 import { LiveDot } from "@/components/ui/live";
 import { acceptedInfo, STATUS_TONE, type ProjectView } from "./types";
+import { REVIEW_CHECKLIST, VerificationCard, type ReviewChecklistKey } from "./verification-card";
 import { LAUNCHPAD_TERMS_VERSION } from "@/lib/launchpad/terms";
 
 type Detail = {
@@ -131,6 +132,7 @@ export function ProjectDetail({ id }: { id: string }) {
               <p className="mt-2 text-[11px] leading-relaxed text-fg-subtle">{t("selfReported")}</p>
             </CardContent>
           </Card>
+          <div className="lg:col-start-2"><VerificationCard projectId={p.id} /></div>
         </TabsContent>
 
         <TabsContent value="room" className="mt-4">
@@ -273,30 +275,53 @@ export function PoolsCard({ pairs, network }: { pairs: MarketPair[]; network: "d
 
 function ModerationBar({ project: p, onDone }: { project: ProjectView; onDone: () => void }) {
   const t = useTranslations("launchpad");
+  const tv = useTranslations("launchpad.verification");
   const locale = useLocale();
   const tc = useTranslations("common");
-  const [dlg, setDlg] = useState<null | "reject" | "suspend">(null);
+  const [dlg, setDlg] = useState<null | "approve" | "reject" | "suspend">(null);
   const [note, setNote] = useState("");
+  const [checks, setChecks] = useState<Partial<Record<ReviewChecklistKey, boolean>>>({});
   const [busy, setBusy] = useState(false);
-  async function decide(decision: string, n?: string) {
+  async function decide(decision: string, n?: string, checklist?: Partial<Record<ReviewChecklistKey, boolean>>) {
     setBusy(true);
-    try { await api(`/api/admin/projects/${p.id}/review`, { method: "POST", json: { decision, note: n || undefined } }); toast.success(t("moderation.done")); setDlg(null); setNote(""); onDone(); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    try {
+      await api(`/api/admin/projects/${p.id}/review`, { method: "POST", json: { decision, note: n || undefined, checklist } });
+      toast.success(t("moderation.done")); setDlg(null); setNote(""); setChecks({}); onDone();
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
+  // Every item is sent, ticked or not, so the record says what was and was not looked at.
+  const fullChecklist = () => Object.fromEntries(REVIEW_CHECKLIST.map((k) => [k, !!checks[k]])) as Record<ReviewChecklistKey, boolean>;
+  const needsNote = dlg === "reject" || dlg === "suspend";
   return (
-    <Card className="flex flex-wrap items-center gap-3 border-signal/30 p-4">
+    <Card className="flex flex-wrap items-center gap-3 border-signal/30 p-4" data-testid="moderation-bar">
       <div className="me-auto">
         <p className="text-sm font-medium">{t("moderation.title")}</p>
         {p.termsAcceptedAt && <p className="text-xs text-fg-subtle">{t("termsAccepted", { date: new Date(p.termsAcceptedAt).toLocaleString(locale) })} · v{p.termsVersion}</p>}
       </div>
-      {p.status === "PENDING_REVIEW" && <Button size="sm" variant="metal" disabled={busy} onClick={() => decide("approve")}>{t("moderation.approve")}</Button>}
+      {p.status === "PENDING_REVIEW" && <Button size="sm" variant="metal" disabled={busy} onClick={() => setDlg("approve")} data-testid="mod-approve">{t("moderation.approve")}</Button>}
       {p.status === "PENDING_REVIEW" && <Button size="sm" variant="secondary" disabled={busy} onClick={() => setDlg("reject")}>{t("moderation.reject")}</Button>}
       {p.status === "APPROVED" && <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide(p.featured ? "unfeature" : "feature")}>{p.featured ? t("moderation.unfeature") : t("moderation.feature")}</Button>}
+      {p.status === "SUSPENDED" && <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide("reinstate")}>{t("moderation.reinstate")}</Button>}
       {p.status !== "SUSPENDED" && <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDlg("suspend")}>{t("moderation.suspend")}</Button>}
       <Dialog open={!!dlg} onOpenChange={(v) => !v && setDlg(null)}>
-        <DialogContent title={dlg === "reject" ? t("moderation.reject") : t("moderation.suspend")}>
-          <Field label={t("moderation.reason")} htmlFor="mod-note"><Textarea id="mod-note" rows={4} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-          <div className="mt-4 flex justify-end gap-3"><Button variant="ghost" onClick={() => setDlg(null)}>{tc("cancel")}</Button><Button variant="metal" loading={busy} disabled={dlg === "reject" && !note.trim()} onClick={() => decide(dlg!, note)}>{tc("confirm")}</Button></div>
+        <DialogContent title={dlg === "approve" ? t("moderation.approve") : dlg === "reject" ? t("moderation.reject") : t("moderation.suspend")} description={dlg === "approve" ? tv("approveHint") : undefined}>
+          {dlg === "approve" && (
+            <fieldset className="mb-4 grid gap-2" data-testid="mod-checklist">
+              <legend className="mb-1 text-sm font-medium">{tv("checklistTitle")}</legend>
+              {REVIEW_CHECKLIST.map((k) => (
+                <label key={k} className="flex cursor-pointer items-center gap-2 text-sm">
+                  <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={!!checks[k]} onChange={(e) => setChecks((c) => ({ ...c, [k]: e.target.checked }))} data-testid={`mod-check-${k}`} />
+                  {tv(`items.${k}`)}
+                </label>
+              ))}
+              <p className="text-[11px] text-fg-subtle">{tv("notAudit")}</p>
+            </fieldset>
+          )}
+          <Field label={needsNote ? t("moderation.reason") : t("moderation.noteOptional")} htmlFor="mod-note"><Textarea id="mod-note" rows={4} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+          <div className="mt-4 flex justify-end gap-3">
+            <Button variant="ghost" onClick={() => setDlg(null)}>{tc("cancel")}</Button>
+            <Button variant="metal" loading={busy} disabled={needsNote && !note.trim()} onClick={() => decide(dlg!, note, dlg === "approve" ? fullChecklist() : undefined)} data-testid="mod-confirm">{tc("confirm")}</Button>
+          </div>
         </DialogContent>
       </Dialog>
     </Card>

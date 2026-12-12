@@ -1917,7 +1917,9 @@
       "feature": "Destacar",
       "unfeature": "Quitar destacado",
       "reason": "Motivo (visible para el propietario)",
-      "done": "Decisión registrada"
+      "done": "Decisión registrada",
+      "reinstate": "Restablecer (volver a revisión)",
+      "noteOptional": "Nota (opcional, visible para el propietario)"
     },
     "liq": {
       "title": "Vista de solo lectura",
@@ -2093,7 +2095,46 @@
         }
       }
     },
-    "cardRaised": "Recaudado"
+    "cardRaised": "Recaudado",
+    "verification": {
+      "title": "Verificación del proyecto",
+      "label": {
+        "DRAFT": "Sin revisar",
+        "PENDING_REVIEW": "Pendiente de revisión",
+        "APPROVED": "Aprobado para listado",
+        "REJECTED": "Rechazado",
+        "SUSPENDED": "Suspendido"
+      },
+      "explain": {
+        "DRAFT": "Este proyecto no se ha enviado a revisión. OZRAN no ha comprobado nada de lo que afirma.",
+        "PENDING_REVIEW": "El propietario envió el proyecto. El equipo de OZRAN aún no ha decidido.",
+        "APPROVED": "El equipo de OZRAN revisó lo que envió el proyecto y permitió listarlo.",
+        "REJECTED": "El equipo de OZRAN no aprobó este proyecto para listado.",
+        "SUSPENDED": "El equipo de OZRAN suspendió este listado. Está oculto en el descubrimiento y no se puede editar."
+      },
+      "notAudit": "Una revisión de listado no es una auditoría de seguridad. No revisa el código de contratos inteligentes, no verifica identidades más allá de lo indicado ni garantiza que el proyecto sea seguro. Comprueba tú mismo los datos on-chain y el Trust Score.",
+      "checklistTitle": "Qué revisó el revisor",
+      "checklistNone": "No se registró una lista de comprobación con esta aprobación.",
+      "checklistMeaning": "Una marca significa que el revisor miró el punto y no encontró nada que impidiera el listado. No es una garantía.",
+      "checked": "revisado",
+      "notChecked": "no revisado",
+      "items": {
+        "identity": "Datos de contacto e identidad del proyecto",
+        "website": "El sitio web funciona y coincide con el proyecto",
+        "socials": "Las redes sociales coinciden con el proyecto",
+        "team": "Hay una lista del equipo",
+        "tokenomics": "La tokenómica está publicada y cuadra",
+        "mintAuthority": "Estado de las autoridades de emisión y congelación",
+        "liquidityPlan": "El plan de liquidez está publicado",
+        "vestingDisclosed": "El vesting del equipo e inversores está publicado"
+      },
+      "historyTitle": "Historial de revisión",
+      "historyEmpty": "Aún no hay decisiones.",
+      "transition": "{from} → {to}",
+      "byReviewer": "por un revisor de OZRAN",
+      "byOwner": "por el propietario",
+      "approveHint": "Marca solo lo que realmente revisaste. Las marcas se publican con la aprobación."
+    }
   },
   "admin": {
     "title": "Centro de administración",
@@ -3690,7 +3731,9 @@
       "raydium-cpmm": "Raydium CPMM (on-chain)",
       "dexscreener": "DexScreener",
       "jupiter": "Jupiter",
-      "none": "Sin fuente fiable"
+      "none": "Sin fuente fiable",
+      "ozran-launchpad": "Programa del launchpad de OZRAN (on-chain)",
+      "ozran-platform": "Registros de proyectos de OZRAN"
     },
     "rule": {
       "mintAuthority": "−25 si la autoridad de mint aún puede emitir nuevos tokens.",
@@ -3705,7 +3748,10 @@
       "holderCount": "Número de titulares: −10 por debajo de 100, −5 por debajo de 1.000.",
       "metadata": "−5 si faltan los metadatos o aún pueden modificarse.",
       "age": "−10 si el token tiene menos de un día, −5 menos de una semana (solo con fecha de creación exacta).",
-      "tradePattern": "−20 si hubo al menos 50 compras y ninguna venta en 24 h (posible bloqueo de ventas); −5 con un índice de actividad orgánica muy bajo."
+      "tradePattern": "−20 si hubo al menos 50 compras y ninguna venta en 24 h (posible bloqueo de ventas); −5 con un índice de actividad orgánica muy bajo.",
+      "ozranLp": "Solo curvas de OZRAN: −10 si se retiró LP bloqueado, −5 si el bloqueo de LP venció o se quemó menos del 95%. LP quemado o aún bloqueado: 0.",
+      "vestingLocks": "Asignaciones declaradas de equipo/inversores frente a bloqueos de OZRAN: −10 si una asignación declarada no tiene bloqueo, −5 si solo está bloqueada en parte.",
+      "creatorHistory": "Solo el historial del creador en OZRAN: −15 por un proyecto suspendido, −10 si vendió al menos el 80% de lo que compró en sus propias curvas, −5 si retiró LP bloqueado. Sin historial es neutral."
     },
     "factor": {
       "mintAuthority": {
@@ -3755,7 +3801,12 @@
       },
       "creatorHistory": {
         "title": "Historial del creador",
-        "unavailable": "Ver otros tokens de este creador requiere un índice de historial completo que el RPC estándar no ofrece; no se puntúa."
+        "unavailable": "No se conoce con exactitud al creador o no se pudieron leer los registros de OZRAN; no puntúa. Los lanzamientos en otras plataformas nunca son visibles.",
+        "suspended": "El equipo de OZRAN suspendió un proyecto de este creador.",
+        "soldOwn": "En sus propias curvas de OZRAN el creador vendió la mayor parte de lo que compró.",
+        "lpWithdrawn": "El creador retiró el LP bloqueado de un lanzamiento anterior en OZRAN al terminar el bloqueo.",
+        "none": "Sin lanzamientos ni listados previos en OZRAN. No se revisan otras plataformas.",
+        "clean": "Los lanzamientos previos en OZRAN no muestran suspensiones, retiros de LP ni ventas fuertes. No se revisan otras plataformas."
       },
       "liquidity": {
         "title": "Liquidez de pools",
@@ -3778,7 +3829,8 @@
         "unavailable": "Ningún pool Raydium CPMM pudo verificarse on-chain; otros métodos de bloqueo no se verifican.",
         "burned": "Al menos el 95% del LP está quemado: esa liquidez no se puede retirar.",
         "partly": "Parte del LP está quemado; el resto lo pueden retirar sus titulares.",
-        "notBurned": "El LP no está quemado; la liquidez se puede retirar salvo que esté bloqueada en otro sitio."
+        "notBurned": "El LP no está quemado; la liquidez se puede retirar salvo que esté bloqueada en otro sitio.",
+        "lockedOzran": "El LP no está quemado, pero la bóveda de la curva de OZRAN lo retiene con un bloqueo temporal (ver el factor de liquidez de OZRAN)."
       },
       "holderCount": {
         "title": "Número de titulares",
@@ -3807,6 +3859,27 @@
         "noSells": "Muchas compras y ninguna venta: es posible que no se pueda vender.",
         "lowOrganic": "Índice de actividad orgánica muy bajo: las operaciones pueden ser automatizadas.",
         "normal": "No se detectó un patrón inusual de compras y ventas."
+      },
+      "ozranLp": {
+        "title": "Liquidez de la curva OZRAN",
+        "notOzran": "Este token no se lanzó en una curva de OZRAN; no puntúa.",
+        "onCurve": "El token aún se negocia en su curva de OZRAN. El programa guarda el SOL; el creador no puede retirarlo.",
+        "unreadable": "La curva migró, pero ahora no se pudo leer on-chain el LP de su pool.",
+        "burned": "Los tokens LP de la migración están quemados on-chain: esa liquidez no se puede retirar.",
+        "notBurned": "La curva debía quemar su LP, pero se quemó menos del 95% del LP del pool.",
+        "locked": "El programa de OZRAN retiene el LP de la migración hasta la fecha de desbloqueo; nadie puede retirarlo antes.",
+        "unlockable": "El bloqueo del LP venció: el creador puede retirar la liquidez en cualquier momento.",
+        "withdrawn": "El creador retiró el LP que estaba bloqueado."
+      },
+      "vestingLocks": {
+        "title": "Bloqueos de vesting",
+        "unavailable": "No se pudo comparar el vesting; no puntúa.",
+        "noDeclaration": "Ningún proyecto aprobado declara una asignación y no hay bloqueos de OZRAN; no puntúa.",
+        "undeclared": "Hay tokens en cuentas de bloqueo de OZRAN, pero ningún proyecto aprobado declara cómo se reparte el suministro.",
+        "notExpected": "Las asignaciones declaradas no incluyen partes de equipo o inversores que requieran bloqueo.",
+        "notLocked": "Una asignación declarada de equipo o inversores no tiene bloqueo en OZRAN. Puede estar bloqueada en otro sitio; eso no está verificado.",
+        "partial": "Las asignaciones declaradas de equipo o inversores solo están bloqueadas en parte en OZRAN.",
+        "covered": "Las asignaciones declaradas de equipo e inversores están en cuentas de bloqueo de OZRAN (la declaración la aporta el proyecto)."
       }
     },
     "limit": {
@@ -3819,8 +3892,12 @@
       "general": "Solo se leen las 20 cuentas de token más grandes; los conjuntos de titulares muy grandes no se analizan por completo.",
       "creator": "No se pudo leer la transacción del creador.",
       "lp": "No se pudieron leer las cuentas de pool para verificar la quema de LP.",
-      "score": "El índice se basa en datos públicos y reglas fijas y no puede detectar todos los riesgos (promesas off-chain, comportamiento del equipo, lógica de otros contratos)."
-    }
+      "score": "El índice se basa en datos públicos y reglas fijas y no puede detectar todos los riesgos (promesas off-chain, comportamiento del equipo, lógica de otros contratos).",
+      "ozran": "No se pudieron leer los registros del launchpad de OZRAN; los factores de curva, bloqueos y creador no puntúan."
+    },
+    "daysLeft": "{count, plural, one {queda # día} other {quedan # días}}",
+    "launches": "{count, plural, one {# lanzamiento} other {# lanzamientos}}",
+    "creatorProfile": "Perfil del creador →"
   },
   "launchSim": {
     "title": "Simulador de lanzamiento",

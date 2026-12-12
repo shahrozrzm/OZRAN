@@ -1917,7 +1917,9 @@
       "feature": "设为精选",
       "unfeature": "取消精选",
       "reason": "原因（将显示给所有者）",
-      "done": "决定已记录"
+      "done": "决定已记录",
+      "reinstate": "恢复（退回审核）",
+      "noteOptional": "备注（可选，项目方可见）"
     },
     "liq": {
       "title": "只读视图",
@@ -2093,7 +2095,46 @@
         }
       }
     },
-    "cardRaised": "已募集"
+    "cardRaised": "已募集",
+    "verification": {
+      "title": "项目审核",
+      "label": {
+        "DRAFT": "未审核",
+        "PENDING_REVIEW": "待审核",
+        "APPROVED": "已批准上架",
+        "REJECTED": "已拒绝",
+        "SUSPENDED": "已暂停"
+      },
+      "explain": {
+        "DRAFT": "该项目尚未提交审核，其所有说法均未经 OZRAN 核查。",
+        "PENDING_REVIEW": "项目方已提交，OZRAN 工作人员尚未作出决定。",
+        "APPROVED": "OZRAN 工作人员查看了项目提交的资料，并允许其上架。",
+        "REJECTED": "OZRAN 工作人员未批准该项目上架。",
+        "SUSPENDED": "OZRAN 工作人员已暂停该项目，它不会出现在发现页，也无法编辑。"
+      },
+      "notAudit": "上架审核不是安全审计。它不检查智能合约代码，不核实所列信息之外的身份，也不保证项目安全。请自行查看链上事实和信任评分。",
+      "checklistTitle": "审核员检查了哪些内容",
+      "checklistNone": "此次批准未记录检查清单。",
+      "checklistMeaning": "打勾表示审核员查看过该项，未发现阻止上架的问题。这不是保证。",
+      "checked": "已检查",
+      "notChecked": "未检查",
+      "items": {
+        "identity": "项目联系方式与身份信息",
+        "website": "网站可访问且与项目一致",
+        "socials": "社交账号与项目一致",
+        "team": "列出了团队成员",
+        "tokenomics": "代币经济已披露且数字合计正确",
+        "mintAuthority": "铸币与冻结权限状态",
+        "liquidityPlan": "已披露流动性计划",
+        "vestingDisclosed": "已披露团队与投资人归属计划"
+      },
+      "historyTitle": "审核历史",
+      "historyEmpty": "暂无审核决定。",
+      "transition": "{from} → {to}",
+      "byReviewer": "由 OZRAN 审核员",
+      "byOwner": "由项目方",
+      "approveHint": "只勾选你实际检查过的项目。勾选结果会随批准公开显示。"
+    }
   },
   "admin": {
     "title": "管理中心",
@@ -3690,7 +3731,9 @@
       "raydium-cpmm": "Raydium CPMM（链上）",
       "dexscreener": "DexScreener",
       "jupiter": "Jupiter",
-      "none": "无可靠来源"
+      "none": "无可靠来源",
+      "ozran-launchpad": "OZRAN 发射台程序（链上）",
+      "ozran-platform": "OZRAN 项目记录"
     },
     "rule": {
       "mintAuthority": "如果铸币权限仍可发行新代币，−25。",
@@ -3705,7 +3748,10 @@
       "holderCount": "持有人数量：少于 100 −10，少于 1,000 −5。",
       "metadata": "元数据缺失或仍可修改时 −5。",
       "age": "代币创建不足一天 −10，不足一周 −5（仅在创建时间确切时）。",
-      "tradePattern": "24 小时内至少 50 笔买入且没有卖出 −20（可能无法卖出）；自然活跃度评分极低 −5。"
+      "tradePattern": "24 小时内至少 50 笔买入且没有卖出 −20（可能无法卖出）；自然活跃度评分极低 −5。",
+      "ozranLp": "仅限 OZRAN 联合曲线：已锁定的 LP 被提走 −10；LP 锁仓到期或销毁不足 95% −5。已销毁或仍锁定的 LP：0。",
+      "vestingLocks": "声明的团队/投资人份额与 OZRAN 锁仓账户对比：声明的份额没有锁仓 −10，只锁了一部分 −5。",
+      "creatorHistory": "仅限创建者在 OZRAN 的记录：有项目被暂停 −15；在自己曲线上卖出至少 80% 的买入量 −10；提走过锁定的 LP −5。没有历史为中性。"
     },
     "factor": {
       "mintAuthority": {
@@ -3755,7 +3801,12 @@
       },
       "creatorHistory": {
         "title": "创建者历史",
-        "unavailable": "查询该创建者的其他代币需要完整的历史索引，标准 RPC 不提供；不计分。"
+        "unavailable": "无法确定创建者，或无法读取 OZRAN 记录；不计分。其他平台的发行永远不可见。",
+        "suspended": "该创建者的某个项目被 OZRAN 工作人员暂停。",
+        "soldOwn": "创建者在自己的 OZRAN 曲线上卖出了大部分买入量。",
+        "lpWithdrawn": "创建者在锁仓结束后提走了之前 OZRAN 发行中锁定的 LP。",
+        "none": "此前没有 OZRAN 发行或上架。其他平台的发行未被检查。",
+        "clean": "此前的 OZRAN 发行没有暂停、提走 LP 或大量卖出。其他平台未被检查。"
       },
       "liquidity": {
         "title": "资金池流动性",
@@ -3778,7 +3829,8 @@
         "unavailable": "没有可在链上验证的 Raydium CPMM 资金池；其他锁定方式不做验证。",
         "burned": "至少 95% 的 LP 已销毁：这部分流动性无法撤出。",
         "partly": "部分 LP 已销毁；其余可被持有人撤出。",
-        "notBurned": "LP 未销毁；除非在别处锁定，否则流动性可被撤出。"
+        "notBurned": "LP 未销毁；除非在别处锁定，否则流动性可被撤出。",
+        "lockedOzran": "LP 未销毁，但由 OZRAN 曲线金库按时间锁持有（见 OZRAN 曲线流动性因素）。"
       },
       "holderCount": {
         "title": "持有人数量",
@@ -3807,6 +3859,27 @@
         "noSells": "大量买入而没有卖出：可能无法卖出。",
         "lowOrganic": "自然活跃度评分极低：交易可能是自动化的。",
         "normal": "未检测到异常的买卖模式。"
+      },
+      "ozranLp": {
+        "title": "OZRAN 曲线流动性",
+        "notOzran": "该代币不是在 OZRAN 联合曲线上发行的；不计分。",
+        "onCurve": "代币仍在 OZRAN 联合曲线上交易。SOL 由程序持有，创建者无法提走。",
+        "unreadable": "曲线已迁移，但目前无法在链上读取其池子的 LP。",
+        "burned": "迁移产生的 LP 已在链上销毁：这部分流动性无法提走。",
+        "notBurned": "曲线设定为销毁 LP，但池子 LP 销毁不足 95%。",
+        "locked": "迁移产生的 LP 由 OZRAN 程序持有至解锁日期，在此之前任何人都无法提走。",
+        "unlockable": "LP 锁仓已到期：创建者随时可以提走流动性。",
+        "withdrawn": "创建者已提走被锁定的 LP。"
+      },
+      "vestingLocks": {
+        "title": "归属锁仓",
+        "unavailable": "无法对比归属情况；不计分。",
+        "noDeclaration": "没有已批准项目声明分配，也未找到 OZRAN 锁仓；不计分。",
+        "undeclared": "有代币存放在 OZRAN 锁仓账户中，但没有已批准项目声明供应分配。",
+        "notExpected": "声明的分配中没有需要锁仓的团队或投资人份额。",
+        "notLocked": "某项声明的团队或投资人份额没有 OZRAN 锁仓。它可能锁在别处，但未经验证。",
+        "partial": "声明的团队或投资人份额只有部分在 OZRAN 锁仓中。",
+        "covered": "声明的团队和投资人份额存放在 OZRAN 锁仓账户中（声明本身由项目自行提供）。"
       }
     },
     "limit": {
@@ -3819,8 +3892,12 @@
       "general": "只读取最大的 20 个代币账户；超大规模持有人集合无法完整分析。",
       "creator": "无法读取创建者交易。",
       "lp": "无法读取资金池账户以验证 LP 销毁。",
-      "score": "评分基于公开数据和固定规则，无法发现所有风险（链下承诺、团队行为、其他合约的逻辑）。"
-    }
+      "score": "评分基于公开数据和固定规则，无法发现所有风险（链下承诺、团队行为、其他合约的逻辑）。",
+      "ozran": "无法读取 OZRAN 发射台记录；曲线、锁仓和创建者因素不计分。"
+    },
+    "daysLeft": "{count, plural, other {剩余 # 天}}",
+    "launches": "{count, plural, other {# 次发行}}",
+    "creatorProfile": "创建者主页 →"
   },
   "launchSim": {
     "title": "发行模拟器",

@@ -9,10 +9,10 @@
  */
 
 export type FactorStatus = "verified" | "estimated" | "unavailable";
-export type FactorSource = "solana-rpc" | "metaplex" | "token-2022" | "raydium-cpmm" | "dexscreener" | "jupiter" | "none";
+export type FactorSource = "solana-rpc" | "metaplex" | "token-2022" | "raydium-cpmm" | "dexscreener" | "jupiter" | "ozran-launchpad" | "ozran-platform" | "none";
 export type FactorKey =
   | "mintAuthority" | "freezeAuthority" | "extensions" | "topHolders" | "largestHolder" | "programHeld" | "creatorHolding"
-  | "creatorHistory" | "liquidity" | "liquidityDepth" | "lpBurn" | "holderCount" | "metadata" | "age" | "tradePattern";
+  | "creatorHistory" | "liquidity" | "liquidityDepth" | "lpBurn" | "ozranLp" | "vestingLocks" | "holderCount" | "metadata" | "age" | "tradePattern";
 
 export interface Factor {
   key: FactorKey;
@@ -46,7 +46,22 @@ export interface TrustInput {
   market: { liquidityUsd: number | null; marketCapUsd: number | null; holders: number | null; buys24h: number | null; sells24h: number | null; organicScore: number | null } | null;
   /** LP burn of Raydium CPMM pools that could be read on chain; null when no such pool could be checked. */
   lp: { pools: number; burnedPct: number } | null;
+  /** Facts from OZRAN's own launchpad program and records; null when they were not loaded. */
+  ozran?: OzranFacts | null;
   nowSec: number;
+}
+
+export interface OzranFacts {
+  /** The token's OZRAN bonding curve (read from the indexed program account and, once migrated, the pool's LP state). */
+  curve: {
+    phase: string; lpMode: "burn" | "lock"; lpWithdrawn: boolean; lpUnlockAt: number | null;
+    /** Share of the pool's LP burned / held by the curve vault, read on chain; null when the pool could not be read. */
+    lpBurnedPct: number | null; lpLockedPct: number | null;
+  } | null;
+  /** Declared allocations compared with OZRAN locker accounts (see compareVesting). */
+  vesting: { hasDeclaration: boolean; statuses: ("covered" | "partial" | "none" | "notExpected")[]; totalLockedPct: number } | null;
+  /** The creator's record on OZRAN only (launches elsewhere are not visible). */
+  creator: { wallet: string; history: "none" | "limited" | "established"; launches: number; suspended: number; lpWithdrawn: number; creatorSoldPct: number | null } | null;
 }
 
 export const RISKY_EXTENSIONS: Record<string, number> = { permanentDelegate: -25, transferHook: -15 };
@@ -99,8 +114,20 @@ export function computeFactors(i: TrustInput): Factor[] {
     const held = pct(i.holders.filter((h) => h.owner === i.creator).reduce((a, h) => a + h.percent, 0));
     add({ key: "creatorHolding", outcome: held > 10 ? "high" : held > 5 ? "elevated" : held > 0 ? "some" : "none", value: held, impact: step(held, [[10, -10], [5, -5]]), status: "verified", source: "solana-rpc", critical: false });
   }
-  // Other tokens launched by the creator would need a full history index, which standard RPC does not offer.
-  add({ key: "creatorHistory", outcome: "unavailable", value: i.creator, impact: 0, status: "unavailable", source: "none", critical: false });
+  // The creator's record on OZRAN. Launches on other platforms would need a full history index (not available), so the
+  // factor can only take points off for what OZRAN itself saw; having no history is neutral, never a bonus.
+  const c = i.ozran?.creator;
+  if (!c) {
+    add({ key: "creatorHistory", outcome: "unavailable", value: i.creator, impact: 0, status: "unavailable", source: "none", critical: false });
+  } else if (c.suspended > 0) {
+    add({ key: "creatorHistory", outcome: "suspended", value: c.suspended, impact: -15, status: "verified", source: "ozran-platform", critical: false });
+  } else if (c.creatorSoldPct != null && c.creatorSoldPct >= 80) {
+    add({ key: "creatorHistory", outcome: "soldOwn", value: c.creatorSoldPct, impact: -10, status: "verified", source: "ozran-launchpad", critical: false });
+  } else if (c.lpWithdrawn > 0) {
+    add({ key: "creatorHistory", outcome: "lpWithdrawn", value: c.lpWithdrawn, impact: -5, status: "verified", source: "ozran-launchpad", critical: false });
+  } else {
+    add({ key: "creatorHistory", outcome: c.history === "none" ? "none" : "clean", value: c.launches, impact: 0, status: "verified", source: "ozran-launchpad", critical: false });
+  }
 
   const m = i.market;
   if (i.network !== "mainnet") {
@@ -117,12 +144,17 @@ export function computeFactors(i: TrustInput): Factor[] {
   } else {
     add({ key: "liquidityDepth", outcome: "unavailable", value: null, impact: 0, status: "unavailable", source: "dexscreener", critical: false });
   }
+  const ozLp = ozranLp(i);
   if (!i.lp) {
     add({ key: "lpBurn", outcome: "unavailable", value: null, impact: 0, status: "unavailable", source: "raydium-cpmm", critical: false });
   } else {
     const b = pct(i.lp.burnedPct);
-    add({ key: "lpBurn", outcome: b >= 95 ? "burned" : b > 0 ? "partly" : "notBurned", value: b, impact: b >= 95 ? 0 : -5, status: "verified", source: "raydium-cpmm", critical: false });
+    // LP that is not burned but provably held by the OZRAN curve vault until a future time is scored by ozranLp below.
+    const lockedByOzran = b < 95 && ozLp.outcome === "locked";
+    add({ key: "lpBurn", outcome: b >= 95 ? "burned" : lockedByOzran ? "lockedOzran" : b > 0 ? "partly" : "notBurned", value: b, impact: b >= 95 || lockedByOzran ? 0 : -5, status: "verified", source: "raydium-cpmm", critical: false });
   }
+  add(ozLp);
+  add(vestingFactor(i));
 
   if (m?.holders == null) {
     add({ key: "holderCount", outcome: "unavailable", value: null, impact: 0, status: "unavailable", source: "jupiter", critical: false });
@@ -151,6 +183,41 @@ export function computeFactors(i: TrustInput): Factor[] {
     add({ key: "tradePattern", outcome: lowOrganic ? "lowOrganic" : "normal", value: `${m.buys24h}/${m.sells24h}`, impact: lowOrganic ? -5 : 0, status: "estimated", source: lowOrganic ? "jupiter" : "dexscreener", critical: false });
   }
   return f;
+}
+
+/** LP outcome of an OZRAN bonding curve: still on the curve, burned, locked until a date, or unlockable / withdrawn. */
+function ozranLp(i: TrustInput): Factor {
+  const c = i.ozran?.curve;
+  const base = { key: "ozranLp" as const, critical: false, source: "ozran-launchpad" as const };
+  if (!c) return { ...base, outcome: "notOzran", value: null, impact: 0, status: "unavailable", source: "none" };
+  if (c.phase !== "MIGRATED") return { ...base, outcome: "onCurve", value: null, impact: 0, status: "verified" };
+  if (c.lpMode === "burn") {
+    if (c.lpBurnedPct == null) return { ...base, outcome: "unreadable", value: null, impact: 0, status: "unavailable" };
+    return c.lpBurnedPct >= 95
+      ? { ...base, outcome: "burned", value: pct(c.lpBurnedPct), impact: 0, status: "verified" }
+      : { ...base, outcome: "notBurned", value: pct(c.lpBurnedPct), impact: -5, status: "verified" };
+  }
+  if (c.lpWithdrawn) return { ...base, outcome: "withdrawn", value: null, impact: -10, status: "verified" };
+  if (c.lpLockedPct == null || c.lpUnlockAt == null) return { ...base, outcome: "unreadable", value: null, impact: 0, status: "unavailable" };
+  const days = Math.ceil((c.lpUnlockAt - i.nowSec) / 86_400);
+  if (c.lpUnlockAt > i.nowSec && c.lpLockedPct > 0) return { ...base, outcome: "locked", value: days, impact: 0, status: "verified" };
+  return { ...base, outcome: "unlockable", value: pct(c.lpLockedPct), impact: -5, status: "verified" };
+}
+
+/** Declared team/investor allocations against tokens actually held by OZRAN locker accounts. */
+function vestingFactor(i: TrustInput): Factor {
+  const v = i.ozran?.vesting;
+  const base = { key: "vestingLocks" as const, critical: false, source: "ozran-launchpad" as const };
+  if (!v) return { ...base, outcome: "unavailable", value: null, impact: 0, status: "unavailable", source: "none" };
+  const locked = pct(v.totalLockedPct);
+  if (!v.hasDeclaration) return locked > 0
+    ? { ...base, outcome: "undeclared", value: locked, impact: 0, status: "verified" }
+    : { ...base, outcome: "noDeclaration", value: null, impact: 0, status: "unavailable", source: "none" };
+  const expected = v.statuses.filter((s) => s !== "notExpected");
+  if (!expected.length) return { ...base, outcome: "notExpected", value: locked, impact: 0, status: "verified" };
+  if (expected.includes("none")) return { ...base, outcome: "notLocked", value: locked, impact: -10, status: "verified" };
+  if (expected.includes("partial")) return { ...base, outcome: "partial", value: locked, impact: -5, status: "verified" };
+  return { ...base, outcome: "covered", value: locked, impact: 0, status: "verified" };
 }
 
 export interface TrustResult { score: number; riskClass: RiskClass; complete: boolean; missing: FactorKey[]; factors: Factor[] }

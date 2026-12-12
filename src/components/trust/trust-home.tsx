@@ -15,7 +15,7 @@ const EXAMPLES = [
   { symbol: "BONK", mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
 ];
 /** The scoring rules, in the order they are applied (see src/lib/trust/score.ts). */
-export const RULES = ["mintAuthority", "freezeAuthority", "extensions", "topHolders", "largestHolder", "creatorHolding", "liquidity", "liquidityDepth", "lpBurn", "holderCount", "metadata", "age", "tradePattern"] as const;
+export const RULES = ["mintAuthority", "freezeAuthority", "extensions", "topHolders", "largestHolder", "creatorHolding", "liquidity", "liquidityDepth", "lpBurn", "ozranLp", "vestingLocks", "creatorHistory", "holderCount", "metadata", "age", "tradePattern"] as const;
 
 export function TrustHome() {
   const t = useTranslations("trustScore");

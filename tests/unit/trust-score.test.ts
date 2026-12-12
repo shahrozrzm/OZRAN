@@ -18,6 +18,23 @@ const clean = (over: Partial<TrustInput> = {}): TrustInput => ({
 });
 const factor = (i: TrustInput, key: string) => computeFactors(i).find((f) => f.key === key)!;
 
+type Oz = NonNullable<TrustInput["ozran"]>;
+const migrated = (over: Partial<NonNullable<Oz["curve"]>> = {}): Oz["curve"] => ({ phase: "MIGRATED", lpMode: "burn", lpWithdrawn: false, lpUnlockAt: null, lpBurnedPct: 99.9, lpLockedPct: 0, ...over });
+const creatorRec = (over: Partial<NonNullable<Oz["creator"]>> = {}): Oz["creator"] => ({ wallet: "creator1", history: "limited", launches: 2, suspended: 0, lpWithdrawn: 0, creatorSoldPct: null, ...over });
+const oz = (over: Partial<Oz> = {}): Oz => ({ curve: null, vesting: null, creator: null, ...over });
+/** One OZRAN input per outcome of the three OZRAN factors (also used for the message-coverage check). */
+const OZ_CASES: Oz[] = [
+  oz(), oz({ curve: { ...migrated()!, phase: "ACTIVE" } }), oz({ curve: migrated() }), oz({ curve: migrated({ lpBurnedPct: 50 }) }), oz({ curve: migrated({ lpBurnedPct: null }) }),
+  oz({ curve: migrated({ lpMode: "lock", lpBurnedPct: 0, lpLockedPct: 99.9, lpUnlockAt: NOW + 3 * 86_400 }) }),
+  oz({ curve: migrated({ lpMode: "lock", lpBurnedPct: 0, lpLockedPct: 99.9, lpUnlockAt: NOW - 1 }) }),
+  oz({ curve: migrated({ lpMode: "lock", lpWithdrawn: true }) }), oz({ curve: migrated({ lpMode: "lock", lpLockedPct: null, lpUnlockAt: NOW + 1 }) }),
+  oz({ vesting: { hasDeclaration: false, statuses: [], totalLockedPct: 0 } }), oz({ vesting: { hasDeclaration: false, statuses: ["notExpected"], totalLockedPct: 5 } }),
+  oz({ vesting: { hasDeclaration: true, statuses: ["notExpected"], totalLockedPct: 0 } }), oz({ vesting: { hasDeclaration: true, statuses: ["covered", "none"], totalLockedPct: 10 } }),
+  oz({ vesting: { hasDeclaration: true, statuses: ["partial", "covered"], totalLockedPct: 10 } }), oz({ vesting: { hasDeclaration: true, statuses: ["covered", "notExpected"], totalLockedPct: 20 } }),
+  oz({ creator: creatorRec({ suspended: 1, creatorSoldPct: 95 }) }), oz({ creator: creatorRec({ creatorSoldPct: 85, lpWithdrawn: 1 }) }), oz({ creator: creatorRec({ lpWithdrawn: 1 }) }),
+  oz({ creator: creatorRec({ history: "none", launches: 0 }) }), oz({ creator: creatorRec() }),
+];
+
 describe("Trust Score rules", () => {
   it("a clean, fully measured token scores 100 and is complete", () => {
     const r = trustScore(clean());
@@ -134,6 +151,7 @@ describe("Trust Score rules", () => {
       clean({ market: { liquidityUsd: 1e6, marketCapUsd: 1e9, holders: 5_000, buys24h: 10, sells24h: 5, organicScore: 50 } }),
       clean({ lp: { pools: 1, burnedPct: 50 } }), clean({ lp: { pools: 1, burnedPct: 0 } }),
       ...[0, 3].map((d) => clean({ creation: { blockTime: NOW - d * 86_400, exact: true } })), clean({ creation: { blockTime: NOW, exact: false } }),
+      ...OZ_CASES.map((ozran) => clean({ ozran, lp: { pools: 1, burnedPct: 0 } })),
     ];
     const seen = new Set<string>();
     for (const i of inputs) for (const f of computeFactors(i)) {
@@ -147,7 +165,60 @@ describe("Trust Score rules", () => {
     // Every outcome written in the messages is one the rules can actually produce (no stale texts).
     const written = Object.entries(ts.factor as Record<string, Record<string, string>>).flatMap(([k, v]) => Object.keys(v).filter((o) => o !== "title").map((o) => `${k}.${o}`));
     expect(written.filter((w) => !seen.has(w))).toEqual([]);
-    for (const l of ["holders", "creation", "market", "pairs", "devnetMarket", "programOwned", "general", "creator", "lp"]) expect((ts.limit as Record<string, string>)[l], l).toBeTruthy();
+    for (const l of ["holders", "creation", "market", "pairs", "devnetMarket", "programOwned", "general", "creator", "lp", "ozran"]) expect((ts.limit as Record<string, string>)[l], l).toBeTruthy();
+  });
+});
+
+describe("Trust Score: OZRAN launchpad factors", () => {
+  it("tokens that never used OZRAN get unavailable OZRAN factors and lose nothing", () => {
+    for (const ozran of [undefined, null, oz()]) {
+      const r = trustScore(clean({ ozran }));
+      expect(r.score).toBe(100);
+      for (const k of ["ozranLp", "vestingLocks", "creatorHistory"]) expect(r.factors.find((f) => f.key === k)).toMatchObject({ impact: 0, status: "unavailable" });
+    }
+  });
+
+  it("curve LP: on the curve and burned are verified at 0; a short burn, an expired lock and a withdrawal cost points", () => {
+    const lp = (curve: Oz["curve"]) => factor(clean({ ozran: oz({ curve }) }), "ozranLp");
+    expect(lp({ ...migrated()!, phase: "ACTIVE" })).toMatchObject({ outcome: "onCurve", impact: 0, status: "verified", source: "ozran-launchpad" });
+    expect(lp(migrated({ lpBurnedPct: 95 }))).toMatchObject({ outcome: "burned", impact: 0, status: "verified" });
+    expect(lp(migrated({ lpBurnedPct: 94.9 }))).toMatchObject({ outcome: "notBurned", impact: -5 });
+    expect(lp(migrated({ lpMode: "lock", lpLockedPct: 99.9, lpUnlockAt: NOW + 2 * 86_400 }))).toMatchObject({ outcome: "locked", value: 2, impact: 0, status: "verified" });
+    expect(lp(migrated({ lpMode: "lock", lpLockedPct: 99.9, lpUnlockAt: NOW }))).toMatchObject({ outcome: "unlockable", impact: -5 });
+    expect(lp(migrated({ lpMode: "lock", lpWithdrawn: true }))).toMatchObject({ outcome: "withdrawn", impact: -10 });
+  });
+
+  it("a lock is not claimed without an on-chain read: unreadable LP is unavailable, and an empty vault is not 'locked'", () => {
+    const lp = (curve: Oz["curve"]) => factor(clean({ ozran: oz({ curve }) }), "ozranLp");
+    expect(lp(migrated({ lpBurnedPct: null }))).toMatchObject({ outcome: "unreadable", impact: 0, status: "unavailable" });
+    expect(lp(migrated({ lpMode: "lock", lpLockedPct: null, lpUnlockAt: NOW + 86_400 }))).toMatchObject({ outcome: "unreadable", status: "unavailable" });
+    expect(lp(migrated({ lpMode: "lock", lpLockedPct: 0, lpUnlockAt: NOW + 86_400 })).outcome).not.toBe("locked");
+  });
+
+  it("LP held by a live OZRAN lock is not also penalised as 'not burned'", () => {
+    const locked = oz({ curve: migrated({ lpMode: "lock", lpBurnedPct: 0, lpLockedPct: 99.9, lpUnlockAt: NOW + 86_400 }) });
+    expect(factor(clean({ ozran: locked, lp: { pools: 1, burnedPct: 0 } }), "lpBurn")).toMatchObject({ outcome: "lockedOzran", impact: 0 });
+    const expired = oz({ curve: migrated({ lpMode: "lock", lpBurnedPct: 0, lpLockedPct: 99.9, lpUnlockAt: NOW - 1 }) });
+    expect(factor(clean({ ozran: expired, lp: { pools: 1, burnedPct: 0 } }), "lpBurn")).toMatchObject({ outcome: "notBurned", impact: -5 });
+  });
+
+  it("vesting: declared team/investor shares without a lock cost 10, partly locked 5, covered 0", () => {
+    const v = (vesting: Oz["vesting"]) => factor(clean({ ozran: oz({ vesting }) }), "vestingLocks");
+    expect(v({ hasDeclaration: true, statuses: ["covered", "none"], totalLockedPct: 10 })).toMatchObject({ outcome: "notLocked", impact: -10 });
+    expect(v({ hasDeclaration: true, statuses: ["partial"], totalLockedPct: 5 })).toMatchObject({ outcome: "partial", impact: -5 });
+    expect(v({ hasDeclaration: true, statuses: ["covered", "notExpected"], totalLockedPct: 20 })).toMatchObject({ outcome: "covered", impact: 0, value: 20, status: "verified" });
+    expect(v({ hasDeclaration: false, statuses: [], totalLockedPct: 0 })).toMatchObject({ outcome: "noDeclaration", impact: 0, status: "unavailable" });
+    expect(v({ hasDeclaration: false, statuses: ["notExpected"], totalLockedPct: 4 })).toMatchObject({ outcome: "undeclared", impact: 0 });
+  });
+
+  it("creator history: only OZRAN facts, worst finding wins, and no history is neutral (never a bonus)", () => {
+    const c = (creator: Oz["creator"]) => factor(clean({ ozran: oz({ creator }) }), "creatorHistory");
+    expect(c(creatorRec({ suspended: 1, creatorSoldPct: 95 }))).toMatchObject({ outcome: "suspended", impact: -15, source: "ozran-platform" });
+    expect(c(creatorRec({ creatorSoldPct: 80 }))).toMatchObject({ outcome: "soldOwn", impact: -10 });
+    expect(c(creatorRec({ creatorSoldPct: 79.9 }))).toMatchObject({ outcome: "clean", impact: 0 });
+    expect(c(creatorRec({ lpWithdrawn: 2 }))).toMatchObject({ outcome: "lpWithdrawn", impact: -5 });
+    expect(c(creatorRec({ history: "none", launches: 0 }))).toMatchObject({ outcome: "none", impact: 0, status: "verified" });
+    expect(trustScore(clean({ ozran: oz({ creator: creatorRec({ history: "established", launches: 9 }) }) })).score).toBe(100);
   });
 });
 
@@ -162,6 +233,10 @@ vi.mock("@/lib/server/rpc", () => ({
     if (method === "getMultipleAccounts") return { value: [null] };
     throw new Error(`unexpected ${method}`);
   }),
+}));
+const ozranLoader = vi.hoisted(() => ({ calls: [] as unknown[][] }));
+vi.mock("@/lib/server/trust-ozran", () => ({
+  loadOzranFacts: vi.fn(async (...args: unknown[]) => { ozranLoader.calls.push(args); return null; }),
 }));
 vi.mock("@/lib/solana/scan-token", () => {
   class NotAMintError extends Error {}
@@ -223,6 +298,19 @@ describe("analyzeToken", async () => {
     expect(rpcCalls).toEqual(["getTransaction", "getMultipleAccounts"]);
   });
 
+  it("uses the injected OZRAN loader with the exact creator, and a failing loader is a limitation", async () => {
+    scan.fn = async () => baseScan();
+    const facts = { curve: { phase: "MIGRATED", lpMode: "burn" as const, lpWithdrawn: false, lpUnlockAt: null, lpBurnedPct: 99.9, lpLockedPct: 0 }, vesting: null, creator: null };
+    const seen: unknown[] = [];
+    const r = await analyzeToken(MINT, "devnet", NOW, { ozran: async (...a) => { seen.push(a); return facts; } });
+    expect(seen).toEqual([[MINT, "devnet", "Creator1111111111111111111111111111111111111", NOW]]);
+    expect(r.ozran).toEqual(facts);
+    expect(r.factors.find((f) => f.key === "ozranLp")).toMatchObject({ outcome: "burned", status: "verified" });
+    const bad = await analyzeToken(MINT, "devnet", NOW, { ozran: async () => { throw new Error("db down"); } });
+    expect(bad.limitations).toContain("ozran");
+    expect(bad.factors.find((f) => f.key === "ozranLp")).toMatchObject({ status: "unavailable", impact: 0 });
+  });
+
   it("a failing extra read is reported as a limitation, not as a failed report", async () => {
     scan.fn = async () => baseScan();
     const { rpc } = await import("@/lib/server/rpc");
@@ -256,7 +344,9 @@ describe("GET /api/trust/[address]", async () => {
   });
 
   it("returns the report and serves the second request from the cache", async () => {
+    ozranLoader.calls.length = 0;
     const a = await get(MINT);
+    expect(ozranLoader.calls.length).toBe(1); // the route loads OZRAN facts
     expect(a.status).toBe(200);
     const body = await a.json();
     expect(body.data ?? body).toMatchObject({ mint: MINT, network: "devnet" });

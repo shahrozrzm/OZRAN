@@ -4,6 +4,7 @@ import { zAddress, zNetwork } from "@/lib/server/validators";
 import { NotAMintError } from "@/lib/solana/scan-token";
 import { analyzeToken } from "@/lib/trust/analyze";
 import { cached } from "@/lib/market/cache";
+import { loadOzranFacts } from "@/lib/server/trust-ozran";
 
 /** Fresh enough for a risk report, and one analysis (about 8 RPC calls) serves everyone asking in that window. */
 const TRUST_TTL_MS = 120_000;
@@ -17,7 +18,7 @@ export const GET = route<{ params: Promise<{ address: string }> }>(async (req, {
   try {
     return ok(await cached(`trust:${network}:${address}`, TRUST_TTL_MS, async () => {
       await enforceRateLimit("rpc:trust-analyses", 60, 60_000);
-      return analyzeToken(address, network);
+      return analyzeToken(address, network, undefined, { ozran: loadOzranFacts });
     }, { staleOnError: false, shared: true }));
   } catch (e) {
     if (e instanceof NotAMintError) throw Errors.notFound("Token mint");

@@ -21,7 +21,7 @@ const CLASS_TONE: Record<RiskClass, "positive" | "signal" | "warning" | "negativ
 const CLASS_STROKE: Record<RiskClass, string> = { lower: "var(--positive)", moderate: "var(--signal)", elevated: "var(--warning)", high: "var(--negative)" };
 const STATUS_ICON = { verified: CheckCircle2, estimated: CircleDashed, unavailable: HelpCircle } as const;
 /** Factors whose value is a percentage. */
-const PCT = new Set(["topHolders", "largestHolder", "programHeld", "creatorHolding", "liquidityDepth", "lpBurn"]);
+const PCT = new Set(["topHolders", "largestHolder", "programHeld", "creatorHolding", "liquidityDepth", "lpBurn", "vestingLocks"]);
 
 export function ScoreRing({ score, riskClass, incomplete }: { score: number; riskClass: RiskClass; incomplete: boolean }) {
   const r = 52, c = 2 * Math.PI * r;
@@ -50,7 +50,9 @@ export function TrustReport({ mint, network: initialNetwork }: { mint: string; n
   const valueText = (f: Factor) => {
     if (f.value == null || f.value === "") return "—";
     if (typeof f.value === "number") {
-      if (PCT.has(f.key)) return `${formatNumber(f.value, locale, { maxFrac: 2 })}%`;
+      if (f.key === "ozranLp" && f.outcome === "locked") return t("daysLeft", { count: f.value });
+      if (PCT.has(f.key) || f.key === "ozranLp" || (f.key === "creatorHistory" && f.outcome === "soldOwn")) return `${formatNumber(f.value, locale, { maxFrac: 2 })}%`;
+      if (f.key === "creatorHistory") return t("launches", { count: f.value });
       if (f.key === "liquidity") return formatUsd(f.value, locale, { compact: true });
       if (f.key === "age") return t("days", { count: f.value });
       return formatNumber(f.value, locale);
@@ -161,7 +163,8 @@ export function TrustReport({ mint, network: initialNetwork }: { mint: string; n
                     const Icon = STATUS_ICON[f.status];
                     return (
                       <tr key={f.key} className="border-b border-border/60 align-top last:border-0" data-testid={`factor-${f.key}`}>
-                        <td className="py-2.5 pe-3"><p className="font-medium">{t(`factor.${f.key}.title`)}</p><p className="mt-0.5 text-xs leading-relaxed text-fg-muted">{t(`factor.${f.key}.${f.outcome}`)}</p></td>
+                        <td className="py-2.5 pe-3"><p className="font-medium">{t(`factor.${f.key}.title`)}</p><p className="mt-0.5 text-xs leading-relaxed text-fg-muted">{t(`factor.${f.key}.${f.outcome}`)}</p>
+                          {f.key === "creatorHistory" && data.ozran?.creator && <Link href={`/app/launchpad/creators/${data.ozran.creator.wallet}?network=${network}`} className="mt-1 inline-block text-xs text-accent hover:underline" data-testid="trust-creator-link">{t("creatorProfile")}</Link>}</td>
                         <td className="py-2.5 pe-3 tabular" dir="ltr">{valueText(f)}</td>
                         <td className={cn("py-2.5 pe-3 text-end font-medium tabular", f.impact < 0 ? "text-negative" : "text-fg-subtle")} dir="ltr">{f.impact === 0 ? "0" : f.impact}</td>
                         <td className="py-2.5 pe-3"><span className={cn("inline-flex items-center gap-1 text-xs", f.status === "verified" ? "text-positive" : f.status === "estimated" ? "text-signal" : "text-fg-subtle")}><Icon className="size-3.5" />{t(`status.${f.status}`)}</span></td>
