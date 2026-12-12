@@ -68,6 +68,8 @@ The program logs printed during these tests ("custom program error: 0x1b5a" and 
 
 After `c91f755` (LP-2): run [49023899559](https://github.com/shahrozrzm/OZRAN/actions/runs/49023899559) passed with **1 flaky test per browser** (failed once, passed on retry): Firefox `curves.spec.ts:6` (create-curve form missing → root cause B-7, fixed) and WebKit `sale-room.spec.ts:3` (`toHaveURL` timing on the dev server; passed on retry and in every other run; not changed). Local full Chromium run after the B-7 fix: 179/179.
 
+After `82abac8` (B-7): run [49025279031](https://github.com/shahrozrzm/OZRAN/actions/runs/49025279031): WebKit **179 passed**; Firefox **157 passed + 1 flaky** — `launch.spec.ts:40` (market view switch clicked before hydration, so the click was lost; passed on retry). The test now repeats the click until the page is interactive; the assertion is unchanged (local: 21/21 over 3 repeats). The run shows "cancelled" only because the next push superseded it after both jobs had finished.
+
 
 All on commit `ee60f1f`:
 

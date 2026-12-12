@@ -39,8 +39,12 @@ test.describe("launch readiness", () => {
 
   test("market page offers table, cards and heatmap views", async ({ page }) => {
     await page.goto("/app/market");
-    await page.getByTestId("view-cards").click();
-    await expect(page.getByTestId("view-cards")).toHaveAttribute("aria-checked", "true");
+    // The switch is in the server HTML before React attaches its handler; a click that lands earlier is lost, so repeat
+    // the click (same assertion) until the page is interactive.
+    await expect(async () => {
+      await page.getByTestId("view-cards").click();
+      await expect(page.getByTestId("view-cards")).toHaveAttribute("aria-checked", "true", { timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
     await page.getByTestId("view-heatmap").click();
     await expect(page.getByTestId("view-heatmap")).toHaveAttribute("aria-checked", "true");
     await page.getByTestId("market-filters-toggle").click();
