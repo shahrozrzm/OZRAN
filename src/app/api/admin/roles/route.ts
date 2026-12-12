@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ok, parseJson, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
-import { ensureRole, requirePermission } from "@/lib/server/session";
+import { assertSuperAdmin, ensureRole, requirePermission } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { DEFAULT_ROLES, PERMISSIONS } from "@/lib/auth/permissions";
 import { zText } from "@/lib/server/validators";
@@ -14,10 +14,12 @@ export const GET = route(async () => {
 });
 
 export const POST = route(async (req) => {
-  const { user } = await requirePermission("admin.roles.manage");
+  const ctx = await requirePermission("admin.roles.manage");
+  const { user } = ctx;
   const b = await parseJson(req, z.object({ name: zText(40).pipe(z.string().min(2)), description: zText(200).optional(), permissions: z.array(z.enum(PERMISSIONS)).max(PERMISSIONS.length) }));
   if (await db.adminRole.findUnique({ where: { name: b.name } })) throw Errors.conflict("A role with this name exists");
   const perms = [...new Set(["admin.access", ...b.permissions])];
+  if (perms.includes("admin.roles.manage")) assertSuperAdmin(ctx, "grant role management");
   const role = await db.adminRole.create({ data: { name: b.name, description: b.description, permissions: { create: perms.map((permission) => ({ permission })) } } });
   await audit({ action: "admin.role.created", category: "admin", severity: "critical", actorId: user.id, targetType: "AdminRole", targetId: role.id, meta: { name: b.name, permissions: perms } });
   return ok({ role: serialize(role) }, { status: 201 });

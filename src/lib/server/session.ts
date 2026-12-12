@@ -169,6 +169,16 @@ export async function destroyCurrentSession() {
   jar.delete(SESSION_COOKIE);
 }
 
+export const SUPER_ADMIN = "Super Admin";
+
+/**
+ * Only a Super Admin may grant, remove or restrict Super Admin access, or hand out role management (which is
+ * equivalent to it). Without this, any holder of admin.roles.manage could make themselves Super Admin or lock one out.
+ */
+export function assertSuperAdmin(ctx: { user: { adminRole?: { name: string } | null } }, what: string) {
+  if (ctx.user.adminRole?.name !== SUPER_ADMIN) throw Errors.forbidden(`Only a Super Admin can ${what}`);
+}
+
 /** Grants the Super Admin role to identities listed in ADMIN_WALLETS / ADMIN_EMAILS. */
 export async function bootstrapAdmin(userId: string, identity: { wallet?: string; email?: string }) {
   const env = serverEnv();
@@ -185,7 +195,13 @@ export async function bootstrapAdmin(userId: string, identity: { wallet?: string
 
 export async function ensureRole(name: keyof typeof DEFAULT_ROLES | string) {
   const def = DEFAULT_ROLES[name];
-  const existing = await db.adminRole.findUnique({ where: { name } });
+  const existing = await db.adminRole.findUnique({ where: { name }, include: { permissions: true } });
+  // The Super Admin role always holds every permission, including ones added in later releases.
+  if (existing && name === SUPER_ADMIN && def) {
+    const have = new Set(existing.permissions.map((p) => p.permission));
+    const missing = def.permissions.filter((x) => !have.has(x));
+    if (missing.length) await db.adminPermission.createMany({ data: missing.map((permission) => ({ roleId: existing.id, permission })), skipDuplicates: true });
+  }
   if (existing || !def) return existing ?? db.adminRole.create({ data: { name } });
   return db.adminRole.create({
     data: { name, description: def.description, permissions: { create: def.permissions.map((permission) => ({ permission })) } },

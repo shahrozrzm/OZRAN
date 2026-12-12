@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ok, parseJson, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
-import { requirePermission, requireUser } from "@/lib/server/session";
+import { SUPER_ADMIN, assertSuperAdmin, requirePermission, requireUser } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
 import { zText } from "@/lib/server/validators";
@@ -39,7 +39,12 @@ export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { pa
   if (!target || target.status === "DELETED") throw Errors.notFound("User");
   // Only someone who can manage roles may restrict another admin (prevents moderators locking out super admins).
   if (target.adminRoleId && b.status && b.status !== "ACTIVE" && !ctx.permissions.includes("admin.roles.manage")) throw Errors.forbidden("Only role managers can restrict administrators");
-  if (b.roleId) { const role = await db.adminRole.findUnique({ where: { id: b.roleId } }); if (!role) throw Errors.badRequest("Unknown role"); }
+  const newRole = b.roleId ? await db.adminRole.findUnique({ where: { id: b.roleId } }) : null;
+  if (b.roleId && !newRole) throw Errors.badRequest("Unknown role");
+  const roleChanges = b.roleId !== undefined && b.roleId !== target.adminRoleId;
+  if ((target.adminRole?.name === SUPER_ADMIN && (roleChanges || (b.status && b.status !== "ACTIVE"))) || (roleChanges && newRole?.name === SUPER_ADMIN)) {
+    assertSuperAdmin(ctx, "grant, remove or restrict Super Admin access");
+  }
   const updated = await db.$transaction(async (tx) => {
     const u = await tx.user.update({ where: { id }, data: { ...(b.status ? { status: b.status } : {}), ...(b.roleId !== undefined ? { adminRoleId: b.roleId } : {}) }, select: { id: true, status: true, adminRoleId: true } });
     if (b.status === "SUSPENDED") await tx.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
