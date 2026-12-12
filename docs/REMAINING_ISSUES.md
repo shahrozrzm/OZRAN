@@ -19,7 +19,7 @@ Open after the QA task. Each item either needs the owner (a decision, an account
 | H-4 | High | No independent audit of the programs and server executor | Send `AUDIT_PACKAGE.md` to an audit firm |
 | M-5 / S-4 | Medium | CSP allows `'unsafe-inline'` scripts | Decide enforcement after the Trusted Types report period (`CSP_PLAN.md`) |
 | M-6 | Medium | No Cloudflare WAF rate-limit rules | Add rules for `/api/*` in the Cloudflare dashboard |
-| M-7 | Medium | **Restore rehearsed 2026-12-12: works** (`EVIDENCE.md`). But retention is **6 hours (Free plan)** — a problem noticed later cannot be undone in Neon | Add a regular off-site copy (encrypted `pg_dump`) or move to a paid plan with a longer window (`OPERATIONS.md` §3) |
+| M-7 | Medium | **Restore rehearsed 2026-12-12: works** (`EVIDENCE.md`). But retention is **6 hours (Free plan)** — a problem noticed later cannot be undone in Neon | **Daily encrypted off-site copy added** (`db-backup.yml`, 30 days, restore-tested on every run). Needs the owner to set the `BACKUP_PASSPHRASE` secret; then run it once (`OPERATIONS.md` §3) |
 | M-2 | Medium (partly done) | No email alerting for server errors | Needs a domain for Resend |
 | L-4 | Low | No own domain (`*.workers.dev`) | Buy a domain |
 | L-3 | Low | S3 driver never run against a real bucket | Only if S3 is chosen |

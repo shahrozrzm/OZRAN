@@ -1,0 +1,73 @@
+name: Database backup (daily, encrypted)
+
+# Daily off-site copy of the production database, because Neon's Free plan can only restore the last 6 hours.
+# Reads production in a READ ONLY session, restores the dump into a scratch Postgres on this runner to prove it
+# works, then keeps only the encrypted file (gpg AES-256, passphrase in the BACKUP_PASSPHRASE secret) as an
+# artifact for 30 days. The repository is public: artifacts can be downloaded by signed-in GitHub users, which is
+# why nothing unencrypted is ever uploaded. Logs show table names and totals only.
+# A failed scheduled run is emailed by GitHub to the account that last changed this schedule.
+# How to restore: docs/OPERATIONS.md §3.
+on:
+  schedule:
+    - cron: "17 2 * * *" # daily, 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        run: |
+          if [ -z "$SOURCE_URL" ]; then echo "::error::The PRODUCTION_DATABASE_URL secret is not set."; exit 1; fi
+          if [ "${#BACKUP_PASSPHRASE}" -lt 24 ]; then
+            echo "::error::Set the BACKUP_PASSPHRASE secret (at least 24 characters) in Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Postgres tools matching the server
+        id: pg
+        run: |
+          major=$(PGOPTIONS="-c default_transaction_read_only=on" psql "$SOURCE_URL" -X -Atq -c "SHOW server_version_num" | cut -c1-2)
+          case "$major" in ''|*[!0-9]*) echo "::error::Could not read the server version"; exit 1;; esac
+          echo "Server major version: $major"
+          echo "major=$major" >> "$GITHUB_OUTPUT"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq "postgresql-client-$major" > /dev/null
+          echo "/usr/lib/postgresql/$major/bin" >> "$GITHUB_PATH"
+
+      - name: Scratch database for the restore test
+        run: |
+          docker run -d --name restore-test -e POSTGRES_PASSWORD=restore-test -p 127.0.0.1:5499:5432 "postgres:${{ steps.pg.outputs.major }}" > /dev/null
+          for i in $(seq 1 30); do pg_isready -q -h 127.0.0.1 -p 5499 && break; sleep 2; done
+          pg_isready -h 127.0.0.1 -p 5499
+
+      - name: Back up, test the restore, encrypt
+        env:
+          RESTORE_URL: postgresql://postgres:restore-test@127.0.0.1:5499/postgres
+          OUT_DIR: backup-out
+        run: |
+          pg_dump --version
+          bash scripts/db-backup.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ozran-db-backup-${{ github.run_id }}
+          path: backup-out/
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0

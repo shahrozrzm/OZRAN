@@ -62,7 +62,19 @@ Related: `docs/SUPPLY_CHAIN.md` (dependency audits, secret scan, reconciliation,
   2. If the host changed, update the Hyperdrive origin.
   3. Redeploy.
   4. Lost data after that point can be rebuilt only from chain transactions. Fee receipts can be re-created with `/api/trade/record` and the token-creation verify route.
-- **Extra off-site copy (recommended):** a weekly `pg_dump` to storage the owner controls. Not set up.
+- **Daily off-site copy (set up 2026-12-12):** workflow `Database backup (daily, encrypted)` (`.github/workflows/db-backup.yml`, script `scripts/db-backup.sh`).
+  - Every day at 02:17 UTC, and on demand from the Actions tab.
+  - Dumps production in a read-only session, **restores the dump into a scratch Postgres on the runner and compares it** (same tables, same latest migration, row totals), then encrypts it with gpg AES-256 using the `BACKUP_PASSPHRASE` secret.
+  - Only the encrypted file and its SHA-256 are kept, as a workflow artifact for **30 days**. The repository is public, so artifacts are downloadable by signed-in GitHub users: the passphrase is what protects the data. Keep it long (≥ 24 characters) and stored outside GitHub (password manager); without it no backup can be opened.
+  - A failed scheduled run is emailed by GitHub (same as the uptime monitor).
+- **Restoring from the daily copy:**
+  1. Actions → `Database backup (daily, encrypted)` → pick a run → download the artifact and unzip it.
+  2. `sha256sum -c SHA256SUMS` (must say OK).
+  3. `gpg --decrypt ozran-db-<date>.dump.gpg > ozran.dump` (asks for the passphrase).
+  4. Create an empty database (for example a new Neon branch or project) and run
+     `pg_restore --no-owner --no-privileges --clean --if-exists --exit-on-error --dbname "<new database URL>" ozran.dump`.
+  5. Check row counts, then point Hyperdrive at it only after checking (see "Real restore" above).
+  - Rehearsed locally on 2026-12-12 with this exact procedure: restored `User` count equal to the source; a wrong passphrase fails with "Bad session key".
 
 ## 4. Incident response
 
