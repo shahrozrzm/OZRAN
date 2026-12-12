@@ -57,7 +57,7 @@ These figures come from indexed `Traded` events. They are shown on the curve's a
 
 | Item | Status |
 |---|---|
-| Start time, buy, sell and wallet caps, protection window rules | Implemented · Unit tested · Devnet verified (create and buy on Devnet; rules unit-tested in the program test) |
+| Start time, buy, sell and wallet caps, protection window rules | Implemented · Unit tested (every limit) · Devnet verified: an over-cap buy in the protection window was refused (`ProtectionWalletLimit`) and a sell in the no-sell window was refused (`SellLocked`); see `TEST_EVIDENCE.md` §3 |
 | Client pre-checks and messages, 6 locales | Implemented · e2e tested |
 | First-block and top-buyer monitoring | Implemented · Unit tested |
 | Full bot and MEV prevention | **Not claimed.** Not possible at this layer. |

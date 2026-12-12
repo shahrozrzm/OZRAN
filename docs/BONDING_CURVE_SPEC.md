@@ -146,6 +146,6 @@ Main errors:
 | Item | Status |
 |---|---|
 | Curve math, create, buy, sell, graduation | Implemented · Unit tested (Rust + TS cross-checks) · Devnet verified |
-| Fee retention fix (f55db12) | Implemented · Unit tested · Devnet deployment: see `TEST_EVIDENCE.md` §4 |
+| Fee retention fix (f55db12) | Implemented · Unit tested · deployed to Devnet (hash match) and the full Devnet run passed on that build (`TEST_EVIDENCE.md` §2–3); the empty-wallet case itself is Rust-tested only |
 | 25/50/75/100 % sell buttons, slippage, quotes, limit pre-checks (UI) | Implemented · e2e tested |
 | Mainnet | Not deployed · Requires audit · Requires owner action |

@@ -320,3 +320,39 @@ Not done, by design or still open:
 - Independent security audit of both programs (required before any real-money launchpad sale or vault use on Mainnet).
 - Owner tasks in section 5 (hardware wallets and the real Squads setup, backups, WAF, domain and email, manual checks,
   the small Mainnet smoke tests M1–M7). No Mainnet program, token, pool or transaction was created in this work.
+
+---
+
+## Launchpad expansion (2026-12-12)
+
+The owner's "Complete Competitive Launchpad Expansion" adds a bonding-curve launchpad to the existing program `ozran-launchpad`. It covers:
+- curve trading, graduation and Raydium CPMM migration;
+- on-chain launch protection;
+- LP burn or lock;
+- token locks and vesting;
+- project verification;
+- Trust Score factors, analytics, the simulator, creator reputation and ranking.
+
+Feature status is in `docs/IMPLEMENTATION_MATRIX.md`. Evidence is in `docs/TEST_EVIDENCE.md`.
+
+**Verdict: the launchpad expansion is NOT Mainnet-ready.** It is complete and verified on **Devnet** only.
+
+| Item | State |
+|---|---|
+| Devnet program | `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3`, build `583411939dbd…dc13`; deployed program equals the build (run [48988345609](https://github.com/shahrozrzm/OZRAN/actions/runs/48988345609)) |
+| Devnet end-to-end | PASS (run [48989336235](https://github.com/shahrozrzm/OZRAN/actions/runs/48989336235)): protection refusals; trading; graduation; permissionless migration with LP burned and with LP locked; lock refusals; vesting claims |
+| Automated tests | vitest 88 files / 495 passed; Rust program tests all pass; e2e desktop + mobile; Firefox and WebKit in CI |
+| Mainnet gate | `NEXT_PUBLIC_LAUNCHPAD_MAINNET` off by default; the cron and cranker skip Mainnet |
+| Internal review | `docs/SECURITY_REVIEW.md`. **Internal, not an audit.** One medium finding (LP-1) fixed and deployed to Devnet. LP-2 open (needs an owner decision). |
+
+### Blocking before any Mainnet launchpad use
+
+1. **An independent security audit** of `programs/ozran-launchpad`, covering the curve, migration and locker code added here. **Requires audit.**
+2. **An owner decision on LP-2** (how the platform treasury is fixed). If the program changes, re-test on Devnet. **Requires owner action.**
+3. **Mainnet program deployment** by the owner's funded deployer, with the upgrade authority moved to the Squads 2-of-3 multisig. **Requires owner action. Not done.**
+4. **A funded OZRAN fee treasury on Mainnet** (at least the rent minimum, see LP-3), and the fee setting in the admin. **Requires owner action.**
+5. **Optional: a separate low-value `CURVE_CRANK_KEY`** for automatic migration. Without it, users migrate from the curve page. **Requires owner action.**
+6. **Small Mainnet smoke tests with owner-approved amounts:** create, buy, sell, graduate, migrate, lock. Only after steps 1–4. **Requires owner action.**
+7. **Turning on the gate** (`NEXT_PUBLIC_LAUNCHPAD_MAINNET`) only after all of the above. **Requires owner action.**
+
+No Mainnet program, token, curve, pool or transaction was created in this work, and no funds were moved. The official $OZRN token, its pool and the final token allocations still wait for the owner's explicit approval.
