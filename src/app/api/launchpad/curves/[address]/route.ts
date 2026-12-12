@@ -4,6 +4,7 @@ import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { zAddress, zNetwork } from "@/lib/server/validators";
 import { db } from "@/lib/server/db";
 import { cached } from "@/lib/market/cache";
+import { rpc } from "@/lib/server/rpc";
 import { readCurve, upsertCurve } from "@/lib/server/curves";
 import { curveJson, lockJson } from "@/lib/server/curve-views";
 import { serializeCurve } from "@/lib/launchpad/curve";
@@ -22,13 +23,14 @@ export const GET = route<Ctx>(async (req, { params }) => {
   const [migrations, locks, project] = await Promise.all([
     db.curveMigration.findMany({ where: { curveId: row.id }, orderBy: { startedAt: "desc" }, take: 20 }),
     db.tokenLockRecord.findMany({ where: { network, mint: row.mint }, orderBy: { endAt: "asc" } }),
-    row.projectId ? db.project.findUnique({ where: { id: row.projectId }, select: { slug: true, name: true, status: true, disclosures: true } }) : null,
+    row.projectId ? db.project.findUnique({ where: { id: row.projectId }, select: { slug: true, name: true, status: true, disclosures: true, tokenomics: true } }) : null,
   ]);
+  const supply = await cached(`supply:${network}:${row.mint}`, 60_000, () => rpc<{ value: { amount: string } }>(network, "getTokenSupply", [row.mint]).then((r) => r.value.amount)).catch(() => null);
   return ok({
-    curve: curveJson(row), chain: serializeCurve(live), now: Math.floor(Date.now() / 1000),
+    curve: curveJson(row), chain: serializeCurve(live), now: Math.floor(Date.now() / 1000), supply,
     migrations: migrations.map((m) => ({ attempt: m.attempt, status: m.status, trigger: m.trigger, signature: m.signature, error: m.error, startedAt: m.startedAt.toISOString(), finishedAt: m.finishedAt?.toISOString() ?? null })),
     locks: locks.map(lockJson),
     // Only a listed project is linked; its review is a listing decision, not an audit.
-    project: project && project.status === "APPROVED" ? { slug: project.slug, name: project.name, status: project.status, disclosures: project.disclosures } : null,
+    project: project && project.status === "APPROVED" ? { slug: project.slug, name: project.name, status: project.status, disclosures: project.disclosures, tokenomics: project.tokenomics } : null,
   });
 });

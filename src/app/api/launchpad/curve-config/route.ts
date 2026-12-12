@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ok, parseQuery, route } from "@/lib/server/api";
 import { zNetwork } from "@/lib/server/validators";
 import { getFee } from "@/lib/server/fees";
+import { serverEnv } from "@/lib/env";
 import { programDeployed } from "@/lib/server/launchpad-sale";
 import { crankAllowed, crankKeypair } from "@/lib/server/curve-migrator";
 import { LAUNCHPAD_MAINNET_ENABLED, LAUNCHPAD_PROGRAM_ID } from "@/lib/launchpad/program";
@@ -19,7 +20,8 @@ export const GET = route(async (req) => {
   const fee = await getFee("curve_trade_bps", network);
   return ok({
     network, enabled, programId: LAUNCHPAD_PROGRAM_ID, deployed: enabled ? await programDeployed(network).catch(() => false) : false,
-    platformTreasury: fee.configured ? fee.treasury : null, platformFeeBps: fee.configured ? Math.min(MAX_FEE_BPS, fee.bps) : 0,
+    // With no fee row the fee is 0; the default treasury (if any) is still named so trades never pay a stray address.
+    platformTreasury: fee.configured ? fee.treasury : serverEnv().feeTreasury || null, platformFeeBps: fee.configured ? Math.min(MAX_FEE_BPS, fee.bps) : 0,
     ammConfig: cpmmConfigAddress(0, network).toBase58(), autoMigration: crankAllowed(network) && crankKeypair() != null,
   });
 });

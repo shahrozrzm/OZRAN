@@ -23,7 +23,8 @@ export const POST = route(async (req) => {
     if (!(await programDeployed(network).catch(() => false))) { report[network] = "program not deployed"; continue; }
     const found = await discoverCurves(network).catch((e) => `error: ${(e as Error).message}`);
     const locks = await discoverLocks(network).catch((e) => `error: ${(e as Error).message}`);
-    const active = await db.bondingCurve.findMany({ where: { network, hidden: false, phase: { not: "MIGRATED" } }, orderBy: { indexedAt: "asc" }, take: 8, select: { id: true, address: true, lastSignature: true } });
+    const active = await db.bondingCurve.findMany({ // Active curves, plus any curve never synced (one found after it migrated still gets its trade history).
+      where: { network, hidden: false, OR: [{ phase: { not: "MIGRATED" } }, { lastSignature: null }] }, orderBy: { indexedAt: "asc" }, take: 8, select: { id: true, address: true, lastSignature: true } });
     let synced = 0;
     for (const c of active) synced += await syncCurve(network, c).catch(() => 0);
     const migrations = await runMigrations(network).catch((e) => [{ error: (e as Error).message }]);

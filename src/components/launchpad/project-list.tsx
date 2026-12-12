@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, Rocket, Search } from "lucide-react";
+import { Plus, Rocket, Search, TrendingUp } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import type { ProjectView } from "./types";
 
 export function ProjectList() {
   const t = useTranslations("launchpad");
+  const n = useTranslations("nav");
   const [q, setQ] = useState("");
   const [network, setNetwork] = useState("");
   const [page, setPage] = useState(1);
@@ -32,6 +33,7 @@ export function ProjectList() {
         <Select aria-label={t("network")} value={network} onChange={(e) => { setNetwork(e.target.value); setPage(1); }} className="w-40">
           <option value="">{t("allNetworks")}</option><option value="mainnet">Mainnet</option><option value="devnet">Devnet</option>
         </Select>
+        <Button asChild variant="secondary"><Link href="/app/launchpad/curves"><TrendingUp /> {n("bondingCurves")}</Link></Button>
         <Button asChild variant="metal"><Link href="/app/launchpad/new"><Plus /> {t("submit")}</Link></Button>
       </div>
       {error ? <ErrorState message={error.message} onRetry={refresh} /> : loading && !data ? (

@@ -36,3 +36,7 @@ export function parsePercent(s: string): number | null {
   const bps = Math.round(Number(s) * 100);
   return bps >= 1 && bps <= 10_000 ? bps : null;
 }
+
+/** Sell shortcuts on the bonding-curve page: share of the token balance in basis points (25/50/75/100%). */
+export const SELL_PRESETS_BPS = [2_500, 5_000, 7_500, 10_000] as const;
+export const sellPreset = (balance: bigint, bps: number) => (balance * BigInt(bps)) / 10_000n;

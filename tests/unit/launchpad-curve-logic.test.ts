@@ -181,3 +181,50 @@ describe("creator reputation", () => {
     expect(reputation({ curves: [curve({ phase: "MIGRATED" })], projects: [], locks: [], nowSec: 0 }).history).toBe("limited");
   });
 });
+
+import { categoryOf, compareVesting } from "@/lib/launchpad/vesting-check";
+import { SELL_PRESETS_BPS, sellPreset } from "@/lib/trade/amount-presets";
+
+describe("vesting verification (declared vs on chain)", () => {
+  it("maps declared labels to lock categories in several languages", () => {
+    expect(categoryOf("Team & advisors")).toBe("team");
+    expect(categoryOf("تیم")).toBe("team");
+    expect(categoryOf("Seed round")).toBe("investor");
+    expect(categoryOf("Ecosystem treasury")).toBe("treasury");
+    expect(categoryOf("Liquidity pool")).toBe("liquidity");
+    expect(categoryOf("Public sale")).toBe("other");
+  });
+  it("counts only unexpired locks of the same category", () => {
+    const supply = 1_000_000n, now = 1000;
+    const r = compareVesting(
+      [{ label: "Team", percent: 15 }, { label: "Investors", percent: 10 }, { label: "Public sale", percent: 60 }, { label: "Treasury", percent: 15 }],
+      [
+        { category: "team", total: 150_000n, claimed: 0n, endAt: 5000 },
+        { category: "investor", total: 100_000n, claimed: 60_000n, endAt: 5000 },
+        { category: "liquidity", total: 50_000n, claimed: 0n, endAt: 5000 },
+        { category: "treasury", total: 150_000n, claimed: 0n, endAt: 900 },
+      ],
+      supply, now,
+    );
+    const by = Object.fromEntries(r.rows.map((x) => [x.category, x]));
+    expect(by.team).toMatchObject({ declaredPct: 15, lockedPct: 15, status: "covered" });
+    expect(by.investor).toMatchObject({ lockedPct: 4, status: "partial" });
+    expect(by.treasury).toMatchObject({ lockedPct: 0, status: "none" });
+    expect(by.other.status).toBe("notExpected");
+    expect(by.liquidity).toMatchObject({ declaredPct: 0, lockedPct: 5 });
+    expect(r.totalLockedPct).toBe(24);
+    expect(r.hasDeclaration).toBe(true);
+  });
+  it("reports no declaration without inventing one", () => {
+    const r = compareVesting(null, [], 0n, 0);
+    expect(r).toEqual({ rows: [], hasDeclaration: false, totalLockedPct: 0 });
+  });
+});
+
+describe("curve sell presets", () => {
+  it("offers 25/50/75/100% and never exceeds the balance", () => {
+    expect([...SELL_PRESETS_BPS]).toEqual([2500, 5000, 7500, 10000]);
+    expect(SELL_PRESETS_BPS.map((b) => sellPreset(1_001n, b))).toEqual([250n, 500n, 750n, 1_001n]);
+    expect(sellPreset(0n, 10_000)).toBe(0n);
+  });
+});
