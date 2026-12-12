@@ -15,7 +15,7 @@
  * The deployer is the creator. A throwaway BUYER, MIGRATOR and TREASURY are made here and never stored; leftover SOL
  * goes back to the deployer at the end. Costs about 0.7 Devnet SOL (pool fees, the SOL that goes into the two pools,
  * account rent).
- * Usage: npx tsx scripts/curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile>
+ * Usage: npx tsx scripts/curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile> [parts: A,B,lock,swap=<pool>]
  */
 import { readFileSync } from "node:fs";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
@@ -30,7 +30,11 @@ import {
 import { LAUNCHPAD_PROGRAM_ID } from "../src/lib/launchpad/program";
 import { buildSwapIxs, cpmmConfigAddress, decodePool, loadPoolState, quoteExactIn } from "../src/lib/solana/cpmm";
 
-const [rpc, keyFile] = process.argv.slice(2);
+const [rpc, keyFile, partsArg] = process.argv.slice(2);
+// Which parts to run (default: all). "swap=<pool>" only swaps in an existing pool (e.g. one made by an earlier run).
+const parts = (partsArg || "A,B,lock").split(",").map((x) => x.trim()).filter(Boolean);
+const want = (p: string) => parts.includes(p);
+const swapPool = parts.find((p) => p.startsWith("swap="))?.slice(5);
 if (!rpc || !keyFile || !/devnet/.test(rpc)) throw new Error("usage: curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile> (devnet only)");
 const SOL = 1_000_000_000n;
 const TOK = 1_000_000n;
@@ -101,6 +105,23 @@ async function main() {
   });
   const slot = async () => (await c.getBlockTime(await c.getSlot("confirmed"))) ?? Math.floor(Date.now() / 1000);
 
+  /** Raydium refuses swaps until the pool's open time (creation + 1 s), so wait a moment first. */
+  async function swapIn(poolAddr: PublicKey, label: string) {
+    await sleep(4000);
+    const pool = decodePool(poolAddr, (await c.getAccountInfo(poolAddr))!.data, "devnet");
+    const st = await loadPoolState(c, pool);
+    const q = st ? quoteExactIn(st, "buy", 5_000_000n, 100) : null;
+    if (!st || !q) { check(`${label}: pool state readable and quotable`, false); return; }
+    const tokenMint = st.solIs0 ? pool.mint1 : pool.mint0;
+    const before = await balance(buyer.publicKey, tokenMint);
+    await step(`${label}: buyer swaps 0.005 SOL in the Raydium pool`, buildSwapIxs({ owner: buyer.publicKey, state: st, side: "buy", amountIn: 5_000_000n, minOut: q.minOut }), [buyer]);
+    check(`${label}: the pool trades (received at least the minimum out)`, (await balance(buyer.publicKey, tokenMint)) - before >= q.minOut);
+  }
+
+  try {
+  if (swapPool) await swapIn(new PublicKey(swapPool), "existing pool");
+
+  if (want("A")) {
   // ------------------------------------------------------------------ Curve A
   console.log("\n## Curve A — launch protection, trading, graduation, migration with LP burned\n");
   const mintA = await newToken("A");
@@ -164,14 +185,10 @@ async function main() {
   check(`A: LP tokens burned (LP supply in circulation: ${lpSupply})`, (await balance(curveSolVaultPda(a.curve), Am.lpMint)) === 0n && Am.lpAmount > 0n && lpSupply === 0n);
   check("A: leftover migration reserve returned to the creator", (await c.getBalance(creator.publicKey)) > cr0);
 
-  const pool = decodePool(Am.pool, (await c.getAccountInfo(Am.pool))!.data, "devnet");
-  const st = await loadPoolState(c, pool);
-  const q = st ? quoteExactIn(st, "buy", 5_000_000n, 100) : null;
-  if (st && q) {
-    await step("A: buyer swaps 0.005 SOL in the new Raydium pool", buildSwapIxs({ owner: buyer.publicKey, state: st, side: "buy", amountIn: 5_000_000n, minOut: q.minOut }), [buyer]);
-    check("A: the pool trades", true);
-  } else check("A: pool state readable and quotable", false);
+  await swapIn(Am.pool, "A");
+  }
 
+  if (want("B")) {
   // ------------------------------------------------------------------ Curve B
   console.log("\n## Curve B — LP locked for one day\n");
   const mintB = await newToken("B");
@@ -189,17 +206,21 @@ async function main() {
   check("B: LP held by the program until the unlock time", B.status === "migrated" && (await balance(curveSolVaultPda(bc.curve), B.lpMint)) === B.lpAmount && B.lpUnlockTs >= nowB + 86_400);
   check("B: creator's early withdrawal refused", await refused("early LP withdrawal", buildWithdrawLp({ creator: creator.publicKey, curve: B }), [creator], "StillLocked"));
   check("B: withdrawal by another wallet refused", await refused("LP withdrawal by a stranger", buildWithdrawLp({ creator: buyer.publicKey, curve: B }), [buyer], "Unauthorized"));
+  await swapIn(B.pool, "B");
+  }
 
+  if (want("lock")) {
   // ------------------------------------------------------------------ Lock
   console.log("\n## Token lock — tranche vesting\n");
+  const mintB = await newToken("lock");
   const nowL = await slot();
-  const rest = await balance(creator.publicKey, mintB);
+  const rest = (await balance(creator.publicKey, mintB)) / 10n;
   const first = rest / 4n, second = rest - first;
   const L = buildCreateLock({
     funder: creator.publicKey, mint: mintB, tokenProgram: TOKEN_PROGRAM_ID,
     args: { lockId: BigInt(nowL), category: "team", beneficiary: buyer.publicKey, total: rest, startTs: 0, cliffTs: 0, endTs: 0, tranches: [{ ts: nowL + 40, amount: first }, { ts: nowL + 86_400, amount: second }] },
   });
-  await step("lock: creator locks the remaining B tokens (25% after 40s, 75% after a day) for the buyer", L.ixs, [creator]);
+  await step("lock: creator locks 100M tokens (25% after 40s, 75% after a day) for the buyer", L.ixs, [creator]);
   console.log(`      lock ${addr(L.lock)}`);
   let lock = decodeTokenLock(L.lock, (await c.getAccountInfo(L.lock))!.data)!;
   check("lock: schedule stored as sent", lock.total === rest && lock.tranches.length === 2 && lock.category === "team");
@@ -210,10 +231,13 @@ async function main() {
   lock = decodeTokenLock(L.lock, (await c.getAccountInfo(L.lock))!.data)!;
   check("lock: exactly the first tranche released", lock.claimed === first && (await balance(buyer.publicKey, mintB)) === first);
   check("lock: second claim refused (next tranche not due)", await refused("early second claim", buildClaimLock({ beneficiary: buyer.publicKey, lock, tokenProgram: TOKEN_PROGRAM_ID }), [buyer], "NothingToClaim"));
-
+  }
+  } finally {
+  // Throwaway keys hand their SOL back even when a step failed.
   for (const [name, k] of [["buyer", buyer], ["migrator", migrator], ["treasury", treasury]] as const) {
     const left = await c.getBalance(k.publicKey);
     if (left > 10_000) await step(`return ${name} SOL`, [SystemProgram.transfer({ fromPubkey: k.publicKey, toPubkey: creator.publicKey, lamports: left - 5000 })], [k]).catch(() => console.log("      (some SOL stays as token-account rent)"));
+  }
   }
   console.log(`\ncreator balance after: ${(await c.getBalance(creator.publicKey)) / 1e9} SOL`);
   console.log(failed ? "\nRESULT: FAIL" : "\nRESULT: PASS");

@@ -19,6 +19,11 @@ on:
         default: launchpad
         type: choice
         options: [launchpad, curve, token, executor]
+      parts:
+        description: "mode=curve only: parts to run (default A,B,lock; swap=<pool> swaps in an existing pool)"
+        required: false
+        default: ""
+        type: string
 
 concurrency: { group: devnet-evidence, cancel-in-progress: false }
 
@@ -56,6 +61,7 @@ jobs:
       - name: Run
         env:
           DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+          PARTS: ${{ inputs.parts }}
         run: |
           umask 077
           printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
@@ -63,7 +69,7 @@ jobs:
           if [ "${{ inputs.mode }}" = "launchpad" ]; then
             npx tsx scripts/launchpad-devnet-e2e.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "${{ inputs.mode }}" = "curve" ]; then
-            npx tsx scripts/curve-devnet-e2e.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
+            npx tsx scripts/curve-devnet-e2e.ts "$RPC" /tmp/deployer.json "$PARTS" | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "${{ inputs.mode }}" = "executor" ]; then
             npx tsx --conditions=react-server scripts/vault-executor-devnet-live.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           else
