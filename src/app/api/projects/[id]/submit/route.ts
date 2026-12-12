@@ -18,6 +18,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
     if (r.value?.data.parsed?.type !== "mint") throw Errors.badRequest(`The token mint does not exist on ${project.network}`);
   }
   const p = await db.project.update({ where: { id: project.id }, data: { status: "PENDING_REVIEW", reviewNote: null, termsVersion: LAUNCHPAD_TERMS_VERSION, termsAcceptedAt: new Date() } });
+  await db.projectReview.create({ data: { projectId: p.id, fromStatus: project.status, toStatus: "PENDING_REVIEW", note: null, reviewerId: null } });
   await notify(ctx!.user.id, "PROJECT_UPDATE", { title: "notifications.projectSubmitted.title", body: "notifications.projectSubmitted.body", data: { name: p.name }, href: `/app/launchpad/${p.slug}` });
   await audit({ action: "project.submitted", category: "user", actorId: ctx!.user.id, targetType: "Project", targetId: p.id, meta: { termsVersion: LAUNCHPAD_TERMS_VERSION } });
   return ok({ project: serialize(p) });

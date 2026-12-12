@@ -3,7 +3,7 @@ import { db } from "./db";
 import { serverEnv, type NetworkId } from "@/lib/env";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 
-export type FeeKey = "token_creation" | "launchpad_listing" | "launchpad_raise_bps" | "trading_bps" | "treasury_service_bps";
+export type FeeKey = "token_creation" | "launchpad_listing" | "launchpad_raise_bps" | "trading_bps" | "treasury_service_bps" | "curve_trade_bps";
 
 /**
  * Treasury lock. Fees may only be paid to PLATFORM_FEE_TREASURY or to an address listed in FEE_TREASURY_ALLOWLIST
