@@ -95,6 +95,6 @@ The phase machine, cranker, history and UI do not depend on the venue. Nothing i
 | Graduation at threshold | Implemented · Unit tested · Devnet verified |
 | CPMM migration, LP burn | Implemented · Unit tested · Devnet verified (curve A) |
 | CPMM migration, LP lock + creator-only withdrawal after unlock | Implemented · Unit tested · Devnet verified: lock held, early and stranger withdrawals refused (curve B) |
-| Automatic cranker, backoff, manual-intervention state, public history | Implemented · Unit tested (phase logic) · Devnet: cron ran locally and recorded the curves. Automatic migration by the cranker on the live site requires owner action: `CURVE_CRANK_KEY` is not set. |
+| Automatic cranker, backoff, manual-intervention state, public history | Implemented · Unit tested (phase logic) · Integration tested (`tests/integration/curve-indexer.db.test.ts`: waits without a key, backs off, MANUAL_INTERVENTION + ops alert after 6 attempts, a failing simulation is never sent) · Devnet: cron ran locally and recorded the curves. Automatic migration by the cranker on the live site requires owner action: `CURVE_CRANK_KEY` is not set. |
 | Meteora | Not implemented (design above) |
 | Mainnet | Not deployed · Requires audit · Requires owner action |
