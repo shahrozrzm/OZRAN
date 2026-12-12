@@ -741,7 +741,8 @@
       "noData": "{provider} no tiene datos de gráfico para este período.",
       "provider": "Datos del gráfico: {provider}",
       "unsupported": "Solo se muestran los períodos que ofrece el proveedor configurado.",
-      "loadFailed": "No se pudieron cargar los datos del gráfico."
+      "loadFailed": "No se pudieron cargar los datos del gráfico.",
+      "busy": "El proveedor del gráfico está ocupado. Reintentando…"
     },
     "traders24h": "Traders",
     "volShort": "Vol",

@@ -741,7 +741,8 @@
       "noData": "{provider} 没有此时间范围的图表数据。",
       "provider": "图表数据：{provider}",
       "unsupported": "仅显示已配置提供方支持的时间范围。",
-      "loadFailed": "无法加载图表数据。"
+      "loadFailed": "无法加载图表数据。",
+      "busy": "图表数据源繁忙，正在重试…"
     },
     "traders24h": "交易者",
     "volShort": "量",

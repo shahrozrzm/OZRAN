@@ -741,7 +741,8 @@
       "noData": "No chart data from {provider} for this timeframe.",
       "provider": "Chart data: {provider}",
       "unsupported": "Only timeframes offered by the configured provider are shown.",
-      "loadFailed": "Chart data could not be loaded."
+      "loadFailed": "Chart data could not be loaded.",
+      "busy": "The chart provider is busy. Retrying…"
     },
     "traders24h": "Traders",
     "volShort": "Vol",

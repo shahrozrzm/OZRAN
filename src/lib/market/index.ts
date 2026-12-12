@@ -152,6 +152,8 @@ export function supportedTimeframes(id: string): Timeframe[] {
   return GT_TIMEFRAMES;
 }
 
+const GT_TTL: Partial<Record<Timeframe, number>> = { "1m": 30_000, "5m": 60_000, "15m": 2 * 60_000, "1h": 3 * 60_000, "4h": 10 * 60_000, "1d": 30 * 60_000 };
+
 export async function getChart(id: string, timeframe: Timeframe): Promise<ChartSeries> {
   const supported = supportedTimeframes(id);
   if (!supported.includes(timeframe)) throw new Error(`Timeframe ${timeframe} not supported for this asset`);
@@ -169,7 +171,8 @@ export async function getChart(id: string, timeframe: Timeframe): Promise<ChartS
   const { pairs } = await getPairs(id);
   const pool = pairs[0]?.pairAddress;
   if (!pool) return { provider: "geckoterminal", timeframe, candles: [], supported };
-  const candles = await sharedCached(`gt:ohlcv:${pool}:${timeframe}`, 60_000, () => gtOhlcv(pool, timeframe, id));
+  // Longer candles change slowly: cache them longer so the keyless provider (~30 calls/min, shared IPs) is asked less.
+  const candles = await sharedCached(`gt:ohlcv:${pool}:${timeframe}`, GT_TTL[timeframe] ?? 60_000, () => gtOhlcv(pool, timeframe, id));
   return { provider: "geckoterminal", timeframe, candles, supported, pool };
 }
 
