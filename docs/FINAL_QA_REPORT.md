@@ -109,4 +109,5 @@ Production keeps Mainnet disabled. This task:
 | `d13c370` | security: only a Super Admin can grant, remove or restrict Super Admin access |
 | `ee60f1f` | test: realistic 64-byte signature fixture, Retry-After on 429, lint clean |
 | `38d61b4` | docs: QA reports |
-| (next commit) | launchpad: hide curves whose platform fee is not OZRAN's from listings (LP-2) |
+| `c91f755` | launchpad: hide curves whose platform fee is not OZRAN's from listings (LP-2) |
+| (next commit) | fix: an RPC error is never shown as "program not deployed" (B-7) |

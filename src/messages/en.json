@@ -2031,6 +2031,8 @@
       "mainnetOff": "On-chain sales will open on Mainnet only after an independent audit of the program. Until then nothing can be sent through OZRAN on Mainnet.",
       "notDeployedTitle": "Sale program is not live yet",
       "notDeployed": "The launchpad program has not been deployed on {network} yet, so no sale can run. Program address:",
+      "statusUnknownTitle": "Network status unknown",
+      "statusUnknown": "Could not reach the network to confirm the launchpad program right now. This page will try again; your wallet still simulates every transaction before you sign.",
       "noneTitle": "No on-chain sale",
       "none": "This project has not opened an on-chain sale. Never send funds to an address because it appears in a listing.",
       "ownerNeedsMint": "Add your token's mint address and get the project approved to create a sale.",
@@ -4564,7 +4566,9 @@
       "mainnetOffTitle": "Mainnet is off",
       "mainnetOff": "Bonding curves are available on Devnet only until the Mainnet launch is approved.",
       "notDeployedTitle": "Program not found",
-      "notDeployed": "The OZRAN launchpad program is not deployed on {network}."
+      "notDeployed": "The OZRAN launchpad program is not deployed on {network}.",
+      "statusUnknownTitle": "Network status unknown",
+      "statusUnknown": "Could not reach the network to confirm the launchpad program right now. This page will try again; your wallet still simulates every transaction before you sign."
     },
     "trade": {
       "title": "Trade",

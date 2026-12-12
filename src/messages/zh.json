@@ -2031,6 +2031,8 @@
       "mainnetOff": "链上销售只有在程序通过独立审计后才会在主网开放。在此之前，主网上无法通过 OZRAN 发送任何资金。",
       "notDeployedTitle": "销售程序尚未上线",
       "notDeployed": "发射台程序尚未部署到 {network}，因此无法进行销售。程序地址：",
+      "statusUnknownTitle": "网络状态未知",
+      "statusUnknown": "暂时无法连接网络以确认启动台程序。本页面会再次尝试；您的钱包在签名前仍会模拟每笔交易。",
       "noneTitle": "暂无链上销售",
       "none": "该项目尚未开启链上销售。切勿因为某个地址出现在列表中就向其转账。",
       "ownerNeedsMint": "请添加代币的 mint 地址并通过项目审核后创建销售。",
@@ -4564,7 +4566,9 @@
       "mainnetOffTitle": "主网未开启",
       "mainnetOff": "在主网发行获批之前，联合曲线仅在 Devnet 可用。",
       "notDeployedTitle": "未找到程序",
-      "notDeployed": "OZRAN 发行平台程序未部署在 {network}。"
+      "notDeployed": "OZRAN 发行平台程序未部署在 {network}。",
+      "statusUnknownTitle": "网络状态未知",
+      "statusUnknown": "暂时无法连接网络以确认启动台程序。本页面会再次尝试；您的钱包在签名前仍会模拟每笔交易。"
     },
     "trade": {
       "title": "交易",

@@ -31,7 +31,7 @@ import {
 import type { ProjectView } from "./types";
 
 type SaleJson = Record<string, string | number | boolean | null> & { phase: SalePhase };
-type SaleRes = { programId: string; network: "devnet" | "mainnet"; enabled: boolean; deployed: boolean; sale: SaleJson | null; now: number };
+type SaleRes = { programId: string; network: "devnet" | "mainnet"; enabled: boolean; deployed: boolean | null; sale: SaleJson | null; now: number };
 const SOL = 9;
 
 /** Rebuild typed sale state from the API's JSON (bigints arrive as strings). */
@@ -70,6 +70,7 @@ export function OnchainSale({ project, isOwner, tokenDecimals }: { project: Proj
   if (!data.enabled) return <Notice tone="warning" icon={<ShieldAlert />} title={t("mainnetOffTitle")}>{t("mainnetOff")}</Notice>;
   const risk = <Notice tone="warning" icon={<ShieldAlert />} title={t("riskTitle")}>{t("risk", { network: data.network })}</Notice>;
   if (data.sale) return <>{risk}<SaleCard json={data.sale} network={data.network} symbol={project.tokenSymbol} decimals={tokenDecimals} onChanged={refresh} /></>;
+  if (data.deployed === null) return <Notice tone="warning" title={t("statusUnknownTitle")}>{t("statusUnknown")}</Notice>;
   if (!data.deployed) return <Notice tone="signal" title={t("notDeployedTitle")}>{t("notDeployed", { network: data.network })} <span className="font-mono text-xs" dir="ltr">{data.programId}</span></Notice>;
   if (isOwner && project.status === "APPROVED" && project.tokenMint && tokenDecimals != null)
     return <>{risk}<CreateSale project={project} decimals={tokenDecimals} network={data.network} onDone={refresh} /></>;

@@ -5,7 +5,7 @@ import { cronKey } from "@/lib/alerts/rules";
 import { db } from "@/lib/server/db";
 import { discoverCurves, discoverLocks, syncCurve } from "@/lib/server/curves";
 import { crankAllowed, runMigrations } from "@/lib/server/curve-migrator";
-import { programDeployed } from "@/lib/server/launchpad-sale";
+import { programDeployedOrUnknown } from "@/lib/server/launchpad-sale";
 import type { NetworkId } from "@/lib/env";
 
 /**
@@ -20,7 +20,8 @@ export const POST = route(async (req) => {
   const report: Record<string, unknown> = {};
   for (const network of ["devnet", "mainnet"] as NetworkId[]) {
     if (!crankAllowed(network)) continue;
-    if (!(await programDeployed(network).catch(() => false))) { report[network] = "program not deployed"; continue; }
+    const deployed = await programDeployedOrUnknown(network);
+    if (deployed !== true) { report[network] = deployed === false ? "program not deployed" : "program status unknown (RPC error)"; continue; }
     const found = await discoverCurves(network).catch((e) => `error: ${(e as Error).message}`);
     const locks = await discoverLocks(network).catch((e) => `error: ${(e as Error).message}`);
     const active = await db.bondingCurve.findMany({ // Active curves, plus any curve never synced (one found after it migrated still gets its trade history).

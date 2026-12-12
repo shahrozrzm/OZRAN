@@ -12,7 +12,7 @@ Status words: **executed-passed**, **executed-failed**, **not executed**, **need
 | ESLint | `npx eslint .` | 0 errors, 0 warnings (was 0 / 3 at the start) | executed-passed |
 | Translations (6 locales) | `npx tsx scripts/check-i18n.ts` | 3,852 keys, 0 problems | executed-passed |
 | Production build | `npx next build` | success, 470 prerendered pages | executed-passed |
-| Unit + integration (incl. real Postgres DB tests and LiteSVM program tests) | `npx vitest run` | 92 files; **516 passed, 1 skipped**, 0 failed (after LP-2; 91 files / 512 before) | executed-passed |
+| Unit + integration (incl. real Postgres DB tests and LiteSVM program tests) | `npx vitest run` | 93 files; **520 passed, 1 skipped**, 0 failed (after LP-2 and B-7; 91 files / 512 at the first report) | executed-passed |
 | Rust programs | `cargo test --workspace` | **83 passed**, 0 failed (details below) | executed-passed |
 | End-to-end, Chromium desktop + mobile (Pixel 7) | `E2E_BASE_URL=http://localhost:3100 npx playwright test --trace off` | **179 passed** (158 desktop, 21 mobile), 0 failed | executed-passed |
 | End-to-end, Firefox + WebKit | CI workflow "Browser matrix (Firefox, WebKit)" | Firefox 158 passed, WebKit 179 passed, 0 failed (see "CI") | executed-passed (CI) |
@@ -51,6 +51,7 @@ The program logs printed during these tests ("custom program error: 0x1b5a" and 
 | `tests/unit/validators-signature.test.ts` | 3 (new) | only 64-byte base58 signatures accepted | Yes (old regex accepted them) |
 | `tests/integration/admin-roles.db.test.ts` | 4 (new) | only a Super Admin can grant/remove/restrict Super Admin or grant role management | Yes |
 | `tests/unit/api-retry-after.test.ts` | 2 (new) | 429 sends `Retry-After` | Yes |
+| `tests/unit/program-deployed.test.ts` | 4 (new, B-7) | an RPC error is reported as unknown, never as "not deployed"; last known value kept | Yes (route test) |
 | `tests/integration/curve-listing.db.test.ts` | 4 (new, LP-2) | other-treasury curves not ranked or sponsored; page data still marks them; no hiding without a configured treasury | Yes (2 fail without the filter) |
 | `tests/integration/trade-record-pool.db.test.ts` | 8 (fixture only) | fixture uses real 64-byte signatures; **no assertion changed** | — |
 
@@ -64,6 +65,9 @@ The program logs printed during these tests ("custom program error: 0x1b5a" and 
 | CI deploy of `d13c370` | Same as above | Same | Gate blocked the deploy as intended; fixed in `ee60f1f` |
 
 ## CI
+
+After `c91f755` (LP-2): run [49023899559](https://github.com/shahrozrzm/OZRAN/actions/runs/49023899559) passed with **1 flaky test per browser** (failed once, passed on retry): Firefox `curves.spec.ts:6` (create-curve form missing → root cause B-7, fixed) and WebKit `sale-room.spec.ts:3` (`toHaveURL` timing on the dev server; passed on retry and in every other run; not changed). Local full Chromium run after the B-7 fix: 179/179.
+
 
 All on commit `ee60f1f`:
 

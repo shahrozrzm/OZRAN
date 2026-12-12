@@ -4,7 +4,7 @@ import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { audit } from "@/lib/server/audit";
 import { loadProject } from "@/lib/server/projects";
-import { programDeployed, readSale } from "@/lib/server/launchpad-sale";
+import { programDeployedOrUnknown, readSale } from "@/lib/server/launchpad-sale";
 import { LAUNCHPAD_MAINNET_ENABLED, LAUNCHPAD_PROGRAM_ID, salePhase, serializeSale } from "@/lib/launchpad/program";
 import { zAddress } from "@/lib/server/validators";
 import { assertNotPaused } from "@/lib/ops/emergency";
@@ -17,7 +17,7 @@ export const GET = route<Ctx>(async (_req, { params }) => {
   const { project } = await loadProject((await params).id);
   const network = project.network;
   const enabled = network === "devnet" || LAUNCHPAD_MAINNET_ENABLED;
-  const deployed = enabled ? await programDeployed(network).catch(() => false) : false;
+  const deployed = enabled ? await programDeployedOrUnknown(network) : false;
   const launch = project.launches[0];
   const now = Math.floor(Date.now() / 1000);
   let sale = null;

@@ -15,6 +15,22 @@ export function programDeployed(network: NetworkId) {
   });
 }
 
+const lastKnownDeployed = new Map<NetworkId, boolean>();
+
+/**
+ * The program's deployment status for pages and the cron: true/false as read from the chain, else the last value read
+ * in this process, else null ("could not check"). An RPC error is never reported as "not deployed".
+ */
+export async function programDeployedOrUnknown(network: NetworkId): Promise<boolean | null> {
+  try {
+    const v = await programDeployed(network);
+    lastKnownDeployed.set(network, v);
+    return v;
+  } catch {
+    return lastKnownDeployed.get(network) ?? null;
+  }
+}
+
 /** Reads and decodes a sale account. Returns null unless it is owned by the launchpad program and has the Sale layout. */
 export async function readSale(network: NetworkId, address: string): Promise<SaleState | null> {
   const r = await rpc<RawAcc>(network, "getAccountInfo", [address, { encoding: "base64", commitment: "confirmed" }]);

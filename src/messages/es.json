@@ -2031,6 +2031,8 @@
       "mainnetOff": "Las ventas on-chain se abrirán en Mainnet solo después de una auditoría independiente del programa. Hasta entonces no se puede enviar nada a través de OZRAN en Mainnet.",
       "notDeployedTitle": "El programa de venta aún no está activo",
       "notDeployed": "El programa de launchpad aún no se ha desplegado en {network}, así que no puede haber ventas. Dirección del programa:",
+      "statusUnknownTitle": "Estado de la red desconocido",
+      "statusUnknown": "Ahora mismo no se pudo contactar con la red para confirmar el programa del launchpad. Esta página lo intentará de nuevo; tu billetera sigue simulando cada transacción antes de firmar.",
       "noneTitle": "Sin venta on-chain",
       "none": "Este proyecto no ha abierto una venta on-chain. Nunca envíes fondos a una dirección solo porque aparece en un listado.",
       "ownerNeedsMint": "Añade la dirección mint de tu token y consigue la aprobación del proyecto para crear una venta.",
@@ -4564,7 +4566,9 @@
       "mainnetOffTitle": "Mainnet desactivada",
       "mainnetOff": "Las curvas solo están disponibles en Devnet hasta que se apruebe el lanzamiento en Mainnet.",
       "notDeployedTitle": "Programa no encontrado",
-      "notDeployed": "El programa launchpad de OZRAN no está desplegado en {network}."
+      "notDeployed": "El programa launchpad de OZRAN no está desplegado en {network}.",
+      "statusUnknownTitle": "Estado de la red desconocido",
+      "statusUnknown": "Ahora mismo no se pudo contactar con la red para confirmar el programa del launchpad. Esta página lo intentará de nuevo; tu billetera sigue simulando cada transacción antes de firmar."
     },
     "trade": {
       "title": "Operar",

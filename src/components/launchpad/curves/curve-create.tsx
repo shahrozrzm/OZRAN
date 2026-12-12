@@ -26,7 +26,7 @@ import {
 } from "@/lib/launchpad/curve";
 import { fmtPrice, txErrorKey, useNowSec } from "./shared";
 
-type Config = { network: "devnet" | "mainnet"; enabled: boolean; deployed: boolean; programId: string; platformTreasury: string | null; platformFeeBps: number; ammConfig: string; autoMigration: boolean };
+type Config = { network: "devnet" | "mainnet"; enabled: boolean; deployed: boolean | null; programId: string; platformTreasury: string | null; platformFeeBps: number; ammConfig: string; autoMigration: boolean };
 type MintInfo = { decimals: number; supply: bigint; mintAuthority: string | null; freezeAuthority: string | null; classic: boolean };
 
 function useMintInfo(mint: string) {
@@ -126,13 +126,14 @@ export function CurveCreate() {
 
   if (cfg.loading && !cfg.data) return <Skeleton className="h-96" />;
   if (cfg.data && !cfg.data.enabled) return <Notice tone="warning" icon={<ShieldAlert />} title={t("mainnetOffTitle")}>{t("mainnetOff")}</Notice>;
-  if (cfg.data && !cfg.data.deployed) return <Notice tone="signal" title={t("notDeployedTitle")}>{t("notDeployed", { network })}</Notice>;
+  if (cfg.data && cfg.data.deployed === false) return <Notice tone="signal" title={t("notDeployedTitle")}>{t("notDeployed", { network })}</Notice>;
   const dec = mi?.decimals ?? 0;
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]" data-testid="curve-create">
       <div className="grid gap-5">
         <EmergencyNotice s="launchpadNew" />
+        {cfg.data?.deployed === null && <Notice tone="warning" title={t("statusUnknownTitle")}>{t("statusUnknown")}</Notice>}
         <Card>
           <CardHeader className="flex-col gap-1"><CardTitle className="text-base">{t("tokenTitle")}</CardTitle><CardDescription>{t("tokenDesc")} <Link href="/app/create" className="underline">{t("createTokenLink")}</Link></CardDescription></CardHeader>
           <CardContent className="grid gap-3">

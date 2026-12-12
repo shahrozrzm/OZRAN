@@ -25,6 +25,8 @@ Scope: the whole repository on branch `claude/ozran-build` (starting from `93faf
 | B-5 | Low (reliability) | 429 responses had no standard `Retry-After` header; a full e2e run from one IP could hit the wallet-challenge limit (20/min) and fail one sign-in | `src/lib/server/api.ts`, `tests/e2e/helpers.ts` | Header missing; helper did not wait | 429 sends `Retry-After`; the e2e helper waits as told (max 3 tries). **The limit itself is unchanged** | `tests/unit/api-retry-after.test.ts` (2 tests) | `ee60f1f` |
 | B-6 | Low (lint) | Unused expression in `admin/ops.tsx`, unused constant in a test, anonymous default export in `worker.ts` | 3 files | — | Rewritten; ESLint now 0 errors, 0 warnings | ESLint | `6732765`, `ee60f1f` |
 
+| B-7 | Low (wrong status shown) | When the public Devnet RPC failed or rate-limited, the create-curve page and the project sale card said **"the launchpad program is not deployed"** and hid the form; the curve cron logged "program not deployed". Found as a CI flake (Firefox, `curves.spec.ts`, run 49023899559) | `src/lib/server/launchpad-sale.ts`, `api/launchpad/curve-config`, `api/projects/[id]/sale`, `api/cron/curves`, `curve-create.tsx`, `onchain-sale.tsx` | `programDeployed(...).catch(() => false)` turned an RPC error into "not deployed" | `programDeployedOrUnknown` returns true/false from the chain, the last known value on error, or `null`; the UI shows "Network status unknown" (6 locales) instead of a false claim; the cron reports "status unknown" | `tests/unit/program-deployed.test.ts` (4; the route test fails on the old code) | (commit after `c91f755`) |
+
 The Super Admin escalation fix (`d13c370`) is a security finding; see `SECURITY_AUDIT_REPORT.md` (S-1).
 
 ## Reported but not a code bug
