@@ -51,9 +51,9 @@ export function PortfolioView() {
       {data.errors.length > 0 && <Notice tone="warning">{t("partial", { n: data.errors.length })}</Notice>}
       {network === "devnet" && <Notice tone="signal">{t("devnetNote")}</Notice>}
       <Card className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("totalValue")} value={<span className="sensitive">{network === "mainnet" && total != null ? <AnimatedNumber value={total} format={(v) => formatUsd(v, locale)} /> : "—"}</span>} sub={data.totals?.unpriced ? t("unpriced", { n: data.totals.unpriced }) : undefined} />
+        <Stat label={t("totalValue")} value={<span className="sensitive">{network === "mainnet" && total != null ? <AnimatedNumber value={total} from={0} format={(v) => formatUsd(v, locale)} /> : "—"}</span>} sub={data.totals?.unpriced ? t("unpriced", { n: data.totals.unpriced }) : undefined} />
         <Stat label={t("change24h")} value={data.totals?.change24hUsd != null && wallet === "all" ? <span className="sensitive flex items-center gap-2">{formatUsd(data.totals.change24hUsd, locale)} <ChangePill value={data.totals.change24hPct} locale={locale} /></span> : "—"} />
-        <Stat label={t("assets")} value={formatNumber(rows.length, locale)} />
+        <Stat label={t("assets")} value={<AnimatedNumber value={rows.length} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} />
         <Stat label={t("wallets")} value={data.wallets.length} sub={data.readAt ? t("readAt", { time: timeAgo(data.readAt, locale) }) : undefined} />
       </Card>
 

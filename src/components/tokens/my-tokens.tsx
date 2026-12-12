@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { TokenIcon } from "@/components/market/token-icon";
 import { useApi } from "@/lib/client/use-fetch";
 import { shortAddress, timeAgo } from "@/lib/utils";
+import { GlowCard } from "@/components/ui/live";
 
 type Meta = { name: string; symbol: string; image: string | null };
 type Tok = { id: string; mint: string; network: "devnet" | "mainnet"; program: "SPL_TOKEN" | "TOKEN_2022"; name: string; symbol: string; createdAt: string; metadata: Meta | null };
@@ -30,7 +31,8 @@ export function MyTokens() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {data.tokens.map((tk) => (
             <Link key={tk.id} href={`/app/tokens/${tk.id}`} className="group">
-              <Card className="p-5 transition-colors group-hover:border-border-strong">
+              <GlowCard>
+              <Card className="h-full p-5 transition-colors group-hover:border-border-strong">
                 <div className="flex items-center gap-3">
                   <TokenIcon src={tk.metadata?.image} symbol={tk.symbol} size={44} />
                   <div className="min-w-0 flex-1">
@@ -41,6 +43,7 @@ export function MyTokens() {
                 </div>
                 <div className="mt-4 flex justify-between text-xs text-fg-subtle"><span>{tk.program === "TOKEN_2022" ? "Token-2022" : "SPL Token"}</span><span>{timeAgo(tk.createdAt, locale)}</span></div>
               </Card>
+              </GlowCard>
             </Link>
           ))}
         </div>

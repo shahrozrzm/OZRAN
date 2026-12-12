@@ -9,17 +9,22 @@ import { cn } from "@/lib/utils";
 import { useMounted } from "@/lib/client/use-mounted";
 import { useNow } from "@/lib/client/use-now";
 
-/** A number that rolls to its new value. `format` turns the raw number into text (locale, units). */
-export function AnimatedNumber({ value, format, className, duration = 0.9 }: { value: number; format: (v: number) => string; className?: string; duration?: number }) {
+/**
+ * A number that rolls to its new value. `format` turns the raw number into text (locale, units).
+ * `from` makes it count up from that value when it first appears (for data that loads after the page).
+ */
+export function AnimatedNumber({ value, format, className, duration = 0.9, from }: { value: number; format: (v: number) => string; className?: string; duration?: number; from?: number }) {
   const reduce = useReducedMotion();
-  const mv = useMotionValue(value);
+  const mv = useMotionValue(from !== undefined && !reduce ? from : value);
   const text = useTransform(mv, (v) => format(v));
   const first = useRef(true);
   useEffect(() => {
-    if (first.current || reduce) { first.current = false; mv.set(value); return; }
+    const firstRun = first.current;
+    first.current = false;
+    if (reduce || (firstRun && from === undefined)) { mv.set(value); return; }
     const c = animate(mv, value, { duration, ease: [0.22, 1, 0.36, 1] });
     return () => c.stop();
-  }, [value, reduce, duration, mv]);
+  }, [value, reduce, duration, mv]); // eslint-disable-line react-hooks/exhaustive-deps -- `from` only matters on the first run
   // The server and the first client render show the final value as plain text (same string on both).
   const mounted = useMounted();
   return <span className={cn("tabular", className)}>{mounted ? <motion.span>{text}</motion.span> : format(value)}</span>;

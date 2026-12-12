@@ -520,3 +520,10 @@ html[data-motion="off"] .ticker-track, html[data-reduce-motion="true"] .ticker-t
 @keyframes phLine { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
 html[data-motion="subtle"] .ph-in { animation-name: fadeIn; }
 html[data-motion="subtle"] .page-header::before, html[data-motion="off"] .page-header::before { animation: none; }
+
+/* Bars that fill from zero when they first appear (vote tallies). Width is the real value; only scale animates. */
+.progress-grow { transform-origin: left; animation: progressGrow .9s .15s cubic-bezier(.2,.8,.2,1) both; }
+[dir="rtl"] .progress-grow { transform-origin: right; }
+@keyframes progressGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+html[data-motion="off"] .progress-grow, html[data-reduce-motion="true"] .progress-grow { animation: none; }
+@media (prefers-reduced-motion: reduce) { .progress-grow { animation: none; } }

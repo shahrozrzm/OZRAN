@@ -26,12 +26,12 @@ export function TabsTrigger({ className, ...p }: React.ComponentProps<typeof T.T
 }
 export const TabsContent = T.Content;
 
-export function Progress({ value, className, tone = "metal" }: { value: number; className?: string; tone?: "metal" | "positive" | "signal" }) {
+export function Progress({ value, className, tone = "metal", grow }: { value: number; className?: string; tone?: "metal" | "positive" | "signal"; grow?: boolean }) {
   const v = Math.max(0, Math.min(100, value));
   return (
     <P.Root value={v} className={cn("relative h-2 overflow-hidden rounded-full bg-surface-3", className)}>
       <P.Indicator
-        className={cn("h-full rounded-full transition-[width] duration-700 ease-out", tone === "metal" ? "bg-metal" : tone === "positive" ? "bg-positive" : "bg-signal")}
+        className={cn("h-full rounded-full transition-[width] duration-700 ease-out", grow && "progress-grow", tone === "metal" ? "bg-metal" : tone === "positive" ? "bg-positive" : "bg-signal")}
         style={{ width: `${v}%` }}
       />
     </P.Root>

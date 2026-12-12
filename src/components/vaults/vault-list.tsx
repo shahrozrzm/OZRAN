@@ -21,6 +21,7 @@ import { sendSerializedWithWallet, waitForConfirmation } from "@/lib/client/send
 import { verifyVaultCreate } from "@/lib/client/verify-vault-tx";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { shortAddress, timeAgo } from "@/lib/utils";
+import { GlowCard } from "@/components/ui/live";
 
 type Vault = { id: string; name: string; kind: string; custody: "SQUADS_V4" | "WATCH_ONLY"; network: "devnet" | "mainnet"; address: string; multisig: string | null; threshold: number | null; members: { address: string }[]; verifiedAt: string | null; createdAt: string };
 const KINDS = ["PERSONAL", "PROJECT", "COMMUNITY"] as const;
@@ -40,6 +41,7 @@ export function VaultList() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {data.vaults.map((v) => (
             <Link key={v.id} href={`/app/vaults/${v.id}`} className="group">
+              <GlowCard>
               <Card className="h-full p-5 transition-colors group-hover:border-border-strong">
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div className="min-w-0"><p className="truncate font-display text-lg font-semibold">{v.name}</p><p className="font-mono text-xs text-fg-muted">{shortAddress(v.address, 6, 6)}</p></div>
@@ -52,6 +54,7 @@ export function VaultList() {
                 </div>
                 <p className="mt-4 text-xs text-fg-subtle">{t("added", { time: timeAgo(v.createdAt, locale) })}</p>
               </Card>
+              </GlowCard>
             </Link>
           ))}
         </div>

@@ -15,6 +15,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { formatNumber, shortAddress } from "@/lib/utils";
+import { AnimatedNumber } from "@/components/ui/live";
 
 type Poll = { id: string; title: string; description: string; options: string[]; startsAt: string; endsAt: string; phase: "upcoming" | "open" | "closed"; tally: number[]; myVote: { option: number; wallet: string } | null };
 
@@ -64,10 +65,10 @@ export function Governance() {
                     <li key={i} className="grid gap-1.5 rounded-xl border border-border p-3">
                       <div className="flex items-center gap-2 text-sm">
                         <span className="min-w-0 flex-1">{o}{p.myVote?.option === i && <CheckCircle2 className="ms-1.5 inline size-4 text-positive" aria-label={t("yourVote")} />}</span>
-                        <span className="tabular text-fg-muted">{formatNumber(pct, locale, { maxFrac: 1 })}% · {p.tally[i]}</span>
+                        <span className="tabular text-fg-muted"><AnimatedNumber value={pct} from={0} format={(v) => `${formatNumber(v, locale, { maxFrac: 1 })}%`} /> · {p.tally[i]}</span>
                         {p.phase === "open" && !p.myVote && user && linked && <Button size="sm" variant="secondary" loading={busy === `${p.id}:${i}`} disabled={!!busy} onClick={() => vote(p, i)} data-testid={`vote-${i}`}>{t("vote")}</Button>}
                       </div>
-                      <Progress value={pct} />
+                      <Progress value={pct} grow tone={p.myVote?.option === i ? "positive" : "metal"} />
                     </li>
                   );
                 })}
