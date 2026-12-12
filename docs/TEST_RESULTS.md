@@ -1,0 +1,77 @@
+# Test results — 2026-12-12
+
+Every result below was produced by actually running the command on this date, unless the status says otherwise. No test was removed, no assertion was weakened, and no failing test was marked as passed.
+
+Status words: **executed-passed**, **executed-failed**, **not executed**, **needs external/manual**.
+
+## Summary
+
+| Suite | Command | Result | Status |
+|---|---|---|---|
+| TypeScript | `npx tsc --noEmit` | 0 errors | executed-passed |
+| ESLint | `npx eslint .` | 0 errors, 0 warnings (was 0 / 3 at the start) | executed-passed |
+| Translations (6 locales) | `npx tsx scripts/check-i18n.ts` | 3,852 keys, 0 problems | executed-passed |
+| Production build | `npx next build` | success, 470 prerendered pages | executed-passed |
+| Unit + integration (incl. real Postgres DB tests and LiteSVM program tests) | `npx vitest run` | 91 files; **512 passed, 1 skipped**, 0 failed | executed-passed |
+| Rust programs | `cargo test --workspace` | **83 passed**, 0 failed (details below) | executed-passed |
+| End-to-end, Chromium desktop + mobile (Pixel 7) | `E2E_BASE_URL=http://localhost:3100 npx playwright test --trace off` | **179 passed** (158 desktop, 21 mobile), 0 failed | executed-passed |
+| End-to-end, Firefox + WebKit | CI workflow "Browser matrix (Firefox, WebKit)" | Firefox 158 passed, WebKit 179 passed, 0 failed (see "CI") | executed-passed (CI) |
+| Dependency audit | `npm audit --omit=dev` | 7 moderate (one upstream chain, S-5), 0 high/critical | executed — accepted |
+| Secret scan | `git grep` for key, seed and token patterns over tree and history | only `.env.example` without values | executed-passed |
+| API security probe | `probe.mjs` (1,214 requests, local production build) | 0 leaks; 2 × 502 → fixed (B-3) and re-checked by unit test | executed; issue fixed |
+| Devnet on-chain flows | "Devnet evidence" workflow | **not re-run** in this task: no program change. Last evidence on the same program build: runs 48988345609, 48989336235 (`TEST_EVIDENCE.md`) | not executed (prior evidence valid) |
+| Mainnet | — | Not allowed by the task | not executed |
+| Real wallet apps (Phantom/Solflare on phones), hardware wallets | — | Simulated in e2e only | needs external/manual |
+| S3 upload driver against a real S3 server | `storage.test.ts` live block | the 1 skipped vitest test; production uses the `db` driver (L-3) | needs external |
+
+### Rust detail
+
+| Crate / file | Passed |
+|---|---|
+| `ozran-launchpad` lib | 18 |
+| `ozran-launchpad` tests/curve.rs | 8 |
+| tests/curve_props.rs | 4 |
+| tests/layout.rs | 1 |
+| tests/props.rs | 4 |
+| tests/sale.rs | 21 |
+| tests/vectors.rs | 1 |
+| `ozran-trading-vault` lib | 8 |
+| tests/cpmm.rs | 11 |
+| tests/props.rs | 7 |
+| **Total** | **83** |
+
+The program logs printed during these tests ("custom program error: 0x1b5a" and similar) come from negative tests that expect the program to refuse the call.
+
+## New or changed tests in this task
+
+| Test | Count | Proves | Failed on old code? |
+|---|---|---|---|
+| `tests/unit/send-tx-errors.test.ts` | 7 (was 2) | timeout → `TX_UNCONFIRMED`; failure/expiry mapping; source guard that no component ignores an unconfirmed result | Yes (guard checked on the old `trade-panel.tsx`) |
+| `tests/integration/project-review.db.test.ts` | 8 (3 new) | atomic transitions, 409 on a lost race, one history row, reject/suspend rules, owner edit history | Yes (checked with `git stash`) |
+| `tests/unit/validators-signature.test.ts` | 3 (new) | only 64-byte base58 signatures accepted | Yes (old regex accepted them) |
+| `tests/integration/admin-roles.db.test.ts` | 4 (new) | only a Super Admin can grant/remove/restrict Super Admin or grant role management | Yes |
+| `tests/unit/api-retry-after.test.ts` | 2 (new) | 429 sends `Retry-After` | Yes |
+| `tests/integration/trade-record-pool.db.test.ts` | 8 (fixture only) | fixture uses real 64-byte signatures; **no assertion changed** | — |
+
+## Failures seen during the task, and their cause
+
+| When | What failed | Cause | Outcome |
+|---|---|---|---|
+| First full e2e run | 11 tests | A stale `next-server` process served mixed build files (test setup) | Clean restart → 31/31 of those specs passed, then 179/179 |
+| Second full e2e run | 1 test (`push.spec.ts` sign-in) | Wallet-challenge rate limit (20/min/IP) hit by a fast full run | Helper now honours `Retry-After` (B-5); limit unchanged; third run 179/179 |
+| First full vitest after B-3 | `trade-record-pool.db.test.ts` (6 tests) | Unrealistic signature fixture | Fixture fixed (B-4); 512 passed |
+| CI deploy of `d13c370` | Same as above | Same | Gate blocked the deploy as intended; fixed in `ee60f1f` |
+
+## CI
+
+All on commit `ee60f1f`:
+
+| Workflow | Run | Result |
+|---|---|---|
+| Deploy to Cloudflare (gate: types, lint, translations, unit + integration) | [49022164878](https://github.com/shahrozrzm/OZRAN/actions/runs/49022164878) | success — 91 files, 512 passed, 1 skipped; deploy log "Mainnet enabled: false · Launchpad Mainnet: false" |
+| Browser matrix — Firefox (production build) | [49022164972](https://github.com/shahrozrzm/OZRAN/actions/runs/49022164972) | **158 passed** (desktop project) |
+| Browser matrix — WebKit (dev server) | same run | **179 passed** |
+
+Earlier: deploy of `d13c370` ([49021374643](https://github.com/shahrozrzm/OZRAN/actions/runs/49021374643)) **failed at the test gate** (B-4) and was not deployed; the browser matrix run for `43aa965` was cancelled by the next push.
+
+Live smoke check after the `ee60f1f` deploy (https://ozran.nova-eb45ca.workers.dev): `/`, `/app/launchpad`, `/fa/app/launchpad/curves`, `/api/launchpad/curves`, `/api/status` all 200 (1–2 s from this sandbox).

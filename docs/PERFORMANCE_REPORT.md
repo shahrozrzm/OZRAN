@@ -1,0 +1,59 @@
+# Performance report — 2026-12-12
+
+Measured on a local production build (`next build` + `next start`, same machine as the tests), not on Cloudflare. Cloudflare adds network latency and runs the database through Hyperdrive; these numbers show the app's own cost and where nothing is wasteful. Goal of the task: find slow paths, N+1 queries, wasteful RPC use and polling, while keeping running costs low.
+
+## Measurements
+
+### Pages (local, warm)
+
+| Page | Status | Time | HTML | HTML gzip |
+|---|---|---|---|---|
+| `/` | 200 | 6 ms | 224 KB | 48 KB |
+| `/app` | 200 | 9 ms | 257 KB | — |
+| `/app/launchpad` | 200 | 10 ms | 255 KB | 72 KB |
+| `/app/launchpad/curves` | 200 | 5 ms | 250 KB | — |
+| `/app/market` | 200 | 12 ms | 241 KB | — |
+| `/app/trade` | 200 | 9 ms | 245 KB | — |
+| `/fa/app/launchpad` | 200 | 5 ms | 340 KB | 82 KB |
+
+The Persian page is larger because its messages are longer in UTF-8. The pages are prerendered (470 static pages in the build).
+
+### API (local, warm, local Postgres)
+
+| Endpoint | Time |
+|---|---|
+| `/api/launchpad/curves` | 18 ms |
+| `/api/projects` | 15 ms |
+| `/api/openapi.json` (75 KB) | 15 ms |
+| `/api/status` (checks RPC) | 167 ms — dominated by the Solana RPC call |
+
+The 1,214-request probe (`SECURITY_AUDIT_REPORT.md`) did not record per-request times; none of its requests hit its 30 s timeout, and the only errors were the two 502s fixed as B-3. Per-endpoint timing under load was not measured.
+
+### JavaScript bundle
+
+| Measure | Value |
+|---|---|
+| All client chunks (raw) | 4.7 MB (split per route; a page loads only its own) |
+| Largest chunk, gzip | 99 KB (wallet adapters / web3.js) |
+| Next two largest, gzip | 74 KB, 68 KB |
+
+## Review results
+
+| Area | Finding | Action |
+|---|---|---|
+| Client polling | All pollers are paused while the tab is hidden; intervals are 10 s (live trade/curve views) to 120 s (overview data) | None needed |
+| RPC use | Server reads go to fixed RPC endpoints with short-lived caches; the client fetches balances only for the connected wallet and the open token | None needed |
+| N+1 queries | Loops that query per item are bounded (page sizes ≤ 50, cron batches capped) | None needed |
+| Cron | `*/5` (price alerts, monitor, curves) and every minute (copy automation); each job returns early when nothing is due | None needed |
+| Async errors | API errors go through `fail()`; there are no unhandled promise rejections in the logs of the test runs | None needed |
+| Hyperdrive caching | Disabled on every deploy (M-1, done earlier) so security reads are fresh | Holds |
+
+## Bottlenecks and risks
+
+| Item | Severity | Note |
+|---|---|---|
+| Largest chunk 99 KB gzip | Low | Wallet libraries; already loaded only on wallet-using pages. A future move to web3.js 2.x would shrink it, but is a breaking change (see S-5) |
+| External APIs (Jupiter, CoinGecko, GeckoTerminal, DexScreener) | Low | Their latency and rate limits drive market pages; responses are cached and failures shown as "unavailable", never as fake prices |
+| Production timings | Not measured here | Measure on Cloudflare with real traffic; Cloudflare analytics is the cheapest source |
+
+No performance change was required in this task.
