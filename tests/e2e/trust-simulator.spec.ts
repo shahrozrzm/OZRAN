@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { trustScore } from "../../src/lib/trust/score";
 
+/** Wait until React has hydrated an input (its props are attached), so a fill is not reset. Slow under the WebKit dev server. */
+async function waitHydrated(page: Page, testId: string) {
+  await page.waitForFunction(
+    (id) => { const el = document.querySelector(`[data-testid="${id}"]`); return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps")); },
+    testId, { timeout: 90_000 },
+  );
+}
+
 const MINT = "So11111111111111111111111111111111111111112";
 const NOW = Math.floor(Date.now() / 1000);
 
@@ -60,6 +68,7 @@ test.describe("Trust Score", () => {
 });
 
 test.describe("Launch Simulator", () => {
+  test.describe.configure({ timeout: 150_000 }); // first compile + hydration under the dev server can be slow
   test("shows results for the example and updates live", async ({ page }) => {
     await page.goto("/app/simulator");
     await expect(page.getByTestId("sim-disclaimer")).toContainText("Nothing is created");
@@ -67,6 +76,7 @@ test.describe("Launch Simulator", () => {
     await expect(page.getByTestId("sim-compare")).toBeVisible();
     await expect(page.getByTestId("sim-warning-sellPressure")).toBeVisible();
     await page.waitForLoadState("networkidle");
+    await waitHydrated(page, "sim-sellVolumeSol");
     // Under the dev server a fill can land before hydration and be reset; retry until React has taken it.
     await expect(async () => {
       await page.getByTestId("sim-sellVolumeSol").fill("10");
@@ -77,6 +87,7 @@ test.describe("Launch Simulator", () => {
   test("validation errors replace the results, and reset restores the example", async ({ page }) => {
     await page.goto("/app/simulator");
     await page.waitForLoadState("networkidle");
+    await waitHydrated(page, "sim-creatorPct");
     await expect(async () => {
       await page.getByTestId("sim-creatorPct").fill("30");
       await expect(page.getByTestId("sim-alloc-sum")).toContainText("120", { timeout: 2000 });
