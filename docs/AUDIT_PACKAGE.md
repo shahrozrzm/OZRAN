@@ -41,7 +41,7 @@ Detailed design: `docs/ARCHITECTURE.md`, `docs/TRADING_VAULT_DESIGN.md`, `progra
 | Program | Devnet ID | Upgrade authority | Hash (verified build MATCH) |
 |---|---|---|---|
 | Launchpad | `9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` | `d0587690…7162e4982` (2026-12-10) |
-| Trading vault | `5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` | `0551b1f5…71862f48` |
+| Trading vault | `5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg` | `ddH2v1x2Fbn5cWbnkBsjza225Zd8GCR5idSwQHGpmSK` | `56bdf9fe…ea0f74a4` (stage C upgrade 2026-12-11, run [48810465167](https://github.com/shahrozrzm/OZRAN/actions/runs/48810465167); was `0551b1f5…71862f48`) |
 
 Neither program is on Mainnet. Verify run:
 [48495608583](https://github.com/shahrozrzm/OZRAN/actions/runs/48495608583).

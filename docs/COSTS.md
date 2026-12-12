@@ -70,3 +70,24 @@ OZRAN caches provider responses for 20 s–5 min per instance, which keeps reque
 | Raydium CPMM pool creation | a protocol creation fee plus account rent, and the SOL/OZRN liquidity itself | Read the current fee in the Raydium UI. The liquidity is the owner's capital, not a cost, but it is at market risk |
 | Legal review | **get quotes** | The questions are listed in `docs/LAUNCH_ROADMAP.md` §3 |
 | Centralized-exchange listing | set by the exchange | Not pursued. See `docs/LAUNCH_ROADMAP.md` §1.2 |
+
+## 7. Consolidated view (final audit, 2026-12-12)
+
+Estimates from public price pages, not quotes. **Nothing here has been bought or activated.**
+
+| Item | Free / paid | One-time / recurring | Estimate | Essential for Mainnet? | Needs owner approval |
+|---|---|---|---|---|---|
+| Cloudflare Workers | Paid plan recommended | Monthly | about $5 + usage | Yes (cron + traffic) | Yes |
+| Neon Postgres | Free → paid | Monthly | $0 → about $19+ | Paid tier advised for longer restore window | Yes |
+| Solana RPC (e.g. Helius) | Free → paid | Monthly | $0 → about $49+ | Yes at real traffic | Yes |
+| Chart data key (e.g. Birdeye) | Paid | Monthly | check provider | No (charts fall back to keyless) | Yes |
+| Jupiter API key | Free lite → paid | Monthly | $0 → paid tier | No at small scale | Yes |
+| Resend email | Free tier → paid | Monthly | $0 → about $20 | No (Telegram alerts are free) | Yes |
+| Domain | Paid | Yearly | about $10–15 | Recommended (email, trust) | Yes |
+| Off-site backup storage (e.g. R2) | Free tier | Monthly | about $0 | Yes (restore must be rehearsed) | Yes |
+| Hardware wallets for multisig (×3) | Paid | One-time | about $80–200 each | Yes before any Mainnet program | Yes |
+| Independent audit (2 programs + executor) | Paid | One-time | usually $10k–$60k+, get quotes | Yes for Launchpad / Vault / automation | Yes |
+| Legal review | Paid | One-time | get quotes | Yes for Launchpad and $OZRN | Yes |
+| Mainnet program deploys | SOL rent | One-time, refundable on close | about 3–6 SOL per program | Only if Launchpad / Vault go live | Yes |
+| $OZRN pool liquidity | Owner capital | One-time | owner decision | Only for $OZRN launch | Yes |
+| **Recurring total, small launch** | | | **about $5 – $110 / month** | | |

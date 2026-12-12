@@ -86,8 +86,11 @@ made immutable), and a review of the parameter limits above.
 
 ## `ozran-trading-vault` — automated copy trading with on-chain limits (Phase 5b)
 
-> **Status: stage S3 of `docs/AUTO_SELL_PLAN.md` (automated buys and sells). Host tests only, against the real Raydium CPMM
-> binary; not deployed anywhere. Not audited.**
+> **Status: deployed on Devnet only, at `5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg` (copy-bot stage C upgrade, run
+> [48810465167](https://github.com/shahrozrzm/OZRAN/actions/runs/48810465167); on-chain hash `56bdf9fe…ea0f74a4` equals the
+> verifiable build, re-read from Devnet on 2026-12-12). Host tests run against the real Raydium CPMM binary.
+> Not on Mainnet (`getAccountInfo` returns null), not audited, upgrade authority is still a single Devnet key.
+> Mainnet automation is refused in code (`MAINNET_AUTOMATION_ALLOWED = false`).**
 
 One vault per user (PDA `["vault", config, owner]`). Tokens sit in the vault's associated token accounts.
 
