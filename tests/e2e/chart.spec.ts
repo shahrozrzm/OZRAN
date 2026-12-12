@@ -4,10 +4,13 @@ const MINT = "So11111111111111111111111111111111111111112";
 
 test("a rate-limited chart shows a retrying state, then recovers when the provider answers", async ({ page }) => {
   test.setTimeout(150_000); // the WebKit job runs on the dev server, where the first compile of this page is slow
+  // Fail every call until the retrying state has been seen. Counting calls is not enough: the dev server (WebKit job)
+  // runs effects twice in React Strict Mode, so a second, successful call would hide the retrying state.
   let calls = 0;
+  let healthy = false;
   await page.route("**/api/market/chart/**", async (route) => {
     calls++;
-    if (calls === 1) {
+    if (!healthy) {
       await route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ ok: false, error: { code: "UPSTREAM_ERROR", message: "geckoterminal is unavailable (rate limited)" } }) });
       return;
     }
@@ -19,8 +22,9 @@ test("a rate-limited chart shows a retrying state, then recovers when the provid
   await page.goto(`/en/app/market/${MINT}`);
   await firstChartCall;
   await expect(page.getByTestId("chart-retrying")).toBeVisible({ timeout: 15_000 });
-  // The first quiet retry fires after 10 seconds and gets a good answer.
-  await expect(page.getByTestId("chart-retrying")).toHaveCount(0, { timeout: 25_000 });
+  healthy = true;
+  // The next quiet retry (10 s, then 20 s) gets a good answer.
+  await expect(page.getByTestId("chart-retrying")).toHaveCount(0, { timeout: 45_000 });
   await expect(page.getByTestId("chart-failed")).toHaveCount(0);
   expect(calls).toBeGreaterThanOrEqual(2);
 });
