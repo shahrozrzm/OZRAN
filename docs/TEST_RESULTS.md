@@ -70,6 +70,8 @@ After `c91f755` (LP-2): run [49023899559](https://github.com/shahrozrzm/OZRAN/ac
 
 After `82abac8` (B-7): run [49025279031](https://github.com/shahrozrzm/OZRAN/actions/runs/49025279031): WebKit **179 passed**; Firefox **157 passed + 1 flaky** — `launch.spec.ts:40` (market view switch clicked before hydration, so the click was lost; passed on retry). The test now repeats the click until the page is interactive; the assertion is unchanged (local: 21/21 over 3 repeats). The run shows "cancelled" only because the next push superseded it after both jobs had finished.
 
+Final code state `0f76e45`: browser matrix [49026342794](https://github.com/shahrozrzm/OZRAN/actions/runs/49026342794) — **Firefox 158 passed, WebKit 179 passed, 0 flaky, 0 failed**; deploy [49026342847](https://github.com/shahrozrzm/OZRAN/actions/runs/49026342847) — success (test gate passed).
+
 
 All on commit `ee60f1f`:
 
