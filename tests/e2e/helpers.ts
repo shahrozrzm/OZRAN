@@ -7,7 +7,14 @@ export async function signIn(request: APIRequestContext, context: BrowserContext
   const kp = nacl.sign.keyPair();
   const address = bs58.encode(kp.publicKey);
   const headers = { Origin: baseURL };
-  const c = await (await request.post("/api/auth/wallet/challenge", { data: { address }, headers })).json();
+  // The challenge endpoint is rate limited per IP; a full run signs in from one IP many times, so wait as the server asks.
+  let res = await request.post("/api/auth/wallet/challenge", { data: { address }, headers });
+  for (let i = 0; res.status() === 429 && i < 3; i++) {
+    await new Promise((r) => setTimeout(r, (Number(res.headers()["retry-after"]) || 5) * 1000 + 250));
+    res = await request.post("/api/auth/wallet/challenge", { data: { address }, headers });
+  }
+  if (!res.ok()) throw new Error(`challenge failed: ${res.status()}`);
+  const c = await res.json();
   const signature = bs58.encode(nacl.sign.detached(new TextEncoder().encode(c.data.message), kp.secretKey));
   const v = await request.post("/api/auth/wallet/verify", { data: { address, nonce: c.data.nonce, signature }, headers });
   if (!v.ok()) throw new Error(`verify failed: ${v.status()}`);

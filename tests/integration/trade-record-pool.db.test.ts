@@ -6,12 +6,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { Keypair } from "@solana/web3.js";
+import bs58 from "bs58";
 
 const fromEnvFile = existsSync(".env") ? /^DATABASE_URL="?([^"\n]+)"?/m.exec(readFileSync(".env", "utf8"))?.[1] : undefined;
 const url = process.env.DATABASE_URL ?? fromEnvFile;
 if (url) process.env.DATABASE_URL = url;
 
-const SOL = "So11111111111111111111111111111111111111112";
 const CPMM_DEVNET = "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb";
 const JUPITER = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4";
 const SYSTEM = "11111111111111111111111111111111";
@@ -29,7 +29,8 @@ vi.mock("@/lib/server/session", () => ({ requireActiveUser: vi.fn(async () => ({
 vi.mock("@/lib/server/notify", () => ({ notify: vi.fn(async () => {}) }));
 vi.mock("@/lib/market", () => ({ getPrices: vi.fn(async () => ({})) }));
 
-const sig = () => Keypair.generate().publicKey.toBase58() + Keypair.generate().publicKey.toBase58().slice(0, 44);
+// A real transaction signature is 64 bytes; the record route refuses anything else before calling the RPC.
+const sig = () => bs58.encode(Keypair.generate().secretKey);
 const k = () => Keypair.generate().publicKey.toBase58();
 
 /** A sell of `tokens` for `solOut` lamports through a CPMM pool, optionally followed by a fee transfer to `treasury`. */

@@ -24,11 +24,17 @@ export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json({ ok: true, data }, init);
 }
 
+/** A 429 carries the standard Retry-After header (seconds) as well as the value in the body. */
+function retryAfterHeader(err: ApiError): Record<string, string> | undefined {
+  const s = err.status === 429 ? (err.details as { retryAfter?: number } | undefined)?.retryAfter : undefined;
+  return typeof s === "number" && s > 0 ? { "Retry-After": String(Math.ceil(s)) } : undefined;
+}
+
 export function fail(err: unknown, path?: string) {
   if (err instanceof ApiError) {
     return NextResponse.json(
       { ok: false, error: { code: err.code, message: err.message, details: err.details } },
-      { status: err.status },
+      { status: err.status, headers: retryAfterHeader(err) },
     );
   }
   if (err instanceof ZodError) {

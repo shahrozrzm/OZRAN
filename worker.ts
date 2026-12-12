@@ -16,7 +16,7 @@ export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-nex
 type Env = { APP_URL?: string; SESSION_SECRET?: string };
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
-export default {
+const worker = {
   fetch: handler.fetch,
   async scheduled(event: { cron?: string }, env: Env, ctx: Ctx) {
     if (!env.SESSION_SECRET) return;
@@ -31,3 +31,5 @@ export default {
     }
   },
 };
+
+export default worker;
