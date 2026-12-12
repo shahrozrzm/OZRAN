@@ -74,7 +74,7 @@ export function MoversTicker({ category = "trending" }: { category?: string }) {
   const items = (data?.items ?? []).filter((x) => x.change24h != null).slice(0, 20);
   if (!items.length) return null;
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface/60 py-2 ps-3 backdrop-blur" data-testid="movers-ticker">
+    <div className="flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-border bg-surface/60 py-2 ps-3 backdrop-blur" data-testid="movers-ticker">
       <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-fg-muted"><Activity className="size-4 text-accent" />{t("movers")}</span>
       <Ticker label={t("movers")} className="flex-1" seconds={Math.max(30, items.length * 3)}>
         {items.map((x) => (

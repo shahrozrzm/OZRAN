@@ -498,7 +498,7 @@ html[data-motion="subtle"] .aurora, html[data-motion="subtle"] .glow-ring::after
 @media (prefers-reduced-motion: reduce) { .lp-hero::before, .lp-hero::after { animation: none; } }
 
 /* Ticker: seamless marquee (content duplicated), edges faded; static scroll row when motion is reduced. */
-.ticker { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.ticker { contain: layout paint; max-width: 100%; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .ticker-track { animation: tickerMove linear infinite; }
 [dir="rtl"] .ticker-track { animation-name: tickerMoveRtl; }
 @keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -509,7 +509,7 @@ html[data-motion="off"] .ticker-track, html[data-reduce-motion="true"] .ticker-t
 
 /* Page header: staggered rise, growing accent line, breathing eyebrow dot, faint aurora behind the title. */
 .page-header::before {
-  content: ""; position: absolute; z-index: -1; inset-inline-start: -4rem; top: -5rem; width: 22rem; height: 14rem; pointer-events: none;
+  content: ""; position: absolute; z-index: -1; inset-inline-start: 0; top: -4rem; width: min(22rem, 100%); height: 14rem; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent);
   filter: blur(20px); animation: aurora 16s ease-in-out infinite;
 }

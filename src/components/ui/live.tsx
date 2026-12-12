@@ -186,7 +186,7 @@ export function PulseGauge({ value, label, sub, size = 220 }: { value: number; l
 /** An endless, pausable marquee. Children are rendered twice for a seamless loop; reduced motion shows a scroll row. */
 export function Ticker({ children, className, seconds = 40, label }: { children: React.ReactNode; className?: string; seconds?: number; label: string }) {
   return (
-    <div className={cn("ticker group relative overflow-hidden", className)} role="region" aria-label={label}>
+    <div className={cn("ticker group relative min-w-0 overflow-hidden", className)} role="region" aria-label={label}>
       <div className="ticker-track flex w-max group-hover:[animation-play-state:paused]" style={{ animationDuration: `${seconds}s` }}>
         <div className="flex gap-3 pe-3">{children}</div>
         <div className="flex gap-3 pe-3" aria-hidden>{children}</div>
