@@ -293,6 +293,39 @@ async fn buy_and_sell_move_exact_amounts_and_fees() {
 }
 
 #[tokio::test]
+async fn an_emptied_creator_wallet_cannot_block_trading() {
+    let mut ctx = start(false).await;
+    let e = env(&mut ctx).await;
+    send(&mut ctx, &[create_ix(&e, &e.mint, args(), CPMM)], &[&e.creator]).await.unwrap();
+    let k = keys(&e.mint);
+    // The creator moves every lamport away: the account no longer exists, so a fee below the rent-exempt minimum
+    // could not be paid to it.
+    let all = lamports(&mut ctx, &e.creator.pubkey()).await;
+    let sink = Pubkey::new_unique();
+    let bh = ctx.banks_client.get_new_latest_blockhash(&ctx.last_blockhash).await.unwrap();
+    ctx.last_blockhash = bh;
+    let tx = Transaction::new_signed_with_payer(&[system_instruction::transfer(&e.creator.pubkey(), &sink, all)], Some(&ctx.payer.pubkey()), &[&ctx.payer, &e.creator], bh);
+    ctx.banks_client.process_transaction(tx).await.unwrap();
+    assert_eq!(lamports(&mut ctx, &e.creator.pubkey()).await, 0);
+
+    let bob = funded(&mut ctx, 2 * SOL).await;
+    let b = bob.pubkey();
+    let rent = ctx.banks_client.get_rent().await.unwrap().minimum_balance(0);
+    let c: Curve = fetch(&mut ctx, &k.curve).await;
+    let q = cm::quote_buy(c.reserves(), SOL / 100, 100, 50, GRAD).unwrap();
+    assert!(q.creator_fee > 0 && q.creator_fee < rent, "fee {} below rent {}", q.creator_fee, rent);
+    send(&mut ctx, &[buy_ix(&e, &b, SOL / 100, q.tokens_out)], &[&bob]).await.unwrap();
+    assert_eq!(lamports(&mut ctx, &e.creator.pubkey()).await, 0, "nothing sent to the missing account");
+    assert_eq!(lamports(&mut ctx, &k.sol_vault).await, rent + q.sol_in + q.creator_fee, "the creator fee waits in the vault");
+    let c: Curve = fetch(&mut ctx, &k.curve).await;
+    assert_eq!(c.real_sol, q.sol_in, "kept fees are not counted as curve SOL");
+
+    let s = cm::quote_sell(c.reserves(), q.tokens_out / 2, 100, 50).unwrap();
+    send(&mut ctx, &[sell_ix(&e, &b, q.tokens_out / 2, s.sol_out_net)], &[&bob]).await.unwrap();
+    assert_eq!(lamports(&mut ctx, &k.sol_vault).await, rent + s.after.real_sol + q.creator_fee + s.creator_fee);
+}
+
+#[tokio::test]
 async fn launch_protection_limits_are_enforced() {
     let mut ctx = start(false).await;
     let e = env(&mut ctx).await;

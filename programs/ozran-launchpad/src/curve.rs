@@ -6,7 +6,9 @@
 //!    instructions below move them: a buy, a sell, the migration into the pool, and (lock mode) the creator's LP
 //!    withdrawal after the lock ends.
 //!  * There is no admin and no instruction that pauses, seizes or redirects funds. Fees go straight to the platform
-//!    treasury and the creator named at creation, capped at 1 % each.
+//!    treasury and the creator named at creation, capped at 1 % each. A fee that a recipient with no lamports could
+//!    not receive (below the rent-exempt minimum) waits in the SOL vault and reaches the creator at migration, so an
+//!    emptied wallet never blocks trading.
 //!
 //! Protections enforced on chain: start time, per-transaction buy and sell caps, a maximum wallet holding, and during
 //! the launch-protection window a per-wallet buy cap, one buy per wallet per slot and (optionally) no selling.
@@ -205,6 +207,14 @@ fn sys_transfer<'info>(system: &AccountInfo<'info>, from: &AccountInfo<'info>, t
     }
 }
 
+/// A fee recipient that holds no lamports cannot receive less than the rent-exempt minimum (the runtime refuses to
+/// create an account below it). Such a fee is kept in the SOL vault instead, so an emptied creator wallet (or an
+/// unfunded treasury) can never block trading. Kept lamports sit above `real_sol` and go to the creator with the rest
+/// of the reserve at migration.
+fn deliverable(to: &AccountInfo, fee: u64, rent_min: u64) -> bool {
+    to.lamports() > 0 || fee >= rent_min
+}
+
 // ---------------------------------------------------------------- handlers
 
 pub fn create_curve_handler(ctx: Context<CreateCurve>, args: CreateCurveArgs) -> Result<()> {
@@ -301,8 +311,11 @@ pub fn buy_handler(ctx: Context<Trade>, max_sol: u64, min_tokens_out: u64) -> Re
     let system = ctx.accounts.system_program.to_account_info();
     let trader = ctx.accounts.trader.to_account_info();
     sys_transfer(&system, &trader, &ctx.accounts.sol_vault.to_account_info(), q.sol_in, None)?;
-    sys_transfer(&system, &trader, &ctx.accounts.platform_treasury.to_account_info(), q.platform_fee, None)?;
-    sys_transfer(&system, &trader, &ctx.accounts.creator.to_account_info(), q.creator_fee, None)?;
+    let rent_min = Rent::get()?.minimum_balance(0);
+    for (to, fee) in [(ctx.accounts.platform_treasury.to_account_info(), q.platform_fee), (ctx.accounts.creator.to_account_info(), q.creator_fee)] {
+        let dest = if deliverable(&to, fee, rent_min) { to } else { ctx.accounts.sol_vault.to_account_info() };
+        sys_transfer(&system, &trader, &dest, fee, None)?;
+    }
 
     let mint_key = curve.mint;
     let seeds: &[&[u8]] = &[CURVE_SEED, mint_key.as_ref(), &[curve.bump]];
@@ -363,10 +376,15 @@ pub fn sell_handler(ctx: Context<Trade>, tokens_in: u64, min_sol_out: u64) -> Re
     let system = ctx.accounts.system_program.to_account_info();
     let vault = ctx.accounts.sol_vault.to_account_info();
     sys_transfer(&system, &vault, &ctx.accounts.trader.to_account_info(), q.sol_out_net, Some(&[seeds]))?;
-    sys_transfer(&system, &vault, &ctx.accounts.platform_treasury.to_account_info(), q.platform_fee, Some(&[seeds]))?;
-    sys_transfer(&system, &vault, &ctx.accounts.creator.to_account_info(), q.creator_fee, Some(&[seeds]))?;
+    let rent_min = Rent::get()?.minimum_balance(0);
+    for (to, fee) in [(ctx.accounts.platform_treasury.to_account_info(), q.platform_fee), (ctx.accounts.creator.to_account_info(), q.creator_fee)] {
+        // An undeliverable fee simply stays in the vault (see `deliverable`).
+        if deliverable(&to, fee, rent_min) {
+            sys_transfer(&system, &vault, &to, fee, Some(&[seeds]))?;
+        }
+    }
     // Invariant: the vault keeps its rent plus every lamport the curve still owes.
-    require!(ctx.accounts.sol_vault.lamports() >= Rent::get()?.minimum_balance(0) + q.after.real_sol, CurveError::InsufficientReserves);
+    require!(ctx.accounts.sol_vault.lamports() >= rent_min + q.after.real_sol, CurveError::InsufficientReserves);
 
     let pos = &mut ctx.accounts.position;
     if pos.curve == Pubkey::default() {
