@@ -47,7 +47,8 @@ Related: `docs/SUPPLY_CHAIN.md` (dependency audits, secret scan, reconciliation,
 - **What Neon offers:**
   - point-in-time restore (PITR);
   - branches that can be created from any point inside the plan's history window.
-  - The free plan keeps a short window; paid plans keep longer. **The current plan's window has not been verified.**
+  - The free plan keeps a short window; paid plans keep longer.
+  - **Checked by the owner in the Neon console on 2026-12-12:** project `my-first-project`, branch `production`, **Free plan, history retention 6 hours**, Postgres 18, AWS US East 1. So Neon can only undo a problem noticed within 6 hours; anything older needs an off-site copy (below) or a paid plan with a longer window.
 - **What needs backing up:**
   - users, sessions, fees and receipts, projects and uploads (images are in the database because `STORAGE_DRIVER=db`);
   - on-chain state needs no backup.
