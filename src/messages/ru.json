@@ -4448,6 +4448,7 @@
     "treasuryNote": "Комиссии платформы идут на {addr}.",
     "ozranTreasury": "Казна OZRAN",
     "otherTreasury": "Не казна OZRAN",
+    "otherTreasuryUnlisted": "OZRAN не показывает эту кривую в списках и рейтинге: её комиссия платформы идёт на адрес, который не является казной OZRAN.",
     "indexedAt": "Индекс обновлён {time}",
     "prev": "Назад",
     "next": "Далее",

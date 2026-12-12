@@ -25,6 +25,15 @@ export function isOzranTreasury(address: string) {
   return list.length > 0 && list.includes(address);
 }
 
+/**
+ * Whether a curve may appear in OZRAN's lists (ranking, search, sponsored). A curve whose creator set a platform
+ * treasury that is not OZRAN's still exists on chain and its own page stays open with a warning, but OZRAN does not
+ * promote it (owner decision on LP-2, 2026-12-12). With no treasury configured (local development) nothing is hidden.
+ */
+export function isListable(platformTreasury: string, list: string[] = allowedTreasuries()) {
+  return list.length === 0 || list.includes(platformTreasury);
+}
+
 export function curveJson(r: CurveRow) {
   const p = r.protection as Record<string, string | boolean>;
   return {
@@ -56,7 +65,8 @@ export function rankItems(network: NetworkId, windowSec: number) {
     const t = new Map<string, number>();
     for (const x of traders) t.set(x.curveId, (t.get(x.curveId) ?? 0) + 1);
     const now = Date.now();
-    return curves.map((c) => ({
+    const treasuries = allowedTreasuries();
+    return curves.filter((c) => isListable(c.platformTreasury, treasuries)).map((c) => ({
       address: c.address, mint: c.mint, name: c.tokenName, symbol: c.tokenSymbol, imageUrl: c.imageUrl, creator: c.creator, phase: c.phase as CurvePhase,
       progressBps: graduationProgressBps(BigInt(c.realSol.toString()), BigInt(c.graduationSol.toString())),
       createdAt: c.createdAtChain.getTime(), migratedAt: c.migratedAt?.getTime() ?? null, lpMode: c.lpMode as "burn" | "lock",
@@ -72,7 +82,7 @@ export async function sponsored(network: NetworkId) {
   const rows = await db.sponsoredPlacement.findMany({ where: { network, targetType: "curve", startsAt: { lte: now }, endsAt: { gt: now } }, take: 3 });
   if (!rows.length) return [];
   const curves = await db.bondingCurve.findMany({ where: { network, address: { in: rows.map((r) => r.targetId) }, hidden: false } });
-  return curves.map((c) => ({ ...curveJson(c), sponsored: true as const }));
+  return curves.filter((c) => isListable(c.platformTreasury)).map((c) => ({ ...curveJson(c), sponsored: true as const }));
 }
 
 export function tradeRows(rows: { ts: Date; isBuy: boolean; solAmount: unknown; tokenAmount: unknown; trader: string; vs: unknown; vt: unknown; platformFee: unknown; creatorFee: unknown; realSol: unknown }[]): TradeRow[] {

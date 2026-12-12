@@ -4448,6 +4448,7 @@
     "treasuryNote": "کارمزد پلتفرم به {addr} می‌رود.",
     "ozranTreasury": "خزانهٔ OZRAN",
     "otherTreasury": "خزانهٔ OZRAN نیست",
+    "otherTreasuryUnlisted": "OZRAN این منحنی را در فهرست‌ها و رتبه‌بندی نشان نمی‌دهد، چون کارمزد پلتفرم آن به آدرسی می‌رود که خزانهٔ OZRAN نیست.",
     "indexedAt": "به‌روزرسانی ایندکس {time}",
     "prev": "قبلی",
     "next": "بعدی",

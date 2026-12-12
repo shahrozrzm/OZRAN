@@ -4448,6 +4448,7 @@
     "treasuryNote": "平台费用支付到 {addr}。",
     "ozranTreasury": "OZRAN 金库",
     "otherTreasury": "非 OZRAN 金库",
+    "otherTreasuryUnlisted": "OZRAN 不在列表和排名中展示此曲线：其平台费用流向的地址不是 OZRAN 金库。",
     "indexedAt": "索引更新于 {time}",
     "prev": "上一页",
     "next": "下一页",

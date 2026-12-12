@@ -4448,6 +4448,7 @@
     "treasuryNote": "Las comisiones de la plataforma van a {addr}.",
     "ozranTreasury": "Tesorería de OZRAN",
     "otherTreasury": "No es tesorería de OZRAN",
+    "otherTreasuryUnlisted": "OZRAN no incluye esta curva en listas ni rankings: su comisión de plataforma va a una dirección que no es tesorería de OZRAN.",
     "indexedAt": "Índice actualizado {time}",
     "prev": "Anterior",
     "next": "Siguiente",

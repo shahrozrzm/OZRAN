@@ -4448,6 +4448,7 @@
     "treasuryNote": "تذهب رسوم المنصة إلى {addr}.",
     "ozranTreasury": "خزينة OZRAN",
     "otherTreasury": "ليست خزينة OZRAN",
+    "otherTreasuryUnlisted": "لا تعرض OZRAN هذا المنحنى في القوائم أو الترتيب: رسوم المنصة فيه تذهب إلى عنوان ليس خزينة OZRAN.",
     "indexedAt": "حُدّث الفهرس {time}",
     "prev": "السابق",
     "next": "التالي",

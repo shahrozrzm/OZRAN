@@ -64,11 +64,11 @@ Now each shows "Sent, but not confirmed yet. It may still go through or expire â
 | Guardian (launchpad): can pause, cannot move funds; can renounce (L-2) | program | Holds |
 | Copy bot: non-custodial; no automatic signing with user keys | `COPY_BOT_UPGRADE_PLAN.md` | Holds |
 
-### Open (owner decision; not changed in this task)
+### Platform-revenue items
 
 | ID | Item | Options |
 |---|---|---|
-| **LP-2** (Low) | The bonding-curve program stores whatever `platform_treasury` the curve creator passes. A creator building their own transaction can send the platform share to another address. Users' funds are not at risk; this is platform revenue only. The UI shows a warning badge on such curves | 1. Hard-code the treasury in the program (needs a program upgrade). 2. Hide curves with another treasury from listings. 3. Keep the warning badge (**current default**) |
+| **LP-2** (Low) | The bonding-curve program stores whatever `platform_treasury` the curve creator passes. A creator building their own transaction can send the platform share to another address. Users' funds are not at risk; this is platform revenue only. The UI shows a warning badge on such curves | **Decided 2026-12-12: options 2 + 3** (the owner left the choice to the developer). Hidden from listings, ranking and sponsored slots; the page keeps the warning and a note. Test: `curve-listing.db.test.ts` (4). Option 1 recommended for the audited program version |
 | LP-3 (Low) | With an unfunded platform treasury, the platform share stays in the curve vault | Owner funds the Mainnet treasury (M-4) |
 | L-6 (accepted) | Pool trades are built in the browser, so a user can skip the OZRAN swap fee | Revenue only |
 

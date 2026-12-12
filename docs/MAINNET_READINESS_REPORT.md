@@ -348,7 +348,7 @@ Feature status is in `docs/IMPLEMENTATION_MATRIX.md`. Evidence is in `docs/TEST_
 ### Blocking before any Mainnet launchpad use
 
 1. **An independent security audit** of `programs/ozran-launchpad`, covering the curve, migration and locker code added here. **Requires audit.**
-2. **An owner decision on LP-2** (how the platform treasury is fixed). If the program changes, re-test on Devnet. **Requires owner action.**
+2. **LP-2** — decided 2026-12-12: other-treasury curves are hidden from listings and keep a warning on their page (`SECURITY_REVIEW.md`). Recommended: also hard-code the treasury in the program version sent to the audit; if the program changes, re-test on Devnet.
 3. **Mainnet program deployment** by the owner's funded deployer, with the upgrade authority moved to the Squads 2-of-3 multisig. **Requires owner action. Not done.**
 4. **A funded OZRAN fee treasury on Mainnet** (at least the rent minimum, see LP-3), and the fee setting in the admin. **Requires owner action.**
 5. **Optional: a separate low-value `CURVE_CRANK_KEY`** for automatic migration. Without it, users migrate from the curve page. **Requires owner action.**

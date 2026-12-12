@@ -102,6 +102,7 @@ export function CurveDetail({ address }: { address: string }) {
           <Card>
             <CardContent className="grid gap-2 p-4 text-xs text-fg-muted">
               <p>{t("treasuryNote", { addr: shortAddress(c.platformTreasury) })} {c.ozranTreasury ? <Badge tone="positive">{t("ozranTreasury")}</Badge> : <Badge tone="warning">{t("otherTreasury")}</Badge>}</p>
+              {!c.ozranTreasury && <p className="text-warning" data-testid="curve-unlisted-note">{t("otherTreasuryUnlisted")}</p>}
               <p>{t("indexedAt", { time: new Date(c.indexedAt).toLocaleTimeString(locale) })}</p>
             </CardContent>
           </Card>

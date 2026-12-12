@@ -12,7 +12,7 @@ Status words: **executed-passed**, **executed-failed**, **not executed**, **need
 | ESLint | `npx eslint .` | 0 errors, 0 warnings (was 0 / 3 at the start) | executed-passed |
 | Translations (6 locales) | `npx tsx scripts/check-i18n.ts` | 3,852 keys, 0 problems | executed-passed |
 | Production build | `npx next build` | success, 470 prerendered pages | executed-passed |
-| Unit + integration (incl. real Postgres DB tests and LiteSVM program tests) | `npx vitest run` | 91 files; **512 passed, 1 skipped**, 0 failed | executed-passed |
+| Unit + integration (incl. real Postgres DB tests and LiteSVM program tests) | `npx vitest run` | 92 files; **516 passed, 1 skipped**, 0 failed (after LP-2; 91 files / 512 before) | executed-passed |
 | Rust programs | `cargo test --workspace` | **83 passed**, 0 failed (details below) | executed-passed |
 | End-to-end, Chromium desktop + mobile (Pixel 7) | `E2E_BASE_URL=http://localhost:3100 npx playwright test --trace off` | **179 passed** (158 desktop, 21 mobile), 0 failed | executed-passed |
 | End-to-end, Firefox + WebKit | CI workflow "Browser matrix (Firefox, WebKit)" | Firefox 158 passed, WebKit 179 passed, 0 failed (see "CI") | executed-passed (CI) |
@@ -51,6 +51,7 @@ The program logs printed during these tests ("custom program error: 0x1b5a" and 
 | `tests/unit/validators-signature.test.ts` | 3 (new) | only 64-byte base58 signatures accepted | Yes (old regex accepted them) |
 | `tests/integration/admin-roles.db.test.ts` | 4 (new) | only a Super Admin can grant/remove/restrict Super Admin or grant role management | Yes |
 | `tests/unit/api-retry-after.test.ts` | 2 (new) | 429 sends `Retry-After` | Yes |
+| `tests/integration/curve-listing.db.test.ts` | 4 (new, LP-2) | other-treasury curves not ranked or sponsored; page data still marks them; no hiding without a configured treasury | Yes (2 fail without the filter) |
 | `tests/integration/trade-record-pool.db.test.ts` | 8 (fixture only) | fixture uses real 64-byte signatures; **no assertion changed** | — |
 
 ## Failures seen during the task, and their cause

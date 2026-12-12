@@ -4448,6 +4448,7 @@
     "treasuryNote": "Platform fees go to {addr}.",
     "ozranTreasury": "OZRAN treasury",
     "otherTreasury": "Not an OZRAN treasury",
+    "otherTreasuryUnlisted": "OZRAN does not list or rank this curve: its platform fee goes to an address that is not an OZRAN treasury.",
     "indexedAt": "Index updated {time}",
     "prev": "Previous",
     "next": "Next",

@@ -51,7 +51,7 @@ Details: `TRANSACTION_INTEGRITY_REPORT.md`.
   - program releases go only to contributors, creators and beneficiaries, under on-chain checks;
   - the trading-vault delegate cannot withdraw;
   - no admin instruction can move user funds.
-- **Open owner decision:** LP-2, the curve creator chooses the platform treasury (revenue only).
+- **LP-2 (curve creator chooses the platform treasury, revenue only):** decided after the report — such curves are no longer listed, ranked or sponsored, and their page explains why (options 2 + 3).
 
 ## 5. Performance
 
@@ -76,7 +76,6 @@ Details: `TEST_RESULTS.md`.
 See `REMAINING_ISSUES.md`.
 
 **Owner decisions:**
-- LP-2 option;
 - hardware wallet for admin (H-2);
 - Squads upgrade authority (H-3);
 - funding the Mainnet treasury (M-4);
@@ -109,4 +108,5 @@ Production keeps Mainnet disabled. This task:
 | `4097674` | fix: refuse transaction signatures that are not 64 bytes before calling the RPC |
 | `d13c370` | security: only a Super Admin can grant, remove or restrict Super Admin access |
 | `ee60f1f` | test: realistic 64-byte signature fixture, Retry-After on 429, lint clean |
-| (this commit) | docs: QA reports |
+| `38d61b4` | docs: QA reports |
+| (next commit) | launchpad: hide curves whose platform fee is not OZRAN's from listings (LP-2) |

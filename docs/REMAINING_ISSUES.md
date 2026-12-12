@@ -6,7 +6,7 @@ Open after the QA task. Each item either needs the owner (a decision, an account
 
 | ID | Severity | Item | Options / what is needed |
 |---|---|---|---|
-| LP-2 | Low (revenue) | Bonding-curve `platform_treasury` is chosen by the curve creator | 1. Hard-code in the program (program upgrade). 2. Hide curves with another treasury from listings. 3. Keep the warning badge (**current default**) |
+| LP-2 | Low (revenue) | Bonding-curve `platform_treasury` is chosen by the curve creator | **Decided 2026-12-12 (options 2 + 3, owner delegated):** such curves are hidden from listings, ranking and sponsored slots; their page keeps the warning. Still recommended before Mainnet: hard-code the treasury in the program (option 1) in the audited version |
 | H-2 | High (ops) | Admin and fee settings controlled by one hot browser wallet | Move `ADMIN_WALLETS` to a hardware wallet |
 | H-3 | High (before Mainnet programs) | Program upgrade authority is a single key | Transfer to a Squads multisig (rehearsed on Devnet, `SQUADS_OWNER_REHEARSAL.md`) |
 | M-4 / LP-3 | Medium | Mainnet treasury holds 0 SOL, so small swap fees are skipped and curve platform fees would stay in the curve vault | Owner sends about 0.002 SOL to the treasury (only when Mainnet is approved) |
