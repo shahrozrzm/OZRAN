@@ -110,4 +110,4 @@ Production keeps Mainnet disabled. This task:
 | `ee60f1f` | test: realistic 64-byte signature fixture, Retry-After on 429, lint clean |
 | `38d61b4` | docs: QA reports |
 | `c91f755` | launchpad: hide curves whose platform fee is not OZRAN's from listings (LP-2) |
-| (next commit) | fix: an RPC error is never shown as "program not deployed" (B-7) |
+| `82abac8` | fix: an RPC error is never shown as "program not deployed" (B-7) |
