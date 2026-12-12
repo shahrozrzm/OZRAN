@@ -4014,6 +4014,96 @@
       "liquidityExceedsCommunity": "资金池代币超过了社区份额。",
       "priceMismatch": "资金池开盘价为每个代币 {poolPrice} SOL，与初始价格不符。",
       "zeroPrice": "价格必须大于 0。"
+    },
+    "mode": {
+      "pool": "流动池发行",
+      "curve": "联合曲线"
+    },
+    "curve": {
+      "disclaimerTitle": "仅为估算",
+      "disclaimer": "不会创建任何内容，也不会发送交易。曲线使用与 OZRAN 发射台程序相同的整数运算，但订单流是假设的：真实买家、机器人、时间和发行保护限制均未建模。结果是估算，不是预测。",
+      "groupCurve": "曲线",
+      "groupFees": "费用",
+      "groupMarket": "市场假设",
+      "field": {
+        "totalSupply": "总供应量（代币）",
+        "curvePct": "曲线上的供应占比 (%)",
+        "sellThroughPct": "毕业时售出（曲线的 %）",
+        "virtualSol": "虚拟 SOL（曲线深度）",
+        "graduationSol": "毕业门槛 (SOL)",
+        "reserveSol": "迁移储备 (SOL)",
+        "platformFeeBps": "平台费 (bps)",
+        "creatorFeeBps": "创建者费 (bps)",
+        "buyVolumeSol": "买入量 (SOL)",
+        "sellVolumeSol": "卖出量 (SOL)",
+        "trades": "买入次数",
+        "solUsd": "SOL 价格 (USD)"
+      },
+      "feesNote": "费用按每笔交易的 SOL 收取；程序允许每项最多 100 bps (1%)。实际平台费显示在创建页面。",
+      "error": {
+        "number": "请输入数字。",
+        "negative": "不能为负数。",
+        "tooLarge": "数值过大。",
+        "integer": "只能是整数。",
+        "atLeastOne": "至少为 1。",
+        "depositAboveSupply": "曲线加上为池子保留的代币超过了总供应量。请降低曲线占比或售出占比。",
+        "feeTooHigh": "每项费用最多 100 bps。",
+        "zero": "曲线占比、虚拟 SOL、门槛和售出占比必须大于 0。",
+        "supplyAboveVirtual": "曲线的虚拟代币储备必须大于其供应量。",
+        "reserveTooSmall": "迁移储备至少为 0.2 SOL。",
+        "graduationTooSmall": "门槛必须比储备至少多 0.1 SOL。",
+        "thresholdBeyondSupply": "该门槛会卖出超过曲线持有量的代币。",
+        "migrationTokensTooFew": "为池子保留的代币不足。",
+        "math": "这些数值超出了程序的计算范围。"
+      },
+      "warning": {
+        "creatorKeepsMuch": "创建者在曲线和池子之外保留 {value}% 的供应量。若未锁仓，买家应预期这些代币可能在某个时候被卖出。",
+        "firstBuyLarge": "开盘时 1 SOL 的买入可获得 {value}% 的供应量。没有发行保护时，一个早期钱包可能拿走很大份额。",
+        "steepCurve": "价格从开盘到毕业上涨 {value} 倍：早期买家支付的价格远低于后期买家。",
+        "noGraduation": "在平衡情景下，曲线只达到门槛的 {value}%。买家仍可卖回曲线，但还没有池子。",
+        "lowPoolSol": "池子开盘时只有 {value} SOL：迁移后的大额交易会大幅推动价格。"
+      },
+      "kpi": {
+        "startPrice": "起始价格",
+        "gradPrice": "毕业价格",
+        "gradFdv": "毕业时 FDV",
+        "cost": "买家需支付 {value} 才能毕业",
+        "pool": "迁移时的池子",
+        "poolTokens": "池中占供应量 {value}"
+      },
+      "splitTitle": "供应量去向",
+      "splitNote": "毕业时：曲线上售出的代币、放入 Raydium 池的代币、销毁的代币（未售出或池子不需要的）以及创建者保留的其余部分。",
+      "split": {
+        "sold": "曲线上售出",
+        "pool": "Raydium 池",
+        "burned": "迁移时销毁",
+        "creator": "创建者保留"
+      },
+      "curveTitle": "曲线上的价格",
+      "curveNote": "随着募集的 SOL 增加，价格相对起始的变化，依据程序公式。不假设其他交易。",
+      "priceLabel": "相对起始价格",
+      "compareNote": "每个情景按比例调整你输入的买卖量（保守：买入减半、卖出 1.5 倍；激进：买入翻倍、卖出减半）。图表显示毕业进度。",
+      "estimate": "估算",
+      "cmp": {
+        "buy": "买入量",
+        "sell": "卖出量",
+        "graduated": "毕业",
+        "final": "最终价格",
+        "change": "价格变化",
+        "drawdown": "最大回撤",
+        "sold": "曲线供应已售出",
+        "platformFees": "平台费",
+        "creatorFees": "创建者费"
+      },
+      "gradAt": "第 {n} 轮",
+      "notGraduated": "未达到 ({pct})",
+      "firstBuyTitle": "曲线上的首笔买入",
+      "firstBuyNote": "单笔买入作为第一笔交易能获得多少（含费用）。发行保护限制正是为此设置的。",
+      "tokensOut": "代币",
+      "ofSupply": "占供应量",
+      "capped": "受门槛限制",
+      "createCta": "创建曲线",
+      "modelNote": "模型：程序的虚拟恒定乘积曲线（整数运算，费用按 SOL 收取）。毕业后曲线停止交易；之后 Raydium 池中发生的情况不做模拟。"
     }
   },
   "emergency": {

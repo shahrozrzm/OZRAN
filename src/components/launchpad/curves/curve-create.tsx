@@ -64,7 +64,7 @@ export function CurveCreate() {
   const info = useMintInfo(mint.trim());
   const bal = useTokenBalance(isValidSolanaAddress(mint.trim()) ? mint.trim() : null);
   const [f, setF] = useState({
-    curvePct: "70", graduationSol: "5", virtualSol: "30", sellThrough: "80", reserve: "0.2", creatorFeePct: "0",
+    curvePct: "50", graduationSol: "5", virtualSol: "30", sellThrough: "80", reserve: "0.2", creatorFeePct: "0",
     startDelayMin: "0", protectionMin: "5", protectionMaxBuy: "0.5", noSell: false, oneBuyPerSlot: true,
     maxBuy: "0", maxWalletPct: "0", lpMode: "burn" as "burn" | "lock", lockDays: "30",
   });

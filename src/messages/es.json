@@ -4014,6 +4014,96 @@
       "liquidityExceedsCommunity": "Los tokens del pool superan la parte de la comunidad.",
       "priceMismatch": "El pool abre a {poolPrice} SOL por token, lo que no coincide con el precio inicial.",
       "zeroPrice": "El precio debe ser mayor que 0."
+    },
+    "mode": {
+      "pool": "Lanzamiento con pool",
+      "curve": "Curva de vinculación"
+    },
+    "curve": {
+      "disclaimerTitle": "Solo estimaciones",
+      "disclaimer": "No se crea nada ni se envía ninguna transacción. La curva usa la misma aritmética entera que el programa del launchpad de OZRAN, pero el flujo de órdenes es un supuesto: compradores reales, bots, tiempos y límites de protección del lanzamiento no se modelan. Los resultados son estimaciones, no previsiones.",
+      "groupCurve": "Curva",
+      "groupFees": "Comisiones",
+      "groupMarket": "Supuestos de mercado",
+      "field": {
+        "totalSupply": "Suministro total (tokens)",
+        "curvePct": "Suministro en la curva (%)",
+        "sellThroughPct": "Vendido al graduar (% de la curva)",
+        "virtualSol": "SOL virtual (profundidad)",
+        "graduationSol": "Umbral de graduación (SOL)",
+        "reserveSol": "Reserva de migración (SOL)",
+        "platformFeeBps": "Comisión de plataforma (bps)",
+        "creatorFeeBps": "Comisión del creador (bps)",
+        "buyVolumeSol": "Volumen de compra (SOL)",
+        "sellVolumeSol": "Volumen de venta (SOL)",
+        "trades": "Número de compras",
+        "solUsd": "Precio de SOL (USD)"
+      },
+      "feesNote": "Las comisiones se cobran sobre el SOL de cada operación; el programa permite como máximo 100 bps (1%) cada una. La comisión real de la plataforma se muestra en la página de creación.",
+      "error": {
+        "number": "Introduce un número.",
+        "negative": "No puede ser negativo.",
+        "tooLarge": "Demasiado grande.",
+        "integer": "Solo números enteros.",
+        "atLeastOne": "Al menos 1.",
+        "depositAboveSupply": "La curva más los tokens reservados para el pool superan el suministro total. Reduce la parte de la curva o la parte vendida.",
+        "feeTooHigh": "Cada comisión puede ser como máximo 100 bps.",
+        "zero": "La parte de la curva, el SOL virtual, el umbral y la parte vendida deben ser mayores que 0.",
+        "supplyAboveVirtual": "La reserva virtual de tokens debe ser mayor que el suministro de la curva.",
+        "reserveTooSmall": "La reserva de migración debe ser de al menos 0,2 SOL.",
+        "graduationTooSmall": "El umbral debe superar la reserva en al menos 0,1 SOL.",
+        "thresholdBeyondSupply": "Ese umbral vendería más tokens de los que tiene la curva.",
+        "migrationTokensTooFew": "No se reservan suficientes tokens para el pool.",
+        "math": "Estos números están fuera de lo que el programa puede calcular."
+      },
+      "warning": {
+        "creatorKeepsMuch": "El creador conserva el {value}% del suministro fuera de la curva y del pool. Si no está bloqueado, los compradores deben contar con que se venda en algún momento.",
+        "firstBuyLarge": "Una compra de 1 SOL al inicio obtiene el {value}% del suministro. Sin protección de lanzamiento, una sola billetera temprana puede llevarse una gran parte.",
+        "steepCurve": "El precio sube {value}× desde el inicio hasta la graduación: los primeros compradores pagan mucho menos que los últimos.",
+        "noGraduation": "En el escenario equilibrado la curva solo alcanza el {value}% del umbral. Se puede vender de vuelta a la curva, pero aún no hay pool.",
+        "lowPoolSol": "El pool abriría con solo {value} SOL: las operaciones grandes tras la migración moverían mucho el precio."
+      },
+      "kpi": {
+        "startPrice": "Precio inicial",
+        "gradPrice": "Precio de graduación",
+        "gradFdv": "FDV al graduar",
+        "cost": "Los compradores pagan {value} hasta graduar",
+        "pool": "Pool en la migración",
+        "poolTokens": "{value} del suministro en el pool"
+      },
+      "splitTitle": "A dónde va el suministro",
+      "splitNote": "Al graduar: tokens vendidos en la curva, tokens en el pool de Raydium, tokens quemados (no vendidos o no necesarios) y el resto en manos del creador.",
+      "split": {
+        "sold": "Vendido en la curva",
+        "pool": "Pool de Raydium",
+        "burned": "Quemado en la migración",
+        "creator": "Conservado por el creador"
+      },
+      "curveTitle": "Precio a lo largo de la curva",
+      "curveNote": "Cambio de precio desde el inicio a medida que se recauda SOL, según la fórmula del programa. No se suponen otras operaciones.",
+      "priceLabel": "Precio frente al inicio",
+      "compareNote": "Cada escenario escala el volumen de compra y venta introducido (conservador: la mitad de compras, 1,5× ventas; agresivo: el doble de compras, la mitad de ventas). El gráfico muestra el avance hacia la graduación.",
+      "estimate": "Estimación",
+      "cmp": {
+        "buy": "Volumen de compra",
+        "sell": "Volumen de venta",
+        "graduated": "Graduación",
+        "final": "Precio final",
+        "change": "Cambio de precio",
+        "drawdown": "Mayor caída",
+        "sold": "Suministro de la curva vendido",
+        "platformFees": "Comisiones de plataforma",
+        "creatorFees": "Comisiones del creador"
+      },
+      "gradAt": "Ronda {n}",
+      "notGraduated": "No alcanzada ({pct})",
+      "firstBuyTitle": "Primera compra en la curva",
+      "firstBuyNote": "Lo que obtiene una sola compra como primera operación (con comisiones). Para eso sirven los límites de protección del lanzamiento.",
+      "tokensOut": "Tokens",
+      "ofSupply": "Del suministro",
+      "capped": "Limitada por el umbral",
+      "createCta": "Crear una curva",
+      "modelNote": "Modelo: la curva virtual de producto constante del programa (aritmética entera, comisiones en SOL). Tras la graduación la curva deja de operar; lo que pase después en el pool de Raydium no se simula."
     }
   },
   "emergency": {

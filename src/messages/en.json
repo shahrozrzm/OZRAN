@@ -4014,6 +4014,96 @@
       "liquidityExceedsCommunity": "Pool tokens exceed the community allocation.",
       "priceMismatch": "The pool opens at {poolPrice} SOL per token, which does not match the initial price.",
       "zeroPrice": "Price must be above 0."
+    },
+    "mode": {
+      "pool": "Pool launch",
+      "curve": "Bonding curve"
+    },
+    "curve": {
+      "disclaimerTitle": "Estimates only",
+      "disclaimer": "Nothing is created and no transaction is sent. The curve uses the same integer math as the OZRAN launchpad program, but the order flow is an assumption: real buyers, bots, timing and launch-protection limits are not modelled. Results are estimates, not forecasts.",
+      "groupCurve": "Curve",
+      "groupFees": "Fees",
+      "groupMarket": "Market assumptions",
+      "field": {
+        "totalSupply": "Total supply (tokens)",
+        "curvePct": "Supply on the curve (%)",
+        "sellThroughPct": "Sold at graduation (% of curve)",
+        "virtualSol": "Virtual SOL (curve depth)",
+        "graduationSol": "Graduation threshold (SOL)",
+        "reserveSol": "Migration reserve (SOL)",
+        "platformFeeBps": "Platform fee (bps)",
+        "creatorFeeBps": "Creator fee (bps)",
+        "buyVolumeSol": "Buy volume (SOL)",
+        "sellVolumeSol": "Sell volume (SOL)",
+        "trades": "Number of buys",
+        "solUsd": "SOL price (USD)"
+      },
+      "feesNote": "Fees are charged on each trade's SOL; the program allows at most 100 bps (1%) each. The real platform fee is shown on the create page.",
+      "error": {
+        "number": "Enter a number.",
+        "negative": "Cannot be negative.",
+        "tooLarge": "Too large.",
+        "integer": "Whole numbers only.",
+        "atLeastOne": "At least 1.",
+        "depositAboveSupply": "The curve plus the tokens kept for the pool need more than the total supply. Lower the curve share or the sold share.",
+        "feeTooHigh": "Each fee can be at most 100 bps.",
+        "zero": "Supply on the curve, virtual SOL, threshold and sold share must be above 0.",
+        "supplyAboveVirtual": "The curve's virtual token reserve must be larger than its supply.",
+        "reserveTooSmall": "The migration reserve must be at least 0.2 SOL.",
+        "graduationTooSmall": "The threshold must exceed the reserve by at least 0.1 SOL.",
+        "thresholdBeyondSupply": "The threshold would sell more tokens than the curve holds.",
+        "migrationTokensTooFew": "Not enough tokens kept for the pool.",
+        "math": "These numbers are outside what the program can compute."
+      },
+      "warning": {
+        "creatorKeepsMuch": "The creator keeps {value}% of the supply outside the curve and the pool. Buyers should expect that supply to be sold at some point unless it is locked.",
+        "firstBuyLarge": "A 1 SOL buy at the start gets {value}% of the supply. Without launch protection, one early wallet can take a large share.",
+        "steepCurve": "The price rises {value}× from start to graduation: early buyers pay far less than late ones.",
+        "noGraduation": "In the balanced scenario the curve reaches only {value}% of its threshold. Buyers can still sell back to the curve, but there is no pool yet.",
+        "lowPoolSol": "The pool would open with only {value} SOL: large trades after migration would move the price a lot."
+      },
+      "kpi": {
+        "startPrice": "Start price",
+        "gradPrice": "Graduation price",
+        "gradFdv": "FDV at graduation",
+        "cost": "Buyers pay {value} to graduate",
+        "pool": "Pool at migration",
+        "poolTokens": "{value} of supply in the pool"
+      },
+      "splitTitle": "Where the supply goes",
+      "splitNote": "At graduation: tokens sold on the curve, tokens put in the Raydium pool, tokens burned (unsold or not needed by the pool) and the rest kept by the creator.",
+      "split": {
+        "sold": "Sold on the curve",
+        "pool": "Raydium pool",
+        "burned": "Burned at migration",
+        "creator": "Kept by the creator"
+      },
+      "curveTitle": "Price along the curve",
+      "curveNote": "Price change from the start as SOL is raised, from the program's formula. No other trades are assumed.",
+      "priceLabel": "Price vs start",
+      "compareNote": "Each scenario scales the buy and sell volume you entered (conservative: half the buys, 1.5× the sells; aggressive: twice the buys, half the sells). The chart shows progress to graduation.",
+      "estimate": "Estimate",
+      "cmp": {
+        "buy": "Buy volume",
+        "sell": "Sell volume",
+        "graduated": "Graduation",
+        "final": "Final price",
+        "change": "Price change",
+        "drawdown": "Largest drop",
+        "sold": "Curve supply sold",
+        "platformFees": "Platform fees",
+        "creatorFees": "Creator fees"
+      },
+      "gradAt": "Round {n}",
+      "notGraduated": "Not reached ({pct})",
+      "firstBuyTitle": "First buy on the curve",
+      "firstBuyNote": "What a single buy gets as the very first trade (fees included). This is what launch-protection limits are for.",
+      "tokensOut": "Tokens",
+      "ofSupply": "Of supply",
+      "capped": "Capped at threshold",
+      "createCta": "Create a curve",
+      "modelNote": "Model: the program's virtual constant-product curve (integer math, fees on SOL). After graduation the curve stops trading; what happens in the Raydium pool afterwards is not simulated."
     }
   },
   "emergency": {

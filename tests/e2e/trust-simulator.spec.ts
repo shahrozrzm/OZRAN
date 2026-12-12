@@ -116,4 +116,29 @@ test.describe("Launch Simulator", () => {
     await expect(page.getByTestId("trust-rules")).toBeVisible();
     expect(await noHorizontalOverflow(page)).toBe(true);
   });
+
+  test("bonding-curve mode: program math, labelled estimates, warnings and validation", async ({ page }) => {
+    await page.goto("/app/simulator");
+    await page.getByTestId("sim-mode-curve").click();
+    await expect(page.getByTestId("curve-sim-disclaimer")).toContainText("estimates, not forecasts");
+    await expect(page.getByTestId("csim-pool-sol")).toHaveText("4.8 SOL");
+    await expect(page.getByTestId("csim-compare")).toContainText("Estimate");
+    await expect(page.getByTestId("csim-aggressive-graduated")).toContainText("Round");
+    await expect(page.getByTestId("csim-warning-firstBuyLarge")).toBeVisible();
+    await page.getByTestId("csim-reserveSol").fill("0.1");
+    await expect(page.getByTestId("csim-error-reserveTooSmall")).toBeVisible();
+    await expect(page.getByTestId("csim-invalid")).toBeVisible();
+    await page.getByTestId("csim-reset").click();
+    await expect(page.getByTestId("csim-results")).toBeVisible();
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.getByTestId("csim-csv").click()]);
+    expect(dl.suggestedFilename()).toBe("ozran-curve-simulation.csv");
+  });
+
+  test("bonding-curve mode fits a phone screen in Persian", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/fa/app/simulator");
+    await page.getByTestId("sim-mode-curve").click();
+    await expect(page.getByTestId("csim-results")).toBeVisible();
+    expect(await noHorizontalOverflow(page)).toBe(true);
+  });
 });

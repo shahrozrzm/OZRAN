@@ -6,7 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
-import { Notice, Stat } from "@/components/ui/misc";
+import { Notice, Stat, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
+import { CurveSimulator } from "./curve-simulator";
 import { AllocationDonut, MultiLine } from "@/components/charts/simple-charts";
 import { api } from "@/lib/client/api";
 import { cn, formatNumber, formatUsd } from "@/lib/utils";
@@ -31,7 +32,22 @@ function download(name: string, body: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
+/** The simulator page: a fixed-pool launch (constant-product pool) or an OZRAN bonding-curve launch. */
 export function LaunchSimulator() {
+  const t = useTranslations("launchSim");
+  return (
+    <Tabs defaultValue="pool">
+      <TabsList className="mb-4">
+        <TabsTrigger value="pool" data-testid="sim-mode-pool">{t("mode.pool")}</TabsTrigger>
+        <TabsTrigger value="curve" data-testid="sim-mode-curve">{t("mode.curve")}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="pool"><PoolSimulator /></TabsContent>
+      <TabsContent value="curve"><CurveSimulator /></TabsContent>
+    </Tabs>
+  );
+}
+
+function PoolSimulator() {
   const t = useTranslations("launchSim");
   const locale = useLocale();
   const [form, setForm] = useState<Form>(() => toForm(DEFAULT_INPUT));
