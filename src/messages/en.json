@@ -4211,5 +4211,25 @@
       "statsNote": "Live from Devnet. Mainnet sales stay off until the program is independently audited."
     },
     "receiptsClosed": "{n, plural, one {# wallet contributed;} other {# wallets contributed;}} their receipts were closed after claiming, so the size breakdown is no longer on-chain."
+  },
+  "pulse": {
+    "title": "OZRAN Market Pulse",
+    "explain": "How broad today's move is across the top {count} Solana tokens: the share of gainers and the median 24h change.",
+    "gaugeSub": "breadth index",
+    "zone": {
+      "veryWeak": "Very weak",
+      "weak": "Weak",
+      "neutral": "Neutral",
+      "strong": "Strong",
+      "veryStrong": "Very strong"
+    },
+    "gainers": "{n} up",
+    "losers": "{n} down",
+    "median": "Median 24h",
+    "volume": "24h volume",
+    "tps": "Solana TPS",
+    "slot": "Slot",
+    "note": "Descriptive, not a forecast or advice. Prices: Jupiter; network: Solana RPC. Refreshes automatically.",
+    "movers": "Trending now"
   }
 }

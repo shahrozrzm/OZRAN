@@ -496,3 +496,27 @@ html[data-motion="subtle"] .aurora, html[data-motion="subtle"] .glow-ring::after
 .lp-hero::before { inset-inline-start: -10%; top: -40%; background: var(--color-accent); }
 .lp-hero::after { inset-inline-end: -15%; bottom: -55%; background: var(--color-signal); animation-delay: -7s; }
 @media (prefers-reduced-motion: reduce) { .lp-hero::before, .lp-hero::after { animation: none; } }
+
+/* Ticker: seamless marquee (content duplicated), edges faded; static scroll row when motion is reduced. */
+.ticker { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.ticker-track { animation: tickerMove linear infinite; }
+[dir="rtl"] .ticker-track { animation-name: tickerMoveRtl; }
+@keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes tickerMoveRtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker { overflow-x: auto; } .ticker-track { animation: none; } }
+html[data-motion="off"] .ticker, html[data-reduce-motion="true"] .ticker { overflow-x: auto; }
+html[data-motion="off"] .ticker-track, html[data-reduce-motion="true"] .ticker-track { animation: none; }
+
+/* Page header: staggered rise, growing accent line, breathing eyebrow dot, faint aurora behind the title. */
+.page-header::before {
+  content: ""; position: absolute; z-index: -1; inset-inline-start: -4rem; top: -5rem; width: 22rem; height: 14rem; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent);
+  filter: blur(20px); animation: aurora 16s ease-in-out infinite;
+}
+.ph-in { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.ph-line { transform-origin: left; animation: phLine .7s .18s cubic-bezier(.2,.8,.2,1) both; }
+[dir="rtl"] .ph-line { transform-origin: right; }
+.ph-dot { animation: glowPulse 2.4s ease-in-out infinite; box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 40%, transparent); }
+@keyframes phLine { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+html[data-motion="subtle"] .ph-in { animation-name: fadeIn; }
+html[data-motion="subtle"] .page-header::before, html[data-motion="off"] .page-header::before { animation: none; }

@@ -147,3 +147,50 @@ export function ScoreDial({ score, grade, label, size = 200 }: { score: number; 
     </div>
   );
 }
+
+/**
+ * Semicircle gauge from a negative to a positive colour with a needle at `value` (0–100). The needle angle is
+ * rounded so server and browser render identical SVG.
+ */
+export function PulseGauge({ value, label, sub, size = 220 }: { value: number; label: string; sub?: React.ReactNode; size?: number }) {
+  const reduce = useReducedMotion();
+  const stroke = 16, r = (size - stroke) / 2, cx = size / 2, cy = size / 2;
+  const v = Math.min(100, Math.max(0, value));
+  const h = size / 2 + stroke + 4;
+  const angle = Math.round((-90 + (v / 100) * 180) * 10) / 10;
+  return (
+    <div className="flex flex-col items-center" style={{ width: size }} role="img" aria-label={`${label}: ${Math.round(v)}/100`}>
+      <svg width={size} height={h} viewBox={`0 0 ${size} ${h}`} aria-hidden>
+        <defs>
+          <linearGradient id="pulse-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--color-negative)" />
+            <stop offset="50%" stopColor="var(--color-warning)" />
+            <stop offset="100%" stopColor="var(--color-positive)" />
+          </linearGradient>
+        </defs>
+        <path d={`M ${stroke / 2} ${cy} A ${r} ${r} 0 0 1 ${size - stroke / 2} ${cy}`} fill="none" stroke="url(#pulse-grad)" strokeWidth={stroke} strokeLinecap="round" opacity={0.9} />
+        <motion.g style={{ transformBox: "view-box", originX: `${cx}px`, originY: `${cy}px` }} initial={{ rotate: -90 }} animate={{ rotate: angle }} transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 60, damping: 14 }}>
+          <line x1={cx} y1={cy} x2={cx} y2={stroke + 6} stroke="var(--color-fg)" strokeWidth={3} strokeLinecap="round" />
+        </motion.g>
+        <circle cx={cx} cy={cy} r={7} fill="var(--color-fg)" />
+      </svg>
+      <div className="-mt-1 grid place-items-center">
+        <span className="tabular font-display text-3xl font-semibold leading-none">{Math.round(v)}</span>
+        <span className="mt-1 text-xs font-medium">{label}</span>
+        {sub && <span className="text-[11px] text-fg-subtle">{sub}</span>}
+      </div>
+    </div>
+  );
+}
+
+/** An endless, pausable marquee. Children are rendered twice for a seamless loop; reduced motion shows a scroll row. */
+export function Ticker({ children, className, seconds = 40, label }: { children: React.ReactNode; className?: string; seconds?: number; label: string }) {
+  return (
+    <div className={cn("ticker group relative overflow-hidden", className)} role="region" aria-label={label}>
+      <div className="ticker-track flex w-max group-hover:[animation-play-state:paused]" style={{ animationDuration: `${seconds}s` }}>
+        <div className="flex gap-3 pe-3">{children}</div>
+        <div className="flex gap-3 pe-3" aria-hidden>{children}</div>
+      </div>
+    </div>
+  );
+}

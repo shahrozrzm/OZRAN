@@ -11,6 +11,7 @@ import { Dropdown, DropdownContent, DropdownLabel, DropdownTrigger } from "@/com
 import { EmptyState, ErrorState, Notice, Skeleton, Switch, Tabs, TabsList, TabsTrigger, ChangePill } from "@/components/ui/misc";
 import { MarketTable, DEFAULT_COLUMNS, OPTIONAL_COLUMNS, type OptionalColumn, type SortState } from "./market-table";
 import { TokenIcon } from "./token-icon";
+import { MoversTicker } from "@/components/overview/market-pulse";
 import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -271,6 +272,7 @@ export function MarketExplorer() {
 
   return (
     <div className="space-y-4">
+      <MoversTicker />
       <Tabs value={category} onValueChange={setCategory}>
         <TabsList>{CATEGORIES.map((c) => <TabsTrigger key={c} value={c}>{t(`categories.${c}`)}</TabsTrigger>)}</TabsList>
       </Tabs>

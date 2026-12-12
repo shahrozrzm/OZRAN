@@ -12,6 +12,7 @@ import { TokenIcon } from "@/components/market/token-icon";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { formatNumber, formatUsd, shortAddress, timeAgo } from "@/lib/utils";
+import { AnimatedNumber } from "@/components/ui/live";
 import { PortfolioRisk } from "./portfolio-risk";
 
 type Pos = { mint: string; symbol: string | null; name: string | null; icon: string | null; uiAmount: number; priceUsd: number | null; valueUsd: number | null; change24h: number | null; wallets: Record<string, number>; likelyNft: boolean };
@@ -50,7 +51,7 @@ export function PortfolioView() {
       {data.errors.length > 0 && <Notice tone="warning">{t("partial", { n: data.errors.length })}</Notice>}
       {network === "devnet" && <Notice tone="signal">{t("devnetNote")}</Notice>}
       <Card className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("totalValue")} value={<span className="sensitive">{network === "mainnet" && total != null ? formatUsd(total, locale) : "—"}</span>} sub={data.totals?.unpriced ? t("unpriced", { n: data.totals.unpriced }) : undefined} />
+        <Stat label={t("totalValue")} value={<span className="sensitive">{network === "mainnet" && total != null ? <AnimatedNumber value={total} format={(v) => formatUsd(v, locale)} /> : "—"}</span>} sub={data.totals?.unpriced ? t("unpriced", { n: data.totals.unpriced }) : undefined} />
         <Stat label={t("change24h")} value={data.totals?.change24hUsd != null && wallet === "all" ? <span className="sensitive flex items-center gap-2">{formatUsd(data.totals.change24hUsd, locale)} <ChangePill value={data.totals.change24hPct} locale={locale} /></span> : "—"} />
         <Stat label={t("assets")} value={formatNumber(rows.length, locale)} />
         <Stat label={t("wallets")} value={data.wallets.length} sub={data.readAt ? t("readAt", { time: timeAgo(data.readAt, locale) }) : undefined} />

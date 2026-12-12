@@ -4211,5 +4211,25 @@
       "statsNote": "实时来自 Devnet。在程序完成独立审计前，Mainnet 发售保持关闭。"
     },
     "receiptsClosed": "共 {n} 个钱包参与；领取后其凭证已关闭，因此金额分布已不在链上。"
+  },
+  "pulse": {
+    "title": "OZRAN 市场脉搏",
+    "explain": "今日走势在前 {count} 个 Solana 代币中的广度：上涨占比与 24 小时涨跌中位数。",
+    "gaugeSub": "广度指数",
+    "zone": {
+      "veryWeak": "很弱",
+      "weak": "偏弱",
+      "neutral": "中性",
+      "strong": "偏强",
+      "veryStrong": "很强"
+    },
+    "gainers": "{n} 上涨",
+    "losers": "{n} 下跌",
+    "median": "24h 中位数",
+    "volume": "24h 成交量",
+    "tps": "Solana TPS",
+    "slot": "槽位",
+    "note": "仅为描述，不是预测或建议。价格来自 Jupiter；网络数据来自 Solana RPC。自动刷新。",
+    "movers": "热门动态"
   }
 }

@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Notice, Skeleton, ChangePill, ErrorState, Stat } from "@/components/ui/misc";
 import { AnimatedNumber, GlowCard } from "@/components/ui/live";
+import { MarketPulse, MoversTicker } from "./market-pulse";
 import { Badge } from "@/components/ui/badge";
 import { MarketTable } from "@/components/market/market-table";
 import { TokenIcon } from "@/components/market/token-icon";
@@ -188,6 +189,9 @@ export function OverviewDashboard() {
   return (
     <div className="space-y-8">
       <PageHeader eyebrow={tn("overview")} title={user ? t("welcome", { name }) : t("guest")} description={t("subtitle")} />
+
+      <MarketPulse />
+      <MoversTicker />
 
       <section aria-label={t("quickActions")} className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {actions.map((a) => (
