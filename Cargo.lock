@@ -3049,7 +3049,9 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "anchor-spl",
+ "base64 0.22.1",
  "proptest",
+ "serde_json",
  "solana-program-test",
  "solana-sdk",
  "tokio",

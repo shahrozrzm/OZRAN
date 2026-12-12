@@ -9,6 +9,7 @@
 //!    and the creator can take the deposit back.
 //!
 //! There is no admin key, no fee and no instruction that moves funds anywhere else.
+//! The program also holds the bonding-curve launches (curve.rs) and token locks / vesting (locker.rs).
 //! A sale may name an optional guardian whose only power is pausing new contributions; the guardian can renounce the role.
 //! The creator can cancel only while the soft cap has not been reached.
 //! Status: NOT AUDITED. Devnet only until an independent audit is complete (see programs/README.md).
@@ -17,9 +18,15 @@ use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
+pub mod curve;
+pub mod curve_math;
 pub mod errors;
+pub mod locker;
 pub mod math;
 pub mod state;
+
+pub use curve::*;
+pub use locker::*;
 
 use errors::LaunchpadError;
 use state::*;
@@ -376,6 +383,45 @@ pub mod ozran_launchpad {
         require!(done, LaunchpadError::ContributionOpen);
         emit!(ContributionClosed { sale: c.sale, contributor: c.contributor });
         Ok(())
+    }
+
+    // ------------------------------------------------------------ bonding curve (see curve.rs)
+
+    /// Creates a bonding-curve launch for a mint with no mint or freeze authority and deposits its tokens.
+    pub fn create_curve(ctx: Context<CreateCurve>, args: CreateCurveArgs) -> Result<()> {
+        curve::create_curve_handler(ctx, args)
+    }
+
+    /// Buys with at most `max_sol` lamports (fees included), receiving at least `min_tokens_out`.
+    pub fn curve_buy(ctx: Context<Trade>, max_sol: u64, min_tokens_out: u64) -> Result<()> {
+        curve::buy_handler(ctx, max_sol, min_tokens_out)
+    }
+
+    /// Sells `tokens_in`, receiving at least `min_sol_out` lamports after fees.
+    pub fn curve_sell(ctx: Context<Trade>, tokens_in: u64, min_sol_out: u64) -> Result<()> {
+        curve::sell_handler(ctx, tokens_in, min_sol_out)
+    }
+
+    /// Moves a graduated curve's liquidity into a new Raydium CPMM pool. Anyone may call it.
+    pub fn migrate(ctx: Context<Migrate>) -> Result<()> {
+        curve::migrate_handler(ctx)
+    }
+
+    /// After the LP lock ends, the creator takes the LP tokens (lock mode only).
+    pub fn withdraw_lp(ctx: Context<WithdrawLp>) -> Result<()> {
+        curve::withdraw_lp_handler(ctx)
+    }
+
+    // ------------------------------------------------------------ locks and vesting (see locker.rs)
+
+    /// Locks tokens for a beneficiary on a fixed, unchangeable schedule.
+    pub fn create_lock(ctx: Context<CreateLock>, args: CreateLockArgs) -> Result<()> {
+        locker::create_lock_handler(ctx, args)
+    }
+
+    /// Sends the beneficiary everything vested and not yet claimed.
+    pub fn claim_lock(ctx: Context<ClaimLock>) -> Result<()> {
+        locker::claim_lock_handler(ctx)
     }
 }
 

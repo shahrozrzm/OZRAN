@@ -65,3 +65,72 @@ pub enum LaunchpadError {
     #[msg("Resume contributions before renouncing the guardian role")]
     RenounceWhilePaused,
 }
+
+/// Errors of the bonding-curve and locker instructions (own range so codes never collide with the sale's).
+#[error_code(offset = 7000)]
+pub enum CurveError {
+    #[msg("Curve parameters are invalid")]
+    InvalidCurveParams,
+    #[msg("A fee above 1% is not allowed")]
+    FeeTooHigh,
+    #[msg("The token must have no mint authority and no freeze authority")]
+    MintNotFixed,
+    #[msg("Trading has not started")]
+    TradingNotStarted,
+    #[msg("The curve is not trading (graduated or migrated)")]
+    NotTrading,
+    #[msg("Amount must be positive")]
+    ZeroAmount,
+    #[msg("Fewer tokens or SOL than the minimum you accepted (slippage)")]
+    Slippage,
+    #[msg("Above the maximum buy per transaction")]
+    MaxBuyExceeded,
+    #[msg("Above the maximum sell per transaction")]
+    MaxSellExceeded,
+    #[msg("Above the per-wallet buy limit of the launch protection period")]
+    ProtectionWalletLimit,
+    #[msg("Above the maximum wallet holding")]
+    MaxWalletExceeded,
+    #[msg("One buy per wallet per slot during launch protection")]
+    OneBuyPerSlot,
+    #[msg("Selling is disabled during the launch protection period")]
+    SellLocked,
+    #[msg("The curve has no SOL to pay this sale")]
+    InsufficientReserves,
+    #[msg("The curve sold out")]
+    SoldOut,
+    #[msg("The curve has not graduated")]
+    NotGraduated,
+    #[msg("Liquidity was already migrated")]
+    AlreadyMigrated,
+    #[msg("Wrong AMM program or config")]
+    WrongAmm,
+    #[msg("Wrong pool accounts")]
+    WrongPoolAccounts,
+    #[msg("The liquidity is still locked")]
+    StillLocked,
+    #[msg("This curve burned its liquidity; there is nothing to withdraw")]
+    LiquidityBurned,
+    #[msg("Arithmetic overflow")]
+    CurveMath,
+    #[msg("Lock or vesting schedule is invalid")]
+    InvalidSchedule,
+    #[msg("Nothing to claim yet")]
+    NothingToClaim,
+    #[msg("The vault did not receive the full amount (transfer fee tokens are not supported)")]
+    TransferFeeNotSupported,
+    #[msg("Only the beneficiary may claim")]
+    NotBeneficiary,
+}
+
+impl From<crate::curve_math::MathError> for CurveError {
+    fn from(e: crate::curve_math::MathError) -> Self {
+        use crate::curve_math::MathError as M;
+        match e {
+            M::Overflow => CurveError::CurveMath,
+            M::ZeroAmount => CurveError::ZeroAmount,
+            M::SoldOut => CurveError::SoldOut,
+            M::Insufficient => CurveError::InsufficientReserves,
+        }
+    }
+}
