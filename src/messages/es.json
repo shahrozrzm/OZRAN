@@ -82,7 +82,9 @@
         "Cierra sesión cuando quieras"
       ],
       "never": "OZRAN nunca te pedirá tu frase semilla ni tu clave privada."
-    }
+    },
+    "txFailed": "La transacción falló on-chain. Solo se cobró la comisión de red.",
+    "txExpired": "La transacción caducó antes de confirmarse. No cambió nada."
   },
   "nav": {
     "overview": "Resumen",

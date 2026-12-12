@@ -61,7 +61,7 @@ export function TokenManager({ id }: { id: string }) {
         : [buildRevokeAuthorityInstruction(token.program, mint, wallet.publicKey, action === "revoke_mint" ? "mint" : "freeze")];
       if (!ixs.length) throw new Error(t("notHolder"));
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
-      await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
+      await waitForConfirmation(connection, signature, lastValidBlockHeight); // throws TX_FAILED / TX_EXPIRED; a timeout still lets the server verify
       await api(`/api/tokens/${token.id}/actions`, { method: "POST", json: { action, signature } });
       toast.success(t("actionDone"));
       setConfirm(null);
@@ -69,7 +69,7 @@ export function TokenManager({ id }: { id: string }) {
       void refresh();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m);
+      toast.error(m === "TX_FAILED" ? tc("txFailed") : m === "TX_EXPIRED" ? tc("txExpired") : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m);
     } finally {
       setBusy(false);
     }
@@ -206,13 +206,13 @@ function MintMore({ token, supply, onDone }: { token: TokenRes["token"]; supply:
     try {
       const ixs = buildMintMoreInstructions(token.program, new PublicKey(token.mint), wallet.publicKey, base!, token.decimals, supply);
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
-      await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
+      await waitForConfirmation(connection, signature, lastValidBlockHeight); // throws TX_FAILED / TX_EXPIRED; a timeout still lets the server verify
       await api(`/api/tokens/${token.id}/actions`, { method: "POST", json: { action: "mint_more", signature, amount: base!.toString() } });
       toast.success(t("mintMore.done"));
       setOpen(false); setAmount(""); onDone();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(/reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m);
+      toast.error(m === "TX_FAILED" ? tc("txFailed") : m === "TX_EXPIRED" ? tc("txExpired") : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m);
     } finally { setBusy(false); }
   }
 

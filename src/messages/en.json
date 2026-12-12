@@ -82,7 +82,9 @@
         "Sign out any time"
       ],
       "never": "OZRAN never asks for your seed phrase or private key."
-    }
+    },
+    "txFailed": "The transaction failed on-chain. Only the network fee was charged.",
+    "txExpired": "The transaction expired before it was confirmed. Nothing changed."
   },
   "nav": {
     "overview": "Overview",

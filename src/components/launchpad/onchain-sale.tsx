@@ -54,6 +54,11 @@ function useNow(ms = 1000) {
   return now;
 }
 
+/** Wallet/network outcomes shared by every flow (translated in `common`). */
+function txCommonKey(m: string) {
+  return m === "TX_FAILED" ? "txFailed" : m === "TX_EXPIRED" ? "txExpired" : null;
+}
+
 function errKey(m: string) {
   if (/reject/i.test(m)) return "rejected";
   if (m === "INSUFFICIENT_FUNDS") return "insufficient";
@@ -76,6 +81,7 @@ export function OnchainSale({ project, isOwner, tokenDecimals }: { project: Proj
 
 function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJson; network: "devnet" | "mainnet"; symbol: string; decimals: number | null; onChanged: () => void }) {
   const t = useTranslations("launchpad.sale");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const { connection } = useConnection();
   const wallet = useWallet();
@@ -138,7 +144,8 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
     setBusy(kind);
     try {
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
-      const ok = await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
+      // A timeout means "still pending"; an on-chain failure or expiry throws and is shown as an error, never as success.
+      const ok = await waitForConfirmation(connection, signature, lastValidBlockHeight);
       toast.success(t(ok ? `done.${kind}` : "pending"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, network), "_blank", "noopener") } });
       setConfirmOpen(false);
       setAmount("");
@@ -146,7 +153,8 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
     } catch (e) {
       const m = (e as Error).message;
       const k = errKey(m);
-      toast.error(k ? t(`err.${k}`) : m.slice(0, 240));
+      const c = txCommonKey(m);
+      toast.error(c ? tc(c) : k ? t(`err.${k}`) : m.slice(0, 240));
     } finally { setBusy(null); }
   }
 
@@ -256,6 +264,7 @@ const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6
 
 function CreateSale({ project, decimals, network, onDone }: { project: ProjectView; decimals: number; network: "devnet" | "mainnet"; onDone: () => void }) {
   const t = useTranslations("launchpad.sale");
+  const tc = useTranslations("common");
   const { connection } = useConnection();
   const wallet = useWallet();
   const { ensureLinked } = useLinkedWallet();
@@ -313,7 +322,8 @@ function CreateSale({ project, decimals, network, onDone }: { project: ProjectVi
       const saleId = new DataView(rand.buffer).getBigUint64(0, true);
       const { sale, ixs } = buildInitializeSale({ creator: me, tokenMint: mint, treasury, saleId, params: params(), guardian: guardianKey });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
-      await waitForConfirmation(connection, signature, lastValidBlockHeight, 120_000).catch(() => false);
+      // If the sale transaction failed on-chain there is nothing to attach: stop here with the real reason.
+      await waitForConfirmation(connection, signature, lastValidBlockHeight, 120_000);
       for (let i = 0; i < 6; i++) {
         try { await api(`/api/projects/${project.id}/sale`, { method: "POST", json: { saleAccount: sale.toBase58() } }); break; }
         catch (e) { if (i === 5) throw new Error(t("err.attachLater", { address: sale.toBase58() })); await new Promise((r) => setTimeout(r, 4000)); void e; }
@@ -324,7 +334,8 @@ function CreateSale({ project, decimals, network, onDone }: { project: ProjectVi
     } catch (e) {
       const m = (e as Error).message;
       const k = errKey(m);
-      toast.error(k ? t(`err.${k}`) : m.slice(0, 260));
+      const c = txCommonKey(m);
+      toast.error(c ? tc(c) : k ? t(`err.${k}`) : m.slice(0, 260));
     } finally { setBusy(false); }
   }
 

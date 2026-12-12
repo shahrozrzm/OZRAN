@@ -145,6 +145,8 @@ export function CreateWizard() {
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, buildCreateTokenInstructions(plan, { wallet: wallet.publicKey, mint: mint.publicKey }, mintRent), [mint]);
       setResult({ mint: mint.publicKey.toBase58(), signature, status: "SUBMITTED" });
       setPhase("confirming");
+      // Whatever the outcome (confirmed, failed, expired, timed out), the server checks the chain itself and
+      // records the creation as CONFIRMED or FAILED, so the draft is never marked done on a failed transaction.
       await waitForConfirmation(connection, signature, lastValidBlockHeight).catch(() => false);
       setPhase("verifying");
       let r = await api<{ creation: { status: string; tokenId: string | null; error: string | null } }>(`/api/tokens/creations/${prep.creationId}/submit`, { method: "POST", json: { signature, mint: mint.publicKey.toBase58() } });
