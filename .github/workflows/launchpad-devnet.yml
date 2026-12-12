@@ -69,6 +69,15 @@ jobs:
           DECLARED=$(grep -oP 'declare_id!\("\K[^"]+' programs/ozran-launchpad/src/lib.rs)
           if [ "$PROGRAM_ID" != "$DECLARED" ]; then echo "::error::program keypair ($PROGRAM_ID) does not match declare_id ($DECLARED)"; exit 1; fi
           echo "Deployer: $(solana address)  balance: $(solana balance)"
+          # A test- or docs-only change builds the same binary: nothing to deploy, no Devnet SOL spent.
+          ONCHAIN=$(solana-verify get-program-hash -u https://api.devnet.solana.com "$PROGRAM_ID" 2>/dev/null || true)
+          if [ -n "$ONCHAIN" ] && [ "$ONCHAIN" = "$BUILT_HASH" ]; then
+            echo "On-chain program already equals this build (${BUILT_HASH}); not redeploying."
+            echo "On-chain program already equals this build \`${BUILT_HASH}\`; nothing deployed." >> "$GITHUB_STEP_SUMMARY"
+            echo "PROGRAM_ID=$PROGRAM_ID" >> "$GITHUB_ENV"
+            rm -f /tmp/program.json /tmp/deployer.json
+            exit 0
+          fi
           for i in 1 2 3; do solana airdrop 2 >/dev/null 2>&1 && break || sleep 10; done
           # Make room first if the new binary is larger than the space the program has on chain. The runtime refuses extensions under 10,240 bytes.
           HAVE=$(solana program show "$PROGRAM_ID" --output json 2>/dev/null | jq -r '.dataLen // 0')

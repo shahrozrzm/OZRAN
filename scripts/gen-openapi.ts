@@ -35,6 +35,7 @@ const SUMMARIES: Record<string, string> = {
   "GET /admin/audit/verify": "Verify the audit log hash chain",
   "GET /platform/emergency": "Which actions are temporarily paused by the operators",
   "POST /cron/monitor": "Run the monitoring checks (cron only)",
+  "POST /cron/curves": "Index bonding curves and run permissionless migrations (cron only)",
   "GET /auth/session": "Current session and user", "POST /auth/wallet/challenge": "Create a sign-in message (nonce) for a wallet",
   "POST /auth/wallet/verify": "Verify a signed sign-in message and start a session (or link a wallet)", "POST /auth/logout": "End the current session",
   "GET /auth/google": "Start Google sign-in", "GET /auth/google/callback": "Google OAuth callback",

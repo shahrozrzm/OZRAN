@@ -5,6 +5,8 @@ name: Devnet evidence
 # and discarded.
 #   mode=launchpad : full sale lifecycle on the deployed launchpad program (scripts/launchpad-devnet-e2e.ts)
 #   mode=token     : token creation, mint more, make immutable, revoke (scripts/devnet-evidence.mts)
+#   mode=curve     : bonding curve, launch protection, graduation, Raydium CPMM migration (LP burned and LP locked)
+#                    and tranche vesting on the deployed launchpad program (scripts/curve-devnet-e2e.ts)
 #   mode=executor  : the server's copy-trading executor copies a real leader's buy and sell into the trading vault,
 #                    then replay, pause and revoke checks (scripts/vault-executor-devnet-live.ts). The database is a
 #                    throwaway Postgres service in this job; the executor key is generated in the run and discarded.
@@ -16,7 +18,7 @@ on:
         required: true
         default: launchpad
         type: choice
-        options: [launchpad, token, executor]
+        options: [launchpad, curve, token, executor]
 
 concurrency: { group: devnet-evidence, cancel-in-progress: false }
 
@@ -60,6 +62,8 @@ jobs:
           set -o pipefail
           if [ "${{ inputs.mode }}" = "launchpad" ]; then
             npx tsx scripts/launchpad-devnet-e2e.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ inputs.mode }}" = "curve" ]; then
+            npx tsx scripts/curve-devnet-e2e.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "${{ inputs.mode }}" = "executor" ]; then
             npx tsx --conditions=react-server scripts/vault-executor-devnet-live.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
           else

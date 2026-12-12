@@ -1988,6 +1988,32 @@
         }
       }
     },
+    "/cron/curves": {
+      "post": {
+        "summary": "Index bonding curves and run permissionless migrations (cron only)",
+        "tags": [
+          "cron"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/cron/monitor": {
       "post": {
         "summary": "Run the monitoring checks (cron only)",

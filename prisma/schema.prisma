@@ -393,6 +393,11 @@ model Project {
   termsAcceptedAt DateTime?
   launches        Launch[]
   pools           LiquidityPool[]
+  /// What the team says about its own allocations, vesting and locks ([{category, wallet?, amount, cliffDays, vestingDays, lockAddress?}]).
+  /// Shown as "declared" next to what the chain proves; never as verified on its own.
+  disclosures     Json?
+  curves          BondingCurve[]
+  reviews         ProjectReview[]
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
@@ -1062,4 +1067,183 @@ model GovVote {
 
   @@unique([proposalId, userId])
   @@unique([proposalId, wallet])
+}
+
+// ---------- Bonding-curve launches (program: ozran-launchpad curve.rs) ----------
+
+/// Where a curve is in its life. The on-chain account is the source of truth for trading/graduated/migrated; the
+/// migration states record the app's attempts to run the permissionless `migrate` instruction.
+enum CurvePhase {
+  ACTIVE
+  THRESHOLD_REACHED
+  MIGRATION_PENDING
+  MIGRATED
+  MIGRATION_FAILED
+  MANUAL_INTERVENTION
+}
+
+/// Index of a curve account. Every number is copied from the chain by the indexer; nothing here is user input.
+model BondingCurve {
+  id                 String           @id @default(cuid())
+  address            String
+  network            Network
+  mint               String
+  creator            String
+  platformTreasury   String
+  projectId          String?
+  project            Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  tokenName          String?
+  tokenSymbol        String?
+  imageUrl           String?
+  decimals           Int              @default(6)
+  phase              CurvePhase       @default(ACTIVE)
+  virtualSol         Decimal          @db.Decimal(40, 0)
+  virtualToken       Decimal          @db.Decimal(40, 0)
+  vs                 Decimal          @db.Decimal(40, 0)
+  vt                 Decimal          @db.Decimal(40, 0)
+  realSol            Decimal          @db.Decimal(40, 0)
+  realToken          Decimal          @db.Decimal(40, 0)
+  curveSupply        Decimal          @db.Decimal(40, 0)
+  migrationTokens    Decimal          @db.Decimal(40, 0)
+  graduationSol      Decimal          @db.Decimal(40, 0)
+  migrationReserve   Decimal          @db.Decimal(40, 0)
+  platformFeeBps     Int
+  creatorFeeBps      Int
+  /// Launch protection exactly as stored on chain ({maxBuySol, maxSellTokens, maxWalletTokens, protectionMaxBuySol, noSell, oneBuyPerSlot}).
+  protection         Json
+  startAt            DateTime
+  protectionEndAt    DateTime
+  lpMode             String // burn | lock
+  lpLockSeconds      Int              @default(0)
+  buys               Int              @default(0)
+  sells              Int              @default(0)
+  volumeSol          Decimal          @default(0) @db.Decimal(40, 0)
+  createdAtChain     DateTime
+  graduatedAt        DateTime?
+  migratedAt         DateTime?
+  pool               String?
+  lpMint             String?
+  lpAmount           Decimal?         @db.Decimal(40, 0)
+  lpUnlockAt         DateTime?
+  lpWithdrawn        Boolean          @default(false)
+  poolSol            Decimal?         @db.Decimal(40, 0)
+  poolTokens         Decimal?         @db.Decimal(40, 0)
+  burnedTokens       Decimal?         @db.Decimal(40, 0)
+  migrationAttempts  Int              @default(0)
+  nextMigrationAt    DateTime?
+  lastMigrationError String?          @db.VarChar(500)
+  /// Newest transaction signature the indexer has processed for this curve.
+  lastSignature      String?
+  indexedAt          DateTime         @default(now())
+  hidden             Boolean          @default(false)
+  trades             CurveTrade[]
+  migrations         CurveMigration[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([address, network])
+  @@unique([mint, network])
+  @@index([network, phase])
+  @@index([creator])
+  @@index([projectId])
+}
+
+/// One `Traded` event, parsed from the program's own log lines of a confirmed transaction.
+model CurveTrade {
+  id          String       @id @default(cuid())
+  curveId     String
+  curve       BondingCurve @relation(fields: [curveId], references: [id], onDelete: Cascade)
+  signature   String
+  eventIndex  Int
+  slot        BigInt?
+  trader      String
+  isBuy       Boolean
+  solAmount   Decimal      @db.Decimal(40, 0)
+  tokenAmount Decimal      @db.Decimal(40, 0)
+  platformFee Decimal      @db.Decimal(40, 0)
+  creatorFee  Decimal      @db.Decimal(40, 0)
+  vs          Decimal      @db.Decimal(40, 0)
+  vt          Decimal      @db.Decimal(40, 0)
+  realSol     Decimal      @db.Decimal(40, 0)
+  realToken   Decimal      @db.Decimal(40, 0)
+  ts          DateTime
+  createdAt   DateTime     @default(now())
+
+  @@unique([signature, eventIndex])
+  @@index([curveId, ts])
+  @@index([trader])
+}
+
+/// Every attempt to migrate a graduated curve, kept as public history (successes and failures).
+model CurveMigration {
+  id          String       @id @default(cuid())
+  curveId     String
+  curve       BondingCurve @relation(fields: [curveId], references: [id], onDelete: Cascade)
+  attempt     Int
+  status      String // pending | succeeded | failed | observed
+  /// cron | user | admin | chain (done by someone else, seen on chain)
+  trigger     String
+  signature   String?
+  error       String?      @db.VarChar(500)
+  startedAt   DateTime     @default(now())
+  finishedAt  DateTime?
+
+  @@index([curveId, startedAt])
+}
+
+/// Index of a TokenLock account of the OZRAN locker. Only locks read from the program's own accounts are recorded,
+/// so a row here is on-chain evidence; locks in other lockers are shown as "not verified by OZRAN".
+model TokenLockRecord {
+  id          String   @id @default(cuid())
+  address     String
+  network     Network
+  mint        String
+  funder      String
+  beneficiary String
+  category    String
+  total       Decimal  @db.Decimal(40, 0)
+  claimed     Decimal  @db.Decimal(40, 0)
+  startAt     DateTime
+  cliffAt     DateTime
+  endAt       DateTime
+  tranches    Json?
+  indexedAt   DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([address, network])
+  @@index([mint, network])
+  @@index([funder])
+  @@index([beneficiary])
+}
+
+/// Each change of a project's review status, with who made it and why. An approval is a listing decision, never an audit.
+model ProjectReview {
+  id         String        @id @default(cuid())
+  projectId  String
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fromStatus ProjectStatus
+  toStatus   ProjectStatus
+  note       String?       @db.VarChar(2000)
+  /// Checklist the reviewer ticked ({website, socials, team, tokenomics, contractRisk, ...}) — what was looked at, not a guarantee.
+  checklist  Json?
+  reviewerId String?
+  createdAt  DateTime      @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+/// A paid or promotional placement. Always shown with a "Sponsored" label and never mixed into the ranked lists.
+model SponsoredPlacement {
+  id          String   @id @default(cuid())
+  targetType  String // curve | project
+  targetId    String
+  network     Network
+  startsAt    DateTime
+  endsAt      DateTime
+  note        String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([network, endsAt])
 }

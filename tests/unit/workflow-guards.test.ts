@@ -17,4 +17,17 @@ describe("Launchpad Devnet workflow triggers", () => {
     expect(wf).toContain("https://api.devnet.solana.com");
     expect(wf).not.toMatch(/mainnet-beta/);
   });
+
+  it("does not redeploy (or spend Devnet SOL) when the chain already runs this build", () => {
+    const deploy = wf.slice(wf.indexOf("- name: Deploy to Devnet"), wf.indexOf("- name: Deployed program equals this build"));
+    const skip = deploy.indexOf('[ "$ONCHAIN" = "$BUILT_HASH" ]');
+    expect(skip).toBeGreaterThan(0);
+    expect(skip).toBeLessThan(deploy.indexOf("solana program extend"));
+    expect(skip).toBeLessThan(deploy.indexOf("solana program deploy"));
+  });
+
+  it("checks the deployer balance before extending or deploying", () => {
+    const deploy = wf.slice(wf.indexOf("- name: Deploy to Devnet"));
+    expect(deploy.indexOf("SKIP_DEPLOY=1")).toBeLessThan(deploy.indexOf("solana program extend"));
+  });
 });

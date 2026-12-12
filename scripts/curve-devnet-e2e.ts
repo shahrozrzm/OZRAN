@@ -1,0 +1,220 @@
+/**
+ * Live DEVNET end-to-end run of the bonding curve, the Raydium CPMM migration and the token locker, using the app's own
+ * client (src/lib/launchpad/curve.ts). Devnet SOL only: refuses any other cluster. Run by the "Devnet evidence"
+ * workflow (mode=curve); every transaction is printed with an explorer link for docs/TEST_EVIDENCE.md.
+ *
+ * Curve A (LP burned): new token with no mint or freeze authority → create curve with launch protection → buy inside
+ *   the protection window → over-cap buy and sell refused by the program → after the window: sell → migrate refused
+ *   before graduation → buy to the threshold (cut exactly at it) → buy refused after graduation → migrate by a third
+ *   wallet (permissionless) → pool reserves, opening price, burned tokens and LP burn checked on chain → a real swap
+ *   in the new pool.
+ * Curve B (LP locked 1 day): graduate → migrate → LP held by the program → withdrawal refused (still locked; and from
+ *   a wallet that is not the creator).
+ * Lock: tranche vesting to a beneficiary → claim by someone else refused → first tranche claimed → second refused.
+ *
+ * The deployer is the creator. A throwaway BUYER, MIGRATOR and TREASURY are made here and never stored; leftover SOL
+ * goes back to the deployer at the end. Costs about 0.7 Devnet SOL (pool fees, the SOL that goes into the two pools,
+ * account rent).
+ * Usage: npx tsx scripts/curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile>
+ */
+import { readFileSync } from "node:fs";
+import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
+import {
+  AuthorityType, MINT_SIZE, NATIVE_MINT, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createInitializeMint2Instruction, createMintToInstruction,
+  createSetAuthorityInstruction, getAssociatedTokenAddressSync,
+} from "@solana/spl-token";
+import {
+  buildBuy, buildClaimLock, buildCreateCurve, buildCreateLock, buildMigrate, buildSell, buildWithdrawLp, curveReserves, curveSolVaultPda, decodeCurve, decodeTokenLock,
+  deriveCurve, migrationAccounts, poolTokens, quoteBuy, quoteSell, validateCurveArgs, withSlippage, type CreateCurveArgs, type CurveState,
+} from "../src/lib/launchpad/curve";
+import { LAUNCHPAD_PROGRAM_ID } from "../src/lib/launchpad/program";
+import { buildSwapIxs, cpmmConfigAddress, decodePool, loadPoolState, quoteExactIn } from "../src/lib/solana/cpmm";
+
+const [rpc, keyFile] = process.argv.slice(2);
+if (!rpc || !keyFile || !/devnet/.test(rpc)) throw new Error("usage: curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile> (devnet only)");
+const SOL = 1_000_000_000n;
+const TOK = 1_000_000n;
+const link = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
+const addr = (a: PublicKey | string) => `https://explorer.solana.com/address/${a.toString()}?cluster=devnet`;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+let failed = false;
+const check = (label: string, ok: boolean) => { console.log(`${ok ? "PASS" : "FAIL"}  ${label}`); if (!ok) failed = true; };
+
+async function main() {
+  const c = new Connection(rpc, "confirmed");
+  if ((await c.getGenesisHash()) !== "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG") throw new Error("Not devnet: refusing to run");
+  const creator = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(keyFile, "utf8")) as number[]));
+  const buyer = Keypair.generate();
+  const migrator = Keypair.generate();
+  const treasury = Keypair.generate();
+  const ammConfig = cpmmConfigAddress(0, "devnet");
+  console.log(`program ${addr(LAUNCHPAD_PROGRAM_ID)}\ncreator ${creator.publicKey.toBase58()} (balance ${(await c.getBalance(creator.publicKey)) / 1e9} SOL)\n`);
+
+  const step = async (name: string, ixs: TransactionInstruction[], signers: Keypair[]) => {
+    const sig = await sendAndConfirmTransaction(c, new Transaction().add(...ixs), signers, { commitment: "confirmed" });
+    console.log(`tx    ${name}: ${link(sig)}`);
+    return sig;
+  };
+  /** The launchpad program itself must reject it with `code` (simulation by the RPC node; nothing is sent). */
+  const refused = async (name: string, ixs: TransactionInstruction[], signers: Keypair[], code: string) => {
+    try { await sendAndConfirmTransaction(c, new Transaction().add(...ixs), signers, { commitment: "confirmed" }); console.log(`      ${name}: ACCEPTED`); return false; }
+    catch (e) {
+      const logs = ((e as { logs?: string[] }).logs ?? []).join("\n");
+      const got = /Error Code: (\w+)/.exec(logs)?.[1] ?? String(e).slice(0, 120);
+      const byProgram = logs.includes(`Program ${LAUNCHPAD_PROGRAM_ID} failed`);
+      console.log(`      ${name}: refused by ${byProgram ? "the program" : "something else"} (${got})`);
+      return byProgram && got === code;
+    }
+  };
+  const readCurve = async (a: PublicKey) => decodeCurve(a, (await c.getAccountInfo(a, "confirmed"))!.data)!;
+  const balance = async (owner: PublicKey, mint: PublicKey) => BigInt((await c.getTokenAccountBalance(getAssociatedTokenAddressSync(mint, owner, true)).catch(() => ({ value: { amount: "0" } }))).value.amount);
+
+  await step("fund throwaway buyer and migrator", [
+    SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: buyer.publicKey, lamports: 150_000_000 }),
+    SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: migrator.publicKey, lamports: 20_000_000 }),
+  ], [creator]);
+
+  /** A fresh 6-decimal SPL mint: 1B tokens to the creator, then the mint authority is revoked (no freeze authority). */
+  async function newToken(label: string) {
+    const mint = Keypair.generate();
+    const ata = getAssociatedTokenAddressSync(mint.publicKey, creator.publicKey);
+    await step(`${label}: create token, mint 1B, revoke mint authority`, [
+      SystemProgram.createAccount({ fromPubkey: creator.publicKey, newAccountPubkey: mint.publicKey, lamports: await c.getMinimumBalanceForRentExemption(MINT_SIZE), space: MINT_SIZE, programId: TOKEN_PROGRAM_ID }),
+      createInitializeMint2Instruction(mint.publicKey, 6, creator.publicKey, null),
+      createAssociatedTokenAccountIdempotentInstruction(creator.publicKey, ata, creator.publicKey, mint.publicKey),
+      createMintToInstruction(mint.publicKey, ata, creator.publicKey, 1_000_000_000n * TOK),
+      createSetAuthorityInstruction(mint.publicKey, creator.publicKey, AuthorityType.MintTokens, null),
+    ], [creator, mint]);
+    return mint.publicKey;
+  }
+
+  const G = 360_000_000n, RES = 200_000_000n, VS = SOL, SUPPLY = 800_000_000n * TOK;
+  const d = deriveCurve({ curveSupply: SUPPLY, virtualSol: VS, graduationSol: G, migrationReserve: RES, sellThroughBps: 8_000 });
+  const argsFor = (now: number, over: Partial<CreateCurveArgs>): CreateCurveArgs => ({
+    virtualSol: VS, virtualToken: d.virtualToken, curveSupply: SUPPLY, migrationTokens: d.migrationTokens, graduationSol: G, migrationReserve: RES,
+    platformFeeBps: 100, creatorFeeBps: 50, maxBuySol: 0n, maxSellTokens: 0n, maxWalletTokens: 0n, startTs: now, protectionSeconds: 0,
+    protectionMaxBuySol: 0n, protectionNoSell: false, protectionOneBuyPerSlot: false, lpMode: "burn", lpLockSeconds: 0, ...over,
+  });
+  const slot = async () => (await c.getBlockTime(await c.getSlot("confirmed"))) ?? Math.floor(Date.now() / 1000);
+
+  // ------------------------------------------------------------------ Curve A
+  console.log("\n## Curve A — launch protection, trading, graduation, migration with LP burned\n");
+  const mintA = await newToken("A");
+  const nowA = await slot();
+  const argsA = argsFor(nowA, { protectionSeconds: 45, protectionMaxBuySol: 50_000_000n, protectionNoSell: true, protectionOneBuyPerSlot: true });
+  check("client validation accepts curve A", validateCurveArgs(argsA, nowA) === null);
+  const a = buildCreateCurve({ creator: creator.publicKey, mint: mintA, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: argsA });
+  await step("A: create curve (deposit curve supply + migration tokens)", a.ixs, [creator]);
+  let A = await readCurve(a.curve);
+  console.log(`      curve ${addr(a.curve)}`);
+  check("A: status trading, reserves as created", A.status === "trading" && A.vs === VS && A.realToken === SUPPLY && A.protectionNoSell);
+
+  const q1 = quoteBuy(curveReserves(A), 30_000_000n, A.platformFeeBps, A.creatorFeeBps, A.graduationSol - A.realSol);
+  const t0 = await c.getBalance(treasury.publicKey).catch(() => 0);
+  await step("A: buyer buys 0.03 SOL inside the protection window", buildBuy({ trader: buyer.publicKey, curve: A, maxSol: 30_000_000n, minTokensOut: withSlippage(q1.tokensOut, 50) }), [buyer]);
+  check("A: buyer received exactly the quoted tokens", (await balance(buyer.publicKey, mintA)) === q1.tokensOut);
+  check("A: platform fee reached the treasury", BigInt((await c.getBalance(treasury.publicKey)) - t0) === q1.platformFee);
+  A = await readCurve(a.curve);
+  check("A: curve reserves equal the client's quote", A.vs === q1.after.vs && A.vt === q1.after.vt && A.realSol === q1.after.realSol);
+  check("A: second 0.03 SOL buy refused (0.06 > 0.05 SOL protection cap)", await refused("over-cap buy", buildBuy({ trader: buyer.publicKey, curve: A, maxSol: 30_000_000n, minTokensOut: 0n }), [buyer], "ProtectionWalletLimit"));
+  check("A: sell refused during the no-sell window", await refused("sell in window", buildSell({ trader: buyer.publicKey, curve: A, tokensIn: TOK, minSolOut: 0n }), [buyer], "SellLocked"));
+  check("A: migrate refused before graduation", await refused("early migrate", buildMigrate({ payer: migrator.publicKey, curve: A }), [migrator], "NotGraduated"));
+
+  const wait = A.protectionEndTs - (await slot()) + 3;
+  if (wait > 0) { console.log(`      waiting ${wait}s for the protection window to end`); await sleep(wait * 1000); }
+  A = await readCurve(a.curve);
+  const half = q1.tokensOut / 2n;
+  const s1 = quoteSell(curveReserves(A), half, A.platformFeeBps, A.creatorFeeBps);
+  const b0 = await c.getBalance(buyer.publicKey);
+  await step("A: buyer sells half after the window", buildSell({ trader: buyer.publicKey, curve: A, tokensIn: half, minSolOut: withSlippage(s1.solOutNet, 50) }), [buyer]);
+  const b1 = await c.getBalance(buyer.publicKey);
+  check("A: seller got the quoted SOL (less the 5000-lamport fee)", BigInt(b1 - b0) === s1.solOutNet - 5000n);
+  const vault = await c.getBalance(curveSolVaultPda(a.curve));
+  A = await readCurve(a.curve);
+  check("A: SOL vault holds rent + real SOL exactly", BigInt(vault) === BigInt(await c.getMinimumBalanceForRentExemption(0)) + A.realSol);
+
+  const room = A.graduationSol - A.realSol;
+  const qg = quoteBuy(curveReserves(A), 500_000_000n, A.platformFeeBps, A.creatorFeeBps, room);
+  check("A: the client cuts the big buy at the threshold", qg.capped && qg.solIn === room);
+  await step("A: creator buys to the threshold (0.5 SOL budget, cut at 0.36)", buildBuy({ trader: creator.publicKey, curve: A, maxSol: 500_000_000n, minTokensOut: withSlippage(qg.tokensOut, 50) }), [creator]);
+  A = await readCurve(a.curve);
+  check("A: graduated at exactly the threshold", A.status === "graduated" && A.realSol === G);
+  check("A: buy refused after graduation", await refused("late buy", buildBuy({ trader: buyer.publicKey, curve: A, maxSol: 10_000_000n, minTokensOut: 0n }), [buyer], "NotTrading"));
+
+  const expectPool = poolTokens(A.vs, A.vt, A.realSol, A.migrationReserve);
+  const x = migrationAccounts(A);
+  const supply0 = BigInt((await c.getTokenSupply(mintA)).value.amount);
+  const cr0 = await c.getBalance(creator.publicKey);
+  await step("A: a third wallet migrates into Raydium CPMM (permissionless)", buildMigrate({ payer: migrator.publicKey, curve: A }), [migrator]);
+  const Am = await readCurve(a.curve);
+  console.log(`      pool ${addr(Am.pool)}`);
+  check("A: status migrated, pool and LP mint are the CPMM PDAs", Am.status === "migrated" && Am.pool.equals(x.pool) && Am.lpMint.equals(x.lpMint));
+  const solIs0 = x.m0.equals(NATIVE_MINT);
+  const poolSolBal = BigInt((await c.getTokenAccountBalance(solIs0 ? x.vault0 : x.vault1)).value.amount);
+  const poolTokBal = BigInt((await c.getTokenAccountBalance(solIs0 ? x.vault1 : x.vault0)).value.amount);
+  check(`A: pool holds ${Number(G - RES) / 1e9} SOL and the expected tokens`, poolSolBal === G - RES && poolTokBal === expectPool && Am.poolTokens === expectPool);
+  const curvePrice = Number(A.vs) / Number(A.vt), poolPrice = Number(poolSolBal) / Number(poolTokBal);
+  check(`A: pool opens at the curve's final price (curve ${curvePrice.toExponential(6)}, pool ${poolPrice.toExponential(6)})`, Math.abs(poolPrice / curvePrice - 1) < 1e-6);
+  check("A: unsold and unneeded tokens burned", BigInt((await c.getTokenSupply(mintA)).value.amount) === supply0 - Am.burnedTokens);
+  const lpSupply = BigInt((await c.getTokenSupply(Am.lpMint)).value.amount);
+  check(`A: LP tokens burned (LP supply in circulation: ${lpSupply})`, (await balance(curveSolVaultPda(a.curve), Am.lpMint)) === 0n && Am.lpAmount > 0n && lpSupply === 0n);
+  check("A: leftover migration reserve returned to the creator", (await c.getBalance(creator.publicKey)) > cr0);
+
+  const pool = decodePool(Am.pool, (await c.getAccountInfo(Am.pool))!.data, "devnet");
+  const st = await loadPoolState(c, pool);
+  const q = st ? quoteExactIn(st, "buy", 5_000_000n, 100) : null;
+  if (st && q) {
+    await step("A: buyer swaps 0.005 SOL in the new Raydium pool", buildSwapIxs({ owner: buyer.publicKey, state: st, side: "buy", amountIn: 5_000_000n, minOut: q.minOut }), [buyer]);
+    check("A: the pool trades", true);
+  } else check("A: pool state readable and quotable", false);
+
+  // ------------------------------------------------------------------ Curve B
+  console.log("\n## Curve B — LP locked for one day\n");
+  const mintB = await newToken("B");
+  const nowB = await slot();
+  const bc = buildCreateCurve({ creator: creator.publicKey, mint: mintB, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: argsFor(nowB, { lpMode: "lock", lpLockSeconds: 86_400 }) });
+  await step("B: create curve (LP lock 1 day)", bc.ixs, [creator]);
+  let B = await readCurve(bc.curve);
+  console.log(`      curve ${addr(bc.curve)}`);
+  await step("B: creator buys to the threshold", buildBuy({ trader: creator.publicKey, curve: B, maxSol: 500_000_000n, minTokensOut: 0n }), [creator]);
+  B = await readCurve(bc.curve);
+  check("B: graduated", B.status === "graduated");
+  await step("B: migrate (permissionless)", buildMigrate({ payer: migrator.publicKey, curve: B }), [migrator]);
+  B = await readCurve(bc.curve);
+  console.log(`      pool ${addr(B.pool)}`);
+  check("B: LP held by the program until the unlock time", B.status === "migrated" && (await balance(curveSolVaultPda(bc.curve), B.lpMint)) === B.lpAmount && B.lpUnlockTs >= nowB + 86_400);
+  check("B: creator's early withdrawal refused", await refused("early LP withdrawal", buildWithdrawLp({ creator: creator.publicKey, curve: B }), [creator], "StillLocked"));
+  check("B: withdrawal by another wallet refused", await refused("LP withdrawal by a stranger", buildWithdrawLp({ creator: buyer.publicKey, curve: B }), [buyer], "Unauthorized"));
+
+  // ------------------------------------------------------------------ Lock
+  console.log("\n## Token lock — tranche vesting\n");
+  const nowL = await slot();
+  const rest = await balance(creator.publicKey, mintB);
+  const first = rest / 4n, second = rest - first;
+  const L = buildCreateLock({
+    funder: creator.publicKey, mint: mintB, tokenProgram: TOKEN_PROGRAM_ID,
+    args: { lockId: BigInt(nowL), category: "team", beneficiary: buyer.publicKey, total: rest, startTs: 0, cliffTs: 0, endTs: 0, tranches: [{ ts: nowL + 40, amount: first }, { ts: nowL + 86_400, amount: second }] },
+  });
+  await step("lock: creator locks the remaining B tokens (25% after 40s, 75% after a day) for the buyer", L.ixs, [creator]);
+  console.log(`      lock ${addr(L.lock)}`);
+  let lock = decodeTokenLock(L.lock, (await c.getAccountInfo(L.lock))!.data)!;
+  check("lock: schedule stored as sent", lock.total === rest && lock.tranches.length === 2 && lock.category === "team");
+  check("lock: claim by a wallet that is not the beneficiary refused", await refused("stranger claim", buildClaimLock({ beneficiary: migrator.publicKey, lock, tokenProgram: TOKEN_PROGRAM_ID }), [migrator], "NotBeneficiary"));
+  const lw = nowL + 42 - (await slot());
+  if (lw > 0) { console.log(`      waiting ${lw}s for the first tranche`); await sleep(lw * 1000); }
+  await step("lock: beneficiary claims the first tranche", buildClaimLock({ beneficiary: buyer.publicKey, lock, tokenProgram: TOKEN_PROGRAM_ID }), [buyer]);
+  lock = decodeTokenLock(L.lock, (await c.getAccountInfo(L.lock))!.data)!;
+  check("lock: exactly the first tranche released", lock.claimed === first && (await balance(buyer.publicKey, mintB)) === first);
+  check("lock: second claim refused (next tranche not due)", await refused("early second claim", buildClaimLock({ beneficiary: buyer.publicKey, lock, tokenProgram: TOKEN_PROGRAM_ID }), [buyer], "NothingToClaim"));
+
+  for (const k of [buyer, migrator]) {
+    const left = await c.getBalance(k.publicKey);
+    if (left > 10_000) await step(`return ${k === buyer ? "buyer" : "migrator"} SOL`, [SystemProgram.transfer({ fromPubkey: k.publicKey, toPubkey: creator.publicKey, lamports: left - 5000 })], [k]).catch(() => console.log("      (some SOL stays as token-account rent)"));
+  }
+  console.log(`\ncreator balance after: ${(await c.getBalance(creator.publicKey)) / 1e9} SOL`);
+  console.log(failed ? "\nRESULT: FAIL" : "\nRESULT: PASS");
+  if (failed) process.exit(1);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
+export type { CurveState };
