@@ -1,3 +1,4 @@
+import { decodeSegment } from "@/lib/server/validators";
 import { ok, route, clientIp, Errors } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { upstream } from "@/lib/server/upstream";
@@ -7,7 +8,7 @@ import { isValidSolanaAddress } from "@/lib/auth/siws";
 
 export const GET = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
   await enforceRateLimit(`chart:${clientIp(req)}`, 150, 60_000);
-  const id = decodeURIComponent((await params).id);
+  const id = decodeSegment((await params).id);
   // Only a mint address or a CoinGecko id ever reaches a provider URL.
   if (!isValidSolanaAddress(id) && !/^cg:[a-z0-9-]{1,64}$/.test(id)) throw Errors.badRequest("Unknown asset id");
   const tf = req.nextUrl.searchParams.get("tf") as Timeframe;

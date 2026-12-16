@@ -4,7 +4,7 @@ import { db } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/session";
 import { checkPriceAlertsForUser } from "@/lib/alerts/check";
 
-const Q = z.object({ limit: z.coerce.number().int().min(1).max(100).default(30), unread: z.enum(["true", "false"]).optional(), before: z.string().optional() });
+const Q = z.object({ limit: z.coerce.number().int().min(1).max(100).default(30), unread: z.enum(["true", "false"]).optional(), before: z.string().refine((v) => !Number.isNaN(Date.parse(v)), "Invalid date").optional() });
 
 export const GET = route(async (req) => {
   const { user } = await requireUser();
