@@ -579,40 +579,196 @@
   },
   "roadmap": {
     "title": "Roadmap",
-    "description": "What is done, what is in progress and what is next. Unfinished work is never shown as completed.",
+    "description": "Every part of OZRAN with its real status, what is done, what is left, what it waits on and how it is verified. Unfinished work is never shown as completed.",
+    "reviewed": "Last reviewed {date}",
+    "honesty": "Statuses change only with evidence: a test run, a Devnet transaction, a live check or an audit report. No external security audit has taken place yet, and Mainnet is switched off.",
+    "filter": "Filter by status",
+    "all": "All",
+    "count": "{n} items",
+    "empty": "No items with this status.",
+    "seeAll": "See the full roadmap",
     "status": {
-      "done": "Completed",
+      "completed": "Completed",
+      "partial": "Partially completed",
       "inProgress": "In progress",
-      "planned": "Planned"
+      "planned": "Planned",
+      "blocked": "Blocked",
+      "awaitingAudit": "Awaiting audit",
+      "awaitingOwner": "Awaiting owner approval"
     },
-    "stages": {
-      "s1": {
-        "title": "Foundation",
-        "body": "Design system, authentication (wallet and Google), multilingual interface, themes and security baseline."
+    "statusHint": {
+      "completed": "Built, tested and live (on Devnet where funds are involved).",
+      "partial": "Live, but a named part is missing.",
+      "inProgress": "Being built now.",
+      "planned": "Designed or described only.",
+      "blocked": "Waiting on something outside the code.",
+      "awaitingAudit": "On-chain code that needs an independent audit before Mainnet.",
+      "awaitingOwner": "Needs a decision, payment or approval from the owner."
+    },
+    "fields": {
+      "done": "Completed work",
+      "remaining": "Remaining work",
+      "deps": "Depends on",
+      "verify": "How it is verified",
+      "docs": "Documentation",
+      "none": "None"
+    },
+    "verify": {
+      "unit": "Unit tests",
+      "integration": "Database integration tests",
+      "e2e": "Browser end-to-end tests",
+      "rust": "Rust program tests",
+      "devnet": "Devnet transactions",
+      "i18n": "Translation completeness check",
+      "ci": "CI workflow",
+      "live": "Live site check",
+      "audit": "External audit",
+      "owner": "Owner action"
+    },
+    "items": {
+      "foundation": {
+        "title": "Platform foundation",
+        "description": "Wallet and Google sign-in, sessions, roles and permissions, themes and the installable app.",
+        "done": "Sign-in with replay protection, suspended-account handling, role-based permissions, a hash-chained audit log, themes and an installable app.",
+        "remaining": "Maintenance only."
       },
-      "s2": {
-        "title": "Market intelligence",
-        "body": "Live markets, token scanner, wallet scanner, charts and watchlists."
+      "languages": {
+        "title": "Languages and accessibility",
+        "description": "Six languages with right-to-left layouts, and accessibility to WCAG 2.2 AA.",
+        "done": "English, Persian, Russian, Chinese, Spanish and Arabic with an automatic completeness check, right-to-left layouts and a reduced-motion setting.",
+        "remaining": "A full WCAG 2.2 AA review (focus, contrast, target size, screen-reader labels) is under way. Some technical terms are still in English."
       },
-      "s3": {
+      "markets": {
+        "title": "Market data and scanners",
+        "description": "Live prices, charts, token and wallet scanners, watchlists and price alerts.",
+        "done": "Live markets from public sources with caching, charts, token scanner, watchlist and price alerts with web push.",
+        "remaining": "The wallet scanner has only partial automated tests."
+      },
+      "tokenCreator": {
         "title": "Token Creator",
-        "body": "SPL and Token-2022 creation, metadata, authority management, Devnet testing."
+        "description": "Create SPL and Token-2022 tokens with metadata and authority controls.",
+        "done": "Creation, metadata, authority revocation, extra minting and a ledger checked on chain; proven on Devnet.",
+        "remaining": "Use on Mainnet waits for the Mainnet switch."
       },
-      "s4": {
-        "title": "Trading & vaults",
-        "body": "Jupiter swaps and limit orders, Squads multisig vaults and treasury analytics."
+      "curveProgram": {
+        "title": "Bonding-curve program",
+        "description": "On-chain bonding curve with graduation and migration to a Raydium CPMM pool.",
+        "done": "Program written and tested in Rust and on Devnet, including recovery from a squatted pool. Deployed on Devnet only.",
+        "remaining": "An independent audit before any Mainnet deployment."
       },
-      "s5": {
-        "title": "Launchpad registry",
-        "body": "Project submissions, moderation, launch configuration and liquidity tracking."
+      "launchWizard": {
+        "title": "Launch wizard and templates",
+        "description": "Step-by-step launch builder with beginner and advanced modes, templates and cost estimates.",
+        "done": "Wizard, templates, saved drafts, simulation before signing and a cost estimate that matched the real Devnet spend.",
+        "remaining": "Nothing for Devnet. Mainnet use waits for the program audit."
       },
-      "s6": {
-        "title": "Audited sale program",
-        "body": "On-chain contribution, claim and refund program — released only after an independent audit."
+      "launchProtection": {
+        "title": "Anti-sniper protection",
+        "description": "Start time, max buy, max sell, max wallet and protection budget, enforced by the program.",
+        "done": "Enforced on chain and shown publicly on every curve; tested in Rust, on Devnet and in the browser.",
+        "remaining": "Covered by the same independent audit as the program."
       },
-      "s7": {
-        "title": "Public API & alerts",
-        "body": "Developer API keys, webhooks, price and wallet alerts by email."
+      "multiDex": {
+        "title": "Multi-DEX migration",
+        "description": "Graduating curves into Meteora pools as well as Raydium.",
+        "done": "Design notes only. Raydium CPMM is the only supported target today.",
+        "remaining": "Program changes, tests, Devnet evidence and an audit."
+      },
+      "liquidityLock": {
+        "title": "Liquidity lock and vesting",
+        "description": "Locks and vesting held by the program, with on-chain proof of liquidity.",
+        "done": "Locker, linear and tranche vesting without revocation, and burned or locked LP readings; verified on Devnet.",
+        "remaining": "An independent audit. Third-party lockers are shown as unverified."
+      },
+      "creatorStudio": {
+        "title": "Creator Studio and profiles",
+        "description": "One dashboard for a creator's tokens, curves, locks and history, with public creator profiles.",
+        "done": "Creator Studio, public creator profiles and reputation signals with their sources.",
+        "remaining": "Nothing planned."
+      },
+      "trading": {
+        "title": "Swaps, limit orders and DCA",
+        "description": "Trading through Jupiter, with the user's wallet signing every transaction.",
+        "done": "Swap, limit and DCA panels that inspect each transaction before signing and respect the Mainnet switch.",
+        "remaining": "Nothing planned."
+      },
+      "tradingVault": {
+        "title": "Trading Vault program",
+        "description": "A non-custodial vault program where only the owner can withdraw.",
+        "done": "Program tested in Rust and on Devnet.",
+        "remaining": "An independent audit before Mainnet."
+      },
+      "copyTrading": {
+        "title": "Copy trading",
+        "description": "Following other wallets without handing over custody, with paper mode and risk limits.",
+        "done": "Paper mode, leader track records, safety filters, risk limits and notifications; the on-chain stage was tested on Devnet.",
+        "remaining": "More bot upgrades. The on-chain parts need the audit before Mainnet."
+      },
+      "txCenter": {
+        "title": "Transaction Center and portfolio",
+        "description": "Every transaction in one place, portfolio value and fee calculation.",
+        "done": "Transaction Center with live confirmation status, receipts, portfolio balances and value, and fees shown before signing.",
+        "remaining": "Realized and unrealized profit and loss are not built yet."
+      },
+      "intelligence": {
+        "title": "Launch Intelligence and Trust Score",
+        "description": "Checks a launch configuration before signing and scores live tokens with sources.",
+        "done": "Launch Intelligence, a Trust Score that shows every factor and its source, and a simulator using the program's maths.",
+        "remaining": "Nothing planned."
+      },
+      "securityCenter": {
+        "title": "Security Center and incident history",
+        "description": "Public security status, program upgrade authority, audit-log integrity and incident history.",
+        "done": "Security Center, published incidents with timelines, admin incident tools, request IDs and health checks.",
+        "remaining": "Nothing planned."
+      },
+      "externalAudit": {
+        "title": "Independent security audit",
+        "description": "A review of both programs by an outside security firm.",
+        "done": "Audit package prepared and internal reviews done. No external audit has taken place.",
+        "remaining": "The owner must choose and pay an audit firm."
+      },
+      "developerApi": {
+        "title": "Developer API and webhooks",
+        "description": "Read-only API keys with scopes, signed webhooks and referral tracking.",
+        "done": "API keys with three read-only scopes and rate limits, signed webhooks with retries, and referral tracking without rewards.",
+        "remaining": "Any referral reward needs the owner's approval and a legal review."
+      },
+      "governance": {
+        "title": "Community and governance",
+        "description": "Polls where each linked wallet has one vote.",
+        "done": "Polls with one vote per linked wallet. The page states that results are not binding.",
+        "remaining": "Binding on-chain governance is not planned; it would need the owner's decision and an audit."
+      },
+      "adminOps": {
+        "title": "Admin, finance and support",
+        "description": "Admin panel, roles, finance dashboard, moderation and support tickets.",
+        "done": "Role-based admin, finance dashboard with CSV export, project review flow, support tickets and emergency switches.",
+        "remaining": "There is no ready-made moderator role yet."
+      },
+      "notifications": {
+        "title": "Notifications and alerts",
+        "description": "In-app and push notifications for users, and alerts for operators.",
+        "done": "In-app notifications and web push. Operator alerts by email and Telegram are built.",
+        "remaining": "Email and Telegram alerts need credentials set by the owner."
+      },
+      "backups": {
+        "title": "Backups and disaster recovery",
+        "description": "Encrypted daily database backups with a tested restore.",
+        "done": "A backup workflow that encrypts the dump and restores it into a scratch database.",
+        "remaining": "Blocked: the PRODUCTION_DATABASE_URL and BACKUP_PASSPHRASE secrets are not set, so scheduled runs fail and a restore of real data is unproven."
+      },
+      "observability": {
+        "title": "Monitoring and observability",
+        "description": "Health checks, uptime monitoring, structured logs and request IDs.",
+        "done": "Liveness and readiness checks, a request ID on every API call, an uptime workflow, error events and operator alerts.",
+        "remaining": "No paid log or tracing service, by cost choice."
+      },
+      "mainnet": {
+        "title": "Mainnet launch and $OZRN",
+        "description": "Deploying the programs to Mainnet and creating the official $OZRN token.",
+        "done": "Mainnet is switched off by default; readiness report and a Squads 2-of-3 rehearsal on Devnet.",
+        "remaining": "Needs the external audit, working backups and the owner's explicit approval, including the final token allocation."
       }
     }
   },

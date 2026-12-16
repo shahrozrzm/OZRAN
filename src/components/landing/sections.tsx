@@ -2,12 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { motion, useInView, animate } from "motion/react";
-import { Coins, Rocket, ScanSearch, ArrowLeftRight, Landmark, PieChart, ShieldCheck, Eye, KeyRound, Check, ChevronDown, Send, ArrowUpRight, CircleDashed, Loader } from "lucide-react";
+import { Coins, Rocket, ScanSearch, ArrowLeftRight, Landmark, PieChart, ShieldCheck, Eye, KeyRound, Check, ChevronDown, Send, ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/lib/client/use-fetch";
-import { ROADMAP, SOCIAL } from "@/lib/roadmap";
+import { ROADMAP, ROADMAP_HIGHLIGHTS, SOCIAL } from "@/lib/roadmap";
+import { STATUS_META } from "@/components/roadmap/status";
 import { cn } from "@/lib/utils";
 
 export function Reveal({ children, delay = 0, className, as }: { children: React.ReactNode; delay?: number; className?: string; as?: "li" }) {
@@ -305,27 +306,25 @@ export function Stats() {
   );
 }
 
-export function RoadmapTimeline({ compact }: { compact?: boolean }) {
+export function RoadmapTimeline() {
   const t = useTranslations("roadmap");
-  const icon = { done: Check, inProgress: Loader, planned: CircleDashed };
-  const tone = { done: "positive", inProgress: "accent", planned: "neutral" } as const;
+  const items = ROADMAP_HIGHLIGHTS.map((k) => ROADMAP.find((i) => i.key === k)!);
   return (
-    <ol className="relative space-y-4 border-s border-border ps-8">
-      {ROADMAP.slice(0, compact ? 5 : undefined).map((s, i) => {
-        const Icon = icon[s.status];
+    <ol className="relative space-y-4 border-s border-border ps-8" data-testid="roadmap-highlights">
+      {items.map((s, i) => {
+        const { icon: Icon, tone } = STATUS_META[s.status];
         return (
           <Reveal key={s.key} delay={i * 0.05} as="li" className="relative">
-            <span className={cn("absolute -start-[45px] top-4 flex size-7 items-center justify-center rounded-full border bg-bg", s.status === "done" ? "border-positive text-positive" : s.status === "inProgress" ? "border-accent text-accent" : "border-border text-fg-subtle")}>
-              <Icon className="size-3.5" />
+            <span className={cn("absolute -start-[45px] top-4 flex size-7 items-center justify-center rounded-full border bg-bg", s.status === "completed" ? "border-positive text-positive" : s.status === "blocked" ? "border-negative text-negative" : "border-border text-fg-subtle")}>
+              <Icon className="size-3.5" aria-hidden />
             </span>
-            <div className="card p-5">
+            <Link href={`/roadmap#${s.key}`} className="card block p-5 transition-colors hover:border-accent/50">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-display font-semibold">{t(`stages.${s.key}.title`)}</p>
-                <Badge tone={tone[s.status]}>{t(`status.${s.status}`)}</Badge>
-                <span className="ms-auto font-mono text-xs text-fg-subtle">{s.period}</span>
+                <p className="font-display font-semibold">{t(`items.${s.key}.title`)}</p>
+                <Badge tone={tone} className="whitespace-normal">{t(`status.${s.status}`)}</Badge>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(`stages.${s.key}.body`)}</p>
-            </div>
+              <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(`items.${s.key}.description`)}</p>
+            </Link>
           </Reveal>
         );
       })}
@@ -343,7 +342,7 @@ export function RoadmapSection() {
           <SectionTitle eyebrow={t("roadmapEyebrow")} title={t("roadmapTitle")} />
           <Button variant="secondary" asChild><Link href="/roadmap">{n("roadmap")} <ArrowUpRight className="rtl:-scale-x-100" /></Link></Button>
         </div>
-        <RoadmapTimeline compact />
+        <RoadmapTimeline />
       </div>
     </section>
   );

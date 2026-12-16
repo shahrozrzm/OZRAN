@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Roadmap", () => {
+  test("shows 24 items with status, work done and left, dependencies, verification and docs", async ({ page }) => {
+    await page.goto("/roadmap");
+    await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
+    await expect(page.getByTestId("roadmap-honesty")).toContainText("No external security audit has taken place yet");
+    const items = page.getByTestId("roadmap-item");
+    await expect(items).toHaveCount(24);
+    const mainnet = page.locator('[data-key="mainnet"]');
+    await expect(mainnet).toContainText("Awaiting owner approval");
+    await expect(mainnet).toContainText("Independent security audit"); // dependency, by name
+    await expect(mainnet.getByRole("link", { name: /MAINNET_READINESS_REPORT\.md/ })).toHaveAttribute("href", /github\.com\/shahrozrzm\/OZRAN\/blob\/HEAD\/docs\/MAINNET_READINESS_REPORT\.md$/);
+    await expect(page.locator('[data-key="backups"]')).toContainText("Blocked");
+  });
+
+  test("filters by each of the seven statuses with counts that match", async ({ page }) => {
+    await page.goto("/roadmap");
+    const chips = page.getByTestId("roadmap-filter").locator("a[data-status]");
+    await expect(chips).toHaveCount(7);
+    await page.locator('a[data-status="awaitingAudit"]').click();
+    await expect(page).toHaveURL(/status=awaitingAudit/);
+    const items = page.getByTestId("roadmap-item");
+    await expect(items.first()).toBeVisible();
+    const n = await items.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) await expect(items.nth(i)).toHaveAttribute("data-status", "awaitingAudit");
+    await expect(page.locator('a[data-status="awaitingAudit"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('a[data-status="awaitingAudit"]')).toContainText(String(n));
+    // Unknown values fall back to everything.
+    await page.goto("/roadmap?status=<script>");
+    await expect(items).toHaveCount(24);
+  });
+
+  test("is translated, right-to-left, and fits a phone in Persian and Arabic", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const [path, h1, status] of [["/fa/roadmap", "نقشه راه", "در انتظار ممیزی"], ["/ar/roadmap", "خارطة الطريق", "بانتظار التدقيق"]]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      await expect(page.locator('[data-key="curveProgram"]')).toContainText(status);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, path).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("home page highlights include waiting and blocked work, not only good news", async ({ page }) => {
+    await page.goto("/");
+    const hl = page.getByTestId("roadmap-highlights");
+    await hl.scrollIntoViewIfNeeded();
+    await expect(hl.getByRole("listitem")).toHaveCount(5);
+    await expect(hl).toContainText("Blocked");
+    await expect(hl).toContainText("Awaiting owner approval");
+  });
+});

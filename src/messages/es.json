@@ -579,40 +579,196 @@
   },
   "roadmap": {
     "title": "Hoja de ruta",
-    "description": "Lo que está hecho, lo que está en curso y lo que viene. El trabajo sin terminar nunca se muestra como completado.",
+    "description": "Cada parte de OZRAN con su estado real: qué está hecho, qué falta, de qué depende y cómo se verifica. El trabajo sin terminar nunca se muestra como completado.",
+    "reviewed": "Última revisión {date}",
+    "honesty": "Los estados solo cambian con pruebas: una ejecución de tests, una transacción en Devnet, una comprobación del sitio en vivo o un informe de auditoría. Aún no se ha hecho ninguna auditoría de seguridad externa y Mainnet está desactivada.",
+    "filter": "Filtrar por estado",
+    "all": "Todos",
+    "count": "{n} elementos",
+    "empty": "No hay elementos con este estado.",
+    "seeAll": "Ver la hoja de ruta completa",
     "status": {
-      "done": "Completado",
+      "completed": "Completado",
+      "partial": "Parcialmente completado",
       "inProgress": "En curso",
-      "planned": "Planificado"
+      "planned": "Planificado",
+      "blocked": "Bloqueado",
+      "awaitingAudit": "Pendiente de auditoría",
+      "awaitingOwner": "Pendiente de aprobación del propietario"
     },
-    "stages": {
-      "s1": {
-        "title": "Fundamentos",
-        "body": "Sistema de diseño, autenticación (wallet y Google), interfaz multilingüe, temas y base de seguridad."
+    "statusHint": {
+      "completed": "Construido, probado y en vivo (en Devnet si hay fondos de por medio).",
+      "partial": "En vivo, pero falta una parte concreta.",
+      "inProgress": "En construcción ahora.",
+      "planned": "Solo diseñado o descrito.",
+      "blocked": "Espera algo ajeno al código.",
+      "awaitingAudit": "Código on-chain que necesita una auditoría independiente antes de Mainnet.",
+      "awaitingOwner": "Necesita una decisión, un pago o la aprobación del propietario."
+    },
+    "fields": {
+      "done": "Trabajo completado",
+      "remaining": "Trabajo pendiente",
+      "deps": "Depende de",
+      "verify": "Cómo se verifica",
+      "docs": "Documentación",
+      "none": "Ninguno"
+    },
+    "verify": {
+      "unit": "Tests unitarios",
+      "integration": "Tests de integración con base de datos",
+      "e2e": "Tests de extremo a extremo en navegador",
+      "rust": "Tests de programas en Rust",
+      "devnet": "Transacciones en Devnet",
+      "i18n": "Comprobación de traducciones completas",
+      "ci": "Flujo de CI",
+      "live": "Comprobación del sitio en vivo",
+      "audit": "Auditoría externa",
+      "owner": "Acción del propietario"
+    },
+    "items": {
+      "foundation": {
+        "title": "Base de la plataforma",
+        "description": "Acceso con wallet y Google, sesiones, roles y permisos, temas y la app instalable.",
+        "done": "Acceso con protección contra repetición, gestión de cuentas suspendidas, permisos por rol, registro de auditoría con cadena de hashes, temas y app instalable.",
+        "remaining": "Solo mantenimiento."
       },
-      "s2": {
-        "title": "Inteligencia de mercado",
-        "body": "Mercados en vivo, escáner de tokens, escáner de wallets, gráficos y listas de seguimiento."
+      "languages": {
+        "title": "Idiomas y accesibilidad",
+        "description": "Seis idiomas con diseños de derecha a izquierda y accesibilidad WCAG 2.2 AA.",
+        "done": "Inglés, persa, ruso, chino, español y árabe con comprobación automática, diseños de derecha a izquierda y ajuste de movimiento reducido.",
+        "remaining": "Está en marcha una revisión completa WCAG 2.2 AA (foco, contraste, tamaño de objetivos, etiquetas para lectores de pantalla). Algunos términos técnicos siguen en inglés."
       },
-      "s3": {
+      "markets": {
+        "title": "Datos de mercado y escáneres",
+        "description": "Precios en vivo, gráficos, escáneres de tokens y wallets, listas de seguimiento y alertas de precio.",
+        "done": "Mercados en vivo de fuentes públicas con caché, gráficos, escáner de tokens, lista de seguimiento y alertas de precio con notificaciones web.",
+        "remaining": "El escáner de wallets solo tiene tests automáticos parciales."
+      },
+      "tokenCreator": {
         "title": "Creador de tokens",
-        "body": "Creación SPL y Token-2022, metadatos, gestión de autoridades y pruebas en Devnet."
+        "description": "Crea tokens SPL y Token-2022 con metadatos y control de autoridades.",
+        "done": "Creación, metadatos, revocación de autoridades, emisión adicional y un registro comprobado on-chain; probado en Devnet.",
+        "remaining": "El uso en Mainnet espera a que se active Mainnet."
       },
-      "s4": {
-        "title": "Trading y bóvedas",
-        "body": "Swaps y órdenes límite con Jupiter, bóvedas multifirma de Squads y analítica de tesorería."
+      "curveProgram": {
+        "title": "Programa de curva de bonos",
+        "description": "Curva de bonos on-chain con graduación y migración a un pool Raydium CPMM.",
+        "done": "Programa escrito y probado en Rust y en Devnet, incluida la recuperación de un pool ocupado. Desplegado solo en Devnet.",
+        "remaining": "Una auditoría independiente antes de cualquier despliegue en Mainnet."
       },
-      "s5": {
-        "title": "Registro del Launchpad",
-        "body": "Envío de proyectos, moderación, configuración de lanzamientos y seguimiento de liquidez."
+      "launchWizard": {
+        "title": "Asistente de lanzamiento y plantillas",
+        "description": "Constructor de lanzamientos paso a paso con modo principiante y avanzado, plantillas y estimación de costes.",
+        "done": "Asistente, plantillas, borradores guardados, simulación antes de firmar y una estimación que coincidió con el gasto real en Devnet.",
+        "remaining": "Nada para Devnet. El uso en Mainnet espera la auditoría del programa."
       },
-      "s6": {
-        "title": "Programa de venta auditado",
-        "body": "Programa on-chain de contribución, reclamo y reembolso, que solo se publicará tras una auditoría independiente."
+      "launchProtection": {
+        "title": "Protección anti-snipers",
+        "description": "Hora de inicio, compra máxima, venta máxima, wallet máxima y presupuesto de protección, aplicados por el programa.",
+        "done": "Aplicada on-chain y mostrada públicamente en cada curva; probada en Rust, en Devnet y en el navegador.",
+        "remaining": "Cubierta por la misma auditoría independiente que el programa."
       },
-      "s7": {
-        "title": "API pública y alertas",
-        "body": "Claves de API para desarrolladores, webhooks y alertas de precio y de wallets por correo."
+      "multiDex": {
+        "title": "Migración a varios DEX",
+        "description": "Graduar curvas también a pools de Meteora, además de Raydium.",
+        "done": "Solo notas de diseño. Hoy Raydium CPMM es el único destino compatible.",
+        "remaining": "Cambios en el programa, tests, pruebas en Devnet y una auditoría."
+      },
+      "liquidityLock": {
+        "title": "Bloqueo de liquidez y vesting",
+        "description": "Bloqueos y vesting en manos del programa, con prueba de liquidez on-chain.",
+        "done": "Locker, vesting lineal y por tramos sin revocación, y lectura de LP quemados o bloqueados; verificado en Devnet.",
+        "remaining": "Una auditoría independiente. Los lockers de terceros aparecen como no verificados."
+      },
+      "creatorStudio": {
+        "title": "Creator Studio y perfiles",
+        "description": "Un panel con los tokens, curvas, bloqueos e historial de un creador, con perfiles públicos.",
+        "done": "Creator Studio, perfiles públicos de creadores y señales de reputación con sus fuentes.",
+        "remaining": "Nada planificado."
+      },
+      "trading": {
+        "title": "Swaps, órdenes límite y DCA",
+        "description": "Trading a través de Jupiter; la wallet del usuario firma cada transacción.",
+        "done": "Paneles de swap, límite y DCA que inspeccionan cada transacción antes de firmar y respetan el interruptor de Mainnet.",
+        "remaining": "Nada planificado."
+      },
+      "tradingVault": {
+        "title": "Programa Trading Vault",
+        "description": "Un programa de bóveda sin custodia en el que solo el propietario puede retirar.",
+        "done": "Programa probado en Rust y en Devnet.",
+        "remaining": "Una auditoría independiente antes de Mainnet."
+      },
+      "copyTrading": {
+        "title": "Copy trading",
+        "description": "Seguir otras wallets sin ceder la custodia, con modo simulado y límites de riesgo.",
+        "done": "Modo simulado, historial de líderes, filtros de seguridad, límites de riesgo y notificaciones; la etapa on-chain se probó en Devnet.",
+        "remaining": "Más mejoras del bot. Las partes on-chain necesitan la auditoría antes de Mainnet."
+      },
+      "txCenter": {
+        "title": "Centro de transacciones y cartera",
+        "description": "Todas las transacciones en un solo lugar, valor de la cartera y cálculo de comisiones.",
+        "done": "Centro de transacciones con estado de confirmación en vivo, recibos, saldos y valor de la cartera, y comisiones mostradas antes de firmar.",
+        "remaining": "Las ganancias y pérdidas realizadas y no realizadas aún no están hechas."
+      },
+      "intelligence": {
+        "title": "Launch Intelligence y Trust Score",
+        "description": "Revisa una configuración de lanzamiento antes de firmar y puntúa tokens en vivo con fuentes.",
+        "done": "Launch Intelligence, un Trust Score que muestra cada factor y su fuente, y un simulador con las matemáticas del programa.",
+        "remaining": "Nada planificado."
+      },
+      "securityCenter": {
+        "title": "Centro de seguridad e historial de incidentes",
+        "description": "Estado de seguridad público, autoridad de actualización de programas, integridad del registro de auditoría e historial de incidentes.",
+        "done": "Centro de seguridad, incidentes publicados con cronología, herramientas de incidentes para admins, IDs de petición y comprobaciones de salud.",
+        "remaining": "Nada planificado."
+      },
+      "externalAudit": {
+        "title": "Auditoría de seguridad independiente",
+        "description": "Una revisión de ambos programas por una empresa de seguridad externa.",
+        "done": "Paquete de auditoría preparado y revisiones internas hechas. No se ha realizado ninguna auditoría externa.",
+        "remaining": "El propietario debe elegir y pagar una empresa auditora."
+      },
+      "developerApi": {
+        "title": "API para desarrolladores y webhooks",
+        "description": "Claves de API de solo lectura con permisos, webhooks firmados y seguimiento de invitaciones.",
+        "done": "Claves de API con tres permisos de solo lectura y límites de uso, webhooks firmados con reintentos y seguimiento de invitaciones sin recompensas.",
+        "remaining": "Cualquier recompensa por invitación requiere la aprobación del propietario y una revisión legal."
+      },
+      "governance": {
+        "title": "Comunidad y gobernanza",
+        "description": "Votaciones en las que cada wallet vinculada tiene un voto.",
+        "done": "Votaciones con un voto por wallet vinculada. La página indica que los resultados no son vinculantes.",
+        "remaining": "No se planea gobernanza on-chain vinculante; requeriría la decisión del propietario y una auditoría."
+      },
+      "adminOps": {
+        "title": "Administración, finanzas y soporte",
+        "description": "Panel de administración, roles, panel financiero, moderación y tickets de soporte.",
+        "done": "Administración por roles, panel financiero con exportación CSV, flujo de revisión de proyectos, tickets de soporte e interruptores de emergencia.",
+        "remaining": "Todavía no hay un rol de moderador predefinido."
+      },
+      "notifications": {
+        "title": "Notificaciones y alertas",
+        "description": "Notificaciones en la app y push para usuarios, y alertas para operadores.",
+        "done": "Notificaciones en la app y push web. Las alertas para operadores por email y Telegram están hechas.",
+        "remaining": "Las alertas por email y Telegram necesitan credenciales que debe configurar el propietario."
+      },
+      "backups": {
+        "title": "Copias de seguridad y recuperación",
+        "description": "Copias diarias cifradas de la base de datos con una restauración probada.",
+        "done": "Un flujo que cifra el volcado y lo restaura en una base de datos temporal.",
+        "remaining": "Bloqueado: los secretos PRODUCTION_DATABASE_URL y BACKUP_PASSPHRASE no están configurados, así que las ejecuciones programadas fallan y la restauración de datos reales no está probada."
+      },
+      "observability": {
+        "title": "Monitorización y observabilidad",
+        "description": "Comprobaciones de salud, monitorización de disponibilidad, logs estructurados e IDs de petición.",
+        "done": "Comprobaciones de vida y disponibilidad, un ID de petición en cada llamada a la API, flujo de disponibilidad, eventos de error y alertas a operadores.",
+        "remaining": "Sin servicio de logs o trazas de pago, por coste."
+      },
+      "mainnet": {
+        "title": "Lanzamiento en Mainnet y $OZRN",
+        "description": "Desplegar los programas en Mainnet y crear el token oficial $OZRN.",
+        "done": "Mainnet está desactivada por defecto; informe de preparación y ensayo de Squads 2 de 3 en Devnet.",
+        "remaining": "Necesita la auditoría externa, copias de seguridad funcionando y la aprobación explícita del propietario, incluida la asignación final de tokens."
       }
     }
   },

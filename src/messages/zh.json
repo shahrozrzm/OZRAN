@@ -579,40 +579,196 @@
   },
   "roadmap": {
     "title": "路线图",
-    "description": "哪些已完成、哪些在进行、接下来做什么。未完成的工作绝不会标为已完成。",
+    "description": "OZRAN 每个部分的真实状态：已完成什么、还剩什么、依赖什么以及如何验证。未完成的工作绝不显示为已完成。",
+    "reviewed": "最近审查 {date}",
+    "honesty": "状态只在有证据时更改：测试运行、Devnet 交易、线上检查或审计报告。目前尚未进行外部安全审计，Mainnet 处于关闭状态。",
+    "filter": "按状态筛选",
+    "all": "全部",
+    "count": "{n} 项",
+    "empty": "没有此状态的项目。",
+    "seeAll": "查看完整路线图",
     "status": {
-      "done": "已完成",
+      "completed": "已完成",
+      "partial": "部分完成",
       "inProgress": "进行中",
-      "planned": "计划中"
+      "planned": "已计划",
+      "blocked": "受阻",
+      "awaitingAudit": "等待审计",
+      "awaitingOwner": "等待所有者批准"
     },
-    "stages": {
-      "s1": {
-        "title": "基础",
-        "body": "设计系统、身份验证（钱包与 Google）、多语言界面、主题和安全基线。"
+    "statusHint": {
+      "completed": "已构建、测试并上线（涉及资金时在 Devnet 上）。",
+      "partial": "已上线，但缺少指明的部分。",
+      "inProgress": "正在构建。",
+      "planned": "仅有设计或描述。",
+      "blocked": "等待代码之外的事情。",
+      "awaitingAudit": "链上代码，上 Mainnet 前需要独立审计。",
+      "awaitingOwner": "需要所有者的决定、付款或批准。"
+    },
+    "fields": {
+      "done": "已完成的工作",
+      "remaining": "剩余工作",
+      "deps": "依赖于",
+      "verify": "验证方式",
+      "docs": "文档",
+      "none": "无"
+    },
+    "verify": {
+      "unit": "单元测试",
+      "integration": "数据库集成测试",
+      "e2e": "浏览器端到端测试",
+      "rust": "Rust 程序测试",
+      "devnet": "Devnet 交易",
+      "i18n": "翻译完整性检查",
+      "ci": "CI 工作流",
+      "live": "线上站点检查",
+      "audit": "外部审计",
+      "owner": "所有者操作"
+    },
+    "items": {
+      "foundation": {
+        "title": "平台基础",
+        "description": "钱包和 Google 登录、会话、角色与权限、主题以及可安装应用。",
+        "done": "带防重放保护的登录、停用账户处理、基于角色的权限、哈希链审计日志、主题和可安装应用。",
+        "remaining": "仅维护。"
       },
-      "s2": {
-        "title": "市场情报",
-        "body": "实时市场、代币扫描、钱包扫描、图表和自选列表。"
+      "languages": {
+        "title": "语言与无障碍",
+        "description": "六种语言，支持从右到左布局，无障碍达到 WCAG 2.2 AA。",
+        "done": "英语、波斯语、俄语、中文、西班牙语和阿拉伯语，带自动完整性检查、从右到左布局和减少动效设置。",
+        "remaining": "正在进行完整的 WCAG 2.2 AA 审查（焦点、对比度、目标尺寸、屏幕阅读器标签）。部分技术术语仍为英文。"
       },
-      "s3": {
-        "title": "代币创建",
-        "body": "SPL 和 Token-2022 创建、元数据、权限管理、Devnet 测试。"
+      "markets": {
+        "title": "市场数据与扫描器",
+        "description": "实时价格、图表、代币和钱包扫描器、关注列表和价格提醒。",
+        "done": "来自公共来源并带缓存的实时市场、图表、代币扫描器、关注列表和网页推送价格提醒。",
+        "remaining": "钱包扫描器只有部分自动化测试。"
       },
-      "s4": {
-        "title": "交易与金库",
-        "body": "Jupiter 兑换和限价单、Squads 多签金库及资金库分析。"
+      "tokenCreator": {
+        "title": "代币创建器",
+        "description": "创建带元数据和权限控制的 SPL 和 Token-2022 代币。",
+        "done": "创建、元数据、撤销权限、增发以及链上核验的记录；已在 Devnet 上验证。",
+        "remaining": "在 Mainnet 上使用需等待 Mainnet 开关。"
       },
-      "s5": {
-        "title": "Launchpad 项目库",
-        "body": "项目提交、审核、发行配置和流动性跟踪。"
+      "curveProgram": {
+        "title": "联合曲线程序",
+        "description": "链上联合曲线，带毕业机制并迁移到 Raydium CPMM 池。",
+        "done": "程序已编写并在 Rust 和 Devnet 上测试，包括池被抢占后的恢复。仅部署在 Devnet。",
+        "remaining": "任何 Mainnet 部署之前需要独立审计。"
       },
-      "s6": {
-        "title": "经审计的发售程序",
-        "body": "链上认购、领取和退款程序——仅在独立审计后发布。"
+      "launchWizard": {
+        "title": "发行向导与模板",
+        "description": "分步发行构建器，含新手和高级模式、模板和费用估算。",
+        "done": "向导、模板、保存的草稿、签名前模拟，以及与 Devnet 实际花费一致的费用估算。",
+        "remaining": "Devnet 上无剩余工作。Mainnet 使用需等待程序审计。"
       },
-      "s7": {
-        "title": "公开 API 与提醒",
-        "body": "开发者 API 密钥、Webhook，以及价格和钱包的邮件提醒。"
+      "launchProtection": {
+        "title": "防狙击保护",
+        "description": "由程序强制执行的开始时间、最大买入、最大卖出、最大持仓和保护预算。",
+        "done": "链上强制执行并在每条曲线上公开显示；已在 Rust、Devnet 和浏览器中测试。",
+        "remaining": "由与程序相同的独立审计覆盖。"
+      },
+      "multiDex": {
+        "title": "多 DEX 迁移",
+        "description": "毕业曲线除 Raydium 外也可迁移到 Meteora 池。",
+        "done": "仅有设计说明。目前唯一支持的目标是 Raydium CPMM。",
+        "remaining": "程序修改、测试、Devnet 证据和审计。"
+      },
+      "liquidityLock": {
+        "title": "流动性锁定与归属",
+        "description": "由程序持有的锁定和归属计划，并提供链上流动性证明。",
+        "done": "锁仓器、不可撤销的线性和分批归属，以及已销毁或锁定 LP 的读取；已在 Devnet 验证。",
+        "remaining": "独立审计。第三方锁仓器显示为未验证。"
+      },
+      "creatorStudio": {
+        "title": "创作者工作室与资料页",
+        "description": "一个面板查看创作者的代币、曲线、锁仓和历史，并提供公开资料页。",
+        "done": "创作者工作室、公开创作者资料页以及带来源的声誉信号。",
+        "remaining": "无计划。"
+      },
+      "trading": {
+        "title": "兑换、限价单和定投",
+        "description": "通过 Jupiter 交易，每笔交易都由用户钱包签名。",
+        "done": "兑换、限价和定投面板，签名前检查每笔交易并遵守 Mainnet 开关。",
+        "remaining": "无计划。"
+      },
+      "tradingVault": {
+        "title": "交易金库程序",
+        "description": "非托管金库程序，只有所有者可以提取。",
+        "done": "程序已在 Rust 和 Devnet 上测试。",
+        "remaining": "Mainnet 之前需要独立审计。"
+      },
+      "copyTrading": {
+        "title": "跟单交易",
+        "description": "跟随其他钱包而无需交出资产托管，带模拟模式和风险限制。",
+        "done": "模拟模式、领投者记录、安全过滤、风险限制和通知；链上阶段已在 Devnet 测试。",
+        "remaining": "进一步升级机器人。链上部分在 Mainnet 前需要审计。"
+      },
+      "txCenter": {
+        "title": "交易中心与投资组合",
+        "description": "所有交易集中一处、投资组合价值和费用计算。",
+        "done": "带实时确认状态的交易中心、收据、投资组合余额与价值，以及签名前显示费用。",
+        "remaining": "已实现和未实现盈亏尚未构建。"
+      },
+      "intelligence": {
+        "title": "发行情报与信任评分",
+        "description": "签名前检查发行配置，并结合来源为线上代币评分。",
+        "done": "发行情报、显示每个因素及其来源的信任评分，以及使用程序数学的模拟器。",
+        "remaining": "无计划。"
+      },
+      "securityCenter": {
+        "title": "安全中心与事件历史",
+        "description": "公开的安全状态、程序升级权限、审计日志完整性和事件历史。",
+        "done": "安全中心、带时间线的已发布事件、管理员事件工具、请求 ID 和健康检查。",
+        "remaining": "无计划。"
+      },
+      "externalAudit": {
+        "title": "独立安全审计",
+        "description": "由外部安全公司审查两个程序。",
+        "done": "审计资料包已准备，内部审查已完成。尚未进行外部审计。",
+        "remaining": "所有者需选择并支付审计公司。"
+      },
+      "developerApi": {
+        "title": "开发者 API 与 Webhook",
+        "description": "带权限范围的只读 API 密钥、签名 Webhook 和邀请追踪。",
+        "done": "带三个只读范围和速率限制的 API 密钥、带重试的签名 Webhook,以及无奖励的邀请追踪。",
+        "remaining": "任何邀请奖励都需要所有者批准和法律审查。"
+      },
+      "governance": {
+        "title": "社区与治理",
+        "description": "每个已关联钱包一票的投票。",
+        "done": "每个已关联钱包一票的投票。页面说明结果不具约束力。",
+        "remaining": "不计划具有约束力的链上治理；需要所有者决定和审计。"
+      },
+      "adminOps": {
+        "title": "管理、财务与支持",
+        "description": "管理面板、角色、财务面板、审核和支持工单。",
+        "done": "基于角色的管理、可导出 CSV 的财务面板、项目审核流程、支持工单和紧急开关。",
+        "remaining": "尚无现成的审核员角色。"
+      },
+      "notifications": {
+        "title": "通知与提醒",
+        "description": "面向用户的应用内和推送通知，以及面向运维的提醒。",
+        "done": "应用内通知和网页推送。运维的电子邮件和 Telegram 提醒已构建。",
+        "remaining": "电子邮件和 Telegram 提醒需要所有者设置凭据。"
+      },
+      "backups": {
+        "title": "备份与灾难恢复",
+        "description": "每日加密数据库备份，并经过测试的恢复。",
+        "done": "将转储加密并恢复到临时数据库的备份工作流。",
+        "remaining": "受阻：PRODUCTION_DATABASE_URL 和 BACKUP_PASSPHRASE 密钥未设置，定时运行失败，真实数据的恢复尚未证明。"
+      },
+      "observability": {
+        "title": "监控与可观测性",
+        "description": "健康检查、可用性监控、结构化日志和请求 ID。",
+        "done": "存活和就绪检查、每次 API 调用的请求 ID、可用性工作流、错误事件和运维提醒。",
+        "remaining": "出于成本考虑，不使用付费日志或追踪服务。"
+      },
+      "mainnet": {
+        "title": "Mainnet 上线与 $OZRN",
+        "description": "将程序部署到 Mainnet 并创建官方 $OZRN 代币。",
+        "done": "Mainnet 默认关闭；就绪报告以及 Devnet 上的 Squads 2/3 演练。",
+        "remaining": "需要外部审计、可用的备份以及所有者的明确批准，包括最终代币分配。"
       }
     }
   },
