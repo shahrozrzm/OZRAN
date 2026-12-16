@@ -6,7 +6,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
-| BUG-002 | Critical (availability) | Hosting | ~15–25% of live requests fail with Cloudflare error 1102 (CPU limit) | OPEN — needs owner decision (paid plan) or CPU reduction work |
+| BUG-002 | Critical (availability) | Hosting | ~15–25% of live requests fail with Cloudflare error 1102 (CPU limit) | FIX ON BRANCH (claude/live-qa) — DB routes ~5× less CPU in workerd; not deployed, awaiting owner approval |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
 
@@ -43,9 +43,35 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
   50 events → `fetch:ok` 40, `fetch:exceededCpu` 7, `cron:ok` 3; exception `Error: Worker exceeded CPU time limit.` ×9.
   Affected routes included `/api/health`, `/api/status`, `/fa`, `/fa/roadmap` — i.e. not one heavy endpoint.
   Own sampling: 10 of 45 (22%), 10 of 50 (20%); during a burst of authenticated API tests most requests needed retries.
-- **Root cause (likely):** the Workers Free plan allows 10 ms CPU per request; Next.js (OpenNext) request handling plus
-  middleware (locale routing, per-request CSP nonce) is close to or above that on every request, so a share is killed.
-  Not yet profiled per route.
-- **Options:** (1) Workers Paid plan (USD 5/month; CPU limit 30 s by default) — owner decision, payment; (2) reduce
-  CPU per request (edge-cache static pages, lighter middleware) — engineering work, outcome uncertain on the Free plan.
+- **Root cause (measured):** the Workers Free plan allows 10 ms CPU per request. `src/lib/server/db.ts` built a new
+  `PrismaClient` for every request on Workers (a socket may not cross requests). Building one runs Prisma's query
+  compiler over the whole schema: measured on Node, constructor 27 ms + connect 9 ms + first query 18 ms of CPU, versus
+  1–2 ms for a query on an existing client. Every database route paid this on every request. Prerendered pages were
+  checked and are already served from the static-assets cache in production (`x-opennext-cache: HIT` on live `/fa/roadmap`).
+- **Fix (branch `claude/live-qa`, not deployed):** one `PrismaClient` per Worker instance over a request-scoped driver
+  adapter (`src/lib/server/db-adapter.ts`): each request still gets its own connection (opened on its first query,
+  reused by its later queries and transactions); only the compiled client is shared. Node is unchanged.
+- **Measured in workerd** (local `wrangler dev`, production build, CPU time of the workerd processes, 50 sequential
+  requests per route; each figure includes ~11 ms of local proxy/harness overhead, see `/api/health` which has no DB):
+
+  | Route | Before | After |
+  |---|---|---|
+  | `/api/health` (no DB) | 14.0 ms | 11.4 ms |
+  | `/api/health?ready=1` | 74.4 ms | 17.2 ms |
+  | `/api/projects` | 100.0 ms | 17.4 ms |
+  | `/api/governance` | 89.6 ms | 16.4 ms |
+  | `/fa`, `/fa/roadmap` (cached pages) | 21.2 / 18.2 ms | 16.6 / 16.0 ms |
+
+  Local CPU is not Cloudflare's CPU, so whether every request now fits in 10 ms on the Free plan is **not verified** until
+  deployed and re-sampled.
+- **Checks on the fix:** unit `tests/unit/db-adapter.test.ts` (one connection per request, reused; new request → new
+  connection; failed connect retried; dispose leaves request connections alone); real-database
+  `tests/integration/db-adapter.db.test.ts` (one client, one connection per request, interactive transaction commit and
+  rollback). In workerd with the fix: 30 concurrent `/api/health?ready=1` all 200; SIWS sign-in/out flow 15/16 (the one
+  failure is the local URI vs configured APP_URL, a local artifact); Phase G security script 23/23; no
+  "cross-request I/O" errors in the workerd log. Full vitest: 115 files, 632 passed, 1 skipped; tsc and eslint clean.
+- **Known limit:** Prisma batches `findUnique` calls made in the same tick on one client. Two requests in the same
+  instance could have such calls batched onto the first request's connection; both wait for the same result, so the
+  connection outlives the batch. Not observed in testing.
+- **Options if still over the limit after deploy:** Workers Paid plan (USD 5/month) — owner decision.
 - **Impact:** intermittent 503s on any page or API call, including sign-in and writes. Users see Cloudflare's error page.

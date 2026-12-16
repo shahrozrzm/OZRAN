@@ -2,14 +2,16 @@ import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { PrismaClient } from "@/generated/prisma/client";
+import { requestScopedAdapterFactory } from "./db-adapter";
 
 /**
  * Database client.
  *
  * Node (dev, Docker, VPS): one shared client and connection pool for the process.
  * Cloudflare Workers: a Worker may not reuse a socket opened by another request, so each request gets its own
- * client. Connections go through Hyperdrive (binding HYPERDRIVE) when it is configured, which keeps them pooled
- * near the database; otherwise DATABASE_URL is used directly.
+ * connection. The PrismaClient itself is shared by the Worker instance (see db-adapter.ts): building one per request
+ * cost more CPU than the Free plan's 10 ms limit. Connections go through Hyperdrive (binding HYPERDRIVE) when it is
+ * configured, which keeps them pooled near the database; otherwise DATABASE_URL is used directly.
  */
 export const onCloudflare = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 
@@ -27,15 +29,17 @@ function createClient() {
   return new PrismaClient({ adapter: new PrismaPg({ connectionString: connectionString() }) });
 }
 
-const perRequest = new WeakMap<object, PrismaClient>();
-function requestClient(): PrismaClient {
-  const { ctx } = getCloudflareContext();
-  let c = perRequest.get(ctx);
-  if (!c) {
-    c = createClient();
-    perRequest.set(ctx, c);
-  }
-  return c;
+let workerClient: PrismaClient | undefined;
+function cloudflareClient(): PrismaClient {
+  workerClient ??= new PrismaClient({
+    adapter: requestScopedAdapterFactory({
+      provider: "postgres",
+      adapterName: "@prisma/adapter-pg",
+      scope: () => getCloudflareContext().ctx,
+      open: () => new PrismaPg({ connectionString: connectionString() }).connect(),
+    }) as unknown as PrismaPg,
+  });
+  return workerClient;
 }
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
@@ -49,7 +53,7 @@ function nodeClient() {
 export const db: PrismaClient = onCloudflare
   ? new Proxy({} as PrismaClient, {
       get(_t, prop) {
-        const c = requestClient();
+        const c = cloudflareClient();
         const v = Reflect.get(c, prop, c);
         return typeof v === "function" ? v.bind(c) : v;
       },
