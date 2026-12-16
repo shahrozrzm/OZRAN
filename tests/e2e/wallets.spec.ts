@@ -16,14 +16,14 @@ test.describe("wallet picker", () => {
 
 test.describe("wallet picker on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", hasTouch: true });
-  test("offers to open OZRAN inside wallet apps", async ({ page }) => {
+  test("offers to open OZRAN inside wallet apps", async ({ page, baseURL }) => {
     await page.goto("/en");
     await page.getByRole("button", { name: /connect wallet/i }).first().click();
     const picker = page.getByTestId("wallet-picker");
     await expect(picker.getByTestId("open-in-wallet-primary")).toHaveAttribute("href", /^https:\/\/phantom\.app\/ul\/browse\//);
     await picker.getByTestId("more-wallets").click();
     await expect(picker.getByRole("link", { name: "Open in Trust Wallet" })).toHaveAttribute("href", /link\.trustwallet\.com\/open_url\?coin_id=501/);
-    await expect(picker.getByRole("link", { name: "Open in MetaMask" })).toHaveAttribute("href", /^https:\/\/metamask\.app\.link\/dapp\/localhost/);
+    await expect(picker.getByRole("link", { name: "Open in MetaMask" })).toHaveAttribute("href", `https://metamask.app.link/dapp/${new URL(baseURL!).host}/`);
   });
 });
 

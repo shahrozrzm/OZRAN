@@ -44,3 +44,26 @@ jobs:
             let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
               const j=s.slice(s.indexOf("{"));let o;try{o=JSON.parse(j)}catch{console.log("could not parse wrangler output");return}
               console.log(JSON.stringify({name:o.name,caching:o.caching??"(default: enabled, max_age 60s, stale_while_revalidate 15s)",origin_host:o.origin?.host},null,2))})'
+      # Read-only: listens to the live Worker for 100 s and prints ONLY aggregate outcomes (ok / exceededCpu /
+      # exceededMemory / exception ...) and exception names with short messages. No URLs, IPs, headers or bodies are
+      # printed (this repository is public). Used to diagnose intermittent Cloudflare error 1102.
+      - name: Worker outcomes (tail, aggregates only)
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+        run: |
+          name=$(node -e "const s=require('fs').readFileSync('wrangler.jsonc','utf8');console.log(/\"name\":\s*\"([^\"]+)\"/.exec(s)[1])")
+          timeout 100 npx wrangler tail "$name" --format json > /tmp/tail.jsonl 2>/dev/null || true
+          node -e '
+            const lines=require("fs").readFileSync("/tmp/tail.jsonl","utf8").split("\n").filter(Boolean);
+            const out={}, exc={}, kinds={};
+            for (const l of lines) { let e; try { e=JSON.parse(l) } catch { continue }
+              const kind = e.event?.cron ? "cron" : e.event?.request ? "fetch" : (e.event ? "other" : "unknown");
+              const k = `${kind}:${e.outcome}`; out[k]=(out[k]||0)+1;
+              for (const x of e.exceptions||[]) { const m=`${x.name}: ${String(x.message).replace(/https?:\/\/\S+/g,"<url>").replace(/[1-9A-HJ-NP-Za-km-z]{32,44}/g,"<addr>").slice(0,140)}`; exc[m]=(exc[m]||0)+1 }
+              if (e.event?.request) { const p=new URL(e.event.request.url).pathname.replace(/\/[^/]*\d[^/]*/g,"/:id").split("/").slice(0,4).join("/"); const kk=`${p} ${e.outcome}`; kinds[kk]=(kinds[kk]||0)+1 }
+            }
+            console.log("events:", lines.length); console.log("outcomes:", JSON.stringify(out,null,1));
+            console.log("by route prefix:", JSON.stringify(Object.fromEntries(Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,25)),null,1));
+            console.log("exceptions:", JSON.stringify(exc,null,1));'
