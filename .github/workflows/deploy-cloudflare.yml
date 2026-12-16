@@ -22,7 +22,7 @@ jobs:
     services:
       # Throwaway database for the build step only. Production uses Hyperdrive (wrangler.jsonc).
       postgres:
-        image: postgres:16
+        image: public.ecr.aws/docker/library/postgres:16 # official image via AWS mirror (Docker Hub rate-limits shared runners)
         env:
           POSTGRES_USER: ozran
           POSTGRES_PASSWORD: ozran

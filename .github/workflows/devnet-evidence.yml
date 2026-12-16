@@ -36,7 +36,7 @@ jobs:
       DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
     services:
       postgres:
-        image: postgres:16
+        image: public.ecr.aws/docker/library/postgres:16 # official image via AWS mirror (Docker Hub rate-limits shared runners)
         env:
           POSTGRES_USER: ozran
           POSTGRES_PASSWORD: ozran
