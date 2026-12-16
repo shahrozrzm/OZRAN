@@ -13,6 +13,7 @@
  *  - Sticky/fixed elements, cards inside cards and anything under `[data-no-reveal]` are skipped.
  */
 import { useEffect } from "react";
+import { PREFS_KEY } from "@/components/providers/preferences-provider";
 
 const PENDING = "rv-pending";
 const IN = "rv-in";
@@ -21,8 +22,14 @@ const STAGGER_MS = 60;
 const MAX_STAGGER_MS = 240;
 const SETTLE_MS = 750;
 
+/** Animations "off" (read from saved preferences too: on first load they reach <html> a moment later) or OS reduced motion. */
 function motionOff() {
-  return document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+  try {
+    return (JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") as { motion?: string }).motion === "off";
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -53,23 +60,26 @@ export function useScrollReveal() {
     const timers = new Set<ReturnType<typeof setTimeout>>();
     const pending = new Set<HTMLElement>();
 
+    /** Animate items in (staggered in reading order), or show them at once when `instant`. */
+    const reveal = (els: HTMLElement[], instant = false) => {
+      els.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      els.forEach((el, i) => {
+        if (!pending.delete(el)) return;
+        io.unobserve(el);
+        if (instant) { el.classList.replace(PENDING, DONE); return; }
+        el.style.transitionDelay = `${Math.min(i * STAGGER_MS, MAX_STAGGER_MS)}ms`;
+        el.classList.replace(PENDING, IN);
+        const t = setTimeout(() => {
+          timers.delete(t);
+          el.classList.replace(IN, DONE);
+          el.style.removeProperty("transition-delay");
+        }, SETTLE_MS + MAX_STAGGER_MS);
+        timers.add(t);
+      });
+    };
+
     const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
-        visible.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-        visible.forEach((el, i) => {
-          io.unobserve(el);
-          pending.delete(el);
-          el.style.transitionDelay = `${Math.min(i * STAGGER_MS, MAX_STAGGER_MS)}ms`;
-          el.classList.replace(PENDING, IN);
-          const t = setTimeout(() => {
-            timers.delete(t);
-            el.classList.replace(IN, DONE);
-            el.style.removeProperty("transition-delay");
-          }, SETTLE_MS + MAX_STAGGER_MS);
-          timers.add(t);
-        });
-      },
+      (entries) => reveal(entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement)),
       { rootMargin: "0px 0px -8% 0px", threshold: 0.01 },
     );
 
@@ -100,29 +110,33 @@ export function useScrollReveal() {
       });
     });
 
-    // A fast scroll or a jump (End key, anchor link) can carry items from below the screen to above
-    // it between two frames; the observer never sees them intersect. Show those at once.
+    // Backup to the observer, on every scroll of the page or of any scroll container: items that
+    // reached the screen animate in; items a fast scroll or a jump (End key, anchor link) carried
+    // past the screen show at once. Browsers differ in when observers fire; this does not depend on it.
     let scrollFrame = 0;
     const onScroll = () => {
       if (scrollFrame || !pending.size) return;
       scrollFrame = requestAnimationFrame(() => {
         scrollFrame = 0;
+        const fold = window.innerHeight;
+        const above: HTMLElement[] = [];
+        const onScreen: HTMLElement[] = [];
         for (const el of pending) {
-          if (!el.isConnected) { pending.delete(el); continue; }
-          if (el.getBoundingClientRect().bottom < 0) {
-            io.unobserve(el);
-            pending.delete(el);
-            el.classList.replace(PENDING, DONE);
-          }
+          if (!el.isConnected) { pending.delete(el); io.unobserve(el); continue; }
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0) above.push(el);
+          else if (r.top < fold * 0.92) onScreen.push(el);
         }
+        reveal(above, true);
+        reveal(onScreen);
       });
     };
 
     scan(document);
     mo.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("scroll", onScroll, { capture: true });
       cancelAnimationFrame(scrollFrame);
       mo.disconnect();
       io.disconnect();
