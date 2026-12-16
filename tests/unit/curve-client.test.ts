@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import { NATIVE_MINT } from "@solana/spl-token";
+import { NATIVE_MINT, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import {
-  CURVE_SIZE, CurveMathError, MIGRATE_COMPUTE_UNITS, buildBuy, buildCreateCurve, buildMigrate, curveErrorFrom, curvePda, curveSolVaultPda, decodeCurve,
+  CURVE_SIZE, CurveMathError, MIGRATE_COMPUTE_UNITS, buildBuy, buildCreateCurve, buildMigrate, canonicalPool, curveErrorFrom, curvePda, curveSolVaultPda, decodeCurve,
   decodeEvent, decodeTokenLock, deriveCurve, encodeCreateCurveArgs, encodeCreateLockArgs, graduationProgressBps, parseEventsFromLogs, quoteBuy, quoteSell,
-  requiredMigrationTokens, tokensForSol, validateCurveArgs, validateLockArgs, vestedAt, withSlippage, type CreateCurveArgs, type Reserves,
+  migrationPoolSigner, requiredMigrationTokens, tokensForSol, validateCurveArgs, validateLockArgs, vestedAt, withSlippage, type CreateCurveArgs, type Reserves,
 } from "@/lib/launchpad/curve";
 import { LAUNCHPAD_PROGRAM_ID } from "@/lib/launchpad/program";
-import { CPMM } from "@/lib/solana/cpmm";
+import { CPMM, cpmmLpMint, cpmmObservation } from "@/lib/solana/cpmm";
 
 // Written by programs/ozran-launchpad/tests/vectors.rs (WRITE_VECTORS=1); that test fails if the file goes stale.
 type Q = { op: "buy" | "sell"; r: string[]; amount: string; pf: number; cf: number; room?: string; out?: (string | boolean)[]; after?: string[]; err?: string };
@@ -168,6 +168,23 @@ describe("helpers", () => {
     expect(ixs[1].keys).toHaveLength(23);
     expect(ixs[1].keys[3].pubkey.equals(NATIVE_MINT)).toBe(true);
     expect(ixs[1].keys[4].pubkey.equals(curveSolVaultPda(c.address))).toBe(true);
+    expect(ixs[1].keys[13].pubkey.equals(canonicalPool(c))).toBe(true);
+    expect(ixs[1].keys[13].isSigner).toBe(false);
+  });
+  it("migrate uses a fresh, signing pool address when the canonical one is taken", () => {
+    const mint = Keypair.generate().publicKey;
+    const c = { address: curvePda(mint), mint, cpmmProgram: CPMM.devnet.programId, ammConfig: key(5), creator: key(1) };
+    expect(migrationPoolSigner(false)).toBeNull();
+    const fresh = migrationPoolSigner(true)!;
+    const [, ix] = buildMigrate({ payer: key(8), curve: c, pool: fresh.publicKey });
+    const pool = ix.keys[13];
+    expect(pool.pubkey.equals(fresh.publicKey) && pool.isSigner && pool.isWritable).toBe(true);
+    // LP mint, vaults and observation all follow the pool actually used.
+    expect(ix.keys[14].pubkey.equals(cpmmLpMint(fresh.publicKey, "devnet"))).toBe(true);
+    expect(ix.keys[8].pubkey.equals(getAssociatedTokenAddressSync(cpmmLpMint(fresh.publicKey, "devnet"), curveSolVaultPda(c.address), true))).toBe(true);
+    expect(ix.keys[18].pubkey.equals(cpmmObservation(fresh.publicKey, "devnet"))).toBe(true);
+    // Passing the canonical address itself asks for no extra signature.
+    expect(buildMigrate({ payer: key(8), curve: c, pool: canonicalPool(c) })[1].keys[13].isSigner).toBe(false);
   });
   it("progress, slippage and program errors", () => {
     expect(graduationProgressBps(1n, 4n)).toBe(2_500);

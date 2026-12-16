@@ -7,7 +7,7 @@
  * Status: the program is NOT independently audited. Curves follow the same Mainnet gate as fixed-price sales
  * (LAUNCHPAD_MAINNET_ENABLED, off by default).
  */
-import { ComputeBudgetProgram, PublicKey, SystemProgram, SYSVAR_RENT_PUBKEY, TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, SYSVAR_RENT_PUBKEY, TransactionInstruction } from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID, NATIVE_MINT, TOKEN_PROGRAM_ID,
   createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync,
@@ -374,10 +374,26 @@ export function buildSell(a: { trader: PublicKey; curve: Pick<CurveState, "addre
 /** Minimum output after slippage (bps), rounded down. */
 export const withSlippage = (amount: bigint, slippageBps: number) => (amount * (BPS - BigInt(slippageBps))) / BPS;
 
-export function migrationAccounts(c: Pick<CurveState, "address" | "mint" | "cpmmProgram" | "ammConfig">) {
-  const net: CpmmNetwork = c.cpmmProgram.equals(CPMM.mainnet.programId) ? "mainnet" : "devnet";
+type MigrateCurve = Pick<CurveState, "address" | "mint" | "cpmmProgram" | "ammConfig">;
+const cpmmNet = (c: Pick<CurveState, "cpmmProgram">): CpmmNetwork => (c.cpmmProgram.equals(CPMM.mainnet.programId) ? "mainnet" : "devnet");
+
+/** The canonical CPMM pool address for a curve (config + both mints). Anyone can open a pool there first. */
+export function canonicalPool(c: MigrateCurve) {
   const [m0, m1] = sortMints(c.mint, NATIVE_MINT);
-  const pool = cpmmPoolAddress(c.ammConfig, m0, m1, net);
+  return cpmmPoolAddress(c.ammConfig, m0, m1, cpmmNet(c));
+}
+
+/**
+ * Where the migration puts the pool: the canonical address while it is free (`null`: nothing extra to sign), or a fresh
+ * keypair that must sign the migration once someone else has opened a pool at the canonical address (the program and
+ * Raydium both accept that). `canonicalInUse` is whether an account exists at `canonicalPool(curve)`.
+ */
+export const migrationPoolSigner = (canonicalInUse: boolean) => (canonicalInUse ? Keypair.generate() : null);
+
+export function migrationAccounts(c: MigrateCurve, poolOverride?: PublicKey) {
+  const net = cpmmNet(c);
+  const [m0, m1] = sortMints(c.mint, NATIVE_MINT);
+  const pool = poolOverride ?? cpmmPoolAddress(c.ammConfig, m0, m1, net);
   const lpMint = cpmmLpMint(pool, net);
   const solVault = curveSolVaultPda(c.address);
   return {
@@ -390,10 +406,14 @@ export function migrationAccounts(c: Pick<CurveState, "address" | "mint" | "cpmm
   };
 }
 
-/** Permissionless: anyone (a user or the cron) may move a graduated curve into its Raydium CPMM pool. */
-export function buildMigrate(a: { payer: PublicKey; curve: Pick<CurveState, "address" | "mint" | "cpmmProgram" | "ammConfig" | "creator"> }) {
+/**
+ * Permissionless: anyone (a user or the cron) may move a graduated curve into its Raydium CPMM pool.
+ * `pool`: a fresh address (from `migrationPoolSigner`) when the canonical one is taken; that keypair must sign too.
+ */
+export function buildMigrate(a: { payer: PublicKey; curve: Pick<CurveState, "address" | "mint" | "cpmmProgram" | "ammConfig" | "creator">; pool?: PublicKey }) {
   const c = a.curve;
-  const x = migrationAccounts(c);
+  const x = migrationAccounts(c, a.pool);
+  const poolSigns = !!a.pool && !a.pool.equals(canonicalPool(c));
   return [
     ComputeBudgetProgram.setComputeUnitLimit({ units: MIGRATE_COMPUTE_UNITS }),
     new TransactionInstruction({
@@ -401,7 +421,7 @@ export function buildMigrate(a: { payer: PublicKey; curve: Pick<CurveState, "add
       keys: [
         m(a.payer, true, true), m(c.address, true), m(c.mint, true), m(NATIVE_MINT), m(x.solVault, true), m(curveTokenVaultPda(c.address), true),
         m(x.vaultTokenAta, true), m(x.vaultWsolAta, true), m(x.vaultLpAta, true), m(c.creator, true), m(c.cpmmProgram), m(c.ammConfig), m(x.authority),
-        m(x.pool, true), m(x.lpMint, true), m(x.vault0, true), m(x.vault1, true), m(x.createPoolFee, true), m(x.observation, true),
+        { pubkey: x.pool, isSigner: poolSigns, isWritable: true }, m(x.lpMint, true), m(x.vault0, true), m(x.vault1, true), m(x.createPoolFee, true), m(x.observation, true),
         m(TOKEN_PROGRAM_ID), m(ASSOCIATED_TOKEN_PROGRAM_ID), m(SystemProgram.programId), m(SYSVAR_RENT_PUBKEY),
       ],
       data: data(CURVE_IX.migrate),

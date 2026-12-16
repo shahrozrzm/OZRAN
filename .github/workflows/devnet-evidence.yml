@@ -20,7 +20,7 @@ on:
         type: choice
         options: [launchpad, curve, token, executor]
       parts:
-        description: "mode=curve only: parts to run (default A,B,lock; swap=<pool> swaps in an existing pool)"
+        description: "mode=curve only: parts to run (default A,B,lock; squat = pool taken first; swap=<pool> swaps in an existing pool)"
         required: false
         default: ""
         type: string

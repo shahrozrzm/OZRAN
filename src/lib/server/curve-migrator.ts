@@ -14,7 +14,7 @@ import { db } from "./db";
 import { rpc } from "./rpc";
 import { ingestSignature, readCurve, upsertCurve } from "./curves";
 import { raiseAlert } from "@/lib/ops/alerts";
-import { buildMigrate } from "@/lib/launchpad/curve";
+import { buildMigrate, canonicalPool, migrationPoolSigner } from "@/lib/launchpad/curve";
 import { LAUNCHPAD_MAINNET_ENABLED } from "@/lib/launchpad/program";
 import { MAX_AUTO_MIGRATION_ATTEMPTS, migrationBackoffMinutes, migrationDue, phaseAfterFailure, type CurvePhase } from "@/lib/launchpad/curve-phase";
 import type { NetworkId } from "@/lib/env";
@@ -38,10 +38,14 @@ export const crankAllowed = (network: NetworkId) => network === "devnet" || LAUN
 
 async function sendMigrate(network: NetworkId, key: Keypair, curve: { address: string; mint: string; creator: string; cpmmProgram: PublicKey; ammConfig: PublicKey }) {
   const { value } = await rpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>(network, "getLatestBlockhash", [{ commitment: "confirmed" }]);
+  const c = { address: new PublicKey(curve.address), mint: new PublicKey(curve.mint), creator: new PublicKey(curve.creator), cpmmProgram: curve.cpmmProgram, ammConfig: curve.ammConfig };
+  // Someone may have opened a pool at the canonical address first: then the pool goes at a fresh address that signs.
+  const taken = await rpc<{ value: unknown | null }>(network, "getAccountInfo", [canonicalPool(c).toBase58(), { encoding: "base64", dataSlice: { offset: 0, length: 0 }, commitment: "confirmed" }]);
+  const pool = migrationPoolSigner(taken.value != null);
   const tx = new Transaction({ feePayer: key.publicKey, blockhash: value.blockhash, lastValidBlockHeight: value.lastValidBlockHeight }).add(
-    ...buildMigrate({ payer: key.publicKey, curve: { address: new PublicKey(curve.address), mint: new PublicKey(curve.mint), creator: new PublicKey(curve.creator), cpmmProgram: curve.cpmmProgram, ammConfig: curve.ammConfig } }),
+    ...buildMigrate({ payer: key.publicKey, curve: c, pool: pool?.publicKey }),
   );
-  tx.sign(key);
+  tx.sign(key, ...(pool ? [pool] : []));
   const b64 = tx.serialize().toString("base64");
   const sim = await rpc<{ value: { err: unknown; logs: string[] | null } }>(network, "simulateTransaction", [b64, { encoding: "base64", commitment: "confirmed" }]);
   if (sim.value.err) throw new Error(`simulation failed: ${JSON.stringify(sim.value.err)} ${(sim.value.logs ?? []).slice(-3).join(" | ")}`.slice(0, 480));

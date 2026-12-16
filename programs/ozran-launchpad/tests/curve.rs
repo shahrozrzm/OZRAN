@@ -200,13 +200,19 @@ fn cu(limit: u32) -> Instruction {
     Instruction { program_id: pubkey!("ComputeBudget111111111111111111111111111111"), accounts: vec![], data }
 }
 
-fn migrate_ix(e: &Env, payer: &Pubkey) -> Instruction {
+fn canonical_pool(mint: &Pubkey) -> Pubkey {
+    let (m0, m1) = if mint.to_bytes() < WSOL.to_bytes() { (*mint, WSOL) } else { (WSOL, *mint) };
+    cpda(&[b"pool", CPMM_CONFIG.as_ref(), m0.as_ref(), m1.as_ref()])
+}
+fn migrate_ix(e: &Env, payer: &Pubkey) -> Instruction { migrate_ix_at(e, payer, &canonical_pool(&e.mint), false) }
+/// Migration into a given pool address: the canonical PDA, or a fresh keypair that signs the transaction.
+fn migrate_ix_at(e: &Env, payer: &Pubkey, pool: &Pubkey, pool_signs: bool) -> Instruction {
     let k = keys(&e.mint);
     let m = e.mint;
     let (m0, m1) = if m.to_bytes() < WSOL.to_bytes() { (m, WSOL) } else { (WSOL, m) };
-    let pool = cpda(&[b"pool", CPMM_CONFIG.as_ref(), m0.as_ref(), m1.as_ref()]);
+    let pool = *pool;
     let lp = cpda(&[b"pool_lp_mint", pool.as_ref()]);
-    Instruction {
+    let mut ix = Instruction {
         program_id: ID,
         accounts: acc::Migrate {
             payer: *payer, curve: k.curve, mint: m, wsol_mint: WSOL, sol_vault: k.sol_vault, token_vault: k.token_vault,
@@ -218,6 +224,33 @@ fn migrate_ix(e: &Env, payer: &Pubkey) -> Instruction {
             associated_token_program: spl_associated_token_account::ID, system_program: system_program::ID, rent: sysvar::rent::ID,
         }.to_account_metas(None),
         data: ix::Migrate {}.data(),
+    };
+    if pool_signs { ix.accounts.iter_mut().filter(|a| a.pubkey == pool).for_each(|a| a.is_signer = true); }
+    ix
+}
+
+/// Raydium CPMM `initialize` sent directly by someone (not through the launchpad), for the pool-squatting tests.
+fn cpmm_initialize_ix(creator: &Pubkey, mint: &Pubkey, pool: &Pubkey, pool_signs: bool, token_amount: u64, sol_amount: u64) -> Instruction {
+    let (m0, m1) = if mint.to_bytes() < WSOL.to_bytes() { (*mint, WSOL) } else { (WSOL, *mint) };
+    let (a0, a1) = if m0 == *mint { (token_amount, sol_amount) } else { (sol_amount, token_amount) };
+    let lp = cpda(&[b"pool_lp_mint", pool.as_ref()]);
+    let mut data = vec![175u8, 175, 109, 31, 13, 152, 155, 237];
+    data.extend_from_slice(&a0.to_le_bytes());
+    data.extend_from_slice(&a1.to_le_bytes());
+    data.extend_from_slice(&0u64.to_le_bytes());
+    use solana_sdk::instruction::AccountMeta as M;
+    Instruction {
+        program_id: CPMM,
+        accounts: vec![
+            M::new(*creator, true), M::new_readonly(CPMM_CONFIG, false), M::new_readonly(cpda(&[b"vault_and_lp_mint_auth_seed"]), false),
+            M::new(*pool, pool_signs), M::new_readonly(m0, false), M::new_readonly(m1, false), M::new(lp, false),
+            M::new(ata(creator, &m0), false), M::new(ata(creator, &m1), false), M::new(ata(creator, &lp), false),
+            M::new(cpda(&[b"pool_vault", pool.as_ref(), m0.as_ref()]), false), M::new(cpda(&[b"pool_vault", pool.as_ref(), m1.as_ref()]), false),
+            M::new(CPMM_FEE, false), M::new(cpda(&[b"observation", pool.as_ref()]), false),
+            M::new_readonly(spl_token::ID, false), M::new_readonly(spl_token::ID, false), M::new_readonly(spl_token::ID, false),
+            M::new_readonly(spl_associated_token_account::ID, false), M::new_readonly(system_program::ID, false), M::new_readonly(sysvar::rent::ID, false),
+        ],
+        data,
     }
 }
 
@@ -412,6 +445,85 @@ async fn graduates_and_migrates_into_a_real_cpmm_pool_with_lp_burned() {
     // Exactly once.
     next_slot(&mut ctx).await;
     assert_eq!(code(send(&mut ctx, &[migrate_ix(&e, &anyone.pubkey())], &[&anyone]).await), ours(E::AlreadyMigrated));
+}
+
+/// Anyone holding a few curve tokens can create the canonical CPMM pool (config + both mints) before graduation.
+/// Raydium then refuses a second pool at that address, so migration must be able to use a fresh pool address instead,
+/// or the graduated curve (no more trading) would hold its SOL and tokens for ever.
+#[tokio::test]
+async fn a_pool_created_first_by_someone_else_does_not_block_migration() {
+    if !cpmm_ready() { return; }
+    let mut ctx = start(true).await;
+    let e = env(&mut ctx).await;
+    send(&mut ctx, &[create_ix(&e, &e.mint, args(), CPMM)], &[&e.creator]).await.unwrap();
+    let k = keys(&e.mint);
+    // The squatter buys a little, wraps some SOL and opens the canonical pool themselves.
+    let squatter = funded(&mut ctx, 3 * SOL).await;
+    send(&mut ctx, &[buy_ix(&e, &squatter.pubkey(), SOL / 10, 0)], &[&squatter]).await.unwrap();
+    let s = squatter.pubkey();
+    let wsol = ata(&s, &WSOL);
+    send(&mut ctx, &[
+        create_ata(&s, &s, &WSOL),
+        system_instruction::transfer(&s, &wsol, SOL / 100),
+        spl_token::instruction::sync_native(&spl_token::ID, &wsol).unwrap(),
+    ], &[&squatter]).await.unwrap();
+    let canonical = canonical_pool(&e.mint);
+    send(&mut ctx, &[cu(600_000), cpmm_initialize_ix(&s, &e.mint, &canonical, false, TOK, SOL / 100)], &[&squatter]).await.unwrap();
+    assert!(ctx.banks_client.get_account(canonical).await.unwrap().is_some(), "canonical pool now exists");
+
+    graduate(&mut ctx, &e).await;
+    let anyone = funded(&mut ctx, SOL).await;
+    // The canonical address is taken: Raydium refuses it.
+    assert!(send(&mut ctx, &[cu(600_000), migrate_ix(&e, &anyone.pubkey())], &[&anyone]).await.is_err());
+    // A fresh address that did not sign is refused by the launchpad itself.
+    let fresh = Keypair::new();
+    next_slot(&mut ctx).await;
+    assert_eq!(
+        code(send(&mut ctx, &[cu(600_000), migrate_ix_at(&e, &anyone.pubkey(), &fresh.pubkey(), false)], &[&anyone]).await),
+        ours(E::WrongPoolAccounts),
+    );
+    // Signed by its keypair, the fresh address works and the curve records it.
+    next_slot(&mut ctx).await;
+    send(&mut ctx, &[cu(600_000), migrate_ix_at(&e, &anyone.pubkey(), &fresh.pubkey(), true)], &[&anyone, &fresh]).await.unwrap();
+    let c: Curve = fetch(&mut ctx, &k.curve).await;
+    assert_eq!(c.status, CurveStatus::Migrated);
+    assert_eq!(c.pool, fresh.pubkey());
+    assert_eq!(c.lp_mint, cpda(&[b"pool_lp_mint", fresh.pubkey().as_ref()]));
+    assert_eq!(tokens(&mut ctx, &cpda(&[b"pool_vault", c.pool.as_ref(), WSOL.as_ref()])).await, c.pool_sol, "the new pool holds the SOL");
+    assert_eq!(tokens(&mut ctx, &cpda(&[b"pool_vault", c.pool.as_ref(), e.mint.as_ref()])).await, c.pool_tokens, "and the tokens");
+    assert_eq!(tokens(&mut ctx, &k.token_vault).await, 0);
+}
+
+/// Tokens sent to the SOL vault's token account before migration would leave it with a balance it cannot close.
+#[tokio::test]
+async fn tokens_sent_to_the_migration_account_first_do_not_block_migration() {
+    if !cpmm_ready() { return; }
+    let mut ctx = start(true).await;
+    let e = env(&mut ctx).await;
+    send(&mut ctx, &[create_ix(&e, &e.mint, args(), CPMM)], &[&e.creator]).await.unwrap();
+    let k = keys(&e.mint);
+    let griefer = funded(&mut ctx, 2 * SOL).await;
+    send(&mut ctx, &[buy_ix(&e, &griefer.pubkey(), SOL / 10, 0)], &[&griefer]).await.unwrap();
+    let g = griefer.pubkey();
+    let target = ata(&k.sol_vault, &e.mint);
+    send(&mut ctx, &[
+        create_ata(&g, &k.sol_vault, &e.mint),
+        spl_token::instruction::transfer(&spl_token::ID, &ata(&g, &e.mint), &target, &g, &[], 7).unwrap(),
+    ], &[&griefer]).await.unwrap();
+    assert_eq!(tokens(&mut ctx, &target).await, 7);
+
+    graduate(&mut ctx, &e).await;
+    let before: Curve = fetch(&mut ctx, &k.curve).await;
+    let supply0 = supply(&mut ctx, &e.mint).await;
+    let anyone = funded(&mut ctx, SOL).await;
+    send(&mut ctx, &[cu(600_000), migrate_ix(&e, &anyone.pubkey())], &[&anyone]).await.unwrap();
+    let c: Curve = fetch(&mut ctx, &k.curve).await;
+    assert_eq!(c.status, CurveStatus::Migrated);
+    assert_eq!(c.pool_tokens, cm::pool_tokens(before.vs, before.vt, before.real_sol, RESERVE).unwrap(), "the gift does not change the pool");
+    // The 7 extra tokens were burned with the rest (and counted), and the helper account is closed.
+    assert_eq!(c.burned_tokens, before.real_token + (before.migration_tokens - c.pool_tokens) + 7);
+    assert_eq!(supply(&mut ctx, &e.mint).await, supply0 - c.burned_tokens);
+    assert!(ctx.banks_client.get_account(target).await.unwrap().is_none());
 }
 
 #[tokio::test]

@@ -11,24 +11,27 @@
  * Curve B (LP locked 1 day): graduate → migrate → LP held by the program → withdrawal refused (still locked; and from
  *   a wallet that is not the creator).
  * Lock: tranche vesting to a beneficiary → claim by someone else refused → first tranche claimed → second refused.
+ * Squat (part "squat", not run by default): a holder opens the curve's canonical Raydium pool first and sends a few tokens
+ *   to the migration helper account → graduate → migration at the canonical address fails → migration into a fresh,
+ *   signing pool address succeeds, the extra tokens are burned, and the new pool trades.
  *
  * The deployer is the creator. A throwaway BUYER, MIGRATOR and TREASURY are made here and never stored; leftover SOL
  * goes back to the deployer at the end. Costs about 0.7 Devnet SOL (pool fees, the SOL that goes into the two pools,
  * account rent).
- * Usage: npx tsx scripts/curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile> [parts: A,B,lock,swap=<pool>]
+ * Usage: npx tsx scripts/curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile> [parts: A,B,lock,squat,swap=<pool>]
  */
 import { readFileSync } from "node:fs";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
 import {
   AuthorityType, MINT_SIZE, NATIVE_MINT, TOKEN_PROGRAM_ID, createAssociatedTokenAccountIdempotentInstruction, createInitializeMint2Instruction, createMintToInstruction,
-  createSetAuthorityInstruction, getAssociatedTokenAddressSync,
+  createSetAuthorityInstruction, createTransferInstruction, getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import {
-  buildBuy, buildClaimLock, buildCreateCurve, buildCreateLock, buildMigrate, buildSell, buildWithdrawLp, curveReserves, curveSolVaultPda, decodeCurve, decodeTokenLock,
-  deriveCurve, migrationAccounts, poolTokens, quoteBuy, quoteSell, validateCurveArgs, withSlippage, type CreateCurveArgs, type CurveState,
+  buildBuy, buildClaimLock, buildCreateCurve, buildCreateLock, buildMigrate, buildSell, buildWithdrawLp, canonicalPool, curveReserves, curveSolVaultPda, decodeCurve,
+  decodeTokenLock, deriveCurve, migrationAccounts, migrationPoolSigner, poolTokens, quoteBuy, quoteSell, validateCurveArgs, withSlippage, type CreateCurveArgs, type CurveState,
 } from "../src/lib/launchpad/curve";
 import { LAUNCHPAD_PROGRAM_ID } from "../src/lib/launchpad/program";
-import { buildSwapIxs, cpmmConfigAddress, decodePool, loadPoolState, quoteExactIn } from "../src/lib/solana/cpmm";
+import { buildCreatePoolIxs, buildSwapIxs, cpmmConfigAddress, decodePool, loadConfig, loadPoolState, quoteExactIn } from "../src/lib/solana/cpmm";
 
 const [rpc, keyFile, partsArg] = process.argv.slice(2);
 // Which parts to run (default: all). "swap=<pool>" only swaps in an existing pool (e.g. one made by an earlier run).
@@ -74,7 +77,8 @@ async function main() {
   const balance = async (owner: PublicKey, mint: PublicKey) => BigInt((await c.getTokenAccountBalance(getAssociatedTokenAddressSync(mint, owner, true)).catch(() => ({ value: { amount: "0" } }))).value.amount);
 
   await step("fund throwaway buyer, migrator and treasury", [
-    SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: buyer.publicKey, lamports: 150_000_000 }),
+    // The squat part also pays Raydium's pool-creation fee for the squatter's pool.
+    SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: buyer.publicKey, lamports: 150_000_000 + (want("squat") ? 350_000_000 : 0) }),
     SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: migrator.publicKey, lamports: 20_000_000 }),
     // A fee recipient must already hold its rent-exempt minimum: a fee smaller than that cannot open a new account.
     SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: treasury.publicKey, lamports: 1_000_000 }),
@@ -207,6 +211,46 @@ async function main() {
   check("B: creator's early withdrawal refused", await refused("early LP withdrawal", buildWithdrawLp({ creator: creator.publicKey, curve: B }), [creator], "StillLocked"));
   check("B: withdrawal by another wallet refused", await refused("LP withdrawal by a stranger", buildWithdrawLp({ creator: buyer.publicKey, curve: B }), [buyer], "Unauthorized"));
   await swapIn(B.pool, "B");
+  }
+
+  if (want("squat")) {
+  // ------------------------------------------------------------------ Curve S
+  console.log("\n## Curve S — someone opens the canonical pool first; migration still works at a fresh address\n");
+  const mintS = await newToken("S");
+  const sc = buildCreateCurve({ creator: creator.publicKey, mint: mintS, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: argsFor(await slot(), {}) });
+  await step("S: create curve", sc.ixs, [creator]);
+  let S = await readCurve(sc.curve);
+  console.log(`      curve ${addr(sc.curve)}`);
+  await step("S: buyer buys 0.02 SOL", buildBuy({ trader: buyer.publicKey, curve: S, maxSol: 20_000_000n, minTokensOut: 0n }), [buyer]);
+  const cfg = await loadConfig(c, 0, "devnet");
+  if (!cfg) throw new Error("CPMM config 0 not readable");
+  const squat = buildCreatePoolIxs({ owner: buyer.publicKey, config: cfg, tokenMint: mintS, tokenProgram: TOKEN_PROGRAM_ID, solAmount: 10_000_000n, tokenAmount: TOK });
+  check("S: the squatter's pool is the curve's canonical pool address", squat.pool.equals(canonicalPool(S)));
+  await step("S: buyer opens the canonical Raydium pool first (0.01 SOL + 1 token)", squat.ixs, [buyer]);
+  const solVaultS = curveSolVaultPda(sc.curve);
+  const helper = getAssociatedTokenAddressSync(mintS, solVaultS, true);
+  await step("S: buyer sends 7 base units to the migration helper token account", [
+    createAssociatedTokenAccountIdempotentInstruction(buyer.publicKey, helper, solVaultS, mintS),
+    createTransferInstruction(getAssociatedTokenAddressSync(mintS, buyer.publicKey), helper, buyer.publicKey, 7n),
+  ], [buyer]);
+  await step("S: creator buys to the threshold", buildBuy({ trader: creator.publicKey, curve: S, maxSol: 500_000_000n, minTokensOut: 0n }), [creator]);
+  S = await readCurve(sc.curve);
+  check("S: graduated", S.status === "graduated");
+  let canonicalFailed = false;
+  try { await sendAndConfirmTransaction(c, new Transaction().add(...buildMigrate({ payer: migrator.publicKey, curve: S })), [migrator], { commitment: "confirmed" }); }
+  catch { canonicalFailed = true; }
+  check("S: migration into the taken canonical address fails (simulation; nothing sent)", canonicalFailed);
+  const fresh = migrationPoolSigner(!!(await c.getAccountInfo(canonicalPool(S), "confirmed")));
+  check("S: the client picks a fresh pool address", fresh != null);
+  const supplyS = BigInt((await c.getTokenSupply(mintS)).value.amount);
+  await step("S: a third wallet migrates into a fresh pool address (signed by its new keypair)", buildMigrate({ payer: migrator.publicKey, curve: S, pool: fresh!.publicKey }), [migrator, fresh!]);
+  const Sm = await readCurve(sc.curve);
+  console.log(`      pool ${addr(Sm.pool)}`);
+  check("S: migrated into the fresh pool", Sm.status === "migrated" && Sm.pool.equals(fresh!.publicKey));
+  check("S: the 7 extra tokens were burned with the rest", Sm.burnedTokens === S.realToken + (S.migrationTokens - Sm.poolTokens) + 7n
+    && BigInt((await c.getTokenSupply(mintS)).value.amount) === supplyS - Sm.burnedTokens);
+  check("S: the helper token account is closed", (await c.getAccountInfo(helper, "confirmed")) === null);
+  await swapIn(Sm.pool, "S");
   }
 
   if (want("lock")) {

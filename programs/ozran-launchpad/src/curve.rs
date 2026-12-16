@@ -420,9 +420,15 @@ pub fn migrate_handler(ctx: Context<Migrate>) -> Result<()> {
     let cpmm = curve.cpmm_program;
     // Pool accounts are PDAs of the CPMM program; derive them here so the recorded pool is the real one.
     let (m0, m1) = if mint_key.to_bytes() < wsol.to_bytes() { (mint_key, wsol) } else { (wsol, mint_key) };
-    let pool = Pubkey::find_program_address(&[b"pool", curve.amm_config.as_ref(), m0.as_ref(), m1.as_ref()], &cpmm).0;
+    // The pool goes at the canonical CPMM address (config + both mints) when it is free. Anyone holding a few curve
+    // tokens can open a pool there first, and Raydium then refuses a second one at that address; so, as Raydium itself
+    // allows, a fresh address whose keypair signs this transaction is accepted instead. Either way the CPMM program
+    // creates the pool in the call below, funded only by this migration (it refuses an address already in use).
+    let canonical_pool = Pubkey::find_program_address(&[b"pool", curve.amm_config.as_ref(), m0.as_ref(), m1.as_ref()], &cpmm).0;
+    let pool = a.pool_state.key();
+    let pool_signs = a.pool_state.is_signer;
+    require!(pool == canonical_pool || pool_signs, CurveError::WrongPoolAccounts);
     let lp_mint = Pubkey::find_program_address(&[b"pool_lp_mint", pool.as_ref()], &cpmm).0;
-    require_keys_eq!(a.pool_state.key(), pool, CurveError::WrongPoolAccounts);
     require_keys_eq!(a.lp_mint.key(), lp_mint, CurveError::WrongPoolAccounts);
     require_keys_eq!(a.cpmm_authority.key(), Pubkey::find_program_address(&[b"vault_and_lp_mint_auth_seed"], &cpmm).0, CurveError::WrongPoolAccounts);
     require_keys_eq!(a.token_0_vault.key(), Pubkey::find_program_address(&[b"pool_vault", pool.as_ref(), m0.as_ref()], &cpmm).0, CurveError::WrongPoolAccounts);
@@ -491,7 +497,7 @@ pub fn migrate_handler(ctx: Context<Migrate>) -> Result<()> {
     ];
     let metas = vec![
         AccountMeta::new(vault_key, true), AccountMeta::new_readonly(a.amm_config.key(), false), AccountMeta::new_readonly(a.cpmm_authority.key(), false),
-        AccountMeta::new(pool, false), AccountMeta::new_readonly(m0, false), AccountMeta::new_readonly(m1, false), AccountMeta::new(lp_mint, false),
+        AccountMeta::new(pool, pool_signs), AccountMeta::new_readonly(m0, false), AccountMeta::new_readonly(m1, false), AccountMeta::new(lp_mint, false),
         AccountMeta::new(infos[7].key(), false), AccountMeta::new(infos[8].key(), false), AccountMeta::new(a.vault_lp_ata.key(), false),
         AccountMeta::new(a.token_0_vault.key(), false), AccountMeta::new(a.token_1_vault.key(), false), AccountMeta::new(a.create_pool_fee.key(), false),
         AccountMeta::new(a.observation_state.key(), false), AccountMeta::new_readonly(token::ID, false), AccountMeta::new_readonly(token::ID, false),
@@ -501,6 +507,7 @@ pub fn migrate_handler(ctx: Context<Migrate>) -> Result<()> {
     let mut cpi_infos = infos.clone();
     cpi_infos.push(a.cpmm_program.to_account_info());
     invoke_signed(&Instruction { program_id: cpmm, accounts: metas, data }, &cpi_infos, &[vault_seeds])?;
+    require_keys_eq!(*a.pool_state.owner, cpmm, CurveError::WrongPoolAccounts);
 
     // 5. LP tokens: burn them for good, or keep them here until the lock ends.
     let lp_amount = {
@@ -514,7 +521,18 @@ pub fn migrate_handler(ctx: Context<Migrate>) -> Result<()> {
             mint: a.lp_mint.to_account_info(), from: a.vault_lp_ata.to_account_info(), authority: sol_vault.clone(),
         }, &[vault_seeds]), lp_amount)?;
     }
-    // 6. Give the now-empty helper accounts' rent and what is left of the reserve to the creator.
+    // 6. Tokens anyone sent to the helper token account beforehand would stop it from closing: burn them with the rest.
+    let extra = {
+        let d = a.vault_token_ata.try_borrow_data()?;
+        spl_token::state::Account::unpack(&d)?.amount
+    };
+    if extra > 0 {
+        token::burn(CpiContext::new_with_signer(token_prog.clone(), Burn {
+            mint: a.mint.to_account_info(), from: a.vault_token_ata.to_account_info(), authority: sol_vault.clone(),
+        }, &[vault_seeds]), extra)?;
+    }
+    let burn_amount = burn_amount.checked_add(extra).ok_or(CurveError::CurveMath)?;
+    // 7. Give the now-empty helper accounts' rent and what is left of the reserve to the creator.
     for ata in [&a.vault_token_ata, &a.vault_wsol_ata] {
         token::close_account(CpiContext::new_with_signer(token_prog.clone(), CloseAccount {
             account: ata.to_account_info(), destination: a.creator.to_account_info(), authority: sol_vault.clone(),
@@ -654,7 +672,7 @@ pub struct Migrate<'info> {
     pub amm_config: UncheckedAccount<'info>,
     /// CHECK: CPMM PDA, checked in the handler.
     pub cpmm_authority: UncheckedAccount<'info>,
-    /// CHECK: CPMM pool PDA, checked in the handler; created by the CPMM program.
+    /// CHECK: the canonical CPMM pool PDA, or a fresh address that signs (checked in the handler); created by the CPMM program.
     #[account(mut)]
     pub pool_state: UncheckedAccount<'info>,
     /// CHECK: CPMM LP mint PDA, checked in the handler.

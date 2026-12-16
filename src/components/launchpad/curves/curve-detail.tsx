@@ -16,7 +16,7 @@ import { api } from "@/lib/client/api";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber, fromBaseUnits, shortAddress } from "@/lib/utils";
-import { buildMigrate, buildWithdrawLp, curveSolVaultPda, parseCurveJson, spotPrice, vestedAt } from "@/lib/launchpad/curve";
+import { buildMigrate, buildWithdrawLp, canonicalPool, curveSolVaultPda, migrationPoolSigner, parseCurveJson, spotPrice, vestedAt } from "@/lib/launchpad/curve";
 import { compareVesting } from "@/lib/launchpad/vesting-check";
 import { TradePanel } from "./trade-panel";
 import { CurveAnalytics } from "./curve-analytics";
@@ -169,10 +169,12 @@ function MigrationCard({ data, autoMigration, onDone, now }: { data: DetailRes; 
     if (!wallet.publicKey) return;
     setBusy(true);
     try {
+      // Someone may have opened a pool at the canonical address first: then the pool goes at a fresh address that signs.
+      const pool = kind === "migrate" ? migrationPoolSigner(!!(await connection.getAccountInfo(canonicalPool(chain), "confirmed"))) : null;
       const ixs = kind === "migrate"
-        ? buildMigrate({ payer: wallet.publicKey, curve: chain })
+        ? buildMigrate({ payer: wallet.publicKey, curve: chain, pool: pool?.publicKey })
         : buildWithdrawLp({ creator: wallet.publicKey, curve: { address: chain.address, lpMint: new PublicKey(c.lpMint!) } });
-      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
+      const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs, pool ? [pool] : []);
       await confirmOrThrow(connection, signature, lastValidBlockHeight);
       const path = kind === "migrate" ? "migrate" : "sync";
       await api(`/api/launchpad/curves/${c.address}/${path}`, { method: "POST", json: { network, signature } }).catch(() => {});
