@@ -148,15 +148,38 @@ export async function ingestSignature(network: NetworkId, signature: string, opt
   return events;
 }
 
-/** Catches up one curve: every new signature since the last one processed, oldest first (at most `limit`). */
+const SIG_PAGE = 1000;
+const MAX_SIG_PAGES = 10;
+
+/**
+ * Catches up one curve: every new signature since the last one processed, oldest first, at most `limit` per call.
+ * The RPC returns newest first, so the pending range is paged back to the last processed signature (or to the start
+ * of the history) before anything is ingested; a backlog larger than `limit` then catches up over the next runs
+ * instead of skipping the older trades.
+ */
 export async function syncCurve(network: NetworkId, row: { id: string; address: string; lastSignature: string | null }, limit = 50) {
-  const sigs = await rpc<{ signature: string; err: unknown }[]>(network, "getSignaturesForAddress", [row.address, { limit, commitment: "confirmed", ...(row.lastSignature ? { until: row.lastSignature } : {}) }]);
-  for (const sig of [...sigs].reverse()) {
+  type Sig = { signature: string; err: unknown };
+  const pending: Sig[] = []; // newest first
+  let before: string | undefined;
+  for (let page = 0; ; page++) {
+    const sigs = await rpc<Sig[]>(network, "getSignaturesForAddress", [row.address, {
+      limit: SIG_PAGE, commitment: "confirmed", ...(before ? { before } : {}), ...(row.lastSignature ? { until: row.lastSignature } : {}),
+    }]);
+    pending.push(...sigs);
+    if (sigs.length < SIG_PAGE) break;
+    if (page + 1 >= MAX_SIG_PAGES) {
+      console.warn(`[curves] ${row.address}: more than ${SIG_PAGE * MAX_SIG_PAGES} pending signatures; older ones are not indexed`);
+      break;
+    }
+    before = sigs[sigs.length - 1].signature;
+  }
+  const batch = pending.reverse().slice(0, limit); // oldest first
+  for (const sig of batch) {
     if (!sig.err) await ingestSignature(network, sig.signature);
   }
-  if (sigs.length) await db.bondingCurve.update({ where: { id: row.id }, data: { lastSignature: sigs[0].signature } });
+  if (batch.length) await db.bondingCurve.update({ where: { id: row.id }, data: { lastSignature: batch[batch.length - 1].signature } });
   await refreshCurve(network, row.address);
-  return sigs.length;
+  return batch.length;
 }
 
 type ProgramAcc = { pubkey: string; account: RawAcc };
