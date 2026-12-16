@@ -7,6 +7,7 @@ import { bootstrapAdmin, createSession, getSession, recordFailedLogin } from "@/
 import { createUser } from "@/lib/server/users";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
+import { sanitizeNext } from "@/lib/auth/redirect";
 
 const Stored = z.object({ state: z.string(), verifier: z.string(), mode: z.enum(["login", "link"]), next: z.string() });
 const UserInfo = z.object({
@@ -79,6 +80,11 @@ export async function GET(req: NextRequest) {
       userId = account.userId;
     } else {
       const byEmail = await db.user.findUnique({ where: { email: info.email.toLowerCase() } });
+      // A suspended or deleted account is not signed in (nor given a Google link) by matching its email either.
+      if (byEmail && (byEmail.status === "SUSPENDED" || byEmail.status === "DELETED")) {
+        await recordFailedLogin("google", info.email, "account_suspended");
+        return back("suspended");
+      }
       const user = byEmail ?? (await createUser({ email: info.email, displayName: info.name, avatarUrl: info.picture, emailVerified: new Date() }));
       await db.account.create({ data: { userId: user.id, provider: "google", providerAccountId: info.sub, email: info.email } });
       userId = user.id;
@@ -87,7 +93,8 @@ export async function GET(req: NextRequest) {
     await bootstrapAdmin(userId, { email: info.email });
     await createSession(userId, "google");
     await audit({ action: "auth.login", category: "auth", actorId: userId, meta: { method: "google" } });
-    return NextResponse.redirect(new URL(parsed.data.next, env.appUrl));
+    // Checked again here: the cookie is ours, but the redirect target must never depend on that alone.
+    return NextResponse.redirect(new URL(sanitizeNext(parsed.data.next), env.appUrl));
   } catch (e) {
     console.error("[google] callback failed", e);
     await recordFailedLogin("google", null, "exchange_failed");
