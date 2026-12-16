@@ -5,7 +5,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
-| BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | FIXED on branch `claude/live-qa` (3b3c02d), **not deployed** (awaiting owner approval) |
+| BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
 | BUG-002 | Critical (availability) | Hosting | ~15–25% of live requests fail with Cloudflare error 1102 (CPU limit) | OPEN — needs owner decision (paid plan) or CPU reduction work |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
@@ -27,6 +27,11 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 - **Regression tests:** `tests/unit/rpc-failover.test.ts` (fetch that rejects `"error"` like Workers; 3xx fails over
   without following) and `tests/unit/workers-compat.test.ts` (no `redirect: "error"` anywhere in `src/` or `worker.ts`).
   All three fail on the old code and pass on the fix.
+- **Deployed and verified (2026-12-16 ~22:30 UTC):** owner approved; commit 1f0e296 deployed (run 49919936771). The new
+  post-deploy smoke test passed on attempt 1 (live build `1f0e2968ff5a`, database and Devnet RPC operational). Live
+  `/api/status` 3×: `rpcDevnet` and `rpcMainnet` operational. A real server-RPC feature, the live token scanner, returned
+  the Devnet Token-2022 mint `4fh5QvMj…` with supply 1000000500, mint/freeze authority null, immutable metadata and
+  creation signature `2evFuFeb…` — matching the chain.
 - **Prevention:** deploy workflow now runs a post-deploy smoke test against the live Worker (build id, database and
   Devnet RPC state from `/api/status`). Takes effect once merged.
 
