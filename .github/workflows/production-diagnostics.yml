@@ -56,13 +56,16 @@ jobs:
           name=$(node -e "const s=require('fs').readFileSync('wrangler.jsonc','utf8');console.log(/\"name\":\s*\"([^\"]+)\"/.exec(s)[1])")
           timeout 100 npx wrangler tail "$name" --format json > /tmp/tail.jsonl 2>/dev/null || true
           node -e '
-            const lines=require("fs").readFileSync("/tmp/tail.jsonl","utf8").split("\n").filter(Boolean);
+            // wrangler prints pretty (multi-line) JSON objects back to back: split them by brace depth.
+            const src=require("fs").readFileSync("/tmp/tail.jsonl","utf8"); const lines=[]; let d=0,st=-1,str=false,esc=false;
+            for (let i=0;i<src.length;i++){const c=src[i]; if(str){ if(esc)esc=false; else if(c==="\\")esc=true; else if(c==="\"")str=false; continue }
+              if(c==="\""){str=true;continue} if(c==="{"){if(d===0)st=i;d++} else if(c==="}"){d--; if(d===0&&st>=0){lines.push(src.slice(st,i+1));st=-1}}}
             const out={}, exc={}, kinds={};
             for (const l of lines) { let e; try { e=JSON.parse(l) } catch { continue }
               const kind = e.event?.cron ? "cron" : e.event?.request ? "fetch" : (e.event ? "other" : "unknown");
               const k = `${kind}:${e.outcome}`; out[k]=(out[k]||0)+1;
               for (const x of e.exceptions||[]) { const m=`${x.name}: ${String(x.message).replace(/https?:\/\/\S+/g,"<url>").replace(/[1-9A-HJ-NP-Za-km-z]{32,44}/g,"<addr>").slice(0,140)}`; exc[m]=(exc[m]||0)+1 }
-              if (e.event?.request) { const p=new URL(e.event.request.url).pathname.replace(/\/[^/]*\d[^/]*/g,"/:id").split("/").slice(0,4).join("/"); const kk=`${p} ${e.outcome}`; kinds[kk]=(kinds[kk]||0)+1 }
+              if (e.event?.request?.url) { const p=new URL(e.event.request.url).pathname.replace(/\/[^/]*\d[^/]*/g,"/:id").split("/").slice(0,4).join("/"); const kk=`${p} ${e.outcome}`; kinds[kk]=(kinds[kk]||0)+1 }
             }
             console.log("events:", lines.length); console.log("outcomes:", JSON.stringify(out,null,1));
             console.log("by route prefix:", JSON.stringify(Object.fromEntries(Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,25)),null,1));
