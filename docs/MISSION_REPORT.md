@@ -93,7 +93,7 @@ New tests this mission: unit (webhooks/referrals 26, request id 3, roadmap 4, RP
 | `cargo test --workspace` | 13 suites · 92 passed · 0 failed |
 | `npm run i18n:check` | 4,320 keys · 0 problems |
 | `npm audit --omit=dev` | 0 high/critical · 7 moderate |
-| CI | Deploy ✅ on `5bb882d`, `c0a53c4`, `fcedacd`, `ae21aa0`, `81592fa`; Security scans ✅ on `fcedacd`. Browser matrix on `81592fa` (run 49855587846): WebKit ✅; Firefox ❌ only the 21 new a11y tests (Playwright could not inject axe because Firefox applies the site's report-only Trusted Types policy to injected code); every other Firefox test passed. Fixed in the test (`bypassCSP` for the scan's own context; the site's CSP is unchanged); the Firefox result for the fix is in section 28 |
+| CI | Deploy ✅ on `5bb882d`, `c0a53c4`, `fcedacd`, `ae21aa0`, `81592fa`; Security scans ✅ on `fcedacd`. Browser matrix on `81592fa` (run 49855587846): WebKit ✅; Firefox ❌ only the 21 new a11y tests (Playwright could not inject axe because Firefox applies the site's report-only Trusted Types policy to injected code); every other Firefox test passed. Fixed in the test (`bypassCSP` for the scan's own context; the site's CSP is unchanged); Firefox and WebKit both pass after the fix (section 28) |
 
 ## 21. Smart contract review
 No program code changed in this mission (`git diff 700a1c4 -- programs/` is empty). Previous review and invariant tests: `SECURITY_REVIEW.md`, `AUDIT_PACKAGE.md`. Rust tests pass (section 20).
@@ -122,7 +122,7 @@ Cloudflare (Workers, Hyperdrive), Neon, a Solana RPC provider (keyed for product
 Today $0/month on free plans. Proposed upgrades with costs and alternatives: `infrastructure/COSTS.md`. No paid service was activated.
 
 ## 28. Git commit hashes
-`7153bb0`, `bdd9300`, `e5eadf3`, `5bb882d`, `c0a53c4`, `fcedacd`, `ae21aa0`, `def2f32`, `81592fa`, and the commit adding this report. Browser-matrix runs on intermediate commits were cancelled by newer pushes (concurrency group). The run for the commit adding this report re-checks Firefox after the a11y test fix; check it under Actions → Browser matrix before relying on this report.
+`7153bb0`, `bdd9300`, `e5eadf3`, `5bb882d`, `c0a53c4`, `fcedacd`, `ae21aa0`, `def2f32`, `81592fa`, and the commit adding this report. Browser-matrix runs on intermediate commits were cancelled by newer pushes (concurrency group). Browser matrix on `c182919` (run [49858291783](https://github.com/shahrozrzm/OZRAN/actions/runs/49858291783)), after the a11y test fix: **Firefox ✅, WebKit ✅**. Deploy ✅ (run 49858291794); live `/api/health` reports build `c1829190497b`, `mainnetEnabled:false`, readiness OK.
 
 ## 29. Changed files
 `git diff --shortstat 700a1c4 81592fa`: 120 files, +9,430 / −496. Main areas: `src/app` (29), `src/lib` (20), `src/components` (17), `docs/infrastructure` (11), tests (17), `src/messages` (6), migrations (3).
