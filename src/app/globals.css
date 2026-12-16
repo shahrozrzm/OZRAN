@@ -527,3 +527,60 @@ html[data-motion="subtle"] .page-header::before, html[data-motion="off"] .page-h
 @keyframes progressGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 html[data-motion="off"] .progress-grow, html[data-reduce-motion="true"] .progress-grow { animation: none; }
 @media (prefers-reduced-motion: reduce) { .progress-grow { animation: none; } }
+
+/* ---------- Motion system v2: tokens, page transitions, press feedback, scroll reveal, success pop ----------
+   Tokens mirror src/lib/motion.ts. Only transform and opacity animate. Every rule below is switched
+   off by the Animations setting ("off") and by the OS reduced-motion flag; "subtle" keeps fades only. */
+:root {
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-fast: 0.15s;
+  --motion-base: 0.25s;
+  --motion-enter: 0.42s;
+  --motion-slow: 0.5s;
+  --motion-rise: 12px;
+}
+@keyframes pageEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes revealIn { from { opacity: 0.001; transform: translateY(var(--motion-rise)); } to { opacity: 1; transform: none; } }
+@keyframes successPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Page transition (client navigations only; see components/motion/page-transition.tsx). */
+.page-enter { animation: pageEnter var(--motion-base) var(--motion-ease) backwards; /* not "both": a filled transform would trap position:fixed children */ }
+html[data-motion="subtle"] .page-enter { animation-name: fadeIn; }
+
+/* Press feedback on touch screens: cards and chips sink slightly while the finger is down. */
+@media (hover: none) {
+  a > .card, button > .card, a.card, .chip, [aria-pressed] { transition: transform var(--motion-fast) var(--motion-ease); }
+  a:active > .card, button:active > .card, a.card:active { transform: scale(0.985); }
+  .chip:active, button[aria-pressed]:active { transform: scale(0.96); }
+  html[data-motion="subtle"] :is(a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active) { transform: none; }
+}
+
+/* Scroll reveal for long lists: items rise in as they enter the viewport. Pure CSS scroll-driven
+   animation, so it costs no JavaScript; browsers without support simply show the items. */
+@supports (animation-timeline: view()) {
+  main .scroll-reveal > * {
+    animation: revealIn linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+    animation-delay: 0s !important; /* the grid stagger is time-based; a scroll timeline has none */
+  }
+  html[data-motion="subtle"] main .scroll-reveal > * { animation-name: fadeIn; }
+}
+
+/* Small "done" pop for confirmations (copied, saved, created). */
+.success-pop { animation: successPop 0.32s var(--motion-ease-out) both; }
+
+/* Off / reduced motion: no movement at all (scroll-driven animations ignore duration, so remove them). */
+html[data-motion="off"] :is(.page-enter, .success-pop, main .scroll-reveal > *),
+html[data-reduce-motion="true"] :is(.page-enter, .success-pop, main .scroll-reveal > *) { animation: none !important; }
+html[data-motion="off"] :is(a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active) { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .success-pop, main .scroll-reveal > * { animation: none !important; }
+  a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active { transform: none; }
+}
+
+/* Phones: lighter decorative effects (smaller blur areas) to keep scrolling smooth. */
+@media (max-width: 640px) {
+  .page-header::before { filter: blur(14px); height: 10rem; }
+}

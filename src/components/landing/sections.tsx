@@ -10,11 +10,12 @@ import { useApi } from "@/lib/client/use-fetch";
 import { ROADMAP, ROADMAP_HIGHLIGHTS, SOCIAL } from "@/lib/roadmap";
 import { STATUS_META } from "@/components/roadmap/status";
 import { cn } from "@/lib/utils";
+import { DURATION, EASE_STANDARD, RISE_PX } from "@/lib/motion";
 
 export function Reveal({ children, delay = 0, className, as }: { children: React.ReactNode; delay?: number; className?: string; as?: "li" }) {
   const M = as === "li" ? motion.li : motion.div;
   return (
-    <M className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.7, delay, ease: [0.2, 0.8, 0.2, 1] }}>
+    <M className={className} initial={{ opacity: 0, y: RISE_PX * 2 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: DURATION.slow + 0.1, delay, ease: EASE_STANDARD }}>
       {children}
     </M>
   );

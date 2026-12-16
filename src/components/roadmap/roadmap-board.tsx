@@ -49,7 +49,7 @@ export function RoadmapBoard() {
       <p className="sr-only" aria-live="polite">{active ? t("count", { n: items.length }) : ""}</p>
 
       {items.length === 0 ? <p className="mt-10 text-fg-muted">{t("empty")}</p> : (
-        <ul className="mt-8 grid gap-4 lg:grid-cols-2" data-testid="roadmap-items">
+        <ul className="scroll-reveal mt-8 grid gap-4 lg:grid-cols-2" data-testid="roadmap-items">
           {items.map((it) => {
             const { icon: I, tone } = STATUS_META[it.status];
             return (

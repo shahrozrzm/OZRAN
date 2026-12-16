@@ -105,7 +105,7 @@ export function CopyButton({ value, className, label }: { value: string; classNa
       className={cn("hit inline-flex items-center rounded-md p-1 text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg", className)}
       aria-label={label ?? t("copy")}
     >
-      {done ? <Check className="size-3.5 text-positive" /> : <Copy className="size-3.5" />}
+      {done ? <Check className="success-pop size-3.5 text-positive" data-copied /> : <Copy className="size-3.5" />}
     </button>
   );
 }

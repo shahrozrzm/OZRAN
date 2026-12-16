@@ -6,6 +6,7 @@
 import { useEffect, useRef } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
+import { DURATION, EASE_OUT, RISE_PX } from "@/lib/motion";
 import { useMounted } from "@/lib/client/use-mounted";
 import { useNow } from "@/lib/client/use-now";
 
@@ -103,7 +104,7 @@ export function Reveal({ children, delay = 0, className }: { children: React.Rea
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   return (
-    <motion.div ref={ref} className={className} initial={{ opacity: 0, y: 14 }} animate={seen ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}>
+    <motion.div ref={ref} className={className} initial={{ opacity: 0, y: RISE_PX }} animate={seen ? { opacity: 1, y: 0 } : undefined} transition={{ duration: DURATION.slow, delay, ease: EASE_OUT }}>
       {children}
     </motion.div>
   );

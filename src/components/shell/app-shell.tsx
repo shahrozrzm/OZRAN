@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
+import { PageTransition } from "@/components/motion/page-transition";
 import { ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, X, User, Settings, LogOut, Search } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Logo, LogoMark } from "@/components/brand/logo";
@@ -262,9 +263,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div data-network-banner className="border-b border-warning/20 bg-warning/5 px-4 py-1.5 text-center text-xs text-warning sm:px-6">{tn("devnetBanner")}</div>
         )}
         <main id="main" className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-8 lg:pb-12">
-          <motion.div key={pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>
-            {children}
-          </motion.div>
+          <PageTransition>{children}</PageTransition>
         </main>
         <MobileTabBar />
       </div>
