@@ -142,6 +142,9 @@ export function useScrollReveal() {
       io.disconnect();
       cancelAnimationFrame(frame);
       timers.forEach(clearTimeout);
+      // Never leave anything hidden behind (React may run this effect again, e.g. Strict Mode in development).
+      for (const el of pending) el.classList.remove(PENDING);
+      for (const el of document.querySelectorAll<HTMLElement>(`.${IN}`)) { el.classList.replace(IN, DONE); el.style.removeProperty("transition-delay"); }
     };
   }, []);
 }
