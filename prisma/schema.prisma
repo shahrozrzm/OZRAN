@@ -901,6 +901,7 @@ model AuditLog {
   prevHash   String?
   hash       String?
 
+  @@index([createdAt])
   @@index([category, createdAt])
   @@index([actorId, createdAt])
 }
