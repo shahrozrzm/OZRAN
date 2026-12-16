@@ -1,11 +1,28 @@
 // Edge middleware (locale routing). Kept as middleware.ts rather than Next 16 proxy.ts because proxy.ts runs on
 // the Node runtime, which the Cloudflare Workers adapter does not support reliably.
 import createMiddleware from "next-intl/middleware";
+import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 
-export default createMiddleware(routing);
+const intl = createMiddleware(routing);
+
+/** A malformed percent-escape ("%E0%A4%A") makes Next's router throw a 500 before any route runs. */
+function malformedPath(pathname: string) {
+  try { decodeURIComponent(pathname); return false; } catch { return true; }
+}
+
+export default function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  if (malformedPath(pathname)) {
+    return pathname.startsWith("/api/")
+      ? NextResponse.json({ ok: false, error: { code: "BAD_REQUEST", message: "Invalid path" } }, { status: 400 })
+      : new NextResponse("Bad Request", { status: 400 });
+  }
+  if (pathname.startsWith("/api/") || pathname === "/api") return NextResponse.next();
+  return intl(req);
+}
 
 export const config = {
-  // Everything except API routes, Next internals and files with an extension
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // Pages for locale routing, plus API routes for the malformed-path check only
+  matcher: ["/api/(.*)", "/((?!api|_next|_vercel|.*\\..*).*)"],
 };
