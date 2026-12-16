@@ -50,3 +50,30 @@ The earlier 19-phase matrix for the rest of the platform is in `FINAL_DELIVERY_R
 - Devnet evidence: PASS.
 
 Details are in `TEST_EVIDENCE.md`.
+
+## Master mission (2026-12-16)
+
+Full report: `MISSION_REPORT.md`. Same status vocabulary; "e2e" = Playwright, "live" = checked on the production site.
+
+| Phase | Capability | Status | Evidence |
+|---|---|---|---|
+| 2 | Launch wizard, templates, cost simulation | Implemented · Unit + e2e tested · Devnet verified | Devnet run 49842272865 |
+| 2 | Multi-DEX migration (Meteora) | Not implemented (planned) | roadmap `multiDex` |
+| 3 | Creator Studio and profiles | Implemented · Integration + e2e tested | `tx-center-creator.db.test.ts`, `creator-tx-center.spec.ts` |
+| 4 | Transaction Center | Implemented · Integration + e2e tested | same |
+| 4 | Realized / unrealized P&L | Not implemented | roadmap `txCenter` |
+| 5 | Launch Intelligence | Implemented · Unit + e2e tested | `launch-wizard.spec.ts` |
+| 6 | Security Center, incident history, request IDs, health | Implemented · Integration + e2e tested · live | `incidents.db.test.ts`, `security-center.spec.ts` |
+| 7, 14 | Accessibility (WCAG 2.2 AA automated rules) | Implemented · e2e (21 pages) | `a11y.spec.ts`, `ACCESSIBILITY.md`. Manual screen-reader and real-device tests: not done |
+| 8 | Developer API keys, `/api/v1`, webhooks, referral tracking | Implemented · Unit + integration + e2e tested · live | `developer-api.db.test.ts`, `developer.spec.ts`, `DEVELOPER_API.md` |
+| 9 | Governance (non-binding polls, stated in the UI) | Implemented (partial) | roadmap `governance` |
+| 13 | Backups with tested restore | Implemented · **Requires owner action** (two secrets) | `infrastructure/BACKUP_AND_RECOVERY.md` |
+| 15 | Observability | Implemented (free tier) | `infrastructure/MONITORING.md` |
+| 17 | Roadmap: 24 categories × 7 statuses | Implemented · Unit + e2e tested · live | `roadmap.test.ts`, `roadmap.spec.ts` |
+| 22 | RPC retries, failover, circuit breaker, no duplicate sends | Implemented · Unit tested | `rpc-failover.test.ts` |
+| 22 | Data retention, AuditLog index | Implemented · Integration tested | `retention.db.test.ts` |
+| 22 | Capacity measurement | Local only | `infrastructure/CAPACITY.md` |
+| 22 | Production rollback rehearsal, load test on Cloudflare/Neon | Not done (needs owner approval) | `infrastructure/README.md` |
+| 18 | Mainnet | Not deployed · Requires audit · Requires owner action | live health `mainnetEnabled:false` |
+
+Test totals (2026-12-16): vitest 112 files · 623 passed · 1 skipped; e2e 219 passed; Rust 92 passed; i18n 0 problems; npm audit 0 high/critical.

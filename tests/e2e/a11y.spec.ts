@@ -10,7 +10,9 @@ const PAGES = ["/", "/about", "/docs", "/roadmap", "/security", "/fees", "/faq",
   "/fa", "/fa/roadmap", "/ar/security", "/app/market", "/app/launchpad", "/app/launchpad/curves", "/app/trade", "/app/tokens/create", "/app/simulator"];
 
 test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
-  test.use({ reducedMotion: "reduce" });
+  // bypassCSP only lets this test inject the axe script (Firefox applies the site's report-only Trusted Types policy to
+  // injected code). The site's CSP is unchanged and is covered by its own tests.
+  test.use({ reducedMotion: "reduce", bypassCSP: true });
   for (const path of PAGES) {
     test(`${path} has no serious or critical violations`, async ({ page }) => {
       await page.goto(path, { waitUntil: "domcontentloaded" });
