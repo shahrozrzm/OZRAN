@@ -35,7 +35,13 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
   if (result.status === "pending") {
     // Blockhashes expire after ~150 slots; after 5 minutes a still-missing tx will never land.
     if (Date.now() - c.updatedAt.getTime() > 5 * 60_000) {
-      return db.tokenCreation.update({ where: { id: c.id }, data: { status: "EXPIRED", error: "Transaction was not found on-chain" } });
+      // Only a creation still SUBMITTED with this very signature expires: another caller may have confirmed or failed it
+      // meanwhile (an RPC node that is behind still answers "pending"), or it was re-submitted with a new transaction.
+      await db.tokenCreation.updateMany({
+        where: { id: c.id, status: "SUBMITTED", signature: c.signature },
+        data: { status: "EXPIRED", error: "Transaction was not found on-chain" },
+      });
+      return db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } });
     }
     return c;
   }
