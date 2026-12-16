@@ -6,7 +6,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
-| BUG-002 | Critical (availability) | Hosting | ~15–25% of live requests fail with Cloudflare error 1102 (CPU limit) | FIX ON BRANCH (claude/live-qa) — DB routes ~5× less CPU in workerd; not deployed, awaiting owner approval |
+| BUG-002 | Critical (availability) | Hosting | ~15–25% of live requests fail with Cloudflare error 1102 (CPU limit) | DEPLOYED (8e0ca93) — 0 errors 1102 in production samples since; margin thin, under observation (not closed) |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
 
@@ -73,5 +73,29 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 - **Known limit:** Prisma batches `findUnique` calls made in the same tick on one client. Two requests in the same
   instance could have such calls batched onto the first request's connection; both wait for the same result, so the
   connection outlives the batch. Not observed in testing.
+- **Deployed (2026-12-16 ~23:10 UTC, owner approved):** only commit 8e0ca93 (BUG-002 code, its tests, this tracker) was
+  fast-forwarded onto `claude/ozran-build`; no migration. Deploy run 49927652531 succeeded, including checks and the
+  post-deploy smoke test; live `/api/health` build `8e0ca9331887`. Browser matrix on 8e0ca93: success. Rollback plan
+  kept ready: revert 8e0ca93 (code only, no schema change) → redeploys 1f0e296's code.
+- **Production before/after** (same read-only load from QA, 300 s, 8 routes ~1.5 req/s plus bursts of 8 concurrent DB
+  requests; Cloudflare CPU from `wrangler tail` via the diagnostics workflow, aggregates only):
+
+  | | Before (1f0e296) | After (8e0ca93) |
+  |---|---|---|
+  | QA requests answered 1102 | 194 / 444 (43.7%) | 0 / 445 |
+  | Tail: `fetch:exceededCpu` | 94 of 178 fetches | 0 of 186 |
+  | Tail exceptions "exceeded CPU" | 159 | 0 |
+  | CPU p50 / p90, `/api/projects` | 12 / 359 ms | 11 / 21 ms |
+  | CPU p50 / p90, `/api/governance` | 10 / 191 ms | 10 / 14 ms |
+  | CPU p50 / p90, `/api/health` | 10 / 84 ms | 7 / 11 ms |
+  | CPU p50 / p90, `/fa/roadmap` | 10 / 18 ms | 11 / 13 ms |
+
+  Diagnostics runs: before 49926634737, after 49929148919. Also after deploy: SIWS sign-in script 16/16 and Phase G
+  security script 23/23 on the live site with 0 retries (earlier run: 69 retries); 3 × 30 concurrent `/api/projects`
+  all 200; `/api/status` all checks operational (database, storage, rpcDevnet, rpcMainnet, Jupiter, DexScreener,
+  CoinGecko, copy executor); live Devnet scanner returns the evidence mint correctly.
+- **Why not closed:** many requests still use ~10–16 ms CPU (87 of 190 tail events were over 10 ms but not stopped;
+  the Free plan tolerates short overruns). Rare cold starts reach 400–600 ms. Heavier or different traffic could bring
+  1102 back. Keep sampling (diagnostics workflow) over the next days; Workers Paid remains the fallback.
 - **Options if still over the limit after deploy:** Workers Paid plan (USD 5/month) — owner decision.
 - **Impact:** intermittent 503s on any page or API call, including sign-in and writes. Users see Cloudflare's error page.
