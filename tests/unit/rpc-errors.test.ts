@@ -5,8 +5,9 @@ vi.mock("server-only", () => ({}));
 const health = vi.hoisted(() => ({ calls: [] as [string, boolean][] }));
 vi.mock("@/lib/market/health", () => ({ markHealth: vi.fn((k: string, ok: boolean) => { health.calls.push([k, ok]); }) }));
 
-const { rpc } = await import("@/lib/server/rpc");
-afterEach(() => { vi.unstubAllGlobals(); health.calls = []; });
+const { rpc, __setRpcSleep, __resetRpcStats } = await import("@/lib/server/rpc");
+__setRpcSleep(async () => {});
+afterEach(() => { vi.unstubAllGlobals(); health.calls = []; __resetRpcStats(); });
 
 describe("rpc errors", () => {
   it("an HTML error page becomes a 502 RPC_UNAVAILABLE and marks the RPC down", async () => {

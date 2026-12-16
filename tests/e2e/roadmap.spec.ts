@@ -16,18 +16,21 @@ test.describe("Roadmap", () => {
 
   test("filters by each of the seven statuses with counts that match", async ({ page }) => {
     await page.goto("/roadmap");
-    const chips = page.getByTestId("roadmap-filter").locator("a[data-status]");
+    const chips = page.getByTestId("roadmap-filter").locator("button[data-status]");
     await expect(chips).toHaveCount(7);
-    await page.locator('a[data-status="awaitingAudit"]').click();
+    await page.locator('button[data-status="awaitingAudit"]').click();
     await expect(page).toHaveURL(/status=awaitingAudit/);
     const items = page.getByTestId("roadmap-item");
     await expect(items.first()).toBeVisible();
     const n = await items.count();
     expect(n).toBeGreaterThan(0);
     for (let i = 0; i < n; i++) await expect(items.nth(i)).toHaveAttribute("data-status", "awaitingAudit");
-    await expect(page.locator('a[data-status="awaitingAudit"]')).toHaveAttribute("aria-current", "page");
-    await expect(page.locator('a[data-status="awaitingAudit"]')).toContainText(String(n));
-    // Unknown values fall back to everything.
+    await expect(page.locator('button[data-status="awaitingAudit"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('button[data-status="awaitingAudit"]')).toContainText(String(n));
+    // A shared link opens filtered; unknown values fall back to everything.
+    await page.goto("/roadmap?status=blocked");
+    await expect(items).toHaveCount(1);
+    await expect(items.first()).toHaveAttribute("data-key", "backups");
     await page.goto("/roadmap?status=<script>");
     await expect(items).toHaveCount(24);
   });

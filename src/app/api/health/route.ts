@@ -3,6 +3,7 @@ import { clientIp } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { publicEnv } from "@/lib/env";
+import { rpcStats } from "@/lib/server/rpc";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
  * Health for load balancers and uptime monitors.
  * - GET /api/health          liveness: the worker answers. No external calls, never 5xx while the code runs.
  * - GET /api/health?ready=1  readiness: also runs `select 1` on the database (3 s budget); 503 when it fails.
+ * `checks.rpc` is this instance's in-memory RPC counters (no RPC call is made; labels only, never URLs).
  * Detailed dependency checks (RPC, storage, providers) are on /api/status. Nothing here reveals configuration
  * beyond the public build id and whether Mainnet is switched on (which the site already shows).
  */
@@ -27,7 +29,7 @@ export async function GET(req: NextRequest) {
   const t0 = performance.now();
   try {
     await Promise.race([db.$queryRaw`select 1`, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3000))]);
-    return NextResponse.json({ ok: true, status: "ready", checks: { database: { ok: true, latencyMs: Math.round(performance.now() - t0) } }, ...base }, { headers });
+    return NextResponse.json({ ok: true, status: "ready", checks: { database: { ok: true, latencyMs: Math.round(performance.now() - t0) }, rpc: rpcStats() }, ...base }, { headers });
   } catch (e) {
     return NextResponse.json({ ok: false, status: "not_ready", checks: { database: { ok: false, error: (e as Error).message === "timeout" ? "timeout" : "unreachable" } }, ...base }, { status: 503, headers });
   }
