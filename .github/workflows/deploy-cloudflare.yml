@@ -71,6 +71,8 @@ jobs:
           APP_URL: https://ozran.nova-eb45ca.workers.dev
           NEXT_PUBLIC_APP_URL: https://ozran.nova-eb45ca.workers.dev
           NEXT_PUBLIC_DEFAULT_NETWORK: devnet
+          # Public commit id of this build (the repository is public), reported by /api/health.
+          NEXT_PUBLIC_BUILD_SHA: ${{ github.sha }}
           # Mainnet switch, read strictly by scripts/resolve-mainnet-flags.mjs: unset or empty = Mainnet OFF (safe
           # default), "true" = on, anything else stops the deploy. Never give this a 'true' fallback.
           RAW_ENABLE_MAINNET: ${{ vars.ENABLE_MAINNET }}

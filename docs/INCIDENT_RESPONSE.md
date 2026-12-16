@@ -81,9 +81,9 @@ An emergency upgrade replaces the program code. It can fix a bug, but it can als
    - if on-chain funds may be at risk, use the guardian or vault pause from §3;
    - as the widest step, set `ENABLE_MAINNET=false` and redeploy (about 5 minutes).
 4. **Assess** using the audit log (verify the chain first), the error log, the explorer and the fee history.
-5. **Communicate:** put a notice on the site and social channels if users may be affected. Never ask users for seed phrases or private keys, and say so in the notice.
+5. **Communicate:** publish the incident in Admin → Incidents (it appears on the public Security Center, `/security`, and must contain no secrets, keys, internal hostnames or personal data), and post on social channels if users may be affected. Never ask users for seed phrases or private keys, and say so in the notice.
 6. **Fix** on Devnet first, with tests. Programs follow the release process.
-7. **Recover:** turn off the switches (with the reason in the audit log), resolve the alert, and watch for a day.
+7. **Recover:** turn off the switches (with the reason in the audit log), resolve the alert, post a "resolved" update on the incident, and watch for a day.
 8. **Review:** write a short post-incident note with timeline, cause, impact and follow-ups in `docs/EVIDENCE.md`.
 
 Key-specific steps (admin wallet, fee treasury, database credentials, executor key) are in `docs/OPERATIONS.md` §4–§5.
@@ -96,3 +96,12 @@ Key-specific steps (admin wallet, fee treasury, database credentials, executor k
 - **Limitation:** someone with database owner rights can drop the triggers and rewrite the whole chain consistently. To defend against that, export the latest `hash` regularly to a place the database owner cannot change (an external anchor). This is not set up.
 
 Migration: `prisma/migrations/20261211230000_ops_alerts_audit_chain`.
+
+## 6. Public incident history and the Security Center (2026-12-16)
+
+- **Where:** Admin → Incidents (view: `admin.access`; publish and update: `admin.settings.manage`). Public list: `/security` and `GET /api/platform/incidents`.
+- **Model:** `Incident` (title, severity minor/major/critical, status investigating/identified/monitoring/resolved, components, start, resolved time) and `IncidentUpdate` (timeline). Resolving stamps `resolvedAt`; a later non-resolved update reopens it and clears `resolvedAt`.
+- **Audit:** every publish and update writes `admin.incident.created` / `admin.incident.updated` to the hash-chained audit log.
+- **Nothing is automatic:** alerts from the monitor stay internal (Admin → Monitoring). An operator decides what is published.
+- **Security Center facts** (`GET /api/platform/security`): program upgrade authority and last deploy slot read from the chain (5 min cache), the audit-chain check (10 min cache), emergency switches, the Mainnet switch, and `externalAudit: false` (a fixed value until an independent audit report exists). A check that cannot run is shown as "not checked", never as a pass.
+- **Migration:** `prisma/migrations/20261216161145_incidents` only adds two tables. Rollback: `DROP TABLE "IncidentUpdate"; DROP TABLE "Incident";` (loses only published incidents).

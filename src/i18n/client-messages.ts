@@ -12,7 +12,7 @@ export const SHELL_NAMESPACES = ["errors", "pwa"] as const;
 export const SITE_NAMESPACES = [
   ...SHELL_NAMESPACES,
   "common", "creator", "faq", "landing", "launchpad", "market.detail", "nav", "network", "ozrn", "roadmap",
-  "scanner.token", "site.status", "tokens", "trade", "transparency", "vaults", "wallet",
+  "scanner.token", "securityCenter", "site.status", "tokens", "trade", "transparency", "vaults", "wallet",
 ] as const;
 
 /** Sign-in pages. */

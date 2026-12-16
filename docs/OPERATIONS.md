@@ -27,7 +27,11 @@ Related: `docs/SUPPLY_CHAIN.md` (dependency audits, secret scan, reconciliation,
 - **Built-in monitor and alerts (2026-12-11):** checks every 5 minutes, alert history, Telegram/email channels, emergency switches and the audit-chain check. See [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md). Channels need `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` or Resend; **none is set yet**.
 
 - **Built in, but inactive:** the first occurrence of each server error is emailed to `ADMIN_EMAILS` (`src/lib/server/errors.ts`). This needs `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_EMAILS`, and **none is set**.
-- **Health endpoint:** `/api/status` reports the database, RPC and market providers.
+- **Health endpoints:**
+  - `GET /api/health`: liveness. No external calls; returns the public build id (`NEXT_PUBLIC_BUILD_SHA`, set by the deploy workflow) and the Mainnet switch. Use this for a load balancer or external pinger.
+  - `GET /api/health?ready=1`: readiness. Adds `select 1` on the database with a 3 s budget; **503** when it fails. Rate limited (60/min per IP).
+  - `GET /api/status`: detailed dependency checks (database, storage, RPC, market providers, copy executor).
+- **Request ids and logs (2026-12-16):** middleware gives every `/api/*` request an `x-request-id` (a well-formed incoming one, 8–64 of `A-Za-z0-9._-`, is kept; anything else is replaced) and returns it on the response. An unhandled error logs one JSON line (`level`, `msg`, `time`, `requestId`, `path`, `error`, first stack frames) and the 500 body carries the same `requestId`, so a user's report can be matched to the log in Cloudflare → Workers → Logs.
 - **Uptime monitor (live since 2026-12-10):** the workflow `.github/workflows/uptime-monitor.yml` runs every 15 minutes, using `scripts/uptime-check.mjs` (GET requests only, no secrets).
   - **A run fails when:**
     - the home page or trade page does not return 200;

@@ -30,7 +30,13 @@ function retryAfterHeader(err: ApiError): Record<string, string> | undefined {
   return typeof s === "number" && s > 0 ? { "Retry-After": String(Math.ceil(s)) } : undefined;
 }
 
-export function fail(err: unknown, path?: string) {
+/** One JSON line per event, so a log drain can filter by level, request id or path. Never pass secrets in `fields`. */
+export function logEvent(level: "info" | "warn" | "error", msg: string, fields: Record<string, unknown> = {}) {
+  const line = JSON.stringify({ level, msg, time: new Date().toISOString(), ...fields });
+  if (level === "error") console.error(line); else if (level === "warn") console.warn(line); else console.log(line);
+}
+
+export function fail(err: unknown, path?: string, requestId?: string) {
   if (err instanceof ApiError) {
     return NextResponse.json(
       { ok: false, error: { code: err.code, message: err.message, details: err.details } },
@@ -43,10 +49,11 @@ export function fail(err: unknown, path?: string) {
       { status: 400 },
     );
   }
-  console.error("[api] unhandled error", err);
   const e = err instanceof Error ? err : new Error(String(err));
+  logEvent("error", "unhandled error", { requestId, path, error: e.message.slice(0, 500), stack: e.stack?.split("\n").slice(0, 6).join("\n") });
   void import("./errors").then((m) => m.recordError({ source: "server", message: e.message, stack: e.stack, path })).catch(() => {});
-  return NextResponse.json({ ok: false, error: { code: "INTERNAL", message: "Unexpected server error" } }, { status: 500 });
+  // The request id lets a user's report be matched to the log line without exposing any internals.
+  return NextResponse.json({ ok: false, error: { code: "INTERNAL", message: "Unexpected server error", requestId } }, { status: 500 });
 }
 
 type Handler<C> = (req: NextRequest, ctx: C) => Promise<Response>;
@@ -58,7 +65,7 @@ export function route<C = { params: Promise<Record<string, string>> }>(handler: 
       if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) assertSameOrigin(req);
       return await handler(req, ctx);
     } catch (err) {
-      return fail(err, req.nextUrl?.pathname);
+      return fail(err, req.nextUrl?.pathname, req.headers?.get?.("x-request-id") ?? undefined);
     }
   };
 }

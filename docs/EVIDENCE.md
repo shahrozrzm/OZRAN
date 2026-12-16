@@ -352,3 +352,18 @@ Done by the owner, guided step by step; no change to production.
 | Production | Untouched (no restore or reset on `production`) |
 
 Conclusion: point-in-time restore works, but only within 6 hours on this plan. See `OPERATIONS.md` §3 and `REMAINING_ISSUES.md` M-7 for the longer-term copy.
+
+## 2026-12-16 — Launch wizard: plan, Launch Intelligence and cost estimate on Devnet (part `wizard`)
+
+Workflow run [49842272865](https://github.com/shahrozrzm/OZRAN/actions/runs/49842272865) (commit `bdd9300`), `devnet-evidence.yml` with `mode=curve parts=wizard`. Result: **PASS**.
+
+| Step | Result |
+|---|---|
+| Token "W" (create, mint 1B, revoke mint authority) | [`3YnwDTiY…c5VFfu`](https://explorer.solana.com/tx/3YnwDTiYz1qe5hkftJ5NULrbYVB1iczKQ8h7ViPLPdqGFU6NKkBKyP6XdJFgpNAgSWQv54qyhP1hhQSEv6c5VFfu?cluster=devnet) |
+| Beginner template plan (`planLaunch`) | Passes the program's own validation |
+| Launch Intelligence (`analyzeLaunch`) | Burned LP reported as good; no mint-authority risk. Largest holders: **not checked** (public RPC rate limit on `getTokenLargestAccounts`, shown as "not checked", never as a pass) |
+| Pre-signing estimate (`estimateCost`) | fee 5,000 + rent 2,618,775 = **2,623,775 lamports** (31,066 CU) |
+| Curve create from the wizard plan | [`2y82ATr9…VgTfjt`](https://explorer.solana.com/tx/2y82ATr9LLztPmXt9BcqQNFvx9V7di6JMgKoyXYdT3cweFXfqdAKJahsjgTHNySjbXCTKVBtSsnN2VAWewVgTfjt?cluster=devnet) |
+| SOL actually spent by the creator | **2,623,775 lamports**: equal to the estimate |
+
+The earlier run 49839554430 failed before the estimate step on an RPC 429 at `getTokenLargestAccounts`; the script now retries and then records "not checked".

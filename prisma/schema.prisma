@@ -1176,17 +1176,17 @@ model CurveTrade {
 
 /// Every attempt to migrate a graduated curve, kept as public history (successes and failures).
 model CurveMigration {
-  id          String       @id @default(cuid())
-  curveId     String
-  curve       BondingCurve @relation(fields: [curveId], references: [id], onDelete: Cascade)
-  attempt     Int
-  status      String // pending | succeeded | failed | observed
+  id         String       @id @default(cuid())
+  curveId    String
+  curve      BondingCurve @relation(fields: [curveId], references: [id], onDelete: Cascade)
+  attempt    Int
+  status     String // pending | succeeded | failed | observed
   /// cron | user | admin | chain (done by someone else, seen on chain)
-  trigger     String
-  signature   String?
-  error       String?      @db.VarChar(500)
-  startedAt   DateTime     @default(now())
-  finishedAt  DateTime?
+  trigger    String
+  signature  String?
+  error      String?      @db.VarChar(500)
+  startedAt  DateTime     @default(now())
+  finishedAt DateTime?
 
   @@index([curveId, startedAt])
 }
@@ -1246,4 +1246,34 @@ model SponsoredPlacement {
   createdAt   DateTime @default(now())
 
   @@index([network, endsAt])
+}
+
+/// Public incident history (Security Center). Written by operators with admin.settings.manage; every change is
+/// audit-logged. Shown to everyone, so text must not contain secrets or personal data.
+model Incident {
+  id          String           @id @default(cuid())
+  title       String           @db.VarChar(140)
+  severity    String           @db.VarChar(16) // minor | major | critical
+  status      String           @db.VarChar(16) // investigating | identified | monitoring | resolved
+  components  String[] // e.g. web, api, database, rpc, launchpad, trading, token-creator
+  startedAt   DateTime
+  resolvedAt  DateTime?
+  createdById String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  updates     IncidentUpdate[]
+
+  @@index([startedAt])
+}
+
+model IncidentUpdate {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  status     String   @db.VarChar(16)
+  message    String   @db.VarChar(2000)
+  authorId   String?
+  createdAt  DateTime @default(now())
+
+  @@index([incidentId, createdAt])
 }

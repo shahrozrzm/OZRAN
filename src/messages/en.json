@@ -157,7 +157,8 @@
     "bondingCurves": "Bonding curves",
     "tokenLocks": "Locks & vesting",
     "creatorStudio": "Creator Studio",
-    "transactions": "Transactions"
+    "transactions": "Transactions",
+    "securityCenter": "Security Center"
   },
   "network": {
     "title": "Network",
@@ -2158,7 +2159,8 @@
       "errors": "Errors",
       "copyBlocks": "Copy block-list",
       "ops": "Monitoring",
-      "support": "Support"
+      "support": "Support",
+      "incidents": "Incidents"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -2501,6 +2503,24 @@
         "salaries": "Salaries",
         "other": "Other"
       }
+    },
+    "incidents": {
+      "publicNote": "Everything published here appears on the public Security Center. Never include secrets, keys, internal hostnames or personal data.",
+      "newTitle": "Publish an incident",
+      "titleLabel": "Title",
+      "titlePh": "Short title, e.g. Devnet RPC errors",
+      "severity": "Severity",
+      "status": "Status",
+      "components": "Affected components",
+      "message": "Message",
+      "messagePh": "What happened, who is affected, what to do",
+      "publish": "Publish",
+      "created": "Incident published",
+      "updated": "Update posted",
+      "none": "No incidents published",
+      "addUpdate": "Add update",
+      "post": "Post update",
+      "cancel": "Cancel"
     }
   },
   "analytics": {
@@ -5151,5 +5171,68 @@
     "liveNotFound": "not found on chain",
     "liveUnavailable": "could not reach the network",
     "loadMore": "Load more"
+  },
+  "securityCenter": {
+    "eyebrow": "Trust",
+    "title": "Security Center",
+    "description": "Live, checkable facts about how OZRAN is secured, what its operators can and cannot do, and every incident we have published.",
+    "postureTitle": "Security posture",
+    "externalAudit": "Independent audit",
+    "auditDone": "Completed",
+    "auditNone": "Not audited yet",
+    "auditNoneNote": "No independent firm has audited OZRAN's programs. Internal reviews and tests are not a substitute.",
+    "mainnet": "Mainnet",
+    "mainnetOn": "Switched on",
+    "mainnetOff": "Switched off",
+    "mainnetNote": "OZRAN's own programs run on Devnet only.",
+    "auditLog": "Admin audit log",
+    "chainOk": "Hash chain intact ({rows} entries)",
+    "chainBroken": "Chain broken at entry {seq}",
+    "notChecked": "Not checked",
+    "auditLogNote": "Every admin action is written to an append-only log; each entry carries the hash of the one before.",
+    "emergency": "Emergency switches",
+    "nothingPaused": "Nothing paused",
+    "pausedCount": "{n, plural, one {# action paused} other {# actions paused}}",
+    "emergencyNote": "Operators can pause new actions in the app. Pausing never moves funds.",
+    "programsTitle": "On-chain programs",
+    "programsNote": "Read live from the chain. Whoever holds the upgrade authority can deploy new code to the program.",
+    "program": "Program",
+    "address": "Address",
+    "upgradeAuthority": "Upgrade authority",
+    "lastDeploy": "Last deploy slot",
+    "programName": {
+      "launchpad": "Launchpad and bonding curves",
+      "tradingVault": "Trading vault"
+    },
+    "notDeployed": "Not deployed",
+    "immutable": "Immutable",
+    "upgradeNote": "On Devnet the upgrade authority is the deployer wallet. Before any Mainnet release it is planned to move to a multisig with a time lock; that step needs the owner's approval and has not happened.",
+    "powersTitle": "What OZRAN's operators can and cannot do",
+    "canTitle": "Can",
+    "can1": "Pause new token creation, launches, contributions, trading, copy automation or uploads in the web app.",
+    "can2": "Pause the trading vault program and revoke an automation executor.",
+    "can3": "Set the automated-trade fee, at most 1% and never above the ceiling each vault owner accepted.",
+    "can4": "Hide or moderate project listings on the website.",
+    "cannotTitle": "Cannot",
+    "cannot1": "Withdraw funds from your wallet, a bonding curve, a lock or a vault: no program instruction gives operators that power.",
+    "cannot2": "Sign transactions for you: every transaction is signed in your own wallet.",
+    "cannot3": "Change a curve's parameters or a lock's schedule after creation.",
+    "powersMore": "Details are in the <docs>security guide</docs>; program addresses and fee records are on the <transparency>transparency page</transparency>.",
+    "incidentsTitle": "Incident history",
+    "incidentsNote": "Outages and security events, with their timeline. Published by the operators; nothing here is generated automatically.",
+    "noIncidentsTitle": "No incidents published",
+    "noIncidents": "No incident has been published yet. Live service checks are on the status page.",
+    "severity": {
+      "minor": "Minor",
+      "major": "Major",
+      "critical": "Critical"
+    },
+    "status": {
+      "investigating": "Investigating",
+      "identified": "Identified",
+      "monitoring": "Monitoring",
+      "resolved": "Resolved"
+    },
+    "checkedAt": "Checked {time}"
   }
 }

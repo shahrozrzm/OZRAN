@@ -157,7 +157,8 @@
     "bondingCurves": "Curvas de precio",
     "tokenLocks": "Bloqueos y vesting",
     "creatorStudio": "Estudio del creador",
-    "transactions": "Transacciones"
+    "transactions": "Transacciones",
+    "securityCenter": "Centro de seguridad"
   },
   "network": {
     "title": "Red",
@@ -2158,7 +2159,8 @@
       "errors": "Errores",
       "copyBlocks": "Bloqueos de copia",
       "ops": "Monitoreo",
-      "support": "Soporte"
+      "support": "Soporte",
+      "incidents": "Incidentes"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -2501,6 +2503,24 @@
         "salaries": "Salarios",
         "other": "Otros"
       }
+    },
+    "incidents": {
+      "publicNote": "Todo lo publicado aquí aparece en el Centro de seguridad público. Nunca incluyas secretos, claves, nombres de servidores internos ni datos personales.",
+      "newTitle": "Publicar un incidente",
+      "titleLabel": "Título",
+      "titlePh": "Título corto, p. ej. Errores de RPC en Devnet",
+      "severity": "Gravedad",
+      "status": "Estado",
+      "components": "Componentes afectados",
+      "message": "Mensaje",
+      "messagePh": "Qué pasó, a quién afecta, qué hacer",
+      "publish": "Publicar",
+      "created": "Incidente publicado",
+      "updated": "Actualización publicada",
+      "none": "No hay incidentes publicados",
+      "addUpdate": "Añadir actualización",
+      "post": "Publicar actualización",
+      "cancel": "Cancelar"
     }
   },
   "analytics": {
@@ -5151,5 +5171,68 @@
     "liveNotFound": "no encontrada en la cadena",
     "liveUnavailable": "no se pudo contactar la red",
     "loadMore": "Cargar más"
+  },
+  "securityCenter": {
+    "eyebrow": "Confianza",
+    "title": "Centro de seguridad",
+    "description": "Datos verificables en vivo sobre cómo se protege OZRAN, qué pueden y qué no pueden hacer sus operadores, y cada incidente publicado.",
+    "postureTitle": "Estado de seguridad",
+    "externalAudit": "Auditoría independiente",
+    "auditDone": "Completada",
+    "auditNone": "Aún sin auditar",
+    "auditNoneNote": "Ninguna firma independiente ha auditado los programas de OZRAN. Las revisiones y pruebas internas no la sustituyen.",
+    "mainnet": "Mainnet",
+    "mainnetOn": "Activada",
+    "mainnetOff": "Desactivada",
+    "mainnetNote": "Los programas propios de OZRAN funcionan solo en Devnet.",
+    "auditLog": "Registro de auditoría de administradores",
+    "chainOk": "Cadena de hashes intacta ({rows} entradas)",
+    "chainBroken": "Cadena rota en la entrada {seq}",
+    "notChecked": "No comprobado",
+    "auditLogNote": "Cada acción de administración se escribe en un registro de solo anexado; cada entrada lleva el hash de la anterior.",
+    "emergency": "Interruptores de emergencia",
+    "nothingPaused": "Nada en pausa",
+    "pausedCount": "{n, plural, one {# acción en pausa} other {# acciones en pausa}}",
+    "emergencyNote": "Los operadores pueden pausar acciones nuevas en la aplicación. Pausar nunca mueve fondos.",
+    "programsTitle": "Programas en cadena",
+    "programsNote": "Leído en vivo de la cadena. Quien tenga la autoridad de actualización puede desplegar código nuevo en el programa.",
+    "program": "Programa",
+    "address": "Dirección",
+    "upgradeAuthority": "Autoridad de actualización",
+    "lastDeploy": "Slot del último despliegue",
+    "programName": {
+      "launchpad": "Launchpad y curvas de bonding",
+      "tradingVault": "Bóveda de trading"
+    },
+    "notDeployed": "No desplegado",
+    "immutable": "Inmutable",
+    "upgradeNote": "En Devnet la autoridad de actualización es la billetera de despliegue. Está previsto pasarla a un multisig con bloqueo temporal antes de cualquier lanzamiento en Mainnet; ese paso requiere la aprobación del propietario y no se ha realizado.",
+    "powersTitle": "Qué pueden y qué no pueden hacer los operadores de OZRAN",
+    "canTitle": "Pueden",
+    "can1": "Pausar en la aplicación web la creación de tokens, lanzamientos, aportaciones, trading, automatización de copia o subidas.",
+    "can2": "Pausar el programa de la bóveda de trading y revocar un ejecutor de automatización.",
+    "can3": "Fijar la comisión de operaciones automáticas: como máximo 1% y nunca por encima del techo aceptado por cada propietario de bóveda.",
+    "can4": "Ocultar o moderar proyectos en el sitio web.",
+    "cannotTitle": "No pueden",
+    "cannot1": "Retirar fondos de tu billetera, una curva de bonding, un bloqueo o una bóveda: ninguna instrucción de los programas da ese poder a los operadores.",
+    "cannot2": "Firmar transacciones por ti: cada transacción se firma en tu propia billetera.",
+    "cannot3": "Cambiar los parámetros de una curva o el calendario de un bloqueo después de crearlos.",
+    "powersMore": "Los detalles están en la <docs>guía de seguridad</docs>; las direcciones de los programas y los registros de comisiones, en la <transparency>página de transparencia</transparency>.",
+    "incidentsTitle": "Historial de incidentes",
+    "incidentsNote": "Caídas y eventos de seguridad con su cronología. Los publican los operadores; nada aquí se genera automáticamente.",
+    "noIncidentsTitle": "No hay incidentes publicados",
+    "noIncidents": "Aún no se ha publicado ningún incidente. Las comprobaciones de servicio en vivo están en la página de estado.",
+    "severity": {
+      "minor": "Menor",
+      "major": "Mayor",
+      "critical": "Crítico"
+    },
+    "status": {
+      "investigating": "Investigando",
+      "identified": "Identificado",
+      "monitoring": "Monitorizando",
+      "resolved": "Resuelto"
+    },
+    "checkedAt": "Comprobado {time}"
   }
 }

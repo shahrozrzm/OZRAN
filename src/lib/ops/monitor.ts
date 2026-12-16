@@ -41,7 +41,7 @@ export function programChange(prev: { authority: string | null; slot: number } |
   return null;
 }
 
-async function programInfo(network: NetworkId, program: string) {
+export async function programInfo(network: NetworkId, program: string) {
   const acc = await rpc<{ value: { data: { parsed?: { info?: { programData?: string } } } } | null }>(network, "getAccountInfo", [program, { encoding: "jsonParsed" }]);
   const pd = acc.value?.data.parsed?.info?.programData;
   if (!pd) return null;

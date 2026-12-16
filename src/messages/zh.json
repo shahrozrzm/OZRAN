@@ -157,7 +157,8 @@
     "bondingCurves": "联合曲线",
     "tokenLocks": "锁仓与归属",
     "creatorStudio": "创作者工作室",
-    "transactions": "交易记录"
+    "transactions": "交易记录",
+    "securityCenter": "安全中心"
   },
   "network": {
     "title": "网络",
@@ -2158,7 +2159,8 @@
       "errors": "错误",
       "copyBlocks": "跟单屏蔽列表",
       "ops": "监控",
-      "support": "支持"
+      "support": "支持",
+      "incidents": "事件"
     },
     "exportCsv": "导出 CSV",
     "pageOf": "第 {page} 页，共 {pages} 页",
@@ -2501,6 +2503,24 @@
         "salaries": "薪资",
         "other": "其他"
       }
+    },
+    "incidents": {
+      "publicNote": "此处发布的所有内容都会显示在公开的安全中心。切勿包含密钥、私钥、内部主机名或个人数据。",
+      "newTitle": "发布事件",
+      "titleLabel": "标题",
+      "titlePh": "简短标题，例如 Devnet RPC 错误",
+      "severity": "严重程度",
+      "status": "状态",
+      "components": "受影响组件",
+      "message": "消息",
+      "messagePh": "发生了什么、影响了谁、应该怎么做",
+      "publish": "发布",
+      "created": "事件已发布",
+      "updated": "更新已发布",
+      "none": "尚未发布事件",
+      "addUpdate": "添加更新",
+      "post": "发布更新",
+      "cancel": "取消"
     }
   },
   "analytics": {
@@ -5151,5 +5171,68 @@
     "liveNotFound": "链上未找到",
     "liveUnavailable": "无法连接网络",
     "loadMore": "加载更多"
+  },
+  "securityCenter": {
+    "eyebrow": "信任",
+    "title": "安全中心",
+    "description": "关于 OZRAN 安全性的实时可验证事实：运营方能做什么、不能做什么，以及所有已发布的事件。",
+    "postureTitle": "安全状况",
+    "externalAudit": "独立审计",
+    "auditDone": "已完成",
+    "auditNone": "尚未审计",
+    "auditNoneNote": "尚无独立机构审计 OZRAN 的程序。内部审查和测试不能替代审计。",
+    "mainnet": "Mainnet",
+    "mainnetOn": "已开启",
+    "mainnetOff": "已关闭",
+    "mainnetNote": "OZRAN 自己的程序仅在 Devnet 上运行。",
+    "auditLog": "管理员审计日志",
+    "chainOk": "哈希链完整（{rows} 条）",
+    "chainBroken": "哈希链在第 {seq} 条断开",
+    "notChecked": "未检查",
+    "auditLogNote": "每个管理员操作都写入只追加日志；每条记录都包含上一条的哈希。",
+    "emergency": "紧急开关",
+    "nothingPaused": "没有暂停的操作",
+    "pausedCount": "{n, plural, other {已暂停 # 项操作}}",
+    "emergencyNote": "运营方可以在应用中暂停新的操作。暂停永远不会转移资金。",
+    "programsTitle": "链上程序",
+    "programsNote": "实时从链上读取。持有升级权限的人可以为程序部署新代码。",
+    "program": "程序",
+    "address": "地址",
+    "upgradeAuthority": "升级权限",
+    "lastDeploy": "最近部署槽位",
+    "programName": {
+      "launchpad": "Launchpad 与联合曲线",
+      "tradingVault": "交易金库"
+    },
+    "notDeployed": "未部署",
+    "immutable": "不可变",
+    "upgradeNote": "在 Devnet 上，升级权限属于部署钱包。计划在任何 Mainnet 发布前将其转移到带时间锁的多签；此步骤需要所有者批准，尚未执行。",
+    "powersTitle": "OZRAN 运营方能做什么、不能做什么",
+    "canTitle": "可以",
+    "can1": "在网页应用中暂停代币创建、发布、认购、交易、跟单自动化或上传。",
+    "can2": "暂停交易金库程序并撤销自动化执行者。",
+    "can3": "设置自动交易费用：最高 1%，且不超过每个金库所有者接受的上限。",
+    "can4": "在网站上隐藏或审核项目列表。",
+    "cannotTitle": "不能",
+    "cannot1": "从你的钱包、联合曲线、锁仓或金库中提取资金：没有任何程序指令赋予运营方这种权力。",
+    "cannot2": "替你签署交易：每笔交易都在你自己的钱包中签署。",
+    "cannot3": "在创建后更改曲线参数或锁仓时间表。",
+    "powersMore": "详情见<docs>安全指南</docs>；程序地址和费用记录见<transparency>透明度页面</transparency>。",
+    "incidentsTitle": "事件历史",
+    "incidentsNote": "服务中断和安全事件及其时间线。由运营方发布；这里没有任何自动生成的内容。",
+    "noIncidentsTitle": "尚未发布事件",
+    "noIncidents": "尚未发布任何事件。实时服务检查请见状态页面。",
+    "severity": {
+      "minor": "轻微",
+      "major": "重大",
+      "critical": "严重"
+    },
+    "status": {
+      "investigating": "调查中",
+      "identified": "已确定原因",
+      "monitoring": "监控中",
+      "resolved": "已解决"
+    },
+    "checkedAt": "检查于 {time}"
   }
 }
