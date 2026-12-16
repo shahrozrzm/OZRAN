@@ -568,6 +568,16 @@ html[data-motion="subtle"] .page-enter { animation-name: fadeIn; }
   html[data-motion="subtle"] main .scroll-reveal > * { animation-name: fadeIn; }
 }
 
+/* Site-wide scroll reveal (components/motion/use-scroll-reveal.ts). JS adds .rv-pending only to items
+   that start below the screen; .rv-done keeps the load-time card animation from replaying. */
+main .rv-pending, main .rv-in, main .rv-done { animation: none; }
+main .rv-pending { opacity: 0; transform: translateY(calc(var(--motion-rise) * 1.5)); }
+main .rv-in { opacity: 1; transform: none; transition: opacity var(--motion-slow) var(--motion-ease-out), transform var(--motion-slow) var(--motion-ease-out); }
+html[data-motion="subtle"] main .rv-pending { transform: none; }
+html[data-motion="off"] main .rv-pending, html[data-reduce-motion="true"] main .rv-pending { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { main .rv-pending { opacity: 1; transform: none; } }
+@media print { main .rv-pending { opacity: 1 !important; transform: none !important; } }
+
 /* Small "done" pop for confirmations (copied, saved, created). */
 .success-pop { animation: successPop 0.32s var(--motion-ease-out) both; }
 

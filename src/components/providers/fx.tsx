@@ -5,9 +5,11 @@
  *  - Spotlight: on pointer devices, the card under the mouse gets a soft light that follows it (CSS vars --mx/--my,
  *    drawn by `.card::after` in globals.css). One passive listener for the whole page, at most one update per frame.
  *  - Route progress: a thin bar at the top while an internal link loads, finished when the path changes.
+ *  - Scroll reveal: cards below the first screen fade and rise in when scrolled to (use-scroll-reveal.ts).
  */
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useScrollReveal } from "@/components/motion/use-scroll-reveal";
 
 const motionOff = () =>
   document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -79,5 +81,6 @@ function RouteProgress() {
 
 export function Fx() {
   useSpotlight();
+  useScrollReveal();
   return <RouteProgress />;
 }

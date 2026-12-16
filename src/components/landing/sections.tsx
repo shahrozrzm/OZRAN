@@ -15,7 +15,7 @@ import { DURATION, EASE_STANDARD, RISE_PX } from "@/lib/motion";
 export function Reveal({ children, delay = 0, className, as }: { children: React.ReactNode; delay?: number; className?: string; as?: "li" }) {
   const M = as === "li" ? motion.li : motion.div;
   return (
-    <M className={className} initial={{ opacity: 0, y: RISE_PX * 2 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: DURATION.slow + 0.1, delay, ease: EASE_STANDARD }}>
+    <M data-no-reveal className={className} initial={{ opacity: 0, y: RISE_PX * 2 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: DURATION.slow + 0.1, delay, ease: EASE_STANDARD }}>
       {children}
     </M>
   );

@@ -23,6 +23,14 @@ Tokens live in `src/lib/motion.ts` (JS, used by `motion/react`) and as `--motion
 - **Scroll reveal**: add `scroll-reveal` to a list; its children rise in as they enter the viewport.
   Pure CSS scroll-driven animation (`animation-timeline: view()`), inside `@supports`; browsers
   without it simply show the items. Used on the roadmap list and the FAQ.
+- **Site-wide scroll reveal** (`components/motion/use-scroll-reveal.ts`, mounted once in `Fx`):
+  on every page, cards, card-free `<section>`s and anything marked `data-reveal` that start
+  **below the first screen** fade and rise in when scrolled to (staggered 60 ms, at most 240 ms).
+  It also handles content that loads later (MutationObserver) and works in Firefox too.
+  Safety: only JavaScript adds the hidden state (no JS / crawlers see everything); content already
+  on screen is never hidden; items skipped by a fast scroll or a jump are shown at once; sticky and
+  fixed elements, cards inside cards, and anything under `[data-no-reveal]` are skipped (the landing
+  page's own `Reveal` blocks use it); Off, OS reduced motion and printing force everything visible.
 - **Reveal components**: `Reveal` in `ui/live.tsx` and in `landing/sections.tsx` use the tokens.
 - **Press feedback on touch** (`@media (hover: none)`): linked cards scale to 0.985 and filter
   chips / toggle buttons to 0.96 while pressed. Mouse devices keep the hover lift.
@@ -46,7 +54,8 @@ explicitly.
 
 `tests/e2e/motion.spec.ts`: no transition on first load and a transition on client navigation;
 the Off setting leaves no running or scroll-driven animations and the last list item is fully
-opaque; OS reduced motion removes the scroll reveal; no horizontal overflow at 360 px in fa/ar.
+opaque; the site-wide reveal hides only below-the-fold blocks, all of them end visible after
+scrolling, and it does nothing when animations are off; OS reduced motion removes the scroll reveal; no horizontal overflow at 360 px in fa/ar.
 `tests/e2e/a11y.spec.ts` (axe) runs with reduced motion.
 
 ## Limits (honest)
