@@ -70,4 +70,26 @@ describe("rpc failover", () => {
     expect(backoffMs(1, () => 1)).toBe(375);
     expect(backoffMs(2, () => 0.5)).toBe(750);
   });
+
+  // BUG-001: redirect: "error" works in Node but Cloudflare Workers throw on it, which broke every
+  // server-side RPC call in production while all tests passed.
+  it("works with a fetch that rejects redirect: \"error\" like Cloudflare Workers", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.redirect === "error") throw new TypeError('Invalid redirect value. Use "follow" or "manual".');
+      return ok(42);
+    }));
+    expect(await rpc<number>("devnet", "getSlot")).toBe(42);
+  });
+
+  it("does not follow a redirect; treats it as an outage and fails over", async () => {
+    const calls: { url: string; redirect?: RequestRedirect }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, redirect: init?.redirect });
+      return url === PRIMARY ? new Response(null, { status: 302, headers: { location: "https://evil.example.test/" } }) : ok(9);
+    }));
+    expect(await rpc<number>("devnet", "getSlot")).toBe(9);
+    expect(calls.every((c) => c.redirect === "manual")).toBe(true);
+    expect(calls.some((c) => c.url.includes("evil"))).toBe(false);
+    expect(rpcStats().find((x) => x.label === "primary")?.lastError).toBe("redirected (HTTP 302)");
+  });
 });

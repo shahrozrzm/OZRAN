@@ -59,11 +59,14 @@ async function attempt<T>(url: string, method: string, params: unknown[], timeou
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }),
       signal: AbortSignal.timeout(timeoutMs),
-      redirect: "error",
+      // Never follow a redirect to another host. Cloudflare Workers reject the "error" redirect mode (TypeError
+      // "Invalid redirect value" unless the fetch_redirect_error flag is set), so take it by hand instead.
+      redirect: "manual",
     });
   } catch (e) {
     return { failure: { kind: "unavailable", message: (e as Error).name === "TimeoutError" ? "timed out" : "unreachable" } };
   }
+  if (res.status >= 300 && res.status < 400) return { failure: { kind: "unavailable", message: `redirected (HTTP ${res.status})` } };
   if (res.status === 429) return { failure: { kind: "rate_limited", message: "rate limited" } };
   // A gateway error page (HTML, 5xx) or a cut-off body is an RPC outage, not an unexpected server error.
   let body: { result?: T; error?: { code: number; message: string } };

@@ -159,6 +159,23 @@ jobs:
               let o;try{o=JSON.parse(s.slice(s.indexOf("{")))}catch{console.log("could not parse wrangler output");process.exit(1)}
               console.log("caching:", JSON.stringify(o.caching ?? null));
               if (!(o.caching && o.caching.disabled === true)) { console.log("::error::caching is still on"); process.exit(1) }})'
+      # Post-deploy smoke test against the live Worker. Unit tests run on Node; this proves the Workers runtime itself can
+      # reach the database and Solana RPC (BUG-001: a fetch option Node accepts broke every server-side RPC call).
+      - name: Post-deploy smoke test (live)
+        if: env.HAS_TOKEN == 'true'
+        env:
+          SITE: https://ozran.nova-eb45ca.workers.dev
+          SHA: ${{ github.sha }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            build=$(curl -fsS "$SITE/api/health" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).build??"")}catch{console.log("")}})')
+            status=$(curl -fsS "$SITE/api/status" || echo '{}')
+            states=$(printf '%s' "$status" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const c=Object.fromEntries(JSON.parse(s).data.checks.map(x=>[x.key,x.state]));console.log(`${c.database} ${c.rpcDevnet}`)}catch{console.log("unknown unknown")}})')
+            echo "attempt $i: build=$build database/rpcDevnet=$states"
+            if [ "${SHA:0:12}" = "$build" ] && [ "$states" = "operational operational" ]; then echo "Live Worker is on this commit and reaches the database and Devnet RPC."; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Post-deploy smoke test failed: live build '$build' (expected ${SHA:0:12}), database/rpcDevnet '$states'"; exit 1
       - name: Token missing
         if: env.HAS_TOKEN != 'true'
         run: echo "Add the CLOUDFLARE_API_TOKEN secret in GitHub → Settings → Secrets and variables → Actions, then re-run."
