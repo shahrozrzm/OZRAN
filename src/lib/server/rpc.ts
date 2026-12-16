@@ -22,7 +22,18 @@ export async function rpc<T>(network: NetworkId, method: string, params: unknown
     markHealth("solana-rpc", false, "rate limited");
     throw new ApiError(502, "RPC_RATE_LIMITED", "Solana RPC rate limit reached. Configure HELIUS_API_KEY or a private RPC for reliable scanning.");
   }
-  const body = (await res.json()) as { result?: T; error?: { code: number; message: string } };
+  // A gateway error page (HTML, 5xx) or a cut-off body is an RPC outage (502), not an unexpected server error (500).
+  let body: { result?: T; error?: { code: number; message: string } };
+  try {
+    body = (await res.json()) as typeof body;
+  } catch {
+    markHealth("solana-rpc", false, `HTTP ${res.status}: not JSON`);
+    throw new ApiError(502, "RPC_UNAVAILABLE", `Solana RPC (${network}) returned an invalid response (HTTP ${res.status})`);
+  }
+  if (!res.ok && !body.error) {
+    markHealth("solana-rpc", false, `HTTP ${res.status}`);
+    throw new ApiError(502, "RPC_UNAVAILABLE", `Solana RPC (${network}) returned HTTP ${res.status}`);
+  }
   if (body.error) {
     markHealth("solana-rpc", true, null);
     throw new ApiError(502, "RPC_ERROR", body.error.message);
