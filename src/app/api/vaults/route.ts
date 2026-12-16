@@ -38,6 +38,7 @@ export const POST = route(async (req) => {
 
   if (b.custody === "WATCH_ONLY") {
     if (!b.address) throw Errors.badRequest("Address required");
+    if (await db.vault.findUnique({ where: { address_network: { address: b.address, network: b.network } } })) throw Errors.conflict("This address is already registered");
     const v = await db.vault.create({ data: { name: b.name, kind: b.kind, custody: "WATCH_ONLY", network: b.network, address: b.address, createdById: user.id } });
     await audit({ action: "vault.watch_added", category: "user", actorId: user.id, targetType: "Vault", targetId: v.id });
     return ok({ vault: serialize(v) }, { status: 201 });
@@ -50,8 +51,14 @@ export const POST = route(async (req) => {
   if (!ms.members.some((m) => wallets.some((w) => w.address === m.key))) throw Errors.forbidden("None of your linked wallets is a member of this multisig");
   const vaultPda = pdas(new PublicKey(b.multisig)).vault.toBase58();
   const exists = await db.vault.findUnique({ where: { address_network: { address: vaultPda, network: b.network } } });
-  if (exists) throw Errors.conflict("This vault is already registered");
+  // A watch-only entry (anyone can add one, unverified) must not block the multisig's own members from registering
+  // it: the verified Squads registration replaces it. A Squads registration already there is a real conflict.
+  if (exists && exists.custody !== "WATCH_ONLY") throw Errors.conflict("This vault is already registered");
   const owners = new Map(wallets.map((w) => [w.address, w.userId]));
+  if (exists) {
+    await db.vault.deleteMany({ where: { id: exists.id, custody: "WATCH_ONLY" } });
+    await audit({ action: "vault.watch_replaced", category: "user", actorId: user.id, targetType: "Vault", targetId: exists.id, meta: { address: vaultPda, network: b.network, watcher: exists.createdById } });
+  }
   const v = await db.vault.create({
     data: {
       name: b.name, kind: b.kind, custody: "SQUADS_V4", network: b.network, multisig: b.multisig, address: vaultPda, threshold: ms.threshold, createdById: user.id, verifiedAt: new Date(),
