@@ -194,7 +194,7 @@ export function Ticker({ children, className, seconds = 40, label }: { children:
     <div className={cn("ticker group relative min-w-0 overflow-hidden", className)} role="region" aria-label={label}>
       <div className="ticker-track flex w-max group-hover:[animation-play-state:paused]" style={{ animationDuration: `${seconds}s` }}>
         <div className="flex gap-3 pe-3">{children}</div>
-        <div className="flex gap-3 pe-3" aria-hidden>{children}</div>
+        <div className="flex gap-3 pe-3" aria-hidden inert>{children}</div>
       </div>
     </div>
   );

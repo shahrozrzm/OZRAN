@@ -60,9 +60,9 @@ export function LanguageSelector({ compact }: { compact?: boolean }) {
   return (
     <Dropdown>
       <DropdownTrigger asChild>
-        <Button variant="ghost" size={compact ? "icon" : "sm"} aria-label={t("language")}>
-          <Languages />
-          {!compact && <span className="uppercase">{locale}</span>}
+        <Button variant="ghost" size={compact ? "icon" : "sm"} aria-label={compact ? t("language") : undefined}>
+          <Languages aria-hidden />
+          {!compact && <><span className="sr-only">{t("language")}: </span><span className="uppercase">{locale}</span></>}
         </Button>
       </DropdownTrigger>
       <DropdownContent>
@@ -88,12 +88,12 @@ export function NetworkSelector({ className }: { className?: string }) {
         <DropdownTrigger asChild>
           <button
             className={cn("inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs font-medium transition-colors", network === "mainnet" ? "border-positive/30 bg-positive/10 text-positive" : "border-warning/30 bg-warning/10 text-warning", className)}
-            aria-label={t("title")}
             data-testid="network-selector"
           >
-            <span className={cn("size-1.5 rounded-full", network === "mainnet" ? "bg-positive" : "bg-warning")} />
+            <span className="sr-only">{t("title")}: </span>
+            <span className={cn("size-1.5 rounded-full", network === "mainnet" ? "bg-positive" : "bg-warning")} aria-hidden />
             {network === "mainnet" ? tc("mainnet") : tc("devnet")}
-            <ChevronDown className="size-3 opacity-70" />
+            <ChevronDown className="size-3 opacity-70" aria-hidden />
           </button>
         </DropdownTrigger>
         <DropdownContent className="w-72">

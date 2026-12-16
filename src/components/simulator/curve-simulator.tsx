@@ -157,7 +157,7 @@ function CurveResults({ r, locale }: { r: CurveSimResult; locale: string }) {
         <CardContent className="space-y-4">
           <MultiLine series={r.scenarios.map((s) => ({ label: ts(`scenario.${s.id}`), values: s.path.map((x) => x.progressPct) }))}
             height={160} format={(v) => pct(v)} xLabel={(i) => ts("round", { n: i })} />
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" tabIndex={0}>
             <table className="w-full min-w-[520px] text-sm" data-testid="csim-compare">
               <thead><tr className="border-b border-border text-xs text-fg-subtle"><th className="py-2 text-start font-medium">{ts("metric")}</th>{r.scenarios.map((s) => <th key={s.id} className="py-2 text-end font-medium">{ts(`scenario.${s.id}`)} <Badge className="ms-1">{t("estimate")}</Badge></th>)}</tr></thead>
               <tbody className="tabular">
@@ -178,7 +178,7 @@ function CurveResults({ r, locale }: { r: CurveSimResult; locale: string }) {
 
       <Card>
         <CardHeader className="flex-col gap-1"><CardTitle>{t("firstBuyTitle")}</CardTitle><CardDescription>{t("firstBuyNote")}</CardDescription></CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" tabIndex={0}>
           <table className="w-full min-w-[420px] text-sm" data-testid="csim-impact">
             <thead><tr className="border-b border-border text-xs text-fg-subtle"><th className="py-2 text-start font-medium">{ts("trade")}</th><th className="py-2 text-end font-medium">{t("tokensOut")}</th><th className="py-2 text-end font-medium">{t("ofSupply")}</th><th className="py-2 text-end font-medium">{ts("priceImpact")}</th></tr></thead>
             <tbody className="tabular">{r.impact.map((i) => (

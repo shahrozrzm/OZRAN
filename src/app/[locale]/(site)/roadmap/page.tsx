@@ -66,13 +66,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                   <div><dt className="text-xs font-medium uppercase tracking-wide text-fg-subtle">{t("fields.remaining")}</dt><dd className="mt-0.5">{t(`items.${it.key}.remaining`)}</dd></div>
                   <div><dt className="text-xs font-medium uppercase tracking-wide text-fg-subtle">{t("fields.deps")}</dt>
                     <dd className="mt-0.5">{it.deps.length ? (
-                      <span className="flex flex-wrap gap-x-3 gap-y-1">{it.deps.map((d) => <Link key={d} href={`/roadmap#${d}`} className="text-accent underline-offset-2 hover:underline">{t(`items.${d}.title`)}</Link>)}</span>
+                      <span className="flex flex-wrap gap-x-3 gap-y-1">{it.deps.map((d) => <Link key={d} href={`/roadmap#${d}`} className="inline-flex min-h-6 items-center text-accent underline-offset-2 hover:underline">{t(`items.${d}.title`)}</Link>)}</span>
                     ) : t("fields.none")}</dd></div>
                   <div><dt className="text-xs font-medium uppercase tracking-wide text-fg-subtle">{t("fields.verify")}</dt>
                     <dd className="mt-1 flex flex-wrap gap-1.5">{it.verify.map((v) => <Badge key={v} className="whitespace-normal">{t(`verify.${v}`)}</Badge>)}</dd></div>
                   <div><dt className="text-xs font-medium uppercase tracking-wide text-fg-subtle">{t("fields.docs")}</dt>
                     <dd className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1" dir="ltr">{it.docs.map((d) => (
-                      <a key={d} href={DOCS_BASE + d} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-xs text-accent underline-offset-2 hover:underline [overflow-wrap:anywhere]">{d}<ExternalLink className="size-3" aria-hidden /></a>
+                      <a key={d} href={DOCS_BASE + d} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center gap-1 font-mono text-xs text-accent underline-offset-2 hover:underline [overflow-wrap:anywhere]">{d}<ExternalLink className="size-3" aria-hidden /></a>
                     ))}</dd></div>
                 </dl>
               </li>

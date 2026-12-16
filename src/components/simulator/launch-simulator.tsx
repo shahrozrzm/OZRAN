@@ -177,7 +177,7 @@ function Results({ r, t, n, sol, pct, locale }: { r: SimResult; t: T; n: (v: num
 
       <Card>
         <CardHeader><CardTitle>{t("compareTitle")}</CardTitle><CardDescription>{t("compareNote")}</CardDescription></CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" tabIndex={0}>
           <table className="w-full min-w-[520px] text-sm" data-testid="sim-compare">
             <thead><tr className="border-b border-border text-xs text-fg-subtle"><th className="py-2 text-start font-medium">{t("metric")}</th>{r.scenarios.map((s) => <th key={s.id} className="py-2 text-end font-medium">{t(`scenario.${s.id}`)}</th>)}</tr></thead>
             <tbody className="tabular">
@@ -196,7 +196,7 @@ function Results({ r, t, n, sol, pct, locale }: { r: SimResult; t: T; n: (v: num
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>{t("impactTitle")}</CardTitle><CardDescription>{t("impactNote", { fee: pct(r.input.feeBps / 100) })}</CardDescription></CardHeader>
-          <CardContent className="overflow-x-auto">
+          <CardContent className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" tabIndex={0}>
             <table className="w-full min-w-[360px] text-sm" data-testid="sim-impact">
               <thead><tr className="border-b border-border text-xs text-fg-subtle"><th className="py-2 text-start font-medium">{t("trade")}</th><th className="py-2 text-end font-medium">{t("priceImpact")}</th><th className="py-2 text-end font-medium">{t("slippage")}</th></tr></thead>
               <tbody className="tabular">{r.impact.map((i) => (
@@ -210,7 +210,7 @@ function Results({ r, t, n, sol, pct, locale }: { r: SimResult; t: T; n: (v: num
         </Card>
         <Card>
           <CardHeader><CardTitle>{t("depletionTitle")}</CardTitle><CardDescription>{t("depletionNote")}</CardDescription></CardHeader>
-          <CardContent className="overflow-x-auto">
+          <CardContent className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" tabIndex={0}>
             <table className="w-full min-w-[360px] text-sm" data-testid="sim-depletion">
               <thead><tr className="border-b border-border text-xs text-fg-subtle"><th className="py-2 text-start font-medium">{t("drain")}</th><th className="py-2 text-end font-medium">{t("tokensNeeded")}</th><th className="py-2 text-end font-medium">{t("insidersCan")}</th></tr></thead>
               <tbody className="tabular">{r.depletion.map((d) => (
@@ -229,7 +229,7 @@ function Results({ r, t, n, sol, pct, locale }: { r: SimResult; t: T; n: (v: num
         <CardContent className="space-y-4">
           <MultiLine series={[{ label: t("circulating"), values: r.vesting.map((v) => v.circulatingPct) }, { label: t("alloc.creator"), values: r.vesting.map((v) => (v.creator / r.input.totalSupply) * 100) }, { label: t("alloc.team"), values: r.vesting.map((v) => (v.team / r.input.totalSupply) * 100) }]}
             height={160} format={(v) => `${formatNumber(v, locale, { maxFrac: 1 })}%`} xLabel={(i) => t("month", { n: r.vesting[i]?.month ?? 0 })} />
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" tabIndex={0}>
             <table className="w-full min-w-[420px] text-xs" data-testid="sim-vesting">
               <thead><tr className="border-b border-border text-fg-subtle"><th className="py-1.5 text-start font-medium">{t("monthCol")}</th><th className="py-1.5 text-end font-medium">{t("alloc.creator")}</th><th className="py-1.5 text-end font-medium">{t("alloc.team")}</th><th className="py-1.5 text-end font-medium">{t("circulating")}</th></tr></thead>
               <tbody className="tabular">{r.vesting.filter((_, i, a) => a.length <= 13 || i % Math.ceil(a.length / 12) === 0 || i === a.length - 1).map((v) => (
