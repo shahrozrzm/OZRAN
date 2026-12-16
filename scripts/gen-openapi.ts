@@ -84,6 +84,7 @@ const SUMMARIES: Record<string, string> = {
   "GET /me": "My account", "DELETE /me": "Delete my account", "GET /me/activity": "My recent activity", "GET /me/login-history": "My sign-in history",
   "PATCH /me/profile": "Update my profile", "GET /me/sessions": "My active sessions", "DELETE /me/sessions": "Sign out all other sessions", "DELETE /me/sessions/{id}": "Revoke a session",
   "GET /me/settings": "My settings", "PATCH /me/settings": "Update my settings", "GET /me/summary": "Dashboard summary",
+  "GET /me/creator": "Creator Studio: my tokens, curves, projects, locks and indexed fees", "GET /me/transactions": "Transaction Center: my recorded transactions (cursor: before)",
   "PATCH /me/wallets/{id}": "Rename or set default wallet", "DELETE /me/wallets/{id}": "Unlink a wallet",
   "GET /notifications": "My notifications", "PATCH /notifications": "Mark notifications read",
   "GET /watched-wallets": "Tracked wallets", "POST /watched-wallets": "Track a wallet", "PATCH /watched-wallets/{id}": "Update a tracked wallet", "DELETE /watched-wallets/{id}": "Stop tracking a wallet",

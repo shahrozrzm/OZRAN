@@ -266,12 +266,18 @@ async function main() {
   const planW = planLaunch(TEMPLATES.beginner, { balance: balW, supply: 1_000_000_000n * TOK, decimals: 6, platformFeeBps: 100, now: nowW });
   if ("error" in planW) throw new Error(`wizard plan: ${planW.error}`);
   check("W: the beginner template plan passes the program's validation", planW.err === null && !planW.overBalance);
-  const largest = await c.getTokenLargestAccounts(mintW, "confirmed");
+  // The public RPC rate-limits this call hard; like the wizard, a failed lookup is "not checked", never a pass.
+  let largest: Awaited<ReturnType<typeof c.getTokenLargestAccounts>> | null = null;
+  for (let i = 0; i < 4 && !largest; i++) {
+    largest = await c.getTokenLargestAccounts(mintW, "confirmed").catch(() => null);
+    if (!largest) await new Promise((r) => setTimeout(r, 3000 * (i + 1)));
+  }
   const intelW = analyzeLaunch({
     args: planW.args, now: nowW, supply: 1_000_000_000n * TOK, walletBalance: balW, deposit: planW.deposit, sold: planW.sold, poolSol: planW.poolSol,
     startPrice: planW.startPrice, gradPrice: planW.gradPrice, mintAuthority: null, freezeAuthority: null, classic: true,
-    holders: largest.value.map((x) => ({ owner: x.address.equals(ataW) ? creator.publicKey.toBase58() : null, amount: BigInt(x.amount) })), creator: creator.publicKey.toBase58(),
+    holders: largest ? largest.value.map((x) => ({ owner: x.address.equals(ataW) ? creator.publicKey.toBase58() : null, amount: BigInt(x.amount) })) : null, creator: creator.publicKey.toBase58(),
   });
+  if (!largest) console.log("      largest holders: not checked (RPC rate limit)");
   console.log(`      findings: ${intelW.findings.map((x) => `${x.level}:${x.id}`).join(", ")}`);
   check("W: Launch Intelligence reports burned LP as good and no mint-authority risk", intelW.findings.some((x) => x.id === "lpBurned" && x.level === "good") && !intelW.findings.some((x) => x.id === "mintAuthority"));
   const w = buildCreateCurve({ creator: creator.publicKey, mint: mintW, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: planW.args });

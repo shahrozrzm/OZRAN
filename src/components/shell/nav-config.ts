@@ -1,7 +1,7 @@
 import {
   LayoutGrid, LineChart, ScanSearch, Wallet as WalletIcon, Star, Coins, Rocket, ArrowLeftRight, Landmark, PieChart,
   BarChart3, BookOpen, Settings, Shield, PlusCircle, ListChecks, Droplets, History, Clock, Repeat, FolderKanban, Copy, ReceiptText,
-  Gauge, FlaskConical, LifeBuoy, CalendarClock, Vote, ShieldCheck, TrendingUp, LockKeyhole,
+  Gauge, FlaskConical, LifeBuoy, CalendarClock, Vote, ShieldCheck, TrendingUp, LockKeyhole, Sparkles, ScrollText,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -32,6 +32,7 @@ export const NAV: NavItem[] = [
     key: "launchpad", href: "/app/launchpad", icon: Rocket,
     children: [
       { key: "browseProjects", href: "/app/launchpad", icon: Rocket },
+      { key: "creatorStudio", href: "/app/creator", icon: Sparkles },
       { key: "bondingCurves", href: "/app/launchpad/curves", icon: TrendingUp },
       { key: "verifySale", href: "/app/launchpad/verify", icon: ShieldCheck },
       { key: "submitProject", href: "/app/launchpad/new", icon: PlusCircle },
@@ -51,6 +52,7 @@ export const NAV: NavItem[] = [
       { key: "tradeHistory", href: "/app/trade/history", icon: History },
     ],
   },
+  { key: "transactions", href: "/app/transactions", icon: ScrollText },
   { key: "vaults", href: "/app/vaults", icon: Landmark },
   { key: "portfolio", href: "/app/portfolio", icon: PieChart },
   { key: "analytics", href: "/app/analytics", icon: BarChart3 },
