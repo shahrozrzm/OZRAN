@@ -4,6 +4,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { REQUEST_ID_HEADER, requestIdFor } from "./lib/request-id";
+import { REFERRAL_COOKIE, REFERRAL_COOKIE_DAYS, parseReferralCode } from "./lib/referral-code";
 
 const intl = createMiddleware(routing);
 
@@ -27,7 +28,13 @@ export default function middleware(req: NextRequest) {
     res.headers.set(REQUEST_ID_HEADER, id);
     return res;
   }
-  return intl(req);
+  const res = intl(req);
+  // ?ref=CODE on any page: remember it for sign-up (first-party, 30 days). Tracking only; nothing is paid for it.
+  const ref = parseReferralCode(req.nextUrl.searchParams.get("ref"));
+  if (ref && !req.cookies.get(REFERRAL_COOKIE)) {
+    res.cookies.set(REFERRAL_COOKIE, ref, { maxAge: REFERRAL_COOKIE_DAYS * 86_400, httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:", path: "/" });
+  }
+  return res;
 }
 
 export const config = {

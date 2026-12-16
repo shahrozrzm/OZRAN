@@ -1,7 +1,7 @@
 import {
   LayoutGrid, LineChart, ScanSearch, Wallet as WalletIcon, Star, Coins, Rocket, ArrowLeftRight, Landmark, PieChart,
   BarChart3, BookOpen, Settings, Shield, PlusCircle, ListChecks, Droplets, History, Clock, Repeat, FolderKanban, Copy, ReceiptText,
-  Gauge, FlaskConical, LifeBuoy, CalendarClock, Vote, ShieldCheck, TrendingUp, LockKeyhole, Sparkles, ScrollText,
+  Gauge, FlaskConical, LifeBuoy, CalendarClock, Vote, ShieldCheck, TrendingUp, LockKeyhole, Sparkles, ScrollText, Code2, Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -60,6 +60,8 @@ export const NAV: NavItem[] = [
   { key: "governance", href: "/app/governance", icon: Vote },
   { key: "support", href: "/app/support", icon: LifeBuoy },
   { key: "settings", href: "/app/settings", icon: Settings },
+  { key: "developer", href: "/app/developer", icon: Code2 },
+  { key: "referrals", href: "/app/referrals", icon: Users },
   { key: "admin", href: "/app/admin", icon: Shield, permission: "admin.access" },
 ];
 

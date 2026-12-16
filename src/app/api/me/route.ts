@@ -27,6 +27,8 @@ export const DELETE = route(async (req) => {
     db.watchedWallet.deleteMany({ where: { userId: user.id } }),
     db.watchlist.deleteMany({ where: { userId: user.id } }),
     db.apiKey.deleteMany({ where: { userId: user.id } }),
+    db.webhookEndpoint.deleteMany({ where: { userId: user.id } }),
+    db.referralCode.deleteMany({ where: { userId: user.id } }),
     db.userProfile.deleteMany({ where: { userId: user.id } }),
     db.token.updateMany({ where: { creatorId: user.id }, data: { creatorId: null } }),
     db.user.update({ where: { id: user.id }, data: { status: "DELETED", email: null, username: null, adminRoleId: null } }),

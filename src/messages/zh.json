@@ -158,7 +158,9 @@
     "tokenLocks": "锁仓与归属",
     "creatorStudio": "创作者工作室",
     "transactions": "交易记录",
-    "securityCenter": "安全中心"
+    "securityCenter": "安全中心",
+    "developer": "开发者",
+    "referrals": "邀请"
   },
   "network": {
     "title": "网络",
@@ -2903,7 +2905,7 @@
           },
           "cookies": {
             "h": "Cookie",
-            "body": "ozran_session 用于保持登录状态。它是 HttpOnly 的，页面脚本无法读取；退出登录或撤销会话时会被删除。ozran_oauth 仅在你使用 Google 登录时存在几分钟，用于保护该登录过程。NEXT_LOCALE 会记住你选择的语言，有效期一年。"
+            "body": "ozran_session 用于保持登录状态。它是 HttpOnly 的，页面脚本无法读取；退出登录或撤销会话时会被删除。ozran_oauth 仅在你使用 Google 登录时存在几分钟，用于保护该登录过程。NEXT_LOCALE 会记住你选择的语言，有效期一年。 ozran_ref 仅在你打开邀请链接（?ref=…）时设置：它将邀请码保存 30 天，以便你创建账户时计入邀请。它是 HttpOnly 的，不用于其他任何用途；与之相关的没有任何奖励。"
           },
           "storage": {
             "h": "本地存储",
@@ -3127,7 +3129,15 @@
             },
             "spec": {
               "h": "规范",
-              "body": "OpenAPI 3.1 文档发布于 <code>/api/openapi.json</code>。面向第三方开发者的公开 API 密钥已在计划中，目前尚不可用。"
+              "body": "OpenAPI 3.1 文档发布在 <code>/api/openapi.json</code>。每个 <code>/api</code> 响应都带有 <code>x-request-id</code> 头；报告问题时请提供它。"
+            },
+            "keys": {
+              "h": "开发者 API 密钥",
+              "body": "在 应用 → 开发者 中创建只读密钥，并以 <code>Authorization: Bearer ozr_…</code> 发送。端点：<code>/api/v1/me</code>（account:read）、<code>/api/v1/me/transactions</code>（transactions:read，用 <code>before</code> 分页）和 <code>/api/v1/me/creator</code>（creator:read）。没有任何权限范围可以创建、签署或发送交易。限制：每个密钥每分钟 120 次请求。密钥仅显示一次，可随时撤销。"
+            },
+            "webhooks": {
+              "h": "Webhook",
+              "body": "在 应用 → 开发者 中添加 https 接收地址，以接收你账户的 <code>token.created</code> 和 <code>curve.migrated</code> 事件。每个 POST 都带有 <code>OZRAN-Event</code>、<code>OZRAN-Event-Id</code> 和 <code>OZRAN-Signature: t=…,v1=…</code>，其中 v1 是用你的签名密钥对 <code>t.body</code> 计算的 HMAC-SHA256。请拒绝过旧的时间戳，按事件 ID 去重，并在 10 秒内返回 2xx。失败的投递会重试约 15 小时；不跟随重定向。"
             }
           }
         }
@@ -5234,5 +5244,79 @@
       "resolved": "已解决"
     },
     "checkedAt": "检查于 {time}"
+  },
+  "developer": {
+    "title": "开发者",
+    "description": "用于读取你自己 OZRAN 数据的只读 API 密钥和 Webhook。",
+    "keysTitle": "API 密钥",
+    "keysDesc": "从脚本和应用读取你自己的记录。",
+    "readOnlyNote": "密钥是只读的：没有任何权限范围可以创建、签署或发送交易，因此泄露的密钥无法转移资金。请撤销不再使用的密钥。",
+    "keyOnce": "你的新 API 密钥（仅显示一次）",
+    "keyOnceNote": "请立即复制并妥善保存。OZRAN 只保存其哈希，无法再次显示。",
+    "keyName": "密钥名称",
+    "keyNamePh": "名称，例如 投资组合脚本",
+    "scopes": "权限范围",
+    "expires": "有效期",
+    "days": "{n} 天",
+    "never": "永不过期",
+    "createKey": "创建密钥",
+    "noKeys": "还没有 API 密钥。",
+    "createdOn": "创建于 {date}",
+    "lastUsed": "最近使用 {date}",
+    "neverUsed": "从未使用",
+    "expiresOn": "过期于 {date}",
+    "revokedBadge": "已撤销",
+    "expired": "已过期",
+    "revoke": "撤销",
+    "revokeConfirm": "撤销密钥“{name}”？使用它的应用将立即停止工作。",
+    "revoked": "密钥已撤销",
+    "keysUsage": "以 <code>Authorization: Bearer ozr_…</code> 发送到 /api/v1/me、/api/v1/me/transactions 或 /api/v1/me/creator。限制：每个密钥每分钟 120 次请求。",
+    "hooksTitle": "Webhook",
+    "hooksDesc": "当你的账户发生事件时，OZRAN 会向你的服务器发送签名的 HTTPS POST 请求。",
+    "secretOnce": "你的签名密钥（仅显示一次）",
+    "secretOnceNote": "请立即复制。它用于验证 OZRAN-Signature 请求头，无法再次显示；轮换即可获得新的密钥。",
+    "url": "接收地址",
+    "events": "事件",
+    "addEndpoint": "添加接收地址",
+    "noHooks": "还没有 Webhook 接收地址。",
+    "on": "开",
+    "off": "关",
+    "enabled": "已启用",
+    "sendTest": "发送测试",
+    "testOk": "测试已送达（HTTP {status}）",
+    "testFailed": "测试失败：{error}",
+    "rotate": "轮换密钥",
+    "rotateConfirm": "轮换签名密钥？旧密钥将立即失效。",
+    "deliveries": "投递日志",
+    "delete": "删除",
+    "deleteConfirm": "删除此接收地址及其投递日志？",
+    "noDeliveries": "还没有投递记录。",
+    "event": "事件",
+    "status": "状态",
+    "attempts": "尝试次数",
+    "response": "响应",
+    "time": "时间",
+    "hooksVerify": "请验证每个请求：用你的密钥计算 <code>t.body</code> 的 HMAC-SHA256，与 <code>OZRAN-Signature</code> 中的 <code>v1</code> 比较，拒绝超过 5 分钟的时间戳，并忽略已处理过的 <code>OZRAN-Event-Id</code>。失败的投递会重试约 15 小时。",
+    "scope": {
+      "account_read": "你的公开资料和钱包",
+      "transactions_read": "你的交易记录",
+      "creator_read": "你的代币、曲线、项目和锁仓"
+    },
+    "dstatus": {
+      "pending": "待投递",
+      "delivered": "已送达",
+      "failed": "失败"
+    }
+  },
+  "referrals": {
+    "title": "邀请",
+    "description": "用你的专属链接邀请他人加入 OZRAN。",
+    "noRewards": "仅记录邀请：邀请不支付任何奖励、佣金或代币。未来如有奖励计划将另行公布。",
+    "linkTitle": "你的邀请链接",
+    "linkDesc": "当有人打开此链接并随后创建账户时，即计为你的邀请。",
+    "total": "注册数",
+    "last30": "最近 30 天",
+    "signedUp": "{date} 注册",
+    "privacy": "你只能看到数量和日期，看不到是谁注册的。"
   }
 }

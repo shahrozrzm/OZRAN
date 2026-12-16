@@ -87,6 +87,13 @@ const SUMMARIES: Record<string, string> = {
   "GET /health": "Health: liveness, or readiness with ?ready=1 (database check, 503 when not ready)",
   "GET /platform/incidents": "Public incident history", "GET /platform/security": "Security Center facts: program upgrade authorities, audit-log chain, emergency switches",
   "GET /admin/incidents": "List incidents (admin)", "POST /admin/incidents": "Publish an incident (admin.settings.manage)", "POST /admin/incidents/{id}/updates": "Add an incident update and set its status (admin.settings.manage)",
+  "GET /v1/me": "Developer API: my public account summary (key scope account:read)", "GET /v1/me/transactions": "Developer API: my recorded transactions (key scope transactions:read)",
+  "GET /v1/me/creator": "Developer API: my tokens, curves, projects, locks and fees (key scope creator:read)",
+  "GET /me/api-keys": "My API keys (never the key itself)", "POST /me/api-keys": "Create a read-only API key (shown once)", "DELETE /me/api-keys/{id}": "Revoke an API key",
+  "GET /me/webhooks": "My webhook endpoints", "POST /me/webhooks": "Add a webhook endpoint (signing secret shown once)", "PATCH /me/webhooks/{id}": "Change or switch a webhook endpoint on/off",
+  "DELETE /me/webhooks/{id}": "Delete a webhook endpoint", "POST /me/webhooks/{id}/test": "Send a signed test event now", "POST /me/webhooks/{id}/rotate": "Rotate the signing secret",
+  "GET /me/webhooks/{id}/deliveries": "Last 50 deliveries of a webhook endpoint", "GET /me/referrals": "My referral code and sign-up counts (tracking only, no rewards)",
+  "POST /cron/webhooks": "Scheduled webhook delivery (internal; requires the cron key)",
   "GET /me/creator": "Creator Studio: my tokens, curves, projects, locks and indexed fees", "GET /me/transactions": "Transaction Center: my recorded transactions (cursor: before)",
   "PATCH /me/wallets/{id}": "Rename or set default wallet", "DELETE /me/wallets/{id}": "Unlink a wallet",
   "GET /notifications": "My notifications", "PATCH /notifications": "Mark notifications read",
@@ -131,13 +138,14 @@ export function buildSpec() {
       const body = src.slice(m.index, exports[i + 1]?.index ?? src.length);
       const perms = [...new Set([...body.matchAll(/requirePermission\("([^"]+)"\)/g)].map((x) => x[1]))];
       const perm = perms.length ? perms.join(" | ") : undefined;
-      const auth = perm ? "admin" : /require(Active)?User\(\)|requirePermission\(|forEdit: true/.test(body) ? "session" : "public";
+      const scope = /requireApiKey\(req, "([^"]+)"\)/.exec(body)?.[1];
+      const auth = perm ? "admin" : scope ? "apiKey" : /require(Active)?User\(\)|requirePermission\(|forEdit: true/.test(body) ? "session" : "public";
       const key = `${method} ${p}`;
       const op: Op = {
         summary: SUMMARIES[key] ?? key,
         tags: [p.split("/")[1]],
         ...(params.length ? { parameters: params } : {}),
-        ...(auth !== "public" ? { security: [{ session: [] }] } : {}),
+        ...(auth === "apiKey" ? { security: [{ apiKey: [scope] }] } : auth !== "public" ? { security: [{ session: [] }] } : {}),
         ...(perm ? { "x-permission": perm } : {}),
         responses: {
           "200": { description: "Success envelope", content: { "application/json": { schema: { $ref: "#/components/schemas/Ok" } } } },
@@ -154,7 +162,10 @@ export function buildSpec() {
     info: { title: "OZRAN API", version: "0.1.0", description: "Internal HTTP API used by the OZRAN app. Non-custodial: endpoints return unsigned transactions and verify signed ones on-chain; no endpoint accepts private keys. Mutating requests must be same-origin." },
     servers: [{ url: "/api" }],
     components: {
-      securitySchemes: { session: { type: "apiKey", in: "cookie", name: "ozran_session" } },
+      securitySchemes: {
+        session: { type: "apiKey", in: "cookie", name: "ozran_session" },
+        apiKey: { type: "http", scheme: "bearer", bearerFormat: "ozr_…", description: "Read-only developer key from App → Developer. Scopes: account:read, transactions:read, creator:read." },
+      },
       schemas: {
         Ok: { type: "object", required: ["ok", "data"], properties: { ok: { const: true }, data: {} } },
         Error: { type: "object", required: ["ok", "error"], properties: { ok: { const: false }, error: { type: "object", required: ["code", "message"], properties: { code: { type: "string" }, message: { type: "string" }, details: {} } } } },

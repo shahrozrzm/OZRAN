@@ -152,6 +152,10 @@ model User {
   apiKeys           ApiKey[]
   pushSubscriptions PushSubscription[]
   supportTickets    SupportTicket[]     @relation("SupportTickets")
+  webhookEndpoints  WebhookEndpoint[]
+  referralCode      ReferralCode?
+  referralsMade     Referral[]          @relation("ReferralsMade")
+  referredBy        Referral?           @relation("ReferredBy")
 
   @@index([status])
   @@index([createdAt])
@@ -932,9 +936,14 @@ model ApiKey {
   name       String
   prefix     String
   keyHash    String    @unique
+  /// Read-only scopes (see src/lib/server/api-keys.ts). Keys never sign or move funds.
+  scopes     String[]  @default([])
+  expiresAt  DateTime?
   lastUsedAt DateTime?
   revokedAt  DateTime?
   createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model SystemSetting {
@@ -1276,4 +1285,66 @@ model IncidentUpdate {
   createdAt  DateTime @default(now())
 
   @@index([incidentId, createdAt])
+}
+
+/// Outbound webhook endpoint. The signing secret is not stored: it is derived from SESSION_SECRET, the endpoint id
+/// and secretVersion (rotation bumps the version). See src/lib/server/webhooks.ts.
+model WebhookEndpoint {
+  id             String            @id @default(cuid())
+  userId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url            String            @db.VarChar(500)
+  description    String?           @db.VarChar(120)
+  events         String[]
+  active         Boolean           @default(true)
+  secretVersion  Int               @default(1)
+  /// Consecutive failed deliveries; the endpoint is switched off at the limit and the owner re-enables it.
+  failureStreak  Int               @default(0)
+  disabledReason String?           @db.VarChar(200)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  deliveries     WebhookDelivery[]
+
+  @@index([userId])
+}
+
+/// One event for one endpoint. (endpointId, eventId) is unique, so the same event is never queued twice.
+model WebhookDelivery {
+  id            String          @id @default(cuid())
+  endpointId    String
+  endpoint      WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  eventId       String          @db.VarChar(80)
+  event         String          @db.VarChar(40)
+  payload       Json
+  status        String          @default("pending") @db.VarChar(12) // pending | delivered | failed
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime        @default(now())
+  lastStatus    Int?
+  lastError     String?         @db.VarChar(300)
+  deliveredAt   DateTime?
+  createdAt     DateTime        @default(now())
+
+  @@unique([endpointId, eventId])
+  @@index([status, nextAttemptAt])
+  @@index([endpointId, createdAt])
+}
+
+/// Referral tracking only: who invited whom. No rewards are paid; any reward needs the owner's approval first.
+model ReferralCode {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String   @unique @db.VarChar(16)
+  createdAt DateTime @default(now())
+}
+
+model Referral {
+  id         String   @id @default(cuid())
+  referrerId String
+  referrer   User     @relation("ReferralsMade", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredId String   @unique
+  referred   User     @relation("ReferredBy", fields: [referredId], references: [id], onDelete: Cascade)
+  code       String   @db.VarChar(16)
+  createdAt  DateTime @default(now())
+
+  @@index([referrerId, createdAt])
 }

@@ -5,6 +5,7 @@ import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { isValidSolanaAddress, verifySolanaSignature } from "@/lib/auth/siws";
 import { bootstrapAdmin, createSession, getSession, recordFailedLogin } from "@/lib/server/session";
 import { createUser } from "@/lib/server/users";
+import { attachReferral } from "@/lib/server/referrals";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
 
@@ -71,6 +72,7 @@ export const POST = route(async (req) => {
     await db.wallet.create({ data: { address, userId: user.id, verifiedAt: new Date(), isDefault: true, lastUsedAt: new Date() } });
     userId = user.id;
     await audit({ action: "user.registered", category: "user", actorId: userId, meta: { method: "wallet" } });
+    await attachReferral(userId);
   }
 
   await bootstrapAdmin(userId, { wallet: address });

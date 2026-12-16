@@ -22,8 +22,8 @@ const worker = {
     if (!env.SESSION_SECRET) return;
     const base = env.APP_URL || "https://localhost";
     const key = await cronKey(env.SESSION_SECRET);
-    // "*/5 * * * *" runs price alerts; "* * * * *" runs the copy-trading executor (see wrangler.jsonc).
-    for (const job of event.cron === "*/5 * * * *" ? ["price-alerts", "monitor", "curves"] : ["copy-automation"]) {
+    // "*/5 * * * *" runs price alerts; "* * * * *" runs the copy-trading executor and webhook deliveries (see wrangler.jsonc).
+    for (const job of event.cron === "*/5 * * * *" ? ["price-alerts", "monitor", "curves"] : ["copy-automation", "webhooks"]) {
       const req = new Request(`${base}/api/cron/${job}`, { method: "POST", headers: { "x-ozran-cron": key } });
       ctx.waitUntil(
         handler.fetch(req, env, ctx).then(async (r: Response) => console.log(`[cron] ${job}`, r.status, (await r.text()).slice(0, 200))),

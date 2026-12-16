@@ -18,6 +18,7 @@ import {
 } from "@/lib/launchpad/curve";
 import { phaseFor, type CurvePhase } from "@/lib/launchpad/curve-phase";
 import type { NetworkId } from "@/lib/env";
+import { emitEvent } from "./webhooks";
 
 type RawAcc = { data: [string, string]; owner: string; lamports: number };
 const s = (v: bigint) => v.toString();
@@ -79,9 +80,20 @@ export async function upsertCurve(network: NetworkId, c: CurveState) {
   const mint = c.mint.toBase58();
   const prev = await db.bondingCurve.findUnique({ where: { address_network: { address, network } }, select: { id: true, phase: true } });
   const phase = phaseFor(c.status, (prev?.phase as CurvePhase | undefined) ?? null);
-  if (prev) return db.bondingCurve.update({ where: { id: prev.id }, data: { ...curveData(c), phase } });
+  if (prev) {
+    const row = await db.bondingCurve.update({ where: { id: prev.id }, data: { ...curveData(c), phase } });
+    if (phase === "MIGRATED" && prev.phase !== "MIGRATED") await emitCurveMigrated(network, row);
+    return row;
+  }
   const project = await db.project.findFirst({ where: { tokenMint: mint, network }, select: { id: true } });
   return db.bondingCurve.create({ data: { address, network, mint, projectId: project?.id ?? null, phase, ...(await tokenLabel(network, mint)), ...curveData(c) } });
+}
+
+/** Webhook for the creator's account (if their wallet is verified with OZRAN). The event id makes it once per curve. */
+async function emitCurveMigrated(network: NetworkId, row: { address: string; mint: string; creator: string; pool: string | null; tokenSymbol: string | null }) {
+  const owner = await db.wallet.findUnique({ where: { address: row.creator }, select: { userId: true } });
+  if (!owner) return;
+  await emitEvent(owner.userId, "curve.migrated", `curve.migrated:${network}:${row.address}`, { network, curve: row.address, mint: row.mint, symbol: row.tokenSymbol, pool: row.pool });
 }
 
 export async function upsertLock(network: NetworkId, l: TokenLockState) {

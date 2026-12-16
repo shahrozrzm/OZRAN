@@ -36,15 +36,19 @@ test.describe("Security Center, health and request ids", () => {
   });
 
   test("a published incident appears with its timeline, translated, and fits a phone", async ({ page }) => {
+    test.setTimeout(90_000);
     const id = `e2e_inc_${Date.now()}`;
     await sql(`INSERT INTO "Incident" (id, title, severity, status, components, "startedAt", "resolvedAt", "updatedAt") VALUES ($1, 'E2E test incident', 'major', 'resolved', ARRAY['rpc'], now() - interval '2 hours', now(), now())`, [id]);
     await sql(`INSERT INTO "IncidentUpdate" (id, "incidentId", status, message) VALUES ($1, $2, 'investigating', 'Looking into RPC errors.'), ($3, $2, 'resolved', 'Recovered.')`, [`${id}_u1`, id, `${id}_u2`]);
     try {
       await page.setViewportSize({ width: 360, height: 780 });
-      await page.goto("/fa/security");
-      await expect(page.getByRole("heading", { level: 1, name: "مرکز امنیت" })).toBeVisible();
       const card = page.getByTestId("incident").filter({ hasText: "E2E test incident" });
-      await expect(card).toBeVisible();
+      // The public list is cached for 30 s and an earlier test may have just filled that cache: reload until it refreshes.
+      await expect(async () => {
+        await page.goto("/fa/security");
+        await expect(page.getByRole("heading", { level: 1, name: "مرکز امنیت" })).toBeVisible();
+        await expect(card).toBeVisible({ timeout: 3_000 });
+      }).toPass({ timeout: 45_000, intervals: [2_000, 5_000] });
       await expect(card).toContainText("حل شد");
       await expect(card).toContainText("Looking into RPC errors.");
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -158,7 +158,9 @@
     "tokenLocks": "Bloqueos y vesting",
     "creatorStudio": "Estudio del creador",
     "transactions": "Transacciones",
-    "securityCenter": "Centro de seguridad"
+    "securityCenter": "Centro de seguridad",
+    "developer": "Desarrolladores",
+    "referrals": "Invitaciones"
   },
   "network": {
     "title": "Red",
@@ -2903,7 +2905,7 @@
           },
           "cookies": {
             "h": "Cookies",
-            "body": "ozran_session mantiene tu sesión iniciada. Es HttpOnly, así que los scripts de la página no pueden leerla, y se elimina al cerrar sesión o revocarla. ozran_oauth existe solo unos minutos mientras inicias sesión con Google, para proteger ese inicio de sesión. NEXT_LOCALE recuerda el idioma elegido durante un año."
+            "body": "ozran_session mantiene tu sesión iniciada. Es HttpOnly, así que los scripts de la página no pueden leerla, y se elimina al cerrar sesión o revocarla. ozran_oauth existe solo unos minutos mientras inicias sesión con Google, para proteger ese inicio de sesión. NEXT_LOCALE recuerda el idioma elegido durante un año. ozran_ref solo se crea cuando abres un enlace de invitación (?ref=…): guarda el código durante 30 días para que la invitación cuente si creas una cuenta. Es HttpOnly y no se usa para nada más; no lleva ninguna recompensa asociada."
           },
           "storage": {
             "h": "Almacenamiento local",
@@ -3127,7 +3129,15 @@
             },
             "spec": {
               "h": "Especificación",
-              "body": "El documento OpenAPI 3.1 se publica en <code>/api/openapi.json</code>. Las claves de API públicas para desarrolladores externos están planificadas y aún no están disponibles."
+              "body": "El documento OpenAPI 3.1 está publicado en <code>/api/openapi.json</code>. Cada respuesta de <code>/api</code> lleva una cabecera <code>x-request-id</code>; inclúyela cuando informes de un problema."
+            },
+            "keys": {
+              "h": "Claves de API para desarrolladores",
+              "body": "Crea claves de solo lectura en App → Desarrolladores y envíalas como <code>Authorization: Bearer ozr_…</code>. Endpoints: <code>/api/v1/me</code> (account:read), <code>/api/v1/me/transactions</code> (transactions:read, paginado con <code>before</code>) y <code>/api/v1/me/creator</code> (creator:read). Ningún permiso puede crear, firmar ni enviar una transacción. Límite: 120 solicitudes por minuto por clave. La clave se muestra una vez; puedes revocarla en cualquier momento."
+            },
+            "webhooks": {
+              "h": "Webhooks",
+              "body": "Añade un destino https en App → Desarrolladores para recibir los eventos <code>token.created</code> y <code>curve.migrated</code> de tu cuenta. Cada POST lleva <code>OZRAN-Event</code>, <code>OZRAN-Event-Id</code> y <code>OZRAN-Signature: t=…,v1=…</code>, donde v1 es el HMAC-SHA256 de <code>t.body</code> con tu secreto de firma. Rechaza marcas de tiempo antiguas, elimina duplicados por el id del evento y responde 2xx en 10 segundos. Las entregas fallidas se reintentan durante unas 15 horas; no se siguen redirecciones."
             }
           }
         }
@@ -5234,5 +5244,79 @@
       "resolved": "Resuelto"
     },
     "checkedAt": "Comprobado {time}"
+  },
+  "developer": {
+    "title": "Desarrolladores",
+    "description": "Claves de API de solo lectura y webhooks para tus propios datos de OZRAN.",
+    "keysTitle": "Claves de API",
+    "keysDesc": "Lee tus propios registros desde scripts y aplicaciones.",
+    "readOnlyNote": "Las claves son de solo lectura: ningún permiso puede crear, firmar ni enviar una transacción, así que una clave filtrada no puede mover fondos. Revoca las claves que ya no uses.",
+    "keyOnce": "Tu nueva clave de API (se muestra una vez)",
+    "keyOnceNote": "Cópiala ahora y guárdala en un lugar seguro. OZRAN solo guarda un hash y no puede volver a mostrarla.",
+    "keyName": "Nombre de la clave",
+    "keyNamePh": "Nombre, p. ej. Script de cartera",
+    "scopes": "Permisos",
+    "expires": "Caduca",
+    "days": "{n} días",
+    "never": "Nunca",
+    "createKey": "Crear clave",
+    "noKeys": "Aún no hay claves de API.",
+    "createdOn": "creada el {date}",
+    "lastUsed": "último uso {date}",
+    "neverUsed": "sin usar",
+    "expiresOn": "caduca el {date}",
+    "revokedBadge": "Revocada",
+    "expired": "Caducada",
+    "revoke": "Revocar",
+    "revokeConfirm": "¿Revocar la clave «{name}»? Las aplicaciones que la usan dejarán de funcionar al instante.",
+    "revoked": "Clave revocada",
+    "keysUsage": "Envíala como <code>Authorization: Bearer ozr_…</code> a /api/v1/me, /api/v1/me/transactions o /api/v1/me/creator. Límite: 120 solicitudes por minuto por clave.",
+    "hooksTitle": "Webhooks",
+    "hooksDesc": "OZRAN envía un POST HTTPS firmado a tu servidor cuando ocurre algo en tu cuenta.",
+    "secretOnce": "Tu secreto de firma (se muestra una vez)",
+    "secretOnceNote": "Cópialo ahora. Sirve para verificar la cabecera OZRAN-Signature y no se puede volver a mostrar; rótalo para obtener uno nuevo.",
+    "url": "URL del destino",
+    "events": "Eventos",
+    "addEndpoint": "Añadir destino",
+    "noHooks": "Aún no hay destinos de webhook.",
+    "on": "Activado",
+    "off": "Desactivado",
+    "enabled": "Habilitado",
+    "sendTest": "Enviar prueba",
+    "testOk": "Prueba entregada (HTTP {status})",
+    "testFailed": "La prueba falló: {error}",
+    "rotate": "Rotar secreto",
+    "rotateConfirm": "¿Rotar el secreto de firma? El anterior deja de funcionar al instante.",
+    "deliveries": "Registro de entregas",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar este destino y su registro de entregas?",
+    "noDeliveries": "Aún no hay entregas.",
+    "event": "Evento",
+    "status": "Estado",
+    "attempts": "Intentos",
+    "response": "Respuesta",
+    "time": "Hora",
+    "hooksVerify": "Verifica cada solicitud: calcula el HMAC-SHA256 de <code>t.body</code> con tu secreto, compáralo con <code>v1</code> en <code>OZRAN-Signature</code>, rechaza marcas de tiempo de más de 5 minutos e ignora un <code>OZRAN-Event-Id</code> ya procesado. Las entregas fallidas se reintentan durante unas 15 horas.",
+    "scope": {
+      "account_read": "Tu perfil público y billeteras",
+      "transactions_read": "Tus transacciones registradas",
+      "creator_read": "Tus tokens, curvas, proyectos y bloqueos"
+    },
+    "dstatus": {
+      "pending": "Pendiente",
+      "delivered": "Entregado",
+      "failed": "Fallido"
+    }
+  },
+  "referrals": {
+    "title": "Invitaciones",
+    "description": "Invita a otras personas a OZRAN con tu enlace personal.",
+    "noRewards": "Solo seguimiento de invitaciones: no se pagan recompensas, comisiones ni tokens por invitar. Cualquier programa de recompensas futuro se anunciaría por separado.",
+    "linkTitle": "Tu enlace de invitación",
+    "linkDesc": "Cuando alguien abre este enlace y luego crea una cuenta, cuenta como tu invitación.",
+    "total": "Registros",
+    "last30": "Últimos 30 días",
+    "signedUp": "Registro el {date}",
+    "privacy": "Solo ves cifras y fechas, nunca quién se registró."
   }
 }

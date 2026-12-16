@@ -158,7 +158,9 @@
     "tokenLocks": "Locks & vesting",
     "creatorStudio": "Creator Studio",
     "transactions": "Transactions",
-    "securityCenter": "Security Center"
+    "securityCenter": "Security Center",
+    "developer": "Developer",
+    "referrals": "Referrals"
   },
   "network": {
     "title": "Network",
@@ -2903,7 +2905,7 @@
           },
           "cookies": {
             "h": "Cookies",
-            "body": "ozran_session keeps you signed in. It is HttpOnly, so page scripts cannot read it, and it is removed when you sign out or revoke the session. ozran_oauth exists for a few minutes only while you sign in with Google, to protect that sign-in. NEXT_LOCALE remembers the language you chose, for one year."
+            "body": "ozran_session keeps you signed in. It is HttpOnly, so page scripts cannot read it, and it is removed when you sign out or revoke the session. ozran_oauth exists for a few minutes only while you sign in with Google, to protect that sign-in. NEXT_LOCALE remembers the language you chose, for one year. ozran_ref is set only when you open an invite link (?ref=…): it stores the invite code for 30 days so the invite can be counted if you create an account. It is HttpOnly and used for nothing else; no rewards are attached to it."
           },
           "storage": {
             "h": "Local storage",
@@ -3127,7 +3129,15 @@
             },
             "spec": {
               "h": "Specification",
-              "body": "The OpenAPI 3.1 document is published at <code>/api/openapi.json</code>. Public API keys for third-party developers are planned and not yet available."
+              "body": "The OpenAPI 3.1 document is published at <code>/api/openapi.json</code>. Every <code>/api</code> response carries an <code>x-request-id</code> header; quote it when you report a problem."
+            },
+            "keys": {
+              "h": "Developer API keys",
+              "body": "Create read-only keys in App → Developer and send them as <code>Authorization: Bearer ozr_…</code>. Endpoints: <code>/api/v1/me</code> (scope account:read), <code>/api/v1/me/transactions</code> (transactions:read, paged with <code>before</code>) and <code>/api/v1/me/creator</code> (creator:read). No scope can create, sign or send a transaction. Limit: 120 requests a minute per key. A key is shown once; revoke it at any time."
+            },
+            "webhooks": {
+              "h": "Webhooks",
+              "body": "Add an https endpoint in App → Developer to receive <code>token.created</code> and <code>curve.migrated</code> events for your account. Each POST carries <code>OZRAN-Event</code>, <code>OZRAN-Event-Id</code> and <code>OZRAN-Signature: t=…,v1=…</code>, where v1 is the HMAC-SHA256 of <code>t.body</code> with your signing secret. Reject old timestamps, dedupe on the event id, and answer 2xx within 10 seconds. Failed deliveries are retried for about 15 hours; redirects are not followed."
             }
           }
         }
@@ -5234,5 +5244,79 @@
       "resolved": "Resolved"
     },
     "checkedAt": "Checked {time}"
+  },
+  "developer": {
+    "title": "Developer",
+    "description": "Read-only API keys and webhooks for your own OZRAN data.",
+    "keysTitle": "API keys",
+    "keysDesc": "Read your own records from scripts and apps.",
+    "readOnlyNote": "Keys are read-only: no scope can create, sign or send a transaction, so a leaked key cannot move funds. Revoke a key you no longer use.",
+    "keyOnce": "Your new API key (shown once)",
+    "keyOnceNote": "Copy it now and store it somewhere safe. OZRAN keeps only a hash and cannot show it again.",
+    "keyName": "Key name",
+    "keyNamePh": "Name, e.g. Portfolio script",
+    "scopes": "Scopes",
+    "expires": "Expires",
+    "days": "{n} days",
+    "never": "Never",
+    "createKey": "Create key",
+    "noKeys": "No API keys yet.",
+    "createdOn": "created {date}",
+    "lastUsed": "last used {date}",
+    "neverUsed": "never used",
+    "expiresOn": "expires {date}",
+    "revokedBadge": "Revoked",
+    "expired": "Expired",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke the key \"{name}\"? Apps using it stop working immediately.",
+    "revoked": "Key revoked",
+    "keysUsage": "Send it as <code>Authorization: Bearer ozr_…</code> to /api/v1/me, /api/v1/me/transactions or /api/v1/me/creator. Limit: 120 requests a minute per key.",
+    "hooksTitle": "Webhooks",
+    "hooksDesc": "OZRAN sends a signed HTTPS POST to your server when something happens to your account.",
+    "secretOnce": "Your signing secret (shown once)",
+    "secretOnceNote": "Copy it now. It is used to verify the OZRAN-Signature header and cannot be shown again; rotate it to get a new one.",
+    "url": "Endpoint URL",
+    "events": "Events",
+    "addEndpoint": "Add endpoint",
+    "noHooks": "No webhook endpoints yet.",
+    "on": "On",
+    "off": "Off",
+    "enabled": "Enabled",
+    "sendTest": "Send test",
+    "testOk": "Test delivered (HTTP {status})",
+    "testFailed": "Test failed: {error}",
+    "rotate": "Rotate secret",
+    "rotateConfirm": "Rotate the signing secret? The old one stops working immediately.",
+    "deliveries": "Delivery log",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this endpoint and its delivery log?",
+    "noDeliveries": "No deliveries yet.",
+    "event": "Event",
+    "status": "Status",
+    "attempts": "Attempts",
+    "response": "Response",
+    "time": "Time",
+    "hooksVerify": "Verify each request: compute HMAC-SHA256 of <code>t.body</code> with your secret, compare it with <code>v1</code> in <code>OZRAN-Signature</code>, reject timestamps older than 5 minutes, and ignore an <code>OZRAN-Event-Id</code> you have already processed. Failed deliveries are retried for about 15 hours.",
+    "scope": {
+      "account_read": "Your public profile and wallets",
+      "transactions_read": "Your recorded transactions",
+      "creator_read": "Your tokens, curves, projects and locks"
+    },
+    "dstatus": {
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "failed": "Failed"
+    }
+  },
+  "referrals": {
+    "title": "Referrals",
+    "description": "Invite people to OZRAN with your personal link.",
+    "noRewards": "Referral tracking only: no rewards, commissions or tokens are paid for invitations. Any future reward programme would be announced separately.",
+    "linkTitle": "Your invite link",
+    "linkDesc": "When someone opens this link and then creates an account, it counts as your referral.",
+    "total": "Sign-ups",
+    "last30": "Last 30 days",
+    "signedUp": "Sign-up on {date}",
+    "privacy": "You see only counts and dates, never who signed up."
   }
 }

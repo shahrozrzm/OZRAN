@@ -5,6 +5,7 @@ import { audit } from "./audit";
 import { serverEnv } from "@/lib/env";
 import { verifyTokenCreation } from "@/lib/solana/verify-token";
 import type { TokenCreation } from "@/generated/prisma/client";
+import { emitEvent } from "./webhooks";
 
 export function metadataUri(metadataId: string) {
   return `${serverEnv().appUrl.replace(/\/$/, "")}/api/tokens/metadata/${metadataId}`;
@@ -87,5 +88,6 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
   if (!updated) return db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } });
   await notify(c.userId, "TOKEN_CREATED", { title: "notifications.tokenCreated.title", body: "notifications.tokenCreated.body", data: { symbol: meta.symbol, network: netLabel }, href: `/app/tokens/${updated.tokenId}` });
   await audit({ action: "token.created", category: "tx", actorId: c.userId, targetType: "Token", targetId: updated.tokenId ?? undefined, meta: { mint: c.mint, network: netLabel, signature: c.signature, program: c.program } });
+  await emitEvent(c.userId, "token.created", `token.created:${network}:${c.mint}`, { network, mint: c.mint, name: meta.name, symbol: meta.symbol, signature: c.signature, tokenId: updated.tokenId });
   return updated;
 }

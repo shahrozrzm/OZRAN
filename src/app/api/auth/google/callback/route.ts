@@ -5,6 +5,7 @@ import { serverEnv } from "@/lib/env";
 import { db } from "@/lib/server/db";
 import { bootstrapAdmin, createSession, getSession, recordFailedLogin } from "@/lib/server/session";
 import { createUser } from "@/lib/server/users";
+import { attachReferral } from "@/lib/server/referrals";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
 import { sanitizeNext } from "@/lib/auth/redirect";
@@ -88,7 +89,10 @@ export async function GET(req: NextRequest) {
       const user = byEmail ?? (await createUser({ email: info.email, displayName: info.name, avatarUrl: info.picture, emailVerified: new Date() }));
       await db.account.create({ data: { userId: user.id, provider: "google", providerAccountId: info.sub, email: info.email } });
       userId = user.id;
-      if (!byEmail) await audit({ action: "user.registered", category: "user", actorId: userId, meta: { method: "google" } });
+      if (!byEmail) {
+        await audit({ action: "user.registered", category: "user", actorId: userId, meta: { method: "google" } });
+        await attachReferral(userId);
+      }
     }
     await bootstrapAdmin(userId, { email: info.email });
     await createSession(userId, "google");
