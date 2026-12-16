@@ -49,7 +49,7 @@ test.describe("Motion", () => {
       const page = await ctx.newPage();
       for (const path of ["", "/roadmap", "/faq"]) {
         await page.goto(`/${locale}${path}`);
-        await page.mouse.wheel(0, 1500);
+        await page.evaluate(() => window.scrollTo(0, 1500)); // mobile WebKit has no mouse wheel
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(overflow, `${locale}${path}`).toBeLessThanOrEqual(1);
       }
