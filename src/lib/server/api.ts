@@ -110,3 +110,8 @@ export function serialize<T>(value: T): T {
     }),
   );
 }
+
+/** A route segment, URL-decoded; malformed escapes ("%E0%A4%A") are a 400, not a 500. */
+export function decodeSegment(raw: string) {
+  try { return decodeURIComponent(raw); } catch { throw Errors.badRequest("Invalid path"); }
+}

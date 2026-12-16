@@ -1,5 +1,4 @@
-import { decodeSegment } from "@/lib/server/validators";
-import { ok, route, Errors, clientIp } from "@/lib/server/api";
+import { ok, route, Errors, clientIp, decodeSegment } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { upstream } from "@/lib/server/upstream";
 import { getPairs, getToken, supportedTimeframes } from "@/lib/market";
