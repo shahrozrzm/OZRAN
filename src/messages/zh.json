@@ -3023,6 +3023,32 @@
             }
           }
         },
+        "launch-intelligence": {
+          "title": "发射情报",
+          "summary": "OZRAN 如何在签名前检查联合曲线发射配置。",
+          "sections": {
+            "what": {
+              "h": "是什么",
+              "body": "在发射向导的最后一步，OZRAN 会对你的设置、铸币账户、钱包余额和代币最大持有人运行一组固定规则。每条结果都会注明规则、测得的数值和数据来源。"
+            },
+            "levels": {
+              "h": "级别",
+              "body": "风险：买家不应被迫接受的情况，例如没有发射保护或未撤销铸币权限。注意：买家应当知道的选择，例如 LP 锁定期较短或创建者保留较大份额。信息：关于发射的事实，例如毕业时的价格。良好：由程序强制执行的保护。"
+            },
+            "noscore": {
+              "h": "没有评分",
+              "body": "没有总分。评分会掩盖哪条规则对哪类买家重要，也可能被误读为评级。这里不会说某次发射是安全的或一定成功，这也不是审计。"
+            },
+            "data": {
+              "h": "数据与缺口",
+              "body": "分配和费用使用与程序相同的数学计算。费用来自对这笔交易的模拟。如果某项查询失败（例如最大持有人检查），会标注为未检查；缺失数据绝不会被当作通过。"
+            },
+            "limits": {
+              "h": "局限",
+              "body": "使用多个钱包可以绕过每钱包限制。首个区块买家的监测在发射后于曲线页面进行。规则列在 OZRAN 源代码（launch-intel.ts）和 docs/LAUNCH_INTELLIGENCE.md 中。"
+            }
+          }
+        },
         "trading": {
           "title": "交易",
           "summary": "通过 Jupiter 进行兑换和限价单。",
@@ -4894,6 +4920,141 @@
         "balance": "超过你的余额。"
       },
       "txUnconfirmed": "已发送，但尚未确认。它可能仍会成功或过期——重试前请先在浏览器中查看。"
+    },
+    "wizard": {
+      "stepsLabel": "发射步骤",
+      "stepOf": "第 {n} 步，共 {total} 步",
+      "steps": {
+        "start": "开始",
+        "token": "代币",
+        "mechanics": "曲线",
+        "protection": "保护",
+        "liquidity": "流动性",
+        "review": "检查并发射"
+      },
+      "back": "上一步",
+      "next": "下一步",
+      "startOver": "重新开始",
+      "yes": "是",
+      "no": "否",
+      "templateTitle": "模板",
+      "templateDesc": "模板只会填写表单。签名前你能看到每一个值，并可以修改。",
+      "templates": {
+        "beginner": {
+          "title": "新手发射",
+          "body": "合理的默认值，较短的保护期，毕业时销毁流动性。"
+        },
+        "community": {
+          "title": "社区发射",
+          "body": "更高的毕业目标，每个钱包上限 2%，少量创建者费用。"
+        },
+        "fair": {
+          "title": "公平发射",
+          "body": "几乎全部代币用于出售，提前公布开始时间，严格的钱包限额，无创建者费用。"
+        },
+        "advanced": {
+          "title": "高级联合曲线",
+          "body": "更高的毕业目标，更平缓的曲线，流动性锁定 180 天。"
+        },
+        "vesting": {
+          "title": "带归属的发射",
+          "body": "保留团队份额，发射后在 OZRAN 锁仓中锁定；流动性锁定一年。"
+        },
+        "custom": {
+          "title": "自定义",
+          "body": "从默认值开始，显示全部设置。"
+        }
+      },
+      "templateApplied": "模板修改了 {count} 个值。请在后续步骤中检查。",
+      "modeTitle": "模式",
+      "mode": {
+        "beginner": "新手",
+        "advanced": "高级"
+      },
+      "modeBeginnerDesc": "只显示主要设置。其他设置保持模板的值，并会列出供你查看。",
+      "modeAdvancedDesc": "显示程序支持的全部设置。",
+      "walletTitle": "钱包",
+      "walletConnected": "已连接：{address}",
+      "walletNeeded": "连接持有该代币的钱包。它支付费用并签署发射交易。",
+      "savedNotice": "你的填写内容保存在本浏览器中，直到发射或重新开始。不会发送到任何地方。",
+      "curvePctHint": "你的代币余额中在曲线上出售的比例。迁移还需要约三分之二的同等数量，因此 60% 几乎会用完全部余额。",
+      "fromTemplate": "由模板设定。切换到高级模式即可修改。",
+      "maxSell": "单笔最大卖出（占供应量 %）",
+      "maxSellHint": "0 = 不限。程序对每笔卖出强制执行。",
+      "onChainVsMonitoring": "此步骤的所有设置都由程序强制执行。首个区块买家和买家集中度仅做监测，并显示在曲线页面。",
+      "migrationTarget": "毕业时程序会开设一个 Raydium CPMM 池。其他目标（Meteora）暂不可用。",
+      "fixIn": "前往修改：{step}",
+      "allocationTitle": "分配",
+      "allocationDesc": "刚刚从铸币账户和你的钱包读取。",
+      "supply": "总供应量",
+      "inWallet": "在你的钱包中",
+      "retained": "留在你的钱包中",
+      "heldElsewhere": "在其他钱包中",
+      "costTitle": "费用",
+      "costDesc": "来自在你当前网络上对这笔交易的模拟。",
+      "tradeFees": "每笔交易的费用",
+      "networkFee": "网络费用",
+      "rent": "新账户租金",
+      "totalCost": "现在需支付（估算）",
+      "simOk": "模拟通过：程序现在会接受这笔交易。",
+      "costNote": "仅为估算。签名前费用和链上状态可能变化；钱包添加的优先费未计入。",
+      "simFailed": "模拟失败。按当前设置程序会拒绝这笔交易：",
+      "simNeeded": "运行模拟以查看费用。",
+      "simulating": "模拟中…",
+      "simulate": "重新模拟",
+      "simFirst": "当前设置模拟成功后，发射按钮才会启用。",
+      "unknown": "未知",
+      "intelTitle": "发射情报",
+      "intelDesc": "签名前按规则逐条检查这些设置。不是评分，不是审计，也不保证成功。",
+      "levels": {
+        "risk": "风险",
+        "caution": "注意",
+        "info": "信息",
+        "good": "良好"
+      },
+      "findings": {
+        "mintAuthority": "该铸币仍可增发代币。在撤销铸币权限之前，程序会拒绝该铸币。",
+        "freezeAuthority": "该铸币可以冻结持有人的代币。在撤销冻结权限之前，程序会拒绝该铸币。",
+        "token2022": "这是 Token-2022 铸币。曲线仅支持经典 SPL 代币。",
+        "creatorRetained": "你在曲线之外保留了 {pct}% 的供应量。买家可以看到这一点。建议用 OZRAN 锁仓按公开计划锁定。",
+        "smallCurveShare": "只有 {pct}% 的供应量在曲线上出售。",
+        "heldElsewhere": "{pct}% 的供应量不在你的钱包中。买家可以看到持有人。",
+        "largeHolder": "另一个钱包持有 {pct}% 的供应量。",
+        "noProtection": "未设置任何发射保护。最早的买家（包括机器人）可能拿走很大份额。",
+        "windowWithoutBudget": "{min} 分钟的保护期没有每钱包预算，只有其他限制生效。",
+        "walletCap": "每个钱包最多持有 {pct}% 的供应量。程序按钱包执行；一个人可以使用多个钱包。",
+        "oneBuyPerSlot": "保护期内程序只允许每个钱包每个时隙买入一次。",
+        "instantStart": "交易立即开始且没有保护期。监控新曲线的机器人可能抢先买入。",
+        "noSellWindow": "买家在前 {min} 分钟内不能卖出。请在他们买入前告知。",
+        "sellCap": "每笔卖出上限为供应量的 {pct}%。持有人可能需要多次卖出才能退出。",
+        "fees": "每笔交易的费用：平台 {platform}%，创建者 {creator}%，合计 {total}%。",
+        "lpBurned": "迁移时会销毁 LP 代币，因此池中的流动性无法被撤出。",
+        "lpLocked": "迁移后 LP 代币锁定 {days} 天。之后创建者可以撤出流动性。",
+        "thinPool": "Raydium 池开池时只有 {sol} SOL。小额交易也会大幅影响价格。",
+        "priceMultiple": "毕业时的价格约为起始价格的 {x} 倍。",
+        "burnAtGraduation": "用于出售的代币中有 {pct}% 会在毕业时销毁（届时尚未售出的部分）。"
+      },
+      "sources": {
+        "config": "你的设置",
+        "mint": "铸币账户",
+        "wallet": "你的钱包",
+        "holders": "最大持有人"
+      },
+      "holdersLoading": "正在检查最大持有人…",
+      "intelUnavailable": "未检查（无数据）：{items}。",
+      "unavailable": {
+        "holders": "最大持有人"
+      },
+      "intelChecked": "已检查 {n} 条规则。",
+      "methodology": "工作原理",
+      "irreversible": "曲线创建后设置不可更改。",
+      "estimatesNote": "价格为计算值，不是市场价格。实际交易取决于买家行为。",
+      "resultTitle": "曲线已创建并确认",
+      "resultBody": "交易已在 {network} 上确认。曲线将在你选择的开始时间开放。",
+      "viewTx": "在浏览器中查看交易",
+      "viewCurve": "打开曲线页面",
+      "lockRetained": "锁定你保留的 {amount} 枚代币",
+      "createAnother": "再创建一个"
     }
   }
 }

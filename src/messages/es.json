@@ -3023,6 +3023,32 @@
             }
           }
         },
+        "launch-intelligence": {
+          "title": "Inteligencia de lanzamiento",
+          "summary": "Cómo revisa OZRAN la configuración de un lanzamiento con curva antes de firmarlo.",
+          "sections": {
+            "what": {
+              "h": "Qué es",
+              "body": "En el último paso del asistente, OZRAN aplica una lista fija de reglas a tus ajustes, a la cuenta del mint, al saldo de tu cartera y a los mayores titulares del token. Cada hallazgo indica la regla, el valor medido y de dónde vienen los datos."
+            },
+            "levels": {
+              "h": "Niveles",
+              "body": "Riesgo: algo que los compradores no deberían tener que aceptar, como no tener protección o una autoridad de emisión sin revocar. Precaución: una decisión que los compradores deben conocer, como un bloqueo de LP corto o una gran parte en manos del creador. Información: un dato del lanzamiento, como el precio en la graduación. Bien: una protección que aplica el programa."
+            },
+            "noscore": {
+              "h": "Sin puntuación",
+              "body": "No hay puntuación total. Una puntuación ocultaría qué regla importa a cada comprador y podría leerse como una calificación. Nada aquí dice que un lanzamiento sea seguro o vaya a tener éxito, y no es una auditoría."
+            },
+            "data": {
+              "h": "Datos y lagunas",
+              "body": "La asignación y las comisiones salen de las mismas matemáticas que usa el programa. Los costes salen de una simulación de la transacción exacta. Si una consulta falla, como la de mayores titulares, se indica como no comprobada; la falta de datos nunca cuenta como aprobado."
+            },
+            "limits": {
+              "h": "Límites",
+              "body": "Quien use muchas carteras puede saltarse los límites por cartera. La vigilancia de compradores del primer bloque se hace tras el lanzamiento en la página de la curva. Las reglas están en el código de OZRAN (launch-intel.ts) y en docs/LAUNCH_INTELLIGENCE.md."
+            }
+          }
+        },
         "trading": {
           "title": "Trading",
           "summary": "Swaps y órdenes límite mediante Jupiter.",
@@ -4894,6 +4920,141 @@
         "balance": "Supera tu saldo."
       },
       "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo."
+    },
+    "wizard": {
+      "stepsLabel": "Pasos del lanzamiento",
+      "stepOf": "Paso {n} de {total}",
+      "steps": {
+        "start": "Inicio",
+        "token": "Token",
+        "mechanics": "Curva",
+        "protection": "Protección",
+        "liquidity": "Liquidez",
+        "review": "Revisar y lanzar"
+      },
+      "back": "Atrás",
+      "next": "Siguiente",
+      "startOver": "Empezar de nuevo",
+      "yes": "Sí",
+      "no": "No",
+      "templateTitle": "Plantilla",
+      "templateDesc": "Una plantilla solo rellena el formulario. Verás cada valor antes de firmar y podrás cambiarlo.",
+      "templates": {
+        "beginner": {
+          "title": "Lanzamiento para principiantes",
+          "body": "Valores razonables, una ventana de protección corta y liquidez quemada en la graduación."
+        },
+        "community": {
+          "title": "Lanzamiento comunitario",
+          "body": "Objetivo de graduación mayor, límite del 2 % por cartera y una pequeña comisión del creador."
+        },
+        "fair": {
+          "title": "Lanzamiento justo",
+          "body": "Casi todos tus tokens salen a la venta, inicio anunciado, límites estrictos por cartera y sin comisión del creador."
+        },
+        "advanced": {
+          "title": "Curva de bonos avanzada",
+          "body": "Objetivo de graduación más alto, curva más plana y liquidez bloqueada 180 días."
+        },
+        "vesting": {
+          "title": "Lanzamiento con vesting",
+          "body": "Reserva una parte del equipo para bloquearla en el locker de OZRAN tras el lanzamiento; liquidez bloqueada un año."
+        },
+        "custom": {
+          "title": "Personalizado",
+          "body": "Parte de los valores por defecto y muestra todos los ajustes."
+        }
+      },
+      "templateApplied": "{count, plural, one {La plantilla cambió # valor.} other {La plantilla cambió # valores.}} Revísalos en los siguientes pasos.",
+      "modeTitle": "Modo",
+      "mode": {
+        "beginner": "Principiante",
+        "advanced": "Avanzado"
+      },
+      "modeBeginnerDesc": "Muestra los ajustes principales. Los demás mantienen los valores de la plantilla y se listan para que los veas.",
+      "modeAdvancedDesc": "Muestra todos los ajustes que admite el programa.",
+      "walletTitle": "Cartera",
+      "walletConnected": "Conectada: {address}",
+      "walletNeeded": "Conecta la cartera que tiene el token. Paga las comisiones y firma el lanzamiento.",
+      "savedNotice": "Tus respuestas se guardan en este navegador hasta que lances o empieces de nuevo. No se envía nada a ningún sitio.",
+      "curvePctHint": "Parte de tu saldo del token que se vende en la curva. La migración necesita además unas dos terceras partes de esa cantidad, así que el 60 % usa casi todo tu saldo.",
+      "fromTemplate": "Definido por la plantilla. Cambia al modo avanzado para modificarlo.",
+      "maxSell": "Venta máxima por transacción (% del suministro)",
+      "maxSellHint": "0 = sin límite. El programa lo aplica en cada venta.",
+      "onChainVsMonitoring": "Todo lo de este paso lo aplica el programa. Los compradores del primer bloque y la concentración de compradores solo se vigilan y se muestran en la página de la curva.",
+      "migrationTarget": "En la graduación el programa abre un pool de Raydium CPMM. Otros destinos (Meteora) aún no están disponibles.",
+      "fixIn": "Corregir en el paso: {step}",
+      "allocationTitle": "Asignación",
+      "allocationDesc": "Leída ahora mismo del mint y de tu cartera.",
+      "supply": "Suministro total",
+      "inWallet": "En tu cartera",
+      "retained": "Se queda en tu cartera",
+      "heldElsewhere": "En otras carteras",
+      "costTitle": "Costes",
+      "costDesc": "De una simulación de esta misma transacción en la red que estás usando.",
+      "tradeFees": "Comisiones por operación",
+      "networkFee": "Comisión de red",
+      "rent": "Renta de las cuentas nuevas",
+      "totalCost": "Total a pagar ahora (estimación)",
+      "simOk": "Simulación correcta: el programa aceptaría esta transacción ahora.",
+      "costNote": "Solo es una estimación. Las comisiones y el estado pueden cambiar antes de firmar; no incluye una comisión de prioridad añadida por tu cartera.",
+      "simFailed": "La simulación falló. El programa rechazaría esta transacción tal como está:",
+      "simNeeded": "Ejecuta la simulación para ver los costes.",
+      "simulating": "Simulando…",
+      "simulate": "Simular de nuevo",
+      "simFirst": "El botón de lanzamiento se activa tras una simulación correcta de los ajustes actuales.",
+      "unknown": "desconocido",
+      "intelTitle": "Inteligencia de lanzamiento",
+      "intelDesc": "Revisión regla por regla de estos ajustes antes de firmar. No es una puntuación, ni una auditoría, ni una promesa de éxito.",
+      "levels": {
+        "risk": "Riesgo",
+        "caution": "Precaución",
+        "info": "Información",
+        "good": "Bien"
+      },
+      "findings": {
+        "mintAuthority": "El mint todavía puede crear tokens nuevos. El programa rechaza este mint hasta que se revoque la autoridad de emisión.",
+        "freezeAuthority": "El mint puede congelar los tokens de los titulares. El programa rechaza este mint hasta que se revoque la autoridad de congelación.",
+        "token2022": "Es un mint de Token-2022. La curva solo admite tokens SPL clásicos.",
+        "creatorRetained": "Te quedas el {pct}% del suministro fuera de la curva. Los compradores lo ven. Considera bloquearlo en el locker de OZRAN con un calendario público.",
+        "smallCurveShare": "Solo el {pct}% del suministro se vende en la curva.",
+        "heldElsewhere": "El {pct}% del suministro no está en tu cartera. Los compradores pueden ver quién lo tiene.",
+        "largeHolder": "Otra cartera tiene el {pct}% del suministro.",
+        "noProtection": "No hay protección de lanzamiento. Los primeros compradores, incluidos bots, pueden llevarse una gran parte.",
+        "windowWithoutBudget": "La ventana de protección de {min} minutos no tiene presupuesto por cartera, así que solo se aplican los otros límites.",
+        "walletCap": "Cada cartera puede tener como máximo el {pct}% del suministro. El programa lo aplica por cartera; una persona puede usar muchas carteras.",
+        "oneBuyPerSlot": "Durante la protección, el programa permite una compra por cartera y slot.",
+        "instantStart": "La negociación empieza de inmediato y sin ventana de protección. Los bots que vigilan curvas nuevas pueden comprar primero.",
+        "noSellWindow": "Los compradores no pueden vender durante los primeros {min} minutos. Avísales antes de que compren.",
+        "sellCap": "Cada venta está limitada al {pct}% del suministro. Los titulares pueden necesitar varias ventas para salir.",
+        "fees": "Comisiones por operación: plataforma {platform}%, creador {creator}%, total {total}%.",
+        "lpBurned": "Los tokens LP se queman en la migración, así que la liquidez del pool no se puede retirar.",
+        "lpLocked": "Los tokens LP quedan bloqueados {days} días tras la migración. Después el creador puede retirar la liquidez.",
+        "thinPool": "El pool de Raydium abre con solo {sol} SOL. Operaciones pequeñas moverán mucho el precio.",
+        "priceMultiple": "El precio en la graduación es unas {x} veces el precio inicial.",
+        "burnAtGraduation": "El {pct}% de los tokens puestos a la venta se queman en la graduación (la parte que no se haya vendido)."
+      },
+      "sources": {
+        "config": "tus ajustes",
+        "mint": "cuenta del mint",
+        "wallet": "tu cartera",
+        "holders": "mayores titulares"
+      },
+      "holdersLoading": "Comprobando los mayores titulares…",
+      "intelUnavailable": "No comprobado (sin datos): {items}.",
+      "unavailable": {
+        "holders": "mayores titulares"
+      },
+      "intelChecked": "{n} reglas comprobadas.",
+      "methodology": "Cómo funciona",
+      "irreversible": "Los ajustes de la curva no se pueden cambiar tras crearla.",
+      "estimatesNote": "Los precios son calculados, no de mercado. Las operaciones reales dependen de lo que hagan los compradores.",
+      "resultTitle": "Curva creada y confirmada",
+      "resultBody": "La transacción está confirmada en {network}. La curva abre a la hora de inicio que elegiste.",
+      "viewTx": "Ver la transacción en el explorador",
+      "viewCurve": "Abrir la página de la curva",
+      "lockRetained": "Bloquear los {amount} tokens que te quedaste",
+      "createAnother": "Crear otra"
     }
   }
 }

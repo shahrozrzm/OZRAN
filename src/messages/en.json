@@ -3023,6 +3023,32 @@
             }
           }
         },
+        "launch-intelligence": {
+          "title": "Launch Intelligence",
+          "summary": "How OZRAN reviews a bonding-curve launch configuration before it is signed.",
+          "sections": {
+            "what": {
+              "h": "What it is",
+              "body": "On the last step of the launch wizard, OZRAN runs a fixed list of rules over your settings, the mint account, your wallet balance and the token's largest holders. Each finding names the rule, the measured value and where the data came from."
+            },
+            "levels": {
+              "h": "Levels",
+              "body": "Risk: something buyers should not have to accept, such as no launch protection or an unrevoked mint authority. Caution: a choice buyers should know about, such as a short LP lock or a large share kept by the creator. Information: a fact about the launch, such as the price at graduation. Good: a protection the program enforces."
+            },
+            "noscore": {
+              "h": "No score",
+              "body": "There is no total score. A score would hide which rule matters for which buyer, and it could be read as a rating. Nothing here says a launch is safe or will succeed, and it is not an audit."
+            },
+            "data": {
+              "h": "Data and gaps",
+              "body": "Allocation and fees come from the same maths the program uses. Costs come from a simulation of the exact transaction. If a lookup fails, such as the largest-holder check, it is listed as not checked; missing data is never treated as a pass."
+            },
+            "limits": {
+              "h": "Limits",
+              "body": "Per-wallet limits can be avoided by someone using many wallets. Monitoring of first-block buyers happens after launch on the curve page. The rules are listed in the OZRAN source code (launch-intel.ts) and in docs/LAUNCH_INTELLIGENCE.md."
+            }
+          }
+        },
         "trading": {
           "title": "Trading",
           "summary": "Swaps and limit orders through Jupiter.",
@@ -4894,6 +4920,141 @@
         "balance": "This is more than your balance."
       },
       "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again."
+    },
+    "wizard": {
+      "stepsLabel": "Launch steps",
+      "stepOf": "Step {n} of {total}",
+      "steps": {
+        "start": "Start",
+        "token": "Token",
+        "mechanics": "Curve",
+        "protection": "Protection",
+        "liquidity": "Liquidity",
+        "review": "Review and launch"
+      },
+      "back": "Back",
+      "next": "Next",
+      "startOver": "Start over",
+      "yes": "Yes",
+      "no": "No",
+      "templateTitle": "Template",
+      "templateDesc": "A template only fills in the form. You see every value before signing and can change it.",
+      "templates": {
+        "beginner": {
+          "title": "Beginner launch",
+          "body": "Sensible defaults, a short protection window, liquidity burned at graduation."
+        },
+        "community": {
+          "title": "Community launch",
+          "body": "Larger graduation target, per-wallet cap of 2 %, a small creator fee."
+        },
+        "fair": {
+          "title": "Fair launch",
+          "body": "Almost all of your tokens go on sale, announced start, tight per-wallet limits, no creator fee."
+        },
+        "advanced": {
+          "title": "Advanced bonding curve",
+          "body": "Higher graduation target, flatter curve, liquidity locked for 180 days."
+        },
+        "vesting": {
+          "title": "Vesting-based launch",
+          "body": "Keeps a team share to lock in the OZRAN locker after launch; liquidity locked for a year."
+        },
+        "custom": {
+          "title": "Custom",
+          "body": "Starts from the defaults with every setting shown."
+        }
+      },
+      "templateApplied": "{count, plural, one {# value was changed by the template.} other {# values were changed by the template.}} Check them on the next steps.",
+      "modeTitle": "Mode",
+      "mode": {
+        "beginner": "Beginner",
+        "advanced": "Advanced"
+      },
+      "modeBeginnerDesc": "Shows the main settings. The others keep the template's values and are listed so you can see them.",
+      "modeAdvancedDesc": "Shows every setting the program supports.",
+      "walletTitle": "Wallet",
+      "walletConnected": "Connected: {address}",
+      "walletNeeded": "Connect the wallet that holds the token. It pays the fees and signs the launch.",
+      "savedNotice": "Your answers are kept in this browser until you launch or start over. Nothing is sent anywhere.",
+      "curvePctHint": "Share of your token balance sold on the curve. Migration needs about two thirds of that amount again, so 60 % uses almost all of your balance.",
+      "fromTemplate": "Set by the template. Switch to Advanced mode to change it.",
+      "maxSell": "Max sell per transaction (% of supply)",
+      "maxSellHint": "0 = no limit. Enforced by the program for every sale.",
+      "onChainVsMonitoring": "Everything on this step is enforced by the program. First-block buyers and buyer concentration are only monitored and shown on the curve page.",
+      "migrationTarget": "At graduation the program opens a Raydium CPMM pool. Other destinations (Meteora) are not available yet.",
+      "fixIn": "Fix in step: {step}",
+      "allocationTitle": "Allocation",
+      "allocationDesc": "Read from the mint and your wallet just now.",
+      "supply": "Total supply",
+      "inWallet": "In your wallet",
+      "retained": "Stays in your wallet",
+      "heldElsewhere": "Held by other wallets",
+      "costTitle": "Costs",
+      "costDesc": "From a simulation of this exact transaction on the network you are using.",
+      "tradeFees": "Fees on each trade",
+      "networkFee": "Network fee",
+      "rent": "Rent for new accounts",
+      "totalCost": "Total to pay now (estimate)",
+      "simOk": "Simulation passed: the program would accept this transaction now.",
+      "costNote": "Estimate only. Fees and state can change before you sign; a priority fee added by your wallet is not included.",
+      "simFailed": "Simulation failed. The program would refuse this transaction as it is:",
+      "simNeeded": "Run the simulation to see the costs.",
+      "simulating": "Simulating…",
+      "simulate": "Simulate again",
+      "simFirst": "The launch button turns on after a successful simulation of the current settings.",
+      "unknown": "unknown",
+      "intelTitle": "Launch Intelligence",
+      "intelDesc": "A rule-by-rule review of these settings before you sign. Not a score, not an audit, and not a promise of success.",
+      "levels": {
+        "risk": "Risk",
+        "caution": "Caution",
+        "info": "Information",
+        "good": "Good"
+      },
+      "findings": {
+        "mintAuthority": "The mint can still create new tokens. The program refuses this mint until the mint authority is revoked.",
+        "freezeAuthority": "The mint can freeze holders' tokens. The program refuses this mint until the freeze authority is revoked.",
+        "token2022": "This is a Token-2022 mint. The curve supports classic SPL tokens only.",
+        "creatorRetained": "You keep {pct}% of the supply outside the curve. Buyers can see this. Consider locking it in the OZRAN locker with a public schedule.",
+        "smallCurveShare": "Only {pct}% of the supply is sold on the curve.",
+        "heldElsewhere": "{pct}% of the supply is not in your wallet. Buyers can see who holds it.",
+        "largeHolder": "Another wallet holds {pct}% of the supply.",
+        "noProtection": "No launch protection is set. The first buyers, including bots, can take a large share.",
+        "windowWithoutBudget": "The {min}-minute protection window has no per-wallet budget, so only the other limits apply.",
+        "walletCap": "Each wallet can hold at most {pct}% of the supply. The program enforces this per wallet; one person can use many wallets.",
+        "oneBuyPerSlot": "The program allows one buy per wallet per slot during protection.",
+        "instantStart": "Trading starts immediately with no protection window. Bots that watch for new curves can buy first.",
+        "noSellWindow": "Buyers cannot sell during the first {min} minutes. Tell them before they buy.",
+        "sellCap": "Each sale is capped at {pct}% of the supply. Holders may need several sales to exit.",
+        "fees": "Fees on each trade: platform {platform}%, creator {creator}%, total {total}%.",
+        "lpBurned": "LP tokens are burned at migration, so the pool's liquidity cannot be withdrawn.",
+        "lpLocked": "LP tokens are locked for {days} days after migration. After that the creator can withdraw the liquidity.",
+        "thinPool": "The Raydium pool opens with only {sol} SOL. Small trades will move the price a lot.",
+        "priceMultiple": "The price at graduation is about {x}× the starting price.",
+        "burnAtGraduation": "{pct}% of the tokens put on sale are burned at graduation (the part not sold by then)."
+      },
+      "sources": {
+        "config": "your settings",
+        "mint": "mint account",
+        "wallet": "your wallet",
+        "holders": "largest holders"
+      },
+      "holdersLoading": "Checking the largest holders…",
+      "intelUnavailable": "Not checked (data unavailable): {items}.",
+      "unavailable": {
+        "holders": "largest holders"
+      },
+      "intelChecked": "{n} rules checked.",
+      "methodology": "How this works",
+      "irreversible": "The curve settings cannot be changed after creation.",
+      "estimatesNote": "Prices are calculated, not market prices. Actual trades depend on what buyers do.",
+      "resultTitle": "Curve created and confirmed",
+      "resultBody": "The transaction is confirmed on {network}. The curve opens at the start time you chose.",
+      "viewTx": "View the transaction in the explorer",
+      "viewCurve": "Open the curve page",
+      "lockRetained": "Lock the {amount} tokens you kept",
+      "createAnother": "Create another"
     }
   }
 }

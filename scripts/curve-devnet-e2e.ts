@@ -18,7 +18,7 @@
  * The deployer is the creator. A throwaway BUYER, MIGRATOR and TREASURY are made here and never stored; leftover SOL
  * goes back to the deployer at the end. Costs about 0.7 Devnet SOL (pool fees, the SOL that goes into the two pools,
  * account rent).
- * Usage: npx tsx scripts/curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile> [parts: A,B,lock,squat,swap=<pool>]
+ * Usage: npx tsx scripts/curve-devnet-e2e.ts <devnetRpcUrl> <deployerKeypairFile> [parts: A,B,lock,squat,wizard,swap=<pool>]
  */
 import { readFileSync } from "node:fs";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
@@ -27,10 +27,13 @@ import {
   createSetAuthorityInstruction, createTransferInstruction, getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import {
-  buildBuy, buildClaimLock, buildCreateCurve, buildCreateLock, buildMigrate, buildSell, buildWithdrawLp, canonicalPool, curveReserves, curveSolVaultPda, decodeCurve,
+  buildBuy, buildClaimLock, buildCreateCurve, buildCreateLock, buildMigrate, buildSell, buildWithdrawLp, canonicalPool, curveReserves, curveSolVaultPda, curveTokenVaultPda, decodeCurve,
   decodeTokenLock, deriveCurve, migrationAccounts, migrationPoolSigner, poolTokens, quoteBuy, quoteSell, validateCurveArgs, withSlippage, type CreateCurveArgs, type CurveState,
 } from "../src/lib/launchpad/curve";
 import { LAUNCHPAD_PROGRAM_ID } from "../src/lib/launchpad/program";
+import { TEMPLATES, planLaunch } from "../src/lib/launchpad/launch-plan";
+import { analyzeLaunch } from "../src/lib/launchpad/launch-intel";
+import { estimateCost } from "../src/lib/launchpad/launch-cost";
 import { buildCreatePoolIxs, buildSwapIxs, cpmmConfigAddress, decodePool, loadConfig, loadPoolState, quoteExactIn } from "../src/lib/solana/cpmm";
 
 const [rpc, keyFile, partsArg] = process.argv.slice(2);
@@ -251,6 +254,35 @@ async function main() {
     && BigInt((await c.getTokenSupply(mintS)).value.amount) === supplyS - Sm.burnedTokens);
   check("S: the helper token account is closed", (await c.getAccountInfo(helper, "confirmed")) === null);
   await swapIn(Sm.pool, "S");
+  }
+
+  if (want("wizard")) {
+  // ------------------------------------------------------------------ Launch wizard
+  console.log("\n## Wizard — template plan, Launch Intelligence and the pre-signing cost estimate against a real create\n");
+  const mintW = await newToken("W");
+  const ataW = getAssociatedTokenAddressSync(mintW, creator.publicKey);
+  const balW = BigInt((await c.getTokenAccountBalance(ataW, "confirmed")).value.amount);
+  const nowW = await slot();
+  const planW = planLaunch(TEMPLATES.beginner, { balance: balW, supply: 1_000_000_000n * TOK, decimals: 6, platformFeeBps: 100, now: nowW });
+  if ("error" in planW) throw new Error(`wizard plan: ${planW.error}`);
+  check("W: the beginner template plan passes the program's validation", planW.err === null && !planW.overBalance);
+  const largest = await c.getTokenLargestAccounts(mintW, "confirmed");
+  const intelW = analyzeLaunch({
+    args: planW.args, now: nowW, supply: 1_000_000_000n * TOK, walletBalance: balW, deposit: planW.deposit, sold: planW.sold, poolSol: planW.poolSol,
+    startPrice: planW.startPrice, gradPrice: planW.gradPrice, mintAuthority: null, freezeAuthority: null, classic: true,
+    holders: largest.value.map((x) => ({ owner: x.address.equals(ataW) ? creator.publicKey.toBase58() : null, amount: BigInt(x.amount) })), creator: creator.publicKey.toBase58(),
+  });
+  console.log(`      findings: ${intelW.findings.map((x) => `${x.level}:${x.id}`).join(", ")}`);
+  check("W: Launch Intelligence reports burned LP as good and no mint-authority risk", intelW.findings.some((x) => x.id === "lpBurned" && x.level === "good") && !intelW.findings.some((x) => x.id === "mintAuthority"));
+  const w = buildCreateCurve({ creator: creator.publicKey, mint: mintW, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: planW.args });
+  const est = await estimateCost(c, creator.publicKey, w.ixs, [w.curve, curveTokenVaultPda(w.curve), curveSolVaultPda(w.curve), ataW]);
+  if (!est.ok) throw new Error(`wizard estimate: ${est.detail} ${est.logs.join(" | ")}`);
+  console.log(`      estimate: fee ${est.feeLamports} + rent ${est.rentLamports} = ${est.totalLamports} lamports (${est.units} CU)`);
+  const w0 = await c.getBalance(creator.publicKey, "confirmed");
+  await step("W: create curve from the wizard plan", w.ixs, [creator]);
+  const actual = w0 - (await c.getBalance(creator.publicKey, "confirmed"));
+  console.log(`      actual SOL spent by the creator: ${actual} lamports`);
+  check("W: the pre-signing estimate equals what the creator actually paid", actual === est.totalLamports);
   }
 
   if (want("lock")) {
