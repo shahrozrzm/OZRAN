@@ -1,12 +1,15 @@
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
-import { requireUser } from "@/lib/server/session";
+import { requireActiveUser, requireUser } from "@/lib/server/session";
 import { serializeFollow, zFollowSettings } from "@/lib/copy-trade/follow";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 export const PATCH = route<Ctx>(async (req, { params }) => {
-  const { user } = await requireUser();
+  const raw: unknown = await req.clone().json().catch(() => null);
+  // Turning a follow off stays open to a restricted account; turning it on or changing its sizing does not.
+  const onlyStops = !!raw && typeof raw === "object" && Object.keys(raw).length > 0 && Object.entries(raw).every(([k, v]) => k === "enabled" && v === false);
+  const { user } = onlyStops ? await requireUser() : await requireActiveUser();
   const { id } = await params;
   const b = await parseJson(req, zFollowSettings.partial());
   const existing = await db.copyFollow.findFirst({ where: { id, userId: user.id } });

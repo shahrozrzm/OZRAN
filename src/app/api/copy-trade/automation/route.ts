@@ -9,7 +9,7 @@ import { z } from "zod";
 import { PublicKey } from "@solana/web3.js";
 import { ok, parseJson, parseQuery, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
-import { requireUser } from "@/lib/server/session";
+import { requireActiveUser, requireUser } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { zAddress, zNetwork } from "@/lib/server/validators";
 import { automationStatus } from "@/lib/swig/config";
@@ -87,7 +87,7 @@ async function enableVault(userId: string, b: { network: "devnet" | "mainnet"; o
 }
 
 export const POST = route(async (req) => {
-  const { user } = await requireUser();
+  const { user } = await requireActiveUser(); // a restricted account cannot turn automation on
   const raw = (await req.clone().json().catch(() => ({}))) as { kind?: unknown };
   if (raw.kind === "vault") {
     const v = await parseJson(req, z.object({ kind: z.literal("vault"), network: zNetwork, ownerWallet: zAddress, maxImpactBps: z.number().int().min(10).max(1_000).default(300), days: zDays }));
