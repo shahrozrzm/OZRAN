@@ -31,7 +31,18 @@ export async function run({ tele, errs, now, H, HOURS, shape }) {
     { key: "$metadata.message", operation: "includes", type: "string", value: "[startup] Next.js warm-up" }]);
   const inv = await events("ozran-diag-inv-all", [{ key: "$metadata.type", operation: "eq", type: "string", value: "cf-worker-event" }]);
   console.log(`== window: last ${HOURS} h · invocations ${inv.length} · startup log lines ${startup.length}`);
-  if (!startup.length) { console.log("no startup lines found: cannot classify"); return; }
+  if (!startup.length) {
+    // Is the line missing, or only the filter? Full-text search over the last 24 h, no other filter.
+    for (const needle of ["warm-up", "[startup]", "Next.js warm"]) {
+      const r = await tele({ queryId: "ozran-diag-needle", view: "events", timeframe: { from: now - 24 * H, to: now }, limit: 20, parameters: { needle: { value: needle, isRegex: false, matchCase: false } } });
+      const evs = r.j?.result?.events?.events ?? [];
+      console.log(`needle "${needle}": HTTP ${r.status} · ${evs.length} events${r.status !== 200 ? " · " + errs(r.j) : ""}`);
+      if (evs[0]) console.log("  sample shape:", JSON.stringify(shape(evs[0])).slice(0, 1200));
+      for (const e of evs.slice(0, 3)) console.log("  sample message:", String(e.$metadata?.message ?? e.source?.message ?? "").slice(0, 160), "· type", e.$metadata?.type, "· eventType", e.$workers?.eventType, "· requestId", e.$metadata?.requestId ? "yes" : "no");
+    }
+    console.log("no startup lines found with the filter: cannot classify");
+    return;
+  }
   console.log("startup line shape:", JSON.stringify(shape(startup[0])).slice(0, 1500));
   const warmupResult = new Map();
   for (const e of startup) {
