@@ -128,14 +128,15 @@ function perDay(inv) {
   for (const e of inv) {
     const d = new Date(e.timestamp).toISOString().slice(5, 10), k = kindOf(e);
     const key = `${d} ${k}`;
-    const x = days.get(key) ?? { n: 0, killed: 0, cpu: [], heavy: 0 };
+    const x = days.get(key) ?? { n: 0, killed: 0, cpu: [], heavy: 0, sum: 0 };
     x.n++;
     const o = e.$workers?.outcome, cpu = Number(e.$workers?.cpuTimeMs ?? 0);
+    x.sum += cpu;
     if (/exceeded/.test(String(o))) x.killed++; else if (o === "ok") { x.cpu.push(cpu); if (cpu >= 150) x.heavy++; }
     days.set(key, x);
   }
-  console.log("\n-- per day and kind: n | killed killed% | ok CPU p50 p90 | ok runs >= 150 ms (share)");
-  for (const [k, x] of [...days].sort()) console.log(`${k.padEnd(28)} ${String(x.n).padStart(6)} | ${String(x.killed).padStart(4)} ${pct(x.killed, x.n).padStart(6)} | ${q(x.cpu, 0.5)} ${q(x.cpu, 0.9)} | ${x.heavy} (${pct(x.heavy, x.cpu.length)})`);
+  console.log("\n-- per day and kind: n | killed killed% | ok CPU p50 p90 | ok runs >= 150 ms (share) | CPU ms total (all outcomes)");
+  for (const [k, x] of [...days].sort()) console.log(`${k.padEnd(28)} ${String(x.n).padStart(6)} | ${String(x.killed).padStart(4)} ${pct(x.killed, x.n).padStart(6)} | ${q(x.cpu, 0.5)} ${q(x.cpu, 0.9)} | ${x.heavy} (${pct(x.heavy, x.cpu.length)}) | ${Math.round(x.sum)}`);
   // Hourly view of the scheduled runs over the last 36 h (to line changes up with deploy times).
   const hours = new Map(), since = Date.now() - 36 * 3600_000;
   for (const e of inv) {
