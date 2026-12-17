@@ -69,33 +69,61 @@ async function trials() {
   console.log("summary:", JSON.stringify(by));
 }
 
-async function cronLogs() {
-  // What the scheduled jobs report: the "[cron] <job> <status> <body>" lines the Worker logs after each job.
-  // Bodies are counts and flags; they are redacted anyway, and only grouped totals are printed.
-  const tf = { from: now - HOURS * H, to: now }, groups = new Map();
-  let total = 0, offset;
-  for (let page = 0; page < 40; page++) {
-    const r = await tele({ queryId: "ozran-diag-cron", view: "events", timeframe: tf, limit: 2000, ...(offset ? { offset, offsetDirection: "next" } : {}),
-      parameters: { needle: { value: "[cron]", matchCase: true }, filters: [{ key: "$metadata.type", operation: "neq", type: "string", value: "cf-worker-event" }] } });
+async function pageEvents(queryId, tf, parameters, maxPages = 40) {
+  const out = [];
+  let offset;
+  for (let page = 0; page < maxPages; page++) {
+    const r = await tele({ queryId, view: "events", timeframe: tf, limit: 2000, ...(offset ? { offset, offsetDirection: "next" } : {}), parameters });
     if (r.status !== 200) { console.log("telemetry:", r.status, errs(r.j)); break; }
     const evs = r.j?.result?.events?.events ?? [];
-    if (page === 0 && evs[0]) console.log("log event shape:", JSON.stringify(shape(evs[0])).slice(0, 1500));
-    for (const e of evs) {
-      const msg = String(e.$metadata?.message ?? e.source?.message ?? (Array.isArray(e.source?.message) ? e.source.message.join(" ") : "") ?? "");
-      const m = msg.match(/\[cron\] (\S+) (\d+) ?(.*)$/s);
-      if (!m) continue;
-      total++;
-      const body = redact(m[3]).replace(/"requestId":"[^"]*"/g, '"requestId":"…"').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "<time>").slice(0, 160);
-      const k = `${m[1]} ${m[2]} ${body}`;
-      groups.set(k, (groups.get(k) ?? 0) + 1);
-    }
+    out.push(...evs);
     if (evs.length < 2000) break;
     offset = evs[evs.length - 1]?.$metadata?.id;
     if (!offset) break;
   }
-  console.log(`== [cron] log lines, last ${HOURS} h: ${total}`);
-  const rows = [...groups.entries()].sort((a, b) => b[1] - a[1]);
-  for (const [k, n] of rows.slice(0, 60)) console.log(String(n).padStart(6), k);
+  return out;
+}
+
+async function cronLogs() {
+  // What the scheduled jobs do: every log line written during a scheduled invocation (grouped, redacted), which jobs
+  // logged in each invocation, and each invocation's outcome and CPU. Only grouped totals are printed.
+  const tf = { from: now - HOURS * H, to: now };
+  const norm = (m) => redact(m).replace(/"requestId":"[^"]*"/g, '"requestId":"…"').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "<time>").replace(/\b\d+(\.\d+)?\b/g, "N").slice(0, 150);
+  const logs = await pageEvents("ozran-diag-cron", tf, { filters: [
+    { key: "$metadata.type", operation: "neq", type: "string", value: "cf-worker-event" },
+    { key: "$workers.eventType", operation: "eq", type: "string", value: "scheduled" }] });
+  const inv = await pageEvents("ozran-diag-cron-inv", tf, { filters: [
+    { key: "$metadata.type", operation: "eq", type: "string", value: "cf-worker-event" },
+    { key: "$workers.eventType", operation: "eq", type: "string", value: "scheduled" }] });
+  console.log(`== scheduled invocations, last ${HOURS} h: ${inv.length}; log lines: ${logs.length}`);
+  const msgOf = (e) => String(e.$metadata?.message ?? e.source?.message ?? "");
+  const groups = new Map(), perReq = new Map();
+  for (const e of logs) {
+    const msg = msgOf(e), cron = e.$workers?.event?.cron ?? "?";
+    const m = msg.match(/^\[cron\] (\S+) (\d+)/);
+    const k = `${cron} | ${m ? `[cron] ${m[1]} ${m[2]}` : norm(msg)}`;
+    groups.set(k, (groups.get(k) ?? 0) + 1);
+    const rid = e.$metadata?.requestId;
+    if (rid) { if (!perReq.has(rid)) perReq.set(rid, new Set()); perReq.get(rid).add(m ? m[1] : "other"); }
+  }
+  console.log("-- log lines by cron and message (top 50):");
+  for (const [k, n] of [...groups.entries()].sort((a, b) => b[1] - a[1]).slice(0, 50)) console.log(String(n).padStart(6), k);
+  const outcome = new Map(), combos = new Map(), cpuBands = new Map();
+  const band = (c) => c < 10 ? "<10" : c < 25 ? "10-25" : c < 50 ? "25-50" : c < 100 ? "50-100" : c < 200 ? "100-200" : c < 400 ? "200-400" : "400+";
+  for (const e of inv) {
+    const cron = e.$workers?.event?.cron ?? "?", o = e.$workers?.outcome ?? "?", cpu = Number(e.$workers?.cpuTimeMs ?? 0);
+    const rid = e.$metadata?.requestId;
+    const jobs = rid && perReq.has(rid) ? [...perReq.get(rid)].sort().join("+") : "(no lines)";
+    outcome.set(`${cron} | ${o}`, (outcome.get(`${cron} | ${o}`) ?? 0) + 1);
+    combos.set(`${cron} | ${o} | ${jobs}`, (combos.get(`${cron} | ${o} | ${jobs}`) ?? 0) + 1);
+    const bk = `${cron} | ${o === "ok" ? "ok" : "not ok"}`;
+    if (!cpuBands.has(bk)) cpuBands.set(bk, {});
+    const b = cpuBands.get(bk); b[band(cpu)] = (b[band(cpu)] ?? 0) + 1;
+  }
+  console.log("-- outcome by cron:"); for (const [k, n] of [...outcome.entries()].sort()) console.log(String(n).padStart(6), k);
+  console.log("-- which jobs logged, per invocation (cron | outcome | jobs):");
+  for (const [k, n] of [...combos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30)) console.log(String(n).padStart(6), k);
+  console.log("-- CPU bands (ms) by cron:"); for (const [k, b] of [...cpuBands.entries()].sort()) console.log(k, JSON.stringify(b));
 }
 
 await (MODE === "trials" ? trials() : MODE === "cron" ? cronLogs() : MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
