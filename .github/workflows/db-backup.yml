@@ -5,7 +5,9 @@ name: Database backup (daily, encrypted)
 # works, then keeps only the encrypted file (gpg AES-256, passphrase in the BACKUP_PASSPHRASE secret) as an
 # artifact for 30 days. The repository is public: artifacts can be downloaded by signed-in GitHub users, which is
 # why nothing unencrypted is ever uploaded. Logs show table names and totals only.
-# A failed scheduled run is emailed by GitHub to the account that last changed this schedule.
+# A failed scheduled run is emailed by GitHub to the account that last changed this schedule, and it opens (or comments
+# on) a "Database backup failed" issue, so a failure is seen by everyone watching the repository (BUG-009: five daily
+# failures went unnoticed). The issue holds only the run link.
 # How to restore: docs/OPERATIONS.md §3.
 on:
   schedule:
@@ -14,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: db-backup
@@ -71,3 +74,13 @@ jobs:
           retention-days: 30
           if-no-files-found: error
           compression-level: 0
+
+      - name: Report a failed scheduled backup as an issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Database backup failed"
+          body="The scheduled database backup failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (see docs/OPERATIONS.md §3)."
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "$body"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
