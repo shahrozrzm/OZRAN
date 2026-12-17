@@ -10,6 +10,10 @@
  * which OpenNext's cache is built from), same headers (from <path>.meta, minus the internal cache tags), same ETag
  * formula (md5 of the HTML, computed here once instead of on every request).
  *
+ * Page shells (src/lib/page-shell.ts): a page prerendered with SHELL_PARAM as its last segment is recorded with
+ * `s: 1` and `x`, the static routes beside it (e.g. /app/launchpad/new beside /app/launchpad/[id]), which must never
+ * be answered from the shell. The Worker swaps SHELL_PARAM for the real value; see fastPage().
+ *
  * Output: .open-next/assets/__ozran/pages/<path>.ozhtml (an extension the asset server does not rewrite) and
  * .open-next/ozran-pages.json (imported by worker.ts). Public URLs: English pages without the /en prefix.
  */
@@ -21,11 +25,25 @@ const root = new URL("..", import.meta.url).pathname;
 const LOCALES = ["en", "zh", "es", "ar", "fa", "ru"];
 const DEFAULT = "en";
 const SKIP_HEADERS = new Set(["x-next-cache-tags", "x-middleware-set-cookie"]);
+const SHELL_PARAM = /export const SHELL_PARAM = "([a-z0-9]+)"/.exec(readFileSync(join(root, "src/lib/page-shell.ts"), "utf8"))[1];
+// Every app route without the locale segment, e.g. "/app/launchpad/[id]".
+const appRoutes = Object.values(JSON.parse(readFileSync(join(root, ".next/app-path-routes-manifest.json"), "utf8")))
+  .filter((r) => r.startsWith("/[locale]")).map((r) => r.slice("/[locale]".length) || "/");
+
+/** Static names beside the dynamic route that `rest` (ending in SHELL_PARAM) was prerendered from. */
+function shellSiblings(rest) {
+  const prefix = rest.slice(0, -SHELL_PARAM.length);
+  const own = appRoutes.filter((r) => r.startsWith(prefix) && /^\[[a-z]+\]$/i.test(r.slice(prefix.length)));
+  if (own.length !== 1) throw new Error(`cf-pages-fastpath: no single dynamic route for shell ${rest}`);
+  return appRoutes.filter((r) => r.startsWith(prefix) && !r.slice(prefix.length).includes("/") && !r.slice(prefix.length).startsWith("["))
+    .map((r) => r.slice(prefix.length)).filter(Boolean);
+}
 
 const manifest = JSON.parse(readFileSync(join(root, ".next/prerender-manifest.json"), "utf8"));
 const outDir = join(root, ".open-next/assets/__ozran/pages");
 const pages = {};
 let skipped = 0;
+let shells = 0;
 
 for (const [route, info] of Object.entries(manifest.routes)) {
   const m = /^\/([a-z]{2})(\/.*)?$/.exec(route);
@@ -48,8 +66,14 @@ for (const [route, info] of Object.entries(manifest.routes)) {
   const locale = m[1];
   const rest = m[2] ?? "";
   const publicPath = locale === DEFAULT ? (rest || "/") : route;
-  pages[publicPath] = { a: asset, e: createHash("md5").update(body).digest("hex"), l: locale, r: rest, h: headers };
+  const entry = { a: asset, e: createHash("md5").update(body).digest("hex"), l: locale, r: rest, h: headers };
+  if (rest.endsWith(`/${SHELL_PARAM}`)) {
+    if (body.split(SHELL_PARAM).length < 2) throw new Error(`cf-pages-fastpath: shell ${route} does not contain its parameter`);
+    Object.assign(entry, { s: 1, x: shellSiblings(rest) });
+    shells++;
+  }
+  pages[publicPath] = entry;
 }
 
 writeFileSync(join(root, ".open-next/ozran-pages.json"), JSON.stringify(pages));
-console.log(`cf-pages-fastpath: ${Object.keys(pages).length} prerendered pages prepared for the Worker fast path (${skipped} skipped)`);
+console.log(`cf-pages-fastpath: ${Object.keys(pages).length} prerendered pages prepared for the Worker fast path, ${shells} of them shells (${skipped} skipped)`);
