@@ -6,7 +6,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
-| BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN (reopened 2026-12-17)** — 8e0ca93 helped for a few hours; 1102 is back even at one request every 5 s. Needs Workers Paid (owner) or large CPU work |
+| BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN, improved** — code-side CPU cut deployed 2026-12-17 (build 99ba662): pages ~0–1 ms, `/api/health` p50 16 → 8 ms; API routes still above 10 ms; monitoring |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
 | BUG-005 | Medium | Token Creator | Tab closed after the wallet signs → token and fee on chain, but no My Tokens entry or receipt; no recovery | OPEN (not fixed: no new code in the beta-readiness phase) |
@@ -146,6 +146,29 @@ billed the same way on Cloudflare. Production effect must be measured after an a
 - Regression found and fixed during step 2: `assertSameOrigin` read `req.nextUrl` even without an Origin header
   (`tests/integration/wallet-challenge-limit.db.test.ts`); it is now read only when needed, as before step 1.
 - Tests: 115 files, 632 passed, 1 skipped; `tsc` and eslint clean.
+- **Deployed (2026-12-17 ~07:00 UTC, owner approved):** only steps 1–2 were cherry-picked onto `claude/ozran-build`
+  (commits fd131d8, 99ba662; docs and roadmap statuses not included). Deploy run 49995722516 success, smoke test passed,
+  browser matrix and security scans green. Live build `99ba66227f15`, `mainnetEnabled: false`. Rollback target: 8e0ca93.
+- **Live checks after deploy:** prerendered pages served with `x-opennext-cache: HIT` and CSP; query string, RSC request
+  and `NEXT_LOCALE=fa` cookie (307 to `/fa/roadmap`) take the normal path; cross-origin RPC 403; same-origin `getSlot` OK.
+- **Production CPU, same traffic mix (10 routes, one request per 1.5 s, ~170 s, `wrangler tail` aggregates):**
+
+| Route | Before (run 49995105451) p50 / max | After, fresh deploy (49996962215) | After, warm (49997557175) |
+|---|---|---|---|
+| All requests over 10 ms | 86 / 104 | 36 / 102 | 28 / 104 |
+| `/api/health` | 16 / 33 | 12 / 255 | 8 / 17 |
+| `/fa/roadmap` | 14 / 21 | 0 / 1 | 0 / 1 |
+| `/fa` | 14 / 18 | 0 / 1 | — |
+| `/ru` | 17 / 20 | 0 / 1 | — |
+| `/fa/app/market` | 20 / 29 | 0 / 0 | 0 / 1 |
+| `/fa/app/launchpad` | 22 / 35 | 0 / 1 | 0 / 0 |
+| `/api/projects` | 14 / 26 | 52 / 382 | 13 / 319 |
+| `/api/status` | 137 / 180 | 113 / 600 | 18 / 77 |
+
+  No 1102 in any of the three runs (the "before" run also had none at this light load, so the 1102 rate itself is not
+  yet compared). Prerendered pages now cost ~0–1 ms. Remaining risk: API routes and dynamic pages still run Next.js;
+  an isolate that serves mostly fast pages starts Next.js cold on its first API request (seen as single 255–600 ms
+  outliers). **Status: improved, not declared fixed** — needs longer monitoring under real traffic.
 
 ## BUG-005 — token created on chain but not recorded when the tab closes
 - **Reproduce:** Token Creator → sign in the wallet → close the tab before the page shows "created".
