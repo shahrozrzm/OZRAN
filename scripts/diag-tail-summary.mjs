@@ -40,7 +40,8 @@ for (const [v, list] of byVersion) {
   const first = new Date(list[0].eventTimestamp ?? 0).toISOString(), last = new Date(list[list.length - 1].eventTimestamp ?? 0).toISOString();
   console.log(`\n===== version ${v}: ${list.length} events, ${first} .. ${last}`);
   const out = {}, status = {}, exc = {}, logs = {}, startup = {}, cpu = {}, wall = {}, allCpu = [];
-  const firsts = [];
+  const firsts = [], failed = [];
+  const t0 = list[0].eventTimestamp ?? 0;
   for (const e of list) {
     const kind = e.event?.cron ? "cron" : e.event?.request ? "fetch" : e.event ? "other" : "unknown";
     inc(out, `${kind}:${e.outcome}`);
@@ -58,6 +59,7 @@ for (const [v, list] of byVersion) {
       inc(status, `${p} ${e.event.response?.status ?? "-"} ${e.outcome}`);
       if (typeof e.cpuTime === "number") (cpu[p] ||= []).push(e.cpuTime);
       if (typeof e.wallTime === "number") (wall[p] ||= []).push(e.wallTime);
+      if (e.outcome !== "ok" || (e.event.response?.status ?? 0) >= 500) failed.push(`+${Math.round(((e.eventTimestamp ?? 0) - t0) / 1000)}s ${p} -> ${e.event.response?.status ?? "-"} ${e.outcome} cpu=${e.cpuTime}ms wall=${e.wallTime}ms`);
       if (firsts.length < 15) firsts.push(`${new Date(e.eventTimestamp).toISOString().slice(11, 19)} ${p} -> ${e.event.response?.status ?? "-"} ${e.outcome} cpu=${e.cpuTime}ms wall=${e.wallTime}ms`);
     }
   }
@@ -68,6 +70,7 @@ for (const [v, list] of byVersion) {
   console.log("cpu ms by route:", JSON.stringify(top(cpu), null, 1));
   console.log("wall ms by route:", JSON.stringify(top(wall), null, 1));
   console.log("status by route:", JSON.stringify(Object.fromEntries(Object.entries(status).sort((a, b) => b[1] - a[1]).slice(0, 40)), null, 1));
+  console.log(`failed requests (not ok or 5xx): ${failed.length}` + (failed.length ? "\n  " + failed.slice(0, 60).join("\n  ") : ""));
   console.log("exceptions:", JSON.stringify(exc, null, 1));
   console.log("startup logs:", JSON.stringify(startup, null, 1));
   console.log("error/warn logs (redacted):", JSON.stringify(Object.fromEntries(Object.entries(logs).sort((a, b) => b[1] - a[1]).slice(0, 25)), null, 1));
