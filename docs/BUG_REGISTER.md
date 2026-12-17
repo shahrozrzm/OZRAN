@@ -19,10 +19,10 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 
 | ID | Sev. | Title | Status |
 |---|---|---|---|
-| BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause not settled, see BUG_TRACKER |
-| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | OPEN: owner action |
-| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); real-wallet check pending |
-| BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); not verified in production |
+| BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause characterised with 7 days of logs (STABILITY_VALIDATION_REPORT §4); owner decision |
+| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | OPEN: owner action; restore drill ready |
+| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); verified on Devnet with the production code locally, not yet on the production Worker |
+| BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); **not verified** (failure not reproduced locally or in production) |
 | BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED (7a6bc01), deployed (d95e9cb) |
 | BUG-011 | P3 | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED (6e23180), deployed (d95e9cb) |
 | BUG-014 | P3 | Launch edit on an approved project could stay public without review | FIXED (71efe46), deployed (d95e9cb) |
@@ -32,6 +32,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED (6b053a3), deployed (d95e9cb) |
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
+| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | OPEN (side effect of the BUG-008 fix) |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | OPEN (test script only) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
@@ -176,7 +177,9 @@ back earlier today), the diagnostics workflow and scripts, and the docs.
 - **Limits:** creations already left PREPARED before this change have no stored mint and are not recovered (QAB1 and
   QAB2 were recorded by hand during QA). Creations older than 30 minutes are not looked at. Not yet run against a
   real wallet-signed Devnet creation with the page closed (no transaction was sent in this audit).
-- **Status:** FIXED, deployed (d95e9cb); not yet checked end to end with a real wallet.
+- **Status:** FIXED, deployed (d95e9cb).
+- **Devnet test (2026-12-17):** the production code was run locally against the real Devnet in three scenarios: closed before broadcast, closed after broadcast, and user returns. All three were correct; see [STABILITY_VALIDATION_REPORT.md](STABILITY_VALIDATION_REPORT.md) §2.
+- **Not yet seen:** the production Worker's own cron, and a real Phantom extension.
 
 ## BUG-008 — shared in-flight promise across requests (P2)
 
@@ -192,7 +195,12 @@ back earlier today), the diagnostics workflow and scripts, and the docs.
   Node keeps the process-wide map.
 - **Regression test:** `tests/unit/cache.test.ts` "in-flight calls are per request on Workers" (4 tests).
 - **Evidence:** the same scenario with process-wide sharing fails ("promise rejected … request A was killed").
-- **Status:** FIXED, deployed (d95e9cb). **Not verified in production:** no killed request on a market route during the checks.
+- **Status:** FIXED, deployed (d95e9cb). **Not verified.**
+- **Controlled test (2026-12-17):**
+  - locally, the old code shares one in-flight load across requests and the new code does not;
+  - the local runtime does not cancel a request when its client disconnects, so the failure itself was not reproduced;
+  - in production, 3 first requests were really cancelled in flight, and no BUG-008 failure followed. Whether those requests shared an isolate is unknown.
+  - See [STABILITY_VALIDATION_REPORT.md](STABILITY_VALIDATION_REPORT.md) §3, and BUG-019 for a side effect.
 
 ## BUG-010 — RESTRICTED accounts could change launchpad projects (P3)
 
@@ -320,6 +328,21 @@ back earlier today), the diagnostics workflow and scripts, and the docs.
 - **Regression test:** `tests/integration/tx-center-creator.db.test.ts` (+1; old code: "expected [ … ] to have a
   length of 1 but got 2").
 - **Status:** FIXED (d4ee1c3), deployed (d95e9cb).
+
+## BUG-019 — identical upstream requests not de-duplicated after the BUG-008 fix (P4)
+
+- **Description:** since the BUG-008 fix, each Workers request de-duplicates only its own calls. Two requests for the
+  same uncached key, a few milliseconds apart, therefore each call the provider. Before the fix, requests on the same
+  isolate shared one call.
+- **Evidence:** production trials on `/api/market/search` (2026-12-17, run 50076108107). A second identical search
+  30–90 ms after the first returned 502 "jupiter is unavailable (rate limited)" in 4 of 12 control trials, while the
+  first returned 200 in 12 of 12. See [STABILITY_VALIDATION_REPORT.md](STABILITY_VALIDATION_REPORT.md) §3.
+- **User impact:** a search, or a cold market list, can show "provider unavailable" during a burst. Stale values and the
+  shared edge cache cover most market lists, so it shows mostly on search with a new query.
+- **Security / financial impact:** none (public read-only data).
+- **Proposed fix:** owner decision. Options: a short client-side debounce for search, or one retry on a provider 429.
+  Re-introducing cross-request sharing would bring BUG-008 back.
+- **Status:** OPEN.
 
 ## BUG-006 — evidence script below the safety screen (P4)
 Unchanged: see BUG_TRACKER. Test script only.
