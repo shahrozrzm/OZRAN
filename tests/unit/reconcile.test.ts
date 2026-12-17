@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reconcileReceipt, summarizeReconcile, type ReceiptRow } from "@/lib/finance/reconcile";
+import { reconcileReceipt, summarizeReconcile, unverifiedReceipt, type ReceiptRow } from "@/lib/finance/reconcile";
 import type { SwapTx } from "@/lib/trade/record";
 
 const PAYER = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
@@ -30,5 +30,19 @@ describe("fee reconciliation", () => {
   it("summarizes", () => {
     const s = summarizeReconcile([reconcileReceipt(row, tx(5000)), reconcileReceipt(row, null)]);
     expect(s).toMatchObject({ total: 2, ok: false, counts: { match: 1, missing: 1 } });
+  });
+});
+
+describe("fee reconciliation: RPC failures are not discrepancies (BUG-011)", () => {
+  it("an unread receipt is unverified, not missing", () => {
+    expect(unverifiedReceipt(row, "429 Too Many Requests")).toMatchObject({ status: "unverified", onChain: null, error: "429 Too Many Requests" });
+  });
+  it("unverified receipts make the run not ok but raise no discrepancy", () => {
+    const s = summarizeReconcile([reconcileReceipt(row, tx(5000)), unverifiedReceipt(row, "timeout")]);
+    expect(s).toMatchObject({ total: 2, ok: false, discrepancy: false, counts: { match: 1, unverified: 1, missing: 0 } });
+  });
+  it("a real discrepancy is still one when other receipts are unverified", () => {
+    const s = summarizeReconcile([unverifiedReceipt(row, "timeout"), reconcileReceipt(row, null), reconcileReceipt(row, tx(4000))]);
+    expect(s).toMatchObject({ ok: false, discrepancy: true, counts: { unverified: 1, missing: 1, mismatch: 1 } });
   });
 });

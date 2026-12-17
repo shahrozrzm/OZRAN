@@ -2,8 +2,10 @@ import { feeTransferLamports, type SwapTx } from "@/lib/trade/record";
 
 export type ReceiptRow = { id: string; number: number; signature: string; payerWallet: string; treasury: string; lamports: bigint; feeKey: string };
 
-export type ReconcileStatus = "match" | "mismatch" | "missing" | "failed" | "payer_mismatch";
-export type ReconcileResult = { id: string; number: number; signature: string; feeKey: string; status: ReconcileStatus; recorded: string; onChain: string | null };
+export type ReconcileStatus = "match" | "mismatch" | "missing" | "failed" | "payer_mismatch" | "unverified";
+export type ReconcileResult = { id: string; number: number; signature: string; feeKey: string; status: ReconcileStatus; recorded: string; onChain: string | null; error?: string };
+/** Statuses that mean the chain contradicts the ledger. "unverified" (the RPC call itself failed) is not one of them. */
+const DISCREPANCIES: readonly ReconcileStatus[] = ["mismatch", "missing", "failed", "payer_mismatch"];
 
 /**
  * Compares one recorded fee receipt with the transaction the chain returns for its signature.
@@ -12,6 +14,8 @@ export type ReconcileResult = { id: string; number: number; signature: string; f
  *  - failed         the transaction failed on-chain, so no fee was actually received
  *  - payer_mismatch the fee payer (first account key) is not the recorded payer wallet
  *  - mismatch       the lamports transferred payer → treasury differ from the recorded amount
+ * A receipt whose transaction could not be read at all (RPC error, timeout, rate limit) is "unverified", see
+ * unverifiedReceipt: that says nothing about the receipt and must not be reported as missing.
  */
 export function reconcileReceipt(r: ReceiptRow, tx: SwapTx | null): ReconcileResult {
   const base = { id: r.id, number: r.number, signature: r.signature, feeKey: r.feeKey, recorded: r.lamports.toString() };
@@ -22,8 +26,14 @@ export function reconcileReceipt(r: ReceiptRow, tx: SwapTx | null): ReconcileRes
   return { ...base, status: paid === r.lamports ? "match" : "mismatch", onChain: paid.toString() };
 }
 
+/** The RPC call for this receipt failed, so it was not checked. */
+export function unverifiedReceipt(r: ReceiptRow, error: string): ReconcileResult {
+  return { id: r.id, number: r.number, signature: r.signature, feeKey: r.feeKey, recorded: r.lamports.toString(), status: "unverified", onChain: null, error: error.slice(0, 200) };
+}
+
+/** ok: every receipt checked and matching. discrepancy: at least one receipt the chain contradicts. */
 export function summarizeReconcile(results: ReconcileResult[]) {
-  const counts: Record<ReconcileStatus, number> = { match: 0, mismatch: 0, missing: 0, failed: 0, payer_mismatch: 0 };
+  const counts: Record<ReconcileStatus, number> = { match: 0, mismatch: 0, missing: 0, failed: 0, payer_mismatch: 0, unverified: 0 };
   for (const r of results) counts[r.status]++;
-  return { total: results.length, counts, ok: results.every((r) => r.status === "match") };
+  return { total: results.length, counts, ok: results.every((r) => r.status === "match"), discrepancy: results.some((r) => DISCREPANCIES.includes(r.status)) };
 }
