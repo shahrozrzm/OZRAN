@@ -3,8 +3,12 @@ import { db } from "./db";
 import { Errors } from "./api";
 import { getSession } from "./session";
 
-/** Load a project by id or slug, enforcing visibility: approved → public; otherwise owner or moderators only. */
-export async function loadProject(idOrSlug: string, opts: { forEdit?: boolean } = {}) {
+/**
+ * Load a project by id or slug, enforcing visibility: approved → public; otherwise owner or moderators only.
+ * forEdit: only the owner, not on a suspended project, and not from a RESTRICTED account (as POST /api/projects), except
+ * that allowRestricted lets a restricted owner still remove their own draft.
+ */
+export async function loadProject(idOrSlug: string, opts: { forEdit?: boolean; allowRestricted?: boolean } = {}) {
   const project = await db.project.findFirst({
     where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
     include: { launches: { orderBy: { startsAt: "desc" } }, owner: { select: { id: true, profile: { select: { displayName: true } } } } },
@@ -16,6 +20,7 @@ export async function loadProject(idOrSlug: string, opts: { forEdit?: boolean } 
   if (opts.forEdit) {
     if (!ctx) throw Errors.unauthorized();
     if (!isOwner) throw Errors.forbidden();
+    if (ctx.user.status === "RESTRICTED" && !opts.allowRestricted) throw Errors.forbidden("Your account is restricted. Contact support.");
     if (project.status === "SUSPENDED") throw Errors.forbidden("Suspended projects cannot be edited");
   } else if (project.status !== "APPROVED" && !isOwner && !isMod) throw Errors.notFound("Project");
   const canModerate = !!ctx?.permissions.includes("admin.projects.moderate");
