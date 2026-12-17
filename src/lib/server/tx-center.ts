@@ -52,10 +52,20 @@ export async function listTransactions(userId: string, opts: { before?: Date; li
     summary: { mint: c.mint, symbol: c.metadata?.symbol ?? null, name: c.metadata?.name ?? null, supply: c.totalSupply.toString() }, error: c.error,
   });
   const txStatus: Record<string, TxCenterStatus> = { PENDING: "pending", CONFIRMED: "confirmed", FAILED: "failed" };
-  for (const t of txs) items.push({
+  // BUG-018: a token creation also writes a transaction record with the same signature. Show it once: the creation
+  // entry (it has the token and the platform fee), with the network fee taken from the record.
+  const creationBySig = new Map(items.filter((i) => i.signature).map((i) => [`${i.network}:${i.signature}`, i]));
+  for (const t of txs) {
+    const creation = t.kind === "token_create" ? creationBySig.get(`${t.network}:${t.signature}`) : undefined;
+    if (creation) {
+      creation.networkFeeLamports ??= lam(t.feeLamports);
+      continue;
+    }
+    items.push({
     id: `tx_${t.id}`, source: "transaction", kind: t.kind, status: txStatus[t.status], network: t.network, signature: t.signature, wallet: t.wallet,
     at: t.createdAt.toISOString(), networkFeeLamports: lam(t.feeLamports), platformFeeLamports: null, creatorFeeLamports: null, summary: {}, error: t.error,
-  });
+    });
+  }
   const seen = new Set(items.map((i) => i.signature).filter(Boolean));
   for (const s of swaps) {
     if (seen.has(s.signature)) continue;

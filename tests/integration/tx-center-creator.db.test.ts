@@ -92,6 +92,20 @@ describe.skipIf(!url)("transaction center and creator studio", async () => {
     expect(other[0].wallet).toBe(bob.wallet);
   });
 
+  it("BUG-018: a token creation and its transaction record appear once, with the network fee from the record", async () => {
+    const erin = await seedUser();
+    const meta = await db.tokenMetadata.create({ data: { name: "One", symbol: "ONE" } }); metas.push(meta.id);
+    const signature = `sig-${k()}`, mint = k();
+    await db.tokenCreation.create({ data: { userId: erin.id, network: "devnet", program: "SPL_TOKEN", wallet: erin.wallet, mint, decimals: 6, totalSupply: "1", initialMint: "1", feeLamports: 50_000_000n, metadataId: meta.id, status: "CONFIRMED", signature } });
+    await db.transaction.create({ data: { userId: erin.id, network: "devnet", signature, kind: "token_create", status: "CONFIRMED", wallet: erin.wallet, feeLamports: 5000n } });
+
+    session.userId = erin.id;
+    const items = (await get(txRoute, "/api/me/transactions")).body.data.items as { source: string; signature: string; status: string; networkFeeLamports: string | null; platformFeeLamports: string | null; summary: { symbol?: string } }[];
+    const forSig = items.filter((i) => i.signature === signature);
+    expect(forSig).toHaveLength(1);
+    expect(forSig[0]).toMatchObject({ source: "token_creation", status: "confirmed", networkFeeLamports: "5000", platformFeeLamports: "50000000", summary: { symbol: "ONE" } });
+  });
+
   it("rejects a bad cursor", async () => {
     session.userId = users[0];
     expect((await get(txRoute, "/api/me/transactions?before=yesterday")).status).toBe(400);
