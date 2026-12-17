@@ -1,4 +1,7 @@
 import { Errors } from "./api";
+import { rateLimit, __resetMemoryRateLimits, type RateLimitResult } from "./rate-limit-memory";
+
+export { rateLimit };
 
 /**
  * Fixed-window rate limiter, in two stages:
@@ -11,10 +14,7 @@ import { Errors } from "./api";
  * funds, and a database write per market or RPC read would cost more than it protects. If the database is unreachable
  * the in-memory result stands (requests keep working, limited per instance) and the failure is logged.
  */
-type Bucket = { count: number; resetAt: number };
-type Result = { allowed: boolean; remaining: number; retryAfter: number };
-const buckets = new Map<string, Bucket>();
-let lastSweep = Date.now();
+type Result = RateLimitResult;
 
 /** Key prefixes (the part before the first ":") that stay per instance. Everything else is shared. */
 export const LOCAL_ONLY = new Set(["network", "market", "chart", "rpc", "quote", "search", "similar", "dca-orders", "limit-orders", "sim"]);
@@ -22,22 +22,6 @@ export const LOCAL_ONLY = new Set(["network", "market", "chart", "rpc", "quote",
 const prefix = (key: string) => key.split(":", 1)[0];
 /** Off in unit tests (no database) unless a test turns it on; RATE_LIMIT_STORE=memory turns it off anywhere. */
 const sharedEnabled = () => process.env.RATE_LIMIT_STORE !== "memory" && (process.env.NODE_ENV !== "test" || process.env.RATE_LIMIT_STORE === "db");
-
-export function rateLimit(key: string, limit: number, windowMs: number): Result {
-  const now = Date.now();
-  if (now - lastSweep > 60_000) {
-    for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
-    lastSweep = now;
-  }
-  const b = buckets.get(key);
-  if (!b || b.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, remaining: limit - 1, retryAfter: 0 };
-  }
-  b.count += 1;
-  if (b.count > limit) return { allowed: false, remaining: 0, retryAfter: Math.ceil((b.resetAt - now) / 1000) };
-  return { allowed: true, remaining: limit - b.count, retryAfter: 0 };
-}
 
 let warned = false;
 /** Stage 2: counts this hit in the shared window and returns the shared verdict, or null if the store is unavailable. */
@@ -73,5 +57,5 @@ export async function enforceRateLimit(key: string, limit: number, windowMs: num
 }
 
 export function __resetRateLimits() {
-  buckets.clear();
+  __resetMemoryRateLimits();
 }

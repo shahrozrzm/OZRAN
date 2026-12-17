@@ -1,56 +1,36 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { rpcUrlFor, publicEnv } from "@/lib/env";
-import { clientIp, assertSameOrigin, fail, Errors } from "@/lib/server/api";
+import { publicEnv } from "@/lib/env";
+import { clientIp, assertSameOrigin, fail, Errors, withRequestId } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
+import { RPC_LIMITS, forwardRpc, rpcMethods } from "@/lib/server/rpc-proxy";
+import { requestIdFor, REQUEST_ID_HEADER } from "@/lib/request-id";
 
 /**
  * JSON-RPC proxy used by the browser. It keeps provider API keys server-side,
  * applies a method allow-list and rate limits. It never signs anything.
+ * On Cloudflare most Devnet calls are answered by the Worker's fast path with the same checks
+ * (src/lib/server/edge-fast.ts); sends, program scans and Mainnet always come here.
  */
-const ALLOWED = new Set([
-  "getAccountInfo", "getBalance", "getBlockHeight", "getEpochInfo", "getFeeForMessage", "getGenesisHash",
-  "getHealth", "getLatestBlockhash", "getMinimumBalanceForRentExemption", "getMultipleAccounts",
-  "getParsedAccountInfo", "getProgramAccounts", "getRecentPrioritizationFees", "getSignatureStatuses",
-  "getSignaturesForAddress", "getSlot", "getTokenAccountBalance", "getTokenAccountsByOwner",
-  "getTokenLargestAccounts", "getTokenSupply", "getTransaction", "getVersion", "isBlockhashValid",
-  "sendTransaction", "simulateTransaction",
-]);
-const MAX_BODY = 1_500_000;
-
 export async function POST(req: NextRequest, { params }: { params: Promise<{ network: string }> }) {
+  const requestId = requestIdFor(req.headers.get(REQUEST_ID_HEADER));
   try {
     assertSameOrigin(req);
     const { network } = await params;
     if (network !== "devnet" && network !== "mainnet") throw Errors.notFound("Network");
     if (network === "mainnet" && !publicEnv.mainnetEnabled) throw Errors.forbidden("Mainnet is disabled on this deployment");
-    await enforceRateLimit(`rpc:${clientIp(req)}`, 240, 60_000);
+    const ip = clientIp(req);
+    await enforceRateLimit(`${RPC_LIMITS.all.prefix}:${ip}`, RPC_LIMITS.all.limit, RPC_LIMITS.all.windowMs);
 
     const text = await req.text();
-    if (text.length > MAX_BODY) throw Errors.badRequest("Request too large");
-    let payload: unknown;
-    try {
-      payload = JSON.parse(text);
-    } catch {
-      throw Errors.badRequest("Invalid JSON-RPC body");
+    for (const method of rpcMethods(text)) {
+      if (method === "sendTransaction" || method === "getProgramAccounts") {
+        const l = RPC_LIMITS[method];
+        await enforceRateLimit(`${l.prefix}:${ip}`, l.limit, l.windowMs);
+      }
     }
-    const calls = Array.isArray(payload) ? payload : [payload];
-    if (calls.length > 20) throw Errors.badRequest("Batch too large");
-    for (const c of calls) {
-      const method = (c as { method?: unknown })?.method;
-      if (typeof method !== "string" || !ALLOWED.has(method)) throw Errors.forbidden(`RPC method not allowed: ${String(method)}`);
-      if (method === "sendTransaction") await enforceRateLimit(`rpc-send:${clientIp(req)}`, 30, 60_000);
-      // Scans whole programs: expensive for the upstream node, so it gets its own, tighter budget.
-      if (method === "getProgramAccounts") await enforceRateLimit(`rpc-gpa:${clientIp(req)}`, 40, 60_000);
-    }
-
-    const upstream = await fetch(rpcUrlFor(network), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: text,
-      signal: AbortSignal.timeout(30_000),
-    });
-    return new NextResponse(upstream.body, { status: upstream.status, headers: { "Content-Type": "application/json" } });
+    const res = await forwardRpc(network, text);
+    return withRequestId(new NextResponse(res.body, { status: res.status, headers: res.headers }), requestId);
   } catch (e) {
-    return fail(e);
+    return withRequestId(fail(e, req.nextUrl?.pathname, requestId), requestId);
   }
 }
