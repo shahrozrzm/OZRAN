@@ -1,0 +1,32 @@
+name: Production analytics (read-only)
+
+# Read-only Cloudflare analytics for the error-1102 investigation (BUG-002): GraphQL Analytics and the Workers Logs
+# query API, read with the existing deploy token. Nothing is written to Cloudflare, the database or the Worker.
+# Output holds aggregates only (counts, CPU/wall quantiles, route patterns with ids and addresses replaced).
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "probe or full", required: false, default: "full" }
+      hours: { description: "How far back to read (hours, at most 168)", required: false, default: "168" }
+  push:
+    branches: [claude/stability-validation]
+    paths: ["scripts/diag-cf-analytics*.mjs", ".github/workflows/production-analytics.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Cloudflare analytics (aggregates only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+          MODE: ${{ inputs.mode || 'probe' }}
+          HOURS: ${{ inputs.hours || '168' }}
+        run: node scripts/diag-cf-analytics.mjs
