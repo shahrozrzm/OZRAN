@@ -48,12 +48,23 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
   }
   const network = c.network;
   const netLabel = network;
+  // BUG-015: one transaction can create two prepared mints and pay one fee; the balance check passes for both. The fee
+  // is counted once: a creation whose fee receipt belongs to another creation fails instead of breaking the unique key.
+  if (result.status === "confirmed" && c.feeTreasury && result.platformFeePaid > 0n) {
+    const receipt = await db.feeReceipt.findUnique({ where: { signature_network_feeKey: { signature: c.signature, network, feeKey: "token_creation" } } });
+    if (receipt && receipt.creationId !== c.id) result = { status: "failed", reason: "The platform fee in this transaction was already counted for another token creation" };
+  }
   if (result.status === "failed") {
     // Claimed atomically: the submit route and the status poll can both get here for one creation.
     const claimed = await db.tokenCreation.updateMany({ where: { id: c.id, status: "SUBMITTED" }, data: { status: "FAILED", error: result.reason } });
     const updated = await db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } });
     if (claimed.count === 0) return updated;
-    await db.transaction.upsert({ where: { signature_network: { signature: c.signature, network } }, update: { status: "FAILED", error: result.reason }, create: { userId: c.userId, network, signature: c.signature, kind: "token_create", status: "FAILED", wallet: c.wallet, error: result.reason } });
+    // BUG-017: the signature came from the client. A transaction that is not the user's own gets no record, and an
+    // existing record is changed only if it is this user's and not confirmed: never another user's, never a success.
+    if (!result.foreign) {
+      await db.transaction.createMany({ data: [{ userId: c.userId, network, signature: c.signature, kind: "token_create", status: "FAILED", wallet: c.wallet, error: result.reason }], skipDuplicates: true });
+      await db.transaction.updateMany({ where: { signature: c.signature, network, userId: c.userId, kind: "token_create", status: { not: "CONFIRMED" } }, data: { status: "FAILED", error: result.reason } });
+    }
     await notify(c.userId, "TX_FAILED", { title: "notifications.txFailed.title", body: "notifications.txFailed.body", data: { kind: "token_create" }, href: `/app/create?resume=${c.id}` });
     await audit({ action: "token.create_failed", category: "tx", actorId: c.userId, targetType: "TokenCreation", targetId: c.id, meta: { reason: result.reason, signature: c.signature } });
     return updated;
@@ -91,3 +102,4 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
   await emitEvent(c.userId, "token.created", `token.created:${network}:${c.mint}`, { network, mint: c.mint, name: meta.name, symbol: meta.symbol, signature: c.signature, tokenId: updated.tokenId });
   return updated;
 }
+

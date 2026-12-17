@@ -70,6 +70,14 @@ describe("verifyTokenCreation", () => {
   it("rejects a transaction signed by another wallet", async () => {
     await expect(verifyTokenCreation(SIG, { ...expected, wallet: Keypair.generate().publicKey.toBase58() })).resolves.toMatchObject({ status: "failed" });
   });
+  it("flags another wallet's transaction as foreign, also when it failed on-chain (BUG-017)", async () => {
+    const other = { ...expected, wallet: Keypair.generate().publicKey.toBase58() };
+    await expect(verifyTokenCreation(SIG, other)).resolves.toMatchObject({ status: "failed", foreign: true });
+    setChain({ err: { InstructionError: [0, "Custom"] } });
+    await expect(verifyTokenCreation(SIG, other)).resolves.toMatchObject({ status: "failed", foreign: true });
+    // The creator's own failed transaction is not foreign.
+    await expect(verifyTokenCreation(SIG, expected)).resolves.toEqual({ status: "failed", reason: "Transaction failed on-chain" });
+  });
   it("requires the platform fee to reach the treasury", async () => {
     const fee = { lamports: 50n, treasury };
     setChain({ feePaid: 10 });

@@ -26,7 +26,11 @@ type ParsedTx = {
 };
 type MintInfo = { mintAuthority: string | null; freezeAuthority: string | null; decimals: number; supply: string; extensions?: { extension: string; state?: Record<string, unknown> }[] };
 
-export type VerifyResult = { status: "confirmed"; feeLamports: number; name: string; symbol: string; blockTime: number | null; platformFeePaid: bigint } | { status: "pending" } | { status: "failed"; reason: string };
+/**
+ * `foreign`: the transaction exists but was not paid and signed by the creator wallet, so it is not the user's own
+ * transaction (for example another user's signature was submitted). Nothing about it may be recorded for the user.
+ */
+export type VerifyResult = { status: "confirmed"; feeLamports: number; name: string; symbol: string; blockTime: number | null; platformFeePaid: bigint } | { status: "pending" } | { status: "failed"; reason: string; foreign?: true };
 
 /**
  * Verifies a token-creation transaction against the chain — never against client-reported values.
@@ -36,9 +40,10 @@ export type VerifyResult = { status: "confirmed"; feeLamports: number; name: str
 export async function verifyTokenCreation(sig: string, e: ExpectedToken): Promise<VerifyResult> {
   const tx = await rpc<ParsedTx | null>(e.network, "getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
   if (!tx) return { status: "pending" };
-  if (tx.meta?.err) return { status: "failed", reason: "Transaction failed on-chain" };
   const keys = tx.transaction.message.accountKeys;
-  if (keys[0]?.pubkey !== e.wallet || !keys[0].signer) return { status: "failed", reason: "Transaction was not paid and signed by the creator wallet" };
+  // Checked before the on-chain result, so a failed transaction of someone else is reported as foreign, not as the user's.
+  if (keys[0]?.pubkey !== e.wallet || !keys[0].signer) return { status: "failed", reason: "Transaction was not paid and signed by the creator wallet", foreign: true };
+  if (tx.meta?.err) return { status: "failed", reason: "Transaction failed on-chain" };
   if (!keys.some((k) => k.pubkey === e.mint && k.signer)) return { status: "failed", reason: "Mint account was not created by this transaction" };
 
   // The fee is a separate transfer in the same transaction, so "paid" is the treasury's balance increase in it.
