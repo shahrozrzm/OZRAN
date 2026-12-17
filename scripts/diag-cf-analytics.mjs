@@ -140,6 +140,21 @@ async function cronLogs() {
   }
   console.log("-- error fields in per-minute invocations without a webhooks line:");
   for (const [k, n] of [...errVals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(String(n).padStart(6), k);
+  // CPU by the set of jobs that logged (ok invocations only): shows what one more in-process job request costs.
+  const q = (arr, f) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(f * arr.length))] : null;
+  const byCombo = new Map();
+  for (const e of inv) {
+    if (e.$workers?.outcome !== "ok") continue;
+    const rid = e.$metadata?.requestId, jobs = rid && perReq.has(rid) ? [...perReq.get(rid)].sort().join("+") : "(no lines)";
+    const k = `${e.$workers?.event?.cron} | ${jobs}`;
+    if (!byCombo.has(k)) byCombo.set(k, []);
+    byCombo.get(k).push(Number(e.$workers?.cpuTimeMs ?? 0));
+  }
+  console.log("-- CPU ms by jobs (ok): n p10 p25 p50 p75 p90 mean");
+  for (const [k, arr] of [...byCombo.entries()].sort()) {
+    arr.sort((x, y) => x - y);
+    console.log(k, arr.length, [0.1, 0.25, 0.5, 0.75, 0.9].map((f) => q(arr, f)).join(" "), Math.round(arr.reduce((x, y) => x + y, 0) / arr.length));
+  }
   console.log("-- CPU bands (ms) by cron:"); for (const [k, b] of [...cpuBands.entries()].sort()) console.log(k, JSON.stringify(b));
 }
 
