@@ -27,6 +27,6 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
-          MODE: ${{ inputs.mode || 'probe' }}
+          MODE: ${{ inputs.mode || 'full' }}
           HOURS: ${{ inputs.hours || '168' }}
         run: node scripts/diag-cf-analytics.mjs
