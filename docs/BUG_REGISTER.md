@@ -20,7 +20,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | ID | Sev. | Title | Status |
 |---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause characterised with 7 days of logs (STABILITY_VALIDATION_REPORT §4); owner decision |
-| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | Partly fixed: secret set by the owner 2026-12-17; second cause (comparison order) fixed in fefa442 (27d920d on `claude/stability-fixes`); **first backup succeeded and restore drill passed** (runs 50170182813, 50170345638); the nightly run still uses the old script on the default branch until 27d920d is deployed (needs owner approval) |
+| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | Partly fixed: secret set by the owner 2026-12-17; second cause (comparison order) fixed in fefa442 (27d920d on `claude/stability-fixes`); **first backup succeeded and restore drill passed** (runs 50170182813, 50170345638); 27d920d deployed 22:24 UTC (deployment 4) and a backup from the default branch passed (run 50171109335); the first scheduled nightly run is not yet observed |
 | BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); verified on Devnet with the production code locally, not yet on the production Worker |
 | BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); **not verified** (failure not reproduced locally or in production) |
 | BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED (7a6bc01), deployed (d95e9cb) |
@@ -151,6 +151,25 @@ Approved separately by the owner ("اره منتشر کن", meaning "yes, publis
 - **BUG-019 trials after this deploy:** see the BUG-019 section.
 - **Rollback, if needed:** a revert commit of ba7b6e9 pushed to `claude/ozran-build`. Not needed so far.
 
+## Production deployment 4 (2026-12-17, backup script fix)
+
+Approved separately by the owner ("Deploy backup fix", answering "deploy the backup script fix 27d920d to the main branch?").
+- **What went out:** `claude/ozran-build` fast-forwarded ba7b6e9 → 27d920d at 22:16:57 UTC. One commit, one file:
+  `scripts/db-backup.sh` (the BUG-009 comparison-order fix). No app code.
+- **Deploy:** run [50171048552](https://github.com/shahrozrzm/OZRAN/actions/runs/50171048552):
+  - the gate passed;
+  - Cloudflare version `b6d9feb5`, startup 17 ms;
+  - the smoke test passed on its first attempt.
+- **Browser matrix:** run 50171047043 passed.
+- **Live checks (22:24):**
+  - build `27d920dca049`, `mainnetEnabled: false`;
+  - all `/api/status` checks operational;
+  - 6 locale home pages, `/app/market`, `/app/launchpad` and `/status` return 200;
+  - the market APIs return 200, and `/api/me` returns 401.
+- **Backup from the default branch:** run [50171109335](https://github.com/shahrozrzm/OZRAN/actions/runs/50171109335), the same branch and script the
+  nightly schedule uses: 64 tables, 711 rows, encrypted, decrypt check OK.
+- **Rollback, if needed:** a revert commit of 27d920d. Not needed so far.
+
 ## BUG-002 — error 1102 under sustained load (P1)
 
 - **Description:** part of live requests fail with Cloudflare error 1102 ("Worker exceeded resource limits").
@@ -214,11 +233,10 @@ Approved separately by the owner ("اره منتشر کن", meaning "yes, publis
   - a wrong passphrase was refused;
   - decrypted (2.1 MB) and restored in 1 s: 64 tables, 711 rows;
   - the latest migration matches the code; the newest user row is from 2026-12-17 09:23.
-- **Not yet fixed:** the daily 02:17 UTC run starts from the default branch `claude/ozran-build`, which still has the
-  old script, so it will fail and open a "Database backup failed" issue until 27d920d is pushed there. That push also
-  redeploys the Worker (same app code), so it waits for owner approval. Until then a backup can be run by hand from
-  `claude/stability-fixes`.
-- **Status:** partly fixed. A working backup and a passed restore drill exist; the scheduled run is not fixed in production.
+- **Deployed:** 27d920d went to the default branch at 22:16 UTC with owner approval (deployment 4). A backup run from the
+  default branch passed (run 50171109335).
+- **Status:** fixed. Not yet observed: the first **scheduled** run (02:17 UTC). A failure there would open a
+  "Database backup failed" issue.
 
 ## BUG-005 — token not recorded when the tab closes after signing (P2)
 

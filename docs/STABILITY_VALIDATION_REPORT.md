@@ -18,7 +18,7 @@ The platform is not declared bug-free. A passing CI run was not counted as verif
 
 | Item | What was tested | Result | Status |
 |---|---|---|---|
-| BUG-009 backup | Daily backup runs; access to set the secret | The backup failed every day because `BACKUP_PASSPHRASE` was not set. The owner set it later the same day. The first run then exposed a second bug (a comparison-order error), which was fixed. The first backup and the restore drill passed (runs 50170182813 and 50170345638). | **Partly fixed:** the scheduled run needs 27d920d deployed |
+| BUG-009 backup | Daily backup runs; access to set the secret | The backup failed every day because `BACKUP_PASSPHRASE` was not set. The owner set it later the same day. The first run then exposed a second bug (a comparison-order error), which was fixed. The first backup and the restore drill passed (runs 50170182813 and 50170345638). | **Fixed:** 27d920d deployed, and a backup from the default branch passed. The first scheduled run is not yet observed |
 | BUG-005 tab closed after signing | 3 real Devnet creations through the real wizard, on the production build (local server, local database) | All 3 scenarios behaved correctly | **Verified on Devnet with the production code, locally.** Not yet seen on the production Worker. |
 | BUG-008 shared in-flight promise | Controlled local test, old vs new production code; 24 production trials with Workers Logs | Old code shares one in-flight load across requests and the new code does not. The failure itself was **not reproduced** in either environment. | **Not verified** |
 | BUG-002 error 1102 | 7 days of Cloudflare Workers Logs (55,189 invocations), 15 days of GraphQL analytics, the official limits | Cause identified with data (below) | **OPEN**: owner decision |
@@ -297,7 +297,7 @@ the next approved deploy.
    - New BUG-019 found, then fixed on the branch (local check passed; the first version failed its check and was replaced).
    - BUG-006: fixed and verified on Devnet.
 3. **What remains unverified?**
-   - BUG-009: the scheduled nightly run, until 27d920d is deployed.
+   - BUG-009: the first scheduled nightly run (02:17 UTC) after the fix.
    - BUG-005: on the production Worker and its cron, and with a real Phantom extension.
    - BUG-008: in any environment.
    - BUG-019: a full fix. The retry lowered the production error rate (3/96 vs 9/72), but 3 of 4 retries still failed.
@@ -308,10 +308,10 @@ the next approved deploy.
    - The Paid plan would remove the CPU kills completely at the current volume for about $5 a month. A cron rewrite would reduce them but not remove them.
    - **Recommendation:** upgrade before inviting testers, or accept and document the measured error rate. Purchase decision is the owner's.
 5. **Is the version ready for a limited test group?**
-   - **Not yet.** BUG-009 must be finished first: a verified backup now exists (2026-12-17), but the daily scheduled backup does not work until 27d920d is deployed.
-   - After that, it can go to a limited **Devnet** test group if the owner either upgrades the plan or accepts the measured BUG-002 error rate.
+   - **BUG-009 is cleared:** verified backups and a restore drill exist, and the fix is deployed. Only the first scheduled run is still to be seen.
+   - It can now go to a limited **Devnet** test group if the owner either upgrades the plan or accepts the measured BUG-002 error rate.
 6. **What risks remain?**
-   - No working daily backup until 27d920d is deployed (P1); one verified manual backup exists.
+   - Backups: the fix is deployed; the first scheduled run is not yet observed.
    - 1102 bursts and missed background-job runs (P1, BUG-002).
    - BUG-005 recovery not yet exercised by the production cron.
    - BUG-008 unverified.
