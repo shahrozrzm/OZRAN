@@ -136,6 +136,17 @@ function perDay(inv) {
   }
   console.log("\n-- per day and kind: n | killed killed% | ok CPU p50 p90 | ok runs >= 150 ms (share)");
   for (const [k, x] of [...days].sort()) console.log(`${k.padEnd(28)} ${String(x.n).padStart(6)} | ${String(x.killed).padStart(4)} ${pct(x.killed, x.n).padStart(6)} | ${q(x.cpu, 0.5)} ${q(x.cpu, 0.9)} | ${x.heavy} (${pct(x.heavy, x.cpu.length)})`);
+  // Hourly view of the scheduled runs over the last 36 h (to line changes up with deploy times).
+  const hours = new Map(), since = Date.now() - 36 * 3600_000;
+  for (const e of inv) {
+    if (e.timestamp < since || e.$workers?.eventType !== "scheduled") continue;
+    const k = `${new Date(e.timestamp).toISOString().slice(5, 13)}h ${e.$workers?.event?.cron === "* * * * *" ? "1min" : "5min"}`;
+    const x = hours.get(k) ?? { n: 0, killed: 0, cpu: [] };
+    x.n++; if (/exceeded/.test(String(e.$workers?.outcome))) x.killed++; else if (e.$workers?.outcome === "ok") x.cpu.push(Number(e.$workers?.cpuTimeMs ?? 0));
+    hours.set(k, x);
+  }
+  console.log("\n-- scheduled runs per hour (UTC), last 36 h: n killed | ok CPU p25 p50 p90 | ok >= 150 ms");
+  for (const [k, x] of [...hours].sort()) console.log(`${k.padEnd(18)} ${String(x.n).padStart(3)} ${String(x.killed).padStart(3)} | ${q(x.cpu, 0.25)} ${q(x.cpu, 0.5)} ${q(x.cpu, 0.9)} | ${x.cpu.filter((c) => c >= 150).length}`);
   // Kill clustering: is a cron run more likely to be killed right after a killed run?
   for (const cron of ["* * * * *", "*/5 * * * *"]) {
     const list = inv.filter((e) => e.$workers?.event?.cron === cron).sort((a, b) => a.timestamp - b.timestamp);
