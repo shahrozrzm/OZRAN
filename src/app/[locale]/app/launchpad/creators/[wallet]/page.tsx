@@ -3,12 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shell/page-header";
 import { Skeleton } from "@/components/ui/misc";
 import { CreatorProfile } from "@/components/launchpad/curves/creator-profile";
-import { SHELL_PARAM } from "@/lib/page-shell";
-
-/** Prerendered once per locale as a shell; see src/lib/page-shell.ts. */
-export function generateStaticParams() {
-  return [{ wallet: SHELL_PARAM }];
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const t = await getTranslations({ locale: (await params).locale, namespace: "curves" });
