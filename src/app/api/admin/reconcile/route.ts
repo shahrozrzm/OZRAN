@@ -5,13 +5,14 @@ import { requirePermission } from "@/lib/server/session";
 import { rpc } from "@/lib/server/rpc";
 import { audit } from "@/lib/server/audit";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
-import { reconcileReceipt, summarizeReconcile } from "@/lib/finance/reconcile";
+import { reconcileReceipt, summarizeReconcile, unverifiedReceipt } from "@/lib/finance/reconcile";
 import type { SwapTx } from "@/lib/trade/record";
 
 /**
  * Fee reconciliation: re-reads recent revenue-ledger receipts from the chain and checks that each one is backed by
  * a successful transaction in which the recorded payer sent exactly the recorded lamports to the recorded treasury.
- * Read-only: it changes no receipt. Discrepancies are returned and written to the audit log.
+ * Read-only: it changes no receipt. Discrepancies are returned and written to the audit log. A receipt whose transaction
+ * could not be read (RPC error) is returned as "unverified", not as missing, and is not a discrepancy.
  */
 export const GET = route(async (req) => {
   const { user } = await requirePermission("admin.reports.view");
@@ -28,12 +29,16 @@ export const GET = route(async (req) => {
   });
   const results = [];
   for (const r of rows) {
-    const tx = await rpc<SwapTx | null>(network, "getTransaction", [r.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]).catch(() => null);
-    results.push(reconcileReceipt(r, tx));
+    try {
+      const tx = await rpc<SwapTx | null>(network, "getTransaction", [r.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]);
+      results.push(reconcileReceipt(r, tx));
+    } catch (e) {
+      results.push(unverifiedReceipt(r, (e as Error).message));
+    }
   }
   const summary = summarizeReconcile(results);
-  if (!summary.ok) {
-    await audit({ action: "finance.reconcile.discrepancy", category: "security", severity: "warning", actorId: user.id, targetType: "FeeReceipt", meta: { network, days, counts: summary.counts, ids: results.filter((r) => r.status !== "match").map((r) => r.id).slice(0, 20) } });
+  if (summary.discrepancy) {
+    await audit({ action: "finance.reconcile.discrepancy", category: "security", severity: "warning", actorId: user.id, targetType: "FeeReceipt", meta: { network, days, counts: summary.counts, ids: results.filter((r) => r.status !== "match" && r.status !== "unverified").map((r) => r.id).slice(0, 20) } });
   }
   return ok({ network, since: since.toISOString(), summary, results });
 });
