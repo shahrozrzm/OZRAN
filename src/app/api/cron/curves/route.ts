@@ -30,9 +30,19 @@ export const POST = route(async (req) => {
     const active = await db.bondingCurve.findMany({
       where: { network, hidden: false, OR: [{ phase: { not: "MIGRATED" } }, { lastSignature: null }, { migratedAt: { gt: dayAgo } }] }, orderBy: { indexedAt: "asc" }, take: 8, select: { id: true, address: true, lastSignature: true } });
     let synced = 0;
-    for (const c of active) synced += await syncCurve(network, c).catch(() => 0);
+    // One curve failing does not stop the others, but it is logged and reported (it was silently counted as 0).
+    const syncErrors: { curve: string; error: string }[] = [];
+    for (const c of active) {
+      try {
+        synced += await syncCurve(network, c);
+      } catch (e) {
+        const error = (e as Error).message.slice(0, 200);
+        console.error("[cron/curves] sync failed", network, c.address, error);
+        syncErrors.push({ curve: c.address, error });
+      }
+    }
     const migrations = await runMigrations(network).catch((e) => [{ error: (e as Error).message }]);
-    report[network] = { found, locks, synced, migrations };
+    report[network] = { found, locks, synced, ...(syncErrors.length ? { syncErrors } : {}), migrations };
   }
   return ok(report);
 });
