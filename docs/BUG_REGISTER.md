@@ -32,7 +32,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED (6b053a3), deployed (d95e9cb) |
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
-| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (build 660074f); 429 retry (9d9bb9f) on `claude/stability-fixes`, **not deployed**; not verified in production |
+| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (660074f); 429 retry deployed 16:33 (ba7b6e9). Production failures fell from 9/72 to 3/96 requests, but a retry still fails 3 times in 4; **not fully fixed** |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010); deployed (660074f) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
@@ -125,6 +125,31 @@ Approved by the owner ("اره", meaning "yes", to "publish `claude/stability-fi
   - the main APIs return 200, and `/api/me` returns 401 when signed out.
 - **Workers Logs, first hour** (run 50094904137): 171 invocations, 0 killed, 0 exceptions, 1 cancelled (a QA trial request aborted on purpose).
 - **Rollback, if needed:** a revert commit of 660074f..d95e9cb pushed to `claude/ozran-build`. Not needed so far.
+
+## Production deployment 3 (2026-12-17, 429 retry)
+
+Approved separately by the owner ("اره منتشر کن", meaning "yes, publish it", to "publish the 429 retry fix ba7b6e9 to the live site?").
+- **What went out:** `claude/ozran-build` fast-forwarded 660074f → ba7b6e9 at 16:25:11 UTC. One commit, 2 files:
+  `src/lib/market/http.ts` and its new test `tests/unit/market-http-retry.test.ts`.
+- **Deploy:** run [50100602837](https://github.com/shahrozrzm/OZRAN/actions/runs/50100602837):
+  - the gate passed;
+  - Cloudflare version `c94adeec`, startup 18 ms, bundle 31.8 MB (6.8 MB gzip);
+  - the smoke test passed on its first attempt.
+- **Browser matrix:** run 50100602843 (Firefox and WebKit) passed.
+- **Live checks (16:35):**
+  - `/api/health` reports build `ba7b6e94f85c` and `mainnetEnabled: false`;
+  - `/api/status` reports database, storage, Devnet RPC and Mainnet RPC as operational;
+  - home pages in all 6 locales, `/app/market`, `/app/launchpad`, `/status` and `/fees` return 200;
+  - `/api/market/search` and `/api/market/trending` return 200, and `/api/me` returns 401 when signed out.
+  - `/app/scanner` returns 404. It has no page of its own (only `/token` and `/wallet` under it) and never had one, so this is not a regression.
+- **Workers Logs, 15:40–16:39 UTC** (run 50103739442, both stability builds):
+  - 285 invocations, 0 killed, 0 exceptions;
+  - 1 cancelled: an earlier QA trial request, aborted on purpose;
+  - version `c94adeec`: 130 invocations in its first ~6 minutes (mostly the QA trials), 0 killed.
+
+  This is a short window. It does not change the BUG-002 finding: scheduled runs still use more than the 10 ms Free-plan CPU limit (p50 42 ms) and succeeded this hour.
+- **BUG-019 trials after this deploy:** see the BUG-019 section.
+- **Rollback, if needed:** a revert commit of ba7b6e9 pushed to `claude/ozran-build`. Not needed so far.
 
 ## BUG-002 — error 1102 under sustained load (P1)
 
@@ -403,7 +428,29 @@ Approved by the owner ("اره", meaning "yes", to "publish `claude/stability-fi
   - types and lint clean;
   - translations: 0 problems;
   - tests: 684 passed, 1 skipped.
-- **Status:** partly fixed and deployed (in-isolate wait). The retry fix waits for owner approval to deploy. Not verified in production.
+- **Deployed** 2026-12-17 16:33 UTC (deployment 3, build `ba7b6e94f85c`, Cloudflare version `c94adeec`).
+- **Production trials after the retry deploy:** two runs of 24 pairs (16:35 and 16:38 UTC). Same method and route as above, no client abort. Outcomes and wall times come from Workers Logs (run 50103244102) and the client.
+
+  | Build | Pairs | Second request 502 | First request 502 | All requests 502 |
+  |---|---|---|---|---|
+  | d95e9cb (no fix) | 12 | 4 | 0 | 4 / 24 |
+  | 660074f (in-isolate wait) | 24 | 3 | 2 | 5 / 48 |
+  | ba7b6e9 (+ 429 retry) | 48 | **0** | 3 | **3 / 96** |
+
+  - **Retries seen:** a normal request takes 35–60 ms in the Worker, and a retry adds at least 500 ms. Four requests took
+    579–851 ms. Three of them (R3A-3, R3A-21, R4A-10) still ended in 502 "rate limited" after the retry, so the second
+    attempt also got 429. One (R3A-8, 626 ms) ended in 200; it was most likely rescued by the retry. That is inferred from its wall time:
+    the code writes no log line for a retry.
+  - **No second request was retried.** All 48 took under 500 ms. So their 0 failures is not the retry's doing.
+    The rate limit simply hit other requests this time.
+  - **Statistics:**
+    - 3/96 vs 9/72 for the two earlier builds together (Fisher exact, two-sided): p = 0.03.
+    - 3/96 vs 5/48 for 660074f alone: p = 0.12.
+    - The runs were at different times, and Jupiter's limit is not under our control.
+- **Status: reduced, not fixed.**
+  - The error rate fell, but a single retry after 0.5–0.9 s does not get past Jupiter's limit in 3 of 4 cases.
+  - The remaining failures are the provider's rate limit, shown to users as a clear "rate limited" message, not a crash.
+  - A longer wait or more retries would hold the request (and the Free-plan worker) longer, so it is not done without a decision.
 
 ## BUG-006 — evidence script below the safety screen (P4)
 - **Cause:** `scripts/vault-executor-devnet-live.ts` seeded a 0.3 SOL pool and bought 4 s after the pool opened. The

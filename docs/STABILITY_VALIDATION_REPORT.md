@@ -269,10 +269,14 @@ the next approved deploy.
   - health shows the new build with Mainnet off;
   - all six locales and the main APIs answer;
   - the first hour of Workers Logs has 0 kills and 0 exceptions.
-- **BUG-019 in production: not verified as fixed.**
+- **BUG-019 in production after deployment 2: not verified as fixed.**
   - In about 20 of 24 trial pairs, the two requests ran in different isolates, where waiting in memory cannot help.
   - Rate-limited second requests: 4 of 12 before, 3 of 24 after. That difference is within chance.
-- **Follow-up fix:** a single retry of a rate-limited GET (9d9bb9f), which works across isolates. It is ready on `claude/stability-fixes` (ba7b6e9) with its tests and checks, and is **not deployed**.
+- **Follow-up fix:** a single retry of a rate-limited GET (9d9bb9f), which works across isolates.
+  - The owner approved it separately, and it was deployed at 16:33 UTC (ba7b6e9, Cloudflare version `c94adeec`). The gate, smoke test, browser matrix and live checks passed.
+  - In 48 trial pairs after the deploy, 3 of 96 requests failed. With no retry, 9 of 72 failed (p = 0.03).
+  - Four retries were visible from wall time. Three of them still failed, because Jupiter rate-limited the second attempt too.
+  - **Result: reduced, not fixed.** Details are in [BUG_REGISTER.md](BUG_REGISTER.md#bug-019--identical-upstream-requests-not-de-duplicated-after-the-bug-008-fix-p4).
 - **BUG-008:** in 12 trials where the first request was aborted by the client, there was no 500 and every second request returned 200. Only one of those first requests was actually cancelled inside the Worker, so BUG-008 stays **not verified**.
 
 ---
@@ -296,7 +300,7 @@ the next approved deploy.
    - BUG-009: any backup or restore.
    - BUG-005: on the production Worker and its cron, and with a real Phantom extension.
    - BUG-008: in any environment.
-   - BUG-019: in production (in-isolate wait deployed and not shown to help across isolates; the retry fix is not deployed).
+   - BUG-019: a full fix. The retry lowered the production error rate (3/96 vs 9/72), but 3 of 4 retries still failed.
    - BUG-002: the exact Cloudflare enforcement algorithm (only its documented behaviour), and whether a cron rewrite would reduce user-facing kills (cron and user requests may run in different isolates).
 4. **Is the Paid plan really necessary?**
    - For a small invited group with light use: **not strictly**. Real browser traffic saw 0.1 % 1102 errors last week.
@@ -311,7 +315,7 @@ the next approved deploy.
    - 1102 bursts and missed background-job runs (P1, BUG-002).
    - BUG-005 recovery not yet exercised by the production cron.
    - BUG-008 unverified.
-   - BUG-019: partly fixed in production; the retry fix waits for approval.
+   - BUG-019: reduced in production (in-isolate wait and retry deployed), not fixed.
    - The platform is not declared bug-free.
 
 ## Files and runs
