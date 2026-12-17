@@ -6,10 +6,11 @@
  * built, simulated and sent by the production code path: runCopyAutomation() (the Worker's scheduled job) →
  * runVaultAutomation() → leaderSignals() reading a real leader's real swaps from the chain.
  *
- *  1. The devnet deployer (vault OWNER) creates a throwaway token with no authorities and a small Raydium CPMM pool,
- *     deposits 0.05 SOL in its vault, signs limits (0.02 SOL per buy, 0.05 SOL a day) and authorises an EXECUTOR key
+ *  1. The devnet deployer (vault OWNER) creates a throwaway token with no authorities and a 0.6 SOL Raydium CPMM pool
+ *     (above the Devnet pre-buy screen's 0.5 SOL floor), deposits 0.05 SOL in its vault, signs limits (0.02 SOL per buy, 0.05 SOL a day) and authorises an EXECUTOR key
  *     generated in this run (never stored; given to the server code through SWIG_EXECUTOR_KEY in this process only).
- *  2. A throwaway LEADER wallet buys the token. The scheduled job copies the buy into the vault.
+ *  2. Once the pool is older than the screen's minimum age (10 minutes; the run waits), a throwaway LEADER wallet
+ *     buys the token. The scheduled job copies the buy into the vault. The screens are never lowered for this run.
  *  3. Replay: the job runs again and does not copy the same signal twice (database claim); an execute_buy carrying
  *     the same signal is refused by the program (on-chain receipt).
  *  4. The leader sells everything. The job copies the sell; the vault's position closes.
@@ -35,6 +36,7 @@ import {
   MAX_FEE_BPS, RULE_NO_FREEZE_AUTHORITY, RULE_NO_MINT_AUTHORITY, buildCreateVault, buildDepositSol, buildExecuteBuy, buildSetExecutor, buildSetPaused,
   buildSetPolicy, buildSetTerms, buildWithdraw, decodeFeeConfig, decodeVault, positionAddress, signalId, vaultAta, vaultContext,
 } from "../src/lib/vault/program";
+import { SCREEN_DEFAULTS } from "../src/lib/copy-trade/screens";
 
 const [rpcUrl, keyFile] = process.argv.slice(2);
 if (!rpcUrl || !keyFile || !/devnet/.test(rpcUrl)) throw new Error("usage: vault-executor-devnet-live.ts <devnetRpcUrl> <ownerKeypairFile> (devnet only)");
@@ -131,8 +133,8 @@ async function main() {
   ], [owner, mint]);
   const cfg = await pickCreateConfig(connection, mint.publicKey, "devnet");
   if (!cfg) throw new Error("no CPMM config allows pool creation");
-  const { ixs: poolIxs, pool } = buildCreatePoolIxs({ owner: owner.publicKey, config: cfg, tokenMint: mint.publicKey, tokenProgram: TOKEN_PROGRAM_ID, solAmount: (3n * SOL) / 10n, tokenAmount: 500_000_000_000n });
-  await step("CPMM pool, 0.3 SOL", poolIxs, [owner]);
+  const { ixs: poolIxs, pool } = buildCreatePoolIxs({ owner: owner.publicKey, config: cfg, tokenMint: mint.publicKey, tokenProgram: TOKEN_PROGRAM_ID, solAmount: (6n * SOL) / 10n, tokenAmount: 500_000_000_000n });
+  await step("CPMM pool, 0.6 SOL", poolIxs, [owner]);
   await sleep(4_000); // the pool opens one second after creation
   const poolAcc = await connection.getAccountInfo(pool, "confirmed");
   const poolState = async () => (await loadPoolState(connection, decodePool(pool, poolAcc!.data, "devnet")))!;
@@ -188,7 +190,17 @@ async function main() {
 
   // 2. The leader buys; the scheduled job copies it.
   console.log("\n## Copy a buy");
+  // The executor screens every buy (src/lib/copy-trade/screens.ts): SOL-side liquidity and pool age. Run 49968342843
+  // was skipped with lowLiquidity (a 0.3 SOL pool). Meet the screens as they are; never lower them.
+  const screen = SCREEN_DEFAULTS.devnet;
   let s = await poolState();
+  check(`the pool holds at least the screen's ${Number(screen.minLiquidityLamports) / 1e9} SOL`, s.reserveSol >= screen.minLiquidityLamports);
+  const ageWait = Number(s.pool.openTime) + screen.minPoolAgeSec + 30 - Math.floor(Date.now() / 1000);
+  if (ageWait > 0) {
+    console.log(`      waiting ${ageWait} s: the screen skips pools younger than ${screen.minPoolAgeSec / 60} minutes`);
+    await sleep(ageWait * 1000);
+  }
+  s = await poolState();
   const lq = quoteExactIn(s, "buy", SOL / 100n, 300)!;
   const leaderBuy = await step("leader buys 0.01 SOL of the token", buildSwapIxs({ owner: leader.publicKey, state: s, side: "buy", amountIn: SOL / 100n, minOut: lq.minOut }), [leader]);
   const out = vaultAta(c.vault, mint.publicKey);
