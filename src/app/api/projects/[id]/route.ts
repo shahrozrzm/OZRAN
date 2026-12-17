@@ -40,7 +40,7 @@ export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { pa
 });
 
 export const DELETE = route<{ params: Promise<{ id: string }> }>(async (_req, { params }) => {
-  const { project, ctx } = await loadProject((await params).id, { forEdit: true });
+  const { project, ctx } = await loadProject((await params).id, { forEdit: true, allowRestricted: true });
   if (!["DRAFT", "REJECTED"].includes(project.status)) throw Errors.badRequest("Only drafts or rejected projects can be deleted");
   await db.project.delete({ where: { id: project.id } });
   await audit({ action: "project.deleted", category: "user", actorId: ctx!.user.id, targetType: "Project", targetId: project.id });
