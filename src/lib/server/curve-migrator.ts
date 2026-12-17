@@ -101,7 +101,7 @@ export async function runMigrations(network: NetworkId, now = new Date()): Promi
         await raiseAlert({
           fingerprint: `curve-migration:${network}:${row.address}`, severity: "critical", category: "liquidity",
           title: `Curve migration needs a person (${network})`, detail: `${row.address}: ${MAX_AUTO_MIGRATION_ATTEMPTS} automatic attempts failed. Last error: ${msg}`, reference: row.address,
-        }).catch(() => null);
+        }).catch((e: Error) => console.error("[curve-migrator] could not raise the manual-intervention alert", network, row.address, e.message));
       }
       out.push({ curve: row.address, result: "failed", detail: msg });
     }

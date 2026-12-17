@@ -27,7 +27,9 @@ export const GET = route<Ctx>(async (_req, { params }) => {
       sale = { ...serializeSale(s), phase: salePhase(s, now) };
       const status = STATUS[salePhase(s, now)];
       if (launch.status !== status || launch.totalRaised.toString() !== s.totalRaised.toString()) {
-        await db.launch.update({ where: { id: launch.id }, data: { status, totalRaised: s.totalRaised.toString() } }).catch(() => {});
+        // The chain state is returned either way; a failed mirror update is logged, not hidden (the next read retries it).
+        await db.launch.update({ where: { id: launch.id }, data: { status, totalRaised: s.totalRaised.toString() } })
+          .catch((e: Error) => console.error("[sale] launch mirror update failed", launch.id, e.message));
       }
     }
   }
