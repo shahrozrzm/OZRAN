@@ -19,9 +19,9 @@ The platform is not declared bug-free. A passing CI run was not counted as verif
 | Item | What was tested | Result | Status |
 |---|---|---|---|
 | BUG-009 backup | Daily backup runs; access to set the secret | The backup failed every day because `BACKUP_PASSPHRASE` was not set. The owner set it later the same day. The first run then exposed a second bug (a comparison-order error), which was fixed. The first backup and the restore drill passed (runs 50170182813 and 50170345638). | **Fixed:** 27d920d deployed, and a backup from the default branch passed. The first scheduled run is not yet observed |
-| BUG-005 tab closed after signing | 3 real Devnet creations through the real wizard, on the production build (local server, local database) | All 3 scenarios behaved correctly | **Verified on Devnet**: locally (3 scenarios), then on the production Worker (2026-12-17 22:34–22:46, scenario A2, owner-approved). See BUG_REGISTER. Real Phantom not tested. |
+| BUG-005 tab closed after signing | 3 real Devnet creations through the real wizard, on the production build (local server, local database) | All 3 scenarios behaved correctly | **VERIFIED** (owner accepted 2026-12-17). Verified on Devnet: locally (3 scenarios), then on the production Worker (2026-12-17 22:34–22:46, scenario A2, owner-approved). See BUG_REGISTER. Real Phantom not tested. |
 | BUG-008 shared in-flight promise | Controlled local test, old vs new production code; 24 production trials with Workers Logs | Old code shares one in-flight load across requests and the new code does not. The failure itself was **not reproduced** in either environment. | **Not verified** |
-| BUG-002 error 1102 | 7 days of Cloudflare Workers Logs (55,189 invocations), 15 days of GraphQL analytics, the official limits | Cause identified with data (below) | **OPEN**: owner decision |
+| BUG-002 error 1102 | 7 days of Cloudflare Workers Logs (55,189 invocations), 15 days of GraphQL analytics, the official limits | Cause identified with data (below); final report [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) | **OPEN, reduced**: every-minute job 0 kills since 8e0ca93; owner decision (Free with guard rails, or Paid) |
 | BUG-019 (new, P4) | Found during the BUG-008 production trials; fix checked in local workerd (§5) | Two near-identical search requests each call Jupiter; the second is often rate-limited (502). Fixed on the branch: the pair now makes one load | **FIXED, not deployed** |
 | BUG-006 (P4, test script) | Devnet executor evidence run (§5) | All checks pass; 12 transactions finalized | **FIXED, verified on Devnet** |
 
@@ -195,7 +195,7 @@ Other fetch hot spots:
   - Code changes alone would reduce the kills, not remove them.
 - **Test traffic:** 74 % of the kills came from QA tools during this week's load tests. Real browser traffic saw 0.1 %.
 
-**Status:** BUG-002 stays **OPEN**. The cause is now characterised with complete logs; the decision belongs to the owner.
+**Status:** BUG-002 stays **OPEN**. The cause is now characterised with complete logs; the decision belongs to the owner. Later the same day the final report ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md)) found that the every-minute job has had 0 kills since 8e0ca93 went live (2026-12-16 ~23:10 UTC).
 
 ## 5. Second pass (same day): remaining bugs
 
@@ -306,7 +306,7 @@ the next approved deploy.
    - For a small invited group with light use: **not strictly**. Real browser traffic saw 0.1 % 1102 errors last week.
    - The background jobs, however, miss 1.5–5.3 % of runs, and any burst of use (many testers at once, a crawler) brings windows where 10–60 % of requests fail for minutes.
    - The Paid plan would remove the CPU kills completely at the current volume for about $5 a month. A cron rewrite would reduce them but not remove them.
-   - **Recommendation:** upgrade before inviting testers, or accept and document the measured error rate. Purchase decision is the owner's.
+   - **Recommendation (updated in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §5):** since 8e0ca93 the every-minute job has had 0 kills and real browsers 0 kills in 24 h. For a small group using the site at different times, the Free plan with guard rails is workable; for testers online at the same time, a test that must not be interrupted, a larger group, a public beta or Mainnet, the Paid plan ($5 per month at the measured volume). Purchase decision is the owner's.
 5. **Is the version ready for a limited test group?**
    - **BUG-009 is cleared:** verified backups and a restore drill exist, and the fix is deployed. Only the first scheduled run is still to be seen.
    - It can now go to a limited **Devnet** test group if the owner either upgrades the plan or accepts the measured BUG-002 error rate.
@@ -324,6 +324,7 @@ the next approved deploy.
   - `.github/workflows/production-analytics.yml` with `scripts/diag-cf-analytics.mjs` and `scripts/diag-cf-analytics-full.mjs`;
   - `.github/workflows/db-restore-drill.yml`.
 - **Runs:** 50071037321 (probe), 50071553619 and 50073501525 (full analysis), 50076108107 (trial outcomes).
+- **BUG-002 final report:** [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md), runs 50178795933, 50180013868, 50180809869, 50181066004 and 50181557463.
 - **QA scripts:** kept in the session scratchpad, not committed. They hold test-wallet paths:
   - BUG-005 Devnet wizard driver;
   - BUG-008 delay proxy and trial scripts.

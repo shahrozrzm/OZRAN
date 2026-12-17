@@ -1,0 +1,338 @@
+# BUG-002 final report — error 1102 (Workers CPU limit), 2026-12-17
+
+Production at the time of writing: build `27d920dca049`, Cloudflare version `b6d9feb5`, Workers **Free** plan, Solana
+Devnet only, Mainnet disabled.
+
+**Not done for this report:**
+- no deployment;
+- no plan change;
+- no purchase;
+- no write to the production database;
+- no change to keys or settings.
+
+All evidence comes from read-only Workers Logs queries and from Cloudflare's own documentation.
+
+**Status of the other open item:** BUG-005 is **VERIFIED**, accepted by the owner on 2026-12-17. The production test on
+the live Worker (scenario A2, Devnet, 22:34–22:46 UTC) recorded the token exactly once, with 1 receipt and 1
+transaction. Real Phantom and scenario B on production were not tested; see BUG_REGISTER.
+
+---
+
+## Short answers
+
+| Question | Answer |
+|---|---|
+| 1. Why does the Worker hit the CPU limit? | The application needs more than 10 ms of CPU for most dynamic work. Cloudflare tolerates overruns only "infrequently" per isolate; an isolate that keeps going over is enforced, and then even small requests are killed at about 10 ms. Until 2026-12-16 23:10 UTC the main source was the every-minute background job (about 150 ms per run). Since commit 8e0ca93 that job has had 0 kills in about 24 h. What remains: the 5-minute job, fresh isolates, and sustained load (almost all of it test traffic). |
+| 2. Does the Paid plan solve it or only raise the ceiling? | It raises the ceiling from 10 ms to 30 s, 3,000 times higher. The largest invocation in 7 days used 1,304 ms, so at the current code and volume this removes error 1102. It does **not** make the code faster: cold starts, latency, wasted background runs and BUG-019 stay as they are. |
+| 3. Code options | Seven options, listed in §3. None of them brings the app under 10 ms with margin: a bare request already costs about 8–10 ms. They lower the kill rate; they cannot remove it on the Free plan. |
+| 4. Real monthly cost | **$5 per month** (plus any tax) at the measured volume: about 230,000 requests and 16 M CPU-ms per month, against 10 M and 30 M included. Logs and Hyperdrive are also included. |
+| 5. For a small test group | Free plan with guard rails, if the testers are few and not all online at once. Paid plan ($5) if many testers will use it at the same time, or if the test must not be interrupted. Paid is required before a larger group, a public beta or Mainnet. Details in §5. |
+
+---
+
+## 1. Exact cause, with evidence
+
+### 1.1 How the limit works (Cloudflare documentation)
+
+Source: `cloudflare/cloudflare-docs`, branch `production`, fetched 2026-12-17 23:01 UTC. The pages are
+`workers/platform/limits`, `workers/platform/pricing`, the `isolate-cpu-flexibility` partial, `hyperdrive/platform/*`
+and `observability/pricing`. `developers.cloudflare.com` is not reachable from this session.
+
+- **CPU time per HTTP request and per Cron Trigger:** Free 10 ms; Paid 30 s by default, configurable up to 5 min.
+- **Waiting is not CPU:** "Waiting on network requests (such as `fetch()` calls, KV reads, or database queries) does
+  **not** count toward CPU time."
+- **Enforcement:** "Each isolate has some built-in flexibility to allow for cases where your Worker infrequently runs
+  over the configured limit. If your Worker starts hitting the limit consistently, its execution will be terminated
+  according to the limit configured."
+- **Typical cost:** "Heavier workloads that handle authentication, server-side rendering, or parse large payloads
+  typically use 10-20 ms."
+- **Error 1102** is the `exceededCpu` outcome. In this investigation every killed invocation was `exceededCpu`.
+
+The exact enforcement algorithm (how much "flexibility", over what time) is **not documented**. Everything below is
+measured behaviour, not a proven model of Cloudflare internals.
+
+### 1.2 What the logs show
+
+**Data:** Workers Logs, every invocation logged (head sampling 1), 2026-12-10 → 2026-12-17 23:20 UTC, 54,595
+invocations. Read-only diagnostics on `claude/stability-validation` (`scripts/diag-cf-analytics*.mjs`,
+`scripts/diag-cf-coldstart.mjs`). Runs:
+- [50178795933](https://github.com/shahrozrzm/OZRAN/actions/runs/50178795933): full analysis;
+- [50180013868](https://github.com/shahrozrzm/OZRAN/actions/runs/50180013868): per-day view;
+- [50180809869](https://github.com/shahrozrzm/OZRAN/actions/runs/50180809869): hourly view, background jobs;
+- [50181066004](https://github.com/shahrozrzm/OZRAN/actions/runs/50181066004): hourly view, user requests;
+- [50181557463](https://github.com/shahrozrzm/OZRAN/actions/runs/50181557463): per-day CPU totals.
+
+**a) Who was killed (7 days):**
+
+| Source | Killed | Share of all kills |
+|---|---|---|
+| Test tools (headless browsers, curl, scripts, load tests, uptime monitor) | about 1,630 | about 74 % |
+| Background jobs (cron) | 568 of 12,094 runs (4.7 %) | about 26 % |
+| Real browsers | 12 of 12,164 (0.1 %) | 0.5 % |
+| Verified bots | 0 | 0 % |
+
+**b) Kills are clustered, not random.**
+- Every-minute job: a run right after a killed run was killed 24.4 % of the time (131 of 536); after a successful run,
+  4.2 %.
+- 5-minute job: 34.4 % (11 of 32) vs 1.1 %.
+
+This matches "consistently over the limit → enforcement": once an isolate is being enforced, the next runs die too.
+
+**c) Killed invocations stop near the limit, whatever their real size.** CPU used when killed:
+
+| CPU when killed | Invocations |
+|---|---|
+| ≤ 10 ms | 1,415 |
+| 11–15 ms | 162 |
+| 16–50 ms | 543 |
+| 51–200 ms | 73 |
+| > 200 ms | 16 |
+
+At the same time, successful invocations of several hundred ms pass. The limit is not applied per request; it is
+applied per isolate after repeated overruns.
+
+**d) Background-job kills do not spill over to users.** Of 1,204 user requests within 3 minutes after a killed cron
+run, 0 were killed, against 4.0 % for other user requests. Cron runs and user requests run in different isolates.
+
+**e) The every-minute job: the main historical source, fixed by 8e0ca93.** Per day:
+
+| Day (UTC) | Runs | Killed | CPU p50 (ms) | Runs ≥ 150 ms | Total CPU (ms) |
+|---|---|---|---|---|---|
+| 12-11 | 1,440 | 2 (0.1 %) | 115 | 40.6 % | 298,238 |
+| 12-12 | 1,440 | 70 (4.9 %) | 119 | 43.0 % | 274,131 |
+| 12-13 | 1,440 | 89 (6.2 %) | 126 | 42.5 % | 261,601 |
+| 12-14 | 1,440 | 103 (7.2 %) | 153 | 50.3 % | 311,472 |
+| 12-15 | 1,439 | 137 (9.5 %) | 152 | 50.7 % | 305,368 |
+| 12-16 | 1,440 | 135 (9.4 %) | 146 | 48.6 % | 305,176 |
+| **12-17** | **1,398** | **0 (0.0 %)** | **30** | **18.7 %** | **150,490** |
+
+Hourly, the change happens in **one hour**:
+- 12-16 22h: p25 106 ms, p50 154 ms.
+- 12-16 23h: p25 29 ms, p50 56 ms.
+- Since then: p25 19–31 ms, p50 21–46 ms, and **0 kills in every hour** (24 hours in a row; before, 0–11 kills per
+  hour).
+
+The only deployment in that hour was **8e0ca93**, "share one Prisma client per Worker instance, connection per
+request". Its deploy run [49927652531](https://github.com/shahrozrzm/OZRAN/actions/runs/49927652531) went live at about
+23:10 UTC. Its commit records the reason: building a Prisma client per request cost tens of ms of CPU (in local
+workerd, database routes went from about 75–100 ms to about 17 ms). Every background run is a database request, so it
+paid that cost every minute.
+
+Two caveats:
+- The timing matches 8e0ca93 and no other change, but this was not proven with an A/B test.
+- A warm run still uses about 20–30 ms, 2–3 times the limit, and fresh-isolate runs still use about 300–600 ms
+  (hourly p90). The 0 kills mean the job is now inside Cloudflare's undocumented tolerance, not under the limit. That
+  margin is unknown and could change.
+
+**f) The 5-minute job (price alerts, monitor, curves) is unchanged and now the main background risk.**
+- It runs three jobs in one invocation, so their CPU adds up: p50 215–458 ms per day, 76–98 % of runs ≥ 150 ms.
+- Kills per day: 0–4.9 %. On 12-17: 1 of 280, at 22h.
+- BUG-005 recovery runs in this job, so a killed run delays recovery by 5 minutes. It does not lose it: the next run
+  picks it up.
+
+**g) User requests: kills appear only in test hours.** Hourly, 12-16 21h → 12-17 23h:
+
+| Hour (UTC) | Test-tool requests | Killed | What ran then |
+|---|---|---|---|
+| 12-16 22h | 522 | 173 | QA load test |
+| 12-16 23h | 1,039 | 213 | QA load test (8e0ca93 measurement) |
+| 12-17 03h | 1,814 | 74 | QA load test, before steps 1–2 |
+| 12-17 04h | 1,706 | 655 | QA load test, before steps 1–2 |
+| 12-17 08h | 1,603 | 132 | Steps 3+4 measurement (later rolled back) |
+| 12-17 09h | 2,006 | 30 | Steps 3+4 measurement (later rolled back) |
+| 12-17 12h | 405 | 15 | Production checks and trials |
+| 12-17 13h | 152 | 2 | Production checks |
+| 12-17 14h → 23h | about 530 | **0** | Light checks, BUG-005 production test |
+
+Real browsers in the same window: 2 killed (12-16 22h), 0 in every other hour.
+
+Since the 09:44 rollback (the CPU-relevant code that is live now), the worst hour on record is 15 of 405 (3.7 %), under test traffic. **No sustained
+load test has been run on the current code**, so its behaviour under many simultaneous users is not measured.
+
+### 1.3 Cause, in order of weight
+
+1. **Structural.** Next.js (OpenNext) plus Prisma on Workers costs about 8–10 ms even for the lightest dynamic request.
+   `/api/health` makes no database or network call and still costs p50 8 ms. Database routes and dynamic pages cost
+   more, and a fresh isolate costs 150–450 ms. The Free plan's 10 ms sits at or below the app's floor.
+2. **The every-minute background job, until 2026-12-16 23:10.** It ran about 150 ms every minute in the same isolates
+   and kept them "consistently" over the limit: 5–10 % of runs killed per day, in bursts. Fixed in effect by 8e0ca93
+   (0 kills in 24 h since).
+3. **Sustained traffic from one client** (QA load tests, scripts, monitors). It produced about 74 % of all kills, at up
+   to 38 % in an hour.
+4. **The 5-minute job:** about 450 ms per run, 0.4–4.9 % of runs killed per day.
+5. **Heavy routes:**
+   - `/api/launchpad/curves/<address>`: 21.7 % kill rate, mostly under test load;
+   - `/api/projects`;
+   - `/api/csp-report`: p50 93 ms per report;
+   - `/api/health`: 10.8 % kill rate, hit by monitors and smoke tests.
+
+The rising kill rate of the every-minute job from 12-11 to 12-16 (0.1 % → 9.5 %) was not explained further. It stopped
+with 8e0ca93.
+
+---
+
+## 2. Paid plan: a real fix or only a higher ceiling?
+
+**What it changes:**
+- CPU per invocation goes from 10 ms to 30 s by default (configurable up to 5 min), and the same for cron runs under
+  1 h. The per-isolate "flexibility" stays, but relative to 30 s.
+- The largest successful invocation in 7 days used **1,304 ms** (a background run; largest user request 1,003 ms). That
+  is 23 times below 30 s.
+- A killed invocation's full CPU need cannot be known, because it was cut off. But the killed ones are the same routes
+  and jobs whose successful runs fit easily, and 64 % of them were cut at ≤ 10 ms.
+- So **at the current code and volume, error 1102 from CPU would stop.** In 7 days, none of the 2,209 kills would be
+  expected. This is not a small increase: the new ceiling is 3,000 times the old one.
+
+**What it does not change:**
+- The CPU the app uses. A fresh isolate still takes 150–450 ms of CPU, so the user still waits that long.
+- Cold starts, the startup cost and page speed.
+- Background runs that do nothing (most every-minute runs find 0 work).
+- BUG-019, which is an upstream rate limit, not CPU.
+- Memory (128 MB), Worker size (64 MiB) and startup time (1 s): the same on both plans.
+- Error 1102 from **memory** (`exceededMemory`), which can still happen. It was not seen in these logs.
+
+**New risk:** a runaway bug would now cost money instead of being killed at 10 ms. Mitigations:
+- set a Workers spending limit (it covers request and CPU charges above the included amounts);
+- lower `limits.cpu_ms` in `wrangler.jsonc` from 30 s to, for example, 2–5 s, still 2–4 times above the largest
+  invocation seen.
+
+**Conclusion:** for error 1102 itself, the Paid plan is a real fix, not just a little more room. It does not fix the
+code's cost; the code still needs the optimisations below for speed, and to keep the bill inside the included
+amounts as traffic grows.
+
+---
+
+## 3. Code optimisation and fewer unnecessary runs
+
+None of these was implemented or deployed. Each needs the owner's approval to deploy.
+
+| # | Option | Expected effect (from the logs) | Risk | Removes 1102 on Free? |
+|---|---|---|---|---|
+| 1 | **No load tests or long probes against production**: run them on a preview Worker or local workerd | Removes the source of about 74 % of 7-day kills, and of all 908 user-facing kills on 12-17 (0 came from real browsers) | None (process only) | No, but it removes most of what was seen |
+| 2 | **Split the 5-minute job** into three cron triggers (for example `*/5`, `1-59/5`, `2-59/5`), one job each | Each invocation carries about one third of today's ~450 ms (estimate: per-job CPU is not logged). A kill then loses one job, not three. Free allows 5 triggers per account; 2 are used (other Workers on the account not checked) | Low (`worker.ts`, `wrangler.jsonc`) | No: each job is still above 10 ms |
+| 3 | **Skip empty every-minute runs before loading Next.js** (a cheap check for due work in `worker.ts`) | 8,088 of about 9,500 runs had 0 active automations and every run had 0 webhooks due. Those runs would cost a few ms instead of 20–30 ms, saving most of the job's 150,000 CPU-ms per day | Medium (copy-trading executor path; must never skip due work) | Mostly; this job already has 0 kills since 8e0ca93 |
+| 3b | **Or run the every-minute job every 2 minutes** | Half the runs and half the CPU | Product decision: copy trades and webhooks wait up to 2 min | No |
+| 4 | **Startup warm-up (step 4) again, with a 50/50 gradual deployment** | Measured before: the first `/api/me` on a fresh isolate went from 158–173 ms to 3–12 ms, p90 149 → 11 ms. Fresh isolates are the p90 tail of both jobs and of user requests | Medium: rolled back once on ambiguous evidence, and startup went up to 275 ms (limit 1 s) | No, but it cuts the largest invocations |
+| 5 | **`/api/csp-report`**: sample or rate-limit reports | p50 93 ms each, 2.6 % of all CPU | Low (less CSP telemetry) | No |
+| 6 | **`/api/launchpad/curves/<address>`**: cache for a few seconds | 21.7 % kill rate under test load | Low to medium: price data a few seconds older; must show its freshness | No |
+| 7 | **`/api/health` checks**: keep the uptime monitor at 15 min; point smoke tests and external monitors at a static page where they only need "up" | 10.8 % kill rate on this route, all from monitors and tests | Low | No |
+
+**Why code alone cannot settle it on the Free plan:**
+- The lightest dynamic request already costs about 8–10 ms (`/api/health` p50 8 ms after steps 1–2).
+- 37.5 % of successful user requests are above 10 ms.
+- A fresh isolate costs 150–450 ms.
+- Removing Next.js or Prisma from the request path would be a rewrite, which is out of scope (no new features). Its
+  result would also be uncertain.
+
+The options lower the kill rate. They do not give a margin under 10 ms.
+
+**Suggested order if the owner approves code work:** 1 (now, no deploy), then 2 and 7, then 4 with a 50/50 test, then 3.
+
+---
+
+## 4. Real monthly cost and the Paid plan's limits
+
+### Measured volume (Workers Logs, all invocations)
+
+| Day (UTC) | Invocations | CPU, all invocations (ms) | Of which background jobs |
+|---|---|---|---|
+| 12-11 | 6,761 | 418,055 | 360,883 |
+| 12-12 | 23,881 | 827,545 | 379,360 |
+| 12-13 | 2,871 | 426,706 | 371,107 |
+| 12-14 | 2,196 | 472,903 | 431,560 |
+| 12-15 | 2,074 | 454,547 | 423,334 |
+| 12-16 | 4,768 | 592,256 | 423,239 |
+| 12-17 (to 23:20) | 11,260 | 605,074 | 268,836 |
+| **7 days** | **53,811** | **3,797,086** | |
+| **Per month (× 30 / 7)** | **about 231,000** | **about 16.3 M** | |
+
+The background jobs alone are now about 270,000 CPU-ms per day, about 8 M per month. That is a fixed base, whatever
+the traffic.
+
+### Workers Paid (Standard) price and limits
+
+| Item | Paid plan | Current use | Charge |
+|---|---|---|---|
+| Subscription | $5.00 per month minimum | — | $5.00 |
+| Requests | 10 M per month included, then $0.30 per million | about 0.23 M | $0 |
+| CPU time | 30 M CPU-ms per month included, then $0.02 per million | about 16 M | $0 |
+| Duration (wall time) | not charged | — | $0 |
+| Workers Logs | 50 GB ingestion + 10 GB-month storage per cycle included, then $0.25 per GB and $0.10 per GB-month; 7-day retention | under 1 GB per month (about 1.75 KB × 10–15k events per day) | $0 |
+| Hyperdrive | included; origin connections about 20 (Free) → up to 1,500 (Paid) | — | $0 |
+| Subrequests (outgoing calls) | not charged; limit 10,000 per request (Free 50) | — | $0 |
+| **Total** | | | **$5.00 per month, plus any tax** |
+
+**Limits on Paid:**
+- CPU 30 s default per request and per cron run under 1 h (up to 5 min); 15 min for cron intervals of 1 h or more;
+- memory 128 MB per isolate;
+- Worker size 64 MiB;
+- startup 1 s;
+- 1,000 cron triggers per account (Free: 5);
+- 500 Workers;
+- no daily request limit (Free: 100,000 per day; the busiest day here was 23,881).
+
+**When the bill would go above $5:**
+- **CPU:** above 30 M CPU-ms per month. With about 8 M from the background jobs, user traffic would need about 22 M per
+  month, roughly 730,000 CPU-ms per day. That is about 1.6 times the heaviest QA day (448,000 CPU-ms of user requests
+  on 12-12), every day. Even 60 M CPU-ms would add only $0.60.
+- **Requests:** above 10 M per month, about 330,000 per day, 14 times the busiest day.
+- **Estimate for a 10–20 person test group:** about 0.1–0.3 M requests and 9–12 M CPU-ms per month, so **$5**.
+
+**Other costs not covered here:** the Neon database plan and any domain. They are unchanged by this decision.
+
+---
+
+## 5. Recommendation for a small test group
+
+This is an engineering judgment from the evidence above. It is not a guarantee.
+
+**What the data supports today, on the Free plan with the live code (last ~24 h):**
+- 0 real-browser kills;
+- 0 every-minute background kills;
+- 1 kill in about 290 runs of the 5-minute job;
+- user-facing kills only while test tools sent sustained traffic.
+
+**What is not known:** how the current code behaves with many people online at once. No load test has been run on it,
+and test traffic from one machine was killed at rates up to 3.7 % per hour on this code and up to 38 % on earlier
+code.
+
+### Decision rule
+
+| Situation | Sensible path |
+|---|---|
+| Small Devnet group (about 10–20 people), using it at different times, a short retry is acceptable | **Stay on the Free plan, with the guard rails below.** The current data shows near-zero user-facing errors. |
+| Testers online at the same time (a scheduled test session), or the test must not be interrupted, or results will be judged on reliability | **Workers Paid ($5 per month)**. It is the only option that removes error 1102 with certainty, it needs no code change or deploy, and it can be downgraded later. |
+| Larger group, public beta, or Mainnet | **Paid is required.** BUG-002 is a P1 blocker for those in PRODUCTION_READINESS. |
+
+### Guard rails if staying on Free
+
+1. No load tests or long probe loops against production during the test period (option 1).
+2. Testers are told that a page may occasionally fail and a refresh usually works. Writes are idempotent, so a retry
+   does not create duplicates (checked for token creation, trades and sign-in).
+3. A daily read-only check (`production-analytics.yml`, mode `coldstart`) of real-browser kills and background-job kills.
+4. **Switch threshold, agreed in advance:** move to Paid if any of these happens:
+   - real-browser kills above 1 % on any day;
+   - more than 2 killed 5-minute runs in a row;
+   - any tester reports repeated 1102 pages.
+5. Optional, each with its own deploy approval: options 2 and 7 (low risk), then option 4 with a 50/50 test.
+
+**Owner's earlier position:** "no paid plan" (2026-12-17). The recommendation respects it for the small-group case
+and names the conditions under which Paid becomes the better choice.
+
+---
+
+## Status after this report
+
+- **BUG-002: OPEN, reduced.**
+  - Cause established with complete logs.
+  - The every-minute job has had 0 kills since 8e0ca93 (24 h).
+  - The remaining risk is the 5-minute job and sustained load.
+  - The owner decides between the Free plan with guard rails and the Paid plan.
+  - The platform is not declared free of error 1102.
+- **BUG-005: VERIFIED**, accepted by the owner on 2026-12-17. Production evidence is in BUG_REGISTER.
+
+**What remains unverified:**
+- behaviour of the current code under sustained multi-user load;
+- per-job CPU inside the 5-minute run;
+- Cloudflare's exact enforcement algorithm;
+- whether the 0-kill state of the every-minute job lasts.

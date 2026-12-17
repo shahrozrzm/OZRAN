@@ -19,9 +19,9 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 
 | ID | Sev. | Title | Status |
 |---|---|---|---|
-| BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause characterised with 7 days of logs (STABILITY_VALIDATION_REPORT §4); owner decision |
+| BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN, reduced: cause established ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md)); every-minute job 0 kills since 8e0ca93 (24 h); 5-minute job and sustained load remain; owner decision: Free with guard rails or Paid ($5/month) |
 | BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | Partly fixed: secret set by the owner 2026-12-17; second cause (comparison order) fixed in fefa442 (27d920d on `claude/stability-fixes`); **first backup succeeded and restore drill passed** (runs 50170182813, 50170345638); 27d920d deployed 22:24 UTC (deployment 4) and a backup from the default branch passed (run 50171109335); the first scheduled nightly run is not yet observed |
-| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); **verified on the production Worker** 2026-12-17 (Devnet, page closed after broadcast, recovered by the production cron, recorded once); real Phantom not tested |
+| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | **VERIFIED** (owner accepted 2026-12-17). FIXED, deployed (d95e9cb); verified on the production Worker 2026-12-17 (Devnet, page closed after broadcast, recovered by the production cron, recorded once); real Phantom not tested |
 | BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); **not verified** (failure not reproduced locally or in production) |
 | BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED (7a6bc01), deployed (d95e9cb) |
 | BUG-011 | P3 | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED (6e23180), deployed (d95e9cb) |
@@ -186,7 +186,13 @@ Approved separately by the owner ("Deploy backup fix", answering "deploy the bac
   (steps 3+4 were deployed and rolled back today; a fair test needs a 50/50 gradual deployment).
 - **Regression test:** `tests/unit/worker-warmup.test.ts` (warm-up safety); production protocol in BUG_TRACKER.
 - **Evidence:** BUG_TRACKER "Steps 3 + 4 deployed and ROLLED BACK"; tail runs 50019553723, 50021611308, 50024745110.
-- **Status:** OPEN.
+- **Final report (2026-12-17):** [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md).
+  - Cause established with complete Workers Logs.
+  - The every-minute background job was the main source until 8e0ca93 went live (2026-12-16 ~23:10 UTC); since then it
+    has had 0 kills in 24 h.
+  - The remaining sources are the 5-minute job (about 450 ms per run), fresh isolates and sustained single-client load.
+  - The Paid plan would remove CPU kills at the current code and volume; the measured bill is $5 per month.
+- **Status:** OPEN, reduced. Owner decision: Free plan with guard rails, or Paid.
 
 ## BUG-009 — no database backup has ever completed (P1)
 
