@@ -7,15 +7,39 @@ export class ProviderError extends Error {
   }
 }
 
+/*
+ * One retry on a rate limit (BUG-019). Providers' free tiers (Jupiter's lite API above all) answer 429 to short bursts,
+ * for example two people searching the same new term at once from different Worker isolates, which no in-memory sharing
+ * can merge. A rate-limited GET is tried once more after a short pause (Retry-After when it is 2 s or less, otherwise
+ * 500–900 ms). Only GET: a POST may send a transaction or create an order, and is never repeated here.
+ */
+const RETRY_AFTER_MAX_MS = 2_000;
+let pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** Tests: replace the pause before the retry. */
+export function __setRetryPause(fn: ((ms: number) => Promise<void>) | null) {
+  pause = fn ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms)));
+}
+function retryDelayMs(res: Response): number {
+  const after = Number(res.headers.get("retry-after"));
+  if (Number.isFinite(after) && after > 0 && after * 1000 <= RETRY_AFTER_MAX_MS) return after * 1000;
+  return 500 + Math.floor(Math.random() * 400);
+}
+
 export async function fetchJson<T>(provider: ProviderId, url: string, init: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
   const { timeoutMs = 10_000, ...rest } = init;
+  const retryable = (rest.method ?? "GET").toUpperCase() === "GET";
   let res: Response;
-  try {
-    res = await fetch(url, { ...rest, signal: AbortSignal.timeout(timeoutMs), headers: { Accept: "application/json", ...rest.headers } });
-  } catch (e) {
-    const msg = (e as Error).name === "TimeoutError" ? "timeout" : (e as Error).message;
-    markHealth(provider, false, msg);
-    throw new ProviderError(provider, 0, msg);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await fetch(url, { ...rest, signal: AbortSignal.timeout(timeoutMs), headers: { Accept: "application/json", ...rest.headers } });
+    } catch (e) {
+      const msg = (e as Error).name === "TimeoutError" ? "timeout" : (e as Error).message;
+      markHealth(provider, false, msg);
+      throw new ProviderError(provider, 0, msg);
+    }
+    if (res.status !== 429 || !retryable || attempt > 0) break;
+    await res.body?.cancel().catch(() => {});
+    await pause(retryDelayMs(res));
   }
   if (!res.ok) {
     // 4xx (other than 429) means the request was rejected (e.g. no route), not that the provider is down.
