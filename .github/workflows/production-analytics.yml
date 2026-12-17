@@ -6,7 +6,8 @@ name: Production analytics (read-only)
 on:
   workflow_dispatch:
     inputs:
-      mode: { description: "probe or full", required: false, default: "full" }
+      mode: { description: "probe, full or trials", required: false, default: "full" }
+      trial_min: { description: "trials mode: minutes to look back", required: false, default: "60" }
       hours: { description: "How far back to read (hours, at most 168)", required: false, default: "168" }
   push:
     branches: [claude/stability-validation]
@@ -29,4 +30,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
           MODE: ${{ inputs.mode || 'full' }}
           HOURS: ${{ inputs.hours || '168' }}
+          TRIAL_MIN: ${{ inputs.trial_min || '60' }}
         run: node scripts/diag-cf-analytics.mjs

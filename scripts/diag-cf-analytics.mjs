@@ -55,4 +55,18 @@ async function probe() {
   console.log("telemetry events (exceededCpu) shape:", ev.status, ev.status === 200 ? JSON.stringify(shape(ev.j?.result)).slice(0, 2500) : errs(ev.j));
 }
 
-await (MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
+async function trials() {
+  // QA trial requests carry an x-qa-trial header (no user data); list their outcomes for the last TRIAL_MIN minutes.
+  const mins = Number(process.env.TRIAL_MIN || 60), tf = { from: now - mins * 60000, to: now };
+  const r = await tele({ queryId: "ozran-diag-trials", view: "events", timeframe: tf, limit: 500, parameters: { filters: [
+    { key: "$metadata.type", operation: "eq", type: "string", value: "cf-worker-event" },
+    { key: "$workers.event.request.headers.x-qa-trial", operation: "exists", type: "string" }] } });
+  if (r.status !== 200) { console.log("telemetry:", r.status, errs(r.j)); return; }
+  const rows = (r.j?.result?.events?.events ?? []).map((e) => ({ t: e.timestamp, tag: e.$workers?.event?.request?.headers?.["x-qa-trial"], outcome: e.$workers?.outcome, status: e.$workers?.event?.response?.status, cpu: e.$workers?.cpuTimeMs, wall: e.$workers?.wallTimeMs, ver: String(e.$workers?.scriptVersion?.id ?? "").slice(0, 8) }));
+  rows.sort((a, b) => a.t - b.t);
+  for (const x of rows) console.log(`${new Date(x.t).toISOString().slice(11, 23)} ${String(x.tag).padEnd(6)} ${String(x.outcome).padEnd(12)} status=${x.status ?? "-"} cpu=${x.cpu} wall=${x.wall} v=${x.ver}`);
+  const by = {}; for (const x of rows) { const k = `${String(x.tag).split("-")[0]}:${x.outcome}:${x.status ?? "-"}`; by[k] = (by[k] ?? 0) + 1; }
+  console.log("summary:", JSON.stringify(by));
+}
+
+await (MODE === "trials" ? trials() : MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
