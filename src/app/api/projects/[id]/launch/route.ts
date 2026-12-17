@@ -16,10 +16,13 @@ export const PUT = route<{ params: Promise<{ id: string }> }>(async (req, { para
   if (existing?.saleAccount) throw Errors.badRequest("This launch has an on-chain sale; its parameters cannot be changed");
   if (!existing && b.startsAt.getTime() < Date.now()) throw Errors.badRequest("Start time must be in the future");
   const data = { ...b, softCap: b.softCap ?? null, vesting: b.vesting ?? undefined };
+  // An approved listing goes back to review BEFORE the new parameters are saved, so they are never public unreviewed.
+  // If the project changed meanwhile (another edit, a moderator) this answers 409 and saves nothing; any other failure
+  // also stops here instead of being ignored. If the save below then fails, the listing is only back in review.
+  if (project.status === "APPROVED") await transitionProject(project.id, "APPROVED", "PENDING_REVIEW", { note: EDITED_BACK_TO_REVIEW });
   const launch = existing
     ? await db.launch.update({ where: { id: existing.id }, data })
     : await db.launch.create({ data: { ...data, projectId: project.id } });
-  if (project.status === "APPROVED") await transitionProject(project.id, "APPROVED", "PENDING_REVIEW", { note: EDITED_BACK_TO_REVIEW }).catch(() => null); // already moved by a concurrent edit
   await audit({ action: existing ? "launch.updated" : "launch.created", category: "user", actorId: ctx!.user.id, targetType: "Launch", targetId: launch.id });
   return ok({ launch: serialize(launch) });
 });
