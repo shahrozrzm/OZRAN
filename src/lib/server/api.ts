@@ -2,32 +2,14 @@ import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { ZodError, type ZodType } from "zod";
 import { serverEnv } from "@/lib/env";
+import { ApiError, Errors, apiErrorBody, retryAfterHeader } from "./api-errors";
+import { checkSameOrigin } from "./origin";
+import { requestIdFor, REQUEST_ID_HEADER } from "@/lib/request-id";
 
-export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string, public details?: unknown) {
-    super(message);
-  }
-}
-
-export const Errors = {
-  unauthorized: () => new ApiError(401, "UNAUTHORIZED", "Sign in required"),
-  forbidden: (msg = "You do not have permission to perform this action") => new ApiError(403, "FORBIDDEN", msg),
-  notFound: (what = "Resource") => new ApiError(404, "NOT_FOUND", `${what} not found`, { resource: what }),
-  badRequest: (msg: string, details?: unknown) => new ApiError(400, "BAD_REQUEST", msg, details),
-  conflict: (msg: string) => new ApiError(409, "CONFLICT", msg),
-  rateLimited: (retryAfter: number) => new ApiError(429, "RATE_LIMITED", `Too many requests. Retry in ${retryAfter}s`, { retryAfter }),
-  unavailable: (msg: string) => new ApiError(503, "FEATURE_UNAVAILABLE", msg),
-  upstream: (msg: string) => new ApiError(502, "UPSTREAM_ERROR", msg),
-};
+export { ApiError, Errors } from "./api-errors";
 
 export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json({ ok: true, data }, init);
-}
-
-/** A 429 carries the standard Retry-After header (seconds) as well as the value in the body. */
-function retryAfterHeader(err: ApiError): Record<string, string> | undefined {
-  const s = err.status === 429 ? (err.details as { retryAfter?: number } | undefined)?.retryAfter : undefined;
-  return typeof s === "number" && s > 0 ? { "Retry-After": String(Math.ceil(s)) } : undefined;
 }
 
 /** One JSON line per event, so a log drain can filter by level, request id or path. Never pass secrets in `fields`. */
@@ -38,10 +20,7 @@ export function logEvent(level: "info" | "warn" | "error", msg: string, fields: 
 
 export function fail(err: unknown, path?: string, requestId?: string) {
   if (err instanceof ApiError) {
-    return NextResponse.json(
-      { ok: false, error: { code: err.code, message: err.message, details: err.details } },
-      { status: err.status, headers: retryAfterHeader(err) },
-    );
+    return NextResponse.json(apiErrorBody(err), { status: err.status, headers: retryAfterHeader(err) });
   }
   if (err instanceof ZodError) {
     return NextResponse.json(
@@ -58,28 +37,34 @@ export function fail(err: unknown, path?: string, requestId?: string) {
 
 type Handler<C> = (req: NextRequest, ctx: C) => Promise<Response>;
 
-/** Wraps a route handler with error mapping and, for mutations, an Origin (CSRF) check. */
+/**
+ * Echoes the request id on a response (no-op if it already has one). On Cloudflare the Worker entry sets it for every
+ * /api request before the app runs; this keeps the same contract on Node, where API routes skip the middleware.
+ */
+export function withRequestId<R extends Response>(res: R, requestId: string): R {
+  if (!res.headers.has(REQUEST_ID_HEADER)) {
+    try { res.headers.set(REQUEST_ID_HEADER, requestId); } catch { /* immutable headers (an upstream response passed through) */ }
+  }
+  return res;
+}
+
+/** Wraps a route handler with error mapping, the request id and, for mutations, an Origin (CSRF) check. */
 export function route<C = { params: Promise<Record<string, string>> }>(handler: Handler<C>): Handler<C> {
   return async (req, ctx) => {
+    const requestId = requestIdFor(req.headers?.get?.(REQUEST_ID_HEADER));
+    let res: Response;
     try {
       if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) assertSameOrigin(req);
-      return await handler(req, ctx);
+      res = await handler(req, ctx);
     } catch (err) {
-      return fail(err, req.nextUrl?.pathname, req.headers?.get?.("x-request-id") ?? undefined);
+      res = fail(err, req.nextUrl?.pathname, requestId);
     }
+    return withRequestId(res, requestId);
   };
 }
 
 export function assertSameOrigin(req: NextRequest) {
-  const origin = req.headers.get("origin");
-  if (!origin) {
-    // Non-browser clients (no Origin) must not carry a cookie session; the session layer
-    // still requires a cookie, so cross-site form posts without Origin are rejected below.
-    if (req.headers.get("sec-fetch-site") === "cross-site") throw Errors.forbidden("Cross-site request blocked");
-    return;
-  }
-  const allowed = new Set([new URL(serverEnv().appUrl).origin, req.nextUrl.origin]);
-  if (!allowed.has(origin)) throw Errors.forbidden("Cross-origin request blocked");
+  checkSameOrigin(req.headers, req.nextUrl.origin, serverEnv().appUrl);
 }
 
 export async function parseJson<T>(req: NextRequest, schema: ZodType<T>): Promise<T> {

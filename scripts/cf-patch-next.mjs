@@ -113,3 +113,37 @@ fix: |-
   writeFileSync(onPlugin, plugin);
   console.log("patched OpenNext wasm plugin (anonymous compileStreaming helper)");
 }
+
+/*
+ * CPU (error 1102 on the Workers Free plan, 10 ms per request): Next 16.5's BaseServer rebuilds every route definition
+ * from the manifests on each request (getRouteDefinitions), sorts the dynamic ones again (getSortedRouteDefinitions)
+ * and compiles a new regex for each dynamic route it tests (testRouteDefinition). On Workers the manifests are fixed at
+ * build time, so build the list, the sorted dynamic list and each route's matcher once per instance. Measured in
+ * workerd: about 1 ms per API request. Only on Workers (the user agent check): `next dev` reloads manifests, so Node
+ * keeps the original behaviour.
+ */
+const baseServer = createRequire(import.meta.url).resolve("next/dist/server/base-server.js");
+let bs = readFileSync(baseServer, "utf8");
+if (bs.includes("ozran:route-memo")) {
+  console.log("next base-server route memo already patched");
+} else {
+  const edits = [
+    ["    getRouteDefinitions() {\n", "    getRouteDefinitions() {\n        /* ozran:route-memo */ if (this.__ozranRouteDefs) return this.__ozranRouteDefs;\n"],
+    ["        return definitions;\n    }\n    getSortedRouteDefinitions(definitions) {",
+      "        if (globalThis.navigator?.userAgent === \"Cloudflare-Workers\") this.__ozranRouteDefs = definitions;\n        return definitions;\n    }\n    getSortedRouteDefinitions(definitions) {"],
+    // Reached only after every dynamic definition was collected (both branches), so the sorted list is always the same.
+    ["        for (const definition of this.getSortedRouteDefinitions(dynamicDefinitions)){",
+      "        for (const definition of (this.__ozranRouteDefs ? (this.__ozranSortedDynamic ??= this.getSortedRouteDefinitions(dynamicDefinitions)) : this.getSortedRouteDefinitions(dynamicDefinitions))){"],
+    ["const params = (0, _routematcher.getRouteMatcher)((0, _routeregex.getRouteRegex)(definition.pathname))(matchPathname);",
+      "const params = (definition.__ozranMatcher ??= (0, _routematcher.getRouteMatcher)((0, _routeregex.getRouteRegex)(definition.pathname)))(matchPathname);"],
+  ];
+  for (const [from] of edits) {
+    if (bs.split(from).length !== 2) {
+      console.error("cf-patch-next: Next base-server.js route matching changed; check whether the route memo is still valid.");
+      process.exit(1);
+    }
+  }
+  for (const [from, to] of edits) bs = bs.replace(from, () => to);
+  writeFileSync(baseServer, bs);
+  console.log("patched next base-server.js (route definitions and matchers built once on Workers)");
+}

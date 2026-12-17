@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { clientIp } from "@/lib/server/api";
+import { clientIp, withRequestId } from "@/lib/server/api";
+import { requestIdFor, REQUEST_ID_HEADER } from "@/lib/request-id";
 import { db } from "@/lib/server/db";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { publicEnv } from "@/lib/env";
@@ -16,7 +17,11 @@ export const dynamic = "force-dynamic";
  * beyond the public build id and whether Mainnet is switched on (which the site already shows).
  */
 export async function GET(req: NextRequest) {
-  const requestId = req.headers.get("x-request-id") ?? undefined;
+  const requestId = requestIdFor(req.headers.get(REQUEST_ID_HEADER));
+  return withRequestId(await health(req, requestId), requestId);
+}
+
+async function health(req: NextRequest, requestId: string) {
   const base = { service: "ozran-web", build: process.env.NEXT_PUBLIC_BUILD_SHA?.slice(0, 12) || "dev", mainnetEnabled: publicEnv.mainnetEnabled, time: new Date().toISOString(), requestId };
   const headers = { "cache-control": "no-store" };
   if (!req.nextUrl.searchParams.has("ready")) return NextResponse.json({ ok: true, status: "live", ...base }, { headers });

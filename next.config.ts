@@ -1,28 +1,13 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders as securityHeadersFor } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /** `npm run cf:build` sets this: use the Prisma client generated for Cloudflare Workers (see prisma/schema.prisma). */
 const cloudflare = process.env.OZRAN_TARGET === "cloudflare";
 
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  // CSP that cannot break wallet adapters or provider requests. Scripts may only come from this origin (no third-party or
-  // data:/blob: script URLs). Inline scripts stay allowed because Next.js streams inline bootstrap scripts; a nonce-based
-  // policy would force every page to render dynamically (see docs/SECURITY.md). Dev needs eval for React's tooling.
-  { key: "Content-Security-Policy", value: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}` },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-  // Trusted Types in report-only mode (docs/CSP_PLAN.md, option A): nothing is blocked yet; browsers that support it
-  // report string-to-HTML/script DOM sinks to /api/csp-report, shown in Admin → Errors. Production only (dev tooling uses eval).
-  ...(process.env.NODE_ENV === "production" ? [
-    { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
-    { key: "Content-Security-Policy-Report-Only", value: "require-trusted-types-for 'script'; report-uri /api/csp-report; report-to csp" },
-  ] : []),
-];
+const securityHeaders = securityHeadersFor(process.env.NODE_ENV === "production");
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

@@ -1,9 +1,8 @@
-// Edge middleware (locale routing). Kept as middleware.ts rather than Next 16 proxy.ts because proxy.ts runs on
+// Edge middleware (locale routing, pages only). Kept as middleware.ts rather than Next 16 proxy.ts because proxy.ts runs on
 // the Node runtime, which the Cloudflare Workers adapter does not support reliably.
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
-import { REQUEST_ID_HEADER, requestIdFor } from "./lib/request-id";
 import { REFERRAL_COOKIE, REFERRAL_COOKIE_DAYS, parseReferralCode } from "./lib/referral-code";
 
 const intl = createMiddleware(routing);
@@ -15,19 +14,7 @@ function malformedPath(pathname: string) {
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (malformedPath(pathname)) {
-    return pathname.startsWith("/api/")
-      ? NextResponse.json({ ok: false, error: { code: "BAD_REQUEST", message: "Invalid path" } }, { status: 400 })
-      : new NextResponse("Bad Request", { status: 400 });
-  }
-  if (pathname.startsWith("/api/") || pathname === "/api") {
-    const id = requestIdFor(req.headers.get(REQUEST_ID_HEADER));
-    const headers = new Headers(req.headers);
-    headers.set(REQUEST_ID_HEADER, id);
-    const res = NextResponse.next({ request: { headers } });
-    res.headers.set(REQUEST_ID_HEADER, id);
-    return res;
-  }
+  if (malformedPath(pathname)) return new NextResponse("Bad Request", { status: 400 });
   const res = intl(req);
   // ?ref=CODE on any page: remember it for sign-up (first-party, 30 days). Tracking only; nothing is paid for it.
   const ref = parseReferralCode(req.nextUrl.searchParams.get("ref"));
@@ -38,6 +25,8 @@ export default function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Pages for locale routing; API routes for the malformed-path check and the request id
-  matcher: ["/api/(.*)", "/((?!api|_next|_vercel|.*\\..*).*)"],
+  // Pages only (locale routing). API routes skip the middleware: on Cloudflare running it cost ~3 ms of the 10 ms CPU
+  // budget per request (error 1102). The malformed-path check and the request id for /api are done by the Worker entry
+  // (worker.ts → src/lib/server/edge-fast.ts) and, on Node, by route() in src/lib/server/api.ts.
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };
