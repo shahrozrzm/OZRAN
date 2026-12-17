@@ -63,6 +63,8 @@ Version comparisons taken minutes apart are therefore not conclusive (see ROOT_C
 
 ## Not measured
 
-- Production CPU of the branch's fixes (not deployed), including the BUG-005 recovery inside the monitor job.
+- CPU of the BUG-005 recovery inside the monitor job: the tail summary does not break cron CPU out per step.
+  After the deploy (d95e9cb), all cron runs in two tails were ok, and CPU per route was close to the old build
+  (`/api/me` p50 6–7 ms, p90 187–198 ms; before 7 / 149 ms). Comparisons minutes apart are not reliable (BUG-002).
 - Browser performance (LCP, CLS, INP) in this audit; last measured in the earlier QA rounds (`docs/PERFORMANCE_REPORT.md`).
 - Database query plans under production volume.

@@ -72,8 +72,10 @@ well or that every layout is visually right.
 
 ## What these tests do not cover
 
-- Firefox and WebKit: run by CI ("Browser matrix") only on pushes to the production branch; not run here.
-- Production behaviour of the fixes (nothing deployed).
+- Firefox and WebKit: run by CI ("Browser matrix") only on pushes to the production branch; not run here. It passed
+  on the deploy push (run 50055944848).
+- Production behaviour of the fixes beyond the checks in [BUG_REGISTER.md](BUG_REGISTER.md#production-deployment-2026-12-17)
+  (deployed 2026-12-17 in d95e9cb; Firefox/WebKit browser matrix passed on that push, run 50055944848).
 - The BUG-005 recovery job against a real wallet-signed Devnet creation with the page closed. The tests mock the chain;
   only the signature lookup was run against Devnet (read-only). No Devnet transaction was sent in this audit.
 - The CPU cost of the recovery job in the Cloudflare monitor run (one extra query per run when idle). Not measured;

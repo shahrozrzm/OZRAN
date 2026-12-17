@@ -87,7 +87,7 @@
 | BUG-018 Creation listed twice in Transaction Center | P4 | FIXED on branch |
 | BUG-006 Evidence script liquidity | P4 | OPEN (test script) |
 
-## Changes made (all on `claude/live-qa`, none deployed)
+## Changes made (on `claude/live-qa`; the ten fix commits were deployed on 2026-12-17 in d95e9cb, docs were not)
 
 | Commit | Change |
 |---|---|
@@ -108,7 +108,11 @@ The monitor job (every 5 minutes) now also runs the token-creation recovery: one
 
 ## Limitations and unverified assumptions
 
-- **No production verification of any fix:** nothing was deployed.
+- **Production verification is partial.** Fixes deployed 2026-12-17 12:50 UTC (build `d95e9cb7023d`).
+  - Two production check runs, two tail runs and a parallel-request check passed with no error logs.
+  - The 1102 bursts seen match BUG-002; see [BUG_REGISTER.md](BUG_REGISTER.md#production-deployment-2026-12-17).
+  - BUG-008 is not verified in production.
+  - BUG-005 is not checked with a real wallet.
 - **BUG-005 recovery:** tested with a mocked chain on the real database, and its signature lookup read-only on Devnet;
   not yet run end to end with a real wallet and the page closed. Creations left PREPARED before the fix have no stored
   mint and are not recovered. Its CPU cost inside the Cloudflare monitor run is not measured.

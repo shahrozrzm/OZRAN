@@ -1,7 +1,8 @@
 # Bug register — full-scale engineering audit (2026-12-17)
 
 Branch `claude/live-qa`. Audit baseline: commit 46468fb. Production at audit time: build `8942f77f8100`
-(Cloudflare version `ce9a5220`, code identical to f75e718). **Nothing in this register has been deployed.**
+(Cloudflare version `ce9a5220`, code identical to f75e718). The fixes marked "deployed" went live on 2026-12-17 at
+12:50 UTC in build `d95e9cb7023d`; see [Production deployment](#production-deployment-2026-12-17).
 Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRACKER.md).
 
 ## Severity scale
@@ -20,20 +21,85 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 |---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause not settled, see BUG_TRACKER |
 | BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | OPEN: owner action |
-| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED on branch (c9292b3), not deployed |
-| BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED on branch (89b9490), not deployed |
-| BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED on branch (7a6bc01) |
-| BUG-011 | P3 | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED on branch (6e23180) |
-| BUG-014 | P3 | Launch edit on an approved project could stay public without review | FIXED on branch (71efe46) |
-| BUG-017 | P3 | A failed token-creation check could overwrite another user's transaction record | FIXED on branch (6b053a3) |
-| BUG-007 | P3 | Two translation keys missing in all 6 locales; checker could not see it | FIXED on branch (1f3646c) |
-| BUG-013 | P4 | Web push cached a failed VAPID key import for the life of the instance | FIXED on branch (730b466) |
-| BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED on branch (6b053a3) |
-| BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED on branch (2133b11) |
-| BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED on branch (d4ee1c3) |
+| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); real-wallet check pending |
+| BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); not verified in production |
+| BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED (7a6bc01), deployed (d95e9cb) |
+| BUG-011 | P3 | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED (6e23180), deployed (d95e9cb) |
+| BUG-014 | P3 | Launch edit on an approved project could stay public without review | FIXED (71efe46), deployed (d95e9cb) |
+| BUG-017 | P3 | A failed token-creation check could overwrite another user's transaction record | FIXED (6b053a3), deployed (d95e9cb) |
+| BUG-007 | P3 | Two translation keys missing in all 6 locales; checker could not see it | FIXED (1f3646c), deployed (d95e9cb) |
+| BUG-013 | P4 | Web push cached a failed VAPID key import for the life of the instance | FIXED (730b466), deployed (d95e9cb) |
+| BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED (6b053a3), deployed (d95e9cb) |
+| BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
+| BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | OPEN (test script only) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
+
+## Production deployment (2026-12-17)
+
+Approved by the owner ("Deploy the fixes"). Only the ten fix commits were deployed. They were cherry-picked (`-x`) onto
+the live production code (8942f77, whose code equals f75e718). Left out on purpose: the BUG-002 steps 3+4 code (rolled
+back earlier today), the diagnostics workflow and scripts, and the docs.
+
+| Fix | Branch commit | Production commit |
+|---|---|---|
+| BUG-007 | 1f3646c | ce7a5a2 |
+| BUG-010 | 7a6bc01 | 4dc3649 |
+| BUG-011 | 6e23180 | ebe83b8 |
+| BUG-014 | 71efe46 | 5424666 |
+| BUG-008 | 89b9490 | ab8bca3 |
+| BUG-013 | 730b466 | f1cfff7 |
+| BUG-016 | 2133b11 | a9f94e5 |
+| BUG-015 + BUG-017 | 6b053a3 | c52f04a |
+| BUG-005 | c9292b3 | 5ccf3d9 |
+| BUG-018 | d4ee1c3 | d95e9cb |
+
+- **Checks on the deploy commit before the push (local):**
+  - types and lint: 0 errors;
+  - i18n: 0 problems;
+  - vitest: 125 files, 672 passed, 1 skipped (the two steps-3/4 test files are not in this commit);
+  - build: 0 warnings;
+  - Playwright Chromium, desktop and mobile: 226/226.
+- **Deploy:**
+  - push at 12:45 UTC (fast-forward 8942f77..d95e9cb on `claude/ozran-build`);
+  - run 50055944813 succeeded: CI checks, "No pending migrations to apply", Worker startup 21 ms, smoke test;
+  - Cloudflare version `6d2673ae`;
+  - `/api/health` reported build `d95e9cb7023d` with `mainnetEnabled: false` at 12:50:55 UTC;
+  - Browser matrix (Firefox, WebKit) run 50055944848 succeeded.
+- **Not changed:** no database migration, no secret or configuration change. Mainnet is still disabled. No rollback was
+  needed or done.
+
+### Production evidence
+
+| Check | Time (UTC) | Result |
+|---|---|---|
+| Baseline on the old build 8942f77 (`prodcheck.cjs`) | 12:44 | 137 requests, 0×1102. The wallet sign-in failed: verify hit 1102. |
+| BUG-007: `/app/launchpad/curves/new` and `/fa/…` | 12:53 | 200, no raw key in the HTML. Not conclusive: that part of the form renders in the browser. |
+| BUG-008: 8 parallel requests each to `/api/platform/stats`, `/network` and `/transparency` | 12:53 | 24/24 returned 200 |
+| `prodcheck.cjs` #1, right after the deploy and the parallel requests | 12:53–12:54 | 137 requests, 9×1102 in one burst at the end; the sign-in also hit 1102 |
+| `prodcheck.cjs` #2, after a quiet gap | 13:08–13:09 | 137 requests, 2×1102 (both on `/api/me`). Full wallet sign-in OK: challenge, verify, 4 signed-in routes 200, logout. Cross-origin request refused with 403. |
+| Tail 50057158398 (600 s, new version only) | 12:52–13:02 | 119 events, 2 exceededCpu (cpu 10 ms each). No error or warning logs. 12 cron runs ok, including the monitor runs with the BUG-005 recovery. |
+| Tail 50059972210 (420 s) | 13:07–13:15 | 95 events, 2 exceededCpu on `/api/me` (cpu 13 and 10 ms). No error or warning logs. 8 cron runs ok. |
+
+### What the evidence shows, and what it does not
+
+- **The 1102 errors match BUG-002 and do not point to the fixes:**
+  - the killed requests used 10–13 ms CPU, the same burst pattern as on the old build;
+  - CPU per route is close to the old build: `/api/me` p50 6–7 ms, p90 187–198 ms, against 7 / 149 ms before;
+  - the p90 includes cold starts, and comparisons taken minutes apart are not reliable (BUG-002).
+
+  This is a reading of the data, not proof.
+- **The tail is lossy under load.** It recorded 2 of the 9 killed requests of check #1. A missing event in the tail does
+  not prove the event did not happen.
+- **BUG-008:** no 500 from a shared promise was seen. No request on a market route was killed during the checks, so
+  the fix's effect in production is **not verified**.
+- **BUG-005:**
+  - the monitor runs that include the recovery finished ok, with no error log;
+  - the tail summary shows only errors and warnings, so the recovery report itself was not seen;
+  - no creation needed recovering;
+  - **not yet tested end to end** with a real wallet and the page closed (no transaction was sent in this audit).
+- **BUG-002** stays OPEN.
 
 ---
 
@@ -110,7 +176,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 - **Limits:** creations already left PREPARED before this change have no stored mint and are not recovered (QAB1 and
   QAB2 were recorded by hand during QA). Creations older than 30 minutes are not looked at. Not yet run against a
   real wallet-signed Devnet creation with the page closed (no transaction was sent in this audit).
-- **Status:** FIXED on branch (c9292b3), not deployed.
+- **Status:** FIXED, deployed (d95e9cb); not yet checked end to end with a real wallet.
 
 ## BUG-008 — shared in-flight promise across requests (P2)
 
@@ -126,7 +192,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
   Node keeps the process-wide map.
 - **Regression test:** `tests/unit/cache.test.ts` "in-flight calls are per request on Workers" (4 tests).
 - **Evidence:** the same scenario with process-wide sharing fails ("promise rejected … request A was killed").
-- **Status:** FIXED on branch (89b9490). **Not verified in production** (not deployed).
+- **Status:** FIXED, deployed (d95e9cb). **Not verified in production:** no killed request on a market route during the checks.
 
 ## BUG-010 — RESTRICTED accounts could change launchpad projects (P3)
 
@@ -144,7 +210,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
   session it already loaded (no extra query). Deleting one's own draft stays allowed.
 - **Regression test:** `tests/integration/project-restricted.db.test.ts` (3 tests, real database).
 - **Evidence:** fails on old code: `expected 400 to be 403`.
-- **Status:** FIXED on branch (7a6bc01).
+- **Status:** FIXED (7a6bc01), deployed (d95e9cb).
 
 ## BUG-011 — reconciliation reported RPC errors as missing receipts (P3)
 
@@ -159,7 +225,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
   `summary.discrepancy` is true only for receipts the chain contradicts, and only that writes the audit entry.
 - **Regression test:** `tests/unit/reconcile.test.ts` (+3), `tests/unit/reconcile-route.test.ts` (2).
 - **Evidence:** fails on old code: `expected ['match','missing'] to deeply equal ['match','unverified']`.
-- **Status:** FIXED on branch (6e23180).
+- **Status:** FIXED (6e23180), deployed (d95e9cb).
 
 ## BUG-014 — launch edit could stay public without review (P3)
 
@@ -174,7 +240,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
   leaves the listing in review. Same pattern as `PATCH /api/projects/[id]`.
 - **Regression test:** `tests/integration/project-launch-review.db.test.ts` (2 tests, real database).
 - **Evidence:** fails on old code: `expected 200 to be 500`.
-- **Status:** FIXED on branch (71efe46).
+- **Status:** FIXED (71efe46), deployed (d95e9cb).
 
 ## BUG-007 — missing translation keys (P3)
 
@@ -185,7 +251,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 - **Fix:** keys added in all 6 locales, using the terms already used elsewhere in each locale.
 - **Regression test:** `tests/unit/i18n-usage.test.ts` scans 538 source files: 3 250 literal `t()` calls and 235 template keys.
 - **Evidence:** fails on old messages, listing exactly the two keys.
-- **Status:** FIXED on branch (1f3646c).
+- **Status:** FIXED (1f3646c), deployed (d95e9cb).
 
 ## BUG-013 — web push kept a failed key import (P4)
 
@@ -193,7 +259,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
   changed. A failed import is now dropped. File `src/lib/server/web-push.ts`.
 - **Impact:** push notifications silently stop for that instance (in-app notifications unaffected).
 - **Regression test:** `tests/unit/web-push-key-retry.test.ts` (fails on old code: 1 import instead of 2).
-- **Status:** FIXED on branch (730b466).
+- **Status:** FIXED (730b466), deployed (d95e9cb).
 
 ## BUG-015 — one fee counted for two creations (P4)
 
@@ -209,7 +275,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
   transaction was already counted for another token creation"). The first creation and its records are untouched.
 - **Regression test:** `tests/integration/token-finalize-guards.db.test.ts` (fails on the old code with
   `Unique constraint failed on the constraint: FeeReceipt_signature_network_feeKey_key`).
-- **Status:** FIXED on branch (6b053a3).
+- **Status:** FIXED (6b053a3), deployed (d95e9cb).
 
 ## BUG-017 — a failed check could overwrite another user's transaction record (P3)
 
@@ -231,7 +297,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 - **Regression tests:** `tests/integration/token-finalize-guards.db.test.ts` (3 BUG-017 tests plus one showing that the
   user's own failed transaction is still recorded), `tests/unit/verify-token.test.ts` (+1). Fail on the old code.
 - **Not checked:** whether this was ever used in production (the production database was not queried in this audit).
-- **Status:** FIXED on branch (6b053a3).
+- **Status:** FIXED (6b053a3), deployed (d95e9cb).
 
 ## BUG-016 — errors silently ignored (P4)
 
@@ -240,7 +306,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 - `curve-migrator`: failure to raise the "manual intervention" alert ignored → now logged.
 - `admin/emergency`: failure to raise the alert after a switch change ignored → now logged.
 - **Regression test:** `tests/unit/cron-curves-errors.test.ts` (fails on old code: no `syncErrors`).
-- **Status:** FIXED on branch (2133b11).
+- **Status:** FIXED (2133b11), deployed (d95e9cb).
 
 ## BUG-018 — token creation listed twice in the Transaction Center (P4)
 
@@ -253,7 +319,7 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
   duplicate `token_create` entry.
 - **Regression test:** `tests/integration/tx-center-creator.db.test.ts` (+1; old code: "expected [ … ] to have a
   length of 1 but got 2").
-- **Status:** FIXED on branch (d4ee1c3).
+- **Status:** FIXED (d4ee1c3), deployed (d95e9cb).
 
 ## BUG-006 — evidence script below the safety screen (P4)
 Unchanged: see BUG_TRACKER. Test script only.

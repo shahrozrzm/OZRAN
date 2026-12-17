@@ -2,8 +2,9 @@
 
 ## Classification: **INTERNAL TESTING ONLY**
 
-The platform is not declared bug-free. This classification is for the live site as it is now (build `8942f77f8100`,
-Solana Devnet only, Mainnet disabled). It is not for the branch fixes, which are not deployed.
+The platform is not declared bug-free. This classification is for the live site as it is now (build `d95e9cb7023d`,
+with the audit fixes, deployed 2026-12-17 12:50 UTC; Solana Devnet only, Mainnet disabled). Deployment evidence:
+[BUG_REGISTER.md](BUG_REGISTER.md#production-deployment-2026-12-17).
 
 ### Why not higher
 
@@ -11,8 +12,8 @@ Solana Devnet only, Mainnet disabled). It is not for the branch fixes, which are
 |---|---|---|
 | No database backup has ever completed (BUG-009) | P1 | Owner: set `BACKUP_PASSPHRASE`, run the workflow once |
 | Error 1102 bursts under sustained load on the Workers Free plan (BUG-002) | P1 | Owner decision (paid plan) or more CPU work verified with a 50/50 deployment |
-| Paid token creation can go unrecorded if the tab closes (BUG-005) | P2 | Fixed on the branch (c9292b3); needs deployment and a real Devnet check |
-| Eleven fixes from this audit (BUG-005, 007, 008, 010, 011, 013, 014, 015, 016, 017, 018) are on `claude/live-qa` only | — | Owner approval to deploy, then production verification |
+| Paid token creation can go unrecorded if the tab closes (BUG-005) | P2 | Fix deployed (d95e9cb); needs one real Devnet creation with the page closed (owner) |
+| BUG-008 fix deployed but not verified in production (no killed market request seen since) | P2 | Production evidence over time |
 
 ### Why not lower
 
@@ -25,9 +26,9 @@ Solana Devnet only, Mainnet disabled). It is not for the branch fixes, which are
 ### Path to DEVNET BETA CANDIDATE
 
 1. BUG-009: backup secret set, one successful run, artifact downloaded and its restore checked.
-2. Deploy the audit fixes (owner approval), then run the production protocol from BUG_TRACKER: `/api/me` ×60, routes, sign-in, tail.
-3. BUG-005 (+ BUG-015, BUG-017) fix deployed, then one Devnet creation with the page closed right after signing,
-   recorded by the monitor job within about 10 minutes (fix and tests done on the branch).
+2. ~~Deploy the audit fixes~~ — done 2026-12-17 (d95e9cb); production protocol run twice, two tail runs, no error logs.
+3. BUG-005: one Devnet creation with the page closed right after signing, recorded by the monitor job within about
+   10 minutes (fix deployed; this check needs a real wallet, so the owner runs it).
 4. BUG-002: either the paid plan, or an accepted, documented error rate for a small invited group, with the retry behaviour checked.
 
 ### Path beyond that (PUBLIC BETA / PRODUCTION) — not assessed as reachable now
