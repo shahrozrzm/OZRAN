@@ -36,6 +36,25 @@ function inflightMap(): Map<string, Promise<unknown>> {
 export function __setInflightScope(fn: (() => object | null | undefined) | null) {
   scopeOf = fn ?? (() => (onWorkers ? workerScope() : undefined));
 }
+/*
+ * Waiting for another request's call (BUG-019). Without any sharing, two requests for the same uncached key a few
+ * milliseconds apart each call the provider, and the second is often rate-limited (Jupiter 429, shown as a 502). So on
+ * Workers a request that finds another request already loading the key waits for that value to arrive in `store`,
+ * checking with its own timers: it never awaits the other request's promise (BUG-008). If the other call fails, is
+ * cancelled, or has not finished within WAIT_MS of its start, the request loads the key itself.
+ */
+type Loading = { scope: object; since: number };
+const loading = new Map<string, Loading>();
+const WAIT_MS = 3000, POLL_MS = 25;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function waitForOther(key: string, other: Loading): Promise<Entry | null> {
+  for (;;) {
+    await sleep(POLL_MS);
+    const e = store.get(key);
+    if (e && e.expires > Date.now()) return e;
+    if (loading.get(key) !== other || Date.now() - other.since >= WAIT_MS) return null;
+  }
+}
 const STALE_KEEP_SEC = 24 * 3600;
 
 type EdgeCache = { match(req: string): Promise<Response | undefined>; put(req: string, res: Response): Promise<void> };
@@ -60,31 +79,46 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   const staleOnError = opts.staleOnError ?? true;
   let hit = store.get(key);
   if (hit && hit.expires > Date.now()) return hit.value as T;
+  const scope = scopeOf();
   const inflight = inflightMap();
   const running = inflight.get(key);
   if (running) return running as Promise<T>;
   const p = (async () => {
-    if (opts.shared) {
-      const e = await edgeGet(key);
-      if (e && e.expires > Date.now()) { store.set(key, e); return e.value as T; }
-      if (e && (!hit || e.expires > hit.expires)) hit = e;
-    }
+    let mine: Loading | null = null;
     try {
-      const value = await fn();
-      const entry = { value, expires: Date.now() + ttlMs };
-      store.set(key, entry);
-      if (opts.shared) edgePut(key, entry);
-      if (store.size > 2000) {
-        const now = Date.now();
-        for (const [k, e] of store) if (e.expires < now) store.delete(k);
+      if (scope) {
+        const other = loading.get(key);
+        if (other && other.scope !== scope && Date.now() - other.since < WAIT_MS) {
+          const e = await waitForOther(key, other);
+          if (e) return e.value as T;
+          hit = store.get(key) ?? hit;
+        }
+        loading.set(key, (mine = { scope, since: Date.now() }));
+        if (loading.size > 500) for (const [k, l] of loading) if (Date.now() - l.since >= WAIT_MS) loading.delete(k);
       }
-      return value;
-    } catch (e) {
-      // Serve the last good value (clearly older) rather than nothing, if we have one.
-      if (staleOnError && hit) return hit.value as T;
-      throw e;
+      if (opts.shared) {
+        const e = await edgeGet(key);
+        if (e && e.expires > Date.now()) { store.set(key, e); return e.value as T; }
+        if (e && (!hit || e.expires > hit.expires)) hit = e;
+      }
+      try {
+        const value = await fn();
+        const entry = { value, expires: Date.now() + ttlMs };
+        store.set(key, entry);
+        if (opts.shared) edgePut(key, entry);
+        if (store.size > 2000) {
+          const now = Date.now();
+          for (const [k, e] of store) if (e.expires < now) store.delete(k);
+        }
+        return value;
+      } catch (e) {
+        // Serve the last good value (clearly older) rather than nothing, if we have one.
+        if (staleOnError && hit) return hit.value as T;
+        throw e;
+      }
     } finally {
       inflight.delete(key);
+      if (mine && loading.get(key) === mine) loading.delete(key);
     }
   })();
   inflight.set(key, p);
@@ -94,6 +128,7 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
 export function __clearCache() {
   store.clear();
   processInflight.clear();
+  loading.clear();
 }
 
 /** `cached` with the shared layer on: for public, plain-JSON upstream data only (market lists, search, token info). */
