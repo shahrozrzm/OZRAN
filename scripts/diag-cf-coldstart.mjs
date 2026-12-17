@@ -40,7 +40,8 @@ export async function run({ tele, errs, now, H, HOURS, shape }) {
       if (evs[0]) console.log("  sample shape:", JSON.stringify(shape(evs[0])).slice(0, 1200));
       for (const e of evs.slice(0, 3)) console.log("  sample message:", String(e.$metadata?.message ?? e.source?.message ?? "").slice(0, 160), "· type", e.$metadata?.type, "· eventType", e.$workers?.eventType, "· requestId", e.$metadata?.requestId ? "yes" : "no");
     }
-    console.log("no startup lines found with the filter: cannot classify");
+    console.log("no startup lines found with the filter: cannot classify fresh isolates directly; per-day analysis instead");
+    perDay(inv);
     return;
   }
   console.log("startup line shape:", JSON.stringify(shape(startup[0])).slice(0, 1500));
@@ -113,3 +114,52 @@ export async function run({ tele, errs, now, H, HOURS, shape }) {
     console.log(`${k.padEnd(46)} | ${String(x.fn).padStart(4)} ${String(q(x.fcpu, 0.5)).padStart(5)} | ${String(x.wn).padStart(5)} ${String(q(x.wcpu, 0.5)).padStart(5)} ${pct(x.wk, x.wn).padStart(6)}`);
   }
 }
+
+// Per day and kind, kill clustering, and the share of heavy cron runs (a fresh isolate loads the route code: 150+ ms).
+function perDay(inv) {
+  const kindOf = (e) => {
+    const w = e.$workers ?? {};
+    if (w.eventType === "scheduled") return w.event?.cron === "* * * * *" ? "cron 1min" : "cron 5min";
+    const ua = String(w.event?.request?.headers?.["user-agent"] ?? "");
+    if (w.event?.request?.cf?.verifiedBotCategory || /HeadlessChrome|Playwright|^node$|undici|node-fetch|axios|python|Go-http|^curl|wget|ozran-qa/i.test(ua) || !/Mozilla/.test(ua)) return "fetch tools/monitors";
+    return "fetch browsers";
+  };
+  const days = new Map();
+  for (const e of inv) {
+    const d = new Date(e.timestamp).toISOString().slice(5, 10), k = kindOf(e);
+    const key = `${d} ${k}`;
+    const x = days.get(key) ?? { n: 0, killed: 0, cpu: [], heavy: 0 };
+    x.n++;
+    const o = e.$workers?.outcome, cpu = Number(e.$workers?.cpuTimeMs ?? 0);
+    if (/exceeded/.test(String(o))) x.killed++; else if (o === "ok") { x.cpu.push(cpu); if (cpu >= 150) x.heavy++; }
+    days.set(key, x);
+  }
+  console.log("\n-- per day and kind: n | killed killed% | ok CPU p50 p90 | ok runs >= 150 ms (share)");
+  for (const [k, x] of [...days].sort()) console.log(`${k.padEnd(28)} ${String(x.n).padStart(6)} | ${String(x.killed).padStart(4)} ${pct(x.killed, x.n).padStart(6)} | ${q(x.cpu, 0.5)} ${q(x.cpu, 0.9)} | ${x.heavy} (${pct(x.heavy, x.cpu.length)})`);
+  // Kill clustering: is a cron run more likely to be killed right after a killed run?
+  for (const cron of ["* * * * *", "*/5 * * * *"]) {
+    const list = inv.filter((e) => e.$workers?.event?.cron === cron).sort((a, b) => a.timestamp - b.timestamp);
+    let k = 0, kk = 0, prevK = 0, okThenK = 0, prevOk = 0;
+    for (let i = 0; i < list.length; i++) {
+      const killed = /exceeded/.test(String(list[i].$workers?.outcome));
+      if (killed) k++;
+      if (i) { const pk = /exceeded/.test(String(list[i - 1].$workers?.outcome)); if (pk) { prevK++; if (killed) kk++; } else { prevOk++; if (killed) okThenK++; } }
+    }
+    console.log(`cron ${cron}: ${list.length} runs, killed ${pct(k, list.length)} · P(killed | previous run killed) ${pct(kk, prevK)} (${kk}/${prevK}) · P(killed | previous ok) ${pct(okThenK, prevOk)} (${okThenK}/${prevOk})`);
+  }
+  // Fetch requests in the 3 minutes after a killed cron run vs other times (do cron kills spill over to users?).
+  const cronKills = inv.filter((e) => e.$workers?.eventType === "scheduled" && /exceeded/.test(String(e.$workers?.outcome))).map((e) => e.timestamp).sort((a, b) => a - b);
+  const near = (t) => { let lo = 0, hi = cronKills.length; while (lo < hi) { const m = (lo + hi) >> 1; if (cronKills[m] < t) lo = m + 1; else hi = m; } return (lo > 0 && t - cronKills[lo - 1] <= 180000) || (lo < cronKills.length && cronKills[lo] - t <= 180000); };
+  let nN = 0, kN = 0, nF = 0, kF = 0;
+  for (const e of inv) { if (e.$workers?.eventType === "scheduled") continue; const killed = /exceeded/.test(String(e.$workers?.outcome)); if (near(e.timestamp)) { nN++; if (killed) kN++; } else { nF++; if (killed) kF++; } }
+  console.log(`fetch within 3 min of a killed cron run: ${nN} requests, killed ${pct(kN, nN)} · other fetch: ${nF}, killed ${pct(kF, nF)}`);
+  // Killed invocations: at what CPU were they stopped?
+  const kc = inv.filter((e) => /exceeded/.test(String(e.$workers?.outcome))).map((e) => Number(e.$workers?.cpuTimeMs ?? 0));
+  const bands = { "<=10": 0, "11-15": 0, "16-50": 0, "51-200": 0, ">200": 0 };
+  for (const c of kc) bands[c <= 10 ? "<=10" : c <= 15 ? "11-15" : c <= 50 ? "16-50" : c <= 200 ? "51-200" : ">200"]++;
+  console.log("CPU at which killed invocations stopped (ms):", JSON.stringify(bands));
+  // Average size of one invocation log event (for the Workers Logs ingestion estimate).
+  const sz = inv.slice(0, 2000).reduce((a, e) => a + JSON.stringify(e).length, 0) / Math.max(1, Math.min(2000, inv.length));
+  console.log(`average invocation event size: ${Math.round(sz)} bytes (JSON as returned by the query API; ingestion size may differ)`);
+}
+
