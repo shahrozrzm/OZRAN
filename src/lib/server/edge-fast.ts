@@ -50,10 +50,13 @@ export function apiPrelude(request: Request, pathname: string): FastResult & { r
   return { request: given === requestId ? request : withHeader(request, REQUEST_ID_HEADER, requestId), requestId };
 }
 
-/** The headers Next.js adds to every response (next.config.ts), so fast answers look the same to the browser. */
+/**
+ * The headers Next.js adds to every response (next.config.ts), so fast answers look the same to the browser. Always
+ * the production set: the app is built with `next build` (production), whatever mode wrangler bundled this file in.
+ */
 let secHeaders: [string, string][] | undefined;
 export function addSecurityHeaders(res: Response): Response {
-  secHeaders ??= securityHeaders(process.env.NODE_ENV === "production").map((h) => [h.key, h.value]);
+  secHeaders ??= securityHeaders(true).map((h) => [h.key, h.value]);
   for (const [k, v] of secHeaders) if (!res.headers.has(k)) res.headers.set(k, v);
   return res;
 }
@@ -79,7 +82,7 @@ function clientIp(request: Request) {
 /** `appUrl`: the configured site URL (APP_URL), used by the same-origin check. */
 export async function fastRpc(request: Request, url: URL, appUrl: string, requestId: string): Promise<FastResult> {
   try {
-    checkSameOrigin(request.headers, url.origin, appUrl);
+    checkSameOrigin(request.headers, () => url.origin, appUrl);
     const ip = clientIp(request);
     const all = rateLimit(`${RPC_LIMITS.all.prefix}:${ip}`, RPC_LIMITS.all.limit, RPC_LIMITS.all.windowMs);
     if (!all.allowed) throw Errors.rateLimited(all.retryAfter);
@@ -95,4 +98,69 @@ export async function fastRpc(request: Request, url: URL, appUrl: string, reques
   } catch (e) {
     return { response: addSecurityHeaders(errorResponse(e, requestId)) };
   }
+}
+
+/** One prerendered page, as written by scripts/cf-pages-fastpath.mjs. */
+export type PageEntry = { a: string; e: string; l: string; r: string; h: Record<string, string> };
+type Assets = { fetch(request: Request): Promise<Response> };
+
+/** Mirrors src/i18n/routing.ts (locale order is the order next-intl lists the alternates in). */
+const LOCALES = ["en", "zh", "es", "ar", "fa", "ru"];
+const DEFAULT_LOCALE = "en";
+const LOCALE_COOKIE = "NEXT_LOCALE";
+const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+/** What OpenNext's cache interceptor sends for an SSG page (never revalidated). */
+const SSG_CACHE_CONTROL = "s-maxage=31536000, stale-while-revalidate=2592000";
+const VARY = "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url";
+/** Headers of client-side navigations and prefetches: those want the RSC payload, not the HTML document. */
+const NEXT_ROUTER_HEADERS = ["rsc", "next-router-prefetch", "next-router-state-tree", "next-router-segment-prefetch", "next-url"];
+
+function cookieValue(header: string | null, name: string): string | undefined {
+  if (!header) return undefined;
+  for (const part of header.split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return undefined;
+}
+
+/** The Link header next-intl's middleware adds: every locale's URL for this page, then x-default (English). */
+function alternateLinks(origin: string, rest: string) {
+  const href = (l: string) => `${origin}${l === DEFAULT_LOCALE ? rest || "/" : `/${l}${rest}`}`;
+  return [...LOCALES.map((l) => `<${href(l)}>; rel="alternate"; hreflang="${l}"`), `<${href(DEFAULT_LOCALE)}>; rel="alternate"; hreflang="x-default"`].join(", ");
+}
+
+/**
+ * A full page load of a prerendered page, answered from static assets with the response the app would send
+ * (OpenNext cache hit + next-intl middleware headers). Returns null to let the app handle the request; that is
+ * the case for anything this does not reproduce exactly:
+ * - other methods, a query string (e.g. ?ref= sets a cookie in the middleware), client navigations/prefetches;
+ * - English URLs (no prefix) unless the visitor's locale cookie is already "en": otherwise the middleware may
+ *   redirect by cookie or Accept-Language;
+ * - pages that are not prerendered, or a missing asset.
+ */
+export async function fastPage(request: Request, url: URL, pages: Record<string, PageEntry>, assets: Assets): Promise<Response | null> {
+  if (request.method !== "GET" || url.search) return null;
+  const page = pages[url.pathname];
+  if (!page) return null;
+  for (const h of NEXT_ROUTER_HEADERS) if (request.headers.has(h)) return null;
+  const cookieLocale = cookieValue(request.headers.get("cookie"), LOCALE_COOKIE);
+  if (page.l === DEFAULT_LOCALE && cookieLocale !== DEFAULT_LOCALE) return null;
+
+  const asset = await assets.fetch(new Request(`${url.origin}/__ozran/pages/${page.a}`));
+  if (!asset.ok || !asset.body) return null;
+  const headers = new Headers({
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": SSG_CACHE_CONTROL,
+    etag: `"${page.e}"`,
+    link: alternateLinks(url.origin, page.r),
+    vary: VARY,
+    "x-opennext-cache": "HIT",
+  });
+  for (const [k, v] of Object.entries(page.h)) headers.set(k, v);
+  if (cookieLocale !== page.l) {
+    const expires = new Date(Date.now() + LOCALE_COOKIE_MAX_AGE * 1000).toUTCString();
+    headers.append("set-cookie", `${LOCALE_COOKIE}=${page.l}; Path=/; Expires=${expires}; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=lax`);
+  }
+  return addSecurityHeaders(new Response(asset.body, { status: 200, headers }));
 }

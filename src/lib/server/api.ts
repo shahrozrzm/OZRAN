@@ -64,7 +64,7 @@ export function route<C = { params: Promise<Record<string, string>> }>(handler: 
 }
 
 export function assertSameOrigin(req: NextRequest) {
-  checkSameOrigin(req.headers, req.nextUrl.origin, serverEnv().appUrl);
+  checkSameOrigin(req.headers, () => req.nextUrl.origin, serverEnv().appUrl);
 }
 
 export async function parseJson<T>(req: NextRequest, schema: ZodType<T>): Promise<T> {
