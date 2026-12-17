@@ -1,0 +1,103 @@
+name: Database restore drill (no production access)
+
+# Proves that a stored backup can really be restored, the way a recovery would do it:
+# downloads the encrypted artifact of one successful "Database backup (daily, encrypted)" run, checks its SHA-256,
+# decrypts it with the BACKUP_PASSPHRASE secret and restores it into a scratch Postgres on this runner.
+# Production is never contacted (no database URL is used). Also checks that a wrong passphrase is refused.
+# Logs show table names and totals only (this repository is public); the decrypted dump is deleted at the end.
+on:
+  workflow_dispatch:
+    inputs:
+      backup_run_id:
+        description: "Run id of a successful backup run (empty = the latest successful one)"
+        required: false
+        default: ""
+  push:
+    branches: [claude/stability-validation]
+    paths: [".github/workflows/db-restore-drill.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  drill:
+    # A push only registers the workflow; the drill itself runs by hand.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      GH_TOKEN: ${{ github.token }}
+      PG_MAJOR: "18"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        run: |
+          if [ "${#BACKUP_PASSPHRASE}" -lt 24 ]; then echo "::error::BACKUP_PASSPHRASE is not set (or shorter than 24 characters)."; exit 1; fi
+
+      - name: Pick the backup run
+        id: pick
+        run: |
+          id="${{ inputs.backup_run_id }}"
+          if [ -z "$id" ]; then
+            id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow db-backup.yml --status success -L 1 --json databaseId -q '.[0].databaseId')
+          fi
+          if [ -z "$id" ]; then echo "::error::No successful backup run exists yet."; exit 1; fi
+          echo "backup run: $id"
+          gh run view "$id" -R "$GITHUB_REPOSITORY" --json conclusion,createdAt,headBranch -q '"conclusion=\(.conclusion) created=\(.createdAt) branch=\(.headBranch)"'
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Download and check the artifact
+        run: |
+          gh run download "${{ steps.pick.outputs.id }}" -R "$GITHUB_REPOSITORY" -D artifact
+          cd artifact/*/
+          ls -la | awk 'NR>1 {print $5, $9}'
+          sha256sum -c SHA256SUMS
+
+      - name: Postgres tools and a scratch database
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq "postgresql-client-$PG_MAJOR" > /dev/null
+          echo "/usr/lib/postgresql/$PG_MAJOR/bin" >> "$GITHUB_PATH"
+          docker run -d --name drill -e POSTGRES_PASSWORD=drill -p 127.0.0.1:5498:5432 "postgres:$PG_MAJOR" > /dev/null
+          for i in $(seq 1 30); do pg_isready -q -h 127.0.0.1 -p 5498 && break; sleep 2; done
+          pg_isready -h 127.0.0.1 -p 5498
+
+      - name: Wrong passphrase must be refused
+        run: |
+          f=$(ls artifact/*/*.dump.gpg)
+          if gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --decrypt "$f" 3<<< "not-the-passphrase-$RANDOM" > /dev/null 2>&1; then
+            echo "::error::A wrong passphrase decrypted the backup"; exit 1
+          fi
+          echo "wrong passphrase refused: OK"
+
+      - name: Decrypt and restore
+        env:
+          RESTORE_URL: postgresql://postgres:drill@127.0.0.1:5498/postgres
+        run: |
+          set -euo pipefail
+          f=$(ls artifact/*/*.dump.gpg)
+          work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+          t0=$(date +%s)
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --decrypt "$f" 3<<< "$BACKUP_PASSPHRASE" > "$work/ozran.dump"
+          echo "decrypted: $(du -h "$work/ozran.dump" | cut -f1)"
+          pg_restore --list "$work/ozran.dump" | grep -m1 -E "Dumped from database version" || true
+          pg_restore --dbname="$RESTORE_URL" --no-owner --no-privileges --clean --if-exists --exit-on-error "$work/ozran.dump"
+          echo "restore took $(( $(date +%s) - t0 ))s"
+          sql=$(psql "$RESTORE_URL" -X -Atq -v ON_ERROR_STOP=1 -c "
+            SELECT string_agg(format('SELECT %L, count(*) FROM %I.%I', schemaname || '.' || tablename, schemaname, tablename), ' UNION ALL ' ORDER BY schemaname, tablename)
+            FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')")
+          psql "$RESTORE_URL" -X -Atq -v ON_ERROR_STOP=1 -F '|' -c "$sql ORDER BY 1" > "$work/counts.txt"
+          echo "tables: $(wc -l < "$work/counts.txt") · rows: $(awk -F'|' '{s+=$2} END {print s+0}' "$work/counts.txt")"
+          grep -E '^public\.("?)(User|TokenCreation|Token|FeeReceipt|PlatformFee|Transaction|_prisma_migrations)("?)\|' "$work/counts.txt" || true
+          restored=$(psql "$RESTORE_URL" -X -Atq -c "SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY migration_name DESC LIMIT 1")
+          repo=$(ls prisma/migrations | grep -E '^[0-9]{14}_' | sort | tail -1)
+          echo "latest migration in the backup: $restored · newest in this branch: $repo"
+          # A real query against the restored data (aggregate only): the newest user row is readable.
+          psql "$RESTORE_URL" -X -Atq -c "SELECT 'newest user row created ' || to_char(max(\"createdAt\"), 'YYYY-MM-DD HH24:MI') FROM \"User\""
+          if [ "$restored" != "$repo" ]; then echo "::warning::The backup's schema is not the newest migration of this branch (expected if this branch has unreleased migrations)."; fi
+          echo "restore drill OK"
