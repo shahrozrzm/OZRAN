@@ -158,4 +158,4 @@ async function cronLogs() {
   console.log("-- CPU bands (ms) by cron:"); for (const [k, b] of [...cpuBands.entries()].sort()) console.log(k, JSON.stringify(b));
 }
 
-await (MODE === "trials" ? trials() : MODE === "cron" ? cronLogs() : MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
+await (MODE === "trials" ? trials() : MODE === "cron" ? cronLogs() : MODE === "coldstart" ? import("./diag-cf-coldstart.mjs").then((m) => m.run({ tele, errs, now, H, HOURS, shape })) : MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
