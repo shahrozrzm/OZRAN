@@ -31,15 +31,16 @@ the same scenario run with process-wide sharing, which is exactly the old behavi
 | End-to-end | `E2E_SERVER_COMMAND="npm run start" npx playwright test` (Chromium desktop + mobile) | **226 passed** |
 | Rust programs | `cargo test --workspace --release` | **92 passed, 0 failed** (run on baseline; no Rust changed in this audit) |
 | Backup script | `scripts/db-backup.sh` against the local database | pass: restore test identical (64 tables, 13 343 rows), decrypt check OK |
+| 6 locales × desktop/mobile crawl | `crawl2.js` (QA scratchpad) against `npm run start` | **732 page loads, no issues** (details below) |
 
 Baseline before the fixes: vitest 117 files, 643 passed, 1 skipped. The difference (+6 files, +20 tests) is the new
-regression tests; no existing test was changed, skipped or removed.
-
-The 6-locale × desktop/mobile crawl of the production build: see "Locale and layout crawl" below.
+regression tests. No existing test assertion was changed, skipped or removed. Two existing files gained tests:
+`reconcile.test.ts` (3 tests, one more import) and `cache.test.ts` (4 tests; its `afterEach` also resets the new
+in-flight scope hook).
 
 ## Locale and layout crawl
 
-Run against the local production build (`npm run start`). 58 routes × 6 locales × 2 viewports (1440×900, 390×844
+Run against the local production build (`npm run start`). 61 routes × 6 locales × 2 viewports (1440×900, 390×844
 touch). Checks per page:
 - HTTP status (404 expected only for the unknown page);
 - horizontal overflow;
@@ -49,7 +50,10 @@ touch). Checks per page:
 - same-origin 5xx;
 - `dir` (`rtl` for ar/fa, `ltr` otherwise) and `lang`.
 
-Result: see the section added at the end of this file when the run finished.
+Result: **732 page loads (61 routes × 6 locales × 2 viewports; 58 fixed routes plus launchpad project pages found on
+the list page), no issues.** `fa` and `ar` pages carry `dir="rtl"`; the others carry `dir="ltr"`, and each page's
+`lang` matches its locale. The crawl looks for these problems; passing it is not proof that every text is translated
+well or that every layout is visually right.
 
 ## What these tests do not cover
 
