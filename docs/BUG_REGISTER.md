@@ -20,7 +20,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | ID | Sev. | Title | Status |
 |---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause characterised with 7 days of logs (STABILITY_VALIDATION_REPORT §4); owner decision |
-| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | OPEN: owner action; restore drill ready; failure alert added (dc9e5d4; deploy candidate `claude/stability-fixes`, not deployed) |
+| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | OPEN: owner action; restore drill ready; failure alert added (dc9e5d4), deployed (660074f) |
 | BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); verified on Devnet with the production code locally, not yet on the production Worker |
 | BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); **not verified** (failure not reproduced locally or in production) |
 | BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED (7a6bc01), deployed (d95e9cb) |
@@ -32,8 +32,8 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED (6b053a3), deployed (d95e9cb) |
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
-| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | FIXED (61954ff, ca881a1; deploy candidate `claude/stability-fixes`); local workerd check passed; **not deployed** |
-| BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010) |
+| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (build 660074f); 429 retry (9d9bb9f) on `claude/stability-fixes`, **not deployed**; not verified in production |
+| BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010); deployed (660074f) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 
@@ -103,6 +103,28 @@ back earlier today), the diagnostics workflow and scripts, and the docs.
 - **BUG-002** stays OPEN.
 
 ---
+
+## Production deployment 2 (2026-12-17, stability fixes)
+
+Approved by the owner ("اره", meaning "yes", to "publish `claude/stability-fixes` to the live site?").
+- **What went out:** `claude/ozran-build` fast-forwarded d95e9cb → 660074f at 15:44:52 UTC. That is the live code plus four commits:
+  - BUG-019: in-isolate wait;
+  - BUG-006: evidence script;
+  - backup failure alert.
+
+  Diff: 4 files (`src/lib/market/cache.ts`, its tests, the evidence script, `db-backup.yml`).
+- **Deploy:** run [50092286713](https://github.com/shahrozrzm/OZRAN/actions/runs/50092286713):
+  - the gate (types, lint, translations, unit and integration tests) passed;
+  - Cloudflare version `6d530267`, startup 15 ms;
+  - the post-deploy smoke test passed.
+- **Browser matrix:** run 50092286458 (Firefox and WebKit) passed.
+- **Live checks (15:53–15:57):**
+  - `/api/health` reports build `660074ff4301` and `mainnetEnabled: false`;
+  - `/api/status` reports database, storage, Devnet RPC and Mainnet RPC as operational;
+  - home pages in all 6 locales return 200;
+  - the main APIs return 200, and `/api/me` returns 401 when signed out.
+- **Workers Logs, first hour** (run 50094904137): 171 invocations, 0 killed, 0 exceptions, 1 cancelled (a QA trial request aborted on purpose).
+- **Rollback, if needed:** a revert commit of 660074f..d95e9cb pushed to `claude/ozran-build`. Not needed so far.
 
 ## BUG-002 — error 1102 under sustained load (P1)
 
@@ -360,8 +382,28 @@ back earlier today), the diagnostics workflow and scripts, and the docs.
 
 - **Not verified:** in production (needs a deploy, owner approval). The cancelled-request path is covered by unit tests
   only: the local runtime does not cancel a request when its client disconnects.
-- **Status:** FIXED, not deployed. Deploy candidate: branch `claude/stability-fixes` (the live code d95e9cb plus these
-  commits, cherry-picked with `-x`).
+- **Production trials after the deploy** (`/api/market/search`, new query per pair, second request 30–90 ms after the
+  first; outcomes read back from Workers Logs, run 50094755928):
+
+  | | Pairs | Second request 502 (rate limited) | First request 502 |
+  |---|---|---|---|
+  | Before (d95e9cb, run 50076108107) | 12 | 4 | 0 |
+  | After (660074f) | 24 | 3 | 2 |
+
+  - The second request's wall time (35–60 ms) matched its own upstream call in about 20 of 24 pairs. In those pairs the two
+    requests ran in **different isolates**, where in-isolate waiting cannot help. The 4 pairs with a 3–8 ms second
+    request got the first request's value.
+  - The difference (4/12 vs 3/24) is within chance. **Not verified as fixed.**
+  - Cancelled-first-request trials (12 pairs, the first request aborted by the client): the second request returned 200
+    in 12 of 12; no 500. One first request was cancelled inside the Worker. BUG-008 did not come back in this check.
+- **Follow-up fix (9d9bb9f, on `claude/stability-fixes` as ba7b6e9, not deployed):** `fetchJson` retries a rate-limited
+  (429) **GET** once, after Retry-After (up to 2 s) or 500–900 ms. It works across isolates. A POST is never repeated
+  (it may send a transaction or create an order). Regression tests: `tests/unit/market-http-retry.test.ts` (5; 3 fail
+  without the fix). Branch checks:
+  - types and lint clean;
+  - translations: 0 problems;
+  - tests: 684 passed, 1 skipped.
+- **Status:** partly fixed and deployed (in-isolate wait). The retry fix waits for owner approval to deploy. Not verified in production.
 
 ## BUG-006 — evidence script below the safety screen (P4)
 - **Cause:** `scripts/vault-executor-devnet-live.ts` seeded a 0.3 SOL pool and bought 4 s after the pool opened. The

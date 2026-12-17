@@ -246,7 +246,7 @@ changed its schedule. A failed scheduled backup now opens a "Database backup fai
 open one. The issue holds only the run link. Scheduled workflows run from the default branch, so this takes effect with
 the next approved deploy.
 
-### Deploy candidate (not deployed)
+### Deploy candidate (deployed later the same day; see §6)
 
 - Branch `claude/stability-fixes` = the live code d95e9cb plus four cherry-picked commits:
   - BUG-019: two commits;
@@ -260,6 +260,20 @@ the next approved deploy.
   - OpenNext Cloudflare build: succeeds;
   - local workerd check: above.
 - It contains no other code from `claude/live-qa` or this branch (no diagnostics, no steps 3+4).
+
+## 6. Deployment of the stability fixes and production check
+
+- **Approval and deploy:** the owner approved. `claude/ozran-build` was fast-forwarded to 660074f, and the build went live at 15:53 UTC (Cloudflare version `6d530267`). Details and the rollback plan are in [BUG_REGISTER.md](BUG_REGISTER.md#production-deployment-2-2026-12-17-stability-fixes).
+- **Checks after the deploy:**
+  - gate, smoke test and browser matrix passed;
+  - health shows the new build with Mainnet off;
+  - all six locales and the main APIs answer;
+  - the first hour of Workers Logs has 0 kills and 0 exceptions.
+- **BUG-019 in production: not verified as fixed.**
+  - In about 20 of 24 trial pairs, the two requests ran in different isolates, where waiting in memory cannot help.
+  - Rate-limited second requests: 4 of 12 before, 3 of 24 after. That difference is within chance.
+- **Follow-up fix:** a single retry of a rate-limited GET (9d9bb9f), which works across isolates. It is ready on `claude/stability-fixes` (ba7b6e9) with its tests and checks, and is **not deployed**.
+- **BUG-008:** in 12 trials where the first request was aborted by the client, there was no 500 and every second request returned 200. Only one of those first requests was actually cancelled inside the Worker, so BUG-008 stays **not verified**.
 
 ---
 
@@ -282,7 +296,7 @@ the next approved deploy.
    - BUG-009: any backup or restore.
    - BUG-005: on the production Worker and its cron, and with a real Phantom extension.
    - BUG-008: in any environment.
-   - BUG-019: in production (not deployed).
+   - BUG-019: in production (in-isolate wait deployed and not shown to help across isolates; the retry fix is not deployed).
    - BUG-002: the exact Cloudflare enforcement algorithm (only its documented behaviour), and whether a cron rewrite would reduce user-facing kills (cron and user requests may run in different isolates).
 4. **Is the Paid plan really necessary?**
    - For a small invited group with light use: **not strictly**. Real browser traffic saw 0.1 % 1102 errors last week.
@@ -297,7 +311,7 @@ the next approved deploy.
    - 1102 bursts and missed background-job runs (P1, BUG-002).
    - BUG-005 recovery not yet exercised by the production cron.
    - BUG-008 unverified.
-   - BUG-019: fixed on the branch, still live in production until an approved deploy.
+   - BUG-019: partly fixed in production; the retry fix waits for approval.
    - The platform is not declared bug-free.
 
 ## Files and runs
