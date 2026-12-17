@@ -630,7 +630,7 @@
         "title": "Platform foundation",
         "description": "Wallet and Google sign-in, sessions, roles and permissions, themes and the installable app.",
         "done": "Sign-in with replay protection, suspended-account handling, role-based permissions, a hash-chained audit log, themes and an installable app.",
-        "remaining": "Maintenance only."
+        "remaining": "On the free Cloudflare plan the site fails 25–50% of requests with error 1102 (CPU limit) under normal traffic, even on the health check. Needs the paid Workers plan (owner decision) or a large CPU reduction."
       },
       "languages": {
         "title": "Languages and accessibility",
@@ -648,7 +648,7 @@
         "title": "Token Creator",
         "description": "Create SPL and Token-2022 tokens with metadata and authority controls.",
         "done": "Creation, metadata, authority revocation, extra minting and a ledger checked on chain; proven on Devnet.",
-        "remaining": "Use on Mainnet waits for the Mainnet switch."
+        "remaining": "If the tab closes after the wallet signs and before the page reports back, the token exists on chain but is not listed in My Tokens and has no receipt; there is no recovery yet. Use on Mainnet waits for the Mainnet switch."
       },
       "curveProgram": {
         "title": "Bonding-curve program",
@@ -755,7 +755,7 @@
       "backups": {
         "title": "Backups and disaster recovery",
         "description": "Encrypted daily database backups with a tested restore.",
-        "done": "A backup workflow that encrypts the dump and restores it into a scratch database.",
+        "done": "A backup workflow that encrypts the dump and restores it into a scratch database; the same script passed a full backup, restore and decrypt drill on a local copy (64 tables, 12,558 rows).",
         "remaining": "Blocked: the PRODUCTION_DATABASE_URL and BACKUP_PASSPHRASE secrets are not set, so scheduled runs fail and a restore of real data is unproven."
       },
       "observability": {

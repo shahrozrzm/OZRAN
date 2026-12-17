@@ -6,9 +6,13 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
-| BUG-002 | Critical (availability) | Hosting | ~15–25% of live requests fail with Cloudflare error 1102 (CPU limit) | DEPLOYED (8e0ca93) — 0 errors 1102 in production samples since; margin thin, under observation (not closed) |
+| BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN (reopened 2026-12-17)** — 8e0ca93 helped for a few hours; 1102 is back even at one request every 5 s. Needs Workers Paid (owner) or large CPU work |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
+| BUG-005 | Medium | Token Creator | Tab closed after the wallet signs → token and fee on chain, but no My Tokens entry or receipt; no recovery | OPEN (not fixed: no new code in the beta-readiness phase) |
+| BUG-006 | Low (test) | Evidence CI | `devnet-evidence` executor mode seeds a 0.3 SOL pool; the 0.5 SOL liquidity screen correctly skips the buy | OPEN (test script only) |
+| BUG-007 | Low | i18n | Key `curves.create.fees` missing in all 6 locales; the curve wizard shows the raw key | OPEN |
+| BUG-008 | Medium (side effect of BUG-002) | Server cache | When a request is killed for CPU, other requests waiting on its shared in-flight promise fail with HTTP 500 | OPEN |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -99,3 +103,46 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
   1102 back. Keep sampling (diagnostics workflow) over the next days; Workers Paid remains the fallback.
 - **Options if still over the limit after deploy:** Workers Paid plan (USD 5/month) — owner decision.
 - **Impact:** intermittent 503s on any page or API call, including sign-in and writes. Users see Cloudflare's error page.
+
+### BUG-002 reopened (2026-12-17, Public Beta Readiness)
+Live build is still 8e0ca9331887 (no deploy since). Only read-only probes and the QA wallets were used.
+
+| Sample (QA traffic only) | Result | Tail run |
+|---|---|---|
+| One user, a page every 3 s (curve, token, `/app/create`) | 3–5 of 12 answered 1102 per page | — |
+| Mixed load 300 s (`load2`: dynamic pages + curve API) | 247 / 507 = 48.7% 1102, plus 500s | 49972001516: `exceededCpu` 106 of 219 |
+| Mixed load 150 s | 24.1% 1102 | 49972892312: `exceededCpu` 41 |
+| 6 concurrent × 25 rounds | 200: 122, 500: 3, 1102: 25 | — |
+| **Idle site: only `/api/health` once every 5 s** | **15 of 30 answered 503 (1102)** | 49976486521: 13 of 25 `exceededCpu`; CPU p50 10 ms, max 15 ms |
+
+- `/api/health` without `?ready` makes no database, RPC or network call, so its ~10 ms is the fixed cost of the
+  framework per request (Next.js routing, middleware, OpenNext). The 10 ms Free-plan limit cannot be met with margin.
+- The 0 / 445 result right after the deploy did not last: the Free plan tolerates short overruns and then enforces.
+- Cold starts after a killed isolate reach p90 50–322 ms, max 843 ms, so one 1102 makes the next requests likelier to fail.
+- **User impact seen in QA:** sign-in challenge answered 1102 five times in a row; a curve page answered 1102 five times
+  in a row; the sell buttons stayed disabled because the browser's balance read (`/api/rpc/devnet`, same Worker) failed.
+- **Recommended fix:** Workers Paid plan (USD 5/month, CPU limit configurable up to 30 s) — a purchase, owner decision.
+  Code-side CPU reduction (dropping middleware work, smaller bundle) is large and its result uncertain.
+
+## BUG-005 — token created on chain but not recorded when the tab closes
+- **Reproduce:** Token Creator → sign in the wallet → close the tab before the page shows "created".
+- **Observed:** tokens QAB1 (`DUq8wJAN…`) and QAB2 (`CVpPfiAZ…`) were confirmed on chain with the 0.05 SOL fee, but the
+  creation stayed `prepared` with no signature until QA posted the same submit call the page makes.
+- **Cause:** `create-wizard.tsx` submits the signature only in the same page session; nothing is saved to retry later.
+- **Proposed fix (not done):** keep `{creationId, signature, mint}` in local storage and resubmit on the next visit;
+  the server already verifies on chain and refuses anything that does not match.
+- Also seen: the Transaction Center listed two entries for one creation (minor).
+
+## BUG-006 — executor evidence script below the safety screens
+- Run 49968342843: the buy was SKIPPED with `lowLiquidity` — the script's pool holds 0.3 SOL, the Devnet screen needs
+  0.5 SOL (`SCREEN_DEFAULTS`) and 10 minutes of pool age. The screen works as designed; the script is stale.
+
+## BUG-007 — missing translation key
+- `src/components/launchpad/curves/curve-create.tsx` calls `t("fees")` in namespace `curves.create`; the key exists in
+  no locale. The i18n checker compares locales with English only, so it does not catch keys used in code.
+
+## BUG-008 — shared in-flight promise across requests
+- `src/lib/market/cache.ts` `cached()` shares one in-flight promise between requests in an isolate. If the request that
+  created it is stopped (1102), others fail with "This promise was created by a request that has since ended" → 500
+  (seen on `/api/launchpad/curves/<address>` in tail 49972892312). Disappears with BUG-002; could also be hardened by
+  scoping the in-flight map per request on Workers.

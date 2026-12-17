@@ -630,7 +630,7 @@
         "title": "Base de la plataforma",
         "description": "Acceso con wallet y Google, sesiones, roles y permisos, temas y la app instalable.",
         "done": "Acceso con protección contra repetición, gestión de cuentas suspendidas, permisos por rol, registro de auditoría con cadena de hashes, temas y app instalable.",
-        "remaining": "Solo mantenimiento."
+        "remaining": "En el plan gratuito de Cloudflare, con tráfico normal el sitio falla entre el 25 % y el 50 % de las solicitudes con el error 1102 (límite de CPU), incluso la comprobación de estado. Necesita el plan de pago de Workers (decisión del propietario) o una gran reducción del uso de CPU."
       },
       "languages": {
         "title": "Idiomas y accesibilidad",
@@ -648,7 +648,7 @@
         "title": "Creador de tokens",
         "description": "Crea tokens SPL y Token-2022 con metadatos y control de autoridades.",
         "done": "Creación, metadatos, revocación de autoridades, emisión adicional y un registro comprobado on-chain; probado en Devnet.",
-        "remaining": "El uso en Mainnet espera a que se active Mainnet."
+        "remaining": "Si la pestaña se cierra después de que la billetera firme y antes de que la página informe, el token existe en la cadena pero no aparece en Mis tokens ni tiene recibo; aún no hay recuperación. El uso en Mainnet espera a que se active Mainnet."
       },
       "curveProgram": {
         "title": "Programa de curva de bonos",
@@ -755,7 +755,7 @@
       "backups": {
         "title": "Copias de seguridad y recuperación",
         "description": "Copias diarias cifradas de la base de datos con una restauración probada.",
-        "done": "Un flujo que cifra el volcado y lo restaura en una base de datos temporal.",
+        "done": "Un flujo que cifra el volcado y lo restaura en una base de datos temporal; el mismo script superó un simulacro completo de copia, restauración y descifrado en una copia local (64 tablas, 12.558 filas).",
         "remaining": "Bloqueado: los secretos PRODUCTION_DATABASE_URL y BACKUP_PASSPHRASE no están configurados, así que las ejecuciones programadas fallan y la restauración de datos reales no está probada."
       },
       "observability": {

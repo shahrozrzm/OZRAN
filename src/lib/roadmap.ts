@@ -27,13 +27,13 @@ export type RoadmapItem = {
   docs: string[];
 };
 
-export const ROADMAP_REVIEWED = "2026-12-16";
+export const ROADMAP_REVIEWED = "2026-12-17";
 
 export const ROADMAP: RoadmapItem[] = [
-  { key: "foundation", status: "completed", deps: [], verify: ["integration", "e2e", "live"], docs: ["ARCHITECTURE.md", "SECURITY.md"] },
+  { key: "foundation", status: "partial", deps: [], verify: ["integration", "e2e", "live"], docs: ["ARCHITECTURE.md", "SECURITY.md"] },
   { key: "languages", status: "inProgress", deps: [], verify: ["i18n", "e2e"], docs: ["ARCHITECTURE.md"] },
   { key: "markets", status: "partial", deps: [], verify: ["unit", "e2e", "live"], docs: ["INTELLIGENCE.md"] },
-  { key: "tokenCreator", status: "completed", deps: ["mainnet"], verify: ["integration", "devnet", "e2e"], docs: ["EVIDENCE.md", "TRANSACTION_INTEGRITY_REPORT.md"] },
+  { key: "tokenCreator", status: "partial", deps: ["mainnet"], verify: ["integration", "devnet", "e2e"], docs: ["EVIDENCE.md", "TRANSACTION_INTEGRITY_REPORT.md"] },
   { key: "curveProgram", status: "awaitingAudit", deps: ["externalAudit"], verify: ["rust", "devnet"], docs: ["BONDING_CURVE_SPEC.md", "LIQUIDITY_MIGRATION.md", "AUDIT_PACKAGE.md"] },
   { key: "launchWizard", status: "completed", deps: ["curveProgram"], verify: ["unit", "e2e", "devnet"], docs: ["LAUNCH_INTELLIGENCE.md", "EVIDENCE.md"] },
   { key: "launchProtection", status: "awaitingAudit", deps: ["externalAudit"], verify: ["rust", "devnet", "e2e"], docs: ["ANTI_SNIPER_AND_LAUNCH_PROTECTION.md"] },

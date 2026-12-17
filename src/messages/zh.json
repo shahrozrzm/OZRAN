@@ -630,7 +630,7 @@
         "title": "平台基础",
         "description": "钱包和 Google 登录、会话、角色与权限、主题以及可安装应用。",
         "done": "带防重放保护的登录、停用账户处理、基于角色的权限、哈希链审计日志、主题和可安装应用。",
-        "remaining": "仅维护。"
+        "remaining": "在 Cloudflare 免费套餐上，正常流量下网站有 25–50% 的请求因错误 1102（CPU 限制）失败，连健康检查也是如此。需要付费 Workers 套餐（由所有者决定）或大幅降低 CPU 消耗。"
       },
       "languages": {
         "title": "语言与无障碍",
@@ -648,7 +648,7 @@
         "title": "代币创建器",
         "description": "创建带元数据和权限控制的 SPL 和 Token-2022 代币。",
         "done": "创建、元数据、撤销权限、增发以及链上核验的记录；已在 Devnet 上验证。",
-        "remaining": "在 Mainnet 上使用需等待 Mainnet 开关。"
+        "remaining": "如果在钱包签名后、页面回报前关闭标签页，代币已在链上创建，但不会出现在“我的代币”中，也没有收据；目前尚无恢复功能。在 Mainnet 上使用需等待 Mainnet 开关。"
       },
       "curveProgram": {
         "title": "联合曲线程序",
@@ -755,7 +755,7 @@
       "backups": {
         "title": "备份与灾难恢复",
         "description": "每日加密数据库备份，并经过测试的恢复。",
-        "done": "将转储加密并恢复到临时数据库的备份工作流。",
+        "done": "将转储加密并恢复到临时数据库的备份工作流；同一脚本已在本地副本上通过完整的备份、恢复和解密演练（64 张表，12,558 行）。",
         "remaining": "受阻：PRODUCTION_DATABASE_URL 和 BACKUP_PASSPHRASE 密钥未设置，定时运行失败，真实数据的恢复尚未证明。"
       },
       "observability": {
