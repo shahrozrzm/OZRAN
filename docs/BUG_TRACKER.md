@@ -9,10 +9,20 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN, improved** — steps 1–2 live (build f75e718 = 99ba662): static pages ~0–1 ms, `/api/health` p50 16 → 8 ms; API routes and dynamic pages still above 10 ms. Step 3 (page shells) deployed then rolled back (broken isolates); steps 3+4 (shells + startup warm-up) deployed then rolled back on more 1102s; the old code then showed 1102 bursts too, so the cause is not settled, see below |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
-| BUG-005 | Medium | Token Creator | Tab closed after the wallet signs → token and fee on chain, but no My Tokens entry or receipt; no recovery | OPEN (not fixed: no new code in the beta-readiness phase) |
+| BUG-005 | Medium | Token Creator | Tab closed after the wallet signs → token and fee on chain, but no My Tokens entry or receipt; no recovery | OPEN — fix designed in the engineering audit (BUG_REGISTER), waiting for owner approval (financial-record path) |
 | BUG-006 | Low (test) | Evidence CI | `devnet-evidence` executor mode seeds a 0.3 SOL pool; the 0.5 SOL liquidity screen correctly skips the buy | OPEN (test script only) |
-| BUG-007 | Low | i18n | Key `curves.create.fees` missing in all 6 locales; the curve wizard shows the raw key | OPEN |
-| BUG-008 | Medium (side effect of BUG-002) | Server cache | When a request is killed for CPU, other requests waiting on its shared in-flight promise fail with HTTP 500 | OPEN |
+| BUG-007 | Low | i18n | Key `curves.create.fees` missing in all 6 locales; the curve wizard shows the raw key (also `common.description`) | FIXED on branch (1f3646c), not deployed |
+| BUG-008 | Medium (side effect of BUG-002) | Server cache | When a request is killed for CPU, other requests waiting on its shared in-flight promise fail with HTTP 500 | FIXED on branch (89b9490), not deployed — not verified in production |
+| BUG-009 | P1 (operations) | Backups | Daily encrypted database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set (5 of 5 runs) | OPEN — owner action; script verified by a local restore drill |
+| BUG-010 | P3 | Launchpad auth | RESTRICTED accounts could still edit, submit, launch and attach sales to projects | FIXED on branch (7a6bc01), not deployed |
+| BUG-011 | P3 | Finance | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED on branch (6e23180), not deployed |
+| BUG-013 | P4 | Web push | A failed VAPID key import stayed cached for the life of the instance | FIXED on branch (730b466), not deployed |
+| BUG-014 | P3 | Launchpad | Launch edit on an approved project could stay public without review (swallowed error) | FIXED on branch (71efe46), not deployed |
+| BUG-015 | P4 | Token Creator | One fee payment can be counted for two creations in a hand-built transaction; second one stuck | OPEN — with BUG-005, waiting for approval |
+| BUG-016 | P4 | Jobs / alerts | Four failures silently ignored (cron curve sync, sale mirror, two alerts) | FIXED on branch (2133b11), not deployed |
+
+Engineering audit of 2026-12-17 (full register with P0–P4 severities, causes and evidence):
+[BUG_REGISTER.md](BUG_REGISTER.md), [COMPREHENSIVE_ENGINEERING_AUDIT.md](COMPREHENSIVE_ENGINEERING_AUDIT.md).
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
