@@ -68,7 +68,8 @@ jobs:
               if (e.event?.request?.url) { const p=new URL(e.event.request.url).pathname.replace(/\/[^/]*\d[^/]*/g,"/:id").split("/").slice(0,4).join("/"); const kk=`${p} ${e.outcome}`; kinds[kk]=(kinds[kk]||0)+1
                 if (typeof e.cpuTime === "number") (cpu[p] ||= []).push(e.cpuTime) }
               if (typeof e.cpuTime === "number") allCpu.push(e.cpuTime);
-              for (const lg of e.logs||[]) if (lg.level === "error" || lg.level === "warn") { const m=`${lg.level}: ${(lg.message||[]).map((x)=>typeof x==="string"?x:JSON.stringify(x)).join(" ").replace(/https?:\/\/\S+/g,"<url>").replace(/[1-9A-HJ-NP-Za-km-z]{32,88}/g,"<addr>").replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/g,"<id>").replace(/postgres(ql)?:\/\/\S+/g,"<db>").slice(0,160)}`; errLogs[m]=(errLogs[m]||0)+1 }
+              for (const lg of e.logs||[]) if (lg.level === "error" || lg.level === "warn") { let raw=(lg.message||[]).map((x)=>typeof x==="string"?x:JSON.stringify(x)).join(" "); try { const j=JSON.parse(raw); if (j && j.error) raw=`${j.msg||""} ${j.path||""} :: ${j.error}`; } catch {}
+                const m=`${lg.level}: ${raw.replace(/https?:\/\/\S+/g,"<url>").replace(/[1-9A-HJ-NP-Za-km-z]{32,88}/g,"<addr>").replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/g,"<id>").replace(/postgres(ql)?:\/\/\S+/g,"<db>").slice(0,300)}`; errLogs[m]=(errLogs[m]||0)+1 }
               if (!fields) fields = Object.keys(e).join(",");
             }
             const stat = (a) => { const s=[...a].sort((x,y)=>x-y), q=(f)=>s[Math.min(s.length-1, Math.floor(f*s.length))]; return { n:s.length, p50:q(0.5), p90:q(0.9), max:s[s.length-1], over10ms:s.filter((v)=>v>10).length } };
