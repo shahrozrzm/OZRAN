@@ -16,6 +16,11 @@ const Body = z.object({
   network: zNetwork,
   program: z.enum(["SPL_TOKEN", "TOKEN_2022"]),
   wallet: zAddress,
+  /**
+   * The new mint's address (its keypair stays in the browser). Known before signing, so the server can find the
+   * creation transaction on chain if the page is closed before it reports back (BUG-005). Optional for older pages.
+   */
+  mint: zAddress.optional(),
   name: bytes(32),
   symbol: bytes(10).refine((s) => /^[\p{L}\p{N}$._-]+$/u.test(s), "Letters, numbers and $ . _ - only"),
   decimals: z.number().int().min(0).max(9),
@@ -59,7 +64,7 @@ export const POST = route(async (req) => {
     });
     return tx.tokenCreation.create({
       data: {
-        userId: user.id, network: b.network, program: b.program, wallet: b.wallet,
+        userId: user.id, network: b.network, program: b.program, wallet: b.wallet, mint: b.mint ?? null,
         decimals: b.decimals, totalSupply: b.supply, initialMint: b.supply,
         revokeMint: b.revokeMint, revokeFreeze: b.revokeFreeze, immutableMeta: b.immutableMeta,
         feeLamports: fee.lamports, feeTreasury: fee.treasury, metadataId: meta.id,

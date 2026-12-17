@@ -13,6 +13,8 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const c = await db.tokenCreation.findFirst({ where: { id, userId: user.id } });
   if (!c) throw Errors.notFound("Token creation");
   if (c.status === "CONFIRMED") return ok({ creation: serialize(c) });
+  // The mint given at prepare is the one the recovery job looks for on chain; the transaction must create that mint.
+  if (c.status === "PREPARED" && c.mint && c.mint !== mint) throw Errors.conflict("This creation was prepared for another mint");
   const retry = c.status === "SUBMITTED" && c.signature === signature && c.mint === mint;
   if (c.status !== "PREPARED" && !retry) throw Errors.conflict(`This creation is already ${c.status.toLowerCase()}`);
   const dup = await db.token.findUnique({ where: { mint_network: { mint, network: c.network } } });
@@ -20,7 +22,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   // Claimed atomically: of two submits with different transactions (two tabs, a re-signed retry), only the first is
   // kept; the second cannot overwrite the signature and mint that are being verified.
   const claimed = await db.tokenCreation.updateMany({
-    where: { id, OR: [{ status: "PREPARED" }, { status: "SUBMITTED", signature, mint }] },
+    where: { id, OR: [{ status: "PREPARED", mint }, { status: "PREPARED", mint: null }, { status: "SUBMITTED", signature, mint }] },
     data: { status: "SUBMITTED", signature, mint },
   });
   if (claimed.count === 0) throw Errors.conflict("This creation was already submitted with another transaction");

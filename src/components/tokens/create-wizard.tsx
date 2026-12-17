@@ -19,6 +19,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { api } from "@/lib/client/api";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { addPending, removePending, resumePending } from "@/lib/client/pending-creations";
 import { buildCreateTokenInstructions, LIMITS, mintAccountSize, parseAmount, type TokenPlan } from "@/lib/solana/token-builder";
 import { explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber } from "@/lib/utils";
@@ -87,6 +88,14 @@ export function CreateWizard() {
   }, []);
   useEffect(() => { if (loaded.current && phase === "idle") localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); }, [form, phase]);
   useEffect(() => { api<{ lamports: string; treasury: string | null }>(`/api/tokens/fees?network=${network}`).then(setFee).catch(() => setFee(null)); }, [network]);
+  // A creation sent by the wallet on an earlier visit whose page closed before the server recorded it (BUG-005).
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    resumePending(localStorage, (p) => api<{ creation: { status: string } }>(`/api/tokens/creations/${p.creationId}/submit`, { method: "POST", json: { signature: p.signature, mint: p.mint } }).then((r) => r.creation))
+      .then((done) => done.forEach((p) => toast.success(t("successTitle", { symbol: p.symbol }))))
+      .catch(() => {});
+  }, [userId, t]);
 
   // Rent for mint (+ metadata TLV), the associated token account and, for SPL, the Metaplex metadata account.
   useEffect(() => {
@@ -133,16 +142,19 @@ export function CreateWizard() {
     setPhase("preparing");
     try {
       await ensureLinked();
+      // Made before prepare so the server knows the mint before signing and can find the transaction itself (BUG-005).
+      const mint = Keypair.generate();
       const prep = await api<{ creationId: string; uri: string; fee: { lamports: string; treasury: string | null } }>("/api/tokens/prepare", {
         method: "POST",
-        json: { network, program: form.program, wallet: wallet.publicKey.toBase58(), name: form.name.trim(), symbol: form.symbol.trim(), decimals: form.decimals, supply: baseSupply.toString(), description: form.description, image: form.image, website: form.website, twitter: form.twitter, telegram: form.telegram, discord: form.discord, category: form.category, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMeta: form.immutableMeta, mainnetAcknowledged: network === "mainnet" ? ack : undefined, acceptedFeeLamports: feeLamports > 0n ? feeLamports.toString() : undefined },
+        json: { network, program: form.program, wallet: wallet.publicKey.toBase58(), mint: mint.publicKey.toBase58(), name: form.name.trim(), symbol: form.symbol.trim(), decimals: form.decimals, supply: baseSupply.toString(), description: form.description, image: form.image, website: form.website, twitter: form.twitter, telegram: form.telegram, discord: form.discord, category: form.category, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMeta: form.immutableMeta, mainnetAcknowledged: network === "mainnet" ? ack : undefined, acceptedFeeLamports: feeLamports > 0n ? feeLamports.toString() : undefined },
       });
-      const mint = Keypair.generate();
       const plan: TokenPlan = { program: form.program, name: form.name.trim(), symbol: form.symbol.trim(), uri: prep.uri, decimals: form.decimals, supplyBaseUnits: baseSupply, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMetadata: form.immutableMeta, fee: prep.fee.treasury && prep.fee.lamports !== "0" ? { lamports: BigInt(prep.fee.lamports), treasury: prep.fee.treasury } : null };
       const { rentBytes } = mintAccountSize(plan, mint.publicKey, wallet.publicKey);
       const mintRent = await connection.getMinimumBalanceForRentExemption(rentBytes);
       setPhase("signing");
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, buildCreateTokenInstructions(plan, { wallet: wallet.publicKey, mint: mint.publicKey }, mintRent), [mint]);
+      // Kept until the server gives a final status, so closing the page now does not lose the creation.
+      addPending(localStorage, { creationId: prep.creationId, mint: mint.publicKey.toBase58(), signature, network, symbol: form.symbol.trim() });
       setResult({ mint: mint.publicKey.toBase58(), signature, status: "SUBMITTED" });
       setPhase("confirming");
       // Whatever the outcome (confirmed, failed, expired, timed out), the server checks the chain itself and
@@ -155,6 +167,7 @@ export function CreateWizard() {
         r = await api(`/api/tokens/creations/${prep.creationId}`);
       }
       setResult({ mint: mint.publicKey.toBase58(), signature, tokenId: r.creation.tokenId, status: r.creation.status });
+      if (r.creation.status !== "SUBMITTED") removePending(localStorage, prep.creationId);
       if (r.creation.status === "CONFIRMED") {
         localStorage.removeItem(DRAFT_KEY);
         setPhase("done");

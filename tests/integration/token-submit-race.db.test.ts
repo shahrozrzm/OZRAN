@@ -39,13 +39,13 @@ describe.skipIf(!url)("token creation submit: one signature wins", async () => {
     { params: Promise.resolve({ id }) },
   );
 
-  async function prepared() {
+  async function prepared(mint: string | null = null) {
     const user = await db.user.create({ data: {} });
     users.push(user.id);
     who.id = user.id;
     const meta = await db.tokenMetadata.create({ data: { name: "Sub", symbol: "SUB" } });
     return db.tokenCreation.create({ data: {
-      userId: user.id, network: "devnet", program: "SPL_TOKEN", wallet: k(), decimals: 6, totalSupply: "1000000", initialMint: "1000000",
+      userId: user.id, network: "devnet", program: "SPL_TOKEN", wallet: k(), mint, decimals: 6, totalSupply: "1000000", initialMint: "1000000",
       feeLamports: 0n, metadataId: meta.id, status: "PREPARED",
     } });
   }
@@ -68,5 +68,15 @@ describe.skipIf(!url)("token creation submit: one signature wins", async () => {
     expect((await submit(c.id, s, m)).status).toBe(200);
     expect((await submit(c.id, s, k())).status).toBe(409);
     expect((await db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } })).mint).toBe(m);
+  });
+
+  it("BUG-005: a creation prepared with a mint accepts only that mint (the one the recovery job looks for)", async () => {
+    const m = k();
+    const c = await prepared(m);
+    expect((await submit(c.id, sig(), k())).status).toBe(409);
+    expect(await db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } })).toMatchObject({ status: "PREPARED", mint: m, signature: null });
+    const s = sig();
+    expect((await submit(c.id, s, m)).status).toBe(200);
+    expect(await db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } })).toMatchObject({ status: "SUBMITTED", mint: m, signature: s });
   });
 });
