@@ -69,4 +69,33 @@ async function trials() {
   console.log("summary:", JSON.stringify(by));
 }
 
-await (MODE === "trials" ? trials() : MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
+async function cronLogs() {
+  // What the scheduled jobs report: the "[cron] <job> <status> <body>" lines the Worker logs after each job.
+  // Bodies are counts and flags; they are redacted anyway, and only grouped totals are printed.
+  const tf = { from: now - HOURS * H, to: now }, groups = new Map();
+  let total = 0, offset;
+  for (let page = 0; page < 40; page++) {
+    const r = await tele({ queryId: "ozran-diag-cron", view: "events", timeframe: tf, limit: 2000, ...(offset ? { offset, offsetDirection: "next" } : {}),
+      parameters: { needle: { value: "[cron]", matchCase: true }, filters: [{ key: "$metadata.type", operation: "neq", type: "string", value: "cf-worker-event" }] } });
+    if (r.status !== 200) { console.log("telemetry:", r.status, errs(r.j)); break; }
+    const evs = r.j?.result?.events?.events ?? [];
+    if (page === 0 && evs[0]) console.log("log event shape:", JSON.stringify(shape(evs[0])).slice(0, 1500));
+    for (const e of evs) {
+      const msg = String(e.$metadata?.message ?? e.source?.message ?? (Array.isArray(e.source?.message) ? e.source.message.join(" ") : "") ?? "");
+      const m = msg.match(/\[cron\] (\S+) (\d+) ?(.*)$/s);
+      if (!m) continue;
+      total++;
+      const body = redact(m[3]).replace(/"requestId":"[^"]*"/g, '"requestId":"…"').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "<time>").slice(0, 160);
+      const k = `${m[1]} ${m[2]} ${body}`;
+      groups.set(k, (groups.get(k) ?? 0) + 1);
+    }
+    if (evs.length < 2000) break;
+    offset = evs[evs.length - 1]?.$metadata?.id;
+    if (!offset) break;
+  }
+  console.log(`== [cron] log lines, last ${HOURS} h: ${total}`);
+  const rows = [...groups.entries()].sort((a, b) => b[1] - a[1]);
+  for (const [k, n] of rows.slice(0, 60)) console.log(String(n).padStart(6), k);
+}
+
+await (MODE === "trials" ? trials() : MODE === "cron" ? cronLogs() : MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
