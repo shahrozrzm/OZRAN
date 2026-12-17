@@ -22,7 +22,8 @@ The platform is not declared bug-free. A passing CI run was not counted as verif
 | BUG-005 tab closed after signing | 3 real Devnet creations through the real wizard, on the production build (local server, local database) | All 3 scenarios behaved correctly | **Verified on Devnet with the production code, locally.** Not yet seen on the production Worker. |
 | BUG-008 shared in-flight promise | Controlled local test, old vs new production code; 24 production trials with Workers Logs | Old code shares one in-flight load across requests and the new code does not. The failure itself was **not reproduced** in either environment. | **Not verified** |
 | BUG-002 error 1102 | 7 days of Cloudflare Workers Logs (55,189 invocations), 15 days of GraphQL analytics, the official limits | Cause identified with data (below) | **OPEN**: owner decision |
-| BUG-019 (new, P4) | Found during the BUG-008 production trials | Two near-identical search requests each call Jupiter; the second is often rate-limited (502) | **OPEN** |
+| BUG-019 (new, P4) | Found during the BUG-008 production trials; fix checked in local workerd (§5) | Two near-identical search requests each call Jupiter; the second is often rate-limited (502). Fixed on the branch: the pair now makes one load | **FIXED, not deployed** |
+| BUG-006 (P4, test script) | Devnet executor evidence run (§5) | All checks pass; 12 transactions finalized | **FIXED, verified on Devnet** |
 
 ---
 
@@ -189,12 +190,76 @@ Other fetch hot spots:
   - Current usage is about 7,900 invocations and 544,000 CPU-ms per day, roughly 240 k requests and 16 M CPU-ms per month. Both are inside the Paid plan's included amounts, so the expected bill is the $5 minimum. This is an estimate from 7 days that include QA load.
 - **Code: a real, measurable contributor, not enough on its own.**
   - The every-minute cron runs the full Next.js handler and Prisma for two jobs, usually with little or nothing to do. It uses half of all CPU and suffers a quarter of all kills.
-  - Cron CPU could be cut a lot: run the jobs without the Next.js handler, skip runs with no due work, or run less often. That is a behaviour and design decision for the owner.
+  - A second measurement (§5) shows that even a warm every-minute run uses 20–46 ms (p10–p50), two to four times the limit; runs on a fresh isolate use 230–440 ms. Running the jobs without the Next.js handler, skipping runs with no due work, or running less often would cut the CPU, but none of them was shown to get under 10 ms, and running less often changes copy-trading behaviour. No cron change was made.
   - User requests cannot realistically be brought under 10 ms. The median is already 9 ms, 37.5 % are above 10 ms, and the earlier attempt (steps 3+4) was rolled back.
   - Code changes alone would reduce the kills, not remove them.
 - **Test traffic:** 74 % of the kills came from QA tools during this week's load tests. Real browser traffic saw 0.1 %.
 
 **Status:** BUG-002 stays **OPEN**. The cause is now characterised with complete logs; the decision belongs to the owner.
+
+## 5. Second pass (same day): remaining bugs
+
+Asked by the owner after the report above: "take the remaining tasks and bugs". Nothing was deployed. BUG-009 waits for
+the owner's secret.
+
+### BUG-019 — fixed on the branch, checked locally
+
+- **Fix:** see [BUG_REGISTER.md](BUG_REGISTER.md#bug-019--identical-upstream-requests-not-de-duplicated-after-the-bug-008-fix-p4).
+  A request that finds another request loading the same key waits for the value while the other request shows signs of
+  life. It never awaits the other request's promise, so BUG-008 stays fixed.
+- **The first version failed its own check.** In local workerd with a slow database, the second request waited out a
+  fixed 3 s, then loaded the key anyway: 8 queries instead of 4. It was replaced the same hour.
+- **Final version, local workerd:** the second request finished with the first (4.88 s), and the pair made 4 database
+  queries, the same as a single request. Same result in 3 of 3 runs.
+- **Not verified in production**, because that needs a deploy. After an approved deploy, the BUG-008 production trial
+  script in control mode should show no 502 on the second request.
+
+### BUG-006 — fixed and verified on Devnet
+
+- Run [50083086010](https://github.com/shahrozrzm/OZRAN/actions/runs/50083086010) ended with "EXECUTOR RUN OK".
+- The script now meets the pre-buy screens (0.6 SOL pool; it waits until the pool is 10 minutes old). The screens are unchanged.
+- All 12 transactions of the run were read back from Devnet: finalized, no error.
+
+### BUG-002 — what the background jobs do and cost
+
+Read-only Workers Logs analysis, `MODE=cron` (runs 50081219819, 50081648035, 50082104727, 50082667532).
+
+- **What runs every minute:**
+  - copy automation (configured on Devnet by the owner): 0 active automations in 8,088 runs, 1 in 943 runs, "off" in 490 runs (paused or not configured at the time); in 7 days it sent 2 Devnet trades and confirmed 2;
+  - webhook deliveries: 0 due in every run.
+- **Webhook job:** it logged in only 1,309 of about 9,500 every-minute runs. That is not a fault: the job was added on 2026-12-16 at 16:41 (5bb882d), and since then it has logged in every run.
+- **CPU per every-minute run** (successful runs, last 72 h):
+
+  | Jobs in the run | Runs | p10 | p25 | p50 | p75 | p90 |
+  |---|---|---|---|---|---|---|
+  | copy automation only (before 12-16 16:41) | 2,700 | 96 | 109 | 151 | 326 | 418 |
+  | copy automation + webhooks (since) | 1,313 | 20 | 24 | 46 | 229 | 437 |
+
+  The drop comes from the CPU work deployed on 12-16, not from the webhook job. The spread is two-humped: a warm isolate uses 20–50 ms, a fresh isolate 230–440 ms.
+- **Every five minutes** (price alerts, monitor, curves): p50 420 ms, p90 679 ms.
+- **Conclusion:** even the cheapest every-minute run is twice the Free plan's 10 ms. A code change can lower the cost but was not shown to get under the limit. No code change was made for BUG-002; it stays an owner decision.
+
+### Backup failures now raise an issue (BUG-009 follow-up)
+
+Five daily backup failures went unnoticed because GitHub emails a failed scheduled run only to the account that last
+changed its schedule. A failed scheduled backup now opens a "Database backup failed" issue (dc9e5d4), or comments on the
+open one. The issue holds only the run link. Scheduled workflows run from the default branch, so this takes effect with
+the next approved deploy.
+
+### Deploy candidate (not deployed)
+
+- Branch `claude/stability-fixes` = the live code d95e9cb plus four cherry-picked commits:
+  - BUG-019: two commits;
+  - BUG-006 script;
+  - backup alert.
+- Checks on that branch:
+  - TypeScript: clean;
+  - ESLint: clean;
+  - translation check: 0 problems;
+  - unit and integration tests, run as the deploy gate runs them (program binaries fetched for the LiteSVM tests): 679 passed, 1 skipped;
+  - OpenNext Cloudflare build: succeeds;
+  - local workerd check: above.
+- It contains no other code from `claude/live-qa` or this branch (no diagnostics, no steps 3+4).
 
 ---
 
@@ -205,16 +270,19 @@ Other fetch hot spots:
    - BUG-008: the old-vs-new mechanism locally, and 24 production trials read back from Workers Logs.
    - BUG-002: 7 days of complete Workers Logs, 15 days of analytics and the official limits.
    - BUG-009: the run history, and the restore-drill workflow (registered, not yet run).
+   - Second pass (§5): BUG-019 fix in local workerd; BUG-006 on Devnet; what the background jobs do and cost.
 2. **What succeeded or failed?**
    - BUG-005: all three scenarios succeeded.
    - BUG-008: the mechanism changed as intended, but the failure was not reproduced.
    - BUG-009: still failing (no secret).
    - BUG-002: cause characterised.
-   - New BUG-019 found.
+   - New BUG-019 found, then fixed on the branch (local check passed; the first version failed its check and was replaced).
+   - BUG-006: fixed and verified on Devnet.
 3. **What remains unverified?**
    - BUG-009: any backup or restore.
    - BUG-005: on the production Worker and its cron, and with a real Phantom extension.
    - BUG-008: in any environment.
+   - BUG-019: in production (not deployed).
    - BUG-002: the exact Cloudflare enforcement algorithm (only its documented behaviour), and whether a cron rewrite would reduce user-facing kills (cron and user requests may run in different isolates).
 4. **Is the Paid plan really necessary?**
    - For a small invited group with light use: **not strictly**. Real browser traffic saw 0.1 % 1102 errors last week.
@@ -229,7 +297,7 @@ Other fetch hot spots:
    - 1102 bursts and missed background-job runs (P1, BUG-002).
    - BUG-005 recovery not yet exercised by the production cron.
    - BUG-008 unverified.
-   - BUG-019 (upstream 429s on near-simultaneous searches).
+   - BUG-019: fixed on the branch, still live in production until an approved deploy.
    - The platform is not declared bug-free.
 
 ## Files and runs

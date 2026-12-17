@@ -20,7 +20,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | ID | Sev. | Title | Status |
 |---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause characterised with 7 days of logs (STABILITY_VALIDATION_REPORT §4); owner decision |
-| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | OPEN: owner action; restore drill ready |
+| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | OPEN: owner action; restore drill ready; failure alert added (dc9e5d4; deploy candidate `claude/stability-fixes`, not deployed) |
 | BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); verified on Devnet with the production code locally, not yet on the production Worker |
 | BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); **not verified** (failure not reproduced locally or in production) |
 | BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED (7a6bc01), deployed (d95e9cb) |
@@ -32,8 +32,8 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED (6b053a3), deployed (d95e9cb) |
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
-| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | OPEN (side effect of the BUG-008 fix) |
-| BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | OPEN (test script only) |
+| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | FIXED (61954ff, ca881a1; deploy candidate `claude/stability-fixes`); local workerd check passed; **not deployed** |
+| BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 
@@ -340,12 +340,39 @@ back earlier today), the diagnostics workflow and scripts, and the docs.
 - **User impact:** a search, or a cold market list, can show "provider unavailable" during a burst. Stale values and the
   shared edge cache cover most market lists, so it shows mostly on search with a new query.
 - **Security / financial impact:** none (public read-only data).
-- **Proposed fix:** owner decision. Options: a short client-side debounce for search, or one retry on a provider 429.
-  Re-introducing cross-request sharing would bring BUG-008 back.
-- **Status:** OPEN.
+- **Fix (61954ff, then ca881a1):** on Workers, a request that finds another request already loading the same key waits
+  for that value to arrive in the shared in-memory store, checking with its own timers. It never awaits the other
+  request's promise, so BUG-008 cannot come back. The loading request marks itself alive every 100 ms with its own timer;
+  a cancelled or killed request's timers stop, so the waiting request gives up after 400 ms without a sign of life and
+  loads the key itself. It also loads it itself when the other call fails, or after 12 s. Node is unchanged.
+- **First version rejected by its own check:** 61954ff waited at most 3 s from the other call's start. A local workerd run
+  with a slow database showed the second request waiting out the 3 s and then loading the key anyway (8 queries instead
+  of 4, and 1.5 s slower). ca881a1 replaced the fixed limit with the sign-of-life rule above.
+- **Regression tests:** `tests/unit/cache.test.ts`, 6 BUG-019 tests; 4 fail on the d95e9cb code.
+- **Local workerd check** (production code d95e9cb + the fix, `/api/platform/stats`, database replies delayed 1.2 s,
+  second request 1.5 s after the first; database queries counted at a proxy):
+
+  | Build | Second request ends at | Database queries for the pair |
+  |---|---|---|
+  | d95e9cb (live) | 6.37 s, its own load | not counted (own load) |
+  | + 61954ff (first version) | 7.88 s | 8 (two loads) |
+  | + ca881a1 (final) | 4.88 s, with the first | **4 (one load)**, in 3 of 3 runs |
+
+- **Not verified:** in production (needs a deploy, owner approval). The cancelled-request path is covered by unit tests
+  only: the local runtime does not cancel a request when its client disconnects.
+- **Status:** FIXED, not deployed. Deploy candidate: branch `claude/stability-fixes` (the live code d95e9cb plus these
+  commits, cherry-picked with `-x`).
 
 ## BUG-006 — evidence script below the safety screen (P4)
-Unchanged: see BUG_TRACKER. Test script only.
+- **Cause:** `scripts/vault-executor-devnet-live.ts` seeded a 0.3 SOL pool and bought 4 s after the pool opened. The
+  Devnet pre-buy screen needs 0.5 SOL and a pool at least 10 minutes old, so the buy was correctly skipped.
+- **Fix (51d2684):** the script seeds 0.6 SOL, checks the pool against `SCREEN_DEFAULTS` and waits until the pool is old
+  enough. The screens are unchanged.
+- **Evidence:** run [50083086010](https://github.com/shahrozrzm/OZRAN/actions/runs/50083086010), "EXECUTOR RUN OK", no
+  FAIL line. The run waited 625 s, then covered: copy of the buy, replay refused, copy of the sell, position closed, pause
+  stops the automation, the revoked executor is refused, and withdrawal. All 12 transactions of the run were read back
+  from Devnet: finalized, no error. Throwaway CI database; executor and leader keys made in the run and discarded.
+- **Status:** FIXED, verified on Devnet.
 
 ## Observations (not defects, no change made)
 

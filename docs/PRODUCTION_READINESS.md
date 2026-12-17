@@ -53,7 +53,7 @@ None of these are in scope here, and Mainnet stays disabled.
 | Deploy pipeline | Push to `claude/ozran-build` → Cloudflare deploy + Firefox/WebKit matrix; last 4 deploys succeeded | `gh run list` |
 | Diagnostics | `production-diagnostics.yml`: deployments list + tail summary per version | 7a14d99 |
 | Uptime monitor | Running (last run success 08:39) | `gh run list` |
-| Alerting on failed workflows | **Missing**: backup failures went unnoticed for 5 days | BUG-009 root cause |
+| Alerting on failed workflows | **Missing in production**: backup failures went unnoticed for 5 days. A failed scheduled backup now opens a GitHub issue (dc9e5d4; deploy candidate `claude/stability-fixes`; scheduled workflows use the default branch, so it takes effect with the next approved deploy) | BUG-009 root cause |
 | Emergency switches | Present (admin), audit-logged; alert failure now logged (BUG-016) | code |
 | Mainnet | Disabled (`mainnetEnabled: false`), automation refuses Mainnet in code | code, `/api/health` |
 
