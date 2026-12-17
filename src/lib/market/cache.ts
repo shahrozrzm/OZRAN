@@ -40,19 +40,27 @@ export function __setInflightScope(fn: (() => object | null | undefined) | null)
  * Waiting for another request's call (BUG-019). Without any sharing, two requests for the same uncached key a few
  * milliseconds apart each call the provider, and the second is often rate-limited (Jupiter 429, shown as a 502). So on
  * Workers a request that finds another request already loading the key waits for that value to arrive in `store`,
- * checking with its own timers: it never awaits the other request's promise (BUG-008). If the other call fails, is
- * cancelled, or has not finished within WAIT_MS of its start, the request loads the key itself.
+ * checking with its own timers: it never awaits the other request's promise (BUG-008).
+ * While it loads, the loading request marks itself alive every ALIVE_MS with its own timer. A cancelled or killed
+ * request's timers stop, so a waiting request gives up after DEAD_AFTER_MS without a sign of life and loads the key
+ * itself; it also does so when the other call fails, or after MAX_WAIT_MS (above the providers' 10 s fetch timeout).
  */
-type Loading = { scope: object; since: number };
+type Loading = { scope: object; since: number; alive: number };
 const loading = new Map<string, Loading>();
-const WAIT_MS = 3000, POLL_MS = 25;
+const POLL_MS = 25, ALIVE_MS = 100, DEAD_AFTER_MS = 400, MAX_WAIT_MS = 12_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const live = (l: Loading, now = Date.now()) => now - l.alive <= DEAD_AFTER_MS && now - l.since < MAX_WAIT_MS;
+let heartbeatTimer: (fn: () => void, ms: number) => unknown = (fn, ms) => setTimeout(fn, ms);
+/** Tests: stand in for the loading request's own timer (a no-op timer = a request that was cancelled). */
+export function __setHeartbeatTimer(fn: ((fn: () => void, ms: number) => unknown) | null) {
+  heartbeatTimer = fn ?? ((f, ms) => setTimeout(f, ms));
+}
 async function waitForOther(key: string, other: Loading): Promise<Entry | null> {
   for (;;) {
     await sleep(POLL_MS);
     const e = store.get(key);
     if (e && e.expires > Date.now()) return e;
-    if (loading.get(key) !== other || Date.now() - other.since >= WAIT_MS) return null;
+    if (loading.get(key) !== other || !live(other)) return null;
   }
 }
 const STALE_KEEP_SEC = 24 * 3600;
@@ -88,13 +96,17 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
     try {
       if (scope) {
         const other = loading.get(key);
-        if (other && other.scope !== scope && Date.now() - other.since < WAIT_MS) {
+        if (other && other.scope !== scope && live(other)) {
           const e = await waitForOther(key, other);
           if (e) return e.value as T;
           hit = store.get(key) ?? hit;
         }
-        loading.set(key, (mine = { scope, since: Date.now() }));
-        if (loading.size > 500) for (const [k, l] of loading) if (Date.now() - l.since >= WAIT_MS) loading.delete(k);
+        const now = Date.now();
+        loading.set(key, (mine = { scope, since: now, alive: now }));
+        const me = mine;
+        const beat = () => { if (loading.get(key) === me) { me.alive = Date.now(); heartbeatTimer(beat, ALIVE_MS); } };
+        heartbeatTimer(beat, ALIVE_MS);
+        if (loading.size > 500) for (const [k, l] of loading) if (!live(l, now)) loading.delete(k);
       }
       if (opts.shared) {
         const e = await edgeGet(key);

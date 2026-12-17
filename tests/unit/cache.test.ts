@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { __clearCache, __setInflightScope, cached, sharedCached } from "@/lib/market/cache";
+import { __clearCache, __setHeartbeatTimer, __setInflightScope, cached, sharedCached } from "@/lib/market/cache";
 
 /** A stand-in for Cloudflare's caches.default: a Map of URL -> body. */
 function fakeEdge() {
@@ -12,7 +12,7 @@ function fakeEdge() {
   return m;
 }
 
-afterEach(() => { __clearCache(); __setInflightScope(null); delete (globalThis as { caches?: unknown }).caches; vi.useRealTimers(); });
+afterEach(() => { __clearCache(); __setInflightScope(null); __setHeartbeatTimer(null); delete (globalThis as { caches?: unknown }).caches; vi.useRealTimers(); });
 
 describe("market cache", () => {
   it("de-duplicates and serves the local value within the TTL", async () => {
@@ -127,33 +127,72 @@ describe("market cache: a request waits for another request's call instead of re
     expect(fnB).not.toHaveBeenCalled();
   });
 
-  it("if the first request never finishes (cancelled), the second loads the key itself within the wait limit", async () => {
+  it("a slow first request that is still running is waited for, however long it takes (one provider call)", async () => {
     vi.useFakeTimers();
     const reqA = {}, reqB = {};
     let current: object = reqA;
     __setInflightScope(() => current);
-    void cached("w2", 1000, () => new Promise<number>(() => {}), { staleOnError: false }); // never settles
+    const a = pending<number>();
+    const pa = cached("w2", 1000, () => a.promise, { staleOnError: false });
     current = reqB;
     const fnB = vi.fn(async () => 7);
     const pb = cached("w2", 1000, fnB, { staleOnError: false });
-    await vi.advanceTimersByTimeAsync(2900);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fnB).not.toHaveBeenCalled();
+    a.resolve(3);
+    await vi.advanceTimersByTimeAsync(50);
+    await expect(pa).resolves.toBe(3);
+    await expect(pb).resolves.toBe(3);
+    expect(fnB).not.toHaveBeenCalled();
+  });
+
+  it("if the first request was cancelled (its timers stopped), the second loads the key itself within 0.5 s", async () => {
+    vi.useFakeTimers();
+    const reqA = {}, reqB = {};
+    let current: object = reqA;
+    __setInflightScope(() => current);
+    __setHeartbeatTimer(() => undefined); // request A's own timers never fire again
+    void cached("w3", 1000, () => new Promise<number>(() => {}), { staleOnError: false }); // never settles
+    __setHeartbeatTimer(null);
+    current = reqB;
+    const fnB = vi.fn(async () => 7);
+    const pb = cached("w3", 1000, fnB, { staleOnError: false });
+    await vi.advanceTimersByTimeAsync(300);
     expect(fnB).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(200);
     await expect(pb).resolves.toBe(7);
     expect(fnB).toHaveBeenCalledTimes(1);
   });
 
-  it("a request does not wait for a call that started longer ago than the wait limit", async () => {
+  it("a request does not wait at all for a call whose request is already gone", async () => {
     vi.useFakeTimers();
     const reqA = {}, reqB = {};
     let current: object = reqA;
     __setInflightScope(() => current);
-    void cached("w3", 1000, () => new Promise<number>(() => {}), { staleOnError: false });
-    await vi.advanceTimersByTimeAsync(3500);
+    __setHeartbeatTimer(() => undefined);
+    void cached("w6", 1000, () => new Promise<number>(() => {}), { staleOnError: false });
+    __setHeartbeatTimer(null);
+    await vi.advanceTimersByTimeAsync(1000);
     current = reqB;
     const fnB = vi.fn(async () => 4);
-    await expect(cached("w3", 1000, fnB, { staleOnError: false })).resolves.toBe(4);
-    expect(fnB).toHaveBeenCalledTimes(1);
+    const pb = cached("w6", 1000, fnB, { staleOnError: false });
+    expect(fnB).toHaveBeenCalledTimes(1); // no wait: called at once
+    await expect(pb).resolves.toBe(4);
+  });
+
+  it("a request stops waiting after 12 s even if the first request is still running", async () => {
+    vi.useFakeTimers();
+    const reqA = {}, reqB = {};
+    let current: object = reqA;
+    __setInflightScope(() => current);
+    void cached("w7", 1000, () => new Promise<number>(() => {}), { staleOnError: false });
+    current = reqB;
+    const fnB = vi.fn(async () => 5);
+    const pb = cached("w7", 1000, fnB, { staleOnError: false });
+    await vi.advanceTimersByTimeAsync(11_900);
+    expect(fnB).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(200);
+    await expect(pb).resolves.toBe(5);
   });
 
   it("if the first request's call fails, the second request calls the provider itself", async () => {
