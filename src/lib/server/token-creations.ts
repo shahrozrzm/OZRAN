@@ -6,6 +6,8 @@ import { serverEnv } from "@/lib/env";
 import { verifyTokenCreation } from "@/lib/solana/verify-token";
 import type { TokenCreation } from "@/generated/prisma/client";
 import { emitEvent } from "./webhooks";
+import { rpc } from "./rpc";
+import type { NetworkId } from "@/lib/env";
 
 export function metadataUri(metadataId: string) {
   return `${serverEnv().appUrl.replace(/\/$/, "")}/api/tokens/metadata/${metadataId}`;
@@ -103,3 +105,82 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
   return updated;
 }
 
+/**
+ * BUG-005: recovery for creations whose page was closed after the wallet sent the transaction. Runs with the monitor
+ * job (every 5 minutes); each run handles at most `batch` creations, oldest first.
+ *
+ * - SUBMITTED: re-checked with `finalizeCreation` (confirmed, failed, or expired after 5 minutes not found).
+ * - PREPARED with a mint (the mint is sent at prepare): the mint's transaction is looked up on chain. If one exists,
+ *   the creation is claimed for it exactly as the submit route does, then `finalizeCreation` verifies it on chain.
+ *   A transaction lands within a few minutes of prepare or never (its blockhash expires), so only creations between
+ *   `minAgeMs` and `preparedMaxAgeMs` old are looked at; older ones stay PREPARED as before.
+ *
+ * Nothing is recorded without the same on-chain verification as the submit route. A failure of one creation is
+ * logged and counted, and never stops the others.
+ */
+export const RECONCILE = { minAgeMs: 2 * 60_000, preparedMaxAgeMs: 30 * 60_000, submittedMaxAgeMs: 24 * 3_600_000, batch: 5 } as const;
+
+export async function reconcileCreations(now = Date.now()) {
+  const report = { checked: 0, claimed: 0, confirmed: 0, failed: 0, expired: 0, errors: 0 };
+  const count = (status: string) => {
+    if (status === "CONFIRMED") report.confirmed++;
+    else if (status === "FAILED") report.failed++;
+    else if (status === "EXPIRED") report.expired++;
+  };
+  const minAge = new Date(now - RECONCILE.minAgeMs);
+  // One query for both kinds: the job runs every 5 minutes and usually finds nothing, so its fixed cost stays small.
+  const due = await db.tokenCreation.findMany({
+    where: { OR: [
+      { status: "SUBMITTED", updatedAt: { lt: minAge, gte: new Date(now - RECONCILE.submittedMaxAgeMs) } },
+      { status: "PREPARED", mint: { not: null }, createdAt: { lt: minAge, gte: new Date(now - RECONCILE.preparedMaxAgeMs) } },
+    ] },
+    orderBy: { createdAt: "asc" },
+    take: RECONCILE.batch,
+  });
+  for (const c of due) {
+    report.checked++;
+    try {
+      if (c.status === "SUBMITTED") {
+        count((await finalizeCreation(c)).status);
+        continue;
+      }
+      const signature = await findMintCreationSignature(c.network, c.mint!);
+      if (!signature) continue;
+      // Same claim as the submit route: only a creation still PREPARED for this mint; a submit that got there first wins.
+      const claimed = await db.tokenCreation.updateMany({ where: { id: c.id, status: "PREPARED", mint: c.mint }, data: { status: "SUBMITTED", signature } });
+      if (claimed.count === 0) continue;
+      report.claimed++;
+      count((await finalizeCreation(await db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } }))).status);
+    } catch (e) {
+      report.errors++;
+      console.error("[token-reconcile] recovery failed", c.id, e);
+    }
+  }
+  return report;
+}
+
+/**
+ * The transaction that created `mint`, or null if the chain shows none. The mint keypair is made in the browser for
+ * one creation and signs only its creation transaction, and the account cannot exist before it, so the oldest
+ * signature for the address is that transaction (the oldest successful one if an attempt failed first).
+ */
+export async function findMintCreationSignature(network: NetworkId, mint: string): Promise<string | null> {
+  type Sig = { signature: string; err: unknown };
+  const all: Sig[] = [];
+  let before: string | undefined;
+  let complete = false;
+  for (let page = 0; page < 3 && !complete; page++) {
+    const sigs = await rpc<Sig[]>(network, "getSignaturesForAddress", [mint, { limit: 1000, commitment: "confirmed", ...(before ? { before } : {}) }]);
+    all.push(...sigs);
+    complete = sigs.length < 1000;
+    if (!complete) before = sigs[sigs.length - 1].signature;
+  }
+  // Not seen back to the first transaction: no guess. The user can still submit from the page.
+  if (!complete) {
+    console.warn("[token-reconcile] mint history too long to find its creation", network, mint);
+    return null;
+  }
+  // Newest first: walk from the end.
+  for (let i = all.length - 1; i >= 0; i--) if (!all[i].err) return all[i].signature;
+  return all.length ? all[all.length - 1].signature : null;
+}
