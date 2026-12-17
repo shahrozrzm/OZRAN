@@ -121,6 +121,14 @@ export async function run({ cf, gql, tele, errs, ACC, NAME, now, H, HOURS }) {
   console.log(`\n== 3g. successful fetch invocations above a CPU limit: >10 ms ${pct(over(10), okFetch.length)}, >30 ms ${pct(over(30), okFetch.length)}, >100 ms ${pct(over(100), okFetch.length)}, >1000 ms ${pct(over(1000), okFetch.length)}, >30000 ms ${pct(over(30000), okFetch.length)}; max ${Math.max(...okFetch.map((x) => x.cpu))} ms`);
   const totalCpu = inv.reduce((s, x) => s + x.cpu, 0), excess = inv.reduce((s, x) => s + Math.max(0, x.cpu - 10), 0), big = inv.filter((x) => x.cpu > 100);
   console.log(`total CPU ${totalCpu} ms over ${inv.length} invocations (mean ${(totalCpu / inv.length).toFixed(1)} ms); CPU above 10 ms per invocation: ${pct(excess, totalCpu)} of all CPU; invocations > 100 ms (mostly fresh isolates): ${big.length} (${pct(big.length, inv.length)}) using ${pct(big.reduce((s, x) => s + x.cpu, 0), totalCpu)} of all CPU`);
+  // 3h. where the CPU goes
+  const sumBy = (f) => { const m = {}; for (const x of inv) { const k = f(x); (m[k] ??= { n: 0, cpu: 0, killed: 0 }); m[k].n++; m[k].cpu += x.cpu; if (killed(x)) m[k].killed++; } return Object.entries(m).sort((a, b) => b[1].cpu - a[1].cpu); };
+  console.log("\n== 3h. CPU by invocation type: type n cpu_ms share killed");
+  for (const [k, m] of sumBy((x) => (x.type === "scheduled" ? `cron ${x.cron}` : "fetch"))) console.log(`${k.padEnd(16)} ${String(m.n).padStart(6)} ${String(m.cpu).padStart(9)} ${pct(m.cpu, totalCpu).padStart(6)} ${m.killed}`);
+  console.log("top 12 routes by total CPU: route n cpu_ms share");
+  for (const [k, m] of sumBy((x) => x.route).slice(0, 12)) console.log(`${k.slice(0, 50).padEnd(50)} ${String(m.n).padStart(6)} ${String(m.cpu).padStart(9)} ${pct(m.cpu, totalCpu).padStart(6)}`);
+  const organic = fetches.filter((x) => x.ua === "browser" || x.ua === "verified bot" || x.ua === "other bot/monitor");
+  console.log(`fetch from real browsers and bots only: ${organic.length}, killed ${organic.filter(killed).length} (${pct(organic.filter(killed).length, organic.length)}); fetch from test tools (headless, scripts, curl, other): ${fetches.length - organic.length}, killed ${fetches.filter(killed).length - organic.filter(killed).length}`);
   const perDay = inv.length / Math.max(1 / 24, (inv[inv.length - 1].t - inv[0].t) / (24 * H));
   console.log(`invocations per day in this window: ${perDay.toFixed(0)}; CPU ms per day: ${(totalCpu / Math.max(1 / 24, (inv[inv.length - 1].t - inv[0].t) / (24 * H))).toFixed(0)} (Paid plan includes 10 M requests and 30 M CPU ms per month)`);
 }
