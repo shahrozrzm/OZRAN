@@ -13,7 +13,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-006 | Low (test) | Evidence CI | `devnet-evidence` executor mode seeds a 0.3 SOL pool; the 0.5 SOL liquidity screen correctly skips the buy | FIXED (51d2684), verified on Devnet (run 50083086010); see BUG_REGISTER |
 | BUG-007 | Low | i18n | Key `curves.create.fees` missing in all 6 locales; the curve wizard shows the raw key (also `common.description`) | FIXED (1f3646c), deployed 2026-12-17 (d95e9cb) |
 | BUG-008 | Medium (side effect of BUG-002) | Server cache | When a request is killed for CPU, other requests waiting on its shared in-flight promise fail with HTTP 500 | FIXED (89b9490), deployed 2026-12-17 (d95e9cb) — not verified in production |
-| BUG-009 | P1 (operations) | Backups | Daily encrypted database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set (5 of 5 runs) | OPEN — owner action; script verified by a local restore drill |
+| BUG-009 | P1 (operations) | Backups | Daily encrypted database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set (5 of 5 runs) | PARTLY FIXED: secret set; comparison-order bug fixed (fefa442 / 27d920d); first backup and restore drill passed 2026-12-17; the scheduled run needs 27d920d deployed |
 | BUG-010 | P3 | Launchpad auth | RESTRICTED accounts could still edit, submit, launch and attach sales to projects | FIXED (7a6bc01), deployed 2026-12-17 (d95e9cb) |
 | BUG-011 | P3 | Finance | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED (6e23180), deployed 2026-12-17 (d95e9cb) |
 | BUG-013 | P4 | Web push | A failed VAPID key import stayed cached for the life of the instance | FIXED (730b466), deployed 2026-12-17 (d95e9cb) |

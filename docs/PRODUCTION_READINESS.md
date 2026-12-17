@@ -10,7 +10,7 @@ in d95e9cb, the stability fixes deployed 15:53 UTC and the 429 retry deployed 16
 
 | Blocker | Severity | Who can clear it |
 |---|---|---|
-| No database backup has ever completed (BUG-009) | P1 | Owner: set `BACKUP_PASSPHRASE`, run the workflow once |
+| Daily database backup not yet working from the default branch (BUG-009). A first backup and restore drill passed on 2026-12-17 from the fix branch | P1 | Owner: approve deploying 27d920d (backup script only) |
 | Error 1102 bursts under sustained load on the Workers Free plan (BUG-002) | P1 | Owner decision (paid plan) or more CPU work verified with a 50/50 deployment |
 | Paid token creation can go unrecorded if the tab closes (BUG-005) | P2 | Fix deployed (d95e9cb); needs one real Devnet creation with the page closed (owner) |
 | BUG-008 fix deployed but not verified in production (no killed market request seen since) | P2 | Production evidence over time |
@@ -25,7 +25,7 @@ in d95e9cb, the stability fixes deployed 15:53 UTC and the 429 retry deployed 16
 
 ### Path to DEVNET BETA CANDIDATE
 
-1. BUG-009: backup secret set, one successful run, artifact downloaded and its restore checked.
+1. BUG-009: ~~backup secret set, one successful run, artifact downloaded and its restore checked~~. Done 2026-12-17. Left: deploy 27d920d so the scheduled run uses the fixed script.
 2. ~~Deploy the audit fixes~~ — done 2026-12-17 (d95e9cb); production protocol run twice, two tail runs, no error logs.
 3. BUG-005: one Devnet creation with the page closed right after signing, recorded by the monitor job within about
    10 minutes (fix deployed; this check needs a real wallet, so the owner runs it).
@@ -46,9 +46,9 @@ None of these are in scope here, and Mainnet stays disabled.
 
 | Item | State | Evidence |
 |---|---|---|
-| Backups | **Not working**: 5 of 5 scheduled runs failed, secret missing | BUG-009 |
+| Backups | **One backup, by hand:** run 50170182813 on 2026-12-17 (64 tables, 711 rows, encrypted). The scheduled run still has the old script | BUG-009 |
 | Backup script | Works: local drill dump → restore → identical tables/rows/migration → encrypt → decrypt | REGRESSION_TEST_REPORT |
-| Restore drill on production data | Not done (not allowed without approval, and no backup exists) | — |
+| Restore drill on production data | **Passed:** run 50170345638, the backup decrypted and restored in a scratch database without contacting production. A wrong passphrase was refused | BUG-009 |
 | Rollback | **Exercised today**: 80c24d5 → 8942f77 with owner approval; pushed 09:44:51, live 09:50:40 (~6 min), startup back to 24 ms | BUG_TRACKER |
 | Deploy pipeline | Push to `claude/ozran-build` → Cloudflare deploy + Firefox/WebKit matrix; last 4 deploys succeeded | `gh run list` |
 | Diagnostics | `production-diagnostics.yml`: deployments list + tail summary per version | 7a14d99 |
@@ -59,7 +59,7 @@ None of these are in scope here, and Mainnet stays disabled.
 
 ## Owner decisions needed
 
-1. Set `BACKUP_PASSPHRASE` (GitHub → Settings → Secrets and variables → Actions), then run "Database backup" once.
+1. ~~Set `BACKUP_PASSPHRASE`~~. Done 2026-12-17; the first backup and the restore drill passed. Next: approve deploying 27d920d (the backup script fix) to the default branch.
 2. ~~Approve the BUG-005 + BUG-015 fix~~ — approved and done on the branch (c9292b3, 6b053a3; BUG-017 and BUG-018
    found and fixed with it).
 3. Approve deploying the audit fixes on `claude/live-qa` to production (with the usual verification and rollback).

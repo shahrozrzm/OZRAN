@@ -18,7 +18,7 @@ The platform is not declared bug-free. A passing CI run was not counted as verif
 
 | Item | What was tested | Result | Status |
 |---|---|---|---|
-| BUG-009 backup | Daily backup runs; access to set the secret | The backup has failed every day: `BACKUP_PASSPHRASE` is not set. This session cannot set secrets (the network proxy blocks the GitHub Actions secrets API). A restore-drill workflow is ready. | **OPEN: owner action** |
+| BUG-009 backup | Daily backup runs; access to set the secret | The backup failed every day because `BACKUP_PASSPHRASE` was not set. The owner set it later the same day. The first run then exposed a second bug (a comparison-order error), which was fixed. The first backup and the restore drill passed (runs 50170182813 and 50170345638). | **Partly fixed:** the scheduled run needs 27d920d deployed |
 | BUG-005 tab closed after signing | 3 real Devnet creations through the real wizard, on the production build (local server, local database) | All 3 scenarios behaved correctly | **Verified on Devnet with the production code, locally.** Not yet seen on the production Worker. |
 | BUG-008 shared in-flight promise | Controlled local test, old vs new production code; 24 production trials with Workers Logs | Old code shares one in-flight load across requests and the new code does not. The failure itself was **not reproduced** in either environment. | **Not verified** |
 | BUG-002 error 1102 | 7 days of Cloudflare Workers Logs (55,189 invocations), 15 days of GraphQL analytics, the official limits | Cause identified with data (below) | **OPEN**: owner decision |
@@ -287,17 +287,17 @@ the next approved deploy.
    - BUG-005: three Devnet creations with real transactions through the real wizard on the production code, locally; recovery, receipts and My Tokens were checked.
    - BUG-008: the old-vs-new mechanism locally, and 24 production trials read back from Workers Logs.
    - BUG-002: 7 days of complete Workers Logs, 15 days of analytics and the official limits.
-   - BUG-009: the run history, and the restore-drill workflow (registered, not yet run).
+   - BUG-009: the run history, then (after the owner set the secret) a real backup and a restore drill.
    - Second pass (§5): BUG-019 fix in local workerd; BUG-006 on Devnet; what the background jobs do and cost.
 2. **What succeeded or failed?**
    - BUG-005: all three scenarios succeeded.
    - BUG-008: the mechanism changed as intended, but the failure was not reproduced.
-   - BUG-009: still failing (no secret).
+   - BUG-009: after the secret was set, the first run failed on a comparison-order bug. It was fixed, and then the backup and the restore drill passed.
    - BUG-002: cause characterised.
    - New BUG-019 found, then fixed on the branch (local check passed; the first version failed its check and was replaced).
    - BUG-006: fixed and verified on Devnet.
 3. **What remains unverified?**
-   - BUG-009: any backup or restore.
+   - BUG-009: the scheduled nightly run, until 27d920d is deployed.
    - BUG-005: on the production Worker and its cron, and with a real Phantom extension.
    - BUG-008: in any environment.
    - BUG-019: a full fix. The retry lowered the production error rate (3/96 vs 9/72), but 3 of 4 retries still failed.
@@ -308,10 +308,10 @@ the next approved deploy.
    - The Paid plan would remove the CPU kills completely at the current volume for about $5 a month. A cron rewrite would reduce them but not remove them.
    - **Recommendation:** upgrade before inviting testers, or accept and document the measured error rate. Purchase decision is the owner's.
 5. **Is the version ready for a limited test group?**
-   - **Not yet.** BUG-009 must be cleared first: there is no backup of production data at all.
+   - **Not yet.** BUG-009 must be finished first: a verified backup now exists (2026-12-17), but the daily scheduled backup does not work until 27d920d is deployed.
    - After that, it can go to a limited **Devnet** test group if the owner either upgrades the plan or accepts the measured BUG-002 error rate.
 6. **What risks remain?**
-   - No backup (P1).
+   - No working daily backup until 27d920d is deployed (P1); one verified manual backup exists.
    - 1102 bursts and missed background-job runs (P1, BUG-002).
    - BUG-005 recovery not yet exercised by the production cron.
    - BUG-008 unverified.
