@@ -169,6 +169,22 @@ billed the same way on Cloudflare. Production effect must be measured after an a
   yet compared). Prerendered pages now cost ~0–1 ms. Remaining risk: API routes and dynamic pages still run Next.js;
   an isolate that serves mostly fast pages starts Next.js cold on its first API request (seen as single 255–600 ms
   outliers). **Status: improved, not declared fixed** — needs longer monitoring under real traffic.
+- **Dynamic pages measured live (run 50001390435, curve/token pages + their APIs):** curve page p50 56 ms (max 301),
+  token page p50 53 ms (max 539), curve API p50 25 ms, `/api/me` 9 ms, RPC proxy 1 ms. No 1102 in that run either.
+- **Step 3 (branch `claude/live-qa`, NOT deployed), page shells:** seven pages under a dynamic segment render nothing
+  from their parameter on the server (curve, creator profile, project, market token, token manager, vault, receipt):
+  they hand it to a client component that loads the data in the browser. Each is now prerendered once per locale with
+  a placeholder (`src/lib/page-shell.ts`); the Worker serves that HTML with the placeholder replaced by the real value,
+  only for plain values (`[A-Za-z0-9_-]{1,96}`), never for a static route beside the page (from the build's route
+  manifest) or a value the page handles itself (`/app/tokens/create|new` redirect, listed once in `SHELL_RESERVED`).
+  Headers are the app's dynamic-page headers (`no-store`, no ETag) as before.
+  - Side effect in Next.js: with `generateStaticParams`, other values of these segments render on demand with ISR
+    headers (`s-maxage`, ETag) instead of `no-store`; output is the same (OpenNext's static-assets cache is read-only).
+  - Checks: the visible page in Chromium is identical to the Next.js render for all seven pages (6 locales), no
+    hydration errors, client navigation away and back works; the HTML differs only in Next's internal segment hints
+    (`"h":512` prerendered vs `160` on demand) and RSC row numbers. 426/426 static pages still byte-identical;
+    redirects for `/app/tokens/create|new` kept. Unit test `tests/unit/edge-fast-pages.test.ts`.
+  - Local CPU (process): curve page 89.5 → 27.0 ms (min of 3).
 
 ## BUG-005 — token created on chain but not recorded when the tab closes
 - **Reproduce:** Token Creator → sign in the wallet → close the tab before the page shows "created".

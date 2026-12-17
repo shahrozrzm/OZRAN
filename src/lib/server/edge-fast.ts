@@ -22,6 +22,7 @@ import { checkSameOrigin } from "./origin";
 import { rateLimit } from "./rate-limit-memory";
 import { RPC_LIMITS, forwardRpc, rpcMethods } from "./rpc-proxy";
 import { REQUEST_ID_HEADER, requestIdFor } from "@/lib/request-id";
+import { SHELL_PARAM, SHELL_PARAM_VALUE, SHELL_RESERVED } from "@/lib/page-shell";
 import { securityHeaders } from "@/lib/security-headers";
 
 export type FastResult =
@@ -100,8 +101,11 @@ export async function fastRpc(request: Request, url: URL, appUrl: string, reques
   }
 }
 
-/** One prerendered page, as written by scripts/cf-pages-fastpath.mjs. */
-export type PageEntry = { a: string; e: string; l: string; r: string; h: Record<string, string> };
+/**
+ * One prerendered page, as written by scripts/cf-pages-fastpath.mjs. A page shell (src/lib/page-shell.ts) has
+ * `s: 1` and, in `x`, the static route names beside it that must not be answered from the shell.
+ */
+export type PageEntry = { a: string; e: string; l: string; r: string; h: Record<string, string>; s?: 1; x?: string[] };
 type Assets = { fetch(request: Request): Promise<Response> };
 
 /** Mirrors src/i18n/routing.ts (locale order is the order next-intl lists the alternates in). */
@@ -112,6 +116,9 @@ const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 /** What OpenNext's cache interceptor sends for an SSG page (never revalidated). */
 const SSG_CACHE_CONTROL = "s-maxage=31536000, stale-while-revalidate=2592000";
 const VARY = "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url";
+/** What the app sends for a dynamically rendered page. */
+const DYNAMIC_CACHE_CONTROL = "private, no-cache, no-store, max-age=0, must-revalidate";
+const DYNAMIC_VARY = "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch";
 /** Headers of client-side navigations and prefetches: those want the RSC payload, not the HTML document. */
 const NEXT_ROUTER_HEADERS = ["rsc", "next-router-prefetch", "next-router-state-tree", "next-router-segment-prefetch", "next-url"];
 
@@ -138,17 +145,35 @@ function alternateLinks(origin: string, rest: string) {
  * - English URLs (no prefix) unless the visitor's locale cookie is already "en": otherwise the middleware may
  *   redirect by cookie or Accept-Language;
  * - pages that are not prerendered, or a missing asset.
+ * Page shells: a path whose last segment is a parameter of a shell page gets the shell's HTML with SHELL_PARAM
+ * replaced by that segment, if the segment is a plain value (SHELL_PARAM_VALUE) and not a static route beside it.
+ * The page is dynamic in the app, so the response has the app's dynamic-page headers (no-store, no ETag).
  */
 export async function fastPage(request: Request, url: URL, pages: Record<string, PageEntry>, assets: Assets): Promise<Response | null> {
   if (request.method !== "GET" || url.search) return null;
-  const page = pages[url.pathname];
-  if (!page) return null;
+  let page: PageEntry | undefined = pages[url.pathname];
+  let param: string | undefined;
+  if (!page) {
+    const cut = url.pathname.lastIndexOf("/");
+    const shell = pages[`${url.pathname.slice(0, cut)}/${SHELL_PARAM}`];
+    param = url.pathname.slice(cut + 1);
+    if (!shell?.s || !SHELL_PARAM_VALUE.test(param) || shell.x?.includes(param)) return null;
+    if (SHELL_RESERVED[shell.r.slice(0, -SHELL_PARAM.length)]?.includes(param)) return null;
+    page = shell;
+  } else if (page.s) return null; // the placeholder URL itself: leave it to the app
   for (const h of NEXT_ROUTER_HEADERS) if (request.headers.has(h)) return null;
   const cookieLocale = cookieValue(request.headers.get("cookie"), LOCALE_COOKIE);
   if (page.l === DEFAULT_LOCALE && cookieLocale !== DEFAULT_LOCALE) return null;
 
   const asset = await assets.fetch(new Request(`${url.origin}/__ozran/pages/${page.a}`));
   if (!asset.ok || !asset.body) return null;
+  const rest = param === undefined ? page.r : page.r.slice(0, -SHELL_PARAM.length) + param;
+  if (param !== undefined) {
+    const html = (await asset.text()).replaceAll(SHELL_PARAM, param);
+    const headers = new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": DYNAMIC_CACHE_CONTROL, link: alternateLinks(url.origin, rest), vary: DYNAMIC_VARY });
+    addLocaleCookie(headers, cookieLocale, page.l);
+    return addSecurityHeaders(new Response(html, { status: 200, headers }));
+  }
   const headers = new Headers({
     "content-type": "text/html; charset=utf-8",
     "cache-control": SSG_CACHE_CONTROL,
@@ -158,9 +183,13 @@ export async function fastPage(request: Request, url: URL, pages: Record<string,
     "x-opennext-cache": "HIT",
   });
   for (const [k, v] of Object.entries(page.h)) headers.set(k, v);
-  if (cookieLocale !== page.l) {
-    const expires = new Date(Date.now() + LOCALE_COOKIE_MAX_AGE * 1000).toUTCString();
-    headers.append("set-cookie", `${LOCALE_COOKIE}=${page.l}; Path=/; Expires=${expires}; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=lax`);
-  }
+  addLocaleCookie(headers, cookieLocale, page.l);
   return addSecurityHeaders(new Response(asset.body, { status: 200, headers }));
+}
+
+/** The locale cookie next-intl's middleware sets when the visitor's cookie differs from the page's locale. */
+function addLocaleCookie(headers: Headers, cookieLocale: string | undefined, locale: string) {
+  if (cookieLocale === locale) return;
+  const expires = new Date(Date.now() + LOCALE_COOKIE_MAX_AGE * 1000).toUTCString();
+  headers.append("set-cookie", `${LOCALE_COOKIE}=${locale}; Path=/; Expires=${expires}; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=lax`);
 }
