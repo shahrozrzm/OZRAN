@@ -123,6 +123,23 @@ async function cronLogs() {
   console.log("-- outcome by cron:"); for (const [k, n] of [...outcome.entries()].sort()) console.log(String(n).padStart(6), k);
   console.log("-- which jobs logged, per invocation (cron | outcome | jobs):");
   for (const [k, n] of [...combos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30)) console.log(String(n).padStart(6), k);
+  // Invocations where a job did not log: look for exception or error fields in the invocation record itself.
+  const errVals = new Map();
+  const walk = (v, path, out) => {
+    if (v && typeof v === "object") { for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k, out); return; }
+    if (/error|exception|reason|diagnostic/i.test(path)) out.push(`${path}=${norm(String(v))}`);
+  };
+  let shown = false;
+  for (const e of inv) {
+    const rid = e.$metadata?.requestId, jobs = rid && perReq.has(rid) ? [...perReq.get(rid)].sort().join("+") : "(no lines)";
+    if (e.$workers?.event?.cron !== "* * * * *" || jobs === "copy-automation+webhooks") continue;
+    if (!shown && jobs === "copy-automation") { console.log("invocation shape (copy-automation only):", JSON.stringify(shape(e)).slice(0, 2500)); shown = true; }
+    const out = []; walk(e, "", out);
+    const k = `${jobs} | ${e.$workers?.outcome} | ${out.join(" ; ").slice(0, 300) || "(no error fields)"}`;
+    errVals.set(k, (errVals.get(k) ?? 0) + 1);
+  }
+  console.log("-- error fields in per-minute invocations without a webhooks line:");
+  for (const [k, n] of [...errVals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(String(n).padStart(6), k);
   console.log("-- CPU bands (ms) by cron:"); for (const [k, b] of [...cpuBands.entries()].sort()) console.log(k, JSON.stringify(b));
 }
 
