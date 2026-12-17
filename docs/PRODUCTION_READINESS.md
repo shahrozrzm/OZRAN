@@ -11,8 +11,8 @@ Solana Devnet only, Mainnet disabled). It is not for the branch fixes, which are
 |---|---|---|
 | No database backup has ever completed (BUG-009) | P1 | Owner: set `BACKUP_PASSPHRASE`, run the workflow once |
 | Error 1102 bursts under sustained load on the Workers Free plan (BUG-002) | P1 | Owner decision (paid plan) or more CPU work verified with a 50/50 deployment |
-| Paid token creation can go unrecorded if the tab closes (BUG-005) | P2 | Owner approval for the designed fix |
-| Seven fixes from this audit are on `claude/live-qa` only | — | Owner approval to deploy, then production verification |
+| Paid token creation can go unrecorded if the tab closes (BUG-005) | P2 | Fixed on the branch (c9292b3); needs deployment and a real Devnet check |
+| Eleven fixes from this audit (BUG-005, 007, 008, 010, 011, 013, 014, 015, 016, 017, 018) are on `claude/live-qa` only | — | Owner approval to deploy, then production verification |
 
 ### Why not lower
 
@@ -26,7 +26,8 @@ Solana Devnet only, Mainnet disabled). It is not for the branch fixes, which are
 
 1. BUG-009: backup secret set, one successful run, artifact downloaded and its restore checked.
 2. Deploy the audit fixes (owner approval), then run the production protocol from BUG_TRACKER: `/api/me` ×60, routes, sign-in, tail.
-3. BUG-005 (+ BUG-015) fix approved, implemented with tests, deployed.
+3. BUG-005 (+ BUG-015, BUG-017) fix deployed, then one Devnet creation with the page closed right after signing,
+   recorded by the monitor job within about 10 minutes (fix and tests done on the branch).
 4. BUG-002: either the paid plan, or an accepted, documented error rate for a small invited group, with the retry behaviour checked.
 
 ### Path beyond that (PUBLIC BETA / PRODUCTION) — not assessed as reachable now
@@ -58,6 +59,7 @@ None of these are in scope here, and Mainnet stays disabled.
 ## Owner decisions needed
 
 1. Set `BACKUP_PASSPHRASE` (GitHub → Settings → Secrets and variables → Actions), then run "Database backup" once.
-2. Approve the BUG-005 + BUG-015 fix (touches the token-creation financial-record path).
-3. Approve deploying the 7 audit fixes on `claude/live-qa` to production (with the usual verification and rollback).
+2. ~~Approve the BUG-005 + BUG-015 fix~~ — approved and done on the branch (c9292b3, 6b053a3; BUG-017 and BUG-018
+   found and fixed with it).
+3. Approve deploying the audit fixes on `claude/live-qa` to production (with the usual verification and rollback).
 4. BUG-002: paid plan, or a 50/50 gradual-deployment test of steps 3+4, or accept the current rate for internal testing.

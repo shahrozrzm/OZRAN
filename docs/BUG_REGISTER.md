@@ -20,15 +20,17 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 |---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause not settled, see BUG_TRACKER |
 | BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | OPEN: owner action |
-| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | OPEN: fix designed, needs owner approval |
+| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED on branch (c9292b3), not deployed |
 | BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED on branch (89b9490), not deployed |
 | BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED on branch (7a6bc01) |
 | BUG-011 | P3 | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED on branch (6e23180) |
 | BUG-014 | P3 | Launch edit on an approved project could stay public without review | FIXED on branch (71efe46) |
+| BUG-017 | P3 | A failed token-creation check could overwrite another user's transaction record | FIXED on branch (6b053a3) |
 | BUG-007 | P3 | Two translation keys missing in all 6 locales; checker could not see it | FIXED on branch (1f3646c) |
 | BUG-013 | P4 | Web push cached a failed VAPID key import for the life of the instance | FIXED on branch (730b466) |
-| BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | OPEN: with BUG-005, needs approval |
+| BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED on branch (6b053a3) |
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED on branch (2133b11) |
+| BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED on branch (d4ee1c3) |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | OPEN (test script only) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
@@ -85,15 +87,30 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 - **User impact:** paid creation missing from the account; Transaction Center also showed two entries for one creation.
 - **Security / financial impact:** fee received but no receipt in the revenue ledger (under-reported revenue, user
   has no receipt). No loss of funds.
-- **Proposed fix (needs approval — it touches the financial-record path):**
-  1. Client: generate the mint before `prepare` and send it; save `{creationId, mint, signature}` in local storage
-     right after signing; on the next visit resubmit through the existing submit route (which verifies on chain).
-  2. Server: for PREPARED/SUBMITTED creations older than a few minutes that have a mint, look up the mint's
-     signatures (`getSignaturesForAddress`) and run the existing `finalizeCreation` (same on-chain verification,
-     same atomic claim, same idempotent upserts).
-- **Regression test (planned):** unit test for the resume-from-storage path; DB test: a PREPARED creation with a
-  mint whose transaction exists is finalized once, twice-run stays one receipt.
-- **Status:** OPEN — waiting for approval.
+- **Fix (approved by the owner, commit c9292b3):**
+  1. Client (`create-wizard.tsx`): the mint keypair is made before `prepare` and its address is sent with it. Right
+     after the wallet sends the transaction, `{creationId, mint, signature, network, symbol}` is kept in local storage
+     (`src/lib/client/pending-creations.ts`) until the server gives a final status. The next visit to the Token
+     Creator re-submits it through the existing submit route. No key is stored. A storage that refuses writes does not
+     break the flow.
+  2. `prepare` accepts an optional `mint` (older open pages send none) and stores it. `submit` accepts only that mint
+     for a creation prepared with one.
+  3. Server: `reconcileCreations()` runs with the monitor job (every 5 minutes; at most 5 creations per run; one query
+     when there is nothing to do). SUBMITTED creations are re-checked with `finalizeCreation`. PREPARED creations with
+     a mint, 2 to 30 minutes old, get the mint's creation transaction from `getSignaturesForAddress` (oldest
+     successful signature; no guess if the history is longer than 3 000 entries), are claimed exactly as the submit
+     route claims them, and are verified by the same `finalizeCreation`. Per-creation errors are logged and counted;
+     a failure of the whole job is logged and reported as `null`, never thrown.
+  - No schema change: `TokenCreation.mint` was already nullable. Nothing is recorded without the existing on-chain
+    verification.
+- **Regression tests:** `tests/integration/token-reconcile.db.test.ts`, `tests/integration/token-prepare-mint.db.test.ts`,
+  `tests/integration/token-submit-race.db.test.ts` (+1), `tests/unit/pending-creations.test.ts`. The server-side tests
+  fail on the old code. The signature lookup was also run read-only on Devnet for QAB1 and QAB2: it returns their
+  recorded creation signatures.
+- **Limits:** creations already left PREPARED before this change have no stored mint and are not recovered (QAB1 and
+  QAB2 were recorded by hand during QA). Creations older than 30 minutes are not looked at. Not yet run against a
+  real wallet-signed Devnet creation with the page closed (no transaction was sent in this audit).
+- **Status:** FIXED on branch (c9292b3), not deployed.
 
 ## BUG-008 — shared in-flight promise across requests (P2)
 
@@ -187,9 +204,34 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 - **Files:** `src/lib/solana/verify-token.ts`, `src/lib/server/token-creations.ts`.
 - **Reproduce:** not possible from the UI (it builds one mint per transaction); needs a custom transaction.
 - **Impact:** no gain for the user (the second token gets no platform record); log noise and a stuck row.
-- **Proposed fix:** before confirming, if a token-creation receipt already exists for that signature with another
-  `creationId`, mark the creation FAILED ("fee already used by another creation"). Grouped with BUG-005 for approval.
-- **Status:** OPEN.
+- **Fix (commit 6b053a3):** before confirming, `finalizeCreation` looks for a token-creation receipt of the same
+  signature and network. If it belongs to another creation, this creation is marked FAILED ("The platform fee in this
+  transaction was already counted for another token creation"). The first creation and its records are untouched.
+- **Regression test:** `tests/integration/token-finalize-guards.db.test.ts` (fails on the old code with
+  `Unique constraint failed on the constraint: FeeReceipt_signature_network_feeKey_key`).
+- **Status:** FIXED on branch (6b053a3).
+
+## BUG-017 — a failed check could overwrite another user's transaction record (P3)
+
+- **Found:** while working on BUG-005, by reading `finalizeCreation`.
+- **Description:** the submit route accepts any signature from the client. When the on-chain check failed,
+  `finalizeCreation` upserted the `Transaction` row of that signature with `status: FAILED` without checking whose row
+  it was. User B could submit user A's confirmed creation signature for one of B's own creations: the check fails
+  (wrong wallet), and A's record in the Transaction Center turned FAILED. B could also create a FAILED record for A's
+  signature before A's own was written.
+- **Files:** `src/lib/server/token-creations.ts`, `src/lib/solana/verify-token.ts`.
+- **Impact:** a user's transaction history could be falsified by another signed-in user. Tokens, fee receipts and funds
+  were not affected (they are written only on the confirmed path, which requires the creator's own wallet).
+- **Fix (commit 6b053a3):**
+  - `verifyTokenCreation` flags a transaction not paid and signed by the creator wallet as `foreign`. This check now
+    runs before the on-chain result, so another user's failed transaction is also foreign.
+  - A foreign transaction gets no record.
+  - Otherwise a missing record is created, and an existing record is changed only if it belongs to this user and is
+    not CONFIRMED.
+- **Regression tests:** `tests/integration/token-finalize-guards.db.test.ts` (3 BUG-017 tests plus one showing that the
+  user's own failed transaction is still recorded), `tests/unit/verify-token.test.ts` (+1). Fail on the old code.
+- **Not checked:** whether this was ever used in production (the production database was not queried in this audit).
+- **Status:** FIXED on branch (6b053a3).
 
 ## BUG-016 — errors silently ignored (P4)
 
@@ -199,6 +241,19 @@ Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
 - `admin/emergency`: failure to raise the alert after a switch change ignored → now logged.
 - **Regression test:** `tests/unit/cron-curves-errors.test.ts` (fails on old code: no `syncErrors`).
 - **Status:** FIXED on branch (2133b11).
+
+## BUG-018 — token creation listed twice in the Transaction Center (P4)
+
+- **Description:** a token creation also writes a `Transaction` row (kind `token_create`) with the same signature. The
+  Transaction Center merges both sources and de-duplicated only swaps, so each recorded creation appeared twice. Seen
+  in QA together with BUG-005.
+- **Files:** `src/lib/server/tx-center.ts` (used by `/api/me/transactions` and the developer API `/api/v1/me/transactions`).
+- **Fix (commit d4ee1c3):** the creation entry is kept (token and platform fee) and takes the network fee from the
+  record; the record is not listed again. Display only; no record is changed. Developer-API callers no longer get the
+  duplicate `token_create` entry.
+- **Regression test:** `tests/integration/tx-center-creator.db.test.ts` (+1; old code: "expected [ … ] to have a
+  length of 1 but got 2").
+- **Status:** FIXED on branch (d4ee1c3).
 
 ## BUG-006 — evidence script below the safety screen (P4)
 Unchanged: see BUG_TRACKER. Test script only.

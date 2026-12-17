@@ -9,7 +9,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN, improved** — steps 1–2 live (build f75e718 = 99ba662): static pages ~0–1 ms, `/api/health` p50 16 → 8 ms; API routes and dynamic pages still above 10 ms. Step 3 (page shells) deployed then rolled back (broken isolates); steps 3+4 (shells + startup warm-up) deployed then rolled back on more 1102s; the old code then showed 1102 bursts too, so the cause is not settled, see below |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
-| BUG-005 | Medium | Token Creator | Tab closed after the wallet signs → token and fee on chain, but no My Tokens entry or receipt; no recovery | OPEN — fix designed in the engineering audit (BUG_REGISTER), waiting for owner approval (financial-record path) |
+| BUG-005 | Medium | Token Creator | Tab closed after the wallet signs → token and fee on chain, but no My Tokens entry or receipt; no recovery | FIXED on branch (c9292b3), not deployed — owner-approved; see BUG_REGISTER |
 | BUG-006 | Low (test) | Evidence CI | `devnet-evidence` executor mode seeds a 0.3 SOL pool; the 0.5 SOL liquidity screen correctly skips the buy | OPEN (test script only) |
 | BUG-007 | Low | i18n | Key `curves.create.fees` missing in all 6 locales; the curve wizard shows the raw key (also `common.description`) | FIXED on branch (1f3646c), not deployed |
 | BUG-008 | Medium (side effect of BUG-002) | Server cache | When a request is killed for CPU, other requests waiting on its shared in-flight promise fail with HTTP 500 | FIXED on branch (89b9490), not deployed — not verified in production |
@@ -18,8 +18,10 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-011 | P3 | Finance | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED on branch (6e23180), not deployed |
 | BUG-013 | P4 | Web push | A failed VAPID key import stayed cached for the life of the instance | FIXED on branch (730b466), not deployed |
 | BUG-014 | P3 | Launchpad | Launch edit on an approved project could stay public without review (swallowed error) | FIXED on branch (71efe46), not deployed |
-| BUG-015 | P4 | Token Creator | One fee payment can be counted for two creations in a hand-built transaction; second one stuck | OPEN — with BUG-005, waiting for approval |
+| BUG-015 | P4 | Token Creator | One fee payment can be counted for two creations in a hand-built transaction; second one stuck | FIXED on branch (6b053a3), not deployed |
 | BUG-016 | P4 | Jobs / alerts | Four failures silently ignored (cron curve sync, sale mirror, two alerts) | FIXED on branch (2133b11), not deployed |
+| BUG-017 | P3 | Token Creator | A failed creation check could overwrite another user's transaction record (signature taken from the client) | FIXED on branch (6b053a3), not deployed |
+| BUG-018 | P4 | Transaction Center | Every recorded token creation was listed twice | FIXED on branch (d4ee1c3), not deployed |
 
 Engineering audit of 2026-12-17 (full register with P0–P4 severities, causes and evidence):
 [BUG_REGISTER.md](BUG_REGISTER.md), [COMPREHENSIVE_ENGINEERING_AUDIT.md](COMPREHENSIVE_ENGINEERING_AUDIT.md).
@@ -293,9 +295,10 @@ billed the same way on Cloudflare. Production effect must be measured after an a
 - **Observed:** tokens QAB1 (`DUq8wJAN…`) and QAB2 (`CVpPfiAZ…`) were confirmed on chain with the 0.05 SOL fee, but the
   creation stayed `prepared` with no signature until QA posted the same submit call the page makes.
 - **Cause:** `create-wizard.tsx` submits the signature only in the same page session; nothing is saved to retry later.
-- **Proposed fix (not done):** keep `{creationId, signature, mint}` in local storage and resubmit on the next visit;
-  the server already verifies on chain and refuses anything that does not match.
-- Also seen: the Transaction Center listed two entries for one creation (minor).
+- **Fix (c9292b3, not deployed):** the mint is sent at prepare; the page keeps `{creationId, mint, signature}` in local
+  storage and re-submits on the next visit; the monitor job also finds the mint's transaction on chain by itself and
+  records it through the same on-chain verification. Details and limits in [BUG_REGISTER.md](BUG_REGISTER.md).
+- Also seen: the Transaction Center listed two entries for one creation → BUG-018, fixed on branch (d4ee1c3).
 
 ## BUG-006 — executor evidence script below the safety screens
 - Run 49968342843: the buy was SKIPPED with `lowLiquidity` — the script's pool holds 0.3 SOL, the Devnet screen needs

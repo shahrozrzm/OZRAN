@@ -12,6 +12,8 @@ Register: [BUG_REGISTER.md](BUG_REGISTER.md). Production history of BUG-001/002/
 | Checker blind spot | BUG-007 | `check-i18n` compares locales with English only, so a key missing from English (and therefore from all six) was invisible. |
 | State held only in the page | BUG-005 | The only copy of the signature and mint between "signed" and "recorded" was the open browser tab. |
 | Verification by aggregate | BUG-015 | The fee check looks at the treasury's balance change in the transaction, not at which creation the payment belongs to. |
+| Client input used as a record key | BUG-017 | The failure path wrote to the record of a client-supplied signature without checking whose record it was. |
+| Two sources, one event | BUG-018 | A creation and its transaction record were both listed; the merge de-duplicated only swaps. |
 | Operations configuration | BUG-009 | The backup job was built and documented but depends on a secret that was never set; its failures went unnoticed for five days. |
 | Platform limit | BUG-002 | Free-plan CPU budget smaller than cold-start work of dynamic routes; enforcement is bursty. |
 
@@ -63,9 +65,9 @@ Evidence is in BUG_TRACKER.
 - e2e tests run the flow in one page session.
 - The submit route is idempotent and verified on chain, but it is never called.
 
-**Fix direction**
-- Give the server the mint at `prepare`, so it can find the transaction by itself (`getSignaturesForAddress(mint)`).
-- Have the client keep a resumable record in local storage.
+**Fix (c9292b3)**
+- The server gets the mint at `prepare`, so the monitor job can find the transaction by itself (`getSignaturesForAddress(mint)`).
+- The page keeps a resumable record in local storage and re-submits it on the next visit.
 - Both paths end in the existing `finalizeCreation`, which re-verifies everything on chain.
 
 ## BUG-008 — shared in-flight promise
@@ -96,6 +98,19 @@ Evidence is in BUG_TRACKER.
 - The verifier proves "the treasury received at least the fee in this transaction".
 - Two creations that point at the same transaction each see the same increase.
 - The ledger's unique constraint stops the double receipt, but inside the confirm transaction. The second creation then can neither confirm nor fail.
+- Fix (6b053a3): the receipt is looked up before confirming; a receipt of another creation makes this one fail cleanly.
+
+## BUG-017 — another user's record overwritten
+
+- The signature is client input. The success path is safe because it needs the creator's own wallet as signer.
+- The failure path wrote to "the record of this signature" with an upsert keyed only on the signature, so it reached
+  records it did not own. The design assumed a failed check concerns the submitter's own transaction.
+- Fix (6b053a3): a transaction not signed by the creator wallet is flagged `foreign` and gets no record; otherwise only
+  this user's non-confirmed record is changed.
+
+## BUG-018 — duplicate entry
+
+- Two sources describe one creation (the creation row and its transaction record). The merge de-duplicated only swaps.
 
 ## BUG-009 — backups never ran
 

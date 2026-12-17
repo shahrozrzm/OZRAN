@@ -56,15 +56,15 @@
 | 1 Source | Route sweep of all 164 API routes (methods, `route()` wrapper, auth helper, zod, rate limit, DB use); server libs for auth, sessions, projects, token creation, trades, fees, webhooks, push, cache, RPC | Findings below |
 | 2 Backend / API | `/api/me`, health, token creation (prepare/submit/finalize), trade record, launchpad projects/sale/launch/curves, wallet auth, Google OAuth, profiles, wallets, sessions, admin users/roles/alerts/errors/reconcile/emergency, governance, uploads, RPC proxy, webhooks, cron, copy-trade hook | BUG-010, 011, 014, 016; rest sound |
 | 3 Cloudflare / OpenNext | 1102 history; "is not a function" (fixed by warm-up, rolled back); BUG-002 and BUG-008; the 10 warm-up/initialization points (done during today's steps 3+4 deployment) | BUG-002 open, BUG-008 fixed on branch |
-| 4 Database / Prisma | Unique constraints on financial tables, atomic claims, transactions, request-scoped adapter, migrations | Sound; `TokenCreation.signature` not unique (BUG-015) |
-| 5 Solana / Anchor | `cargo test` (92 pass); on-chain verification of token creation, trades and fees; BUG-005 recovery design | BUG-005, BUG-015 open |
+| 4 Database / Prisma | Unique constraints on financial tables, atomic claims, transactions, request-scoped adapter, migrations | Sound; `TokenCreation.signature` not unique (BUG-015, fixed in code without a migration) |
+| 5 Solana / Anchor | `cargo test` (92 pass); on-chain verification of token creation, trades and fees; BUG-005 recovery | BUG-005, 015, 017 fixed on branch |
 | 6 Auth / session | SIWS nonce/expiry/purpose, OAuth state + PKCE, cookie flags, suspension, RESTRICTED handling | BUG-010 |
-| 7 Frontend | Token-creation flow (BUG-005); e2e 226 tests; crawl (Phase 8) | BUG-005 |
+| 7 Frontend | Token-creation flow (BUG-005); Transaction Center (BUG-018); e2e 226 tests; crawl (Phase 8) | BUG-005, 018 fixed on branch |
 | 8 i18n | Usage scan of all `t()` calls (3 250 literal, 235 template); 6-locale crawl with RTL/`lang` check | BUG-007 |
 | 9 Security (OWASP) | See SECURITY_FINDINGS | No P0/P1 security defect found |
 | 10 Performance | Production CPU per route and version (today), build/test timings | PERFORMANCE_BASELINE |
 | 11 Testing / failure injection | RPC failure (reconcile), DB failure during review move, killed request (cache), failed key import, failing cron sync | Each became a regression test |
-| 12 Known bugs | BUG-002, 005, 007, 008, `/api/me` init errors | 007 and 008 fixed on branch; 002 and 005 open; `/api/me` init: no "is not a function" on live code in today's checks (60/60) |
+| 12 Known bugs | BUG-002, 005, 007, 008, `/api/me` init errors | 005, 007 and 008 fixed on branch; 002 open; `/api/me` init: no "is not a function" on live code in today's checks (60/60) |
 | 13 Code quality | Silent `.catch(() => …)` sweep (48 sites reviewed) | BUG-011, 014, 016; the rest are read paths with a sensible fallback |
 | 14 Operations | Backups, restore, rollback, alerting | BUG-009; rollback exercised today |
 
@@ -74,15 +74,17 @@
 |---|---|---|
 | BUG-002 Error 1102 under load | P1 | OPEN |
 | BUG-009 No backup has ever run | P1 | OPEN (owner) |
-| BUG-005 Token unrecorded after tab close | P2 | OPEN (approval) |
+| BUG-005 Token unrecorded after tab close | P2 | FIXED on branch (owner-approved) |
 | BUG-008 Shared in-flight promise | P2 | FIXED on branch |
 | BUG-010 RESTRICTED bypass on projects | P3 | FIXED on branch |
 | BUG-011 Reconcile: RPC error = "missing" | P3 | FIXED on branch |
 | BUG-014 Unreviewed launch parameters | P3 | FIXED on branch |
 | BUG-007 Missing translation keys | P3 | FIXED on branch |
+| BUG-017 Another user's transaction record overwritten | P3 | FIXED on branch |
 | BUG-013 Failed push key cached | P4 | FIXED on branch |
-| BUG-015 One fee for two creations | P4 | OPEN (approval) |
+| BUG-015 One fee for two creations | P4 | FIXED on branch |
 | BUG-016 Silent failures | P4 | FIXED on branch |
+| BUG-018 Creation listed twice in Transaction Center | P4 | FIXED on branch |
 | BUG-006 Evidence script liquidity | P4 | OPEN (test script) |
 
 ## Changes made (all on `claude/live-qa`, none deployed)
@@ -97,12 +99,19 @@
 | 730b466 | BUG-013: drop failed key import + test |
 | 2133b11 | BUG-016: log/report 4 silent failures + test |
 | (docs) | This report and the six companion documents; BUG_TRACKER rows updated |
+| 6b053a3 | BUG-015 + BUG-017 (after owner approval of the token-creation work): one fee confirms one creation; a failed check never writes another user's or a confirmed record + DB and unit tests |
+| c9292b3 | BUG-005 (owner-approved): mint sent at prepare, pending submit kept in the page's storage and resumed, monitor-job recovery through the same on-chain verification + DB and unit tests |
+| d4ee1c3 | BUG-018: Transaction Center lists a token creation once + DB test |
 
 No database migration, no change to Anchor programs, no dependency change, no configuration or secret change.
+The monitor job (every 5 minutes) now also runs the token-creation recovery: one extra query per run when idle.
 
 ## Limitations and unverified assumptions
 
 - **No production verification of any fix:** nothing was deployed.
+- **BUG-005 recovery:** tested with a mocked chain on the real database, and its signature lookup read-only on Devnet;
+  not yet run end to end with a real wallet and the page closed. Creations left PREPARED before the fix have no stored
+  mint and are not recovered. Its CPU cost inside the Cloudflare monitor run is not measured.
 - **BUG-002:** the cause of the 1102 bursts is a hypothesis (allowance-based enforcement) supported by today's data, not a proven mechanism.
 - **Not re-run in this audit:**
   - line-by-line review of the Rust programs (tests only);

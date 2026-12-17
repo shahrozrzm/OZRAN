@@ -48,19 +48,21 @@ Version comparisons taken minutes apart are therefore not conclusive (see ROOT_C
 | BUG-010 RESTRICTED check | Reads the session already loaded; no extra query. |
 | BUG-014 order change | Same queries, different order. |
 | BUG-011 / BUG-016 | Error paths only. |
+| BUG-005 | The monitor job (scheduled, every 5 minutes; not a user request) runs one more query when there is nothing to recover. With work: at most 5 creations per run, each one RPC lookup plus the existing on-chain verification. Not measured on Workers. |
+| BUG-015 / BUG-017 / BUG-018 | One receipt lookup on the confirm path; an in-memory merge in the Transaction Center. |
 
 ## Build and test timings (this container, local)
 
 | Step | Result |
 |---|---|
 | `next build` | Compiled in 79 s, TypeScript 16.9 s, 560 static pages in 13.8 s, 0 warnings |
-| `vitest run` | 123 files, 19.5 s |
+| `vitest run` | 123 files, 19.5 s (after BUG-005/015/017/018: 127 files, 22.8 s) |
 | Playwright (Chromium desktop + mobile, production build) | 226 tests, 2.6 min |
 | `cargo test --workspace --release` | 8 min 03 s to build (fat LTO), tests seconds |
 | Local database backup → restore test → encrypt → decrypt check | 2 s (1.1 MB dump, 64 tables, 13 343 rows) |
 
 ## Not measured
 
-- Production CPU of the branch's fixes (not deployed).
+- Production CPU of the branch's fixes (not deployed), including the BUG-005 recovery inside the monitor job.
 - Browser performance (LCP, CLS, INP) in this audit; last measured in the earlier QA rounds (`docs/PERFORMANCE_REPORT.md`).
 - Database query plans under production volume.

@@ -14,7 +14,8 @@ production was run in this audit. No secret values were read. Mainnet stayed dis
 | BUG-014 | P3 | A04 Insecure design | A failure while moving an approved project back to review was ignored after the new launch parameters were saved (moderation bypass in an edge case) | FIXED on branch (71efe46) |
 | BUG-011 | P3 | A09 Logging & monitoring | Fee reconciliation wrote false "discrepancy" security audit entries when the RPC failed | FIXED on branch (6e23180) |
 | BUG-016 | P4 | A09 Logging & monitoring | Failed alerts (emergency switch, manual-intervention curve) and failed jobs were not logged | FIXED on branch (2133b11) |
-| BUG-015 | P4 | A04 Insecure design | One fee payment can satisfy the fee check of two creations in a hand-built transaction; no gain, but a stuck record and 500s | OPEN (needs approval) |
+| BUG-017 | P3 | A01 Broken access control | A failed token-creation check wrote to the transaction record of the submitted signature without checking its owner: one user could turn another user's confirmed record into FAILED | FIXED on branch (6b053a3) |
+| BUG-015 | P4 | A04 Insecure design | One fee payment can satisfy the fee check of two creations in a hand-built transaction; no gain, but a stuck record and 500s | FIXED on branch (6b053a3) |
 | BUG-009 | P1 (ops) | Availability / recovery | No off-site backup has ever been made (secret not set) | OPEN (owner) |
 | OBS-2 | info | A06 Vulnerable components | 7 moderate advisories (`stream-json` via `jayson` via `@solana/web3.js`); the vulnerable code is not loaded | Accepted, documented |
 | OBS-1 | info | A01 | Moderators can resolve ops alerts / errors (audit-logged) | Design, unchanged |
@@ -30,7 +31,7 @@ production was run in this audit. No secret values were read. Mainnet stayed dis
 | CSRF | `route()` checks same-origin on every mutation; cross-origin POST returns 403 (verified live during the BUG-002 deployment). |
 | Admin | Every `/api/admin/*` route checks a permission. Admins cannot change their own role or status. Only Super Admin can grant or remove Super Admin. Only role managers can restrict administrators. |
 | IDOR | About 30 `[id]` routes. Ownership is checked via `userId` filters or helpers (`ownEndpoint`, `ownTokenWhere`, `loadVaultFor`, `loadProject`). Not-owned ids give 404. |
-| Financial records | Token creation: on-chain verification, atomic claim, idempotent upserts. Trade recording: amounts from on-chain balance deltas only, payer must be a linked wallet, fee must go to an allowed treasury, duplicate signatures rejected. Contributions and claims: unique signatures. Governance votes: wallet signature over the exact message, one vote per account and per wallet. |
+| Financial records | Token creation: on-chain verification, atomic claim, idempotent upserts (the failure path's record write was not owner-checked: BUG-017, fixed). Trade recording: amounts from on-chain balance deltas only, payer must be a linked wallet, fee must go to an allowed treasury, duplicate signatures rejected. Contributions and claims: unique signatures. Governance votes: wallet signature over the exact message, one vote per account and per wallet. |
 | Uploads | Type from magic bytes (PNG/JPEG/WebP/GIF), SVG refused. 2 MB. Random names. Rate limit. Requires an active account. |
 | RPC proxy | Method allowlist (25 read methods plus `sendTransaction` / `simulateTransaction`). Body ≤ 1.5 MB, batch ≤ 20. Per-IP budgets. Mainnet refused while disabled. Same-origin. Never signs. |
 | Outbound webhooks | https only, port 443, no credentials in URL, no IP literals, internal names refused, redirects not followed, 10 s timeout. HMAC-signed with a per-endpoint derived secret. |
