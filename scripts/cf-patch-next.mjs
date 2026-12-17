@@ -147,3 +147,25 @@ if (bs.includes("ozran:route-memo")) {
   writeFileSync(baseServer, bs);
   console.log("patched next base-server.js (route definitions and matchers built once on Workers)");
 }
+
+/*
+ * CPU: OpenNext's cache interceptor computes the ETag as md5(body) on every cache hit (the whole HTML or RSC payload,
+ * 50-300 KB, converted to a buffer first). Cached bodies do not change within a deployment, so remember the hash per
+ * body text. A Map keyed by the string itself cannot mix up two bodies (lookups compare the full text); capped at 64
+ * entries to bound memory. Full page loads of prerendered pages skip this path entirely (scripts/cf-pages-fastpath.mjs).
+ */
+// The package's "exports" hide package.json, so locate the file next to the @opennextjs/cloudflare install.
+const interceptor = new URL("../node_modules/@opennextjs/aws/dist/core/routing/cacheInterceptor.js", import.meta.url).pathname;
+let ci = readFileSync(interceptor, "utf8");
+if (ci.includes("__ozranEtags")) {
+  console.log("OpenNext cache interceptor ETag memo already patched");
+} else {
+  const from = 'const hash = (str) => createHash("md5").update(str).digest("hex");';
+  if (ci.split(from).length !== 2) {
+    console.error("cf-patch-next: OpenNext cacheInterceptor changed; check whether the ETag memo is still valid.");
+    process.exit(1);
+  }
+  ci = ci.replace(from, () => 'const hash = (str) => { const memo = (globalThis.__ozranEtags ??= new Map()); let h = memo.get(str); if (h === undefined) { h = createHash("md5").update(str).digest("hex"); if (memo.size >= 64) memo.clear(); memo.set(str, h); } return h; };');
+  writeFileSync(interceptor, ci);
+  console.log("patched OpenNext cache interceptor (ETag memo)");
+}

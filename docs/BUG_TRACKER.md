@@ -124,6 +124,29 @@ Live build is still 8e0ca9331887 (no deploy since). Only read-only probes and th
 - **Recommended fix:** Workers Paid plan (USD 5/month, CPU limit configurable up to 30 s) — a purchase, owner decision.
   Code-side CPU reduction (dropping middleware work, smaller bundle) is large and its result uncertain.
 
+### BUG-002 code-side CPU reduction (2026-12-17, branch `claude/live-qa`, NOT deployed)
+The owner declined the paid plan and asked for code-side reduction. Measured locally in `wrangler dev` (workerd), so the
+numbers are relative only: local profiles include the dev facade, local asset serving and outbound TLS, which are not
+billed the same way on Cloudflare. Production effect must be measured after an approved deploy
+(`production-diagnostics.yml`).
+
+- **Step 1 (f79febb), API routes:** middleware no longer runs for `/api/*` (request id and malformed-path check moved
+  to `worker.ts` and `route()`); Devnet RPC proxy answered in the Worker without Next.js (same origin check, limits,
+  allow-list; `sendTransaction`/`getProgramAccounts` still go through Next); route definitions and matchers memoised.
+  Process CPU, min of 3: `/api/health` 7.47 → 5.93 ms, `/api/health?ready=1` 6.87 → 4.80, `/api/rpc/devnet`
+  14.50 → 8.17, `/api/projects` 13.13 → 12.53.
+- **Step 2, prerendered pages:** `scripts/cf-pages-fastpath.mjs` copies the 384 prerendered (never-revalidated) pages to
+  static assets at build time; `worker.ts` answers a plain full-page GET for them from assets without starting
+  Next.js. Any query string, router/RSC header, or a default-locale page without the `NEXT_LOCALE=en` cookie (locale
+  detection) goes through Next.js as before. Parity: 384/384 pages byte-identical in body, status and headers to the
+  normal path. OpenNext's ETag hash memoised per body.
+  Locally a bare `ASSETS.fetch` pass-through with no logic costs the same 12–15 ms as the fast page, so local numbers
+  cannot show the gain; what is removed is all Next.js/React work (routing, cache JSON parse, string escaping, buffer
+  copies) — `escapeString`, `Buffer.fromString` and `runWithCloudflareRequestContext` disappear from the profile.
+- Regression found and fixed during step 2: `assertSameOrigin` read `req.nextUrl` even without an Origin header
+  (`tests/integration/wallet-challenge-limit.db.test.ts`); it is now read only when needed, as before step 1.
+- Tests: 115 files, 632 passed, 1 skipped; `tsc` and eslint clean.
+
 ## BUG-005 — token created on chain but not recorded when the tab closes
 - **Reproduce:** Token Creator → sign in the wallet → close the tab before the page shows "created".
 - **Observed:** tokens QAB1 (`DUq8wJAN…`) and QAB2 (`CVpPfiAZ…`) were confirmed on chain with the 0.05 SOL fee, but the
