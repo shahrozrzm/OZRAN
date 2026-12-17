@@ -6,7 +6,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
-| BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN, improved** — steps 1–2 live (build f75e718 = 99ba662): static pages ~0–1 ms, `/api/health` p50 16 → 8 ms; API routes and dynamic pages still above 10 ms. Step 3 (page shells) deployed then rolled back (broken isolates, see below) |
+| BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN, improved** — steps 1–2 live (build f75e718 = 99ba662): static pages ~0–1 ms, `/api/health` p50 16 → 8 ms; API routes and dynamic pages still above 10 ms. Step 3 (page shells) deployed then rolled back (broken isolates); steps 3+4 (shells + startup warm-up) deployed then rolled back on more 1102s; the old code then showed 1102 bursts too, so the cause is not settled, see below |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
 | BUG-005 | Medium | Token Creator | Tab closed after the wallet signs → token and fee on chain, but no My Tokens entry or receipt; no recovery | OPEN (not fixed: no new code in the beta-readiness phase) |
@@ -226,6 +226,57 @@ billed the same way on Cloudflare. Production effect must be measured after an a
     deploy instead of going live. Check the reported "Worker Startup Time" after deploying.
   - Regression checks with steps 3 + 4: 426/426 static pages identical, shell pages same visible content without
     hydration errors in Chromium, RPC origin check and `/app/tokens/create` redirect unchanged; 641 tests pass.
+  - Hardening before deploy (bef9785): the warm-up 204 needs a flag that `worker.ts` sets only while its global scope
+    runs (before the Worker can receive a request); the reserved id is never accepted from a client; `/api/health`
+    reports the isolate's warm-up outcome (`"warmup":"5/5"`). Before this, any client sending
+    `x-request-id: worker-startup-warmup` got the empty 204.
+- **Steps 3 + 4 deployed and ROLLED BACK (2026-12-17, owner approved as a controlled experiment):**
+  - Before: f75e718 = Cloudflare version `83d8bc2f`. Deployed 80c24d5 (= 1c54712 + 20daa71 + bef9785, code only) as
+    version `07cd8ea7`, run 50021093248, live 09:37:50 UTC. **Worker Startup Time 275 ms** (was 16–24 ms; Cloudflare's
+    startup limit is 1 s). Every isolate that answered reported `warmup 5/5`.
+  - Same protocol before and after (scratchpad `prodcheck.cjs`: `/api/me` ×60 incl. 4 parallel bursts of 10, the five
+    warmed routes ×6, 8 database routes ×3, 11 pages ×2, reserved-id probe, wallet sign-in with a throwaway key and
+    four signed-in routes, sign-out, cross-origin check; then `mix2.sh` for 300–320 s). Cloudflare tail per version
+    (runs 50019553723 before, 50021611308 across the deploy):
+
+| | f75e718 (before) | steps 3+4 (`07cd8ea7`) |
+|---|---|---|
+| First `/api/me` in a fresh isolate (CPU) | 173 ms, 158 ms | 3–12 ms |
+| `/api/me` CPU p50 / p90 / max | 7 / 149 / 320 | 5 / 11 / 26 |
+| Curve API p50 / p90 / max | 28 / 360 / 540 | 22 / 89 / 155 |
+| Curve list API p50 / p90 / max | 29 / 245 / 320 | 17 / 42 / 140 |
+| `/api/projects` p50 / p90 / max | 15 / 36 / 502 | 13 / 64 / 94 |
+| Curve page p50 / max | 82 / 687 | 5 / 228 |
+| Token page p50 / max | 63 / 486 | 5 / 9 |
+| `exceededCpu` (1102), tail | 0 of 400 events (two windows) | **18 of 743** |
+| 1102 seen by the client, `mix2.sh` | 0 of 182 | **4 of 174** |
+| `prodcheck.cjs` (137 requests each) | 0 × 1102, 0 × 5xx | 0 × 1102, 0 × 5xx (twice) |
+| `/api/me` ×60 | 60/60 | 60/60, then 59/60 (one 401 with an empty body) |
+| Wallet sign-in, signed-in routes, sign-out, CSRF 403 | OK | OK (twice) |
+| Reserved warm-up id from a client | (no warm-up code) | normal answer, fresh request id |
+
+  - Also seen: a Chromium check of the seven shell pages found `/ru/app/market/solana?_cmp=1` (the Next.js path, also
+    used by client navigation) answering 503/1102 and the shell's client fetch showing "unexpected response"; on
+    the Next.js path of shell routes OpenNext logs `Failed to set to read-only cache` (ISR write to the read-only
+    static-assets cache) and the creator page took 392 ms CPU (p50, 6 requests).
+  - **Rolled back** at 09:44:51 (owner's rule: a significant increase in 1102): 8942f77 (code identical to f75e718),
+    version `ce9a5220`, run 50023749723, live 09:50:40, startup 24 ms.
+  - **After the rollback (same old code, tail run 50024745110):** CPU back to the old level (`/api/me` p90 37 / max
+    235, curve page p50 44, token page p50 46). First check: 137 requests without 1102 or 5xx, `/api/me` 60/60,
+    sign-in and signed-in routes fine; `mix2.sh` 0 of 172. The second check, ~6 minutes later, hit a burst of **seven
+    1102s within one minute** (five dynamic pages, the wallet challenge and sign-out); the tail recorded only two of
+    them (`exceededCpu` at 26 ms and at 10 ms CPU), so the tail can miss killed requests.
+  - **Reading:** the warm-up does what it was built for (no fresh-isolate penalty, no "is not a function", far lower
+    per-request CPU). The 1102 increase seen on 07cd8ea7 cannot be pinned on steps 3+4: the old code, which had passed
+    0 of 400 after a quiet period, produced its own 1102 burst after ~25 minutes of continuous test traffic, and the
+    07cd8ea7 window also carried extra load (the Chromium check and its link prefetches). On the Free plan, requests
+    far above 10 ms usually pass and requests at 10–26 ms are sometimes killed, which looks like a CPU allowance that
+    is used up by sustained load and then enforced in bursts. Version comparisons taken minutes apart under different
+    cumulative load are therefore not reliable. A fair comparison needs both versions live at the same time on the
+    same traffic (Cloudflare gradual deployment, e.g. 50/50, with the tail split per version), or long quiet gaps.
+  - Side findings: on the Next.js path of the seven shell routes OpenNext logs `Failed to set to read-only cache`
+    (harmless, noisy); one `/api/me` answered 401 with an empty body on 07cd8ea7 (likely killed after the headers).
+  - BUG-002 and BUG-008 stay OPEN.
 
 ## BUG-005 — token created on chain but not recorded when the tab closes
 - **Reproduce:** Token Creator → sign in the wallet → close the tab before the page shows "created".
