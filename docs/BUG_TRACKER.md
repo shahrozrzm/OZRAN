@@ -206,6 +206,26 @@ billed the same way on Cloudflare. Production effect must be measured after an a
     later requests in that isolate fail ("is not a function") until it is recycled. Pages served by Next.js used to
     take that hit (and failed visibly instead). Step 3 stays on `claude/live-qa` only; it must not be redeployed
     until Next.js's cold start is moved out of request time (e.g. initialised at Worker startup) or otherwise solved.
+- **Step 4 (branch `claude/live-qa`, NOT deployed), Next.js warm-up at Worker startup:**
+  - Cause of "x is not a function": the bundle's lazy module wrappers mark a module initialised *before* running its
+    body, so a request killed for CPU in the middle of loading a module leaves it half-initialised for the isolate's
+    lifetime. A request killed while Prisma loads its query compiler can likewise leave a promise that later requests
+    await from another request ("promise created by a request that has since ended", seen on the curve API).
+  - `worker.ts` now sends five GETs through Next.js at global scope while the Worker starts (`/api/health`, `/api/me`,
+    the curve list, a curve, `/api/projects`), carrying `WORKER_WARMUP_REQUEST_ID`. `route()` and `/api/health` answer
+    those with an empty 204 without running the handler (global scope allows no I/O, timers, random values or
+    streams); `/api/health` also runs `db.$connect()`, which loads Prisma's compiler and schema without connecting
+    (the adapter connects on a request's first query). Failures are logged and ignored. Unit test
+    `tests/unit/worker-warmup.test.ts`.
+  - Dead ends: reading the response body and `OPTIONS` requests are refused at global scope (streams).
+  - Local CPU of the first request in a fresh isolate: `/api/me` 162 → 10 ms, curve list 225 → 97 ms,
+    `/api/projects` 136 → 61 ms, curve page (shell) 406 → 5.5 ms. What remains for database routes is Prisma
+    compiling each query (no plan cache) and the first connection.
+  - Startup cost: locally +600–800 ms of process CPU (dev bundle). Production startup is 16–39 ms today (wrangler
+    deploy output); Cloudflare refuses an upload whose startup exceeds its limit, so an over-budget build fails to
+    deploy instead of going live. Check the reported "Worker Startup Time" after deploying.
+  - Regression checks with steps 3 + 4: 426/426 static pages identical, shell pages same visible content without
+    hydration errors in Chromium, RPC origin check and `/app/tokens/create` redirect unchanged; 641 tests pass.
 
 ## BUG-005 — token created on chain but not recorded when the tab closes
 - **Reproduce:** Token Creator → sign in the wallet → close the tab before the page shows "created".

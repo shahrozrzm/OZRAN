@@ -4,7 +4,7 @@ import { ZodError, type ZodType } from "zod";
 import { serverEnv } from "@/lib/env";
 import { ApiError, Errors, apiErrorBody, retryAfterHeader } from "./api-errors";
 import { checkSameOrigin } from "./origin";
-import { requestIdFor, REQUEST_ID_HEADER } from "@/lib/request-id";
+import { requestIdFor, REQUEST_ID_HEADER, WORKER_WARMUP_REQUEST_ID } from "@/lib/request-id";
 
 export { ApiError, Errors } from "./api-errors";
 
@@ -51,6 +51,9 @@ export function withRequestId<R extends Response>(res: R, requestId: string): R 
 /** Wraps a route handler with error mapping, the request id and, for mutations, an Origin (CSRF) check. */
 export function route<C = { params: Promise<Record<string, string>> }>(handler: Handler<C>): Handler<C> {
   return async (req, ctx) => {
+    // worker.ts loads hot routes once while the Worker starts (no I/O and no streams allowed there): answer with an
+    // empty 204 without running the handler. Harmless for anyone else.
+    if (req.method === "GET" && req.headers?.get?.(REQUEST_ID_HEADER) === WORKER_WARMUP_REQUEST_ID) return new Response(null, { status: 204 });
     const requestId = requestIdFor(req.headers?.get?.(REQUEST_ID_HEADER));
     let res: Response;
     try {

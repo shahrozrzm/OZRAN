@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp, withRequestId } from "@/lib/server/api";
-import { requestIdFor, REQUEST_ID_HEADER } from "@/lib/request-id";
-import { db } from "@/lib/server/db";
+import { requestIdFor, REQUEST_ID_HEADER, WORKER_WARMUP_REQUEST_ID } from "@/lib/request-id";
+import { db, onCloudflare } from "@/lib/server/db";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { publicEnv } from "@/lib/env";
 import { rpcStats } from "@/lib/server/rpc";
@@ -17,6 +17,13 @@ export const dynamic = "force-dynamic";
  * beyond the public build id and whether Mainnet is switched on (which the site already shows).
  */
 export async function GET(req: NextRequest) {
+  // worker.ts runs this once while the Worker starts, to load Next.js outside request time; it also loads Prisma's
+  // query compiler and schema ($connect opens no connection: the adapter connects on a request's first query).
+  // Global scope allows no I/O or streams, so the answer has no body. Harmless for anyone else: an empty 204.
+  if (req.headers.get(REQUEST_ID_HEADER) === WORKER_WARMUP_REQUEST_ID) {
+    if (onCloudflare) await db.$connect().catch(() => {});
+    return new Response(null, { status: 204 });
+  }
   const requestId = requestIdFor(req.headers.get(REQUEST_ID_HEADER));
   return withRequestId(await health(req, requestId), requestId);
 }
