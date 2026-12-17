@@ -6,7 +6,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
-| BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN, improved** — code-side CPU cut deployed 2026-12-17 (build 99ba662): pages ~0–1 ms, `/api/health` p50 16 → 8 ms; API routes still above 10 ms; monitoring |
+| BUG-002 | Critical (availability) | Hosting | 25–60% of live requests fail with Cloudflare error 1102 (CPU limit) | **OPEN, improved** — steps 1–2 live (build f75e718 = 99ba662): static pages ~0–1 ms, `/api/health` p50 16 → 8 ms; API routes and dynamic pages still above 10 ms. Step 3 (page shells) deployed then rolled back (broken isolates, see below) |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
 | BUG-005 | Medium | Token Creator | Tab closed after the wallet signs → token and fee on chain, but no My Tokens entry or receipt; no recovery | OPEN (not fixed: no new code in the beta-readiness phase) |
@@ -185,6 +185,27 @@ billed the same way on Cloudflare. Production effect must be measured after an a
     (`"h":512` prerendered vs `160` on demand) and RSC row numbers. 426/426 static pages still byte-identical;
     redirects for `/app/tokens/create|new` kept. Unit test `tests/unit/edge-fast-pages.test.ts`.
   - Local CPU (process): curve page 89.5 → 27.0 ms (min of 3).
+- **Step 3 deployed and ROLLED BACK (2026-12-17, owner approved the deploy):** d95bb93 live 08:09 UTC (run 50006111769,
+  smoke test, browser matrix green). Same dynamic traffic mix as run 50001390435:
+
+| Route (p50 / max ms CPU) | Step 2 (50001390435) | Step 3 (50008444735) |
+|---|---|---|
+| Curve page | 56 / 301 | 5 / 14 |
+| Token page | 53 / 539 | 7 / 10 |
+| Curve API | 25 / 155 | 24 / 557 |
+| `/api/projects` | 16 / 266 | 23 / 464 |
+| `exceededCpu` (1102) | 0 of 130 | 7 of 102, all on the curve API |
+
+  - New error with step 3: `/api/me` answered HTTP 500 `(0 , i2.f) is not a function` on 6 of 60 requests even with no
+    other traffic (and 3 of 30 just after the load). Not reproducible locally (40/40 and first-request tests fine).
+  - Rolled back at ~08:25 UTC: f75e718 (revert, code identical to 99ba662), run 50009865020. Afterwards `/api/me`
+    60/60 fine; then the same dynamic mix again on step 2: 96 requests without 1102 or 500, `/api/me` 60/60 fine.
+  - **Reading:** with the shells, a fresh isolate often meets its first Next.js request on an API route, which then
+    pays Next.js's cold start (lazy loading of the server and route chunks, hundreds of ms) and is killed for CPU.
+    A request killed while modules are being evaluated seems to leave the isolate with half-initialised modules, so
+    later requests in that isolate fail ("is not a function") until it is recycled. Pages served by Next.js used to
+    take that hit (and failed visibly instead). Step 3 stays on `claude/live-qa` only; it must not be redeployed
+    until Next.js's cold start is moved out of request time (e.g. initialised at Worker startup) or otherwise solved.
 
 ## BUG-005 — token created on chain but not recorded when the tab closes
 - **Reproduce:** Token Creator → sign in the wallet → close the tab before the page shows "created".
