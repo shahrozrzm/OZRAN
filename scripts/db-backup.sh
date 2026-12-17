@@ -34,7 +34,9 @@ count_rows() {
     SELECT string_agg(format('SELECT %L, count(*) FROM %I.%I', schemaname || '.' || tablename, schemaname, tablename), ' UNION ALL ' ORDER BY schemaname, tablename)
     FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')")
   [ -n "$sql" ] || { echo "no tables found" >&2; return 1; }
-  psql "$url" -X -Atq -v ON_ERROR_STOP=1 -F '|' -c "$sql ORDER BY 1"
+  # Sorted here, byte by byte, not with ORDER BY: each server would sort by its own collation (Neon's differs from the
+  # scratch server's C, e.g. for "_prisma_migrations"), and the two lists are compared line by line.
+  psql "$url" -X -Atq -v ON_ERROR_STOP=1 -F '|' -c "$sql" | LC_ALL=C sort
 }
 latest_migration() {
   psql "$1" -X -Atq -v ON_ERROR_STOP=1 -c "SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY migration_name DESC LIMIT 1"
