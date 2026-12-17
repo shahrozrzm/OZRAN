@@ -18,7 +18,12 @@ export async function pushToUser(userId: string) {
   const env = serverEnv();
   if (!env.vapidPublicKey || !env.vapidPrivateKey) return { sent: 0 };
   try {
-    if (keyCache?.pub !== env.vapidPublicKey) keyCache = { pub: env.vapidPublicKey, key: importVapidKey(env.vapidPublicKey, env.vapidPrivateKey) };
+    if (keyCache?.pub !== env.vapidPublicKey) {
+      const entry = { pub: env.vapidPublicKey, key: importVapidKey(env.vapidPublicKey, env.vapidPrivateKey) };
+      keyCache = entry;
+      // A failed import is not kept: otherwise every later push in this instance fails without trying again.
+      entry.key.catch(() => { if (keyCache === entry) keyCache = null; });
+    }
     const key = await keyCache.key;
     const subs = await db.pushSubscription.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 10 });
     const subject = env.appUrl.startsWith("https://") ? env.appUrl : "mailto:security@ozran.invalid";
