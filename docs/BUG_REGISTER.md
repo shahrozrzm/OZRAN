@@ -21,7 +21,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 |---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN: cause characterised with 7 days of logs (STABILITY_VALIDATION_REPORT §4); owner decision |
 | BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | Partly fixed: secret set by the owner 2026-12-17; second cause (comparison order) fixed in fefa442 (27d920d on `claude/stability-fixes`); **first backup succeeded and restore drill passed** (runs 50170182813, 50170345638); 27d920d deployed 22:24 UTC (deployment 4) and a backup from the default branch passed (run 50171109335); the first scheduled nightly run is not yet observed |
-| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); verified on Devnet with the production code locally, not yet on the production Worker |
+| BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | FIXED, deployed (d95e9cb); **verified on the production Worker** 2026-12-17 (Devnet, page closed after broadcast, recovered by the production cron, recorded once); real Phantom not tested |
 | BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); **not verified** (failure not reproduced locally or in production) |
 | BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED (7a6bc01), deployed (d95e9cb) |
 | BUG-011 | P3 | Fee reconciliation reported RPC errors as missing receipts (false security audit entries) | FIXED (6e23180), deployed (d95e9cb) |
@@ -274,9 +274,25 @@ Approved separately by the owner ("Deploy backup fix", answering "deploy the bac
 - **Limits:** creations already left PREPARED before this change have no stored mint and are not recovered (QAB1 and
   QAB2 were recorded by hand during QA). Creations older than 30 minutes are not looked at. Not yet run against a
   real wallet-signed Devnet creation with the page closed (no transaction was sent in this audit).
-- **Status:** FIXED, deployed (d95e9cb).
+- **Deployed:** d95e9cb (2026-12-17).
 - **Devnet test (2026-12-17):** the production code was run locally against the real Devnet in three scenarios: closed before broadcast, closed after broadcast, and user returns. All three were correct; see [STABILITY_VALIDATION_REPORT.md](STABILITY_VALIDATION_REPORT.md) §2.
-- **Not yet seen:** the production Worker's own cron, and a real Phantom extension.
+- **Production test (2026-12-17, owner-approved):** run on the live site and its production database. Devnet only.
+  - **Setup:** the real create wizard driven by Playwright, with the QA wallet (a Devnet test keypair standing in for Phantom). The page was closed right **after** broadcast, before it saw the signature (scenario A2).
+  - **Transaction:** 22:34:02 UTC, Devnet tx `4V8c9o1riq1hVyeYBvhChdynAqTYRBB9ofV7SaVKwBsvfFdnaXgQq6SMzsg4TwGxnsX432SCrHok2P6uFr4MwKS8`, finalized, no error:
+    - mint `96n9AZjt7hYXsTpi9uUnmFwfzg1SCp1cCNmJowp2Xu2h` (`QA5P`), supply 1,000,000, exactly one signature on the mint;
+    - fee 0.05 SOL to the Devnet treasury.
+  - **While the page was closed:** the creation stayed PREPARED (polled every 30 s).
+  - **Recovery:** between 22:40:42 and 22:41:12, after the 22:40 run of the production Worker's 5-minute cron, the token appeared in My Tokens with nothing else sending submit.
+  - **What was recorded, read from the live APIs with the QA session:**
+    - exactly 1 fee receipt (50,000,000 lamports, Devnet, same signature);
+    - exactly 1 transaction record (`token_create`, confirmed);
+    - 1 token row;
+    - the My Tokens page lists `QA5P`, and its token page returns 200.
+  - **No double processing:** the same checks again after the 22:45 run gave unchanged counts.
+  - **Workers Logs:** in that hour, 11 of 12 runs of the 5-minute job succeeded and 1 was killed (exceededCpu, BUG-002). Per-run counts are not in the grouped logs.
+  - **Records left in production:** a QA user (wallet `DhL5u1…pNsg`), the `QA5P` token, its Devnet fee receipt and its transaction record. They are normal records; none was deleted.
+- **Still not verified:** a real Phantom extension; scenario B (user returns) on production. B was verified locally only.
+- **Status:** FIXED and **verified on the production Worker** (scenario A2, Devnet).
 
 ## BUG-008 — shared in-flight promise across requests (P2)
 

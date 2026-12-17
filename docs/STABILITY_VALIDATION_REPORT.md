@@ -19,7 +19,7 @@ The platform is not declared bug-free. A passing CI run was not counted as verif
 | Item | What was tested | Result | Status |
 |---|---|---|---|
 | BUG-009 backup | Daily backup runs; access to set the secret | The backup failed every day because `BACKUP_PASSPHRASE` was not set. The owner set it later the same day. The first run then exposed a second bug (a comparison-order error), which was fixed. The first backup and the restore drill passed (runs 50170182813 and 50170345638). | **Fixed:** 27d920d deployed, and a backup from the default branch passed. The first scheduled run is not yet observed |
-| BUG-005 tab closed after signing | 3 real Devnet creations through the real wizard, on the production build (local server, local database) | All 3 scenarios behaved correctly | **Verified on Devnet with the production code, locally.** Not yet seen on the production Worker. |
+| BUG-005 tab closed after signing | 3 real Devnet creations through the real wizard, on the production build (local server, local database) | All 3 scenarios behaved correctly | **Verified on Devnet**: locally (3 scenarios), then on the production Worker (2026-12-17 22:34–22:46, scenario A2, owner-approved). See BUG_REGISTER. Real Phantom not tested. |
 | BUG-008 shared in-flight promise | Controlled local test, old vs new production code; 24 production trials with Workers Logs | Old code shares one in-flight load across requests and the new code does not. The failure itself was **not reproduced** in either environment. | **Not verified** |
 | BUG-002 error 1102 | 7 days of Cloudflare Workers Logs (55,189 invocations), 15 days of GraphQL analytics, the official limits | Cause identified with data (below) | **OPEN**: owner decision |
 | BUG-019 (new, P4) | Found during the BUG-008 production trials; fix checked in local workerd (§5) | Two near-identical search requests each call Jupiter; the second is often rate-limited (502). Fixed on the branch: the pair now makes one load | **FIXED, not deployed** |
@@ -72,7 +72,7 @@ The platform is not declared bug-free. A passing CI run was not counted as verif
 - the same flow on the production Worker: Cloudflare's cron, Neon through Hyperdrive, and the Workers CPU limit. The monitor job is killed by error 1102 in 1.5 % of its runs (section 4). A killed run is retried 5 minutes later, so recovery can be delayed.
 - A real Phantom extension.
 
-Running the test against production would write normal records (a test user, a Devnet fee receipt) to the production database. That needs the owner's approval.
+**Later on 2026-12-17 (owner-approved):** scenario A2 was run on the production Worker, with the production database and the real cron. The creation was recovered by the 22:40 cron run and recorded exactly once, with 1 fee receipt and 1 transaction record. It was unchanged after the next run. Details: [BUG_REGISTER.md](BUG_REGISTER.md#bug-005--token-not-recorded-when-the-tab-closes-after-signing-p2).
 
 ## 3. BUG-008 — in-flight promise shared across requests
 
@@ -298,7 +298,7 @@ the next approved deploy.
    - BUG-006: fixed and verified on Devnet.
 3. **What remains unverified?**
    - BUG-009: the first scheduled nightly run (02:17 UTC) after the fix.
-   - BUG-005: on the production Worker and its cron, and with a real Phantom extension.
+   - BUG-005: with a real Phantom extension, and scenario B on production (A2 was verified on the production Worker).
    - BUG-008: in any environment.
    - BUG-019: a full fix. The retry lowered the production error rate (3/96 vs 9/72), but 3 of 4 retries still failed.
    - BUG-002: the exact Cloudflare enforcement algorithm (only its documented behaviour), and whether a cron rewrite would reduce user-facing kills (cron and user requests may run in different isolates).
@@ -313,7 +313,7 @@ the next approved deploy.
 6. **What risks remain?**
    - Backups: the fix is deployed; the first scheduled run is not yet observed.
    - 1102 bursts and missed background-job runs (P1, BUG-002).
-   - BUG-005 recovery not yet exercised by the production cron.
+   - BUG-005: recovery depends on the 5-minute cron, which BUG-002 kills in some runs; a killed run delays recovery by 5 minutes.
    - BUG-008 unverified.
    - BUG-019: reduced in production (in-isolate wait and retry deployed), not fixed.
    - The platform is not declared bug-free.
