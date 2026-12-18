@@ -371,7 +371,7 @@ Verdict: **GUARD RAILS: OK** (no log threshold crossed).
 
    Crossing a threshold triggers a report with the evidence. The plan is not changed automatically: the purchase is
    the owner's.
-5. **Code options** 2 and 7 (§3): prepared and, with owner approval, deployed on 2026-12-18 with the split switch off (§7). Switching the split on is a separate deploy that needs its own approval.
+5. **Code options** 2 and 7 (§3): prepared and, with owner approval, deployed on 2026-12-18 with the split switch off (§7). The split was switched on in a second approved deploy at 05:02 UTC; from then on the daily check's "cron slots" carry the monitor and the curve upkeep (§7 deploy 2).
 
 ### Daily checks
 
@@ -383,7 +383,7 @@ Read-only, from the daily scheduled check (`production-analytics.yml`, mode `col
 
 ---
 
-## 7. Options 2 and 7: prepared on a branch; deploy 1 done with the split off (2026-12-18)
+## 7. Options 2 and 7: prepared on a branch, then deployed in two steps (2026-12-18)
 
 The owner asked for options 2 and 7 to be prepared. They are on branch `claude/bug002-options-2-7` (from production
 27d920d), one commit each:
@@ -391,7 +391,10 @@ The owner asked for options 2 and 7 to be prepared. They are on branch `claude/b
 - 7db3c72: option 2.
 
 **Deploy 1 is done** (approved by the owner): both commits went live at 04:23 UTC, with `CRON_SPLIT` off. The results
-are under [Deploy 1 results](#deploy-1-results-2026-12-18-split-off). Deploy 2 (switch on) needs a new approval.
+are under [Deploy 1 results](#deploy-1-results-2026-12-18-split-off).
+
+**Deploy 2 is done** (approved separately): 16067ef switched `CRON_SPLIT` on at 05:02 UTC. The results are under
+[Deploy 2 results](#deploy-2-results-2026-12-18-split-on). The per-job CPU did not fall to a third; see there.
 
 ### Option 2: the monitor and the curve upkeep get their own Cron Triggers
 
@@ -412,13 +415,15 @@ are under [Deploy 1 results](#deploy-1-results-2026-12-18-split-off). Deploy 2 (
     nothing; the every-minute trigger ran copy-automation and webhooks;
   - local workerd, switch on: one job per trigger; an unknown trigger ran nothing;
   - full test suite: 128 files, 699 passed, 1 skipped; `tsc` and eslint clean.
-- **Not measured:** the CPU of each job on Cloudflare. The estimate (about a third of today's ~450 ms each) is not
-  verified. Each job will still be above 10 ms, so this lowers kills; it cannot remove them.
+- **Not measured before deploy:** the CPU of each job on Cloudflare. The estimate (about a third of today's ~450 ms
+  each) was not verified. Each job will still be above 10 ms, so this lowers kills; it cannot remove them.
+  - **Measured after deploy 2:** the estimate was wrong. Each job alone costs about 290–360 ms (p50), not ~150 ms.
+    See [Deploy 2 results](#deploy-2-results-2026-12-18-split-on).
 - **Rollout, two deploys:**
   1. Deploy the branch as it is (switch off). Then confirm in Workers Logs that both new triggers fire every 5 minutes
      with exactly these strings; the daily check now lists them as "cron slots". **Done 2026-12-18; see below.**
   2. Set `"CRON_SPLIT": "on"` in `wrangler.jsonc` (and change the test that requires it off) and deploy. Then confirm
-     that price-alerts, monitor and curves each log once every 5 minutes.
+     that price-alerts, monitor and curves each log once every 5 minutes. **Done 2026-12-18; see below.**
   - Rollback: revert the commit. The old code runs all three jobs on the 5-minute trigger.
 
 ### Option 7: re-scoped after checking who calls the health endpoints
@@ -477,9 +482,58 @@ say otherwise:
   - all 200, build `7db3c727c46f`, `mainnetEnabled: false`.
 
   Before this deploy the route cost p50 8–9 ms. Six requests are a small sample.
-- **Still not measured:** the CPU of each 5-minute job on its own. It is only visible after deploy 2.
-- **Next step (needs the owner's approval):** deploy 2 sets `"CRON_SPLIT": "on"` and changes the test that requires
-  it off. After it, confirm that each of the three jobs logs once every 5 minutes, and measure each job's CPU.
+- **Not measured in deploy 1:** the CPU of each 5-minute job on its own. That is measured under deploy 2 below.
+
+### Deploy 2 results (2026-12-18, split on)
+
+- **Deploy:** approved separately by the owner ("اره Deploy دوم رو انجام بده", "yes, do the second deploy").
+  - Commit 16067ef sets `"CRON_SPLIT": "on"` in `wrangler.jsonc` vars and changes the test to require it on. No other change.
+  - Checked before the push:
+    - full test suite: 128 files, 699 passed, 1 skipped; `tsc` and eslint clean;
+    - local workerd, reading the switch from `wrangler.jsonc` (not from a command-line flag): `*/5` ran price-alerts
+      only; minutes `1,6,…` ran monitor; minutes `2,7,…` ran curves; every-minute ran copy-automation and webhooks;
+      `1-59/5` ran nothing.
+  - `claude/ozran-build` fast-forwarded 7db3c72 → 16067ef. Deploy run [50228398335](https://github.com/shahrozrzm/OZRAN/actions/runs/50228398335):
+    - gate passed; no pending migrations;
+    - `env.CRON_SPLIT ("on")` in the upload; the 4 schedules deployed at 05:02:26 UTC;
+    - Cloudflare version `40f5fd91`;
+    - smoke test passed on its first attempt (build `16067efbac99`).
+
+    The upload reported a startup time of 66 ms, against 16 ms in deploy 1. Only a variable changed, so this is
+    probably measurement variance.
+  - Browser matrix run 50228398305 passed.
+- **Triggers:** run [50229260631](https://github.com/shahrozrzm/OZRAN/actions/runs/50229260631) (`MODE=schedules`): the same 4 triggers on `ozran`.
+- **Jobs after the switch:** run [50231261251](https://github.com/shahrozrzm/OZRAN/actions/runs/50231261251) (`MODE=cron`, 05:04–05:19 UTC, only the new version):
+
+  | Trigger | Runs | Outcome | Job logged | CPU ms (each run) | p50 |
+  |---|---|---|---|---|---|
+  | `*/5 * * * *` | 3 | all ok, 200 | price-alerts only | 248, 289, 291 | 289 |
+  | minutes `1,6,…,56` | 3 | all ok, 200 | monitor only | 273, 321, 528 | 321 |
+  | minutes `2,7,…,57` | 3 | all ok, 200 | curves only | 22, 363, 377 | 363 |
+  | `* * * * *` | 16 | all ok, 200 | copy-automation + webhooks | p50 49, p90 642 | 49 |
+
+  Each job ran exactly once per 5 minutes, on its own trigger.
+- **What this shows, honestly:**
+  - **Per invocation:** the largest cron invocation fell from ~470 ms (p50, all three jobs together) to ~290–360 ms.
+    That is a cut of about a quarter to a third, not the two thirds estimated. A killed run now loses one job instead of three.
+  - **In total:** the three jobs now use about 970 ms every 5 minutes (sum of the p50s), against ~470 ms before. That
+    is roughly double.
+  - **Likely reason:** each invocation pays its own start-up cost (loading the app and the database client), which the
+    three jobs used to share. One curves run cost only 22 ms, which suggests most of each run's CPU is that start-up
+    cost, not the job itself. This is an inference, not measured directly.
+  - **Sample:** 3 runs per job is small.
+- **Effect on error 1102: unknown yet.**
+  - Each invocation is lower, which helps if Cloudflare judges each invocation on its own.
+  - Total CPU over the limit is higher, which hurts if it judges the isolate's accumulated use.
+  - Cloudflare does not document which (§1.1).
+  - The daily check (§6) counts kills per trigger, including the two slots ("cron slots"). Its streak rule (more than
+    2 killed runs in a row) applies to each slot trigger as well.
+- **Cost:** none on the Free plan. On the Paid plan, ~970 ms × 288 runs a day is about 8.4 million CPU-ms a month. That
+  is within the 30 million included.
+- **Decision point:** after the next daily checks, compare kills per job against the split-off baseline (1 killed
+  5-minute run of 288 in the 24 h before the test period).
+  - If kills on the slots rise, go back with one deploy (`CRON_SPLIT` set to anything but "on", or revert 16067ef).
+    That deploy needs the owner's approval.
 
 ---
 
@@ -495,6 +549,7 @@ say otherwise:
 
 **What remains unverified:**
 - behaviour of the current code under sustained multi-user load;
-- per-job CPU inside the 5-minute run;
+- per-job CPU over a full day (measured on 3 runs each so far, §7 deploy 2);
+- whether the split lowers kills, or raises them because total cron CPU roughly doubled (§7 deploy 2);
 - Cloudflare's exact enforcement algorithm;
 - whether the 0-kill state of the every-minute job lasts.

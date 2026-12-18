@@ -218,6 +218,40 @@ deploy 1 only. Switching `CRON_SPLIT` on (deploy 2) needs a new approval.
 - **Rollback, if needed:** revert commits of 7db3c72 and 61b30c1 pushed to `claude/ozran-build`; the 27d920d code is
   then redeployed. Not needed so far.
 
+## Production deployment 6 (2026-12-18, cron split on)
+
+Approved separately by the owner ("اره Deploy دوم رو انجام بده", "yes, do the second deploy").
+- **What went out:** `claude/ozran-build` fast-forwarded 7db3c72 → 16067ef. One commit:
+  - `"CRON_SPLIT": "on"` in `wrangler.jsonc` vars;
+  - the cron-plan test now requires the split on;
+  - one comment.
+
+  No database migration. No change to keys, financial settings, Mainnet or DNS.
+- **Checked before the push:**
+  - full test suite: 128 files, 699 passed, 1 skipped; `tsc` and eslint clean;
+  - local workerd, with the switch read from `wrangler.jsonc`: each trigger ran exactly its own job, and `1-59/5` ran nothing.
+- **Deploy:** run [50228398335](https://github.com/shahrozrzm/OZRAN/actions/runs/50228398335):
+  - gate passed; no pending migrations;
+  - `env.CRON_SPLIT ("on")` in the upload; the 4 schedules deployed at 05:02:26 UTC;
+  - Cloudflare version `40f5fd91`;
+  - smoke test passed on its first attempt (build `16067efbac99`, database and Devnet RPC operational).
+- **Browser matrix:** run 50228398305 passed.
+- **Post-deploy checks (read-only):**
+  - run [50229260631](https://github.com/shahrozrzm/OZRAN/actions/runs/50229260631): the same 4 triggers;
+  - run [50231261251](https://github.com/shahrozrzm/OZRAN/actions/runs/50231261251) (05:04–05:19 UTC): price-alerts on
+    `*/5`, monitor on minutes `1,6,…`, curves on minutes `2,7,…`; each 3 times, all ok with status 200.
+- **CPU per job (p50, 3 runs each):**
+  - price-alerts 289 ms;
+  - monitor 321 ms;
+  - curves 363 ms (one run 22 ms).
+
+  Before the split, one invocation for all three cost ~470 ms. The largest invocation is about a quarter to a third
+  lower, but total cron CPU roughly doubled (~970 ms per 5 minutes). Likely reason: each invocation now pays its own
+  start-up cost. Whether this lowers or raises 1102 kills is not known yet; the daily check counts kills per trigger.
+  Details: [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §7 "Deploy 2 results".
+- **Rollback, if needed:** set `CRON_SPLIT` to anything but "on" (or revert 16067ef) and deploy, with the owner's approval.
+  All three jobs then go back to the 5-minute trigger. Not needed so far.
+
 ## BUG-002 — error 1102 under sustained load (P1)
 
 - **Description:** part of live requests fail with Cloudflare error 1102 ("Worker exceeded resource limits").
@@ -247,7 +281,13 @@ deploy 1 only. Switching `CRON_SPLIT` on (deploy 2) needs a new approval.
   - all three 5-minute jobs still log;
   - `/api/health` costs 0–2 ms CPU.
 
-  Deploy 2 (switch on) needs a new approval. Rollout in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §7.
+  Deploy 2 (switch on, approved separately) went live at 05:02 UTC; see [Production deployment 6](#production-deployment-6-2026-12-18-cron-split-on).
+  - Each job now runs once per 5 minutes on its own trigger.
+  - Per-invocation CPU fell by about a quarter to a third.
+  - Total cron CPU roughly doubled.
+  - The effect on kills is being watched by the daily check.
+
+  Details in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §7.
 - **Status:** OPEN, reduced, monitored.
 
 ## BUG-009 — no database backup has ever completed (P1)
