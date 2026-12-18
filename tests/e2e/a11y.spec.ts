@@ -49,8 +49,9 @@ test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
   test("the notification bell's name contains the count its badge shows, in the page's own digits", async ({ page, request, context, baseURL }) => {
     const { address } = await signIn(request, context, baseURL!);
     const bell = page.getByTestId("bell-badge").locator("xpath=..");
-    // Sign-in leaves 1 unread notification; adding 2, 9 and 100 gives 3, 12 and 112 (shown as 99+).
-    const steps: [number, string, RegExp][] = [[2, "/fa/app", /^[۰-۹]+$/], [9, "/en/app", /^12$/], [100, "/ar/app", /\+$/]];
+    // Sign-in leaves 1 unread notification; adding 2, 9 and 100 gives 3, 12 and 112 (shown as 99+). English comes first, from
+    // the unprefixed default path: going back to it from a Persian page depends on the browser keeping the redirect's cookie.
+    const steps: [number, string, RegExp][] = [[2, "/app", /^3$/], [9, "/fa/app", /^[۰-۹]+$/], [100, "/ar/app", /\+$/]];
     for (const [extra, path, shown] of steps) {
       await sql(`INSERT INTO "Notification"(id, "userId", type, title, body) SELECT 'a11y-' || gen_random_uuid(), w."userId", 'ACCOUNT_UPDATE', 'Test', 'Test'
         FROM "Wallet" w, generate_series(1, $2::int) WHERE w.address = $1`, [address, extra]);

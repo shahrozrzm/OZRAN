@@ -24,7 +24,10 @@ test("verify page opens the live room and Integrity Passport of an on-chain sale
   await expect(card).toHaveAttribute("aria-pressed", "true");
   // The address form, again from a page without ?sale=, so its URL check cannot pass before its navigation is done.
   await page.goto("/app/launchpad/verify");
+  // The sales list is fetched in the browser, so once it shows, React runs the form (typing earlier is lost in WebKit).
+  await expect(page.getByTestId("all-sales")).toBeVisible();
   await page.getByTestId("verify-input").fill(sales[0].sale);
+  await expect(page.getByTestId("verify-submit")).toBeEnabled();
   await page.getByTestId("verify-submit").click();
   await expect(page).toHaveURL(new RegExp(`sale=${sales[0].sale}`));
   const passport = page.getByTestId("integrity-passport");
