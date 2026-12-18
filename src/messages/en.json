@@ -631,7 +631,7 @@
         "title": "Platform foundation",
         "description": "Wallet and Google sign-in, sessions, roles and permissions, themes and the installable app.",
         "done": "Sign-in with replay protection, suspended-account handling, role-based permissions, a hash-chained audit log, themes and an installable app.",
-        "remaining": "Maintenance only."
+        "remaining": "On the free Cloudflare plan, a request can still fail now and then with error 1102 (CPU limit), mainly under sustained heavy load. CPU use has been reduced, and in the 24 hours before this review no real visitor's request failed this way. The paid Workers plan (owner decision) would remove the limit; until then it is checked every day."
       },
       "languages": {
         "title": "Languages and accessibility",
@@ -648,7 +648,7 @@
       "tokenCreator": {
         "title": "Token Creator",
         "description": "Create SPL and Token-2022 tokens with metadata and authority controls.",
-        "done": "Creation, metadata, authority revocation, extra minting and a ledger checked on chain; proven on Devnet.",
+        "done": "Creation, metadata, authority revocation, extra minting and a ledger checked on chain; proven on Devnet. If the page closes after signing, the token is still recorded automatically, usually within about 10 minutes.",
         "remaining": "Use on Mainnet waits for the Mainnet switch."
       },
       "curveProgram": {
@@ -756,20 +756,20 @@
       "backups": {
         "title": "Backups and disaster recovery",
         "description": "Encrypted daily database backups with a tested restore.",
-        "done": "A backup workflow that encrypts the dump and restores it into a scratch database.",
-        "remaining": "Blocked: the PRODUCTION_DATABASE_URL and BACKUP_PASSPHRASE secrets are not set, so scheduled runs fail and a restore of real data is unproven."
+        "done": "Encrypted backups of the live database were made and restored into a scratch database (17 December: 64 tables). If a scheduled backup fails, the operators are alerted.",
+        "remaining": "The first nightly backup on the automatic schedule has not been seen yet, because GitHub starts scheduled runs hours late."
       },
       "observability": {
         "title": "Monitoring and observability",
         "description": "Health checks, uptime monitoring, structured logs and request IDs.",
         "done": "Liveness and readiness checks, a request ID on every API call, an uptime workflow, error events and operator alerts.",
-        "remaining": "No paid log or tracing service, by cost choice."
+        "remaining": "No paid log or tracing service, by cost choice. GitHub runs the scheduled uptime check far less often than set; an external uptime monitor is an owner decision."
       },
       "mainnet": {
         "title": "Mainnet launch and $OZRN",
         "description": "Deploying the programs to Mainnet and creating the official $OZRN token.",
         "done": "Mainnet is switched off by default; readiness report and a Squads 2-of-3 rehearsal on Devnet.",
-        "remaining": "Needs the external audit, working backups and the owner's explicit approval, including the final token allocation."
+        "remaining": "Needs the external audit, nightly backups proven to run on schedule, and the owner's explicit approval, including the final token allocation."
       }
     }
   },
@@ -786,7 +786,7 @@
       },
       "q3": {
         "q": "Can I test before using real funds?",
-        "a": "Yes. Devnet is the default network. Mainnet must be selected explicitly and asks for confirmation."
+        "a": "Yes. Devnet, a test network with no real money, is the default. Mainnet is switched off for now; once it is on, it must be selected explicitly and asks for confirmation."
       },
       "q4": {
         "q": "Does the scanner tell me if a token is safe?",
@@ -2739,7 +2739,7 @@
         },
         "notDo": {
           "h": "What OZRAN does not do",
-          "body": "OZRAN does not hold user funds, does not lock or verify liquidity locks, and does not rate tokens as safe or unsafe. Project sales run only through the OZRAN sale program, which is on Devnet until an independent audit. Wallet analysis describes public on-chain activity and does not identify people."
+          "body": "OZRAN does not hold user funds and does not rate tokens as safe or unsafe. Liquidity locks and vesting are held by OZRAN's on-chain program, not by the OZRAN team, and run on Devnet only until an independent audit; locks made with other tools are shown as unverified. Project sales run only through the OZRAN sale program, which is on Devnet until an independent audit. Wallet analysis describes public on-chain activity and does not identify people."
         },
         "community": {
           "h": "Community",
@@ -3098,7 +3098,7 @@
             },
             "network": {
               "h": "Devnet and Mainnet",
-              "body": "Devnet is the default. It uses test SOL with no value and is the right place to try the Token Creator and vaults. Switching to Mainnet asks for confirmation, and the interface shows which network you are on at all times."
+              "body": "Devnet is the default. It uses test SOL with no value and is the right place to try the Token Creator and vaults. Mainnet is switched off for now; once it is on, switching to it asks for confirmation. The interface shows which network you are on at all times."
             },
             "signing": {
               "h": "Before you sign",
@@ -3166,7 +3166,7 @@
           "sections": {
             "flow": {
               "h": "How it works",
-              "body": "The six-step wizard collects details, metadata, supply and authority choices, then builds one transaction in your browser. The mint keypair is generated in your browser and used once to sign; it is never sent to the server. You sign with your wallet; OZRAN then verifies the result on-chain before recording the token."
+              "body": "The six-step wizard collects details, metadata, supply and authority choices, then builds one transaction in your browser. The mint keypair is generated in your browser and used once to sign; it is never sent to the server. You sign with your wallet; OZRAN then verifies the result on-chain before recording the token. If the page closes after you sign, the token is still recorded: OZRAN finds the confirmed transaction on its own, usually within about 10 minutes."
             },
             "authorities": {
               "h": "Authorities",

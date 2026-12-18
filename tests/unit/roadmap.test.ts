@@ -5,12 +5,14 @@ import { ROADMAP, ROADMAP_HIGHLIGHTS, ROADMAP_STATUSES, roadmapCounts } from "@/
 const LOCALES = ["en", "fa", "ru", "zh", "es", "ar"];
 
 describe("roadmap data", () => {
-  it("has 24 unique categories and uses all seven statuses", () => {
+  it("has 24 unique categories, each with one of the seven statuses", () => {
+    // A status may have no items (none is "blocked" since backups started working); the filter then shows its empty text.
     expect(ROADMAP).toHaveLength(24);
     expect(new Set(ROADMAP.map((i) => i.key)).size).toBe(24);
+    for (const i of ROADMAP) expect(ROADMAP_STATUSES, i.key).toContain(i.status);
     const counts = roadmapCounts();
-    for (const s of ROADMAP_STATUSES) expect(counts[s], s).toBeGreaterThan(0);
     expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(24);
+    expect(counts.completed).toBeLessThan(24);
   });
 
   it("only depends on existing items, never on itself, and links docs that exist", () => {

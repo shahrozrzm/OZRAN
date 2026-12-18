@@ -27,10 +27,10 @@ export type RoadmapItem = {
   docs: string[];
 };
 
-export const ROADMAP_REVIEWED = "2026-12-16";
+export const ROADMAP_REVIEWED = "2026-12-18";
 
 export const ROADMAP: RoadmapItem[] = [
-  { key: "foundation", status: "completed", deps: [], verify: ["integration", "e2e", "live"], docs: ["ARCHITECTURE.md", "SECURITY.md"] },
+  { key: "foundation", status: "partial", deps: [], verify: ["integration", "e2e", "live"], docs: ["ARCHITECTURE.md", "SECURITY.md"] },
   { key: "languages", status: "inProgress", deps: [], verify: ["i18n", "e2e"], docs: ["ARCHITECTURE.md"] },
   { key: "markets", status: "partial", deps: [], verify: ["unit", "e2e", "live"], docs: ["INTELLIGENCE.md"] },
   { key: "tokenCreator", status: "completed", deps: ["mainnet"], verify: ["integration", "devnet", "e2e"], docs: ["EVIDENCE.md", "TRANSACTION_INTEGRITY_REPORT.md"] },
@@ -51,7 +51,7 @@ export const ROADMAP: RoadmapItem[] = [
   { key: "governance", status: "partial", deps: ["externalAudit"], verify: ["e2e"], docs: ["INTELLIGENCE.md"] },
   { key: "adminOps", status: "partial", deps: [], verify: ["integration", "e2e"], docs: ["OPERATIONS.md"] },
   { key: "notifications", status: "partial", deps: [], verify: ["integration", "owner"], docs: ["OPERATIONS.md"] },
-  { key: "backups", status: "blocked", deps: [], verify: ["ci", "owner"], docs: ["OPERATIONS_AND_RECOVERY.md"] },
+  { key: "backups", status: "partial", deps: [], verify: ["ci", "owner"], docs: ["OPERATIONS_AND_RECOVERY.md"] },
   { key: "observability", status: "partial", deps: [], verify: ["e2e", "ci", "live"], docs: ["OPERATIONS.md"] },
   { key: "mainnet", status: "awaitingOwner", deps: ["externalAudit", "backups", "curveProgram", "tradingVault"], verify: ["audit", "owner"], docs: ["MAINNET_READINESS_REPORT.md", "OZRN_TOKENOMICS_SCENARIOS.md", "SQUADS_OWNER_REHEARSAL.md"] },
 ];

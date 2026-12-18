@@ -11,7 +11,7 @@ test.describe("Roadmap", () => {
     await expect(mainnet).toContainText("Awaiting owner approval");
     await expect(mainnet).toContainText("Independent security audit"); // dependency, by name
     await expect(mainnet.getByRole("link", { name: /MAINNET_READINESS_REPORT\.md/ })).toHaveAttribute("href", /github\.com\/shahrozrzm\/OZRAN\/blob\/HEAD\/docs\/MAINNET_READINESS_REPORT\.md$/);
-    await expect(page.locator('[data-key="backups"]')).toContainText("Blocked");
+    await expect(page.locator('[data-key="backups"]')).toContainText("Partially completed");
   });
 
   test("filters by each of the seven statuses with counts that match", async ({ page }) => {
@@ -28,9 +28,14 @@ test.describe("Roadmap", () => {
     await expect(page.locator('button[data-status="awaitingAudit"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('button[data-status="awaitingAudit"]')).toContainText(String(n));
     // A shared link opens filtered; unknown values fall back to everything.
+    await page.goto("/roadmap?status=partial");
+    await expect(items.first()).toBeVisible();
+    await expect(page.locator('[data-key="backups"]')).toHaveAttribute("data-status", "partial");
+    // A status with no items keeps its chip (count 0) and shows the empty text.
     await page.goto("/roadmap?status=blocked");
-    await expect(items).toHaveCount(1);
-    await expect(items.first()).toHaveAttribute("data-key", "backups");
+    await expect(items).toHaveCount(0);
+    await expect(page.getByText("No items with this status.")).toBeVisible();
+    await expect(page.locator('button[data-status="blocked"]')).toContainText("0");
     await page.goto("/roadmap?status=<script>");
     await expect(items).toHaveCount(24);
   });
@@ -47,12 +52,12 @@ test.describe("Roadmap", () => {
     }
   });
 
-  test("home page highlights include waiting and blocked work, not only good news", async ({ page }) => {
+  test("home page highlights include unfinished and waiting work, not only good news", async ({ page }) => {
     await page.goto("/");
     const hl = page.getByTestId("roadmap-highlights");
     await hl.scrollIntoViewIfNeeded();
     await expect(hl.getByRole("listitem")).toHaveCount(5);
-    await expect(hl).toContainText("Blocked");
+    await expect(hl).toContainText("Partially completed");
     await expect(hl).toContainText("Awaiting owner approval");
   });
 });

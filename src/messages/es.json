@@ -631,7 +631,7 @@
         "title": "Base de la plataforma",
         "description": "Acceso con wallet y Google, sesiones, roles y permisos, temas y la app instalable.",
         "done": "Acceso con protección contra repetición, gestión de cuentas suspendidas, permisos por rol, registro de auditoría con cadena de hashes, temas y app instalable.",
-        "remaining": "Solo mantenimiento."
+        "remaining": "En el plan gratuito de Cloudflare, una solicitud todavía puede fallar de vez en cuando con el error 1102 (límite de CPU), sobre todo con carga alta sostenida. El uso de CPU se ha reducido y, en las 24 horas anteriores a esta revisión, ninguna solicitud de visitantes reales falló por este motivo. El plan de pago de Workers (decisión del propietario) eliminaría el límite; mientras tanto se revisa a diario."
       },
       "languages": {
         "title": "Idiomas y accesibilidad",
@@ -648,7 +648,7 @@
       "tokenCreator": {
         "title": "Creador de tokens",
         "description": "Crea tokens SPL y Token-2022 con metadatos y control de autoridades.",
-        "done": "Creación, metadatos, revocación de autoridades, emisión adicional y un registro comprobado on-chain; probado en Devnet.",
+        "done": "Creación, metadatos, revocación de autoridades, emisión adicional y un registro comprobado on-chain; probado en Devnet. Si la página se cierra después de firmar, el token se registra igualmente de forma automática, normalmente en unos 10 minutos.",
         "remaining": "El uso en Mainnet espera a que se active Mainnet."
       },
       "curveProgram": {
@@ -756,20 +756,20 @@
       "backups": {
         "title": "Copias de seguridad y recuperación",
         "description": "Copias diarias cifradas de la base de datos con una restauración probada.",
-        "done": "Un flujo que cifra el volcado y lo restaura en una base de datos temporal.",
-        "remaining": "Bloqueado: los secretos PRODUCTION_DATABASE_URL y BACKUP_PASSPHRASE no están configurados, así que las ejecuciones programadas fallan y la restauración de datos reales no está probada."
+        "done": "Se hicieron copias cifradas de la base de datos en producción y se restauraron en una base de datos temporal (17 de diciembre: 64 tablas). Si falla una copia programada, se avisa a los operadores.",
+        "remaining": "Aún no se ha visto la primera copia nocturna según la programación automática: GitHub inicia las ejecuciones programadas con horas de retraso."
       },
       "observability": {
         "title": "Monitorización y observabilidad",
         "description": "Comprobaciones de salud, monitorización de disponibilidad, logs estructurados e IDs de petición.",
         "done": "Comprobaciones de vida y disponibilidad, un ID de petición en cada llamada a la API, flujo de disponibilidad, eventos de error y alertas a operadores.",
-        "remaining": "Sin servicio de logs o trazas de pago, por coste."
+        "remaining": "Sin servicio de logs o trazas de pago, por coste. GitHub ejecuta la comprobación programada de disponibilidad mucho menos de lo configurado; un monitor externo es decisión del propietario."
       },
       "mainnet": {
         "title": "Lanzamiento en Mainnet y $OZRN",
         "description": "Desplegar los programas en Mainnet y crear el token oficial $OZRN.",
         "done": "Mainnet está desactivada por defecto; informe de preparación y ensayo de Squads 2 de 3 en Devnet.",
-        "remaining": "Necesita la auditoría externa, copias de seguridad funcionando y la aprobación explícita del propietario, incluida la asignación final de tokens."
+        "remaining": "Necesita la auditoría externa, copias nocturnas que hayan demostrado funcionar según lo programado y la aprobación explícita del propietario, incluida la asignación final de tokens."
       }
     }
   },
@@ -786,7 +786,7 @@
       },
       "q3": {
         "q": "¿Puedo probar antes de usar fondos reales?",
-        "a": "Sí. Devnet es la red predeterminada. Mainnet debe seleccionarse de forma explícita y pide confirmación."
+        "a": "Sí. Devnet, una red de prueba sin dinero real, es la red predeterminada. Mainnet está desactivada por ahora; cuando se active, habrá que seleccionarla de forma explícita y pedirá confirmación."
       },
       "q4": {
         "q": "¿El escáner me dice si un token es seguro?",
@@ -2739,7 +2739,7 @@
         },
         "notDo": {
           "h": "Lo que OZRAN no hace",
-          "body": "OZRAN no custodia fondos de usuarios, no bloquea ni verifica bloqueos de liquidez y no califica tokens como seguros o inseguros. Las ventas de proyectos solo usan el programa de venta de OZRAN, que está en Devnet hasta una auditoría independiente. El análisis de wallets describe actividad pública on-chain y no identifica personas."
+          "body": "OZRAN no custodia fondos de usuarios y no califica tokens como seguros o inseguros. Los bloqueos de liquidez y el vesting los mantiene el programa on-chain de OZRAN, no el equipo de OZRAN, y funcionan solo en Devnet hasta una auditoría independiente; los bloqueos hechos con otras herramientas se muestran como no verificados. Las ventas de proyectos solo usan el programa de venta de OZRAN, que está en Devnet hasta una auditoría independiente. El análisis de wallets describe actividad pública on-chain y no identifica personas."
         },
         "community": {
           "h": "Comunidad",
@@ -3098,7 +3098,7 @@
             },
             "network": {
               "h": "Devnet y Mainnet",
-              "body": "Devnet es la red predeterminada. Usa SOL de prueba sin valor y es el lugar adecuado para probar el Creador de tokens y las bóvedas. Cambiar a Mainnet pide confirmación, y la interfaz muestra siempre en qué red estás."
+              "body": "Devnet es la red predeterminada. Usa SOL de prueba sin valor y es el lugar adecuado para probar el Creador de tokens y las bóvedas. Mainnet está desactivada por ahora; cuando se active, cambiar a ella pedirá confirmación. La interfaz muestra siempre en qué red estás."
             },
             "signing": {
               "h": "Antes de firmar",
@@ -3166,7 +3166,7 @@
           "sections": {
             "flow": {
               "h": "Cómo funciona",
-              "body": "El asistente de seis pasos reúne datos, metadatos, suministro y la elección de autoridades, y luego construye una transacción en tu navegador. El par de claves del mint se genera en tu navegador y se usa una sola vez para firmar; nunca se envía al servidor. Firmas con tu wallet y OZRAN verifica el resultado on-chain antes de registrar el token."
+              "body": "El asistente de seis pasos reúne datos, metadatos, suministro y la elección de autoridades, y luego construye una transacción en tu navegador. El par de claves del mint se genera en tu navegador y se usa una sola vez para firmar; nunca se envía al servidor. Firmas con tu wallet y OZRAN verifica el resultado on-chain antes de registrar el token. Si la página se cierra después de firmar, el token se registra igualmente: OZRAN encuentra por sí mismo la transacción confirmada, normalmente en unos 10 minutos."
             },
             "authorities": {
               "h": "Autoridades",
