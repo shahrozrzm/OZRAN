@@ -103,6 +103,24 @@ glows, number rolls, tilt) still followed the device. The owner asked for the sw
 Checked by breaking the code on purpose (each made the new browser test fail, then restored): the ticker rule
 without the guard, Tailwind's built-in `motion-reduce` variant, and the provider without the wait.
 
+Checks before the deploy: unit 723 passed / 1 skipped; full browser suite (desktop + phone) 242/242; `npm run build`
+and `cf:build` OK; branch browser matrix run 50294091110: Firefox 214 passed / 6 skipped / 1 flaky (the existing
+`app.spec.ts:40` draft-lifecycle test), WebKit 239 passed / 3 skipped.
+
+**Deployed** with the owner's approval on 2026-12-18: ab59d7b, deploy run 50297265685, Cloudflare version
+`ffae3d18-0b58-4661-a2e6-fc40c6990ff5`; the live health check reports build `ab59d7b68f70`, Mainnet off, database
+and Devnet RPC operational. Live checks on an emulated Pixel 7 that asks for reduced motion, in Persian:
+
+| | Keep moving off | Keep moving on |
+|---|---|---|
+| `/fa`: background, running animations, scroll-reveal items | static, 1, 0 | running, 5, 1 |
+| `/fa/app` | static, 0, 0 | running, 6, 14 |
+
+The new Persian note showed; the switch turned the page on at once, the note went away, and a reload kept it on. A
+phone without the request: no switch, nothing changed, `/`, `/fa`, `/ru`, `/zh`, `/es`, `/ar` all 200, no page
+errors. Production browser matrix run 50297265640: Firefox 214 passed / 6 skipped / 1 flaky (same `app.spec.ts:40`),
+WebKit 239 passed / 3 skipped. Not yet tried on the owner's own phone.
+
 ## Tests
 
 - `tests/unit/fx-prefs.test.ts`: preference sanitising, palettes, quality levels, tilt angles, and the real
