@@ -395,7 +395,7 @@
       "title": "Стоп-лосс: продано",
       "body": "Бот продал {tokenAddress} примерно за {value} SOL ({pct}%) при стоимости покупки {cost} SOL."
     },
-    "bellLabel": "Уведомления{n, plural, =0 {} other {, непрочитанных: #}}"
+    "bellLabel": "Уведомления{n, plural, =0 {} other {, непрочитанных: {count}}}"
   },
   "search": {
     "scanAsToken": "Сканировать как токен",

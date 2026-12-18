@@ -1,5 +1,5 @@
 "use client";
-import { useTranslations, useLocale } from "next-intl";
+import { useFormatter, useTranslations, useLocale } from "next-intl";
 import { Bell } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link } from "@/i18n/navigation";
@@ -17,16 +17,19 @@ export function NotificationBell() {
   const { user } = useAuth();
   const { data, refresh } = useApi<{ items: NotificationRow[]; unread: number }>(user ? "/api/notifications?limit=8" : null, { refreshMs: 30_000 });
   const unread = data?.unread ?? 0;
+  const format = useFormatter();
+  // The badge and the button's name show the same text, in the same digits, so the visible count is part of the name (WCAG 2.5.3).
+  const count = unread > 99 ? `${format.number(99)}+` : format.number(unread);
 
   return (
     <Dropdown onOpenChange={(o) => o && user && void refresh()}>
       <DropdownTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("bellLabel", { n: unread })} className="relative">
+        <Button variant="ghost" size="icon" aria-label={t("bellLabel", { n: unread, count })} className="relative">
           <Bell />
           <AnimatePresence>
             {unread > 0 && (
-              <motion.span aria-hidden initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute end-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-4 text-accent-fg">
-                {unread > 9 ? "9+" : unread}
+              <motion.span aria-hidden initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} data-testid="bell-badge" className="absolute end-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-4 text-accent-fg">
+                {count}
               </motion.span>
             )}
           </AnimatePresence>

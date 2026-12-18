@@ -16,11 +16,14 @@ test("verify page opens the live room and Integrity Passport of an on-chain sale
   if (!sales.length) { await expect(page.getByText("No OZRAN sales on this network yet.")).toBeVisible(); return; }
   await expect(page.getByTestId("all-sales")).toBeVisible();
   // A card opens its sale with one click; its copy button is a separate control, not nested in the card's button.
-  const card = page.getByTestId("all-sales").getByRole("button", { name: /^Open sale / }).first();
+  // The page starts without ?sale=, so the URL check waits for this click's own navigation to finish.
+  const card = page.getByTestId("all-sales").getByRole("button", { name: new RegExp(`^Open sale ${sales[0].sale.slice(0, 5)}`) });
   await expect(page.getByTestId("all-sales").getByRole("button", { name: "Copy" }).first()).toBeVisible();
   await card.click();
-  await expect(page).toHaveURL(/[?&]sale=/);
+  await expect(page).toHaveURL(new RegExp(`sale=${sales[0].sale}`));
   await expect(card).toHaveAttribute("aria-pressed", "true");
+  // The address form, again from a page without ?sale=, so its URL check cannot pass before its navigation is done.
+  await page.goto("/app/launchpad/verify");
   await page.getByTestId("verify-input").fill(sales[0].sale);
   await page.getByTestId("verify-submit").click();
   await expect(page).toHaveURL(new RegExp(`sale=${sales[0].sale}`));

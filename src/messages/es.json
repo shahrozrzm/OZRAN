@@ -395,7 +395,7 @@
       "title": "Stop-loss: vendido",
       "body": "El bot vendió {tokenAddress} por unos {value} SOL ({pct}%) frente a un coste de {cost} SOL."
     },
-    "bellLabel": "Notificaciones{n, plural, =0 {} other {, # sin leer}}"
+    "bellLabel": "Notificaciones{n, plural, =0 {} other {, {count} sin leer}}"
   },
   "search": {
     "scanAsToken": "Escanear como mint de token",

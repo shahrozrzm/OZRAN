@@ -4,7 +4,7 @@ Updated 2026-12-18 (signed-in pages added to the automated scan).
 
 ## What is checked automatically
 
-`tests/e2e/a11y.spec.ts` injects axe-core 4.14 (pinned dev dependency) and runs the WCAG 2.0, 2.1 and 2.2 A/AA rule sets on 54 pages: 35 public and signed-out pages in all six languages (site, market, launchpad, curves, sale verification, trade, copy trading, limit and DCA, scanners, token creator, simulator, trust, governance, analytics) and 19 signed-in pages with a fresh test account (overview, portfolio, Transaction Center, Creator Studio, settings, profile, notifications, support, receipts, referrals, developer, watchlists, vaults, tokens, my launches, locks, trade history, plus Persian and Arabic versions). The test fails on any **serious** or **critical** violation, with reduced motion on. It runs in every e2e run.
+`tests/e2e/a11y.spec.ts` injects axe-core 4.14 (pinned dev dependency) and runs the WCAG 2.0, 2.1 and 2.2 A/AA rule sets on 54 pages: 35 public and signed-out pages in all six languages (site, market, launchpad, curves, sale verification, trade, copy trading, limit and DCA, scanners, token creator, simulator, trust, governance, analytics) and 19 signed-in pages with a fresh test account (overview, portfolio, Transaction Center, Creator Studio, settings, profile, notifications, support, receipts, referrals, developer, watchlists, vaults, tokens, my launches, locks, trade history, plus Persian and Arabic versions). The test fails on any **serious** or **critical** violation, with reduced motion on. It runs in every e2e run. On signed-in pages the scan waits for the notification badge, because its text is part of what the name check compares.
 
 | Run | Result |
 |---|---|
@@ -28,7 +28,7 @@ Updated 2026-12-18 (signed-in pages added to the automated scan).
 | Problem | WCAG | Fix |
 |---|---|---|
 | Profile button showed the account initials but was named only "Profile" | 2.5.3 Label in Name | The name starts with the visible initials ("6C · Profile") |
-| Notifications button showed an unread count but was named only "Notifications" | 2.5.3 / 1.3.1 | The name carries the count ("Notifications, 3 unread"), translated; the visual badge is hidden from screen readers |
+| Notifications button showed an unread count but was named only "Notifications" | 2.5.3 / 1.3.1 | The name carries the count ("Notifications, 3 unread"), translated; the visual badge is hidden from screen readers. Badge and name use the same text in the same digits (Persian "۳" in both, not "3" in one), and the badge shows the real count up to 99, then "99+", in both. The first version of this fix still failed in Persian and above 9: found by the WebKit CI run, reproduced in Chromium, regression test "the notification bell's name contains the count its badge shows" |
 | Sale cards were buttons that contained the address copy button | 4.1.2 Name, Role, Value | The card is a container with a full-size button behind its content; the copy button sits beside it. The card button has a name ("Open sale …") and `aria-pressed` |
 | Sale progress bars had no name | 4.1.2 | Every `Progress` takes a `label`; the sale cards use "Raised" |
 | Copy and explorer icon buttons were 22 px | 2.5.8 Target Size (Minimum) | 24 px boxes (the 44 px touch area was already there) |

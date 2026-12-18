@@ -395,7 +395,7 @@
       "title": "حد ضرر: فروخته شد",
       "body": "ربات {tokenAddress} را حدود {value} SOL ({pct}٪) فروخت، در برابر هزینه {cost} SOL."
     },
-    "bellLabel": "اعلان‌ها{n, plural, =0 {} other {، # خوانده‌نشده}}"
+    "bellLabel": "اعلان‌ها{n, plural, =0 {} other {، {count} خوانده‌نشده}}"
   },
   "search": {
     "scanAsToken": "اسکن به‌عنوان توکن",

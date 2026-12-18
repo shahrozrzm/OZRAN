@@ -395,7 +395,7 @@
       "title": "وقف الخسارة: تم البيع",
       "body": "باع البوت {tokenAddress} بنحو {value} SOL ({pct}٪) مقابل تكلفة {cost} SOL."
     },
-    "bellLabel": "الإشعارات{n, plural, =0 {} other {، # غير مقروءة}}"
+    "bellLabel": "الإشعارات{n, plural, =0 {} other {، {count} غير مقروءة}}"
   },
   "search": {
     "scanAsToken": "فحص كعنوان سك رمز",

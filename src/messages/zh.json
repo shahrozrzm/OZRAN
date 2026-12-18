@@ -395,7 +395,7 @@
       "title": "止损：已卖出",
       "body": "机器人以约 {value} SOL（{pct}%）卖出了 {tokenAddress}，成本为 {cost} SOL。"
     },
-    "bellLabel": "通知{n, plural, =0 {} other {，# 条未读}}"
+    "bellLabel": "通知{n, plural, =0 {} other {，{count} 条未读}}"
   },
   "search": {
     "scanAsToken": "作为代币铸造地址扫描",

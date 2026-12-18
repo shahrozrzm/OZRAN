@@ -395,7 +395,7 @@
       "title": "Stop-loss: sold",
       "body": "The bot sold {tokenAddress} for about {value} SOL ({pct}%) against {cost} SOL it cost."
     },
-    "bellLabel": "Notifications{n, plural, =0 {} other {, # unread}}"
+    "bellLabel": "Notifications{n, plural, =0 {} other {, {count} unread}}"
   },
   "search": {
     "scanAsToken": "Scan as token mint",

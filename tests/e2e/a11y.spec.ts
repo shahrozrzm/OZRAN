@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { signIn } from "./helpers";
+import { signIn, sql } from "./helpers";
 
 /**
  * Automated WCAG 2.2 A/AA checks with axe-core on the main public and app pages, in left-to-right and
@@ -16,9 +16,12 @@ const SIGNED_IN = ["/app", "/app/portfolio", "/app/transactions", "/app/creator"
   "/app/support", "/app/receipts", "/app/referrals", "/app/developer", "/app/watchlists", "/app/vaults", "/app/tokens", "/app/launchpad/mine",
   "/app/launchpad/locks", "/app/trade/history", "/fa/app/transactions", "/ar/app/settings"];
 
-async function seriousViolations(page: Page, path: string) {
+async function seriousViolations(page: Page, path: string, signedIn = false) {
   await page.goto(path, { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle").catch(() => {});
+  // A fresh sign-in leaves one unread notification. Wait for the bell's badge, so the scan does not depend on whether the
+  // unread count has arrived yet (the badge's text is part of what axe checks against the bell's name).
+  if (signedIn) await page.getByTestId("bell-badge").waitFor({ state: "visible", timeout: 5_000 }).catch(() => {});
   await page.addScriptTag({ content: axeSource });
   return page.evaluate(async () => {
     const w = window as unknown as { axe: { run: (c: Document, o: object) => Promise<{ violations: { id: string; impact: string; nodes: { target: string[] }[] }[] }> } };
@@ -39,7 +42,28 @@ test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
   for (const path of SIGNED_IN) {
     test(`${path} (signed in) has no serious or critical violations`, async ({ page, request, context, baseURL }) => {
       await signIn(request, context, baseURL!);
-      expect(await seriousViolations(page, path)).toEqual([]);
+      expect(await seriousViolations(page, path, true)).toEqual([]);
     });
   }
+
+  test("the notification bell's name contains the count its badge shows, in the page's own digits", async ({ page, request, context, baseURL }) => {
+    const { address } = await signIn(request, context, baseURL!);
+    const bell = page.getByTestId("bell-badge").locator("xpath=..");
+    // Sign-in leaves 1 unread notification; adding 2, 9 and 100 gives 3, 12 and 112 (shown as 99+).
+    const steps: [number, string, RegExp][] = [[2, "/fa/app", /^[۰-۹]+$/], [9, "/en/app", /^12$/], [100, "/ar/app", /\+$/]];
+    for (const [extra, path, shown] of steps) {
+      await sql(`INSERT INTO "Notification"(id, "userId", type, title, body) SELECT 'a11y-' || gen_random_uuid(), w."userId", 'ACCOUNT_UPDATE', 'Test', 'Test'
+        FROM "Wallet" w, generate_series(1, $2::int) WHERE w.address = $1`, [address, extra]);
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      const badge = page.getByTestId("bell-badge");
+      await expect(badge).toHaveText(shown);
+      expect(await bell.getAttribute("aria-label")).toContain(await badge.innerText());
+      await page.addScriptTag({ content: axeSource });
+      const found = await bell.evaluate(async (el) => {
+        const w = window as unknown as { axe: { run: (c: Element, o: object) => Promise<{ violations: { id: string }[] }> } };
+        return (await w.axe.run(el, { runOnly: { type: "rule", values: ["label-content-name-mismatch"] }, resultTypes: ["violations"] })).violations.map((v) => v.id);
+      });
+      expect(found).toEqual([]);
+    }
+  });
 });
