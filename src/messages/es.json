@@ -1078,9 +1078,13 @@
       "style": "Estilo del tema",
       "styleHint": "Cambia colores, fuentes, esquinas y efectos en toda la app. Funciona en oscuro y claro.",
       "styles": {
+        "quantum": {
+          "name": "Cuántico",
+          "desc": "Luz de neón en movimiento, cristal holográfico y profundidad 3D. El nuevo estilo predeterminado de OZRAN."
+        },
         "glass": {
           "name": "Vidrio líquido",
-          "desc": "Capas esmeriladas y translúcidas sobre un fondo suave y vivo. El nuevo estilo por defecto de OZRAN."
+          "desc": "Capas esmeriladas y translúcidas sobre un fondo suave y vivo."
         },
         "luxury": {
           "name": "Lujo",
@@ -1094,6 +1098,46 @@
           "name": "Minimalista",
           "desc": "Monocromo sereno. Limpio, elegante, sin nada de más."
         }
+      },
+      "effects": {
+        "title": "Efectos visuales",
+        "hint": "El fondo de neón en movimiento y la profundidad 3D. Se guarda solo en este dispositivo.",
+        "background": "Fondo de neón en movimiento",
+        "backgroundHint": "Un espectáculo de luz detrás de cada página. Se pausa mientras la pestaña está oculta.",
+        "scene": "Escena",
+        "scenes": {
+          "aurora": "Aurora",
+          "grid": "Rejilla",
+          "particles": "Partículas"
+        },
+        "intensity": "Brillo",
+        "speed": "Velocidad",
+        "speedHint": "0 lo deja quieto.",
+        "palette": "Colores",
+        "palettes": {
+          "auto": "Colores del estilo",
+          "cyber": "Cyber",
+          "aurora": "Aurora",
+          "sunset": "Atardecer",
+          "ice": "Hielo"
+        },
+        "pointer": "Seguir el ratón o el dedo",
+        "pointerHint": "La luz se curva hacia donde apuntas.",
+        "tilt": "Inclinación 3D",
+        "tiltHint": "Las tarjetas se inclinan hacia el ratón (estilo Cuántico, animaciones completas).",
+        "quality": "Calidad",
+        "qualityHint": "Auto se adapta a tu dispositivo. Baja ahorra batería.",
+        "qualities": {
+          "auto": "Auto",
+          "low": "Baja",
+          "high": "Alta"
+        },
+        "reset": "Restablecer efectos",
+        "resetDone": "Efectos restablecidos",
+        "unsupported": "Este navegador no puede dibujar el fondo en movimiento, así que se muestra un fondo fijo.",
+        "software": "Este dispositivo dibuja los gráficos sin tarjeta gráfica, así que el fondo en movimiento está en pausa para ahorrar energía. Elige calidad Baja o Alta para activarlo de todos modos.",
+        "motionOff": "Las animaciones están desactivadas (aquí o en los ajustes del dispositivo), así que el fondo es una imagen fija.",
+        "minimal": "El estilo Minimalista no tiene efectos de fondo. Elige otro estilo para usarlos."
       }
     },
     "language": {

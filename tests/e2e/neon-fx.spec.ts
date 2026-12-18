@@ -1,0 +1,193 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+/**
+ * Quantum style, the neon background and its settings, and the 3D card tilt.
+ *
+ * The background's drawing state depends on the machine: CI browsers usually have only software WebGL, which the
+ * "auto" quality refuses on purpose ("software"), and some have no WebGL ("unsupported"). Tests that need real frames
+ * choose a quality by hand (which allows software rendering) and skip, saying why, when the browser has no WebGL.
+ */
+const DRAWN = ["running", "static", "software", "unsupported"];
+const field = (page: Page) => page.getByTestId("neon-field");
+/** Seeds saved preferences once per tab (later reloads keep whatever the test changed since). */
+const prefs = (page: Page, p: Record<string, unknown>) =>
+  page.addInitScript((v) => {
+    if (sessionStorage.getItem("fx-seeded")) return;
+    localStorage.setItem("ozran.prefs", JSON.stringify(v));
+    sessionStorage.setItem("fx-seeded", "1");
+  }, p);
+/** The controls are in the server HTML before React attaches handlers; repeat the click until it takes effect. */
+async function clickUntil(page: Page, testid: string, check: () => Promise<void>) {
+  await expect(async () => {
+    await page.getByTestId(testid).click();
+    await check();
+  }).toPass({ timeout: 30_000 });
+}
+/** Moves the mouse over the right, upper part of `target` (small steps, so pointermove fires) until `check` passes. */
+async function hoverUntil(page: Page, target: Locator, check: () => Promise<void>) {
+  await target.scrollIntoViewIfNeeded();
+  let step = 0;
+  await expect(async () => {
+    const box = (await target.boundingBox())!;
+    step = (step + 1) % 4;
+    await page.mouse.move(box.x + box.width * (0.86 + step * 0.02), box.y + box.height * (0.24 - step * 0.02));
+    await check();
+  }).toPass({ timeout: 30_000 });
+}
+const hasWebGL = (page: Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
+
+test.describe("Quantum style and neon background", () => {
+  test("is the default: quantum style, effects on, a decorative canvas behind the page", async ({ page }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-style", "quantum");
+    await expect(html).toHaveAttribute("data-fx", "on");
+    await expect(field(page)).toHaveAttribute("aria-hidden", "true");
+    await expect.poll(() => field(page).getAttribute("data-state")).not.toBe("idle");
+    expect(DRAWN).toContain(await field(page).getAttribute("data-state"));
+    const css = await field(page).evaluate((el) => { const s = getComputedStyle(el); return { pe: s.pointerEvents, z: s.zIndex, pos: s.position }; });
+    expect(css).toEqual({ pe: "none", z: "-1", pos: "fixed" });
+    // The canvas never blocks clicks: the main call to action is still the element under its centre.
+    const cta = page.locator('main a[href$="/app"]').first();
+    const box = (await cta.boundingBox())!;
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href"), [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(hit).toMatch(/\/app$/);
+  });
+
+  test("moves the old default (glass) to quantum once, and keeps another chosen style", async ({ browser }) => {
+    for (const [saved, expected] of [["glass", "quantum"], ["cyber", "cyber"], ["minimal", "minimal"]]) {
+      const ctx = await browser.newContext();
+      await ctx.addInitScript((s) => { if (!sessionStorage.getItem("seeded")) { localStorage.setItem("ozran.prefs", JSON.stringify({ style: s })); localStorage.setItem("ozran.glass", "1"); sessionStorage.setItem("seeded", "1"); } }, saved);
+      const page = await ctx.newPage();
+      await page.goto("/faq");
+      await expect(page.locator("html")).toHaveAttribute("data-style", expected);
+      if (expected === "minimal") await expect(field(page)).toHaveCount(0); // Minimal has no background effects.
+      await ctx.close();
+    }
+  });
+
+  test("Settings: switch off, change scene, colours and brightness; all persist", async ({ page }) => {
+    await page.goto("/app/settings?tab=appearance");
+    const card = page.getByTestId("fx-card");
+    await expect(card).toBeVisible();
+    await clickUntil(page, "fx-scene-grid", () => expect(field(page)).toHaveAttribute("data-scene", "grid", { timeout: 1000 }));
+    await page.getByTestId("fx-palette-sunset").click();
+    await expect(page.getByTestId("fx-palette-sunset")).toHaveAttribute("aria-checked", "true");
+    await page.getByTestId("fx-intensity").fill("35");
+    await page.getByTestId("fx-quality-low").click();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("ozran.prefs") ?? "{}"));
+    expect(saved).toMatchObject({ fxScene: "grid", fxPalette: "sunset", fxIntensity: 35, fxQuality: "low" });
+
+    await page.getByTestId("fx-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-fx", "off");
+    await expect(field(page)).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-fx", "off");
+    await expect(field(page)).toHaveCount(0);
+    await expect(page.getByTestId("fx-intensity")).toHaveValue("35");
+
+    await page.getByTestId("fx-reset").click();
+    await expect(page.locator("html")).toHaveAttribute("data-fx", "on");
+    await expect(field(page)).toHaveAttribute("data-scene", "aurora");
+  });
+
+  test("Settings: every effects control is labelled in Persian (RTL)", async ({ page }) => {
+    await page.goto("/fa/app/settings?tab=appearance");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    const card = page.getByTestId("fx-card");
+    await expect(card.getByText("جلوه‌های تصویری")).toBeVisible();
+    await expect(page.getByTestId("fx-intensity")).toHaveAttribute("aria-label", "روشنایی");
+    await expect(page.getByTestId("fx-toggle")).toHaveAttribute("aria-label", "پس‌زمینه نئونی متحرک");
+    await expect(page.getByTestId("style-quantum")).toContainText("کوانتوم");
+    await expect(page.getByTestId("fx-intensity").locator("xpath=following-sibling::output")).toHaveText("۷۰");
+  });
+
+  test("switches keep their knob inside the track in RTL and LTR, on and off", async ({ page }) => {
+    const inside = async () => {
+      const sw = page.getByTestId("fx-tilt");
+      const r = await sw.evaluate((el) => {
+        const a = el.getBoundingClientRect(), t = el.firstElementChild!.getBoundingClientRect();
+        return { inside: t.left >= a.left && t.right <= a.right, side: t.left + t.width / 2 < a.left + a.width / 2 ? "left" : "right" };
+      });
+      expect(r.inside).toBe(true);
+      return r.side;
+    };
+    for (const [path, onSide, dir] of [["/fa/app/settings?tab=appearance", "left", "rtl"], ["/app/settings?tab=appearance", "right", "ltr"]] as const) {
+      await page.context().clearCookies(); // the locale cookie from the Persian visit would send "/app" back to /fa
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("dir", dir);
+      await expect(page.getByTestId("fx-tilt")).toHaveAttribute("data-state", "checked");
+      await expect.poll(inside).toBe(onSide);
+      await clickUntil(page, "fx-tilt", () => expect(page.getByTestId("fx-tilt")).toHaveAttribute("data-state", "unchecked", { timeout: 1000 }));
+      await expect.poll(inside).toBe(onSide === "left" ? "right" : "left");
+      await page.evaluate(() => localStorage.removeItem("ozran.prefs"));
+    }
+  });
+
+  test.describe("with animations allowed", () => {
+    test.use({ reducedMotion: "no-preference" });
+
+    test("draws continuously when animations are on, and a single still frame when they are off", async ({ page }) => {
+      await prefs(page, { fxQuality: "low" });
+      await page.goto("/faq");
+      test.skip(!(await hasWebGL(page)), "this browser has no WebGL at all");
+      await expect(field(page)).toHaveAttribute("data-state", "running");
+      await expect(page.locator("html")).toHaveAttribute("data-fx-state", "running");
+      // Off in Settings: no animation loop is left (the field draws one still frame).
+      await page.evaluate(() => {
+        const p = JSON.parse(localStorage.getItem("ozran.prefs") ?? "{}");
+        localStorage.setItem("ozran.prefs", JSON.stringify({ ...p, motion: "off" }));
+      });
+      await page.reload();
+      await expect(field(page)).toHaveAttribute("data-state", "static");
+    });
+
+    test("speed 0 also stops the loop", async ({ page }) => {
+      await prefs(page, { fxQuality: "low", fxSpeed: 0 });
+      await page.goto("/faq");
+      test.skip(!(await hasWebGL(page)), "this browser has no WebGL at all");
+      await expect(field(page)).toHaveAttribute("data-state", "static");
+    });
+
+    test("auto quality refuses software rendering instead of burning the CPU", async ({ page }) => {
+      await page.goto("/faq");
+      const renderer = await page.evaluate(() => {
+        const gl = document.createElement("canvas").getContext("webgl");
+        if (!gl) return null;
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        return String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+      });
+      test.skip(!renderer || !/swiftshader|llvmpipe|softpipe|software/i.test(renderer), `needs a software renderer (got ${renderer})`);
+      await expect(field(page)).toHaveAttribute("data-state", "software");
+      await page.goto("/app/settings?tab=appearance");
+      await expect(page.getByTestId("fx-note")).toBeVisible();
+      // Choosing a quality by hand turns it on anyway, and back to auto pauses it again (same page, no reload).
+      await clickUntil(page, "fx-quality-low", () => expect(field(page)).toHaveAttribute("data-state", "running", { timeout: 3000 }));
+      await expect(page.getByTestId("fx-note")).toHaveCount(0);
+      await page.getByTestId("fx-quality-auto").click();
+      await expect(field(page)).toHaveAttribute("data-state", "software");
+    });
+
+    test("3D tilt: a clickable card leans toward the mouse, and not when the setting is off", async ({ page, isMobile }) => {
+      test.skip(!!isMobile, "hover only");
+      await page.goto("/app");
+      const card = page.locator("main a.card").first();
+      await expect(card).toBeVisible();
+      // The tilt reacts to pointer moves; moves made before the page is interactive are not seen, so keep moving.
+      await hoverUntil(page, card, () => expect(card).toHaveAttribute("data-tilt", "", { timeout: 500 }));
+      const ry = parseFloat(await card.evaluate((el) => el.style.getPropertyValue("--tilt-ry")));
+      expect(ry).toBeGreaterThan(2);
+      await expect.poll(() => card.evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+
+      await page.evaluate(() => {
+        const p = JSON.parse(localStorage.getItem("ozran.prefs") ?? "{}");
+        localStorage.setItem("ozran.prefs", JSON.stringify({ ...p, tilt3d: false }));
+      });
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("data-tilt", "off");
+      const again = page.locator("main a.card").first();
+      await hoverUntil(page, again, () => expect(again).toHaveAttribute("data-lit", "", { timeout: 500 }));
+      await expect(again).not.toHaveAttribute("data-tilt", "");
+    });
+  });
+});

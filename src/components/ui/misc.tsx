@@ -9,7 +9,8 @@ import { Button } from "./button";
 export function Switch({ className, ...p }: React.ComponentProps<typeof S.Root>) {
   return (
     <S.Root className={cn("relative h-6 w-11 shrink-0 rounded-full border border-border bg-surface-3 transition-colors data-[state=checked]:border-accent/50 data-[state=checked]:bg-accent disabled:opacity-50", className)} {...p}>
-      <S.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-[22px] rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-[22px]" />
+      {/* Positioned from a physical edge (left, or right in RTL) so the knob always stays inside the track. */}
+      <S.Thumb className="absolute left-0.5 top-1/2 block size-5 -translate-y-1/2 rounded-full bg-white shadow transition-transform data-[state=checked]:translate-x-5 rtl:left-auto rtl:right-0.5 rtl:data-[state=checked]:-translate-x-5" />
     </S.Root>
   );
 }

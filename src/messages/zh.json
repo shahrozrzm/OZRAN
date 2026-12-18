@@ -1078,9 +1078,13 @@
       "style": "主题风格",
       "styleHint": "改变整个应用的颜色、字体、圆角和效果。支持深色和浅色。",
       "styles": {
+        "quantum": {
+          "name": "量子",
+          "desc": "流动的霓虹光、全息玻璃与 3D 纵深。OZRAN 新的默认风格。"
+        },
         "glass": {
           "name": "液态玻璃",
-          "desc": "柔和流动背景上的磨砂半透明层。OZRAN 的新默认风格。"
+          "desc": "柔和动态背景上的磨砂半透明层。"
         },
         "luxury": {
           "name": "奢华",
@@ -1094,6 +1098,46 @@
           "name": "简约",
           "desc": "安静的黑白单色。简洁优雅，没有多余。"
         }
+      },
+      "effects": {
+        "title": "视觉效果",
+        "hint": "流动的霓虹背景与 3D 纵深。仅保存在此设备上。",
+        "background": "流动霓虹背景",
+        "backgroundHint": "每个页面背后的灯光秀。标签页隐藏时会暂停。",
+        "scene": "场景",
+        "scenes": {
+          "aurora": "极光",
+          "grid": "网格",
+          "particles": "粒子"
+        },
+        "intensity": "亮度",
+        "speed": "速度",
+        "speedHint": "设为 0 即静止。",
+        "palette": "颜色",
+        "palettes": {
+          "auto": "风格配色",
+          "cyber": "赛博",
+          "aurora": "极光",
+          "sunset": "日落",
+          "ice": "冰蓝"
+        },
+        "pointer": "跟随鼠标或手指",
+        "pointerHint": "光线会向你指向的位置弯曲。",
+        "tilt": "3D 倾斜",
+        "tiltHint": "卡片随鼠标倾斜（量子风格，完整动画）。",
+        "quality": "画质",
+        "qualityHint": "自动会根据设备调整。低画质更省电。",
+        "qualities": {
+          "auto": "自动",
+          "low": "低",
+          "high": "高"
+        },
+        "reset": "重置效果",
+        "resetDone": "效果已重置",
+        "unsupported": "此浏览器无法绘制流动背景，因此显示静态背景。",
+        "software": "此设备在没有显卡的情况下绘制图形，为节省电量已暂停流动背景。选择低或高画质可强制开启。",
+        "motionOff": "动画已关闭（此处或设备设置中），因此背景为静态图像。",
+        "minimal": "极简风格没有背景效果。请选择其他风格以使用这些效果。"
       }
     },
     "language": {

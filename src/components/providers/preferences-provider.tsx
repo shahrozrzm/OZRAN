@@ -1,11 +1,15 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
+import { DEFAULT_FX, sanitizeFx, type FxPrefs } from "@/lib/fx-prefs";
+
+export const STYLES = ["quantum", "glass", "luxury", "cyber", "minimal"] as const;
+export type VisualStyle = (typeof STYLES)[number];
 
 /** Device-local interface preferences (kept in localStorage; nothing here is sensitive). */
-export type Prefs = {
-  /** Visual style: glass (liquid glass, default), luxury (gold), cyber (neon), minimal (monochrome). */
-  style: "glass" | "luxury" | "cyber" | "minimal";
+export type Prefs = FxPrefs & {
+  /** Visual style: quantum (neon and 3D, default), glass (liquid glass), luxury (gold), cyber (terminal neon), minimal (monochrome). */
+  style: VisualStyle;
   reduceMotion: boolean;
   /** full = all animations; subtle = fades only, no movement; off = no animation at all. */
   motion: "full" | "subtle" | "off";
@@ -22,12 +26,15 @@ export type Prefs = {
   haptics: boolean;
 };
 export const DEFAULT_PREFS: Prefs = {
-  style: "glass", reduceMotion: false, motion: "full", density: "comfortable", fontScale: "md", accent: "auto",
+  ...DEFAULT_FX,
+  style: "quantum", reduceMotion: false, motion: "full", density: "comfortable", fontScale: "md", accent: "auto",
   hideBalances: false, toastPosition: "bottom", refreshRate: "normal", haptics: true,
 };
 type Ctx = Prefs & { setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void; resetPrefs: () => void };
 const PrefContext = createContext<Ctx | null>(null);
 export const PREFS_KEY = "ozran.prefs";
+/** Set once the one-time move from the old default style (glass) to quantum has run; see prefs-boot.ts. */
+export const QUANTUM_FLAG = "ozran.quantum";
 
 export function readStoredPrefs(): Prefs {
   try {
@@ -37,8 +44,14 @@ export function readStoredPrefs(): Prefs {
     if (saved.motion == null && saved.reduceMotion) p.motion = "off";
     // Before styles existed, "gold" was simply the default accent.
     if (saved.style == null && saved.accent === "gold") p.accent = "auto";
-    if (!["glass", "luxury", "cyber", "minimal"].includes(p.style)) p.style = "glass";
-    return p;
+    // One-time move to the new default style (the boot script does the same before first paint).
+    if (!localStorage.getItem(QUANTUM_FLAG)) {
+      if (p.style === "glass") p.style = "quantum";
+      localStorage.setItem(QUANTUM_FLAG, "1");
+      if (saved.style != null) localStorage.setItem(PREFS_KEY, JSON.stringify({ ...saved, style: p.style }));
+    }
+    if (!(STYLES as readonly string[]).includes(p.style)) p.style = DEFAULT_PREFS.style;
+    return { ...p, ...sanitizeFx(saved) };
   } catch {
     return DEFAULT_PREFS;
   }
@@ -61,6 +74,8 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     d.style = prefs.style;
     d.accent = prefs.accent;
     d.hideBalances = String(prefs.hideBalances);
+    d.fx = prefs.fx ? "on" : "off";
+    d.tilt = prefs.tilt3d ? "on" : "off";
     // Browser chrome (mobile address bar, PWA title bar) follows the active theme's background.
     const sync = () => {
       const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();

@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -16,6 +17,9 @@ import { z } from "zod";
 // Zod's `Function("")` probe, which Trusted Types would otherwise report on every page that validates a form.
 z.config({ jitless: true });
 
+// The neon background loads after the page, in its own chunk, and only in the browser (it is a WebGL canvas).
+const NeonField = dynamic(() => import("@/components/fx/neon-field"), { ssr: false });
+
 export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false} storageKey="ozran.theme">
@@ -29,6 +33,7 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
                 <ServiceWorkerRegistrar />
                 <ErrorReporter />
                 <Fx />
+                <NeonField />
                 <PrefToaster dir={dir} />
               </TooltipProvider>
             </AuthProvider>

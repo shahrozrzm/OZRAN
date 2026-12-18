@@ -35,6 +35,9 @@ Tokens live in `src/lib/motion.ts` (JS, used by `motion/react`) and as `--motion
 - **Press feedback on touch** (`@media (hover: none)`): linked cards scale to 0.985 and filter
   chips / toggle buttons to 0.96 while pressed. Mouse devices keep the hover lift.
 - **Success pop**: `.success-pop` (used by the copy button's check mark).
+- **Visual effects (Quantum style)**: moving WebGL neon background, hero 3D core and 3D card tilt, with their
+  own settings; see [VISUAL_EFFECTS.md](VISUAL_EFFECTS.md). All of them follow the Animations setting and OS
+  reduced motion (a still frame, no tilt).
 - Existing pieces kept: card rise and stagger, dialog sheet/pop, page header, ticker, progress
   bars, number ticks, spotlight, route progress bar.
 

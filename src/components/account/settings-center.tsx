@@ -7,7 +7,7 @@ import { useTheme } from "next-themes";
 import { useSearchParams } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
-import { Trash2, Star, Link2, LogOut, Monitor, ShieldAlert, KeyRound } from "lucide-react";
+import { Trash2, Star, Link2, LogOut, Monitor, ShieldAlert, KeyRound, Sparkles, Info, RotateCcw } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { Address, Notice, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTri
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAuth } from "@/components/providers/auth-provider";
 import { usePreferences } from "@/components/providers/preferences-provider";
+import { DEFAULT_FX, FX_PALETTES, FX_QUALITIES, FX_SCENES, type FxPalette } from "@/lib/fx-prefs";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useWalletSignIn } from "@/components/shell/wallet-button";
 import { LANGUAGE_NAMES, useChangeLocale } from "@/components/shell/controls";
@@ -247,19 +248,22 @@ function Segmented<T extends string>({ value, options, onChange, label, testid }
 
 const ACCENTS = { gold: "#d6b77f", blue: "#6ea8ff", emerald: "#34d399", violet: "#a996f5" } as const;
 
+type StylePreview = { bg: string; card: string; border: string; fg: string; sub: string; bar: string; up: string; radius: number; font: string; blur?: boolean; glow?: string };
+
 /** Mini previews drawn with each style's own colors (dark variant), so the choice is visible before applying it. */
-const STYLES = {
-  glass: { bg: "radial-gradient(120% 90% at 0% 0%,#3b4bb8 0%,#05060c 55%),radial-gradient(90% 80% at 100% 100%,#7a2e8f,#05060c 60%)", card: "rgb(255 255 255 / 0.07)", border: "rgb(255 255 255 / 0.18)", fg: "#f2f4fb", sub: "#a3abc2", bar: "linear-gradient(120deg,#7c8cff,#e0e5ff 50%,#a5b1ff)", up: "#34d399", radius: 12, font: "var(--font-grotesk)" },
+const STYLES: Record<"quantum" | "glass" | "luxury" | "cyber" | "minimal", StylePreview> = {
+  quantum: { bg: "radial-gradient(90% 70% at 8% 0%,#0b6d86 0%,transparent 62%),radial-gradient(80% 70% at 100% 100%,#7a1e6c,transparent 62%),#03040a", card: "rgb(10 13 32 / 0.62)", border: "rgb(34 227 255 / 0.45)", fg: "#eef3ff", sub: "#a8b2d6", bar: "linear-gradient(120deg,#22e3ff,#8b5cff 50%,#ff4fd8)", up: "#3dffa8", radius: 12, font: "var(--font-grotesk)", blur: true, glow: "0 0 18px -4px rgb(34 227 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12)" },
+  glass: { bg: "radial-gradient(120% 90% at 0% 0%,#3b4bb8 0%,#05060c 55%),radial-gradient(90% 80% at 100% 100%,#7a2e8f,#05060c 60%)", card: "rgb(255 255 255 / 0.07)", border: "rgb(255 255 255 / 0.18)", fg: "#f2f4fb", sub: "#a3abc2", bar: "linear-gradient(120deg,#7c8cff,#e0e5ff 50%,#a5b1ff)", up: "#34d399", radius: 12, font: "var(--font-grotesk)", blur: true, glow: "inset 0 1px 0 rgb(255 255 255 / 0.2)" },
   luxury: { bg: "#07080a", card: "#0e1014", border: "rgb(255 255 255 / 0.08)", fg: "#eceef2", sub: "#626a78", bar: "linear-gradient(120deg,#9c7b45,#f1dfb6 50%,#d1b07a)", up: "#34d399", radius: 10, font: "var(--font-grotesk)" },
   cyber: { bg: "#04050b", card: "#0a0e1c", border: "rgb(0 240 255 / 0.3)", fg: "#e6fbff", sub: "#5a6f8c", bar: "linear-gradient(120deg,#00f0ff,#7b5cff 50%,#ff2bd6)", up: "#39ff9e", radius: 3, font: "var(--font-mono-jb)" },
   minimal: { bg: "#0a0a0b", card: "#111113", border: "rgb(255 255 255 / 0.09)", fg: "#f4f4f5", sub: "#6b6b74", bar: "#f4f4f5", up: "#34d399", radius: 7, font: "var(--font-inter)" },
-} as const;
+};
 
 function StylePicker() {
   const t = useTranslations("settings.appearance");
   const { style, setPref } = usePreferences();
   return (
-    <div role="radiogroup" aria-label={t("style")} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div role="radiogroup" aria-label={t("style")} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {(Object.keys(STYLES) as (keyof typeof STYLES)[]).map((k) => {
         const s = STYLES[k];
         const on = style === k;
@@ -271,7 +275,7 @@ function StylePicker() {
                 <span className="text-[11px] font-semibold tracking-wide" style={{ color: s.fg, fontFamily: s.font }}>OZRAN</span>
                 <span className="h-1.5 w-8" style={{ background: s.bar, borderRadius: 99 }} />
               </div>
-              <div className="mt-2.5 space-y-1.5 p-2" style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: s.radius, backdropFilter: k === "glass" ? "blur(8px)" : undefined, boxShadow: k === "glass" ? "inset 0 1px 0 rgb(255 255 255 / 0.2)" : undefined }}>
+              <div className="mt-2.5 space-y-1.5 p-2" style={{ background: s.card, border: `1px solid ${s.border}`, borderRadius: s.radius, backdropFilter: s.blur ? "blur(8px)" : undefined, boxShadow: s.glow }}>
                 <div className="flex items-center justify-between text-[10px]" style={{ fontFamily: s.font }}><span style={{ color: s.sub }}>SOL</span><span style={{ color: s.up }}>▲ 2.4%</span></div>
                 <div className="text-sm font-semibold" style={{ color: s.fg, fontFamily: s.font }}>$184.20</div>
                 <div className="h-5 w-full" style={{ background: s.bar, borderRadius: s.radius, opacity: 0.9 }} />
@@ -288,6 +292,112 @@ function StylePicker() {
   );
 }
 
+/** Colour swatches for the neon palettes; "auto" shows the active style's own colours. */
+const PALETTE_SWATCH: Record<FxPalette, string> = {
+  auto: "linear-gradient(120deg,var(--accent),var(--metal-2),var(--signal))",
+  cyber: "linear-gradient(120deg,#22e3ff,#8b5cff,#ff3dd8)",
+  aurora: "linear-gradient(120deg,#2bffb1,#3a8bff,#b45cff)",
+  sunset: "linear-gradient(120deg,#ff9a3d,#ff3d7f,#ffd23f)",
+  ice: "linear-gradient(120deg,#8fd8ff,#4f7bff,#e8f4ff)",
+};
+
+/** What the neon field reports on <html data-fx-state> (components/fx/neon-field.tsx), and the OS motion flag. */
+function useFxEnvironment() {
+  const [fxState, setFxState] = useState<string | undefined>(undefined);
+  const [osReduced, setOsReduced] = useState(false);
+  useEffect(() => {
+    const el = document.documentElement;
+    const read = () => setFxState(el.dataset.fxState);
+    read();
+    const o = new MutationObserver(read);
+    o.observe(el, { attributes: true, attributeFilter: ["data-fx-state"] });
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMq = () => setOsReduced(mq.matches);
+    onMq();
+    mq.addEventListener("change", onMq);
+    return () => { o.disconnect(); mq.removeEventListener("change", onMq); };
+  }, []);
+  return { fxState, osReduced };
+}
+
+function PercentSlider({ value, onChange, label, testid, disabled }: { value: number; onChange: (v: number) => void; label: string; testid: string; disabled?: boolean }) {
+  const locale = useLocale();
+  return (
+    <div className="flex items-center gap-3">
+      <input type="range" min={0} max={100} step={5} value={value} disabled={disabled} aria-label={label} data-testid={testid}
+        onChange={(e) => onChange(Number(e.target.value))} className="h-2 w-44 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50" />
+      <output className="w-9 text-end text-sm tabular text-fg-muted">{new Intl.NumberFormat(locale).format(value)}</output>
+    </div>
+  );
+}
+
+function EffectsCard() {
+  const t = useTranslations("settings.appearance.effects");
+  const p = usePreferences();
+  const { fxState, osReduced } = useFxEnvironment();
+  const off = !p.fx || p.style === "minimal";
+  const reset = () => {
+    for (const [k, v] of Object.entries(DEFAULT_FX) as [keyof typeof DEFAULT_FX, never][]) p.setPref(k, v);
+    toast.success(t("resetDone"));
+  };
+  const note =
+    p.style === "minimal" ? t("minimal")
+    : !p.fx ? null
+    : fxState === "software" ? t("software")
+    : fxState === "unsupported" || fxState === "lost" ? t("unsupported")
+    : p.motion === "off" || osReduced ? t("motionOff")
+    : null;
+  return (
+    <Card data-testid="fx-card">
+      <CardHeader>
+        <div className="flex items-start gap-3">
+          <span aria-hidden className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-metal text-[var(--metal-fg)] shadow-[0_6px_20px_-8px_var(--metal-glow)]"><Sparkles className="size-4" /></span>
+          <div><CardTitle>{t("title")}</CardTitle><CardDescription className="mt-1">{t("hint")}</CardDescription></div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {note && <Notice tone="neutral" icon={<Info />} className="mb-2" ><span data-testid="fx-note">{note}</span></Notice>}
+        <Row title={t("background")} hint={t("backgroundHint")}>
+          <Switch checked={p.fx} disabled={p.style === "minimal"} onCheckedChange={(v) => p.setPref("fx", v)} aria-label={t("background")} data-testid="fx-toggle" />
+        </Row>
+        <Row title={t("scene")}>
+          <Segmented label={t("scene")} value={p.fxScene} onChange={(v) => p.setPref("fxScene", v)} testid="fx-scene"
+            options={FX_SCENES.map((v) => ({ v, label: t(`scenes.${v}`) }))} />
+        </Row>
+        <Row title={t("intensity")}>
+          <PercentSlider label={t("intensity")} value={p.fxIntensity} onChange={(v) => p.setPref("fxIntensity", v)} testid="fx-intensity" disabled={off} />
+        </Row>
+        <Row title={t("speed")} hint={t("speedHint")}>
+          <PercentSlider label={t("speed")} value={p.fxSpeed} onChange={(v) => p.setPref("fxSpeed", v)} testid="fx-speed" disabled={off} />
+        </Row>
+        <Row title={t("palette")}>
+          <div role="radiogroup" aria-label={t("palette")} className="flex flex-wrap gap-2">
+            {FX_PALETTES.map((k) => (
+              <button key={k} role="radio" aria-checked={p.fxPalette === k} onClick={() => p.setPref("fxPalette", k)} data-testid={`fx-palette-${k}`} disabled={off}
+                className={cn("flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs transition-colors disabled:opacity-50", p.fxPalette === k ? "border-accent bg-accent/10 text-fg" : "border-border text-fg-muted hover:border-border-strong hover:text-fg")}>
+                <span aria-hidden className="size-4 rounded-full ring-1 ring-black/10" style={{ background: PALETTE_SWATCH[k] }} />{t(`palettes.${k}`)}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <Row title={t("pointer")} hint={t("pointerHint")}>
+          <Switch checked={p.fxPointer} disabled={off} onCheckedChange={(v) => p.setPref("fxPointer", v)} aria-label={t("pointer")} data-testid="fx-pointer" />
+        </Row>
+        <Row title={t("tilt")} hint={t("tiltHint")}>
+          <Switch checked={p.tilt3d} onCheckedChange={(v) => p.setPref("tilt3d", v)} aria-label={t("tilt")} data-testid="fx-tilt" />
+        </Row>
+        <Row title={t("quality")} hint={t("qualityHint")}>
+          <Segmented label={t("quality")} value={p.fxQuality} onChange={(v) => p.setPref("fxQuality", v)} testid="fx-quality"
+            options={FX_QUALITIES.map((v) => ({ v, label: t(`qualities.${v}`) }))} />
+        </Row>
+        <div className="pt-4">
+          <Button variant="secondary" size="sm" onClick={reset} data-testid="fx-reset"><RotateCcw /> {t("reset")}</Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function AppearanceTab({ save }: { save: (p: Settings) => void }) {
   const t = useTranslations("settings.appearance");
   const tn = useTranslations("nav");
@@ -300,6 +410,7 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
       <CardHeader><div><CardTitle>{t("style")}</CardTitle><CardDescription className="mt-1">{t("styleHint")}</CardDescription></div></CardHeader>
       <CardContent><StylePicker /></CardContent>
     </Card>
+    <EffectsCard />
     <Card>
       <CardContent>
         <Row title={t("theme")}>

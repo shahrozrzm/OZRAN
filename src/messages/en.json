@@ -1078,9 +1078,13 @@
       "style": "Theme style",
       "styleHint": "Changes colors, fonts, corners and effects across the whole app. Works with dark and light.",
       "styles": {
+        "quantum": {
+          "name": "Quantum",
+          "desc": "Moving neon light, holographic glass and 3D depth. The new OZRAN default."
+        },
         "glass": {
           "name": "Liquid glass",
-          "desc": "Frosted, translucent layers over a soft living backdrop. The new OZRAN default."
+          "desc": "Frosted, translucent layers over a soft living backdrop."
         },
         "luxury": {
           "name": "Luxury",
@@ -1094,6 +1098,46 @@
           "name": "Minimal",
           "desc": "Quiet monochrome. Clean, elegant, nothing extra."
         }
+      },
+      "effects": {
+        "title": "Visual effects",
+        "hint": "The moving neon background and 3D depth. Saved on this device only.",
+        "background": "Moving neon background",
+        "backgroundHint": "A light show behind every page. It pauses while the tab is hidden.",
+        "scene": "Scene",
+        "scenes": {
+          "aurora": "Aurora",
+          "grid": "Grid",
+          "particles": "Particles"
+        },
+        "intensity": "Brightness",
+        "speed": "Speed",
+        "speedHint": "0 makes it still.",
+        "palette": "Colors",
+        "palettes": {
+          "auto": "Style colors",
+          "cyber": "Cyber",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "ice": "Ice"
+        },
+        "pointer": "Follow the mouse or finger",
+        "pointerHint": "The light bends toward where you point.",
+        "tilt": "3D tilt",
+        "tiltHint": "Cards lean toward the mouse (Quantum style, full animations).",
+        "quality": "Quality",
+        "qualityHint": "Auto adjusts to your device. Low saves battery.",
+        "qualities": {
+          "auto": "Auto",
+          "low": "Low",
+          "high": "High"
+        },
+        "reset": "Reset effects",
+        "resetDone": "Effects reset",
+        "unsupported": "This browser cannot draw the moving background, so a still background is shown.",
+        "software": "This device draws graphics without a graphics card, so the moving background is paused to save power. Choose Low or High quality to turn it on anyway.",
+        "motionOff": "Animations are off (here or in your device settings), so the background is a still image.",
+        "minimal": "The Minimal style has no background effects. Choose another style to use them."
       }
     },
     "language": {

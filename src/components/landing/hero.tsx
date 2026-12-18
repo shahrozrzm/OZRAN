@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowUpRight, Rocket, Wallet } from "lucide-react";
@@ -11,6 +12,9 @@ import { TokenIcon } from "@/components/market/token-icon";
 import { ChangePill, Skeleton } from "@/components/ui/misc";
 import { formatUsd } from "@/lib/utils";
 import type { MarketToken } from "@/lib/market/types";
+
+// The 3D core is a WebGL canvas: browser only, loaded after the hero text.
+const QuantumCore = dynamic(() => import("@/components/fx/quantum-core").then((m) => m.QuantumCore), { ssr: false });
 
 /** Abstract hexagonal lattice — the ledger as geometry. Pure SVG, GPU-friendly transforms only. */
 function Lattice() {
@@ -157,7 +161,11 @@ export function Hero() {
           </motion.p>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 30, rotateX: 8 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1, delay: 0.4, ease: [0.2, 0.8, 0.2, 1] }} style={{ transformPerspective: 1200 }}>
-          <Tilt><LivePreview /></Tilt>
+          <div className="relative">
+            {/* Sits behind the live card and spills past its edges; pointer-events none so the card stays usable. */}
+            <QuantumCore className="quantum-core pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[min(175%,860px)] -translate-x-1/2 -translate-y-1/2" />
+            <Tilt><LivePreview /></Tilt>
+          </div>
         </motion.div>
       </div>
     </section>

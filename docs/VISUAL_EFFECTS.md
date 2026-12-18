@@ -1,0 +1,73 @@
+# Quantum style and visual effects
+
+Added 2026-12-18 on branch `claude/ui-neon-overhaul`. Not deployed until the owner approves.
+
+## What changed
+
+- **New default style "Quantum"** (`html[data-style="quantum"]`, end of `src/app/globals.css`): deep-space
+  glass panels, an iridescent cyan-to-magenta edge on every card, plasma gradient buttons (`.btn-metal`), a
+  bright-core button with a neon halo (`.btn-primary`), neon focus glow on fields, a shimmering gradient on
+  `.text-metal` headings, a neon scrollbar and route bar. Dark and light variants. The other styles (glass,
+  luxury, cyber, minimal) are unchanged and still selectable.
+- **Migration**: the old default was glass. On the first visit after this change the boot script
+  (`src/lib/prefs-boot.ts`) moves a saved `glass` to `quantum` once (flag `ozran.quantum`); every other saved
+  style is kept, and a user who picks glass again keeps it.
+- **Moving neon background** (`src/components/fx/neon-field.tsx`): one fixed, full-screen WebGL canvas behind
+  every page, with three scenes (aurora ribbons, synthwave grid, particle field). Decorative only:
+  `aria-hidden`, no pointer events, not printed, `z-index: -1`.
+- **3D core** on the landing hero (`src/components/fx/quantum-core.tsx`): a ray-marched crystal with two
+  orbiting rings behind the live market card; it turns toward the pointer.
+- **3D tilt**: clickable cards (a link or button that is, or wraps, a `.card`) lean toward the mouse
+  (`src/components/providers/fx.tsx`, angles from `tiltFor()` in `src/lib/fx-prefs.ts`; at most 6° / 5°, less
+  on big cards, none on cards larger than 720 × 560 px).
+- **Settings → Appearance → Visual effects**: background on/off, scene, brightness, speed (0 = still),
+  colours (style colours, cyber, aurora, sunset, ice), follow the pointer, 3D tilt, quality (auto, low, high),
+  reset. Stored with the other interface preferences in `localStorage["ozran.prefs"]`; never sent to the server.
+  All six locales.
+- **Fix found on the way**: in Persian and Arabic the knob of every on/off switch (`Switch` in
+  `src/components/ui/misc.tsx`) slid outside its track when switched on (also on the live site). It is now
+  positioned from a physical edge; covered by an e2e test.
+
+## Cost and safety rules
+
+| Rule | How |
+|---|---|
+| No server cost | everything is client-side; both canvases load in their own chunk (`next/dynamic`, `ssr: false`) |
+| Small canvas | drawn at 0.4–0.55 of CSS pixels on "auto" (0.33 on low, up to 1.125 on high) and scaled up |
+| Frame cap | 30 fps on phones / ≤ 4-core machines, 45 fps on desktops, 24 on low, 60 on high |
+| No GPU, no drawing | "auto" refuses software rendering (`failIfMajorPerformanceCaveat` plus a renderer-name check); the CSS backdrop shows instead and Settings explains why. Low or High allow it on purpose |
+| Hidden tab | the loop stops while `document.hidden` |
+| Animations Off, OS reduced motion, speed 0 | one still frame, no loop |
+| Hero core off screen | still frame until it scrolls back |
+| GPU context lost | drawing stops; state `lost`; restored contexts restart |
+| Readability | inside `/app` the field runs at 62 % of the chosen brightness; quantum panels are 80 % opaque with a 20 px blur; text colours meet WCAG AA on their panels (axe passes) |
+
+The field publishes its state on `<html data-fx-state>` and on the canvas (`data-state`): `running`,
+`static`, `software`, `unsupported`, `lost` or `idle`.
+
+## Tests
+
+- `tests/unit/fx-prefs.test.ts`: preference sanitising, palettes, quality levels, tilt angles, and the real
+  boot script (first visit, one-time glass→quantum move, other styles kept, saved switches, corrupted save).
+- `tests/e2e/neon-fx.spec.ts`: quantum is the default; the canvas is decorative and never blocks clicks; the
+  migration; every Settings control works and persists, reset; Persian labels and digits; switch knobs inside
+  the track in RTL and LTR; continuous drawing with animations on, a still frame with animations off or speed 0;
+  "auto" refuses a software renderer, and switching to Low turns it on and back to Auto pauses it on the same page
+  (this caught a real bug: a canvas keeps the WebGL settings of its first context, so the canvas is now recreated
+  when the quality mode changes); 3D tilt on and off.
+- Results on 2026-12-18 (local dev server, Chromium): the new spec 108/108 in two stress runs (6 repeats, 4
+  workers); the full e2e suite (desktop + mobile) 235/235; unit 715 passed. An earlier intermittent failure of the
+  tilt test was a test race (mouse moved before the page was interactive, so no later pointer event arrived); the
+  test now keeps moving until the tilt applies.
+
+## Limits (honest)
+
+- Checked in headless Chromium with a software WebGL renderer (SwiftShader) only. Not yet seen on a real GPU,
+  a real phone, Safari or Firefox; frame cost on a real GPU was not measured.
+- Screenshots were made with quality "high" so the software renderer would draw; a GPU machine on "auto" uses a
+  lower resolution.
+- Text that sits directly on the background (not on a panel) can pass over a bright ribbon; brightness is
+  adjustable and the field is dimmed inside the app, but this is a judgement, not a measured contrast.
+- A development-only React hydration warning appears on the Settings page: the existing scroll reveal adds a
+  class to cards before React hydrates them. It shows now because the Appearance tab grew past the first
+  screen. It does not change behaviour and is not shown in production builds; not fixed in this change.

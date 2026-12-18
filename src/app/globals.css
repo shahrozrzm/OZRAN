@@ -594,3 +594,157 @@ html[data-motion="off"] :is(a:active > .card, button:active > .card, a.card:acti
 @media (max-width: 640px) {
   .page-header::before { filter: blur(14px); height: 10rem; }
 }
+
+/* ======================================================================================================
+   Quantum (default since 2026-12-18): deep-space glass over a moving neon field, holographic edges, plasma
+   buttons and 3D depth. Light and dark variants; every text colour keeps WCAG AA contrast on its surface.
+   The neon field itself is components/fx/neon-field.tsx; its settings live in Settings → Appearance.
+   ====================================================================================================== */
+html[data-style="quantum"] {
+  --radius-lg: 0.75rem; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 1.6rem;
+  --bg: #f3f5ff; --bg-elevated: rgb(255 255 255 / 0.82);
+  --surface: rgb(255 255 255 / 0.86); --surface-2: rgb(236 240 255 / 0.72); --surface-3: rgb(24 30 90 / 0.08);
+  --border: rgb(40 52 150 / 0.13); --border-strong: rgb(40 52 150 / 0.24);
+  --fg: #0a0c1f; --fg-muted: #474d74; --fg-subtle: #5f668e;
+  --metal-1: #0060df; --metal-2: #7a3cff; --metal-3: #c4168a; --metal-fg: #ffffff; --metal-glow: rgb(122 60 255 / 0.42);
+  --accent: #0057c2; --accent-fg: #ffffff; --signal: #b5158f; --ring: rgb(0 87 194 / 0.5);
+  --positive: #087a4d; --negative: #d0284f; --warning: #965a00;
+  --grid-line: rgb(40 52 150 / 0.05);
+  --q-edge-a: rgb(0 96 223 / 0.5); --q-edge-b: rgb(196 22 138 / 0.4);
+  --q-halo: rgb(0 96 223 / 0.18);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.95) inset, 0 12px 36px -16px rgb(40 30 120 / 0.28), 0 2px 6px -2px rgb(40 30 120 / 0.08);
+  --glass: rgb(255 255 255 / 0.62);
+}
+html.dark[data-style="quantum"] {
+  --bg: #03040a; --bg-elevated: rgb(9 11 28 / 0.8);
+  --surface: rgb(10 13 32 / 0.8); --surface-2: rgb(140 160 255 / 0.07); --surface-3: rgb(140 160 255 / 0.13);
+  --border: rgb(140 160 255 / 0.13); --border-strong: rgb(140 160 255 / 0.25);
+  --fg: #eef3ff; --fg-muted: #a8b2d6; --fg-subtle: #8089b0;
+  --metal-1: #22e3ff; --metal-2: #8b5cff; --metal-3: #ff4fd8; --metal-fg: #04050b; --metal-glow: rgb(34 227 255 / 0.5);
+  --accent: #22e3ff; --accent-fg: #03040a; --signal: #ff3dd8; --ring: rgb(34 227 255 / 0.55);
+  --positive: #3dffa8; --negative: #ff5c86; --warning: #ffd23f;
+  --grid-line: rgb(140 160 255 / 0.04);
+  --q-edge-a: rgb(34 227 255 / 0.55); --q-edge-b: rgb(255 61 216 / 0.45);
+  --q-halo: rgb(34 227 255 / 0.22);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.07) inset, 0 20px 48px -22px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(120 140 255 / 0.04);
+  --glass: rgb(8 10 26 / 0.62);
+}
+/* Static backdrop: what shows when the neon field is off, still loading, or the device has no GPU. */
+html[data-style="quantum"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(46rem 30rem at 10% -8%, color-mix(in oklab, var(--metal-1) 20%, transparent), transparent 70%),
+    radial-gradient(36rem 30rem at 100% 10%, color-mix(in oklab, var(--metal-3) 16%, transparent), transparent 70%),
+    radial-gradient(50rem 36rem at 55% 115%, color-mix(in oklab, var(--metal-2) 18%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+html[data-style="quantum"] ::selection { background: color-mix(in oklab, var(--accent) 32%, transparent); }
+
+/* Holographic glass panels. */
+html[data-style="quantum"] :is(.card, .glass, .dialog-content, [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *, aside) {
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+html[data-style="quantum"] .card {
+  position: relative; isolation: isolate;
+  background: linear-gradient(160deg, var(--surface), color-mix(in oklab, var(--surface) 88%, transparent));
+}
+/* Iridescent edge: cyan in one corner fading to magenta in the other. Hover and the 3D tilt turn it up. */
+html[data-style="quantum"] .card::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, var(--q-edge-a), transparent 34%, transparent 66%, var(--q-edge-b));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0.7; transition: opacity 0.3s ease;
+}
+html[data-style="quantum"] .glass { background: var(--glass); }
+html[data-style="quantum"] .text-metal {
+  background: linear-gradient(100deg, var(--metal-1), var(--metal-2) 30%, var(--metal-3) 55%, var(--metal-2) 75%, var(--metal-1));
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+}
+html.dark[data-style="quantum"] .text-metal { filter: drop-shadow(0 0 22px color-mix(in oklab, var(--metal-1) 28%, transparent)); }
+@keyframes qShimmer { from { background-position: 0% 50%; } to { background-position: -220% 50%; } }
+html[data-style="quantum"][data-motion="full"] .text-metal { animation: qShimmer 9s linear infinite; }
+
+/* Fields: recessed glass with a neon focus glow. */
+html[data-style="quantum"] :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: color-mix(in oklab, var(--surface) 70%, transparent);
+}
+html[data-style="quantum"] :is(input, textarea, select):focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent), 0 0 22px -6px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+html[data-style="quantum"] :focus-visible { outline-color: var(--accent); }
+html[data-style="quantum"] input[type="range"] { accent-color: var(--accent); }
+
+/* Buttons. Primary: a bright core with a neon halo. Metal: shifting plasma. Both press down in 3D. */
+html[data-style="quantum"] .btn-primary {
+  background: var(--fg); color: var(--bg);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 8px 26px -10px var(--q-halo), 0 0 0 1px color-mix(in oklab, var(--accent) 18%, transparent);
+}
+html[data-style="quantum"] .btn-metal {
+  background-image: linear-gradient(115deg, var(--metal-1), var(--metal-2) 45%, var(--metal-3) 75%, var(--metal-1));
+  background-size: 220% 100%; background-position: 0% 50%;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 -2px 0 rgb(0 0 0 / 0.22) inset, 0 10px 30px -10px var(--metal-glow);
+  transition: background-position 0.8s var(--motion-ease-out), box-shadow 0.25s ease, transform 0.2s ease, translate 0.15s ease;
+}
+html[data-style="quantum"] :is(.btn-secondary, .btn-outline) {
+  background-color: color-mix(in oklab, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+@media (hover: hover) {
+  html[data-style="quantum"] .btn-primary:hover { box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 10px 34px -8px color-mix(in oklab, var(--accent) 55%, transparent), 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+  html[data-style="quantum"] .btn-metal:hover { background-position: 100% 50%; filter: none; box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 -2px 0 rgb(0 0 0 / 0.22) inset, 0 14px 40px -10px var(--metal-glow), 0 0 0 1px color-mix(in oklab, var(--metal-3) 40%, transparent); }
+  html[data-style="quantum"] :is(.btn-secondary, .btn-outline, .btn-ghost):hover { border-color: color-mix(in oklab, var(--accent) 45%, transparent); box-shadow: 0 0 20px -8px color-mix(in oklab, var(--accent) 60%, transparent); }
+}
+html[data-style="quantum"] :is(.btn-primary, .btn-metal):active { translate: 0 1px; box-shadow: 0 1px 0 rgb(255 255 255 / 0.2) inset, 0 3px 10px -6px var(--metal-glow); }
+/* A neon edge that circles the main buttons while hovered. */
+html[data-style="quantum"] :is(.btn-primary, .btn-metal)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--ring-angle), transparent 0deg, var(--metal-1) 60deg, transparent 140deg, transparent 200deg, var(--metal-3) 260deg, transparent 330deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) {
+  html[data-style="quantum"] :is(.btn-primary, .btn-metal):hover::before { opacity: 1; animation: ringTurn 2.4s linear infinite; }
+}
+
+/* Interactive cards (a link or button that is, or wraps, a card): neon edge, glow and lift on hover, and a 3D tilt
+   that follows the mouse (components/providers/fx.tsx sets data-tilt and --tilt-rx/--tilt-ry). */
+@media (hover: hover) {
+  html[data-style="quantum"] :is(:is(a, button):hover > .card, :is(a, button).card:hover, .card[data-tilt])::before { opacity: 1; }
+  html[data-style="quantum"] :is(:is(a, button):hover > .card, :is(a, button).card:hover) { box-shadow: var(--shadow-card), 0 18px 50px -24px color-mix(in oklab, var(--accent) 55%, transparent); }
+  html[data-style="quantum"] :is(:is(a, button) > .card, :is(a, button).card) { transition: transform 0.25s var(--motion-ease-out), box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.2s ease; }
+  html[data-style="quantum"][data-motion="full"] :is(:is(a, button):hover > .card, :is(a, button).card:hover) { transform: translateY(-3px); }
+  html[data-style="quantum"]:not([data-motion="full"]) :is(:is(a, button):hover > .card, :is(a, button).card:hover) { transform: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-style="quantum"][data-tilt="on"][data-motion="full"] .card[data-tilt] {
+    transform: perspective(900px) translateY(-4px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+    transition: transform 0.12s linear, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+}
+
+/* Cards materialise: a short rise with a tilt back to flat (full animations only). */
+@keyframes qMaterialize { from { opacity: 0; transform: perspective(900px) translateY(14px) rotateX(7deg) scale(0.985); } to { opacity: 1; transform: none; } }
+/* backwards, not both: once finished the entrance must not keep holding `transform`, or hover lift and tilt could not apply. */
+html[data-style="quantum"][data-motion="full"] main .card { animation-name: qMaterialize; animation-duration: 0.55s; animation-fill-mode: backwards; }
+
+/* Neon scrollbar and route bar. */
+@media (hover: hover) {
+  html[data-style="quantum"] ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--metal-1), var(--metal-2), var(--metal-3)); background-clip: content-box; border: 3px solid transparent; }
+}
+html[data-style="quantum"] .route-progress { height: 3px; box-shadow: 0 0 14px var(--metal-glow), 0 0 4px var(--metal-1); }
+
+/* The neon field canvas (components/fx/neon-field.tsx): fixed behind everything, fades in after its first frame. */
+.neon-field {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1;
+  pointer-events: none; opacity: 0; transition: opacity 0.9s ease;
+}
+.neon-field:is([data-state="running"], [data-state="static"]) { opacity: 1; }
+/* The film grain sits above the page; the shader adds its own dither, so drop it while the field is showing. */
+html:is([data-fx-state="running"], [data-fx-state="static"]) body::after { display: none; }
+/* The hero's 3D core (components/fx/quantum-core.tsx). */
+.quantum-core { opacity: 0; transition: opacity 1.2s ease; }
+.quantum-core:is([data-state="running"], [data-state="static"]) { opacity: 1; }
+@media print { .neon-field, .quantum-core { display: none !important; } }
