@@ -34,6 +34,7 @@ const KIND_ICON = { transfer_in: ArrowDownLeft, transfer_out: ArrowUpRight, swap
 
 function Activity({ address, network }: { address: string; network: "devnet" | "mainnet" }) {
   const t = useTranslations("scanner.wallet");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const [pages, setPages] = useState<TxRes[]>([]);
   const [before, setBefore] = useState<string | null>(null);
@@ -53,8 +54,8 @@ function Activity({ address, network }: { address: string; network: "devnet" | "
         {items.map((tx) => {
           const Icon = KIND_ICON[tx.kind];
           return (
-            <li key={tx.signature} className="flex gap-3 p-4">
-              <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl border border-border", tx.kind === "transfer_in" ? "text-positive" : tx.kind === "transfer_out" ? "text-negative" : "text-fg-muted")}><Icon className="size-4" /></span>
+            <li key={tx.signature} className="flex gap-3 p-4" data-testid="wallet-tx" data-kind={tx.kind}>
+              <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl border border-border", tx.kind === "transfer_in" ? "text-positive" : tx.kind === "transfer_out" ? "text-negative" : "text-fg-muted")}><Icon className="size-4" aria-hidden /></span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">{t(`kinds.${tx.kind}`)}</span>
@@ -67,7 +68,7 @@ function Activity({ address, network }: { address: string; network: "devnet" | "
                 </div>
                 {tx.programs.length > 0 && <p className="mt-1 truncate text-[11px] text-fg-subtle">{t("programs")}: {tx.programs.map((p) => p.name ?? shortAddress(p.id)).join(" · ")}</p>}
               </div>
-              <a href={explorerUrl("tx", tx.signature, network)} target="_blank" rel="noopener noreferrer" className="self-start rounded-md p-1.5 text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label="Explorer"><ExternalLink className="size-3.5" /></a>
+              <a href={explorerUrl("tx", tx.signature, network)} target="_blank" rel="noopener noreferrer" className="self-start rounded-md p-1.5 text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label={tc("openExplorer")}><ExternalLink className="size-3.5" aria-hidden /></a>
             </li>
           );
         })}
@@ -172,8 +173,9 @@ export function WalletScanner() {
               {data.holdings.length === 0 && data.sol === 0 ? <EmptyState title={t("empty", { network: data.network })} /> : (
                 <Card className="overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[620px] text-sm">
-                      <thead className="border-b border-border text-xs text-fg-subtle"><tr><th className="px-5 py-3 text-start font-medium">{t("asset")}</th><th className="px-3 py-3 text-end font-medium">{t("balance")}</th><th className="px-3 py-3 text-end font-medium">{t("price")}</th><th className="px-5 py-3 text-end font-medium">{t("value")}</th></tr></thead>
+                    <table className="w-full min-w-[620px] text-sm" data-testid="wallet-holdings">
+                      <caption className="sr-only">{t("holdings")}</caption>
+                      <thead className="border-b border-border text-xs text-fg-subtle"><tr><th scope="col" className="px-5 py-3 text-start font-medium">{t("asset")}</th><th scope="col" className="px-3 py-3 text-end font-medium">{t("balance")}</th><th scope="col" className="px-3 py-3 text-end font-medium">{t("price")}</th><th scope="col" className="px-5 py-3 text-end font-medium">{t("value")}</th></tr></thead>
                       <tbody>
                         <tr className="border-b border-border"><td className="px-5 py-3"><div className="flex items-center gap-3"><TokenIcon symbol="SOL" size={28} /><span className="font-medium">SOL</span></div></td>
                           <td className="px-3 py-3 text-end tabular" dir="ltr">{formatNumber(data.sol, locale, { maxFrac: 6 })}</td><td className="px-3 py-3 text-end tabular" dir="ltr">{formatUsd(data.solPriceUsd, locale)}</td><td className="px-5 py-3 text-end tabular" dir="ltr">{formatUsd(data.solValueUsd, locale)}</td></tr>
