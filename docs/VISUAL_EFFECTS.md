@@ -59,11 +59,22 @@ The field publishes its state on `<html data-fx-state>` and on the canvas (`data
   workers); the full e2e suite (desktop + mobile) 235/235; unit 715 passed. An earlier intermittent failure of the
   tilt test was a test race (mouse moved before the page was interactive, so no later pointer event arrived); the
   test now keeps moving until the tilt applies.
+- Browser matrix run on this branch (GitHub Actions run 50251877264, manual, no deploy, no secrets), commit
+  27fa266: Firefox 211 passed, 3 skipped; WebKit 233 passed, 1 flaky, 1 skipped. Each browser ran 9 more tests
+  than the last production run (Firefox 205 → 214, WebKit 226 → 235), so the 9 new tests ran there. The skipped
+  ones are all in the new spec (the last production run skipped none). The report could not be downloaded here,
+  so which ones were skipped is inferred: on desktop only three tests in the spec can skip. Firefox skipped all
+  three: the two drawing tests need WebGL and the software-renderer test needs a software renderer name, so
+  headless Firefox on the runner had no WebGL, and the page still worked with the effect unavailable. WebKit
+  skipped one, the software-renderer test (its renderer name is not a software one). The flaky test was
+  `sale-room.spec.ts` (an existing on-chain sale test, not part of this change); it passed on retry.
 
 ## Limits (honest)
 
-- Checked in headless Chromium with a software WebGL renderer (SwiftShader) only. Not yet seen on a real GPU,
-  a real phone, Safari or Firefox; frame cost on a real GPU was not measured.
+- Drawing was seen only in headless Chromium with a software WebGL renderer (SwiftShader). WebKit ran the
+  drawing tests in CI (no pictures); headless Firefox in CI had no WebGL, so the moving background has not been
+  seen in Firefox. Not yet seen on a real GPU, a real phone or real Safari; frame cost on a real GPU was not
+  measured.
 - Screenshots were made with quality "high" so the software renderer would draw; a GPU machine on "auto" uses a
   lower resolution.
 - Text that sits directly on the background (not on a panel) can pass over a bright ribbon; brightness is
