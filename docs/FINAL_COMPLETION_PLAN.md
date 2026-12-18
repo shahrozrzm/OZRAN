@@ -32,7 +32,7 @@ the Mainnet phase.
 | BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: production failures 9/72 → 3/96 | No. Accept as a known limitation (third-party rate limits) |
 | BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | Cause confirmed: GitHub's scheduler creates the events late and drops most (BUG_REGISTER). No user-facing impact: user jobs run on Cloudflare Cron Triggers, on time. Guard test on `claude/bug020-schedule-guard`, not merged. The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
 | BUG-021 | P4 | Curve trade panel: a failed balance read is not retried, so the sell presets stay disabled until reload | Known since the 12-17 beta report (no ID then). The code still has no retry (`src/components/trade/use-balance.ts`) | No, but cheap to fix (F-2). **Fixed on branch, 12-18 (§10)** |
-| TEST-1 | Test | Firefox: `app.spec.ts:40` "project draft lifecycle" is flaky | Flaky in **11 of the last 14** browser-matrix runs (12-17 → 12-18). Always passes on retry | **Yes, for the "green gate"**: a flaky gate hides real failures (F-1). **Cause found, test fixed on branch; 0 flaky in 5 Firefox runs, 12-18 (§10)** |
+| TEST-1 | Test | Flaky browser tests (the gate must show 0 flaky) | Firefox `app.spec.ts:40` "project draft lifecycle": cause found, test fixed (`f8e1496`), deployed; 0 flaky since. WebKit `neon-fx.spec.ts:321` "keep moving … after a reload": 1 flaky on the `4b7be67` production run; cause confirmed in the test (it assumed a reloaded page starts at the top) | **Yes, for the "green gate"**: a flaky gate hides real failures (F-1). WebKit test fixed on `claude/test1-reveal-reload`, not merged (§10 "TEST-1, WebKit"). Criterion 4 is met only by the release commit's matrix |
 
 ### 1.2 Closed with evidence: do not reopen without new evidence
 
@@ -408,9 +408,70 @@ The owner chose to publish now ("الان انتشار کن", "publish now"), kn
   - WebKit: **280 passed, 3 skipped, 1 flaky**. The flaky test is `neon-fx.spec.ts` "keep moving brings back every
     animation": after a reload, no card's scroll reveal ran within 15 s; it passed on retry. No file on this branch
     touches motion code. It is the first flaky result of this test (0 on the `4702bd0` production run and in both branch
-    runs). Open observation, not investigated.
+    runs). Investigated afterwards: the cause is in the test, see "TEST-1, WebKit" below.
 - Not checked: the signed-in features (P&L, Moderator role, the bell) on production with a real account; they are
   covered by local and CI tests only.
 - **7-day count restarted** at 2026-12-18 19:14 UTC; earliest finish about 2026-12-25 19:14 UTC. The daily scheduled
   check was updated to count from this deploy.
 - Previous production for a rollback: `4702bd0` (Cloudflare `ec75aca9`). A rollback needs its own approval.
+
+### TEST-1, WebKit: the "keep moving" reload test (2026-12-18, branch `claude/test1-reveal-reload`, not merged, not deployed)
+
+**Symptom.** Production browser matrix [50367920833](https://github.com/shahrozrzm/OZRAN/actions/runs/50367920833)
+(`4b7be67`), WebKit: `neon-fx.spec.ts:321` failed once at line 348 (`revealed > 0` stayed 0 for 15 s after the reload)
+and passed on retry.
+
+**Cause (confirmed): the test, not the page.**
+- The test clicks the "keep moving" switch (Playwright scrolls it into view, about 1,190 px down), scrolls back to the
+  top, reloads, and expects the scroll reveal to pick up at least one card below the first screen.
+- Browsers bring a reloaded page back to its old scroll position. In WebKit this sometimes happened even though the
+  page had been scrolled back to the top just before the reload.
+- Diagnostic run [50401749919](https://github.com/shahrozrzm/OZRAN/actions/runs/50401749919) (branch
+  `claude/test1-diag`: the test 40 times in WebKit, no retries, with a recorder for scroll and reveal events):
+  **1 failure in 40**. In the failing run:
+  - the page was at `scrollY` 1,190 at 689 ms after the reload (1,264 later);
+  - the settings page has three cards; at that position all three start above the bottom of the 720 px screen
+    (tops −894, −315 and 479 px);
+  - the scroll reveal hides only blocks that start below the screen, by design ("content already on screen is never
+    hidden"), so it rightly hid nothing and the count stayed 0;
+  - "keep moving" was on (`data-force-motion="on"`, saved `fxForceMotion: true`), so motion settings did not block it.
+- Reproduced on purpose in Chromium: without the scroll back to the top, Chromium restores 1,184–1,258 px and the old
+  check failed in **5 of 6** runs (the one pass restored 836 px, where one card was still below the screen). With the
+  scroll to the top it had passed 30 of 30 locally, which is why the failure was WebKit-only.
+- Also seen, not the cause: in WebKit's dev mode the scroll reveal can run before React hydrates the settings tabs.
+  React then logs a hydration warning about the `rv-pending` class (in every saved WebKit job log, passing runs too,
+  and locally in Chromium). The class stays in place, so the reveal still works.
+- User impact: none. A reloaded page keeps its scroll position, nothing on the screen is hidden, and cards below the
+  screen still reveal.
+
+**Fix (test only; no app code changed).** `tests/e2e/neon-fx.spec.ts`, commit `7bf4674` on `claude/test1-reveal-reload`
+(from `4b7be67`):
+- After the reload, the test no longer depends on where the browser puts the page:
+  - it proves the reveal runs with a block added far below the screen (its top margin is taller than the screen, so it
+    is below the screen at any scroll position);
+  - a new safety check: no block on the screen, or above it, is left hidden.
+- The scroll to the top before the reload is removed, so every run now covers the restored-scroll case.
+- The reduced-motion test also checks that the same block is not picked up.
+
+**Checks.**
+- Local Chromium, dev server: the two changed tests passed 20 of 20, all with a restored scroll position.
+- Deliberate breakage, each restored afterwards:
+  - the reveal hook ignores "keep moving": the keep-moving test failed at the new check, 2 of 2;
+  - the reveal runs although motion is off: the reduced-motion test failed (at the existing count check), 2 of 2;
+  - on-screen cards hidden and the observer switched off: the new safety check failed in 1 of 2 runs (in the other, a
+    scroll event revealed them first). It is a partial guard, not a full one.
+- CI, branch `claude/test1-reveal-reload` (normal matrix, retries 1 as usual),
+  [50406587921](https://github.com/shahrozrzm/OZRAN/actions/runs/50406587921): Firefox **257 passed, 6 skipped,
+  0 flaky**; WebKit **281 passed, 3 skipped, 0 flaky**.
+- CI, branch `claude/test1-verify` (the fix plus a temporary workflow, no retries),
+  [50406583699](https://github.com/shahrozrzm/OZRAN/actions/runs/50406583699):
+  - the two changed tests 100 times each in WebKit: **200 of 200 passed** (every run reloads a scrolled-down page, the
+    case that failed before);
+  - the whole `neon-fx.spec.ts` 3 times: 39 passed, 9 skipped (each round: one test that needs a software
+    renderer and two phone tests that only run in Chromium), 0 failed;
+  - the whole WebKit suite once with no retries: **281 passed, 3 skipped, 0 failed**.
+- `claude/test1-diag` and `claude/test1-verify` are temporary diagnostic branches. Never merge them.
+
+**Not merged; no deploy.** Merging to `claude/ozran-build` deploys and restarts the 7-day count. This change goes with
+the next approved release, together with the BUG-020 guard test (`claude/bug020-schedule-guard`). Release criterion 4
+is met only when the release commit's own matrix shows 0 flaky.
