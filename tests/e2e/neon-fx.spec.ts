@@ -88,6 +88,25 @@ async function motionProbe(page: Page) {
 const STILL = { force: "off", ticker: "none", ping: "none" };
 /** Items the scroll reveal has picked up (it only runs when the page may move). */
 const revealed = (page: Page) => page.locator("main .rv-pending, main .rv-in, main .rv-done").count();
+/**
+ * Whether the scroll reveal is running: adds a block far below the screen (below it at any scroll position, since its
+ * top margin is taller than the screen), waits two frames (the reveal looks at added blocks in the next one), reads
+ * whether the reveal picked it up, and removes it.
+ */
+const revealPicksUp = (page: Page) =>
+  page.evaluate(async () => {
+    const el = document.createElement("div");
+    el.setAttribute("data-reveal", "");
+    el.style.cssText = "margin-top:150vh;height:40px";
+    document.querySelector("main")!.appendChild(el);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const picked = /\brv-(pending|in|done)\b/.test(el.className);
+    el.remove();
+    return picked;
+  });
+/** Blocks still hidden by the scroll reveal although they are on the screen or above it (never expected). */
+const hiddenOnScreen = (page: Page) =>
+  page.evaluate(() => [...document.querySelectorAll("main .rv-pending")].filter((el) => el.getBoundingClientRect().top < innerHeight * 0.9).length);
 
 test.describe("Quantum style and neon background", () => {
   test("is the default: quantum style, effects on, a decorative canvas behind the page", async ({ page }) => {
@@ -316,6 +335,7 @@ test.describe("Quantum style and neon background", () => {
     expect(p).toMatchObject(STILL);
     expect(p.pop).not.toBe("0.32s");
     expect(await revealed(page)).toBe(0);
+    expect(await revealPicksUp(page)).toBe(false);
   });
 
   test("\"keep moving\" brings back every animation, even with the background off; at once and after a reload", async ({ page }) => {
@@ -338,14 +358,18 @@ test.describe("Quantum style and neon background", () => {
     expect(live).toMatchObject(moving);
     expect(live.ping).not.toBe("none");
 
-    await page.evaluate(() => window.scrollTo(0, 0));
+    // The page is reloaded where the click left it, scrolled down. Browsers bring a reloaded page back to its old scroll
+    // position (WebKit sometimes even when the page was scrolled back to the top just before), so which of the page's
+    // own cards start below the screen differs between runs; the checks below do not depend on it.
     await page.reload();
     await expect(page.getByTestId("fx-force-motion")).toHaveAttribute("aria-checked", "true");
     const after = await motionProbe(page);
     expect(after).toMatchObject(moving);
     expect(after.ping).not.toBe("none");
-    // The scroll reveal runs again for cards below the first screen.
-    await expect.poll(() => revealed(page)).toBeGreaterThan(0);
+    // The scroll reveal runs again: a block below the screen starts hidden...
+    await expect.poll(() => revealPicksUp(page)).toBe(true);
+    // ...and nothing on the screen is left hidden, wherever the browser put the page.
+    await expect.poll(() => hiddenOnScreen(page)).toBe(0);
     // Loading never passed through "off" (that would stop every animation for a frame).
     const seen = await page.evaluate(() => [...(window as unknown as { __force: (string | null)[] }).__force, document.documentElement.dataset.forceMotion]);
     expect(seen.length).toBeGreaterThan(0);
