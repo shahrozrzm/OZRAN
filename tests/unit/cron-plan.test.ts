@@ -67,9 +67,10 @@ describe("wrangler.jsonc against the plan", () => {
     });
   }
 
-  it("ships with the split off: CRON_SPLIT is switched on in its own deploy, once the new triggers are seen firing", () => {
-    // Change this test in that second deploy, not in the one that adds the triggers (see cron-plan.ts for why).
-    expect(cronSplitOn(cfg.vars.CRON_SPLIT)).toBe(false);
+  it("ships with the split on: switched on in its own deploy, after the new triggers were seen firing", () => {
+    // The triggers went live first with the split off (see cron-plan.ts for why). With the split on, the test above
+    // fails if a slot trigger is removed from wrangler.jsonc, because its job would then run nowhere.
+    expect(cronSplitOn(cfg.vars.CRON_SPLIT)).toBe(true);
   });
 
   it("worker.ts takes its jobs from the plan, not from a list of its own", () => {

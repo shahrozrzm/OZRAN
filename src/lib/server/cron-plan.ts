@@ -13,6 +13,9 @@
  * schedules second. If the schedules update failed, code with the split on would never run the monitor (which also
  * records token creations whose page was closed, BUG-005) or the curve upkeep. With `CRON_SPLIT` unset, the 5-minute
  * trigger runs all three jobs as before and the two extra triggers do nothing.
+ *
+ * Rollout: the triggers went live on 2026-12-18 with the split off and were seen firing; the split was then switched
+ * on in wrangler.jsonc `vars` in a deploy of its own. To go back, set `CRON_SPLIT` to anything but "on" and deploy.
  */
 export const EVERY_MINUTE = "* * * * *";
 export const EVERY_FIVE = "*/5 * * * *";
