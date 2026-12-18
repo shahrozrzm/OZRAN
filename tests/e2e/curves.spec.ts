@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { installFakePhantom } from "./helpers";
 
 // Curve A from the Devnet evidence run (migrated, LP burned). Public Devnet RPC can rate-limit CI: tolerate 502.
 const CURVE_A = "9wqhzaEypEcA88uZxvg79WFCWVio3vB8My9YBLrSN7jN";
@@ -35,6 +36,33 @@ test("curve page shows on-chain protection, migration and the 25/50/75/100% sell
   await page.getByTestId("curve-side-sell").click();
   for (const p of [25, 50, 75, 100]) await expect(page.getByTestId(`curve-sell-${p}`)).toBeVisible();
   await expect(page.getByTestId("curve-trade")).toContainText("This curve no longer trades");
+});
+
+test("a failed wallet balance read is tried again, without a reload (BUG-021)", async ({ page, context, request }) => {
+  const res = await request.get(`/api/launchpad/curves/${CURVE_A}?network=devnet`);
+  test.skip(res.status() === 502, "Devnet RPC unavailable");
+  await installFakePhantom(context);
+  // The wallet adapter reconnects the wallet it saved last time.
+  await context.addInitScript(() => localStorage.setItem("walletName", JSON.stringify("Phantom")));
+  let reads = 0;
+  let failUntil = 0;
+  await page.route("**/api/rpc/devnet", async (route) => {
+    const body = route.request().postDataJSON() as { id: string; method: string } | { id: string; method: string }[];
+    if (Array.isArray(body) || body.method !== "getBalance") return route.continue();
+    reads++;
+    // Every read in the first 2 s fails, the way the RPC proxy fails when Devnet does not answer. The page reads the
+    // balance while it mounts and again when the wallet finishes connecting (measured: within about 1 s, also under
+    // parallel load): only a read tried again later can work. The hook tries again after 1, 3 and 7 s.
+    failUntil ||= Date.now() + 2_000;
+    if (Date.now() < failUntil) return route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ success: false, error: { code: "UPSTREAM_ERROR", message: "Devnet RPC unavailable" } }) });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ jsonrpc: "2.0", id: body.id, result: { context: { slot: 1 }, value: 1_500_000_000 } }) });
+  });
+  await page.goto(`/app/launchpad/curves/${CURVE_A}`);
+  await expect(page.getByTestId("curve-trade")).toContainText("Balance: 1.5 SOL", { timeout: 20_000 });
+  // Once a read works, reading stops.
+  const settled = reads;
+  await page.waitForTimeout(2_500);
+  expect(reads).toBe(settled);
 });
 
 test("creator profile has facts with sources and no score", async ({ page }) => {

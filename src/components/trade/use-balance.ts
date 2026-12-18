@@ -1,23 +1,37 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import { NATIVE_MINT } from "@/lib/solana/constants";
+import { notRateLimited, readWithRetry } from "@/lib/client/read-retry";
 
-/** Wallet balance of a mint in base units (native SOL for the wrapped-SOL mint), read from the RPC. */
+/**
+ * Wallet balance of a mint in base units (native SOL for the wrapped-SOL mint), read from the RPC.
+ * A failed read is tried again a few times (BUG-021); if every try fails, the last balance read for the same
+ * wallet and mint stays. Only the newest read may set the balance, and a balance never shows for another
+ * wallet or mint than the one it was read for.
+ */
 export function useTokenBalance(mint: string | null | undefined) {
   const { connection } = useConnection();
   const { publicKey } = useWallet();
-  const [balance, setBalance] = useState<bigint | null>(null);
+  const key = publicKey && mint ? `${publicKey.toBase58()}:${mint}` : null;
+  const [read, setRead] = useState<{ key: string; balance: bigint } | null>(null);
+  const seq = useRef(0);
   const load = useCallback(async () => {
-    if (!publicKey || !mint) return setBalance(null);
-    try {
-      if (mint === NATIVE_MINT) return setBalance(BigInt(await connection.getBalance(publicKey, "confirmed")));
-      const r = await connection.getParsedTokenAccountsByOwner(publicKey, { mint: new PublicKey(mint) }, "confirmed");
-      setBalance(r.value.reduce((s, a) => s + BigInt((a.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n));
-    } catch { setBalance(null); }
+    const id = ++seq.current;
+    if (!publicKey || !mint) return;
+    const r = await readWithRetry(async () => {
+      if (mint === NATIVE_MINT) return BigInt(await connection.getBalance(publicKey, "confirmed"));
+      const res = await connection.getParsedTokenAccountsByOwner(publicKey, { mint: new PublicKey(mint) }, "confirmed");
+      return res.value.reduce((s, a) => s + BigInt((a.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n);
+    }, { stopped: () => seq.current !== id, retryable: notRateLimited });
+    if (r.ok && seq.current === id) setRead({ key: `${publicKey.toBase58()}:${mint}`, balance: r.value });
   }, [connection, publicKey, mint]);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- balance is read from the RPC (external system)
-  useEffect(() => { void load(); }, [load]);
-  return { balance, refresh: load };
+  useEffect(() => {
+    const counter = seq;
+    void load();
+    // A newer read, a changed wallet or mint, or unmount: the pending read and its retries are dropped.
+    return () => { counter.current++; };
+  }, [load]);
+  return { balance: read && read.key === key ? read.balance : null, refresh: load };
 }
