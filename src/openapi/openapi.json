@@ -3330,6 +3330,43 @@
         }
       }
     },
+    "/me/pnl": {
+      "get": {
+        "summary": "Transaction Center: realized and unrealized profit and loss from my recorded trades (average cost, fees counted)",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/me/profile": {
       "patch": {
         "summary": "Update my profile",

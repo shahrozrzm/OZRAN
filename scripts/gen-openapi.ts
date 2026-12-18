@@ -95,6 +95,7 @@ const SUMMARIES: Record<string, string> = {
   "GET /me/webhooks/{id}/deliveries": "Last 50 deliveries of a webhook endpoint", "GET /me/referrals": "My referral code and sign-up counts (tracking only, no rewards)",
   "POST /cron/webhooks": "Scheduled webhook delivery (internal; requires the cron key)",
   "GET /me/creator": "Creator Studio: my tokens, curves, projects, locks and indexed fees", "GET /me/transactions": "Transaction Center: my recorded transactions (cursor: before)",
+  "GET /me/pnl": "Transaction Center: realized and unrealized profit and loss from my recorded trades (average cost, fees counted)",
   "PATCH /me/wallets/{id}": "Rename or set default wallet", "DELETE /me/wallets/{id}": "Unlink a wallet",
   "GET /notifications": "My notifications", "PATCH /notifications": "Mark notifications read",
   "GET /watched-wallets": "Tracked wallets", "POST /watched-wallets": "Track a wallet", "PATCH /watched-wallets/{id}": "Update a tracked wallet", "DELETE /watched-wallets/{id}": "Stop tracking a wallet",
