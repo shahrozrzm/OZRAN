@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { api } from "@/lib/client/api";
 import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber } from "@/lib/utils";
+import { PnlCard } from "./pnl-card";
 
 type Status = "prepared" | "pending" | "confirmed" | "failed" | "expired";
 type Item = {
@@ -98,6 +99,7 @@ export function TxCenter() {
 
   return (
     <div className="grid gap-4" data-testid="tx-center">
+      <PnlCard />
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-xs text-fg-muted">{t("filterStatus")}
           <select data-testid="tx-filter-status" value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="h-10 min-w-36 rounded-lg border border-border bg-surface px-2 text-sm text-fg">

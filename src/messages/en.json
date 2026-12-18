@@ -5385,7 +5385,31 @@
     "liveFound": "found ({status})",
     "liveNotFound": "not found on chain",
     "liveUnavailable": "could not reach the network",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "pnl": {
+      "title": "Profit and loss",
+      "empty": "No buys or sells recorded yet. Curve trades and swaps with SOL that you make through OZRAN appear here.",
+      "devnetNote": "test SOL, no real value",
+      "realized": "Realized",
+      "unrealized": "Unrealized",
+      "unknown": "Unknown",
+      "costHeld": "Cost of tokens held",
+      "spentReceived": "SOL spent / received",
+      "unknownPartly": "{n, plural, one {# position has} other {# positions have}} no price, so the unrealized total covers only the others.",
+      "unknownAll": "No price is known for the tokens you hold, so unrealized P&L is unknown.",
+      "tableCaption": "Profit and loss per token on {network}",
+      "token": "Token",
+      "held": "Held",
+      "trades": "{buys, plural, one {# buy} other {# buys}} · {sells, plural, one {# sell} other {# sells}}",
+      "incomplete": "Partly unknown cost",
+      "incompleteHint": "You sold more of a token than OZRAN saw you buy. Tokens from elsewhere have no known cost, so that part of the sale is left out of realized P&L.",
+      "priceCurve": "Curve price, indexed {time}",
+      "pricePool": "Raydium pool price, read now",
+      "pricePoolFailed": "Pool could not be read now",
+      "priceNone": "No price source",
+      "truncated": "Only your latest 2,000 trades of each kind are included.",
+      "note": "Average cost, in SOL, from the trades OZRAN recorded: curve trades and swaps with SOL. Fees paid to OZRAN and to the token creator are included; network fees are not. Tokens bought, sold or received outside OZRAN are not counted, so this is not a tax report."
+    }
   },
   "securityCenter": {
     "eyebrow": "Trust",

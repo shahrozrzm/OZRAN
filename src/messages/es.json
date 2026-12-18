@@ -5385,7 +5385,31 @@
     "liveFound": "encontrada ({status})",
     "liveNotFound": "no encontrada en la cadena",
     "liveUnavailable": "no se pudo contactar la red",
-    "loadMore": "Cargar más"
+    "loadMore": "Cargar más",
+    "pnl": {
+      "title": "Ganancias y pérdidas",
+      "empty": "Aún no hay compras ni ventas registradas. Aquí aparecerán las operaciones en curvas y los intercambios con SOL que hagas a través de OZRAN.",
+      "devnetNote": "SOL de prueba, sin valor real",
+      "realized": "Realizado",
+      "unrealized": "No realizado",
+      "unknown": "Desconocido",
+      "costHeld": "Coste de los tokens que tienes",
+      "spentReceived": "SOL gastado / recibido",
+      "unknownPartly": "{n, plural, one {# posición no tiene} other {# posiciones no tienen}} precio, así que el total no realizado solo incluye las demás.",
+      "unknownAll": "No se conoce el precio de los tokens que tienes, así que el P&L no realizado es desconocido.",
+      "tableCaption": "Ganancias y pérdidas por token en {network}",
+      "token": "Token",
+      "held": "Tienes",
+      "trades": "{buys, plural, one {# compra} other {# compras}} · {sells, plural, one {# venta} other {# ventas}}",
+      "incomplete": "Coste en parte desconocido",
+      "incompleteHint": "Vendiste más de un token de lo que OZRAN te vio comprar. Los tokens de otros lugares no tienen un coste conocido, así que esa parte de la venta queda fuera del P&L realizado.",
+      "priceCurve": "Precio de la curva, indexado {time}",
+      "pricePool": "Precio del pool de Raydium, leído ahora",
+      "pricePoolFailed": "No se pudo leer el pool ahora",
+      "priceNone": "Sin fuente de precio",
+      "truncated": "Solo se incluyen tus últimas 2.000 operaciones de cada tipo.",
+      "note": "Coste medio, en SOL, a partir de las operaciones registradas por OZRAN: operaciones en curvas e intercambios con SOL. Se incluyen las comisiones pagadas a OZRAN y al creador del token; las comisiones de red no. Los tokens comprados, vendidos o recibidos fuera de OZRAN no se cuentan, así que esto no es un informe fiscal."
+    }
   },
   "securityCenter": {
     "eyebrow": "Confianza",

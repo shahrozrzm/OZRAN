@@ -5385,7 +5385,31 @@
     "liveFound": "已找到（{status}）",
     "liveNotFound": "链上未找到",
     "liveUnavailable": "无法连接网络",
-    "loadMore": "加载更多"
+    "loadMore": "加载更多",
+    "pnl": {
+      "title": "盈亏",
+      "empty": "尚无买入或卖出记录。您通过 OZRAN 进行的曲线交易和与 SOL 的兑换会显示在这里。",
+      "devnetNote": "测试 SOL，无实际价值",
+      "realized": "已实现",
+      "unrealized": "未实现",
+      "unknown": "未知",
+      "costHeld": "持有代币的成本",
+      "spentReceived": "花费 / 收到的 SOL",
+      "unknownPartly": "{n} 个持仓没有价格，因此未实现合计只包含其余持仓。",
+      "unknownAll": "您持有的代币没有已知价格，因此未实现盈亏未知。",
+      "tableCaption": "{network} 上每个代币的盈亏",
+      "token": "代币",
+      "held": "持有",
+      "trades": "{buys} 次买入 · {sells} 次卖出",
+      "incomplete": "部分成本未知",
+      "incompleteHint": "您卖出的某代币数量超过 OZRAN 记录到的买入数量。来自其他地方的代币没有已知成本，因此该部分卖出不计入已实现盈亏。",
+      "priceCurve": "曲线价格，索引于 {time}",
+      "pricePool": "Raydium 池价格，刚刚读取",
+      "pricePoolFailed": "暂时无法读取池",
+      "priceNone": "没有价格来源",
+      "truncated": "每类交易只计入您最近的 2,000 笔。",
+      "note": "按平均成本法以 SOL 计算，来源为 OZRAN 记录的交易：曲线交易和与 SOL 的兑换。已计入支付给 OZRAN 和代币创建者的费用；未计入网络费用。在 OZRAN 之外买入、卖出或收到的代币不计入，因此这不是税务报告。"
+    }
   },
   "securityCenter": {
     "eyebrow": "信任",
