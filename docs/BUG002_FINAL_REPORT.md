@@ -534,6 +534,9 @@ say otherwise:
   5-minute run of 288 in the 24 h before the test period).
   - If kills on the slots rise, go back with one deploy (`CRON_SPLIT` set to anything but "on", or revert 16067ef).
     That deploy needs the owner's approval.
+- **Owner decision (2026-12-18, after deploy 2):** keep the split on until the next daily check (2026-12-19 04:41 UTC).
+  That check compares kills per trigger with the split-off baseline and gives a recommendation. Switching the split
+  off stays a deploy that needs the owner's approval.
 
 ---
 
