@@ -252,6 +252,45 @@ Approved separately by the owner ("اره Deploy دوم رو انجام بده",
 - **Rollback, if needed:** set `CRON_SPLIT` to anything but "on" (or revert 16067ef) and deploy, with the owner's approval.
   All three jobs then go back to the 5-minute trigger. Not needed so far.
 
+## Production deployment 7 (2026-12-18, site texts)
+
+Approved by the owner ("اره منتشر کن", "yes, publish it") after the owner asked for the site texts to be brought up to date.
+- **What went out:** `claude/ozran-build` fast-forwarded 16067ef → d91f9f3. One commit, texts and their tests only:
+  - six locale files;
+  - `src/lib/roadmap.ts`;
+  - the roadmap unit and e2e tests.
+
+  No logic, schema, key, financial-setting, Mainnet or DNS change.
+- **Changes on the site:**
+  - **Roadmap (reviewed 2026-12-18):**
+    - foundation is now "partial", with the honest error-1102 note. It had read "completed / maintenance only".
+    - backups is now "partial". It had read "blocked: secrets not set". Backups and a restore of the real backup passed
+      on 2026-12-17; the first scheduled nightly run is not yet observed.
+    - token creator: a page closed after signing is now recovered (BUG-005).
+    - observability: notes that GitHub runs the scheduled uptime check far less often than set (BUG-020).
+    - Mainnet: needs nightly backups proven on schedule.
+  - **FAQ and Getting started:** Mainnet is switched off for now. They used to read as if Mainnet could be selected.
+  - **Token Creator guide:** the closed-page recovery.
+  - **About:** liquidity locks and vesting are held by OZRAN's on-chain program on Devnet. The old text said OZRAN
+    does not lock liquidity.
+- **Checked before the push:**
+  - translation check: 4,322 keys, 0 problems;
+  - `tsc` and eslint clean;
+  - full test suite: 128 files, 699 passed, 1 skipped;
+  - roadmap e2e spec in Chromium: 4 of 4 passed.
+- **Deploy:** run [50237129115](https://github.com/shahrozrzm/OZRAN/actions/runs/50237129115):
+  - gate passed; no pending migrations;
+  - `CRON_SPLIT` still "on";
+  - Cloudflare version `15c7fd15`;
+  - smoke test passed on its first attempt (build `d91f9f3bf86d`).
+- **Browser matrix:** run 50237129069 (Firefox, WebKit) passed.
+- **Live check (06:13 UTC):**
+  - the new texts are served on `/roadmap`, `/fa/roadmap`, `/faq` in all six locales, `/docs/getting-started`,
+    `/docs/token-creator` and `/about`;
+  - "Maintenance only" is gone;
+  - the roadmap shows "Last reviewed December 18, 2026".
+- **Rollback, if needed:** a revert commit of d91f9f3. Not needed so far.
+
 ## BUG-002 — error 1102 under sustained load (P1)
 
 - **Description:** part of live requests fail with Cloudflare error 1102 ("Worker exceeded resource limits").
