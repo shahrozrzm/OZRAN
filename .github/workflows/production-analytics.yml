@@ -6,7 +6,7 @@ name: Production analytics (read-only)
 on:
   workflow_dispatch:
     inputs:
-      mode: { description: "probe, full, trials, cron, coldstart or schedules", required: false, default: "full" }
+      mode: { description: "probe, full, trials, cron, cronwork, coldstart or schedules", required: false, default: "full" }
       trial_min: { description: "trials mode: minutes to look back", required: false, default: "60" }
       hours: { description: "How far back to read (hours, at most 168)", required: false, default: "168" }
   push:
