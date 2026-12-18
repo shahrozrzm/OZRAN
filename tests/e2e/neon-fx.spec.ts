@@ -328,6 +328,34 @@ test.describe("Quantum style and neon background", () => {
       new MutationObserver((rs) => { for (const r of rs) w.__force.push(r.oldValue); })
         .observe(document, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-force-motion"] });
     });
+    // DIAG (temporary, diagnostic branch only): record reveal class changes, removals, scrolls and loads.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __rv: unknown[]; __t0: number };
+      w.__rv = []; w.__t0 = performance.now();
+      const loads = Number(sessionStorage.getItem("diag-loads") ?? "0") + 1; sessionStorage.setItem("diag-loads", String(loads));
+      const t = () => Math.round(performance.now() - w.__t0);
+      const id = (el: Element) => el.getAttribute("data-testid") ?? el.querySelector("[data-testid]")?.getAttribute("data-testid") ?? el.tagName;
+      const fiber = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber"));
+      w.__rv.push({ t: t(), ev: "load", loads, scrollY, rs: document.readyState });
+      new MutationObserver((rs) => {
+        for (const r of rs) {
+          if (r.type === "attributes") {
+            const el = r.target as HTMLElement; const now = el.className.toString();
+            const a = (r.oldValue ?? "").split(" ").filter((c) => c.startsWith("rv-")).join(); const b = now.split(" ").filter((c) => c.startsWith("rv-")).join();
+            if (a !== b) w.__rv.push({ t: t(), ev: "cls", id: id(el), from: a, to: b, fiber: fiber(el), top: Math.round(el.getBoundingClientRect().top), sy: Math.round(scrollY) });
+          } else {
+            for (const n of r.removedNodes) if (n instanceof Element && (n.matches(".rv-pending,.rv-in,.rv-done") || n.querySelector(".rv-pending,.rv-in,.rv-done"))) w.__rv.push({ t: t(), ev: "removed", id: id(n) });
+            for (const n of r.addedNodes) if (n instanceof Element && n.closest("main") && n.querySelector?.(".card")) w.__rv.push({ t: t(), ev: "added", id: id(n), cards: n.querySelectorAll(".card").length });
+          }
+        }
+      }).observe(document, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ["class"] });
+      addEventListener("scroll", () => w.__rv.push({ t: t(), ev: "scroll", sy: Math.round(scrollY) }), { capture: true, passive: true });
+      addEventListener("DOMContentLoaded", () => w.__rv.push({ t: t(), ev: "dcl", sy: Math.round(scrollY) }));
+      addEventListener("load", () => w.__rv.push({ t: t(), ev: "onload", sy: Math.round(scrollY) }));
+    });
+    const consoleLines: string[] = [];
+    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") consoleLines.push(`${m.type()}: ${m.text().slice(0, 160)}`); });
+    page.on("framenavigated", (f) => { if (f === page.mainFrame()) consoleLines.push(`nav: ${f.url()}`); });
     await page.goto("/app/settings?tab=appearance");
     expect(await motionProbe(page)).toMatchObject(STILL);
     await clickUntil(page, "fx-force-motion", () => expect(page.locator("html")).toHaveAttribute("data-force-motion", "on", { timeout: 3000 }));
@@ -345,7 +373,22 @@ test.describe("Quantum style and neon background", () => {
     expect(after).toMatchObject(moving);
     expect(after.ping).not.toBe("none");
     // The scroll reveal runs again for cards below the first screen.
-    await expect.poll(() => revealed(page)).toBeGreaterThan(0);
+    const diag = () => page.evaluate(() => {
+      const BASE = "main .card, main section, main [data-reveal]";
+      return {
+        sy: scrollY, ih: innerHeight, rs: document.readyState, html: { ...document.documentElement.dataset },
+        prefs: localStorage.getItem("ozran.prefs"), rm: matchMedia("(prefers-reduced-motion: reduce)").matches, css: CSS.supports("animation-timeline: view()"),
+        cands: [...document.querySelectorAll<HTMLElement>(BASE)].map((el) => ({ id: el.getAttribute("data-testid") ?? el.querySelector("[data-testid]")?.getAttribute("data-testid") ?? el.tagName, cls: el.className.toString().slice(0, 50), top: Math.round(el.getBoundingClientRect().top), h: Math.round(el.getBoundingClientRect().height), fiber: Object.keys(el).some((k) => k.startsWith("__reactFiber")) })),
+        rv: (window as unknown as { __rv: unknown[] }).__rv,
+      };
+    });
+    try {
+      await expect.poll(() => revealed(page)).toBeGreaterThan(0);
+      const d = await diag();
+      console.log("DIAG-OK " + JSON.stringify({ sy: d.sy, cands: d.cands.map((c) => `${c.id}:${c.top}:${c.cls}`), rv: d.rv.filter((e) => (e as { ev: string }).ev !== "scroll").slice(0, 12) }));
+    } catch (e) {
+      throw new Error("DIAG-FAIL " + JSON.stringify({ ...(await diag()), console: consoleLines.slice(-12) }) + "\n" + String(e));
+    }
     // Loading never passed through "off" (that would stop every animation for a frame).
     const seen = await page.evaluate(() => [...(window as unknown as { __force: (string | null)[] }).__force, document.documentElement.dataset.forceMotion]);
     expect(seen.length).toBeGreaterThan(0);
