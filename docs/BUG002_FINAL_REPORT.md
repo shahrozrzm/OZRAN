@@ -371,7 +371,15 @@ Verdict: **GUARD RAILS: OK** (no log threshold crossed).
 
    Crossing a threshold triggers a report with the evidence. The plan is not changed automatically: the purchase is
    the owner's.
-5. **Code options** 2 and 7 (§3) are not started. Each needs its own approval before any deploy.
+5. **Code options** 2 and 7 (§3): prepared and, with owner approval, deployed on 2026-12-18 with the split switch off (§7). Switching the split on is a separate deploy that needs its own approval.
+
+### Daily checks
+
+Read-only, from the daily scheduled check (`production-analytics.yml`, mode `coldstart`, last 24 h at the time of the run).
+
+| Date (UTC) | Run | Real browsers: requests / killed | Every-minute job killed | 5-minute job killed | Longest killed run | Verdict | Nightly backup | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-18 04:41 | [50226587068](https://github.com/shahrozrzm/OZRAN/actions/runs/50226587068) | 706 / 0 | 0 of 1,440 | 1 of 288 (12-17 22:15, before the test period) | 1 | OK | Scheduled run not started yet (GitHub delay, BUG-020); manual runs of 12-17 passed | 0 kills of any kind since the test period began (12-18 00:31). Test-tool kills (218) are all from 12-17 QA hours. Deploy 1 of options 2 and 7 is live: the two new triggers fired 5 times, no-op, 0 ms CPU each |
 
 ---
 
