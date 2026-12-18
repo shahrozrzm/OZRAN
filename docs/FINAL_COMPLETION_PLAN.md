@@ -1,0 +1,217 @@
+# Final completion plan — from audit loop to a stable release (2026-12-18)
+
+Asked by the owner: stop the cycle of new audits and fixes, list what is really left, and define when the project is
+finished. This plan is built **only from existing records**. No new audit was run for it. The only checks made were:
+- reading two old, unresolved notes in the code (§1.3);
+- counting one flaky test in the last 14 CI runs (§1.2).
+
+Nothing was deployed, bought, switched on or changed for this plan.
+
+**State at the time of writing:**
+- live build `ab59d7b68f70`, Cloudflare version `ffae3d18`, Solana Devnet only, `mainnetEnabled: false`;
+- classification in [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md): **INTERNAL TESTING ONLY**.
+
+## 0. The target
+
+| Target | In scope now? | Why |
+|---|---|---|
+| **Stable Devnet Beta 1.0**: the live site on Devnet, for a small invited test group, without real money | **Yes. This plan ends here.** | Every remaining blocker can be cleared without a purchase, Mainnet or a financial change |
+| Public production on Mainnet | **No, a separate later phase (§8)** | Needs an external audit, a multisig, owner decisions on funds and allocations. All are forbidden or not decided now |
+
+The site is "finished" when every criterion in §7 is met. After that, only P0 and P1 fixes go in until the owner opens
+the Mainnet phase.
+
+## 1. Open items
+
+### 1.1 Bugs still open
+
+| ID | Sev. | What | State | Blocks the release? |
+|---|---|---|---|---|
+| BUG-002 | P1 | Cloudflare error 1102 (Free-plan CPU limit) | Reduced. 0 real-visitor kills in the last measured 24 h. Free plan with guard rails (owner decision). Daily check | **Yes**, until §7 criterion 1 holds for 7 days (or the owner moves to the Paid plan) |
+| BUG-008 | P2 | One killed market request could turn into 500s for others | Fixed and deployed. Not seen in production since; checking it there would need a load test, which is forbidden | No. Close on owner acceptance |
+| BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: production failures 9/72 → 3/96 | No. Accept as a known limitation (third-party rate limits) |
+| BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | GitHub-side. The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
+| BUG-021 | P4 | Curve trade panel: a failed balance read is not retried, so the sell presets stay disabled until reload | Known since the 12-17 beta report (no ID then). The code still has no retry (`src/components/trade/use-balance.ts`) | No, but cheap to fix (F-2) |
+| TEST-1 | Test | Firefox: `app.spec.ts:40` "project draft lifecycle" is flaky | Flaky in **11 of the last 14** browser-matrix runs (12-17 → 12-18). Always passes on retry | **Yes, for the "green gate"**: a flaky gate hides real failures (F-1) |
+
+### 1.2 Closed with evidence: do not reopen without new evidence
+
+| ID | Closed how |
+|---|---|
+| BUG-001, 003, 004, 006, 007, 010, 011, 013–018 | Fixed and deployed, regression tests in place (BUG_REGISTER, BUG_TRACKER) |
+| BUG-005 | Verified on the production Worker. The owner accepted it on 12-17. A real Phantom check is part of the manual checks (§6), not a bug |
+| BUG-009 | Fixed. The first **scheduled** backup passed on 12-18 (run 50254711856: 64 tables, 721 rows, restore test OK). The restore drill passed on 12-17 |
+| Phone lag / still animations (12-18) | Fixed and deployed: 8b5f35f and ab59d7b (VISUAL_EFFECTS.md) |
+
+### 1.3 Two old notes, settled from the code (not a new audit)
+
+- **Launch Simulator "405"** (12-17 beta report): `src/app/api/simulator/route.ts` exports only `POST`. The QA harness
+  sent the wrong method. **Not a bug.** The simulator is covered by e2e tests.
+- **Curve balance read without retry**: confirmed in code. Now **BUG-021** above.
+
+### 1.4 Content
+
+| ID | What | Fix |
+|---|---|---|
+| C-1 | The site roadmap item "Backups" still says the first scheduled backup has not been seen. It was seen on 12-18 | Update the text in 6 locales (F-3) |
+
+## 2. Severity split
+
+| Level | Count | Items |
+|---|---|---|
+| Critical (P0) | **0** | none |
+| High (P1) | **1** | BUG-002 |
+| Medium (P2–P3) | **2** | BUG-008 (fixed, not verifiable without load), BUG-020 (GitHub-side) |
+| Low (P4, test, content) | **4** | BUG-019, BUG-021, TEST-1, C-1 |
+| **Total open** | **7** | |
+
+**Release blockers: 2.** BUG-002 (time-based evidence or the Paid plan) and TEST-1 (a dependable test gate).
+Everything else is accepted or a small fix.
+
+## 3. Audits: what will not be repeated
+
+These were done and passed. They are **not repeated**.
+
+| Audit | Date | Record |
+|---|---|---|
+| Full QA audit (pages, APIs, security probes, chain) | 12-10 | QA_FULL_AUDIT_REPORT.md |
+| Security review and audit package | 12-10 → 12-12 | SECURITY_AUDIT_REPORT.md, SECURITY_REVIEW.md, AUDIT_PACKAGE.md |
+| Transaction integrity | 12-12 | TRANSACTION_INTEGRITY_REPORT.md |
+| Smart-contract property and invariant tests; Devnet evidence (token 102, curve 29, launchpad 30 PASS) | 12-12 → 12-17 | TEST_EVIDENCE.md, EVIDENCE.md |
+| Live Devnet QA and public-beta readiness | 12-16 → 12-17 | LIVE_QA_REPORT.md, PUBLIC_BETA_READINESS_REPORT.md |
+| Comprehensive engineering audit (P0–P4 register) | 12-17 | COMPREHENSIVE_ENGINEERING_AUDIT.md, BUG_REGISTER.md |
+| Stability validation (BUG-009/005/008/002) | 12-17 | STABILITY_VALIDATION_REPORT.md |
+| BUG-002 root cause and plan comparison | 12-18 | BUG002_FINAL_REPORT.md |
+| Accessibility (axe, WCAG 2.2 AA automated rules, 21 pages) | 12-16 | ACCESSIBILITY.md |
+| Mainnet readiness (for the later phase) | 12-10 → 12-12 | MAINNET_READINESS_REPORT.md |
+
+**Rule for reopening an area.** An area is looked at again only when one of these happens:
+1. a test that passed starts failing;
+2. the daily check crosses a threshold (§7);
+3. a tester reports a reproducible problem with a page address and time;
+4. a code change touches that area. Then only that change is reviewed, not the whole area.
+
+## 4. Fixes, in order, with acceptance criteria
+
+All code fixes go on one branch from production and ship in **one release deploy**. The deploy needs the owner's
+approval, as always.
+
+| # | Item | Work | Acceptance criterion (all must hold) |
+|---|---|---|---|
+| F-1 | TEST-1 flaky Firefox test | Find why the tab click does not show "Sale program is not live yet" in time in Firefox. Fix the test's wait, or the page if the page is at fault. Never hide the test | The test passes in **5 consecutive** browser-matrix runs with **0 flaky** in Firefox and WebKit. Every other test still passes |
+| F-2 | BUG-021 balance read retry | `useTokenBalance`: retry a failed read a few times with backoff (bounded), and keep the last known balance | A unit or e2e test where the first balance read fails and a later one succeeds: the sell presets become enabled without a reload. The test fails on the old code. At most 3 extra RPC calls per failure |
+| F-3 | C-1 roadmap text | Update the "Backups" item in 6 locales | i18n check 0 problems. The text matches BUG-009's state |
+| F-4 | CRON_SPLIT decision | Read the 12-19 daily check: kills per trigger against the split-off baseline | If slot kills rose: `CRON_SPLIT` off in the same release deploy. If not: keep it. Either way, record the decision in BUG002_FINAL_REPORT §7 |
+| F-5 | Release deploy | Push F-1…F-4 to `claude/ozran-build` (with approval) | Deploy run green. Smoke test: build = release commit, database and Devnet RPC operational, `mainnetEnabled: false`. Browser matrix green with 0 flaky |
+
+Explicitly **not** in this plan (accepted or later):
+- BUG-008 and BUG-019: accepted;
+- U-1, the curve "not enough SOL" check without network fee and rent: the simulation catches it before signing. Later;
+- dependency advisories S-5 and L-1: need the web3.js migration. Mainnet phase;
+- new features.
+
+## 5. Features: ready vs incomplete
+
+Status on Devnet. **No feature handles real money.** Mainnet is off. Launchpad, Trading Vault and other financial
+features stay disabled for real funds by owner rule.
+
+### Ready for the Devnet beta (evidence in the records)
+
+| Feature | Evidence |
+|---|---|
+| Wallet sign-in (SIWS), Google sign-in, sessions, roles | e2e + live checks; CSRF and replay protection |
+| Token Creator (SPL and Token-2022), management, recovery after a closed tab | Devnet evidence 102 PASS; BUG-005 verified on production |
+| Fee receipts, Transaction Center (without P&L) | Integration + e2e; BUG-018 fixed |
+| Bonding curve: create, buy, sell, graduation, CPMM migration, LP lock, vesting | Devnet evidence 29 PASS. Sell UI: BUG-021 (F-2) |
+| Launchpad fixed-price sale program | Devnet evidence 30 PASS |
+| Trust Score, scanners, launch intelligence, simulator, analytics, ranking, creator reputation | Unit + e2e |
+| Portfolio, watchlists, price alerts, in-app and web-push notifications | APIs 200 live; e2e |
+| Support tickets, profile, settings, Creator Studio, Security Center | Integration + e2e + live |
+| Developer API (keys, `/api/v1`, webhooks) | Live security script 23/23 |
+| Six languages, RTL, themes, quantum style, visual effects, phone performance | i18n 0 problems; e2e desktop + phone; Firefox/WebKit |
+| Backups with restore test; deploy pipeline with smoke test; rollback exercised | BUG-009; PRODUCTION_READINESS ops table |
+
+### Incomplete or limited (stays labelled as such in the site roadmap)
+
+| Feature | Gap | Needed |
+|---|---|---|
+| Swap, limit orders, DCA | Jupiter orders are Mainnet-only; quotes work on Devnet | Mainnet phase |
+| Copy trading | Paper mode and the Devnet on-chain stage work; more bot upgrades; on-chain parts unaudited | Audit, then the Mainnet phase |
+| Trading Vault | Devnet only, awaiting audit; disabled for real funds | Audit |
+| Curve program, launch protection, liquidity lock | Devnet verified, awaiting audit | Audit |
+| Transaction Center P&L | Realized/unrealized P&L not built | Later feature |
+| Admin | No moderator role; admin functions not run with the owner's wallet | Owner check (§6) |
+| Operator alerts by email / Telegram | Built; credentials not set | Owner |
+| Observability | No external uptime monitor (BUG-020) | Owner choice |
+| Accessibility | Automated WCAG checks pass; manual screen-reader review not done | Later |
+| Governance | Non-binding polls by design | Owner decision for anything binding |
+| Multi-DEX (Meteora), third-party locker reading, selling sponsored slots | Not built | Later features |
+
+## 6. Final stability checklist (run once on the release build)
+
+Automated, on the release commit:
+- [ ] `tsc` and eslint clean; i18n check 0 problems
+- [ ] vitest: all pass (currently 723 passed, 1 skipped)
+- [ ] Playwright desktop + phone: all pass (currently 242/242)
+- [ ] Browser matrix: Firefox and WebKit pass with **0 flaky** (F-1)
+- [ ] `npm run build` and `cf:build` exit 0
+- [ ] Rust program tests pass (CI)
+
+Live, read-only, after the release deploy:
+- [ ] `/api/health`: build = release commit, `mainnetEnabled: false`
+- [ ] `/api/status`: database and Devnet RPC operational
+- [ ] All six locales load on a phone and a desktop with no page errors (one pass, no loops)
+- [ ] Daily check (`production-analytics`, coldstart, 24 h): guard rails OK
+- [ ] Latest scheduled backup green, restore test OK
+
+Manual, once, by the owner or a tester (about 30 minutes; checklist in MANUAL_VERIFICATION.md):
+- [ ] Real Phantom extension on a desktop: sign in, create a Devnet token, see it in My Tokens with a receipt
+- [ ] Real phone (Phantom app or its in-app browser): sign in and one curve buy on Devnet
+- [ ] A phone with "reduce motion" on: "Keep moving" makes the animations run
+- [ ] Admin wallet: open the admin finance page (read only)
+- [ ] Tester notice sent to the test group (BUG002_FINAL_REPORT §6)
+
+## 7. Done means: measurable finish criteria
+
+Stable Devnet Beta 1.0 is declared when **all** of these hold, counted from the release deploy (F-5):
+
+| # | Criterion | Measure | Source |
+|---|---|---|---|
+| 1 | No error 1102 for real visitors at a meaningful rate | **7 consecutive daily checks** with real-browser kills **≤ 1 %**, no more than 2 killed runs in a row on any cron trigger, and no tester report of repeated 1102 pages. If any check fails, the owner chooses: the Paid plan, or reset the 7-day count after a fix | `production-analytics` daily run |
+| 2 | Backups work on schedule | A green scheduled backup on **7 of 7 days** (late starts are fine), each with a passing restore test | `db-backup.yml` runs |
+| 3 | No open P0/P1 without a decision | P0 = 0. P1 = 0, or BUG-002 closed by criterion 1 or by the Paid plan | BUG_REGISTER |
+| 4 | A dependable test gate | §6 automated list all green, 0 flaky, on the release commit | CI |
+| 5 | Real devices | All 5 manual checks in §6 ticked | Owner or tester |
+| 6 | Freeze | No deploy in the 7 days except P0/P1 fixes. A P0/P1 fix restarts the 7-day count | Deploy history |
+| 7 | One status record | PRODUCTION_READINESS classification changed to **STABLE DEVNET BETA**, with links to the evidence above | docs |
+
+## 8. After the finish (separate phase, not started)
+
+Mainnet needs, at least, owner decisions and work that this plan does not include:
+- an external audit of the programs and the executor (H-4);
+- a Squads multisig for program upgrade authority (H-3);
+- a hardware wallet for the admin (H-2);
+- CSP enforcement (M-5) and WAF rate limits (M-6);
+- a domain and email alerts (L-4, M-2);
+- the treasury funding (M-4) and the final $OZRN allocations (owner approval);
+- the web3.js migration (S-5);
+- the Mainnet switch itself.
+
+None of it starts without the owner.
+
+## 9. Remaining work in numbers
+
+| Who | Count | Items |
+|---|---|---|
+| Engineering (one branch, one deploy) | **5** | F-1 flaky test, F-2 balance retry, F-3 roadmap text, F-4 cron-split decision, F-5 release deploy and checks |
+| Observation (automatic, daily) | **7 days** | Daily check + backup, from the release deploy |
+| Owner | **4** | Approve the release deploy; send the tester notice; do or delegate the 5 manual checks; accept BUG-008 / BUG-019 as known limitations |
+| Owner, only if a threshold is crossed | 1 | Workers Paid plan (BUG-002) |
+
+**Timeline:**
+
+| When | What |
+|---|---|
+| 12-19 04:41 UTC | Daily check gives the CRON_SPLIT recommendation (F-4) |
+| 12-19 → 12-20 | F-1…F-3 on a branch, with tests; the owner is asked to approve the release deploy |
+| Release deploy + 7 days (earliest about 12-27) | Criteria 1–7 checked; Stable Devnet Beta 1.0 declared, or the failing criterion is named with its evidence |
