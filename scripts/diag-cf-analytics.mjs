@@ -158,4 +158,19 @@ async function cronLogs() {
   console.log("-- CPU bands (ms) by cron:"); for (const [k, b] of [...cpuBands.entries()].sort()) console.log(k, JSON.stringify(b));
 }
 
-await (MODE === "trials" ? trials() : MODE === "cron" ? cronLogs() : MODE === "coldstart" ? import("./diag-cf-coldstart.mjs").then((m) => m.run({ tele, errs, now, H, HOURS, shape })) : MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
+// Read-only: every Worker script on the account and its Cron Triggers (the Free plan allows 5 per account).
+async function schedules() {
+  const get = async (path) => { const r = await fetch(`https://api.cloudflare.com/client/v4${path}`, { headers: { authorization: `Bearer ${TOKEN}` } }); let j = null; try { j = await r.json(); } catch { /* not json */ } return { status: r.status, j }; };
+  const list = await get(`/accounts/${ACC}/workers/scripts`);
+  if (list.status !== 200) { console.log("scripts:", list.status, errs(list.j)); return; }
+  let total = 0;
+  for (const s of list.j?.result ?? []) {
+    const r = await get(`/accounts/${ACC}/workers/scripts/${encodeURIComponent(s.id)}/schedules`);
+    const crons = (r.j?.result?.schedules ?? []).map((x) => x.cron);
+    total += crons.length;
+    console.log(`script ${s.id}: ${r.status === 200 ? `${crons.length} cron trigger(s) ${JSON.stringify(crons)}` : `schedules ${r.status} ${errs(r.j)}`}`);
+  }
+  console.log(`scripts: ${(list.j?.result ?? []).length}; cron triggers on the account: ${total}`);
+}
+
+await (MODE === "schedules" ? schedules() : MODE === "trials" ? trials() : MODE === "cron" ? cronLogs() : MODE === "coldstart" ? import("./diag-cf-coldstart.mjs").then((m) => m.run({ tele, errs, now, H, HOURS, shape })) : MODE === "probe" ? probe() : import("./diag-cf-analytics-full.mjs").then((m) => m.run({ cf, gql, tele, redact, errs, ACC, NAME, now, H, HOURS })));
