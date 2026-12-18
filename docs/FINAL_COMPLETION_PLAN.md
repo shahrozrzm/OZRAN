@@ -28,7 +28,7 @@ the Mainnet phase.
 | ID | Sev. | What | State | Blocks the release? |
 |---|---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free-plan CPU limit) | Reduced. 0 real-visitor kills in the last measured 24 h. Free plan with guard rails (owner decision). Daily check | **Yes**, until §7 criterion 1 holds for 7 days (or the owner moves to the Paid plan) |
-| BUG-008 | P2 | One killed market request could turn into 500s for others | Fixed and deployed. Not seen in production since; checking it there would need a load test, which is forbidden | No. Close on owner acceptance |
+| BUG-008 | P2 | One killed market request could turn into 500s for others | Fixed and deployed. Not seen in production since; checking it there would need a load test, which is forbidden | No. Stays open as a known limitation (owner decision 12-18: no owner action needed) |
 | BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: production failures 9/72 → 3/96 | No. Accept as a known limitation (third-party rate limits) |
 | BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | GitHub-side. The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
 | BUG-021 | P4 | Curve trade panel: a failed balance read is not retried, so the sell presets stay disabled until reload | Known since the 12-17 beta report (no ID then). The code still has no retry (`src/components/trade/use-balance.ts`) | No, but cheap to fix (F-2). **Fixed on branch, 12-18 (§10)** |
@@ -164,12 +164,17 @@ Live, read-only, after the release deploy:
 - [ ] Daily check (`production-analytics`, coldstart, 24 h): guard rails OK
 - [ ] Latest scheduled backup green, restore test OK
 
-Manual, once, by the owner or a tester (about 30 minutes; checklist in MANUAL_VERIFICATION.md):
-- [ ] Real Phantom extension on a desktop: sign in, create a Devnet token, see it in My Tokens with a receipt
-- [ ] Real phone (Phantom app or its in-app browser): sign in and one curve buy on Devnet
-- [ ] A phone with "reduce motion" on: "Keep moving" makes the animations run
-- [ ] Admin wallet: open the admin finance page (read only)
-- [ ] Tester notice sent to the test group (BUG002_FINAL_REPORT §6)
+Manual checks: **removed from the finish criteria by owner decision on 2026-12-18** ("آره حذف کن", "yes, remove"). They are
+not required and not done. What they would have covered, and what covers it instead:
+- Real Phantom extension on a desktop: sign in, create a Devnet token, see it in My Tokens with a receipt. Covered by e2e
+  tests with a test wallet; **real Phantom on a real desktop not checked**
+- Real phone (Phantom app or its in-app browser): sign in and one curve buy on Devnet. Covered by e2e tests with an emulated
+  phone and a test wallet, and by the Devnet evidence run; **no real phone or real Phantom app checked**
+- A phone with "reduce motion" on: "Keep moving" makes the animations run. Checked on the live site with an emulated
+  reduced-motion phone (VISUAL_EFFECTS.md); **no real phone checked**
+- Admin wallet: open the admin finance page (read only). Covered by e2e tests with a test admin; **not opened with the
+  real admin wallet**
+- Tester notice to the test group (BUG002_FINAL_REPORT §6): not sent. Testers are not told about the changes
 
 ## 7. Done means: measurable finish criteria
 
@@ -181,7 +186,7 @@ Stable Devnet Beta 1.0 is declared when **all** of these hold, counted from the 
 | 2 | Backups work on schedule | A green scheduled backup on **7 of 7 days** (late starts are fine), each with a passing restore test | `db-backup.yml` runs |
 | 3 | No open P0/P1 without a decision | P0 = 0. P1 = 0, or BUG-002 closed by criterion 1 or by the Paid plan | BUG_REGISTER |
 | 4 | A dependable test gate | §6 automated list all green, 0 flaky, on the release commit | CI |
-| 5 | Real devices | All 5 manual checks in §6 ticked | Owner or tester |
+| 5 | ~~Real devices~~ | **Removed by owner decision, 2026-12-18.** The final status record must say: not checked with a real wallet on a real device | — |
 | 6 | Freeze | No deploy in the 7 days except P0/P1 fixes. A P0/P1 fix restarts the 7-day count | Deploy history |
 | 7 | One status record | PRODUCTION_READINESS classification changed to **STABLE DEVNET BETA**, with links to the evidence above | docs |
 
@@ -205,7 +210,7 @@ None of it starts without the owner.
 |---|---|---|
 | Engineering (one branch, one deploy) | **5** | F-1 flaky test, F-2 balance retry, F-3 roadmap text, F-4 cron-split decision, F-5 release deploy and checks |
 | Observation (automatic, daily) | **7 days** | Daily check + backup, from the release deploy |
-| Owner | **4** | Approve the release deploy; send the tester notice; do or delegate the 5 manual checks; accept BUG-008 / BUG-019 as known limitations |
+| Owner | **0** | The release deploy was approved and done on 12-18. Manual checks, tester notice and BUG-008 / BUG-019 acceptance were removed by owner decision on 12-18 |
 | Owner, only if a threshold is crossed | 1 | Workers Paid plan (BUG-002) |
 
 **Timeline:**
@@ -294,5 +299,16 @@ The owner chose to publish F-1…F-3 now, before the F-4 check ("الان منت
   reads are made in the test browser only, nothing is sent to Devnet for them).
 - Production browser matrix [50323541803](https://github.com/shahrozrzm/OZRAN/actions/runs/50323541803): Firefox
   216 passed / 6 skipped / **0 flaky**; WebKit 240 passed / 3 skipped / **0 flaky**.
-- Not checked: a real Phantom wallet with a real failed RPC read (manual checks, §6).
+- Not checked: a real Phantom wallet with a real failed RPC read. The manual checks were later removed by owner decision (§6).
 - Previous production for a rollback: `ab59d7b` (Cloudflare `ffae3d18`). A rollback needs its own approval.
+
+### Owner decision: no manual work (2026-12-18)
+
+The owner does not want to do the manual checks, the tester notice or the BUG-008 / BUG-019 acceptance ("نه نمیخوام این کارو
+کنم", then "آره حذف کن"). Changes made to this plan:
+- §6 manual checks and §7 criterion 5 removed. The final status must state the limit: **not checked with a real wallet
+  on a real device**.
+- BUG-008 and BUG-019 stay open as known limitations. They do not block the release.
+- Owner work left: **0**. The finish now depends only on criteria 1–4, 6 and 7 (time-based and automatic).
+- Earliest finish: **2026-12-25** if F-4 keeps `CRON_SPLIT` as it is; **2026-12-26** if F-4 needs a deploy (it restarts the
+  7-day count).
