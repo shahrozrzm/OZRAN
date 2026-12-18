@@ -383,14 +383,15 @@ Read-only, from the daily scheduled check (`production-analytics.yml`, mode `col
 
 ---
 
-## 7. Options 2 and 7: prepared on a branch, not deployed (2026-12-18)
+## 7. Options 2 and 7: prepared on a branch; deploy 1 done with the split off (2026-12-18)
 
 The owner asked for options 2 and 7 to be prepared. They are on branch `claude/bug002-options-2-7` (from production
 27d920d), one commit each:
 - 61b30c1: option 7;
 - 7db3c72: option 2.
 
-**Not deployed.** Each needs the owner's approval to deploy.
+**Deploy 1 is done** (approved by the owner): both commits went live at 04:23 UTC, with `CRON_SPLIT` off. The results
+are under [Deploy 1 results](#deploy-1-results-2026-12-18-split-off). Deploy 2 (switch on) needs a new approval.
 
 ### Option 2: the monitor and the curve upkeep get their own Cron Triggers
 
@@ -415,7 +416,7 @@ The owner asked for options 2 and 7 to be prepared. They are on branch `claude/b
   verified. Each job will still be above 10 ms, so this lowers kills; it cannot remove them.
 - **Rollout, two deploys:**
   1. Deploy the branch as it is (switch off). Then confirm in Workers Logs that both new triggers fire every 5 minutes
-     with exactly these strings; the daily check now lists them as "cron slots".
+     with exactly these strings; the daily check now lists them as "cron slots". **Done 2026-12-18; see below.**
   2. Set `"CRON_SPLIT": "on"` in `wrangler.jsonc` (and change the test that requires it off) and deploy. Then confirm
      that price-alerts, monitor and curves each log once every 5 minutes.
   - Rollback: revert the commit. The old code runs all three jobs on the 5-minute trigger.
@@ -449,6 +450,36 @@ say otherwise:
 - **Not done:** caching `/api/status`. It already shares its checks for 20 s, and its per-request rate limit (a
   database write) is a security control; it was left alone.
 - **Expected effect today: small** (about 1 % of CPU). Its value is for an external pinger.
+- **Measured after deploy 1:** 0–2 ms CPU per request (6 requests); see below.
+
+### Deploy 1 results (2026-12-18, split off)
+
+- **Deploy:** `claude/ozran-build` fast-forwarded 27d920d → 7db3c72 (owner approval: "اره Deploy اول رو انجام بده",
+  "yes, do the first deploy"). Run [50223554489](https://github.com/shahrozrzm/OZRAN/actions/runs/50223554489):
+  - gate passed;
+  - schedules deployed with the code at 04:23:38 UTC;
+  - Cloudflare version `d0231d1e`;
+  - smoke test passed on its first attempt.
+
+  Browser matrix run 50223554499 passed. Details: BUG_REGISTER "Production deployment 5".
+- **Triggers registered:** run [50227059715](https://github.com/shahrozrzm/OZRAN/actions/runs/50227059715) (`MODE=schedules`).
+  Worker `ozran` has 4 triggers, exactly the 4 strings in `wrangler.jsonc`. The account has 4 of the 5 the Free plan allows.
+- **Scheduled jobs in the last hour (04:47 UTC):** run [50227222617](https://github.com/shahrozrzm/OZRAN/actions/runs/50227222617) (`MODE=cron`):
+  - every-minute: 60 runs, all ok, copy-automation and webhooks each logged 60 times; CPU p50 24 ms.
+  - 5-minute: 12 runs, all ok. Every run logged price-alerts, monitor and curves with status 200, including the runs
+    after the deploy. CPU p50 472 ms, p90 802 ms. This is the same ~450 ms per run as in §1.
+  - minutes `1,6,…,56`: 4 runs; minutes `2,7,…,57`: 3 runs. All ok, no log lines, CPU 0 ms. The triggers fire and do
+    nothing, as designed with the switch off.
+- **`/api/health` CPU:** run [50227213784](https://github.com/shahrozrzm/OZRAN/actions/runs/50227213784) (`MODE=trials`).
+  Six single requests, 3 s apart, all on version `d0231d1e`:
+  - CPU 2, 2, 1, 0, 0, 1 ms;
+  - wall 3, 2, 1, 0, 0, 2 ms;
+  - all 200, build `7db3c727c46f`, `mainnetEnabled: false`.
+
+  Before this deploy the route cost p50 8–9 ms. Six requests are a small sample.
+- **Still not measured:** the CPU of each 5-minute job on its own. It is only visible after deploy 2.
+- **Next step (needs the owner's approval):** deploy 2 sets `"CRON_SPLIT": "on"` and changes the test that requires
+  it off. After it, confirm that each of the three jobs logs once every 5 minutes, and measure each job's CPU.
 
 ---
 

@@ -2,9 +2,9 @@
 
 ## Classification: **INTERNAL TESTING ONLY**
 
-The platform is not declared bug-free. This classification is for the live site as it is now (build `27d920dca049`: the audit fixes deployed 2026-12-17 12:50 UTC
-in d95e9cb, the stability fixes deployed 15:53 UTC, the 429 retry 16:33 UTC and the backup script fix 22:24 UTC; Solana Devnet only, Mainnet disabled). Deployment evidence:
-[BUG_REGISTER.md](BUG_REGISTER.md#production-deployment-2026-12-17).
+The platform is not declared bug-free. This classification is for the live site as it is now (build `7db3c727c46f`: the audit fixes deployed 2026-12-17 12:50 UTC
+in d95e9cb, the stability fixes deployed 15:53 UTC, the 429 retry 16:33 UTC, the backup script fix 22:24 UTC, and BUG-002 options 2 and 7 with the cron split off on 2026-12-18 04:23 UTC; Solana Devnet only, Mainnet disabled). Deployment evidence:
+[BUG_REGISTER.md](BUG_REGISTER.md#production-deployment-2026-12-17) and the sections after it, up to "Production deployment 5".
 
 ### Why not higher
 

@@ -171,6 +171,53 @@ Approved separately by the owner ("Deploy backup fix", answering "deploy the bac
   nightly schedule uses: 64 tables, 711 rows, encrypted, decrypt check OK.
 - **Rollback, if needed:** a revert commit of 27d920d. Not needed so far.
 
+## Production deployment 5 (2026-12-18, BUG-002 options 2 and 7, split off)
+
+Approved separately by the owner ("اره Deploy اول رو انجام بده", "yes, do the first deploy"). This approval covered
+deploy 1 only. Switching `CRON_SPLIT` on (deploy 2) needs a new approval.
+- **What went out:** `claude/ozran-build` fast-forwarded 27d920d → 7db3c72. Two commits:
+  - 61b30c1: option 7, `GET /api/health` liveness answered by the Worker entry without Next.js;
+  - 7db3c72: option 2, two extra Cron Triggers for the monitor and the curve upkeep, behind `CRON_SPLIT` (not set, so off).
+  - No database migration. No change to keys, financial settings, Mainnet or DNS.
+- **Deploy:** run [50223554489](https://github.com/shahrozrzm/OZRAN/actions/runs/50223554489):
+  - the gate passed (types, lint, translations, unit and integration tests);
+  - the four schedules were deployed with the code at 04:23:38 UTC;
+  - Cloudflare version `d0231d1e`, startup 16 ms;
+  - the smoke test passed on its first attempt (build `7db3c727c46f`, database and Devnet RPC operational).
+- **Browser matrix:** run 50223554499 passed.
+- **Post-deploy checks (read-only, 04:45–04:48 UTC):**
+  - **Schedules registered:** run [50227059715](https://github.com/shahrozrzm/OZRAN/actions/runs/50227059715)
+    (`MODE=schedules`): one Worker, `ozran`, with 4 triggers (`* * * * *`, `*/5 * * * *`, and the minute lists
+    `1,6,…,56` and `2,7,…,57`). 4 triggers on the account; the Free plan allows 5.
+  - **Scheduled jobs, last hour (split off):** run [50227222617](https://github.com/shahrozrzm/OZRAN/actions/runs/50227222617) (`MODE=cron`, 79 invocations):
+
+    | Trigger | Runs | Outcome | Jobs logged per run | CPU p50 / p90 (ms) |
+    |---|---|---|---|---|
+    | `* * * * *` | 60 | all ok | copy-automation + webhooks | 24 / 364 |
+    | `*/5 * * * *` | 12 | all ok | price-alerts + monitor + curves | 472 / 802 |
+    | minutes `1,6,…,56` | 4 | all ok | none (switch off, as designed) | 0 / 0 |
+    | minutes `2,7,…,57` | 3 | all ok | none (switch off, as designed) | 0 / 0 |
+
+    Every 5-minute run of the hour logged all three jobs with status 200, including the runs after the deploy. The
+    two new triggers fire and do nothing, as designed with the switch off.
+  - **`/api/health` CPU in production:** run [50227213784](https://github.com/shahrozrzm/OZRAN/actions/runs/50227213784) (`MODE=trials`).
+    Six single requests, 3 s apart, tagged `x-qa-trial: h1…h6` (not a load test):
+
+    | Request | Status | CPU ms | Wall ms | Version |
+    |---|---|---|---|---|
+    | h1 | 200 | 2 | 3 | d0231d1e |
+    | h2 | 200 | 2 | 2 | d0231d1e |
+    | h3 | 200 | 1 | 1 | d0231d1e |
+    | h4 | 200 | 0 | 0 | d0231d1e |
+    | h5 | 200 | 0 | 0 | d0231d1e |
+    | h6 | 200 | 1 | 2 | d0231d1e |
+
+    The body reports build `7db3c727c46f` and `mainnetEnabled: false`. Before this deploy the same route cost p50 8–9 ms
+    through Next.js. Six requests are a small sample, but each one stayed at or under 2 ms.
+- **Not measured yet:** the CPU of each 5-minute job on its own. That needs deploy 2 (switch on).
+- **Rollback, if needed:** revert commits of 7db3c72 and 61b30c1 pushed to `claude/ozran-build`; the 27d920d code is
+  then redeployed. Not needed so far.
+
 ## BUG-002 — error 1102 under sustained load (P1)
 
 - **Description:** part of live requests fail with Cloudflare error 1102 ("Worker exceeded resource limits").
@@ -194,7 +241,13 @@ Approved separately by the owner ("Deploy backup fix", answering "deploy the bac
   - The remaining sources are the 5-minute job (about 450 ms per run), fresh isolates and sustained single-client load.
   - The Paid plan would remove CPU kills at the current code and volume; the measured bill is $5 per month.
 - **Owner decision (2026-12-18):** Free plan with guard rails for the small Devnet group; daily read-only check and switch threshold in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6. Baseline run 50193031447: GUARD RAILS OK.
-- **Prepared, not deployed (2026-12-18):** options 2 (own Cron Triggers for the monitor and curve upkeep, behind `CRON_SPLIT`) and 7 (`/api/health` liveness without Next.js) on branch `claude/bug002-options-2-7`; checked with unit tests and in local workerd; rollout in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §7.
+- **Options 2 and 7 (2026-12-18):** option 2 (own Cron Triggers for the monitor and curve upkeep, behind `CRON_SPLIT`) and option 7 (`/api/health` liveness without Next.js) were prepared on branch `claude/bug002-options-2-7` and checked with unit tests and in local workerd. Deploy 1 (switch off) went live at 04:23 UTC with the owner's approval; see [Production deployment 5](#production-deployment-5-2026-12-18-bug-002-options-2-and-7-split-off). Results:
+  - 4 triggers are registered;
+  - the new triggers fire and do nothing;
+  - all three 5-minute jobs still log;
+  - `/api/health` costs 0–2 ms CPU.
+
+  Deploy 2 (switch on) needs a new approval. Rollout in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §7.
 - **Status:** OPEN, reduced, monitored.
 
 ## BUG-009 — no database backup has ever completed (P1)
