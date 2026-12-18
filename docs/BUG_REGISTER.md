@@ -194,6 +194,7 @@ Approved separately by the owner ("Deploy backup fix", answering "deploy the bac
   - The remaining sources are the 5-minute job (about 450 ms per run), fresh isolates and sustained single-client load.
   - The Paid plan would remove CPU kills at the current code and volume; the measured bill is $5 per month.
 - **Owner decision (2026-12-18):** Free plan with guard rails for the small Devnet group; daily read-only check and switch threshold in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6. Baseline run 50193031447: GUARD RAILS OK.
+- **Prepared, not deployed (2026-12-18):** options 2 (own Cron Triggers for the monitor and curve upkeep, behind `CRON_SPLIT`) and 7 (`/api/health` liveness without Next.js) on branch `claude/bug002-options-2-7`; checked with unit tests and in local workerd; rollout in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §7.
 - **Status:** OPEN, reduced, monitored.
 
 ## BUG-009 — no database backup has ever completed (P1)
