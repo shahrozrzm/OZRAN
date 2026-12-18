@@ -321,13 +321,67 @@ and names the conditions under which Paid becomes the better choice.
 
 ---
 
+## 6. Owner decision and test-period runbook (2026-12-18)
+
+**Decision (owner, 2026-12-18):** start the small Devnet test group on the **Free plan with the guard rails** of §5.
+No purchase and no plan change were made. Nothing was deployed for this.
+
+### Baseline at the start
+
+Run [50193031447](https://github.com/shahrozrzm/OZRAN/actions/runs/50193031447), last 24 h, 2026-12-17 00:31 →
+12-18 00:31 UTC:
+
+| Kind | Invocations | Killed |
+|---|---|---|
+| Real browsers | 573 | 0 (0.0 %) |
+| Test tools and monitors | 9,020 | 908 (10.1 %), all from QA load before the test period |
+| Every-minute job | 1,440 | 0 (0.0 %) |
+| 5-minute job | 288 | 1 (0.3 %); longest run of killed jobs: 1 |
+
+Verdict: **GUARD RAILS: OK** (no log threshold crossed).
+
+### Rules for the test period
+
+1. **No load tests against production.**
+   - Not allowed against production: the QA load scripts (mixed-load and probe loops), and repeated trial loops such as
+     the BUG-008 and BUG-019 trials. Run them in local workerd or on a preview Worker.
+   - Still allowed:
+     - the deploy smoke test;
+     - the uptime monitor (every 15 minutes, unchanged);
+     - single manual checks;
+     - read-only Workers Logs queries, which do not call the Worker.
+   - The browser matrix runs against a local server in CI, not against production.
+2. **Tester notice** (to be sent by the owner):
+   > This is a test version on Solana Devnet (a test network; no real money). Sometimes a page may show an error such
+   > as "Worker exceeded resource limits" (error 1102). If that happens, wait a few seconds and refresh the page.
+   > Refreshing does not repeat a transaction you have already signed: a signed token creation or trade is recorded
+   > once, sometimes only after a few minutes (up to about 10). Before signing the same action again, check My Tokens
+   > or your history first. If the same page fails several times in a row, please send us the page address and the
+   > time.
+3. **Daily check (read-only).**
+   - Command:
+     `gh workflow run production-analytics.yml -R shahrozrzm/OZRAN --ref claude/stability-validation -f mode=coldstart -f hours=48`.
+   - Read the "guard rails" block at the end of the log; it is also on the run's summary page.
+   - A scheduled task in the Claude session runs it every day at 04:41 UTC. The same task checks the nightly database
+     backup.
+4. **Switch threshold, agreed.** Any one of these means the owner is asked to move to the Paid plan:
+   - real-browser kills above 1 % in the last 24 h (a sample under 100 requests is flagged as small);
+   - more than 2 killed 5-minute runs in a row;
+   - a tester reports repeated 1102 pages.
+
+   Crossing a threshold triggers a report with the evidence. The plan is not changed automatically: the purchase is
+   the owner's.
+5. **Code options** 2 and 7 (§3) are not started. Each needs its own approval before any deploy.
+
+---
+
 ## Status after this report
 
 - **BUG-002: OPEN, reduced.**
   - Cause established with complete logs.
   - The every-minute job has had 0 kills since 8e0ca93 (24 h).
   - The remaining risk is the 5-minute job and sustained load.
-  - The owner decides between the Free plan with guard rails and the Paid plan.
+  - Owner decision (2026-12-18): Free plan with guard rails for the small Devnet group (§6). The Paid plan is the switch path.
   - The platform is not declared free of error 1102.
 - **BUG-005: VERIFIED**, accepted by the owner on 2026-12-17. Production evidence is in BUG_REGISTER.
 

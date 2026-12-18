@@ -19,7 +19,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 
 | ID | Sev. | Title | Status |
 |---|---|---|---|
-| BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN, reduced: cause established ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md)); every-minute job 0 kills since 8e0ca93 (24 h); 5-minute job and sustained load remain; owner decision: Free with guard rails or Paid ($5/month) |
+| BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN, reduced: cause established ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md)); every-minute job 0 kills since 8e0ca93 (24 h); 5-minute job and sustained load remain; owner decided 2026-12-18: Free plan with guard rails for the small Devnet group (BUG002_FINAL_REPORT §6); Paid ($5/month) if a threshold is crossed |
 | BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | Partly fixed: secret set by the owner 2026-12-17; second cause (comparison order) fixed in fefa442 (27d920d on `claude/stability-fixes`); **first backup succeeded and restore drill passed** (runs 50170182813, 50170345638); 27d920d deployed 22:24 UTC (deployment 4) and a backup from the default branch passed (run 50171109335); the first scheduled nightly run is not yet observed |
 | BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | **VERIFIED** (owner accepted 2026-12-17). FIXED, deployed (d95e9cb); verified on the production Worker 2026-12-17 (Devnet, page closed after broadcast, recovered by the production cron, recorded once); real Phantom not tested |
 | BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); **not verified** (failure not reproduced locally or in production) |
@@ -192,7 +192,8 @@ Approved separately by the owner ("Deploy backup fix", answering "deploy the bac
     has had 0 kills in 24 h.
   - The remaining sources are the 5-minute job (about 450 ms per run), fresh isolates and sustained single-client load.
   - The Paid plan would remove CPU kills at the current code and volume; the measured bill is $5 per month.
-- **Status:** OPEN, reduced. Owner decision: Free plan with guard rails, or Paid.
+- **Owner decision (2026-12-18):** Free plan with guard rails for the small Devnet group; daily read-only check and switch threshold in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6. Baseline run 50193031447: GUARD RAILS OK.
+- **Status:** OPEN, reduced, monitored.
 
 ## BUG-009 — no database backup has ever completed (P1)
 

@@ -10,7 +10,7 @@ in d95e9cb, the stability fixes deployed 15:53 UTC, the 429 retry 16:33 UTC and 
 
 | Blocker | Severity | Who can clear it |
 |---|---|---|
-| Error 1102 under sustained load on the Workers Free plan (BUG-002; reduced: 0 every-minute job kills and 0 real-browser kills in the last 24 h) | P1 | Owner decision: Free with guard rails for a small group, or Paid ($5/month); see [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) |
+| Error 1102 under sustained load on the Workers Free plan (BUG-002; reduced: 0 every-minute job kills and 0 real-browser kills in the last 24 h) | P1 | Owner decided 2026-12-18: Free plan with guard rails and a daily check for the small Devnet group; Paid ($5/month) if a switch threshold is crossed. See [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6 |
 | BUG-008 fix deployed but not verified in production (no killed market request seen since) | P2 | Production evidence over time |
 
 ### Why not lower
@@ -26,7 +26,7 @@ in d95e9cb, the stability fixes deployed 15:53 UTC, the 429 retry 16:33 UTC and 
 1. BUG-009: ~~backup secret set, one successful run, artifact downloaded and its restore checked~~. Done 2026-12-17, and the script fix 27d920d is deployed. Left: see the first scheduled run succeed.
 2. ~~Deploy the audit fixes~~ — done 2026-12-17 (d95e9cb); production protocol run twice, two tail runs, no error logs.
 3. ~~BUG-005: one Devnet creation with the page closed right after signing, recorded by the monitor job~~. Done 2026-12-17 on the live site with the QA wallet: recorded about 7 minutes after sending, exactly once. Optional: one more with a real Phantom extension (owner).
-4. BUG-002: either the paid plan, or the Free plan with the guard rails and switch threshold in [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §5 for a small invited group.
+4. ~~BUG-002: either the paid plan, or the Free plan with the guard rails and switch threshold~~. Decided 2026-12-18: Free plan with guard rails ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6). Left: follow the daily check.
 
 ### Path beyond that (PUBLIC BETA / PRODUCTION) — not assessed as reachable now
 
@@ -60,4 +60,4 @@ None of these are in scope here, and Mainnet stays disabled.
 2. ~~Approve the BUG-005 + BUG-015 fix~~ — approved and done on the branch (c9292b3, 6b053a3; BUG-017 and BUG-018
    found and fixed with it).
 3. Approve deploying the audit fixes on `claude/live-qa` to production (with the usual verification and rollback).
-4. BUG-002: paid plan, or the Free plan with guard rails for a small group ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §5); code options in §3 of that report.
+4. ~~BUG-002: paid plan, or the Free plan with guard rails~~. Decided 2026-12-18: Free plan with guard rails (§6 of [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md)); code options in §3 still need approval.
