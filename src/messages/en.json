@@ -2435,12 +2435,20 @@
       "confirmDelete": "Delete this role?",
       "deleted": "Role deleted",
       "name": "Name",
-      "description": "Description"
+      "description": "Description",
+      "readyMade": "Ready-made",
+      "preset": {
+        "superAdmin": "Full platform control. Always has every permission.",
+        "moderator": "Reviews projects, answers support tickets and restricts or suspends abusive accounts. No access to fees, settings or roles, and cannot restrict other admins.",
+        "finance": "Fees, expenses and financial reports. No access to users, projects or roles."
+      },
+      "offPreset": "This role's permissions differ from the ready-made preset.",
+      "usePreset": "Use preset"
     },
     "perm": {
       "admin_access": "Open the Admin Center",
       "admin_users_view": "View users",
-      "admin_users_manage": "Restrict or suspend users",
+      "admin_users_manage": "Restrict or suspend users, answer support tickets",
       "admin_roles_manage": "Manage roles and assign them",
       "admin_projects_view": "View all projects",
       "admin_projects_moderate": "Approve, reject, feature or suspend projects",

@@ -2435,12 +2435,20 @@
       "confirmDelete": "删除此角色？",
       "deleted": "角色已删除",
       "name": "名称",
-      "description": "描述"
+      "description": "描述",
+      "readyMade": "预设",
+      "preset": {
+        "superAdmin": "完全控制平台，始终拥有全部权限。",
+        "moderator": "审核项目、回复支持工单、限制或停用违规账户。无权访问费用、设置或角色，也不能限制其他管理员。",
+        "finance": "费用、支出和财务报告。无权访问用户、项目或角色。"
+      },
+      "offPreset": "此角色的权限与预设不同。",
+      "usePreset": "使用预设"
     },
     "perm": {
       "admin_access": "打开管理中心",
       "admin_users_view": "查看用户",
-      "admin_users_manage": "限制或停用用户",
+      "admin_users_manage": "限制或停用用户，回复支持工单",
       "admin_roles_manage": "管理并分配角色",
       "admin_projects_view": "查看所有项目",
       "admin_projects_moderate": "通过、拒绝、精选或暂停项目",

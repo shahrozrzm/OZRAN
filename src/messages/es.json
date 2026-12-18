@@ -2435,12 +2435,20 @@
       "confirmDelete": "¿Eliminar este rol?",
       "deleted": "Rol eliminado",
       "name": "Nombre",
-      "description": "Descripción"
+      "description": "Descripción",
+      "readyMade": "Predefinido",
+      "preset": {
+        "superAdmin": "Control total de la plataforma. Siempre tiene todos los permisos.",
+        "moderator": "Revisa proyectos, responde tickets de soporte y restringe o suspende cuentas abusivas. Sin acceso a comisiones, ajustes ni roles, y no puede restringir a otros administradores.",
+        "finance": "Comisiones, gastos e informes financieros. Sin acceso a usuarios, proyectos ni roles."
+      },
+      "offPreset": "Los permisos de este rol difieren del predefinido.",
+      "usePreset": "Usar predefinido"
     },
     "perm": {
       "admin_access": "Abrir el Centro de administración",
       "admin_users_view": "Ver usuarios",
-      "admin_users_manage": "Restringir o suspender usuarios",
+      "admin_users_manage": "Restringir o suspender usuarios y responder tickets de soporte",
       "admin_roles_manage": "Gestionar y asignar roles",
       "admin_projects_view": "Ver todos los proyectos",
       "admin_projects_moderate": "Aprobar, rechazar, destacar o suspender proyectos",

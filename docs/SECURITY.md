@@ -60,6 +60,11 @@ This document describes OZRAN's threat model, the controls in the code, and what
 ## 6. Administration
 
 - Twelve permissions are grouped into roles: Super Admin, Moderator, Finance, and custom roles.
+- Ready-made roles (`src/lib/auth/permissions.ts`):
+  - **Super Admin:** every permission, kept complete automatically.
+  - **Moderator:** view users, restrict or suspend ordinary accounts, answer support tickets, view and review projects, read the audit log. No fees, settings, launches, reports or roles, and it cannot restrict another admin.
+  - **Finance:** fees, expenses and financial reports.
+- A ready-made role that already exists in the database is never changed automatically when its preset changes. The roles tab shows when a role differs from its preset; a role manager can apply the preset, and the change is audited like any other role edit.
 - Safeguards:
   - Admins cannot change their own status or role.
   - Only role managers can restrict another admin.

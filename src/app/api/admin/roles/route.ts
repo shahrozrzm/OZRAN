@@ -3,14 +3,14 @@ import { ok, parseJson, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { assertSuperAdmin, ensureRole, requirePermission } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
-import { DEFAULT_ROLES, PERMISSIONS } from "@/lib/auth/permissions";
+import { DEFAULT_ROLES, PERMISSIONS, ROLE_PRESETS } from "@/lib/auth/permissions";
 import { zText } from "@/lib/server/validators";
 
 export const GET = route(async () => {
   await requirePermission("admin.users.view");
   for (const name of Object.keys(DEFAULT_ROLES)) await ensureRole(name);
   const roles = await db.adminRole.findMany({ include: { permissions: { select: { permission: true } }, _count: { select: { users: true } } }, orderBy: { createdAt: "asc" } });
-  return ok(serialize({ roles: roles.map((r) => ({ ...r, permissions: r.permissions.map((p) => p.permission) })), allPermissions: PERMISSIONS, builtIn: Object.keys(DEFAULT_ROLES) }));
+  return ok(serialize({ roles: roles.map((r) => ({ ...r, permissions: r.permissions.map((p) => p.permission) })), allPermissions: PERMISSIONS, builtIn: Object.keys(DEFAULT_ROLES), presets: ROLE_PRESETS }));
 });
 
 export const POST = route(async (req) => {
