@@ -60,5 +60,5 @@ None of these are in scope here, and Mainnet stays disabled.
 1. ~~Set `BACKUP_PASSPHRASE`~~. Done 2026-12-17; the first backup and the restore drill passed. The script fix 27d920d was approved and deployed.
 2. ~~Approve the BUG-005 + BUG-015 fix~~ — approved and done on the branch (c9292b3, 6b053a3; BUG-017 and BUG-018
    found and fixed with it).
-3. Approve deploying the audit fixes on `claude/live-qa` to production (with the usual verification and rollback).
-4. ~~BUG-002: paid plan, or the Free plan with guard rails~~. Decided 2026-12-18: Free plan with guard rails (§6 of [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md)); code options in §3 still need approval.
+3. ~~Approve deploying the audit fixes on `claude/live-qa` to production~~ — approved and deployed 2026-12-17 (d95e9cb).
+4. ~~BUG-002: paid plan, or the Free plan with guard rails~~. Decided 2026-12-18: Free plan with guard rails (§6 of [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md)). Code options 2 and 7 were approved and deployed on 2026-12-18 (§7); the other code options in §3 still need approval.
