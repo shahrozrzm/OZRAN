@@ -756,8 +756,8 @@
       "backups": {
         "title": "Backups and disaster recovery",
         "description": "Encrypted daily database backups with a tested restore.",
-        "done": "Encrypted backups of the live database were made and restored into a scratch database (17 December: 64 tables). If a scheduled backup fails, the operators are alerted.",
-        "remaining": "The first nightly backup on the automatic schedule has not been seen yet, because GitHub starts scheduled runs hours late."
+        "done": "Encrypted backups of the live database are made and restored into a scratch database. The first backup on the automatic daily schedule ran on 18 December (64 tables, restore test passed). If a scheduled backup fails, the operators are alerted.",
+        "remaining": "A full week of scheduled daily backups in a row is still being watched before this item is marked complete."
       },
       "observability": {
         "title": "Monitoring and observability",

@@ -756,8 +756,8 @@
       "backups": {
         "title": "Copias de seguridad y recuperación",
         "description": "Copias diarias cifradas de la base de datos con una restauración probada.",
-        "done": "Se hicieron copias cifradas de la base de datos en producción y se restauraron en una base de datos temporal (17 de diciembre: 64 tablas). Si falla una copia programada, se avisa a los operadores.",
-        "remaining": "Aún no se ha visto la primera copia nocturna según la programación automática: GitHub inicia las ejecuciones programadas con horas de retraso."
+        "done": "Se hacen copias cifradas de la base de datos en producción y se restauran en una base de datos temporal. La primera copia según la programación diaria automática se ejecutó el 18 de diciembre (64 tablas, prueba de restauración superada). Si falla una copia programada, se avisa a los operadores.",
+        "remaining": "Antes de marcar este punto como completado, se sigue observando una semana entera de copias diarias programadas seguidas."
       },
       "observability": {
         "title": "Monitorización y observabilidad",
