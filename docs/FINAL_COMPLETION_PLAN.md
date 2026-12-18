@@ -121,7 +121,7 @@ features stay disabled for real funds by owner rule.
 |---|---|
 | Wallet sign-in (SIWS), Google sign-in, sessions, roles | e2e + live checks; CSRF and replay protection |
 | Token Creator (SPL and Token-2022), management, recovery after a closed tab | Devnet evidence 102 PASS; BUG-005 verified on production |
-| Fee receipts, Transaction Center (without P&L) | Integration + e2e; BUG-018 fixed |
+| Fee receipts, Transaction Center with realized/unrealized P&L (branch `claude/complete-partials`, not deployed) | Integration + e2e; BUG-018 fixed; P&L: 11 unit + 6 DB + 1 e2e |
 | Bonding curve: create, buy, sell, graduation, CPMM migration, LP lock, vesting | Devnet evidence 29 PASS. Sell UI: BUG-021 (F-2) |
 | Launchpad fixed-price sale program | Devnet evidence 30 PASS |
 | Trust Score, scanners, launch intelligence, simulator, analytics, ranking, creator reputation | Unit + e2e |
@@ -139,11 +139,10 @@ features stay disabled for real funds by owner rule.
 | Copy trading | Paper mode and the Devnet on-chain stage work; more bot upgrades; on-chain parts unaudited | Audit, then the Mainnet phase |
 | Trading Vault | Devnet only, awaiting audit; disabled for real funds | Audit |
 | Curve program, launch protection, liquidity lock | Devnet verified, awaiting audit | Audit |
-| Transaction Center P&L | Realized/unrealized P&L not built | Later feature |
-| Admin | No moderator role; admin functions not run with the owner's wallet | Owner check (§6) |
+| Admin | Ready-made Moderator role finished on branch `claude/complete-partials` (5 DB tests). Admin functions not run with the owner's wallet; the Admin Center is not in the automated accessibility scan | Owner check removed (§10); stays a stated limit |
 | Operator alerts by email / Telegram | Built; credentials not set | Owner |
 | Observability | No external uptime monitor (BUG-020) | Owner choice |
-| Accessibility | Automated WCAG checks pass; manual screen-reader review not done | Later |
+| Accessibility | Automated WCAG scan now covers 54 pages, 19 of them signed in, 0 serious or critical, plus a bell test (branch `claude/complete-partials`); manual screen-reader review not done | Later |
 | Governance | Non-binding polls by design | Owner decision for anything binding |
 | Multi-DEX (Meteora), third-party locker reading, selling sponsored slots | Not built | Later features |
 
@@ -312,3 +311,73 @@ The owner does not want to do the manual checks, the tester notice or the BUG-00
 - Owner work left: **0**. The finish now depends only on criteria 1–4, 6 and 7 (time-based and automatic).
 - Earliest finish: **2026-12-25** if F-4 keeps `CRON_SPLIT` as it is; **2026-12-26** if F-4 needs a deploy (it restarts the
   7-day count).
+
+### Partial items finished (2026-12-18, branch `claude/complete-partials`, **not deployed**)
+
+Asked by the owner: finish the incomplete and limited parts and bring the site's roadmap up to date. The branch starts
+from production `4702bd0`; its last commit is `4b7be67`. Nothing was deployed, bought or switched on; no production
+data, key or financial setting was touched. **A deploy of this branch restarts the 7-day count of §7 criterion 6** and
+needs the owner's approval.
+
+| Commit | What | Evidence |
+|---|---|---|
+| `3b21385` | Transaction Center: realized and unrealized profit and loss (average cost, in SOL). Counts curve trades and swaps with SOL that OZRAN recorded, with OZRAN and creator fees; network fees are not counted. Unrealized P&L uses a real price only (indexed curve reserves, or the Raydium pool read in the browser for a migrated token) and says "unknown" otherwise. A sale of tokens bought outside OZRAN is marked and left out | `tests/unit/pnl.test.ts` 11, `tests/integration/pnl.db.test.ts` 6, e2e "profit and loss comes from the user's own recorded curve trades" |
+| `516c7f6` | Admin: the ready-made Moderator role now reviews projects, answers support tickets and restricts abusive accounts. Existing roles never change by themselves: the role page shows when a role differs from its preset, and "Use preset" only selects it; Save goes through the audited role change | `tests/integration/admin-moderator.db.test.ts` 5 (allowed actions, refusals with 403, audit entries, no automatic change) |
+| `b4b5bf4` | Wallet scanner: full automated tests; explorer link label translated | `tests/unit/scan-wallet.test.ts` 13, `tests/e2e/wallet-scanner.spec.ts` 5 |
+| `8591b5e` | Accessibility: the axe scan now covers 54 pages (35 public, 19 signed in); fixed what it found (button names, small targets, a scroll region without keyboard access, a nested interactive card). Remaining English words translated in es, ru, zh | `tests/e2e/a11y.spec.ts`; [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| `29dd51b` | Site roadmap: Markets, Transaction Center and Admin operations → completed; Languages → partial (manual screen-reader review not done). Texts in 6 locales; Docs page "Portfolio" gets a P&L section | `ROADMAP_REVIEWED = 2026-12-18`; i18n check |
+| `2b6dca6` | OpenAPI document lists the new `GET /api/me/pnl` | `tests/unit/openapi.test.ts` |
+| `2c52964` | Notifications bell: badge and name show the same count text in the same digits (up to 99, then 99+). Found by the WebKit CI run, see below | a11y test "the notification bell's name contains the count its badge shows" (fails on the old badge) |
+| `fa7d5c0`, `4b7be67` | Tests only: the sale card is checked in its own test with the list, passport and activity answered in the test (random address, no Devnet reads); the on-chain sale test is back to its original steps | `tests/e2e/sale-room.spec.ts` (the card test fails on the old nested card) |
+
+**What the browser matrix found on this branch, and what was done:**
+- Run [50351145225](https://github.com/shahrozrzm/OZRAN/actions/runs/50351145225) (`2b6dca6`): Firefox passed. WebKit:
+  1 failed, 2 flaky.
+  - **Real bug (fixed in `2c52964`).** The bell's badge showed Latin digits and "9+", while its name used the
+    locale's digits and the real count. So axe `label-content-name-mismatch` failed in Persian and Arabic for any unread
+    count, and in every language above 9. The first accessibility fix (`8591b5e`) had not covered this. The local scan
+    passed only because axe could run before the unread count arrived. Reproduced in Chromium with 3 and 12 unread.
+    Signed-in scans now wait for the badge.
+  - **Test race (fixed).** The new card click in the sale test made the URL check pass before the form's navigation
+    ended, and that navigation interrupted the next page load.
+  - `support.spec` "read ECONNRESET" (flaky, passed on retry): the dev server dropped a connection. It did not come back
+    in later runs. Not investigated further.
+- Run [50356510210](https://github.com/shahrozrzm/OZRAN/actions/runs/50356510210) (`2c52964`): Firefox failed the new
+  bell test. Going from a Persian page to `/en/app` kept Persian in that browser, although the server's redirect sets
+  `NEXT_LOCALE=en` (checked with a local production server). The test now starts in English. WebKit: the sale test
+  typed before React ran the form.
+- Run [50358807294](https://github.com/shahrozrzm/OZRAN/actions/runs/50358807294) (`fa7d5c0`): Firefox passed. WebKit:
+  the passport did not appear after the extra card click, twice. **Inferred, not measured:** the click opened a full
+  sale room (many public Devnet reads) just before the checked passport. The on-chain test was restored to its original
+  steps, and the card got its own test without Devnet reads.
+
+**Checks on the final commit `4b7be67`:**
+- `tsc` clean; lint clean; i18n 4391 keys, 0 problems; secret scan 1011 files, 0 flagged (on `2b6dca6`; later commits
+  change one component, translations and tests).
+- Unit and DB tests: **764 passed, 1 skipped, 0 failed.**
+- Full e2e, desktop and mobile Chromium: **284 passed, 0 failed.** An earlier full run (on `2b6dca6`) had 1 failure,
+  `push.spec.ts` "watched wallet activity notifies once", which reads live Mainnet history through the public RPC. It
+  passed when run again and in both later full runs; no watched-wallet code changed. It is recorded as
+  network-dependent.
+- `cf:build` OK (local; Mainnet off in the build). `npm run build` OK in CI (Firefox job). Worker bundle on `2b6dca6`:
+  32,045 KiB (6,847 KiB gzip) by `wrangler deploy --dry-run` (no upload). That is close to the last recorded production
+  size (31.8 MB, 6.8 MB gzip in BUG_REGISTER).
+- Browser matrix: run [50361590089](https://github.com/shahrozrzm/OZRAN/actions/runs/50361590089): Firefox **257
+  passed, 6 skipped, 0 flaky**; WebKit **281 passed, 3 skipped, 0 flaky**. Run [50363645350](https://github.com/shahrozrzm/OZRAN/actions/runs/50363645350): Firefox **257 passed, 6
+  skipped, 0 flaky**; WebKit **281 passed, 3 skipped, 0 flaky**. Two clean runs in a row on the final commit.
+
+**Site roadmap now:** 10 completed (was 7), 7 partial, 4 awaiting audit, 2 awaiting the owner, 1 planned.
+
+**Not finished, and why they cannot be finished under the current rules:**
+
+| Roadmap item | What blocks it |
+|---|---|
+| Foundation | Occasional 1102 errors on the Free plan; the Paid plan is the owner's decision (declined) |
+| Notifications (operator email / Telegram) | Credentials belong to the owner |
+| Observability | An external uptime monitor is the owner's choice (BUG-020) |
+| Copy trading (partial); Trading Vault, curve program, launch protection, liquidity lock (awaiting audit) | An external audit, and the Mainnet phase for copy trading; financial features stay off for real funds |
+| Multi-DEX (planned) | Not built; a later feature |
+| Governance | Non-binding by design; anything binding is the owner's decision |
+| Backups | Needs 7 scheduled backups in a row (earliest about 2026-12-25) |
+| Mainnet, external audit | Owner |
+| Languages | A manual screen-reader review |
