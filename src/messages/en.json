@@ -394,7 +394,8 @@
     "copyStopLossSold": {
       "title": "Stop-loss: sold",
       "body": "The bot sold {tokenAddress} for about {value} SOL ({pct}%) against {cost} SOL it cost."
-    }
+    },
+    "bellLabel": "Notifications{n, plural, =0 {} other {, # unread}}"
   },
   "search": {
     "scanAsToken": "Scan as token mint",
@@ -4655,7 +4656,8 @@
       "avgScore": "Average passport",
       "statsNote": "Live from Devnet. Mainnet sales stay off until the program is independently audited."
     },
-    "receiptsClosed": "{n, plural, one {# wallet contributed;} other {# wallets contributed;}} their receipts were closed after claiming, so the size breakdown is no longer on-chain."
+    "receiptsClosed": "{n, plural, one {# wallet contributed;} other {# wallets contributed;}} their receipts were closed after claiming, so the size breakdown is no longer on-chain.",
+    "openSale": "Open sale {sale}"
   },
   "pulse": {
     "title": "OZRAN Market Pulse",

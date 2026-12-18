@@ -132,7 +132,7 @@ export function PnlCard() {
                     );
                   })}
                 </ul>
-                <div className="hidden overflow-x-auto sm:block">
+                <div className="hidden overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:block" tabIndex={0} role="region" aria-label={t("tableCaption", { network: net })}>
                   <table className="w-full min-w-[36rem] text-xs">
                     <caption className="sr-only">{t("tableCaption", { network: net })}</caption>
                     <thead className="text-fg-subtle">

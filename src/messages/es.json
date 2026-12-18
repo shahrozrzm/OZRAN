@@ -57,7 +57,7 @@
     "name": "Nombre",
     "type": "Tipo",
     "value": "Valor",
-    "docs": "Docs",
+    "docs": "Documentación",
     "source": "Fuente: {source}",
     "providerStatus": "Estado de los proveedores de datos",
     "providerDown": "{provider} no responde. Los datos pueden estar incompletos.",
@@ -106,7 +106,7 @@
     "myProjects": "Mis proyectos",
     "liquidity": "Liquidez",
     "trading": "Trading",
-    "swap": "Swap",
+    "swap": "Intercambio",
     "limitOrders": "Órdenes límite",
     "tradeHistory": "Historial",
     "vaults": "Gestión de bóvedas",
@@ -257,7 +257,7 @@
     "filterAll": "Todas",
     "filterUnread": "Sin leer",
     "types": {
-      "WALLET_CONNECTED": "Wallet",
+      "WALLET_CONNECTED": "Billetera",
       "TOKEN_CREATED": "Token",
       "TX_CONFIRMED": "Transacción",
       "TX_FAILED": "Transacción",
@@ -394,7 +394,8 @@
     "copyStopLossSold": {
       "title": "Stop-loss: vendido",
       "body": "El bot vendió {tokenAddress} por unos {value} SOL ({pct}%) frente a un coste de {cost} SOL."
-    }
+    },
+    "bellLabel": "Notificaciones{n, plural, =0 {} other {, # sin leer}}"
   },
   "search": {
     "scanAsToken": "Escanear como mint de token",
@@ -845,7 +846,7 @@
     "marketCap": "Capitalización",
     "mcapShort": "Cap.",
     "fdv": "FDV",
-    "holders": "Holders",
+    "holders": "Poseedores",
     "circulating": "Suministro circulante",
     "totalSupply": "Suministro total",
     "rank": "Rango",
@@ -911,7 +912,7 @@
       "loadFailed": "No se pudieron cargar los datos del gráfico.",
       "busy": "El proveedor del gráfico está ocupado. Reintentando…"
     },
-    "traders24h": "Traders",
+    "traders24h": "Operadores",
     "volShort": "Vol",
     "liqShort": "Liq",
     "all": "Todos",
@@ -953,7 +954,7 @@
       "change1h": "Cambio 1h",
       "liquidity": "Liquidez",
       "priceUsd": "Precio",
-      "holders": "Holders",
+      "holders": "Poseedores",
       "createdAt": "Más recientes"
     },
     "col": {
@@ -962,8 +963,8 @@
       "liquidity": "Liquidez",
       "marketCap": "Capitalización",
       "fdv": "FDV",
-      "holders": "Holders",
-      "traders24h": "Traders (24h)"
+      "holders": "Poseedores",
+      "traders24h": "Operadores (24h)"
     }
   },
   "profile": {
@@ -991,7 +992,7 @@
     "description": "Cuenta, wallets, seguridad, apariencia, idioma, notificaciones y preferencias de trading.",
     "tabs": {
       "account": "Cuenta",
-      "wallet": "Wallet",
+      "wallet": "Billetera",
       "security": "Seguridad",
       "appearance": "Apariencia",
       "language": "Idioma",
@@ -1128,7 +1129,7 @@
         "quality": "Calidad",
         "qualityHint": "Auto se adapta a tu dispositivo. Baja ahorra batería.",
         "qualities": {
-          "auto": "Auto",
+          "auto": "Automático",
           "low": "Baja",
           "high": "Alta"
         },
@@ -1241,7 +1242,7 @@
       "createdAtLeast": "Anterior a {date}",
       "security": "Análisis de seguridad",
       "holders": "Principales holders",
-      "holder": "Holder",
+      "holder": "Poseedor",
       "owner": "Propietario",
       "share": "Participación",
       "programOwned": "Propiedad de un programa (pool, escrow o bóveda)",
@@ -1385,7 +1386,7 @@
       "kinds": {
         "transfer_in": "Recibido",
         "transfer_out": "Enviado",
-        "swap": "Swap",
+        "swap": "Intercambio",
         "program": "Interacción con programa",
         "unknown": "Desconocido"
       },
@@ -1618,7 +1619,7 @@
       "token_create": "Token creado",
       "authority_update": "Autoridad revocada",
       "metadata_update": "Metadatos bloqueados",
-      "swap": "Swap",
+      "swap": "Intercambio",
       "limit_order": "Orden límite",
       "dca_order": "Compra recurrente (DCA)",
       "token_mint": "Suministro emitido"
@@ -1667,13 +1668,13 @@
     }
   },
   "trade": {
-    "swapTitle": "Swap",
+    "swapTitle": "Intercambio",
     "swapDesc": "Swaps con la mejor ruta entre la liquidez de Solana mediante Jupiter. Revisas y firmas cada transacción en tu wallet.",
     "limitTitle": "Órdenes límite",
     "limitDesc": "Coloca órdenes límite on-chain mediante Jupiter Trigger. Se ejecutan cuando el mercado alcanza tu precio.",
     "historyTitle": "Historial de operaciones",
     "historyDesc": "Swaps registrados a partir de transacciones on-chain confirmadas de tus wallets vinculadas.",
-    "swap": "Swap",
+    "swap": "Intercambiar",
     "youPay": "Pagas",
     "youReceive": "Recibes",
     "balance": "Saldo",
@@ -1828,11 +1829,11 @@
     "unpriced": "Se excluyen {n} activos sin precio",
     "change24h": "Cambio 24 h",
     "assets": "Activos",
-    "wallets": "Wallets",
+    "wallets": "Billeteras",
     "readAt": "Leído {time}",
     "holdings": "Tenencias",
     "hideSmall": "Ocultar < $1",
-    "wallet": "Wallet",
+    "wallet": "Billetera",
     "allWallets": "Todas las wallets",
     "asset": "Activo",
     "balance": "Saldo",
@@ -2026,7 +2027,7 @@
       "logoUrl": "Logo",
       "bannerUrl": "Banner",
       "website": "Sitio web",
-      "whitepaper": "Whitepaper",
+      "whitepaper": "Documento técnico (whitepaper)",
       "label": "Asignación",
       "milestone": "Hito",
       "quarter": "Trimestre",
@@ -2090,19 +2091,19 @@
       "needMint": "Vincula un mint de token que exista en la red seleccionada antes de planificar un lanzamiento.",
       "model": "Modelo de venta",
       "accepted": "Activo aceptado",
-      "hardCap": "Hard cap",
-      "softCap": "Soft cap",
+      "hardCap": "Tope máximo",
+      "softCap": "Tope mínimo",
       "minContribution": "Mínimo por wallet",
       "maxContribution": "Máximo por wallet",
       "tokenAllocation": "Tokens asignados a la venta",
       "liquidityPercent": "Recaudación destinada a liquidez (%)",
       "startsAt": "Inicio",
       "endsAt": "Fin",
-      "vesting": "Vesting",
+      "vesting": "Liberación gradual (vesting)",
       "tge": "Desbloqueado en el TGE (%)",
       "cliff": "Cliff (días)",
       "duration": "Vesting (días)",
-      "whitelist": "Whitelist",
+      "whitelist": "Lista de permitidos",
       "whitelistHint": "Una dirección de wallet por línea.",
       "refundPolicy": "Política de reembolso",
       "save": "Guardar plan",
@@ -2114,9 +2115,9 @@
     "launchSaved": "Plan de lanzamiento guardado",
     "models": {
       "FIXED_PRICE": "Precio fijo",
-      "WHITELIST": "Whitelist",
+      "WHITELIST": "Lista de permitidos",
       "PUBLIC": "Pública",
-      "FAIR_LAUNCH": "Fair launch",
+      "FAIR_LAUNCH": "Lanzamiento justo",
       "POOL": "Pool de liquidez"
     },
     "moderation": {
@@ -2151,7 +2152,7 @@
       "title": "Venta de tokens",
       "price": "1 SOL = {n} {symbol}",
       "raised": "Recaudado",
-      "softCap": "Soft cap",
+      "softCap": "Tope mínimo",
       "softCapAt": "Soft cap: {v} SOL. Si no se alcanza al final, todos pueden pedir un reembolso completo.",
       "contributors": "Participantes",
       "limits": "Por wallet",
@@ -2255,8 +2256,8 @@
       "depositPreview": "Depósito necesario: {n} {symbol}",
       "f": {
         "price": "Tokens por 1 SOL ({symbol})",
-        "softCap": "Soft cap (SOL)",
-        "hardCap": "Hard cap (SOL)",
+        "softCap": "Tope mínimo (SOL)",
+        "hardCap": "Tope máximo (SOL)",
         "min": "Mín. por wallet (SOL)",
         "max": "Máx. por wallet (SOL)",
         "maxHint": "Vacío = hard cap",
@@ -2405,7 +2406,7 @@
       "search": "Busca por nombre, correo, wallet o ID",
       "status": "Estado",
       "user": "Usuario",
-      "wallet": "Wallet",
+      "wallet": "Billetera",
       "role": "Rol",
       "activity": "Actividad",
       "joined": "Alta",
@@ -2519,7 +2520,7 @@
         "signups": "Registros",
         "tokens": "Tokens creados",
         "transactions": "Transacciones registradas",
-        "trades": "Swaps",
+        "trades": "Intercambios",
         "projects": "Proyectos enviados",
         "fees": "Comisiones de plataforma"
       },
@@ -2649,7 +2650,7 @@
         "resolved": "Resueltas"
       },
       "severity": {
-        "info": "Info",
+        "info": "Información",
         "warning": "Advertencia",
         "critical": "Crítica"
       },
@@ -2762,7 +2763,7 @@
     "marketNote": "Calculado en tu navegador a partir de la última instantánea del proveedor. No es asesoramiento de inversión; una rotación alta o un cambio de precio no dicen nada sobre la seguridad de un token.",
     "range": "Rango",
     "days": "{n} días",
-    "swaps": "Swaps",
+    "swaps": "Intercambios",
     "swapVolume": "Volumen de swaps",
     "atRecord": "Valor en USD en el momento del registro",
     "tokensCreated": "Tokens creados",
@@ -2773,7 +2774,7 @@
     "swapsPerDay": "Swaps por día (UTC)",
     "txByKind": "Transacciones por tipo",
     "topTokens": "Tokens más negociados",
-    "timesTraded": "{n} swaps",
+    "timesTraded": "{n} intercambios",
     "mineNote": "Solo se incluye la actividad verificada on-chain y registrada a través de OZRAN. No se cuenta la actividad de otras apps con la misma wallet."
   },
   "site": {
@@ -3290,7 +3291,7 @@
           "summary": "Swaps y órdenes límite mediante Jupiter.",
           "sections": {
             "swaps": {
-              "h": "Swaps",
+              "h": "Intercambios",
               "body": "Las cotizaciones vienen de Jupiter y el servidor las vuelve a obtener antes de construir la transacción. Tú fijas el slippage; la transacción falla en lugar de ejecutarse fuera de él. La transacción se simula antes de pedir la firma a tu wallet."
             },
             "limit": {
@@ -3861,7 +3862,7 @@
       "marketCap": "Capitalización",
       "liquidity": "Liquidez",
       "volume": "Volumen 24h",
-      "holders": "Holders"
+      "holders": "Poseedores"
     },
     "openMarket": "Gráfico y mercado",
     "scan": "Escanear token",
@@ -3972,7 +3973,7 @@
     "limitsTitle": "Limitaciones del análisis",
     "days": "{count, plural, one {# día} other {# días}}",
     "programAccount": "Programa",
-    "wallet": "Wallet",
+    "wallet": "Billetera",
     "otherHolders": "Todas las demás cuentas",
     "disclaimerTitle": "No es asesoramiento financiero",
     "disclaimer": "El índice de confianza resume señales de riesgo on-chain con reglas fijas y publicadas. Un índice alto no significa que un token sea seguro y uno bajo no prueba un fraude. Investiga siempre por tu cuenta.",
@@ -4546,7 +4547,7 @@
     "startsIn": "Empieza en",
     "endsIn": "Termina en",
     "contributors": "Contribuyentes",
-    "softCap": "Soft cap",
+    "softCap": "Tope mínimo",
     "reached": "Alcanzado",
     "perWallet": "Máx. por wallet",
     "activity": "Actividad en vivo",
@@ -4569,7 +4570,7 @@
     "distribution": "Quién contribuyó",
     "noContributors": "Aún no hay contribuciones.",
     "top1": "Mayor wallet",
-    "top10": "Top 10 wallets",
+    "top10": "10 billeteras principales",
     "hhi": "Concentración (HHI)",
     "buckets": "Contribuciones por tamaño",
     "passport": "Pasaporte de Integridad",
@@ -4655,7 +4656,8 @@
       "avgScore": "Pasaporte medio",
       "statsNote": "En vivo desde Devnet. Las ventas en Mainnet siguen desactivadas hasta que el programa tenga una auditoría independiente."
     },
-    "receiptsClosed": "{n, plural, one {# wallet contribuyó;} other {# wallets contribuyeron;}} sus recibos se cerraron tras reclamar, así que el desglose por tamaño ya no está en la cadena."
+    "receiptsClosed": "{n, plural, one {# wallet contribuyó;} other {# wallets contribuyeron;}} sus recibos se cerraron tras reclamar, así que el desglose por tamaño ya no está en la cadena.",
+    "openSale": "Abrir venta {sale}"
   },
   "pulse": {
     "title": "Pulso de mercado OZRAN",
@@ -4748,7 +4750,7 @@
       },
       "keys": {
         "volumeSol": "Volumen",
-        "traders": "Traders",
+        "traders": "Operadores",
         "createdAt": "Más nuevos",
         "progressBps": "Progreso",
         "migratedAt": "Hora de migración"
@@ -4998,7 +5000,7 @@
       "volume": "Volumen",
       "trades": "Operaciones",
       "buysSells": "{buys} compras · {sells} ventas",
-      "traders": "Traders",
+      "traders": "Operadores",
       "buyersSellers": "{buyers} compradores · {sellers} vendedores",
       "netFlow": "Flujo neto · cambio de precio",
       "price": "Precio (SOL por token)",
@@ -5018,7 +5020,7 @@
       "owner": "Propietario",
       "kind": "Tipo",
       "program": "Cuenta de programa",
-      "wallet": "Wallet",
+      "wallet": "Billetera",
       "curveVault": "Bóveda de la curva"
     },
     "tradesTable": {
@@ -5027,7 +5029,7 @@
       "time": "Hora",
       "side": "Lado",
       "tokens": "Tokens",
-      "trader": "Trader",
+      "trader": "Operador",
       "buy": "Compra",
       "sell": "Venta",
       "explorer": "Abrir en el explorador"

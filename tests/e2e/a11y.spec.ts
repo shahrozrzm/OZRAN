@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 
 /**
  * Automated WCAG 2.2 A/AA checks with axe-core on the main public and app pages, in left-to-right and
@@ -7,7 +8,24 @@ import { expect, test } from "@playwright/test";
  */
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const PAGES = ["/", "/about", "/docs", "/roadmap", "/security", "/fees", "/faq", "/status", "/transparency", "/ozrn", "/contact", "/legal/terms",
-  "/fa", "/fa/roadmap", "/ar/security", "/app/market", "/app/launchpad", "/app/launchpad/curves", "/app/trade", "/app/tokens/create", "/app/simulator"];
+  "/fa", "/fa/roadmap", "/ar/security", "/ru/fees", "/zh/faq", "/es/about", "/app/market", "/app/launchpad", "/app/launchpad/curves", "/app/trade",
+  "/app/tokens/create", "/app/simulator", "/app/scanner/token", "/app/scanner/wallet", "/app/launchpad/liquidity", "/app/launchpad/unlocks",
+  "/app/launchpad/verify", "/app/trust", "/app/governance", "/app/analytics", "/app/trade/copy", "/app/trade/limit", "/app/trade/dca"];
+/** Pages that need a signed-in account (a fresh throwaway wallet, so they show their empty states). */
+const SIGNED_IN = ["/app", "/app/portfolio", "/app/transactions", "/app/creator", "/app/settings", "/app/profile", "/app/notifications",
+  "/app/support", "/app/receipts", "/app/referrals", "/app/developer", "/app/watchlists", "/app/vaults", "/app/tokens", "/app/launchpad/mine",
+  "/app/launchpad/locks", "/app/trade/history", "/fa/app/transactions", "/ar/app/settings"];
+
+async function seriousViolations(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.addScriptTag({ content: axeSource });
+  return page.evaluate(async () => {
+    const w = window as unknown as { axe: { run: (c: Document, o: object) => Promise<{ violations: { id: string; impact: string; nodes: { target: string[] }[] }[] }> } };
+    const r = await w.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] });
+    return r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+  });
+}
 
 test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
   // bypassCSP only lets this test inject the axe script (Firefox applies the site's report-only Trusted Types policy to
@@ -15,15 +33,13 @@ test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
   test.use({ reducedMotion: "reduce", bypassCSP: true });
   for (const path of PAGES) {
     test(`${path} has no serious or critical violations`, async ({ page }) => {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      await page.waitForLoadState("networkidle").catch(() => {});
-      await page.addScriptTag({ content: axeSource });
-      const violations = await page.evaluate(async () => {
-        const w = window as unknown as { axe: { run: (c: Document, o: object) => Promise<{ violations: { id: string; impact: string; nodes: { target: string[] }[] }[] }> } };
-        const r = await w.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] });
-        return r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
-      });
-      expect(violations).toEqual([]);
+      expect(await seriousViolations(page, path)).toEqual([]);
+    });
+  }
+  for (const path of SIGNED_IN) {
+    test(`${path} (signed in) has no serious or critical violations`, async ({ page, request, context, baseURL }) => {
+      await signIn(request, context, baseURL!);
+      expect(await seriousViolations(page, path)).toEqual([]);
     });
   }
 });

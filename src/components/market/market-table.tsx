@@ -85,7 +85,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
   return (
     <>
       {/* Desktop / tablet table */}
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:block" tabIndex={0} role="region" aria-label={t("title")}>
         <table className="w-full min-w-[720px] text-sm">
           <thead className="border-b border-border">
             <tr>

@@ -27,10 +27,10 @@ export function TabsTrigger({ className, ...p }: React.ComponentProps<typeof T.T
 }
 export const TabsContent = T.Content;
 
-export function Progress({ value, className, tone = "metal", grow }: { value: number; className?: string; tone?: "metal" | "positive" | "signal"; grow?: boolean }) {
+export function Progress({ value, className, tone = "metal", grow, label }: { value: number; className?: string; tone?: "metal" | "positive" | "signal"; grow?: boolean; /** Accessible name; every progress bar needs one (WCAG 4.1.2). */ label?: string }) {
   const v = Math.max(0, Math.min(100, value));
   return (
-    <P.Root value={v} className={cn("relative h-2 overflow-hidden rounded-full bg-surface-3", className)}>
+    <P.Root value={v} aria-label={label} className={cn("relative h-2 overflow-hidden rounded-full bg-surface-3", className)}>
       <P.Indicator
         className={cn("h-full rounded-full transition-[width] duration-700 ease-out", grow && "progress-grow", tone === "metal" ? "bg-metal" : tone === "positive" ? "bg-positive" : "bg-signal")}
         style={{ width: `${v}%` }}
@@ -103,7 +103,7 @@ export function CopyButton({ value, className, label }: { value: string; classNa
         setDone(true);
         setTimeout(() => setDone(false), 1400);
       }}
-      className={cn("hit inline-flex items-center rounded-md p-1 text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg", className)}
+      className={cn("hit inline-flex items-center rounded-md p-[5px] text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg", className)}
       aria-label={label ?? t("copy")}
     >
       {done ? <Check className="success-pop size-3.5 text-positive" data-copied /> : <Copy className="size-3.5" />}
@@ -118,8 +118,8 @@ export function Address({ value, href, head = 4, tail = 4, className }: { value:
       <span title={value}>{shortAddress(value, head, tail)}</span>
       <CopyButton value={value} />
       {href && (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="hit rounded-md p-1 text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label={t("openExplorer")}>
-          <ExternalLink className="size-3.5" />
+        <a href={href} target="_blank" rel="noopener noreferrer" className="hit rounded-md p-[5px] text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label={t("openExplorer")}>
+          <ExternalLink className="size-3.5" aria-hidden />
         </a>
       )}
     </span>

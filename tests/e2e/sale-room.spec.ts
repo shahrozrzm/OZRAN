@@ -15,6 +15,12 @@ test("verify page opens the live room and Integrity Passport of an on-chain sale
   await page.goto("/app/launchpad/verify");
   if (!sales.length) { await expect(page.getByText("No OZRAN sales on this network yet.")).toBeVisible(); return; }
   await expect(page.getByTestId("all-sales")).toBeVisible();
+  // A card opens its sale with one click; its copy button is a separate control, not nested in the card's button.
+  const card = page.getByTestId("all-sales").getByRole("button", { name: /^Open sale / }).first();
+  await expect(page.getByTestId("all-sales").getByRole("button", { name: "Copy" }).first()).toBeVisible();
+  await card.click();
+  await expect(page).toHaveURL(/[?&]sale=/);
+  await expect(card).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("verify-input").fill(sales[0].sale);
   await page.getByTestId("verify-submit").click();
   await expect(page).toHaveURL(new RegExp(`sale=${sales[0].sale}`));

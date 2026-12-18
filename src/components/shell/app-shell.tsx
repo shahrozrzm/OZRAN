@@ -104,7 +104,7 @@ function UserMenu() {
   return (
     <Dropdown>
       <DropdownTrigger asChild>
-        <button className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-2" aria-label={t("profile")} data-testid="user-menu">
+        <button className="flex size-9 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-2" aria-label={user.avatarUrl ? t("profile") : `${name.slice(0, 2).toUpperCase()} · ${t("profile")}`} data-testid="user-menu">
           {user.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={user.avatarUrl} alt="" className="size-full object-cover" />

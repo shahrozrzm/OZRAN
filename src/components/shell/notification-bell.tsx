@@ -21,11 +21,11 @@ export function NotificationBell() {
   return (
     <Dropdown onOpenChange={(o) => o && user && void refresh()}>
       <DropdownTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("title")} className="relative">
+        <Button variant="ghost" size="icon" aria-label={t("bellLabel", { n: unread })} className="relative">
           <Bell />
           <AnimatePresence>
             {unread > 0 && (
-              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute end-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-4 text-accent-fg">
+              <motion.span aria-hidden initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute end-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-4 text-accent-fg">
                 {unread > 9 ? "9+" : unread}
               </motion.span>
             )}

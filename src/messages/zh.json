@@ -394,7 +394,8 @@
     "copyStopLossSold": {
       "title": "止损：已卖出",
       "body": "机器人以约 {value} SOL（{pct}%）卖出了 {tokenAddress}，成本为 {cost} SOL。"
-    }
+    },
+    "bellLabel": "通知{n, plural, =0 {} other {，# 条未读}}"
   },
   "search": {
     "scanAsToken": "作为代币铸造地址扫描",
@@ -2023,7 +2024,7 @@
       "tokenMintHint": "规划发行前必须填写。提交时会在链上核验。",
       "pickToken": "使用我创建的代币",
       "description": "描述",
-      "logoUrl": "Logo",
+      "logoUrl": "标志",
       "bannerUrl": "横幅",
       "website": "网站",
       "whitepaper": "白皮书",
@@ -2874,7 +2875,7 @@
         "copyExecutorMainnet": "跟单机器人执行器（Mainnet）"
       },
       "latency": "{ms} 毫秒",
-      "slot": "Slot {slot}",
+      "slot": "槽位 {slot}",
       "checkedAt": "检查于 {time}",
       "refresh": "刷新",
       "note": "检查在页面加载时以及之后每 30 秒从 OZRAN 服务器发起。第三方提供方的故障只影响使用该服务的功能。",
@@ -4655,7 +4656,8 @@
       "avgScore": "平均护照分",
       "statsNote": "实时来自 Devnet。在程序完成独立审计前，Mainnet 发售保持关闭。"
     },
-    "receiptsClosed": "共 {n} 个钱包参与；领取后其凭证已关闭，因此金额分布已不在链上。"
+    "receiptsClosed": "共 {n} 个钱包参与；领取后其凭证已关闭，因此金额分布已不在链上。",
+    "openSale": "打开销售 {sale}"
   },
   "pulse": {
     "title": "OZRAN 市场脉搏",

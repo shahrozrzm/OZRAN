@@ -11,7 +11,7 @@ import { Input, Select } from "@/components/ui/input";
 import { Address, EmptyState, ErrorState, Progress, Skeleton } from "@/components/ui/misc";
 import { GlowCard, LiveDot } from "@/components/ui/live";
 import { useApi } from "@/lib/client/use-fetch";
-import { formatNumber, cn } from "@/lib/utils";
+import { formatNumber, cn, shortAddress } from "@/lib/utils";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { SaleRoom } from "./sale-room";
 
@@ -82,18 +82,21 @@ function AllSales({ network, onPick, active }: { network: "devnet" | "mainnet"; 
             return (
               <motion.div key={r.sale} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
                 <GlowCard>
-                  <button type="button" onClick={() => onPick(r.sale)} className={cn("grid h-full w-full gap-3 rounded-[inherit] border border-border bg-surface/70 p-4 text-start backdrop-blur transition-colors hover:border-border-strong", active === r.sale && "border-accent")}>
-                    <div className="flex items-center justify-between gap-2">
-                      <Address value={r.sale} head={5} tail={5} className="text-sm" />
+                  {/* The whole card opens the sale, through a full-size button behind the content; the address keeps its own
+                      copy button on top, so no control is nested inside another (WCAG 4.1.2). */}
+                  <div className={cn("relative grid h-full w-full gap-3 rounded-[inherit] border border-border bg-surface/70 p-4 text-start backdrop-blur transition-colors hover:border-border-strong", active === r.sale && "border-accent")}>
+                    <button type="button" onClick={() => onPick(r.sale)} aria-pressed={active === r.sale} aria-label={t("openSale", { sale: shortAddress(r.sale, 5, 5) })} className="absolute inset-0 rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" />
+                    <div className="pointer-events-none relative flex items-center justify-between gap-2">
+                      <Address value={r.sale} head={5} tail={5} className="pointer-events-auto text-sm" />
                       {r.grade && <Badge tone={GRADE_TONE[r.grade]}>{t("grade", { grade: r.grade, score: r.score ?? 0 })}</Badge>}
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-fg-muted">
+                    <div className="pointer-events-none relative flex items-center gap-2 text-xs text-fg-muted">
                       {r.phase === "live" && <LiveDot />}<span>{t(`phase.${r.phase}`)}</span><span>·</span>
                       <span>{t("contributorsN", { n: r.contributors })}</span>
                     </div>
-                    <Progress value={pct} tone={r.phase === "live" ? "positive" : "metal"} />
-                    <p className="tabular text-xs text-fg-subtle">{formatNumber(Number(r.totalRaised) / 1e9, locale, { maxFrac: 3 })} / {formatNumber(Number(r.hardCap) / 1e9, locale, { maxFrac: 3 })} SOL</p>
-                  </button>
+                    <Progress value={pct} tone={r.phase === "live" ? "positive" : "metal"} label={t("raised")} className="pointer-events-none" />
+                    <p className="pointer-events-none relative tabular text-xs text-fg-subtle">{formatNumber(Number(r.totalRaised) / 1e9, locale, { maxFrac: 3 })} / {formatNumber(Number(r.hardCap) / 1e9, locale, { maxFrac: 3 })} SOL</p>
+                  </div>
                 </GlowCard>
               </motion.div>
             );
