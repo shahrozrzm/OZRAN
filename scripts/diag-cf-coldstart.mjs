@@ -2,6 +2,8 @@
 // A fresh isolate runs worker.ts's top level once, which logs "[startup] Next.js warm-up: …". Workers Logs attaches that
 // line to the invocation that started the isolate (same $metadata.requestId), so every invocation is either "fresh"
 // (it started an isolate) or "warm". Prints only aggregates (see diag-cf-analytics.mjs for the rules).
+import { appendFileSync } from "node:fs";
+
 const q = (a, f) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(f * s.length))]; };
 const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(1)}%` : "-");
 const route = (p) => String(p || "").replace(/\/(en|zh|es|ar|fa|ru)(?=\/|$)/, "/:locale").replace(/\/[^/]*\d[^/]*/g, "/:id").replace(/[1-9A-HJ-NP-Za-km-z]{32,88}/g, ":addr").split("/").slice(0, 5).join("/") || "/";
@@ -41,7 +43,7 @@ export async function run({ tele, errs, now, H, HOURS, shape }) {
       for (const e of evs.slice(0, 3)) console.log("  sample message:", String(e.$metadata?.message ?? e.source?.message ?? "").slice(0, 160), "· type", e.$metadata?.type, "· eventType", e.$workers?.eventType, "· requestId", e.$metadata?.requestId ? "yes" : "no");
     }
     console.log("no startup lines found with the filter: cannot classify fresh isolates directly; per-day analysis instead");
-    perDay(inv);
+    perDay(inv, now);
     return;
   }
   console.log("startup line shape:", JSON.stringify(shape(startup[0])).slice(0, 1500));
@@ -116,7 +118,7 @@ export async function run({ tele, errs, now, H, HOURS, shape }) {
 }
 
 // Per day and kind, kill clustering, and the share of heavy cron runs (a fresh isolate loads the route code: 150+ ms).
-function perDay(inv) {
+function perDay(inv, now) {
   const kindOf = (e) => {
     const w = e.$workers ?? {};
     if (w.eventType === "scheduled") return w.event?.cron === "* * * * *" ? "cron 1min" : "cron 5min";
@@ -173,5 +175,41 @@ function perDay(inv) {
   // Average size of one invocation log event (for the Workers Logs ingestion estimate).
   const sz = inv.slice(0, 2000).reduce((a, e) => a + JSON.stringify(e).length, 0) / Math.max(1, Math.min(2000, inv.length));
   console.log(`average invocation event size: ${Math.round(sz)} bytes (JSON as returned by the query API; ingestion size may differ)`);
+  guardRails(inv, now, kindOf);
+}
+
+// Guard rails for the Free-plan test period (docs/BUG002_FINAL_REPORT.md §5), over the last 24 h of the window.
+// Switch to the Paid plan when real-browser kills are above 1 % or more than 2 five-minute runs in a row are killed.
+// Tester reports are the third condition; they are not in the logs. Prints counts and route shapes only (no IP, no UA).
+function guardRails(inv, now, kindOf) {
+  const killed = (e) => /exceeded/.test(String(e.$workers?.outcome));
+  const last = inv.filter((e) => e.timestamp >= now - 24 * 3600_000);
+  const by = {};
+  for (const e of last) { const x = (by[kindOf(e)] ??= { n: 0, k: 0 }); x.n++; if (killed(e)) x.k++; }
+  let streak = 0, longest = 0, endedAt = 0;
+  for (const e of last.filter((x) => x.$workers?.event?.cron === "*/5 * * * *").sort((a, b) => a.timestamp - b.timestamp)) {
+    if (!killed(e)) { streak = 0; continue; }
+    if (++streak > longest) { longest = streak; endedAt = e.timestamp; }
+  }
+  const routes = new Map();
+  for (const e of last) {
+    if (kindOf(e) !== "fetch browsers" || !killed(e)) continue;
+    const p = (() => { try { return new URL(e.$workers?.event?.request?.url ?? "").pathname; } catch { return ""; } })();
+    routes.set(route(p), (routes.get(route(p)) ?? 0) + 1);
+  }
+  const from = new Date(now - 24 * 3600_000).toISOString().slice(0, 16), to = new Date(now).toISOString().slice(0, 16);
+  const lines = [`-- guard rails (Free plan test period), ${from} → ${to} UTC`];
+  for (const k of ["fetch browsers", "fetch tools/monitors", "cron 1min", "cron 5min"]) {
+    const x = by[k] ?? { n: 0, k: 0 };
+    lines.push(`${k.padEnd(22)} ${String(x.n).padStart(6)} invocations, killed ${x.k} (${pct(x.k, x.n)})`);
+  }
+  lines.push(`longest run of killed 5-minute jobs: ${longest}${longest ? ` (ended ${new Date(endedAt).toISOString().slice(0, 16)} UTC)` : ""}`);
+  if (routes.size) lines.push(`real-browser kills by route: ${JSON.stringify(Object.fromEntries([...routes].sort((a, b) => b[1] - a[1])))}`);
+  const br = by["fetch browsers"] ?? { n: 0, k: 0 }, reasons = [];
+  if (br.n && br.k / br.n > 0.01) reasons.push(`real-browser kills ${pct(br.k, br.n)} > 1 %${br.n < 100 ? ` (small sample: ${br.n} requests)` : ""}`);
+  if (longest > 2) reasons.push(`${longest} killed 5-minute runs in a row > 2`);
+  lines.push(reasons.length ? `GUARD RAILS: THRESHOLD CROSSED: ${reasons.join("; ")}` : "GUARD RAILS: OK (no log threshold crossed; tester reports are checked separately)");
+  console.log(`\n${lines.join("\n")}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\`\`\`\n${lines.join("\n")}\n\`\`\`\n`);
 }
 
