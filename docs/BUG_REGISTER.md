@@ -20,7 +20,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | ID | Sev. | Title | Status |
 |---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free plan CPU limit) under sustained load | OPEN, reduced: cause established ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md)); every-minute job 0 kills since 8e0ca93 (24 h); 5-minute job and sustained load remain; owner decided 2026-12-18: Free plan with guard rails for the small Devnet group (BUG002_FINAL_REPORT §6); Paid ($5/month) if a threshold is crossed |
-| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | Partly fixed: secret set by the owner 2026-12-17; second cause (comparison order) fixed in fefa442 (27d920d on `claude/stability-fixes`); **first backup succeeded and restore drill passed** (runs 50170182813, 50170345638); 27d920d deployed 22:24 UTC (deployment 4) and a backup from the default branch passed (run 50171109335); the first scheduled nightly run is not yet observed |
+| BUG-009 | P1 | Daily database backup has never succeeded: `BACKUP_PASSPHRASE` secret not set | Partly fixed: secret set by the owner 2026-12-17; second cause (comparison order) fixed in fefa442 (27d920d on `claude/stability-fixes`); **first backup succeeded and restore drill passed** (runs 50170182813, 50170345638); 27d920d deployed 22:24 UTC (deployment 4) and a backup from the default branch passed (run 50171109335); **first scheduled run observed 2026-12-18** (run 50254711856: 64 tables, 721 rows, restore test and decrypt check OK) |
 | BUG-005 | P2 | Token created on chain is not recorded if the tab closes after signing | **VERIFIED** (owner accepted 2026-12-17). FIXED, deployed (d95e9cb); verified on the production Worker 2026-12-17 (Devnet, page closed after broadcast, recovered by the production cron, recorded once); real Phantom not tested |
 | BUG-008 | P2 | Market cache shared in-flight promises across requests (one killed request → 500s for others) | FIXED, deployed (d95e9cb); **not verified** (failure not reproduced locally or in production) |
 | BUG-010 | P3 | RESTRICTED accounts could still edit, submit and launch launchpad projects | FIXED (7a6bc01), deployed (d95e9cb) |
@@ -381,6 +381,19 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
 - **Check at 2026-12-18 02:45 UTC:** the scheduled run had **not started yet**. This is not a failure. GitHub starts
   this repository's scheduled runs late: the last five scheduled backup runs (12-13 → 12-17) started between 08:25
   and 21:39 UTC for a 02:17 schedule (see BUG-020). Status unchanged; the run will be checked again later the same day.
+- **First scheduled run observed (checked 2026-12-18 12:38 UTC):** run [50254711856](https://github.com/shahrozrzm/OZRAN/actions/runs/50254711856), event `schedule`, branch
+  `claude/ozran-build`, started 08:12:56 UTC (about 6 h after the 02:17 schedule, BUG-020), all steps green in 28 s:
+  - read-only dump 2.1 MB;
+  - restore test in a scratch database: 64 tables, 721 rows in the backup and 721 in the source, same latest migration
+    (`20261216170637_audit_log_created_at_index`);
+  - encrypted file 2.0 MB, decrypt check OK;
+  - artifact `ozran-db-backup-50254711856` (2 043 625 bytes) kept until 2027-01-17;
+  - "Report a failed scheduled backup as an issue" skipped, as it should be on success. That alert step has still
+    never fired for real.
+  Read from the job log; no secret was read or printed. This run's artifact was not downloaded or restored by a drill
+  (the drill ran on 12-17 against run 50170182813).
+- **Status:** fixed and observed: the scheduled nightly backup works. Still open around it: BUG-020 (late scheduled
+  runs) and an off-GitHub copy of the backups (artifacts live 30 days on GitHub only).
 
 ## BUG-005 — token not recorded when the tab closes after signing (P2)
 

@@ -18,7 +18,7 @@ The platform is not declared bug-free. A passing CI run was not counted as verif
 
 | Item | What was tested | Result | Status |
 |---|---|---|---|
-| BUG-009 backup | Daily backup runs; access to set the secret | The backup failed every day because `BACKUP_PASSPHRASE` was not set. The owner set it later the same day. The first run then exposed a second bug (a comparison-order error), which was fixed. The first backup and the restore drill passed (runs 50170182813 and 50170345638). | **Fixed:** 27d920d deployed, and a backup from the default branch passed. The first scheduled run is not yet observed |
+| BUG-009 backup | Daily backup runs; access to set the secret | The backup failed every day because `BACKUP_PASSPHRASE` was not set. The owner set it later the same day. The first run then exposed a second bug (a comparison-order error), which was fixed. The first backup and the restore drill passed (runs 50170182813 and 50170345638). | **Fixed:** 27d920d deployed, and a backup from the default branch passed. **First scheduled run observed 2026-12-18** (run 50254711856, 64 tables, 721 rows) |
 | BUG-005 tab closed after signing | 3 real Devnet creations through the real wizard, on the production build (local server, local database) | All 3 scenarios behaved correctly | **VERIFIED** (owner accepted 2026-12-17). Verified on Devnet: locally (3 scenarios), then on the production Worker (2026-12-17 22:34–22:46, scenario A2, owner-approved). See BUG_REGISTER. Real Phantom not tested. |
 | BUG-008 shared in-flight promise | Controlled local test, old vs new production code; 24 production trials with Workers Logs | Old code shares one in-flight load across requests and the new code does not. The failure itself was **not reproduced** in either environment. | **Not verified** |
 | BUG-002 error 1102 | 7 days of Cloudflare Workers Logs (55,189 invocations), 15 days of GraphQL analytics, the official limits | Cause identified with data (below); final report [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) | **OPEN, reduced**: every-minute job 0 kills since 8e0ca93; owner decision (Free with guard rails, or Paid) |
@@ -297,7 +297,7 @@ the next approved deploy.
    - New BUG-019 found, then fixed on the branch (local check passed; the first version failed its check and was replaced).
    - BUG-006: fixed and verified on Devnet.
 3. **What remains unverified?**
-   - BUG-009: the first scheduled nightly run (02:17 UTC) after the fix.
+   - ~~BUG-009: the first scheduled nightly run (02:17 UTC) after the fix.~~ Observed 2026-12-18: run 50254711856 passed (started 08:12 UTC, late as BUG-020 describes). The "backup failed" issue step has not fired for real yet.
    - BUG-005: with a real Phantom extension, and scenario B on production (A2 was verified on the production Worker).
    - BUG-008: in any environment.
    - BUG-019: a full fix. The retry lowered the production error rate (3/96 vs 9/72), but 3 of 4 retries still failed.

@@ -23,7 +23,7 @@ in d95e9cb, the stability fixes deployed 15:53 UTC, the 429 retry 16:33 UTC, the
 
 ### Path to DEVNET BETA CANDIDATE
 
-1. BUG-009: ~~backup secret set, one successful run, artifact downloaded and its restore checked~~. Done 2026-12-17, and the script fix 27d920d is deployed. Left: see the first scheduled run succeed (not started yet at 02:45 UTC on 12-18; GitHub starts scheduled runs late, BUG-020).
+1. BUG-009: ~~backup secret set, one successful run, artifact downloaded and its restore checked~~. Done 2026-12-17, and the script fix 27d920d is deployed. ~~Left: see the first scheduled run succeed~~: done, scheduled run 50254711856 passed on 2026-12-18 (started 08:12 UTC for a 02:17 schedule, BUG-020).
 2. ~~Deploy the audit fixes~~ — done 2026-12-17 (d95e9cb); production protocol run twice, two tail runs, no error logs.
 3. ~~BUG-005: one Devnet creation with the page closed right after signing, recorded by the monitor job~~. Done 2026-12-17 on the live site with the QA wallet: recorded about 7 minutes after sending, exactly once. Optional: one more with a real Phantom extension (owner).
 4. ~~BUG-002: either the paid plan, or the Free plan with the guard rails and switch threshold~~. Decided 2026-12-18: Free plan with guard rails ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6). Left: follow the daily check.
@@ -43,7 +43,7 @@ None of these are in scope here, and Mainnet stays disabled.
 
 | Item | State | Evidence |
 |---|---|---|
-| Backups | **Working:** runs 50170182813 and 50171109335 on 2026-12-17 (64 tables, 711 rows, encrypted). The fix is on the default branch; the first scheduled run (02:17 UTC) is not yet observed | BUG-009 |
+| Backups | **Working:** runs 50170182813 and 50171109335 on 2026-12-17 (64 tables, 711 rows, encrypted). The first **scheduled** run passed on 2026-12-18: run 50254711856, 64 tables, 721 rows, restore test and decrypt check OK. Scheduled runs start hours late (BUG-020) | BUG-009 |
 | Backup script | Works: local drill dump → restore → identical tables/rows/migration → encrypt → decrypt | REGRESSION_TEST_REPORT |
 | Restore drill on production data | **Passed:** run 50170345638, the backup decrypted and restored in a scratch database without contacting production. A wrong passphrase was refused | BUG-009 |
 | Rollback | **Exercised today**: 80c24d5 → 8942f77 with owner approval; pushed 09:44:51, live 09:50:40 (~6 min), startup back to 24 ms | BUG_TRACKER |
