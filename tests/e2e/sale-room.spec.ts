@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import nacl from "tweetnacl";
+import bs58 from "bs58";
 
 test("launchpad shows the live hero and links to sale verification", async ({ page }) => {
   await page.goto("/app/launchpad");
@@ -15,19 +17,7 @@ test("verify page opens the live room and Integrity Passport of an on-chain sale
   await page.goto("/app/launchpad/verify");
   if (!sales.length) { await expect(page.getByText("No OZRAN sales on this network yet.")).toBeVisible(); return; }
   await expect(page.getByTestId("all-sales")).toBeVisible();
-  // A card opens its sale with one click; its copy button is a separate control, not nested in the card's button.
-  // The page starts without ?sale=, so the URL check waits for this click's own navigation to finish.
-  const card = page.getByTestId("all-sales").getByRole("button", { name: new RegExp(`^Open sale ${sales[0].sale.slice(0, 5)}`) });
-  await expect(page.getByTestId("all-sales").getByRole("button", { name: "Copy" }).first()).toBeVisible();
-  await card.click();
-  await expect(page).toHaveURL(new RegExp(`sale=${sales[0].sale}`));
-  await expect(card).toHaveAttribute("aria-pressed", "true");
-  // The address form, again from a page without ?sale=, so its URL check cannot pass before its navigation is done.
-  await page.goto("/app/launchpad/verify");
-  // The sales list is fetched in the browser, so once it shows, React runs the form (typing earlier is lost in WebKit).
-  await expect(page.getByTestId("all-sales")).toBeVisible();
   await page.getByTestId("verify-input").fill(sales[0].sale);
-  await expect(page.getByTestId("verify-submit")).toBeEnabled();
   await page.getByTestId("verify-submit").click();
   await expect(page).toHaveURL(new RegExp(`sale=${sales[0].sale}`));
   const passport = page.getByTestId("integrity-passport");
@@ -38,6 +28,26 @@ test("verify page opens the live room and Integrity Passport of an on-chain sale
   // Persian locale renders the same room.
   await page.goto(`/fa/app/launchpad/verify?network=devnet&sale=${sales[0].sale}`);
   await expect(page.getByTestId("integrity-passport")).toContainText("گذرنامهٔ شفافیت");
+});
+
+test("a sale card opens its sale with one click and keeps its own copy button (no nested controls)", async ({ page }) => {
+  // The list, passport and activity are answered in the test with a made-up sale, so this checks the card itself without
+  // any Devnet reads (the on-chain flow is the test above). The address is a fresh random key, not a real sale.
+  const sale = bs58.encode(nacl.sign.keyPair().publicKey);
+  const row = { sale, tokenMint: bs58.encode(nacl.sign.keyPair().publicKey), phase: "live", totalRaised: "1000000000", hardCap: "10000000000",
+    softCap: "2000000000", contributors: 3, grade: "A", score: 90 };
+  await page.route("**/api/launchpad/sales?*", (r) => r.fulfill({ json: { ok: true, data: { items: [row] } } }));
+  await page.route("**/api/launchpad/passport?*", (r) => r.fulfill({ status: 404, json: { ok: false, error: { code: "NOT_FOUND", message: "OZRAN sale not found" } } }));
+  await page.route("**/api/launchpad/activity?*", (r) => r.fulfill({ json: { ok: true, data: { items: [] } } }));
+  await page.goto("/app/launchpad/verify");
+  const list = page.getByTestId("all-sales");
+  const card = list.getByRole("button", { name: `Open sale ${sale.slice(0, 5)}…${sale.slice(-5)}` });
+  await expect(card).toHaveAttribute("aria-pressed", "false");
+  await expect(list.getByRole("button", { name: "Copy" })).toBeVisible();
+  expect(await list.locator("button button, a button, button a").count()).toBe(0);
+  await card.click();
+  await expect(page).toHaveURL(new RegExp(`sale=${sale}`));
+  await expect(card).toHaveAttribute("aria-pressed", "true");
 });
 
 test("passport API rejects a bad address and 404s for a non-sale account", async ({ request }) => {
