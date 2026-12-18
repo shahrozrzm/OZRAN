@@ -723,7 +723,7 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
   tried again, without a reload (BUG-021)": every balance read in the first 2 s answers 502. **Old hook: failed 12 of 12
   runs; new hook: passed 12 of 12.** The test curve has migrated, so it checks the balance line, not the presets (off by
   design on a closed curve).
-- **Status:** FIXED on branch; deploy needs the owner's approval (FINAL_COMPLETION_PLAN F-5).
+- **Status:** FIXED and deployed: live in `4702bd0` on 2026-12-18 (owner-approved); the e2e test passed against production.
 
 ## Observations (not defects, no change made)
 

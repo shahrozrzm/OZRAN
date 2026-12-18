@@ -216,7 +216,7 @@ None of it starts without the owner.
 | 12-19 → 12-20 | F-1…F-3 on a branch, with tests; the owner is asked to approve the release deploy |
 | Release deploy + 7 days (earliest about 12-27) | Criteria 1–7 checked; Stable Devnet Beta 1.0 declared, or the failing criterion is named with its evidence |
 
-## 10. Progress (2026-12-18, branch `claude/stable-beta-fixes`, not deployed)
+## 10. Progress (2026-12-18, branch `claude/stable-beta-fixes`; deployed the same day, see the end of this section)
 
 The branch starts from production `ab59d7b`. Nothing is deployed; F-5 needs the owner's approval.
 
@@ -278,3 +278,21 @@ mobile Chromium: **243 passed** (242 + the new test); `npm run build` and `cf:bu
   passed, WebKit 239 → 240, skipped unchanged (6 and 3). So the BUG-021 test ran (it was not skipped) and the draft
   lifecycle test passed first time, in every run.
 - **F-1 is met on the branch.** It is checked again on production after the release deploy (F-5).
+
+### Release deploy of F-1…F-3 (owner-approved, 2026-12-18)
+
+The owner chose to publish F-1…F-3 now, before the F-4 check ("الان منتشر کن", "publish now"). If F-4 changes
+`CRON_SPLIT`, that is a separate small deploy, with its own approval.
+
+- `claude/ozran-build` fast-forwarded `ab59d7b` → `4702bd0`. Deploy run
+  [50323541864](https://github.com/shahrozrzm/OZRAN/actions/runs/50323541864): success. Cloudflare version
+  `ec75aca9-7906-4da0-add0-638b4c0d992d`.
+- Smoke test: `/api/health` build `4702bd0f357b`, `mainnetEnabled: false`; `/api/status`: database and Devnet RPC
+  operational. Home page in 6 locales, `/app`, `/fa/app`, curves, trade and status pages: 200.
+- Roadmap "Backups": the new text is live in all 6 locales; the old "has not been seen yet" text is gone.
+- BUG-021 on production: the e2e test run against the live site passed (`E2E_BASE_URL`, 1 run; the failing balance
+  reads are made in the test browser only, nothing is sent to Devnet for them).
+- Production browser matrix [50323541803](https://github.com/shahrozrzm/OZRAN/actions/runs/50323541803): Firefox
+  216 passed / 6 skipped / **0 flaky**; WebKit 240 passed / 3 skipped / **0 flaky**.
+- Not checked: a real Phantom wallet with a real failed RPC read (manual checks, §6).
+- Previous production for a rollback: `ab59d7b` (Cloudflare `ffae3d18`). A rollback needs its own approval.
