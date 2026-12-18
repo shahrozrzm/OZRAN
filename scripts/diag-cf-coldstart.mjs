@@ -121,7 +121,8 @@ export async function run({ tele, errs, now, H, HOURS, shape }) {
 function perDay(inv, now) {
   const kindOf = (e) => {
     const w = e.$workers ?? {};
-    if (w.eventType === "scheduled") return w.event?.cron === "* * * * *" ? "cron 1min" : "cron 5min";
+    // "cron slots": the monitor's and curve upkeep's own triggers (BUG-002 option 2), if deployed.
+    if (w.eventType === "scheduled") return w.event?.cron === "* * * * *" ? "cron 1min" : w.event?.cron === "*/5 * * * *" ? "cron 5min" : "cron slots";
     const ua = String(w.event?.request?.headers?.["user-agent"] ?? "");
     if (w.event?.request?.cf?.verifiedBotCategory || /HeadlessChrome|Playwright|^node$|undici|node-fetch|axios|python|Go-http|^curl|wget|ozran-qa/i.test(ua) || !/Mozilla/.test(ua)) return "fetch tools/monitors";
     return "fetch browsers";
@@ -143,7 +144,7 @@ function perDay(inv, now) {
   const hours = new Map(), since = Date.now() - 36 * 3600_000;
   for (const e of inv) {
     if (e.timestamp < since) continue;
-    const k = `${new Date(e.timestamp).toISOString().slice(5, 13)}h ${e.$workers?.eventType !== "scheduled" ? (kindOf(e) === "fetch browsers" ? "browser" : "tools") : e.$workers?.event?.cron === "* * * * *" ? "1min" : "5min"}`;
+    const k = `${new Date(e.timestamp).toISOString().slice(5, 13)}h ${e.$workers?.eventType !== "scheduled" ? (kindOf(e) === "fetch browsers" ? "browser" : "tools") : kindOf(e).slice(5)}`;
     const x = hours.get(k) ?? { n: 0, killed: 0, cpu: [] };
     x.n++; if (/exceeded/.test(String(e.$workers?.outcome))) x.killed++; else if (e.$workers?.outcome === "ok") x.cpu.push(Number(e.$workers?.cpuTimeMs ?? 0));
     hours.set(k, x);
@@ -186,10 +187,15 @@ function guardRails(inv, now, kindOf) {
   const last = inv.filter((e) => e.timestamp >= now - 24 * 3600_000);
   const by = {};
   for (const e of last) { const x = (by[kindOf(e)] ??= { n: 0, k: 0 }); x.n++; if (killed(e)) x.k++; }
-  let streak = 0, longest = 0, endedAt = 0;
-  for (const e of last.filter((x) => x.$workers?.event?.cron === "*/5 * * * *").sort((a, b) => a.timestamp - b.timestamp)) {
-    if (!killed(e)) { streak = 0; continue; }
-    if (++streak > longest) { longest = streak; endedAt = e.timestamp; }
+  // Longest run of killed runs, per 5-minute-family trigger (the 5-minute trigger and, if deployed, each slot trigger).
+  let longest = 0, endedAt = 0, longestCron = "";
+  const family = [...new Set(last.filter((x) => x.$workers?.eventType === "scheduled" && x.$workers?.event?.cron !== "* * * * *").map((x) => x.$workers?.event?.cron))];
+  for (const cron of family) {
+    let streak = 0;
+    for (const e of last.filter((x) => x.$workers?.event?.cron === cron).sort((a, b) => a.timestamp - b.timestamp)) {
+      if (!killed(e)) { streak = 0; continue; }
+      if (++streak > longest) { longest = streak; endedAt = e.timestamp; longestCron = cron; }
+    }
   }
   const routes = new Map();
   for (const e of last) {
@@ -199,11 +205,11 @@ function guardRails(inv, now, kindOf) {
   }
   const from = new Date(now - 24 * 3600_000).toISOString().slice(0, 16), to = new Date(now).toISOString().slice(0, 16);
   const lines = [`-- guard rails (Free plan test period), ${from} → ${to} UTC`];
-  for (const k of ["fetch browsers", "fetch tools/monitors", "cron 1min", "cron 5min"]) {
+  for (const k of ["fetch browsers", "fetch tools/monitors", "cron 1min", "cron 5min", ...(by["cron slots"] ? ["cron slots"] : [])]) {
     const x = by[k] ?? { n: 0, k: 0 };
     lines.push(`${k.padEnd(22)} ${String(x.n).padStart(6)} invocations, killed ${x.k} (${pct(x.k, x.n)})`);
   }
-  lines.push(`longest run of killed 5-minute jobs: ${longest}${longest ? ` (ended ${new Date(endedAt).toISOString().slice(0, 16)} UTC)` : ""}`);
+  lines.push(`longest run of killed 5-minute jobs: ${longest}${longest ? ` (trigger "${longestCron}", ended ${new Date(endedAt).toISOString().slice(0, 16)} UTC)` : ""}`);
   if (routes.size) lines.push(`real-browser kills by route: ${JSON.stringify(Object.fromEntries([...routes].sort((a, b) => b[1] - a[1])))}`);
   const br = by["fetch browsers"] ?? { n: 0, k: 0 }, reasons = [];
   if (br.n && br.k / br.n > 0.01) reasons.push(`real-browser kills ${pct(br.k, br.n)} > 1 %${br.n < 100 ? ` (small sample: ${br.n} requests)` : ""}`);

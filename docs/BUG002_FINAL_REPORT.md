@@ -375,6 +375,75 @@ Verdict: **GUARD RAILS: OK** (no log threshold crossed).
 
 ---
 
+## 7. Options 2 and 7: prepared on a branch, not deployed (2026-12-18)
+
+The owner asked for options 2 and 7 to be prepared. They are on branch `claude/bug002-options-2-7` (from production
+27d920d), one commit each:
+- 61b30c1: option 7;
+- 7db3c72: option 2.
+
+**Not deployed.** Each needs the owner's approval to deploy.
+
+### Option 2: the monitor and the curve upkeep get their own Cron Triggers
+
+- **Change:**
+  - Two triggers are added, one and two minutes after each 5-minute run: minutes `1,6,11,…,56` and `2,7,12,…,57`.
+  - The jobs per trigger are in `src/lib/server/cron-plan.ts`.
+  - The account then has 4 triggers of the Free plan's 5. A read-only check (run
+    [50217549728](https://github.com/shahrozrzm/OZRAN/actions/runs/50217549728)) showed one Worker with 2 triggers.
+- **Safety switch:** the new triggers do nothing until the Worker variable `CRON_SPLIT` is `"on"`.
+  - Reason: wrangler uploads the code first and the schedules second. If the schedules update failed, split code would
+    never run the monitor (which also records token creations whose page was closed, BUG-005) or the curve upkeep.
+  - With the switch off, behaviour is exactly as today.
+  - An unknown trigger now runs nothing. Before, it fell through to the copy-trading executor.
+- **Checked:**
+  - unit tests (`tests/unit/cron-plan.test.ts`): every job runs on exactly one trigger in both switch states, and the
+    triggers in `wrangler.jsonc` match the plan;
+  - local workerd, switch off: the 5-minute trigger ran price-alerts, monitor and curves; the two new triggers ran
+    nothing; the every-minute trigger ran copy-automation and webhooks;
+  - local workerd, switch on: one job per trigger; an unknown trigger ran nothing;
+  - full test suite: 128 files, 699 passed, 1 skipped; `tsc` and eslint clean.
+- **Not measured:** the CPU of each job on Cloudflare. The estimate (about a third of today's ~450 ms each) is not
+  verified. Each job will still be above 10 ms, so this lowers kills; it cannot remove them.
+- **Rollout, two deploys:**
+  1. Deploy the branch as it is (switch off). Then confirm in Workers Logs that both new triggers fire every 5 minutes
+     with exactly these strings; the daily check now lists them as "cron slots".
+  2. Set `"CRON_SPLIT": "on"` in `wrangler.jsonc` (and change the test that requires it off) and deploy. Then confirm
+     that price-alerts, monitor and curves each log once every 5 minutes.
+  - Rollback: revert the commit. The old code runs all three jobs on the 5-minute trigger.
+
+### Option 7: re-scoped after checking who calls the health endpoints
+
+The report's §3 assumed that monitors and smoke tests were the main callers of `/api/health`. The code and the logs
+say otherwise:
+
+| Caller | What it calls |
+|---|---|
+| Uptime monitor | `/`, `/fa/app/trade`, `/api/status`, `/api/trade/fee` (not `/api/health`); and GitHub ran it only 5 times in 24 h (BUG-020) |
+| Deploy smoke test | `/api/health` and `/api/status`, a few times per deploy |
+| Status page in the browser | polls `/api/status` every 30 s while open |
+| Most of the 963 `/api/health` requests of the 7 days | QA probe loops, now not allowed against production (§6) |
+
+`/api/health` used 1.0 % of all CPU and `/api/status` 0.8 % (run 50178795933).
+
+- **Change:** `GET /api/health` (liveness, without `?ready`) is answered by the Worker entry without starting Next.js.
+  - The body is the same as the Next.js route's.
+  - The build id and Mainnet switch are written at build time to `.open-next/ozran-build.json`, from the environment
+    Next.js inlines.
+  - HEAD and `?ready=1` (database check) still go to the route.
+  - The smoke test still runs the app through `/api/status`.
+  - Purpose: an external uptime pinger (the BUG-020 fix, if the owner adds one) would cost almost no CPU instead of
+    p50 9 ms on every ping.
+- **Checked:**
+  - unit tests (`tests/unit/edge-fast-health.test.ts`), including field-by-field parity with the real route;
+  - local workerd build (build id `27d920dca049`): the fast answer and the route's `?ready=1` answer report the same
+    build and Mainnet values. The only header differences are Next's `Vary` header and chunked encoding.
+- **Not done:** caching `/api/status`. It already shares its checks for 20 s, and its per-request rate limit (a
+  database write) is a security control; it was left alone.
+- **Expected effect today: small** (about 1 % of CPU). Its value is for an external pinger.
+
+---
+
 ## Status after this report
 
 - **BUG-002: OPEN, reduced.**
