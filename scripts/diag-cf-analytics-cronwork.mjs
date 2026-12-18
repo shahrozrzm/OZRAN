@@ -99,7 +99,7 @@ export async function run({ pageEvents, redact, now, H, HOURS }) {
   console.log("\n-- 5. First scheduled invocation of each trigger after each version appeared (cold unless a fetch already started an isolate on the same machine)");
   const firstSeen = new Map(), firstSched = new Map();
   for (const x of all) { if (!firstSeen.has(x.ver)) firstSeen.set(x.ver, x.t); }
-  for (const x of sched) {
+  for (const x of [...sched].sort((a, b) => a.t - b.t)) {
     const k = `${x.ver} ${x.cron}`;
     if (firstSched.has(k) || x.t === all[0].t) continue;
     firstSched.set(k, x);
