@@ -708,6 +708,23 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
   from Devnet: finalized, no error. Throwaway CI database; executor and leader keys made in the run and discarded.
 - **Status:** FIXED, verified on Devnet.
 
+## BUG-021 — a failed wallet balance read was never retried (P4)
+
+- **Description:** `useTokenBalance` read a wallet balance once. If that read failed (the RPC proxy answers 502 when
+  Devnet does not answer), the balance stayed empty until the page was reloaded or the wallet changed.
+- **User impact:** on a curve the sell presets (25/50/75/100%) and the balance line stayed off or showed "—"; the same
+  hook feeds the swap, pool, lock and curve-create panels. No wrong amount was ever shown.
+- **Security / financial impact:** none. Amounts are still checked by the wallet's simulation and by the program.
+- **Fix (`8e0c1b5`, branch `claude/stable-beta-fixes`, not deployed):** a failed read is tried again after 1, 2 and 4 s
+  (`src/lib/client/read-retry.ts`), at most 3 extra reads per failure. A 429 is not retried again, because the Solana
+  RPC client already retried it. The last balance read for the same wallet and mint stays; only the newest read may set
+  the balance; a balance never shows for another wallet or mint; retries stop on unmount.
+- **Regression tests:** `tests/unit/read-retry.test.ts` (6); `tests/e2e/curves.spec.ts` "a failed wallet balance read is
+  tried again, without a reload (BUG-021)": every balance read in the first 2 s answers 502. **Old hook: failed 12 of 12
+  runs; new hook: passed 12 of 12.** The test curve has migrated, so it checks the balance line, not the presets (off by
+  design on a closed curve).
+- **Status:** FIXED on branch; deploy needs the owner's approval (FINAL_COMPLETION_PLAN F-5).
+
 ## Observations (not defects, no change made)
 
 | ID | Observation |

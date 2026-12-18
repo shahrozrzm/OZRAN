@@ -31,8 +31,8 @@ the Mainnet phase.
 | BUG-008 | P2 | One killed market request could turn into 500s for others | Fixed and deployed. Not seen in production since; checking it there would need a load test, which is forbidden | No. Close on owner acceptance |
 | BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: production failures 9/72 → 3/96 | No. Accept as a known limitation (third-party rate limits) |
 | BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | GitHub-side. The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
-| BUG-021 | P4 | Curve trade panel: a failed balance read is not retried, so the sell presets stay disabled until reload | Known since the 12-17 beta report (no ID then). The code still has no retry (`src/components/trade/use-balance.ts`) | No, but cheap to fix (F-2) |
-| TEST-1 | Test | Firefox: `app.spec.ts:40` "project draft lifecycle" is flaky | Flaky in **11 of the last 14** browser-matrix runs (12-17 → 12-18). Always passes on retry | **Yes, for the "green gate"**: a flaky gate hides real failures (F-1) |
+| BUG-021 | P4 | Curve trade panel: a failed balance read is not retried, so the sell presets stay disabled until reload | Known since the 12-17 beta report (no ID then). The code still has no retry (`src/components/trade/use-balance.ts`) | No, but cheap to fix (F-2). **Fixed on branch, 12-18 (§10)** |
+| TEST-1 | Test | Firefox: `app.spec.ts:40` "project draft lifecycle" is flaky | Flaky in **11 of the last 14** browser-matrix runs (12-17 → 12-18). Always passes on retry | **Yes, for the "green gate"**: a flaky gate hides real failures (F-1). **Cause found, test fixed on branch; 0 flaky in 5 Firefox runs, 12-18 (§10)** |
 
 ### 1.2 Closed with evidence: do not reopen without new evidence
 
@@ -53,7 +53,7 @@ the Mainnet phase.
 
 | ID | What | Fix |
 |---|---|---|
-| C-1 | The site roadmap item "Backups" still says the first scheduled backup has not been seen. It was seen on 12-18 | Update the text in 6 locales (F-3) |
+| C-1 | The site roadmap item "Backups" still says the first scheduled backup has not been seen. It was seen on 12-18 | Update the text in 6 locales (F-3). **Done on branch, 12-18 (§10)** |
 
 ## 2. Severity split
 
@@ -215,3 +215,66 @@ None of it starts without the owner.
 | 12-19 04:41 UTC | Daily check gives the CRON_SPLIT recommendation (F-4) |
 | 12-19 → 12-20 | F-1…F-3 on a branch, with tests; the owner is asked to approve the release deploy |
 | Release deploy + 7 days (earliest about 12-27) | Criteria 1–7 checked; Stable Devnet Beta 1.0 declared, or the failing criterion is named with its evidence |
+
+## 10. Progress (2026-12-18, branch `claude/stable-beta-fixes`, not deployed)
+
+The branch starts from production `ab59d7b`. Nothing is deployed; F-5 needs the owner's approval.
+
+| # | Commit | State | Evidence |
+|---|---|---|---|
+| F-1 TEST-1 | `f8e1496` | Cause found and reproduced; test fixed. Matrix check below | See "F-1 cause" |
+| F-2 BUG-021 | `8e0c1b5` | Fixed with tests | See "F-2" |
+| F-3 C-1 | `4702bd0` | Text updated in 6 locales. The item stays "partial" until 7 scheduled backups in a row | i18n check: 4359 keys, 0 problems |
+
+**F-1 cause.** The test was not slow in Firefox; it expected the wrong state. The sale program
+`9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3` is executable on Devnet. The old test read the program state itself and,
+when that read was falsy, waited for "Sale program is not live yet", the text for a program that is **not** deployed.
+The read is `null` ("unknown") when the server's first RPC check fails and no earlier value is cached, as in a fresh CI
+server. The page never shows that text for a deployed program: it shows "No on-chain sale" when its own read works, or
+"Network status unknown" when it fails. Reproduced locally with a preload that fails the first program
+reads with 429:
+- first two reads fail: old test fails with the CI message; new test passes;
+- every read fails: old test fails; new test passes;
+- normal server: both pass.
+
+The new test accepts each honest state (`true`, `false`, `null` → "No on-chain sale", "Sale program is not live yet",
+"Network status unknown"), and clicks the tab until it is selected, since the tab is in the server HTML before React
+attaches its handler. Locally: 12 of 12 repeats passed (`--repeat-each=12 --workers=4`). **Inferred, not measured:**
+why the first program read fails in CI (a cold connection or a Devnet rate limit).
+
+**F-2.** `useTokenBalance` tries a failed read again after 1, 2 and 4 s: at most 3 extra reads per failure. A 429 is not
+retried again, because the Solana RPC client already retried it. The last balance read for the same wallet and mint
+stays; only the newest read may set the balance; a balance never shows for another wallet or mint; retries stop on
+unmount. Tests:
+- `tests/unit/read-retry.test.ts` (6): first read works; fails twice then works (pauses 1 s, 2 s); gives up after 3 extra
+  reads; a 429 is not retried; stops when no longer wanted.
+- `tests/e2e/curves.spec.ts` "a failed wallet balance read is tried again, without a reload (BUG-021)": every
+  `getBalance` in the first 2 s answers 502, later ones work. The curve page must show "Balance: 1.5 SOL" without a
+  reload, and reading must stop once it works. **Old hook: failed 12 of 12 runs. New hook: passed 12 of 12.**
+- Difference from the acceptance text: the test curve (`9wqhzaEy…`) has migrated, so its sell presets stay off by design
+  whatever the balance. The test checks the balance line, which is read by the same hook that feeds the presets.
+- Why 2 s: with the old hook the page reads the balance at mount and again when the wallet finishes connecting, measured
+  at up to about 1 s apart under parallel load. A 0.7 s window let the old hook pass 2 of 8 runs.
+
+**Local checks on `4702bd0`:** `tsc` clean; lint clean; unit 729 passed / 1 skipped (one earlier full run had 1 failure
+whose name was lost because its output was cut off; it did not come back in 5 further full runs); full e2e, desktop and
+mobile Chromium: **243 passed** (242 + the new test); `npm run build` and `cf:build` OK.
+
+**Browser matrix on the branch (F-1 acceptance: 5 consecutive runs, 0 flaky):**
+
+| Run | ID | Firefox | WebKit |
+|---|---|---|---|
+| 1 | [50308266060](https://github.com/shahrozrzm/OZRAN/actions/runs/50308266060) | 216 passed, 6 skipped, **0 flaky** | 240 passed, 3 skipped, **0 flaky** |
+| 2 | [50310686225](https://github.com/shahrozrzm/OZRAN/actions/runs/50310686225) | 216 passed, 6 skipped, **0 flaky** | 240 passed, 3 skipped, **0 flaky** |
+| 3 | [50312555426](https://github.com/shahrozrzm/OZRAN/actions/runs/50312555426) | 216 passed, 6 skipped, **0 flaky** | 240 passed, 3 skipped, **0 flaky** |
+| 4 | [50314448321](https://github.com/shahrozrzm/OZRAN/actions/runs/50314448321) | **did not run**: the Postgres image pull from public.ecr.aws failed 3 times with "Data limit exceeded" | 240 passed, 3 skipped, **0 flaky** |
+| 5 | [50316549961](https://github.com/shahrozrzm/OZRAN/actions/runs/50316549961) | 216 passed, 6 skipped, **0 flaky** | 240 passed, 3 skipped, **0 flaky** |
+| 6 | [50319272077](https://github.com/shahrozrzm/OZRAN/actions/runs/50319272077) | 216 passed, 6 skipped, **0 flaky** | 240 passed, 3 skipped, **0 flaky** |
+
+- **Firefox: 5 runs with test results, 0 flaky** (before: flaky in 11 of the last 14). **WebKit: 6 of 6, 0 flaky.**
+- Run 4's Firefox job never started its tests (registry limit, an infrastructure failure, first of its kind in the last
+  25 matrix runs), so the 5 Firefox results span 6 runs. Run 6 was added for that reason.
+- The CI reporter names only failed and flaky tests. The counts show the rest: Firefox 214 passed + 1 flaky → 216
+  passed, WebKit 239 → 240, skipped unchanged (6 and 3). So the BUG-021 test ran (it was not skipped) and the draft
+  lifecycle test passed first time, in every run.
+- **F-1 is met on the branch.** It is checked again on production after the release deploy (F-5).
