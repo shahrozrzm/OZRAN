@@ -8,10 +8,11 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { usePrefsOptional } from "@/components/providers/preferences-provider";
-import { hexToRgb, qualitySettings, resolvePalette, speedFactor, type Rgb } from "@/lib/fx-prefs";
+import { coreSettings, hexToRgb, resolvePalette, shouldAnimate, speedFactor, type Rgb } from "@/lib/fx-prefs";
 import { readDeviceEnv, usePrefersReducedMotion, useShader } from "./use-shader";
 
-const FRAG = /* glsl */ `
+// STEPS is set per device (fewer ray-march steps on phones); see coreSettings().
+const FRAG_BODY = /* glsl */ `
 precision mediump float;
 uniform vec2 uRes;
 uniform float uTime;
@@ -48,7 +49,7 @@ void main(){
   vec3 rd = normalize(vec3(p, -1.55));
   float t = 0.0, glowR = 0.0, glowC = 0.0;
   bool hit = false;
-  for (int i = 0; i < 64; i++){
+  for (int i = 0; i < STEPS; i++){
     vec3 pos = ro + rd * t;
     float c = core(pos);
     float r = min(ring1(pos), ring2(pos));
@@ -86,6 +87,12 @@ void main(){
   gl_FragColor = vec4(col * a, a);
 }`;
 
+const FRAGS = new Map<number, string>();
+const fragFor = (steps: number) => {
+  if (!FRAGS.has(steps)) FRAGS.set(steps, `#define STEPS ${steps}\n${FRAG_BODY}`);
+  return FRAGS.get(steps)!;
+};
+
 const UNIFORMS = ["uRes", "uTime", "uPtr", "uC1", "uC2", "uC3", "uDark"] as const;
 
 export function QuantumCore({ className }: { className?: string }) {
@@ -99,7 +106,7 @@ export function QuantumCore({ className }: { className?: string }) {
   const ptr = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
 
   const enabled = prefs.fx && prefs.style !== "minimal";
-  const animate = visible && !reduced && prefs.motion !== "off" && prefs.fxSpeed > 0;
+  const animate = visible && shouldAnimate(prefs, reduced);
 
   useEffect(() => {
     if (!enabled) return;
@@ -127,19 +134,21 @@ export function QuantumCore({ className }: { className?: string }) {
       ptr.current.tx = (e.clientX / window.innerWidth - 0.5) * 2;
       ptr.current.ty = (e.clientY / window.innerHeight - 0.5) * 2;
     };
+    // pointerdown too: on a phone a tap is the only pointer position there is.
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => { io.disconnect(); window.removeEventListener("pointermove", onMove); };
+    window.addEventListener("pointerdown", onMove, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerdown", onMove); };
   }, [enabled]);
 
-  const q = qualitySettings(prefs.fxQuality, env);
+  const q = coreSettings(prefs.fxQuality, env);
   const state = useShader(ref, {
-    frag: FRAG,
+    frag: fragFor(q.steps),
     uniforms: UNIFORMS,
     enabled: enabled && !!colors,
-    // The core is small, so it can afford a sharper canvas than the full-screen background.
-    scale: Math.min(1.5, q.scale * 1.7),
+    scale: q.scale,
     fps: q.fps,
     animate,
+    pauseOnScroll: env.coarse,
     allowSoftware: prefs.fxQuality !== "auto",
     transparent: true,
     draw: (gl, u, dt, size) => {

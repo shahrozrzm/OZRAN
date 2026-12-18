@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_FX, PALETTE_COLORS, clampPercent, hexToRgb, qualitySettings, resolvePalette, sanitizeFx, speedFactor, tiltFor,
+  DEFAULT_FX, PALETTE_COLORS, clampPercent, coreSettings, hexToRgb, qualitySettings, resolvePalette, sanitizeFx, shouldAnimate,
+  speedFactor, tiltFor,
 } from "@/lib/fx-prefs";
+import { frameStep } from "@/components/fx/use-shader";
 import { PREFS_BOOT_SCRIPT } from "@/lib/prefs-boot";
 
 describe("visual-effects preferences", () => {
   it("fills defaults for an empty or missing save", () => {
     expect(sanitizeFx(undefined)).toEqual(DEFAULT_FX);
     expect(sanitizeFx({})).toEqual(DEFAULT_FX);
-    expect(DEFAULT_FX).toMatchObject({ fx: true, fxScene: "aurora", fxPalette: "auto", fxQuality: "auto", tilt3d: true });
+    expect(DEFAULT_FX).toMatchObject({ fx: true, fxScene: "aurora", fxPalette: "auto", fxQuality: "auto", tilt3d: true, fxForceMotion: false });
   });
 
   it("keeps valid values and replaces invalid or hand-edited ones", () => {
-    const ok = { fx: false, fxScene: "grid", fxIntensity: 35, fxSpeed: 0, fxPalette: "sunset", fxPointer: false, tilt3d: false, fxQuality: "low" } as const;
+    const ok = { fx: false, fxScene: "grid", fxIntensity: 35, fxSpeed: 0, fxPalette: "sunset", fxPointer: false, tilt3d: false, fxQuality: "low", fxForceMotion: true } as const;
     expect(sanitizeFx(ok)).toEqual(ok);
-    const bad = sanitizeFx({ fx: "yes", fxScene: "lava", fxIntensity: 900, fxSpeed: -4, fxPalette: "#fff", fxPointer: 1, tilt3d: null, fxQuality: "ultra" });
+    const bad = sanitizeFx({ fx: "yes", fxScene: "lava", fxIntensity: 900, fxSpeed: -4, fxPalette: "#fff", fxPointer: 1, tilt3d: null, fxQuality: "ultra", fxForceMotion: "yes" });
     expect(bad).toEqual({ ...DEFAULT_FX, fxIntensity: 100, fxSpeed: 0 });
   });
 
@@ -70,6 +72,54 @@ describe("render quality", () => {
   it("low saves the most; high is capped so a 3× screen does not draw 9× the pixels", () => {
     expect(qualitySettings("low", desktop)).toEqual({ scale: 0.33, fps: 24 });
     expect(qualitySettings("high", phone)).toEqual({ scale: 1.125, fps: 60 });
+  });
+});
+
+describe("phones: the hero core and when the shaders move", () => {
+  const desktop = { dpr: 2, coarse: false, cores: 8 };
+  const phone = { dpr: 3, coarse: true, cores: 8 };
+  it("on auto, a phone draws the core at the background's resolution with fewer ray-march steps", () => {
+    expect(coreSettings("auto", phone)).toEqual({ scale: 0.4, fps: 30, steps: 40 });
+    expect(coreSettings("auto", desktop)).toEqual({ scale: 0.935, fps: 45, steps: 64 });
+    // A quality picked by hand is respected on phones too.
+    expect(coreSettings("high", phone).steps).toBe(64);
+    expect(coreSettings("low", phone)).toEqual({ scale: 0.561, fps: 24, steps: 64 });
+  });
+  it("the device's reduced-motion flag stops the shaders unless the user chose to keep them moving", () => {
+    const p = { motion: "full", fxSpeed: 50, fxForceMotion: false };
+    expect(shouldAnimate(p, false)).toBe(true);
+    expect(shouldAnimate(p, true)).toBe(false);
+    expect(shouldAnimate({ ...p, fxForceMotion: true }, true)).toBe(true);
+    // The site's own "off" and speed 0 always win.
+    expect(shouldAnimate({ ...p, motion: "off", fxForceMotion: true }, true)).toBe(false);
+    expect(shouldAnimate({ ...p, fxSpeed: 0, fxForceMotion: true }, false)).toBe(false);
+  });
+});
+
+describe("animation clock (frameStep)", () => {
+  const base = { now: 1000, lastDraw: 960, animate: true, fps: 30, force: false, paused: false };
+  it("waits for the frame-rate cap, then advances by the real time since the last frame", () => {
+    expect(frameStep({ ...base, now: 980 })).toEqual({ action: "wait" });
+    expect(frameStep(base)).toEqual({ action: "draw", dt: 0.04 });
+  });
+  it("a forced frame (option change, resize) draws at once without stopping the clock", () => {
+    // Before the fix a forced frame advanced the clock by 0, so frequent forced frames froze the animation.
+    const s = frameStep({ ...base, now: 980, force: true });
+    expect(s).toEqual({ action: "draw", dt: 0.02 });
+    let clock = 0; let last = 0;
+    for (let now = 16; now <= 2000; now += 16) {
+      const r = frameStep({ now, lastDraw: last, animate: true, fps: 30, force: true, paused: false });
+      if (r.action === "draw") { clock += r.dt; last = now; }
+    }
+    expect(clock).toBeGreaterThan(1.9);
+  });
+  it("pauses while the page scrolls, and a still frame never advances", () => {
+    expect(frameStep({ ...base, paused: true })).toEqual({ action: "wait" });
+    expect(frameStep({ ...base, animate: false, paused: true })).toEqual({ action: "draw", dt: 0 });
+    expect(frameStep({ ...base, lastDraw: 0 })).toEqual({ action: "draw", dt: 0 });
+  });
+  it("never jumps more than 0.1 s after a long gap", () => {
+    expect(frameStep({ ...base, now: 60_000 })).toEqual({ action: "draw", dt: 0.1 });
   });
 });
 

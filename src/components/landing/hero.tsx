@@ -162,8 +162,9 @@ export function Hero() {
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 30, rotateX: 8 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1, delay: 0.4, ease: [0.2, 0.8, 0.2, 1] }} style={{ transformPerspective: 1200 }}>
           <div className="relative">
-            {/* Sits behind the live card and spills past its edges; pointer-events none so the card stays usable. */}
-            <QuantumCore className="quantum-core pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[min(175%,860px)] -translate-x-1/2 -translate-y-1/2" />
+            {/* Sits behind the live card and spills past its edges; pointer-events none so the card stays usable.
+                On phones it is kept smaller: the part past the screen edge would still cost GPU time. */}
+            <QuantumCore className="quantum-core pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[125%] sm:w-[min(175%,860px)] -translate-x-1/2 -translate-y-1/2" />
             <Tilt><LivePreview /></Tilt>
           </div>
         </motion.div>

@@ -345,7 +345,8 @@ function EffectsCard() {
     : !p.fx ? null
     : fxState === "software" ? t("software")
     : fxState === "unsupported" || fxState === "lost" ? t("unsupported")
-    : p.motion === "off" || osReduced ? t("motionOff")
+    : p.motion === "off" ? t("motionOff")
+    : osReduced && !p.fxForceMotion ? t("deviceReduced")
     : null;
   return (
     <Card data-testid="fx-card">
@@ -386,6 +387,12 @@ function EffectsCard() {
         <Row title={t("tilt")} hint={t("tiltHint")}>
           <Switch checked={p.tilt3d} onCheckedChange={(v) => p.setPref("tilt3d", v)} aria-label={t("tilt")} data-testid="fx-tilt" />
         </Row>
+        {/* Only on a device that asks for reduced motion: there the device setting wins unless this is turned on. */}
+        {osReduced && (
+          <Row title={t("forceMotion")} hint={t("forceMotionHint")}>
+            <Switch checked={p.fxForceMotion} disabled={off} onCheckedChange={(v) => p.setPref("fxForceMotion", v)} aria-label={t("forceMotion")} data-testid="fx-force-motion" />
+          </Row>
+        )}
         <Row title={t("quality")} hint={t("qualityHint")}>
           <Segmented label={t("quality")} value={p.fxQuality} onChange={(v) => p.setPref("fxQuality", v)} testid="fx-quality"
             options={FX_QUALITIES.map((v) => ({ v, label: t(`qualities.${v}`) }))} />

@@ -31,10 +31,16 @@ export type FxPrefs = {
   tilt3d: boolean;
   /** auto picks resolution and frame rate for the device; low saves battery; high is sharpest. */
   fxQuality: FxQuality;
+  /**
+   * Keep the background and the hero core moving even when the device asks for reduced motion. Off by default, so
+   * the device setting wins unless the user turns this on by hand (Settings shows it only on such a device).
+   */
+  fxForceMotion: boolean;
 };
 
 export const DEFAULT_FX: FxPrefs = {
   fx: true, fxScene: "aurora", fxIntensity: 70, fxSpeed: 50, fxPalette: "auto", fxPointer: true, tilt3d: true, fxQuality: "auto",
+  fxForceMotion: false,
 };
 
 const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T =>
@@ -59,6 +65,7 @@ export function sanitizeFx(saved: Partial<Record<keyof FxPrefs, unknown>> | null
     fxPointer: typeof s.fxPointer === "boolean" ? s.fxPointer : DEFAULT_FX.fxPointer,
     tilt3d: typeof s.tilt3d === "boolean" ? s.tilt3d : DEFAULT_FX.tilt3d,
     fxQuality: pick(s.fxQuality, FX_QUALITIES, DEFAULT_FX.fxQuality),
+    fxForceMotion: typeof s.fxForceMotion === "boolean" ? s.fxForceMotion : DEFAULT_FX.fxForceMotion,
   };
 }
 
@@ -101,6 +108,22 @@ export function qualitySettings(q: FxQuality, env: { dpr: number; coarse: boolea
   // auto: phones and small machines get a lighter setting.
   const weak = env.coarse || env.cores <= 4;
   return weak ? { scale: 0.4, fps: 30 } : { scale: 0.55, fps: 45 };
+}
+
+/**
+ * Render settings for the hero's ray-marched core, the most expensive shader. On a desktop it is small next to the
+ * screen, so it gets a sharper canvas than the background. On a phone it spills past the screen edges and the GPU is
+ * weak, so it uses the background's resolution and fewer ray-march steps.
+ */
+export function coreSettings(q: FxQuality, env: { dpr: number; coarse: boolean; cores: number }): { scale: number; fps: number; steps: number } {
+  const base = qualitySettings(q, env);
+  if (q === "auto" && env.coarse) return { scale: base.scale, fps: base.fps, steps: 40 };
+  return { scale: Math.min(1.5, base.scale * 1.7), fps: base.fps, steps: 64 };
+}
+
+/** Whether the shaders animate: the site's motion setting, the device's reduced-motion flag (unless overridden), speed. */
+export function shouldAnimate(p: { motion: string; fxSpeed: number; fxForceMotion: boolean }, osReduced: boolean): boolean {
+  return p.motion !== "off" && p.fxSpeed > 0 && (!osReduced || p.fxForceMotion);
 }
 
 /** Time multiplier for the shaders: 50 is normal speed, 0 is still, 100 is double. */

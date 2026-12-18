@@ -5,13 +5,14 @@
  *
  * It is decoration only: aria-hidden, no pointer events, not printed, and drawn behind the page content
  * (z-index -1 under the body's own background colour, which the canvas paints itself). With animations off, the OS
- * reduced-motion flag, or speed 0 it draws a single still frame. On machines without a GPU it draws nothing and the
+ * reduced-motion flag (unless the user turned on "keep moving" in Settings), or speed 0 it draws a single still frame.
+ * On phones it pauses while the page scrolls. On machines without a GPU it draws nothing and the
  * style's CSS backdrop shows instead (see use-shader.ts).
  */
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { usePrefsOptional } from "@/components/providers/preferences-provider";
-import { hexToRgb, qualitySettings, resolvePalette, speedFactor, FX_SCENES, type Rgb } from "@/lib/fx-prefs";
+import { hexToRgb, qualitySettings, resolvePalette, shouldAnimate, speedFactor, FX_SCENES, type Rgb } from "@/lib/fx-prefs";
 import { readDeviceEnv, usePrefersReducedMotion, useShader } from "./use-shader";
 
 const FRAG = /* glsl */ `
@@ -118,7 +119,11 @@ void main(){
   vec2 uv = gl_FragCoord.xy / uRes;
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
   vec2 ptr = (uPtr - 0.5) * vec2(uRes.x / uRes.y, 1.0);
-  vec3 neon = uScene < 0.5 ? aurora(p, ptr) : (uScene < 1.5 ? grid(p, ptr) : particles(p, ptr));
+  // On a tall phone screen the aurora would only show a sliver of each wave (flat bands that barely seem to move), so
+  // it is squeezed sideways to show about as much of the waves as a landscape screen does.
+  float sx = clamp(1.2 * uRes.y / uRes.x, 1.0, 2.6);
+  vec2 s = vec2(sx, 1.0);
+  vec3 neon = uScene < 0.5 ? aurora(p * s, ptr * s) : (uScene < 1.5 ? grid(p, ptr) : particles(p, ptr));
   float vig = smoothstep(1.25, 0.25, length((uv - 0.5) * vec2(1.1, 1.3)));
   neon *= uInt * vig;
   vec3 glow = 1.0 - exp(-neon * 1.15);
@@ -162,7 +167,7 @@ export default function NeonField() {
   // Inside the app, text and tables sit right on top of the field, so it runs dimmer there than on the landing pages.
   const inApp = /\/app(\/|$)/.test(usePathname() ?? "");
   const enabled = prefs.fx && prefs.style !== "minimal";
-  const animate = !reduced && prefs.motion !== "off" && prefs.fxSpeed > 0;
+  const animate = shouldAnimate(prefs, reduced);
   const pointerOn = prefs.fxPointer && animate && prefs.motion === "full";
 
   // Re-read colours when the theme, style or accent changes (they live in CSS variables).
@@ -181,8 +186,10 @@ export default function NeonField() {
       ptr.current.tx = e.clientX / window.innerWidth;
       ptr.current.ty = 1 - e.clientY / window.innerHeight;
     };
+    // pointerdown too: on a phone a tap is the only pointer position there is.
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("pointerdown", onMove, { passive: true });
+    return () => { window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerdown", onMove); };
   }, [enabled, pointerOn]);
 
   const q = qualitySettings(prefs.fxQuality, env);
@@ -194,6 +201,7 @@ export default function NeonField() {
     fps: q.fps,
     animate,
     allowSoftware: prefs.fxQuality !== "auto",
+    pauseOnScroll: env.coarse,
     draw: (gl, u, dt, size) => {
       const l = look!;
       clock.current += dt * speedFactor(prefs.fxSpeed) * 0.6;

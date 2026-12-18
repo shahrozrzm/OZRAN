@@ -8,6 +8,8 @@
  *  - Software rendering (no GPU, e.g. a remote desktop or a CI browser) is refused unless `allowSoftware` is set, so a
  *    machine without a graphics card never spends its CPU on decoration.
  *  - If the GPU drops the context, drawing stops and the state says so; the page keeps its CSS background.
+ *  - With `pauseOnScroll` (phones), nothing is drawn while the page is being scrolled, so the GPU can spend that time
+ *    on the scroll itself; the animation carries on where it stopped once the page is still.
  * Nothing here talks to the network or the server.
  */
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
@@ -30,9 +32,41 @@ export type ShaderOptions = {
   allowSoftware: boolean;
   /** Transparent canvas (composited over the page) instead of an opaque one. */
   transparent?: boolean;
+  /** Skip drawing while the page scrolls (see scrollingUntil). */
+  pauseOnScroll?: boolean;
   /** Called before every draw: set uniforms here. `dt` is seconds since the last frame (0 for a still frame). */
   draw: (gl: WebGLRenderingContext, u: Uniforms, dt: number, size: { w: number; h: number }) => void;
 };
+
+/**
+ * What one animation frame should do, as a pure function so it can be tested:
+ *  - "wait": too soon for the frame-rate cap, or the page is scrolling and this canvas pauses meanwhile;
+ *  - "draw" with `dt`, the seconds to advance the animation clock (0 for a still frame).
+ * A forced frame (an option changed, the canvas resized) draws at once but keeps the clock running: before this, a
+ * forced frame advanced the clock by 0, so anything that forced frames often could make the animation stand still.
+ * After a pause, the clock resumes from where it stopped instead of jumping ahead.
+ */
+export function frameStep(s: { now: number; lastDraw: number; animate: boolean; fps: number; force: boolean; paused: boolean }):
+  { action: "wait" } | { action: "draw"; dt: number } {
+  if (s.animate && s.paused && !s.force) return { action: "wait" };
+  if (s.animate && s.lastDraw && !s.force && s.now - s.lastDraw < 1000 / s.fps - 2) return { action: "wait" };
+  const dt = s.animate && s.lastDraw ? Math.min(0.1, Math.max(0, s.now - s.lastDraw) / 1000) : 0;
+  return { action: "draw", dt };
+}
+
+/**
+ * Page-wide scroll tracker shared by every canvas: `scrollingUntil()` is the time (performance.now) until which the
+ * page counts as scrolling. Listening in the capture phase also catches scrolling inside panels.
+ */
+let scrollEnd = 0;
+let scrollListening = false;
+export function scrollingUntil(): number {
+  if (!scrollListening && typeof window !== "undefined") {
+    scrollListening = true;
+    window.addEventListener("scroll", () => { scrollEnd = performance.now() + 220; }, { passive: true, capture: true });
+  }
+  return scrollEnd;
+}
 
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
@@ -138,6 +172,7 @@ export function useShader(canvasRef: RefObject<HTMLCanvasElement | null>, opts: 
 
     let raf = 0;
     let lastDraw = 0;
+    let force = true;
     let disposed = false;
     const size = { w: 0, h: 0 };
     const resize = () => {
@@ -154,18 +189,26 @@ export function useShader(canvasRef: RefObject<HTMLCanvasElement | null>, opts: 
       raf = 0;
       if (disposed || gl!.isContextLost()) return;
       const o = optsRef.current;
-      if (o.animate && lastDraw && now - lastDraw < 1000 / o.fps - 2) { schedule(); return; }
-      const dt = o.animate && lastDraw ? Math.min(0.1, (now - lastDraw) / 1000) : 0;
+      const paused = !!o.pauseOnScroll && now < scrollingUntil();
+      const step = frameStep({ now, lastDraw, animate: o.animate, fps: o.fps, force, paused });
+      if (step.action === "wait") {
+        // While paused, hold the clock still so it resumes where it stopped.
+        if (paused && lastDraw) lastDraw = now;
+        schedule();
+        return;
+      }
+      force = false;
       lastDraw = o.animate ? now : 0;
       resize();
-      o.draw(gl!, u, dt, size);
+      o.draw(gl!, u, step.dt, size);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
       if (o.animate && !document.hidden) schedule();
     };
     const schedule = () => { if (!raf && !disposed) raf = requestAnimationFrame(frame); };
-    kick.current = () => { lastDraw = 0; schedule(); };
+    kick.current = () => { force = true; schedule(); };
 
-    const onVisibility = () => { if (!document.hidden) kick.current(); };
+    // Back from a hidden tab: restart the clock rather than jumping by the time away.
+    const onVisibility = () => { if (!document.hidden) { lastDraw = 0; kick.current(); } };
     const onLost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; setReady(false); setFailure("lost"); };
     const onRestored = () => { setFailure(null); setGeneration((g) => g + 1); };
     const ro = new ResizeObserver(() => kick.current());

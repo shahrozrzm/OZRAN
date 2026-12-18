@@ -45,6 +45,44 @@ Added 2026-12-18 on branch `claude/ui-neon-overhaul`. Not deployed until the own
 The field publishes its state on `<html data-fx-state>` and on the canvas (`data-state`): `running`,
 `static`, `software`, `unsupported`, `lost` or `idle`.
 
+## Phones (fix after the owner's report, 2026-12-18)
+
+The owner reported that on a phone the site lagged a little and the animations did not move.
+
+What was measured (emulated Pixel 7, CPU slowed 4x, software WebGL; noisy, directional only):
+- Removing the hero core raised scrolling from about 18 to about 26 frames a second with the effects on: the
+  ray-marched core was the largest cost.
+- Removing the frosted glass (backdrop blur on every card) cut janky scroll frames from about 60 to about 18 with
+  the effects off: each blurred panel has to re-blur whenever the moving background under it changes, and while
+  the page scrolls.
+- The fixed body backdrop (`background-attachment: fixed`, which makes Android Chrome scroll on the main thread),
+  the headline shimmer and the rotating ring around the live card each added a little. The hero's hexagon lattice
+  made no measurable difference.
+- The background itself did move on the emulated phone before the fix (about 39 % of pixels changed in 1.5 s), so a
+  still background on a real phone most likely means the device asks for reduced motion, the browser has only
+  software WebGL or none, or the phone is too slow. Settings → Appearance → Visual effects says which.
+
+What changed (touch screens only: `(hover: none), (pointer: coarse)`, or `coarse` in readDeviceEnv):
+- Panels, bars and menus are solid instead of blurred; surfaces and the top and bottom bars are a little more
+  opaque so text stays readable and content scrolling underneath barely shows through.
+- The body backdrop scrolls normally; the headline shimmer and the ring animation stop (static colours stay).
+- The hero core uses the background's resolution (0.4 of CSS pixels instead of 0.68) and 40 ray-march steps
+  instead of 64, and its box is 125 % of the card instead of 175 % (the part past the screen edge still cost GPU
+  time).
+- Both canvases pause while the page scrolls and carry on where they stopped once it is still.
+- A tap moves the background's light and turns the core (pointerdown as well as pointermove).
+- On a tall screen the aurora is squeezed sideways so it shows real waves instead of almost flat bands.
+- Fix for every device: a forced redraw (an option change, a resize) used to advance the animation clock by 0, so
+  anything that forced redraws often could freeze the animation. The clock now keeps running (`frameStep` in
+  use-shader.ts).
+- New, opt-in: "Keep moving" (`fxForceMotion`, off by default), shown in Settings only on a device that asks for
+  reduced motion. When on, the background and the core move anyway; the site's own motion "off" and speed 0 still
+  stop them.
+
+Result on the same emulated phone with the effects on (two runs each, live site before vs local build after):
+idle 17–18 → about 26 frames a second, janky idle frames 22–25 → 5–6; janky frames during a scroll 126–184 → 92–94.
+Without the effects the difference was within the noise. Not measured on a real phone.
+
 ## Tests
 
 - `tests/unit/fx-prefs.test.ts`: preference sanitising, palettes, quality levels, tilt angles, and the real
@@ -55,6 +93,12 @@ The field publishes its state on `<html data-fx-state>` and on the canvas (`data
   "auto" refuses a software renderer, and switching to Low turns it on and back to Auto pauses it on the same page
   (this caught a real bug: a canvas keeps the WebGL settings of its first context, so the canvas is now recreated
   when the quality mode changes); 3D tilt on and off.
+- Phones (same spec): panels solid, backdrop not fixed, shimmer and ring still on a touch screen while desktops keep
+  the glass; the background pauses while a phone scrolls and carries on after (checked by counting WebGL draws; the
+  test fails with the pause switched off: 24 draws instead of at most 3); "Keep moving" appears only on a
+  reduced-motion device and makes the background move; unit tests for frameStep (the clock keeps running through
+  forced redraws), coreSettings and shouldAnimate. Results: unit 721 passed; full e2e 239/239; the spec 52/52 in a
+  stress run (4 repeats, 4 workers).
 - Results on 2026-12-18 (local dev server, Chromium): the new spec 108/108 in two stress runs (6 repeats, 4
   workers); the full e2e suite (desktop + mobile) 235/235; unit 715 passed. An earlier intermittent failure of the
   tilt test was a test race (mouse moved before the page was interactive, so no later pointer event arrived); the
@@ -71,6 +115,9 @@ The field publishes its state on `<html data-fx-state>` and on the canvas (`data
 
 ## Limits (honest)
 
+- The phone fixes were measured only on an emulated phone with software WebGL; the cause on the owner's phone is
+  not known yet (the Settings note on that phone will say whether it asks for reduced motion or has no GPU path).
+- "Keep moving" overrides the device's reduced-motion request only when the user turns it on by hand.
 - Drawing was seen only in headless Chromium with a software WebGL renderer (SwiftShader). WebKit ran the
   drawing tests in CI (no pictures); headless Firefox in CI had no WebGL, so the moving background has not been
   seen in Firefox. Not yet seen on a real GPU, a real phone or real Safari; frame cost on a real GPU was not

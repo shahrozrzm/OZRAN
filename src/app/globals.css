@@ -748,3 +748,23 @@ html:is([data-fx-state="running"], [data-fx-state="static"]) body::after { displ
 .quantum-core { opacity: 0; transition: opacity 1.2s ease; }
 .quantum-core:is([data-state="running"], [data-state="static"]) { opacity: 1; }
 @media print { .neon-field, .quantum-core { display: none !important; } }
+
+/* Phones and tablets (no hover, coarse pointer). Measured on an emulated phone with the CPU slowed 4x: frosted glass
+   on every card is the second-largest cost after the hero core, because each blurred panel has to re-blur whenever
+   the moving background under it changes, and while the page scrolls. So on touch screens:
+   - panels are solid instead of blurred (a touch more opaque so text stays as readable);
+   - the body backdrop is not background-attachment: fixed (which makes Android Chrome repaint on the main thread
+     during every scroll);
+   - the shimmering headline and the rotating ring around the live card stop repainting every frame.
+   The moving neon field and the 3D core keep animating; they pause only while the page scrolls (use-shader.ts). */
+@media (hover: none), (pointer: coarse) {
+  html[data-style="quantum"] :is(.card, .glass, .dialog-content, [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *, aside, header, nav, .btn-secondary, .btn-outline, [class*="backdrop-blur"]) {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  /* Without blur, text scrolling under the top and bottom bars would show through, so glass is nearly opaque. */
+  html[data-style="quantum"] { --surface: rgb(255 255 255 / 0.93); --glass: rgb(255 255 255 / 0.95); --bg-elevated: rgb(255 255 255 / 0.95); }
+  html.dark[data-style="quantum"] { --surface: rgb(10 13 32 / 0.9); --glass: rgb(8 10 26 / 0.95); --bg-elevated: rgb(9 11 28 / 0.95); }
+  body { background-attachment: scroll !important; }
+  html[data-style="quantum"] .text-metal { animation: none !important; }
+  html[data-style="quantum"] .glow-ring::after { animation: none !important; }
+}

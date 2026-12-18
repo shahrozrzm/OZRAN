@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { devices, expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 
 /**
  * Quantum style, the neon background and its settings, and the 3D card tilt.
@@ -35,6 +35,34 @@ async function hoverUntil(page: Page, target: Locator, check: () => Promise<void
   }).toPass({ timeout: 30_000 });
 }
 const hasWebGL = (page: Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
+/** A phone (Pixel 7: touch, no hover) in its own context, with saved preferences and a WebGL draw counter. */
+async function phonePage(browser: Browser, baseURL: string | undefined, p: Record<string, unknown>, reducedMotion: "reduce" | "no-preference") {
+  const ctx = await browser.newContext({ ...devices["Pixel 7"], baseURL, reducedMotion });
+  await ctx.addInitScript(countDraws);
+  await ctx.addInitScript((v) => localStorage.setItem("ozran.prefs", JSON.stringify(v)), p);
+  return { ctx, page: await ctx.newPage() };
+}
+/** Counts every WebGL draw on the page in window.__draws (both canvases draw exactly once per frame). */
+function countDraws() {
+  const w = window as unknown as { __draws: number };
+  w.__draws = 0;
+  const orig = WebGLRenderingContext.prototype.drawArrays;
+  WebGLRenderingContext.prototype.drawArrays = function (...a: Parameters<typeof orig>) { w.__draws++; return orig.apply(this, a); };
+}
+const draws = (page: Page) => page.evaluate(() => (window as unknown as { __draws: number }).__draws);
+/** Draws during `ms` while the page is either still or being scrolled up and down every 30 ms. */
+async function drawsDuring(page: Page, ms: number, scrolling: boolean) {
+  const before = await draws(page);
+  await page.evaluate(async ([ms, scrolling]) => {
+    const end = performance.now() + (ms as number);
+    let dir = 1;
+    while (performance.now() < end) {
+      if (scrolling) { window.scrollBy(0, 60 * dir); dir = -dir; }
+      await new Promise((r) => setTimeout(r, 30));
+    }
+  }, [ms, scrolling] as const);
+  return (await draws(page)) - before;
+}
 
 test.describe("Quantum style and neon background", () => {
   test("is the default: quantum style, effects on, a decorative canvas behind the page", async ({ page }) => {
@@ -188,6 +216,81 @@ test.describe("Quantum style and neon background", () => {
       const again = page.locator("main a.card").first();
       await hoverUntil(page, again, () => expect(again).toHaveAttribute("data-lit", "", { timeout: 500 }));
       await expect(again).not.toHaveAttribute("data-tilt", "");
+    });
+  });
+
+  // Phones: the owner saw lag and still animations on a phone (2026-12-18). Measured on an emulated phone, frosted
+  // glass over the moving background and the hero core were the largest costs; these tests pin the fixes.
+  test.describe("on a phone", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("panels are solid, the backdrop is not fixed, the headline and ring stop repainting; desktops keep the glass", async ({ page, browser, browserName, baseURL }) => {
+      test.skip(browserName !== "chromium", "touch-screen media queries are emulated in Chromium here");
+      const styles = (p: Page) => p.evaluate(() => {
+        const card = document.querySelector("main .card")!;
+        const metal = document.querySelector(".text-metal");
+        const ring = document.querySelector(".glow-ring");
+        return {
+          blur: getComputedStyle(card).backdropFilter,
+          attach: getComputedStyle(document.body).backgroundAttachment,
+          shimmer: metal ? getComputedStyle(metal).animationName : "none",
+          ring: ring ? getComputedStyle(ring, "::after").animationName : "none",
+        };
+      });
+      const { ctx, page: phone } = await phonePage(browser, baseURL, {}, "no-preference");
+      await phone.goto("/");
+      await expect(phone.locator("main .card").first()).toBeVisible();
+      const st = await styles(phone);
+      expect(st).toMatchObject({ blur: "none", shimmer: "none", ring: "none" });
+      expect(st.attach).not.toContain("fixed");
+      await ctx.close();
+
+      await page.goto("/");
+      await expect(page.locator("main .card").first()).toBeVisible();
+      expect((await styles(page)).blur).toContain("blur");
+    });
+
+    test("the background pauses while the page scrolls and carries on afterwards (desktops keep drawing)", async ({ page, browser, browserName, baseURL }) => {
+      test.skip(browserName !== "chromium", "touch-screen emulation is Chromium-only here");
+      const { ctx, page: phone } = await phonePage(browser, baseURL, { fxQuality: "low" }, "no-preference");
+      await phone.goto("/faq");
+      test.skip(!(await hasWebGL(phone)), "this browser has no WebGL at all");
+      await expect(field(phone)).toHaveAttribute("data-state", "running");
+      expect(await drawsDuring(phone, 1000, false)).toBeGreaterThan(5);
+      expect(await drawsDuring(phone, 1200, true)).toBeLessThanOrEqual(3);
+      await phone.waitForTimeout(400);
+      expect(await drawsDuring(phone, 1000, false)).toBeGreaterThan(5);
+      await ctx.close();
+
+      await page.addInitScript(countDraws);
+      await prefs(page, { fxQuality: "low" });
+      await page.setViewportSize({ width: 1280, height: 600 });
+      await page.goto("/faq");
+      await expect(field(page)).toHaveAttribute("data-state", "running");
+      expect(await drawsDuring(page, 1200, true)).toBeGreaterThan(5);
+    });
+  });
+
+  test("a device that asks for reduced motion: still by default, and \"keep moving\" in Settings makes it move", async ({ page }) => {
+    // The default test setup is a reduced-motion device.
+    await prefs(page, { fxQuality: "low" });
+    await page.goto("/app/settings?tab=appearance");
+    test.skip(!(await hasWebGL(page)), "this browser has no WebGL at all");
+    await expect(field(page)).toHaveAttribute("data-state", "static");
+    await expect(page.getByTestId("fx-note")).toBeVisible();
+    await expect(page.getByTestId("fx-force-motion")).toHaveAttribute("aria-checked", "false");
+    await clickUntil(page, "fx-force-motion", () => expect(field(page)).toHaveAttribute("data-state", "running", { timeout: 3000 }));
+    await expect(page.getByTestId("fx-note")).toHaveCount(0);
+    await page.reload();
+    await expect(field(page)).toHaveAttribute("data-state", "running");
+  });
+
+  test.describe("the \"keep moving\" switch", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("is not shown on a device that does not ask for reduced motion", async ({ page }) => {
+      await page.goto("/app/settings?tab=appearance");
+      await expect(page.getByTestId("fx-card")).toBeVisible();
+      await expect(page.getByTestId("fx-tilt")).toBeVisible();
+      await expect(page.getByTestId("fx-force-motion")).toHaveCount(0);
     });
   });
 });
