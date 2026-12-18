@@ -98,7 +98,10 @@ Without the effects the difference was within the noise. Not measured on a real 
   test fails with the pause switched off: 24 draws instead of at most 3); "Keep moving" appears only on a
   reduced-motion device and makes the background move; unit tests for frameStep (the clock keeps running through
   forced redraws), coreSettings and shouldAnimate. Results: unit 721 passed; full e2e 239/239; the spec 52/52 in a
-  stress run (4 repeats, 4 workers).
+  stress run (4 repeats, 4 workers). Browser matrix on the branch (run 50263612005, commit 24b2ea2): Firefox 211
+  passed, 6 skipped (the two phone tests are Chromium-only; Firefox on the runner has no WebGL), 1 flaky that passed
+  on retry (`app.spec.ts` project draft: a launchpad tab click, not part of this change); WebKit 236 passed,
+  3 skipped (the two phone tests and the old software-renderer test).
 - Results on 2026-12-18 (local dev server, Chromium): the new spec 108/108 in two stress runs (6 repeats, 4
   workers); the full e2e suite (desktop + mobile) 235/235; unit 715 passed. An earlier intermittent failure of the
   tilt test was a test race (mouse moved before the page was interactive, so no later pointer event arrived); the
