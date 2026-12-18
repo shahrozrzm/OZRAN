@@ -1,4 +1,4 @@
-# BUG-002 final report — error 1102 (Workers CPU limit), 2026-12-17
+# BUG-002 final report — error 1102 (Workers CPU limit), 2026-12-17 (final measurement 2026-12-18, §8)
 
 Production at the time of writing: build `27d920dca049`, Cloudflare version `b6d9feb5`, Workers **Free** plan, Solana
 Devnet only, Mainnet disabled.
@@ -540,19 +540,174 @@ say otherwise:
 
 ---
 
+## 8. Final stabilization: start-up CPU vs job work, measured (2026-12-18, 21:45–22:05 UTC)
+
+Scope: BUG-002 only.
+- Production: build `4b7be67787d7`, Cloudflare version `ea9fa59a`, Workers **Free** plan, Devnet only, Mainnet off.
+- Nothing changed in production: no deploy, no plan change, no purchase, no database write, no change to keys or settings.
+- Every number below comes from read-only Workers Logs and GraphQL queries.
+
+**Runs.** All use `production-analytics.yml` on `claude/stability-validation`:
+
+| Run | Mode | Window |
+|---|---|---|
+| [50394988569](https://github.com/shahrozrzm/OZRAN/actions/runs/50394988569) | `cron` | 24 h |
+| [50395267445](https://github.com/shahrozrzm/OZRAN/actions/runs/50395267445) | `full` | 24 h |
+| [50395988031](https://github.com/shahrozrzm/OZRAN/actions/runs/50395988031) | `cronwork` (new) | 24 h |
+| [50396389040](https://github.com/shahrozrzm/OZRAN/actions/runs/50396389040) | `timeline` (new) | 168 h |
+| [50397040857](https://github.com/shahrozrzm/OZRAN/actions/runs/50397040857) | `cronwork`, rerun after a sort fix in its section 5 | 24 h |
+
+**The two new modes** (commits cb2e9b2 and 59dcf8e, read-only, aggregates only):
+- `cronwork` separates start-up CPU from the jobs' own work.
+- `timeline` lists kills per hour and per Worker version.
+
+### 8.1 Kills now
+
+- **Workers Logs, 12-17 21:48 → 12-18 21:47 UTC:**
+  - 6,272 invocations, **1 killed** (0.016 %).
+  - The killed run was the 5-minute run at 12-17 22:15. At that time the three jobs still shared one invocation (before the split). It stopped at 187 ms of CPU and 2,693 ms of wall time.
+  - Fetch: 4,128 invocations, **0 killed**.
+    - Real browsers: 2,661, 0 killed.
+    - Test tools: 1,391, 0 killed.
+- **Over the limit but not killed:**
+  - 98.9 % of successful scheduled invocations and 53.1 % of successful fetch invocations used more than 10 ms.
+  - Busy minutes in the window, all without a kill:
+    - 7 minutes with more than 150 fetch requests (1,811 requests, 0 killed);
+    - 2 minutes with 10–30 s of CPU (529 invocations, 0 killed).
+- **Per hour, last 168 h (GraphQL):**
+  - The last hour with a kill is 12-17 22h (1 kill).
+  - On 12-18, every hour had 0 kills.
+- **When the kills happened:**
+  - Before 8e0ca93: idle hours on 12-16 (cron traffic only, about 72 invocations an hour), 0–25 % killed.
+  - Test-load hours:
+    - 12-16 22h and 23h: 172 and 208 kills;
+    - 12-17 03h and 04h: 74 and 651;
+    - 12-17 08h and 09h (steps 3+4 measurement): 131 and 30;
+    - 12-17 12h and 13h: 15 and 2.
+  - Since 12-17 14h: 1 kill in 32 hours.
+- **The split** (on since 12-18 05:02 UTC): 0 kills in the 603 job runs of the three 5-minute-family triggers in the window.
+
+### 8.2 Start-up CPU and job work, separated
+
+**Method.** Workers Logs do not say whether an invocation ran in a new isolate. Two read-only signals stand in for that:
+1. **Same result, same work.** Each job logs its response, and `cronwork` groups runs by that response. Non-zero numbers are replaced, zeros are kept, so "did nothing" stays distinct from "did work". If runs with the same result still split into two CPU groups, the gap is not the job's work.
+2. **Known cold starts.** A new Worker version always starts in new isolates, so the first invocations after each deploy are cold.
+
+**Signal 1 — runs with the same result, last 24 h (ok runs, split at 150 ms):**
+
+| Trigger, job | Runs with this result | Result in every run | Under 150 ms: runs, p50 | 150 ms or more: runs, p50 |
+|---|---|---|---|---|
+| every minute: copy-automation + webhooks | 1,439 of 1,440 | 0 automations; 0 webhooks due | 1,154, **24 ms** | 285, **375 ms** |
+| `*/5`: price-alerts (split runs) | 202 | 0 alerts checked, 0 fired | 64, **14 ms** | 138, **265 ms** |
+| minutes 1,6,…: monitor | 202 | the same checks, all ok | 75, **37 ms** | 127, **382 ms** |
+| minutes 2,7,…: curves | 202 | 0 trades synced, no migrations | 55, **45 ms** | 147, **402 ms** |
+
+The every-minute histogram has a clear gap: 1,148 runs under 75 ms, 10 runs between 75 and 250 ms, and 282 runs at 250 ms or more.
+
+**Signal 2 — known cold starts (9 deploys in the window):**
+- **First fetch of a new version on the fast path** (`/api/health`, which does not load Next.js): 1–2 ms, on the 8 versions that have the fast path. Loading the Worker's code (global scope) is therefore **not** counted in an invocation's CPU. Wrangler reports that load as start-up time at upload (16–66 ms).
+- **First run of each job trigger after each deploy:** 32 of 34 runs cost **215–948 ms**. The other 2 were empty slot runs (0 ms) while the split was off. The same jobs cost 14–45 ms (p50) when warm.
+- **First `/api/status` of a new version** (first request into Next.js): 258–602 ms.
+
+**What this shows:**
+- **The high group is a start-up cost.** It is the first use of the app inside an isolate: the OpenNext/Next.js runtime, the route's code and the Prisma client. It is paid once per isolate, and per route the first time an isolate serves it.
+- **The jobs' own work is small:** 14–45 ms (p50, warm), all of it doing nothing in this window.
+- **How often a job meets a cold isolate:** the every-minute trigger 20 % of runs; the 5-minute-family triggers 61–72 %.
+- **Share of each trigger's CPU spent in cold runs:** every minute 79 %, `*/5` 97 %, monitor 95 %, curves 96 %.
+- **Across all traffic:** invocations above 100 ms are 19.7 % of all invocations and use **82.6 % of all CPU**.
+- **Scheduled jobs use 70 % of all Worker CPU:** 364,000 of 522,000 ms a day.
+- **This replaces the inference in §7:** the claim that "most of each run's CPU is that start-up cost" is now measured.
+
+### 8.3 Cause: code, scheduled jobs or plan?
+
+**Confirmed root cause.** Error 1102 happens when an isolate keeps going over the Free plan's 10 ms CPU limit. Cloudflare tolerates "infrequent" overruns per isolate and stops invocations once overruns are consistent (§1.1). This app goes over the limit on almost every dynamic invocation:
+- a cold start costs 215–950 ms;
+- warm work costs 8–45 ms.
+
+So whether a request is killed depends on how steadily an isolate runs over. Until now that happened through:
+1. the every-minute job, which cost about 150 ms in every run until 8e0ca93;
+2. sustained traffic from one test client.
+
+| Candidate | Finding |
+|---|---|
+| **Cloudflare plan limit** (external) | The deciding constraint. The app's warm floor and its cold start are both above 10 ms. The tolerance is undocumented. |
+| **Application code** | One real defect contributed and is fixed: a Prisma client built per request (8e0ca93) put the every-minute job at about 150 ms in every run, and 0–25 % of invocations in idle hours were killed on 12-16. The rest is the structural cost of Next.js plus Prisma on Workers, not a defect in a particular line. |
+| **Scheduled jobs** | The steadiest CPU user (70 %), but 79–97 % of their CPU is start-up, not job work. 0 kills of the every-minute job in the window, and 0 kills since the split. |
+| **Test load** | Since 12-16 23h, every user-request kill came in hours of sustained test traffic (§1.2 g). No such load has run since 12-17 13h, under the rule against load tests on production. |
+
+### 8.4 Smallest safe fix: decision and evidence
+
+**No application code change.**
+
+The live code has nothing left to fix: 0 user-request kills in 32 h and 0 cron kills since the split. The code options in §3 were checked against today's data:
+
+| Option | Effect on CPU | Effect on 1102 now | Decision |
+|---|---|---|---|
+| 4: start-up warm-up (Next.js loaded in global scope) | The mechanism is confirmed: global scope is not counted (§8.2). It would remove most of the 82.6 % of CPU spent in cold invocations. | It was live during the 12-17 08–09h test load and kills went on: 131 and 30. Rolled back once; start-up time rose to 275 ms (limit 1 s). | Not now: medium risk, and no shown effect on kills under load. |
+| 3: skip empty every-minute runs before Next.js | About 30 % of all CPU (1,439 of 1,440 runs had nothing to do) | None now: that job has had 0 kills for about 46 h. It touches the copy-trading path. | No |
+| Revert the split | Saves about 86,000 CPU-ms a day (not billed on Free) | Three jobs share one invocation again. The only cron kill in the window was such a run. | Keep the split on. This is the recommendation for the 12-19 04:41 check (F-4). |
+| Workers Paid ($5 a month) | None | Removes the limit: the largest invocation in 24 h used 1,083 ms, against 30 s. | Owner decision only. Not purchased. |
+
+**The smallest safe fix is what is already live, plus process:**
+- the shared Prisma client (8e0ca93);
+- the cron split (16067ef);
+- the `/api/health` fast path (7db3c72);
+- no load tests against production;
+- the daily guard-rail check (§6).
+
+**Expected impact:** at the current traffic the kill rate stays near zero. Measured: 0.016 % of all invocations in 24 h, and 0 % for users.
+
+### 8.5 External limitation (documented)
+
+**On the Workers Free plan this application cannot stay under 10 ms of CPU per invocation.**
+- A cold start costs 215–950 ms and a warm dynamic request 8–45 ms. This is the cost of the framework (Next.js through OpenNext, plus Prisma), and no small code change removes it.
+- Whether an invocation over the limit is killed is decided by Cloudflare's undocumented per-isolate tolerance.
+- At today's traffic Cloudflare tolerates the overruns: 0 user kills in 32 h.
+- Under sustained load (many simultaneous users, or automated traffic) kills are expected to come back, as measured on 12-16 and 12-17.
+- The limit itself goes away only on the Paid plan.
+
+### 8.6 Remaining risks
+
+- **Sustained multi-user load on the current code is not measured.** Load tests on production are not allowed. A test on a separate preview Worker would need the owner's approval, because it shares the account and its daily request limit.
+- **Cloudflare's tolerance is undocumented** and can change without notice.
+- **The split's benefit is not proven statistically.** 0 kills in 603 runs, against about 2 expected at the 12-17 rate of the merged run. The chance of 0 by luck is about 11 %.
+- **Each deploy starts new isolates everywhere.** The first run of every job trigger after a deploy costs 215–948 ms, so the minutes after a deploy carry more risk.
+- **A user who lands on a cold isolate pays about 300 ms of CPU.** That is tolerated today; heavier pages would raise it.
+
+### 8.7 Owner decision needed
+
+No deploy is needed either way, so the 7-day count is not restarted.
+
+**A. Accept BUG-002 as a documented external limitation** for the small Devnet test group:
+- Free plan, guard rails and the daily check (§6).
+- This confirms the owner's decision of 12-18 (§6), now that the root cause is known.
+- BUG-002 is then recorded as "Accepted limitation (Free plan)" instead of an open code defect.
+- The release criterion is unchanged: FINAL_COMPLETION_PLAN §7 criterion 1 must hold for 7 days, or the Paid plan.
+- A public beta or Mainnet still needs the Paid plan (§5).
+
+**B. Move to Workers Paid** ($5 a month at the current volume):
+- This removes error 1102 at the current code and volume.
+- Only the owner can do this, in the Cloudflare dashboard.
+
+---
+
 ## Status after this report
 
-- **BUG-002: OPEN, reduced.**
-  - Cause established with complete logs.
-  - The every-minute job has had 0 kills since 8e0ca93 (24 h).
-  - The remaining risk is the 5-minute job and sustained load.
-  - Owner decision (2026-12-18): Free plan with guard rails for the small Devnet group (§6). The Paid plan is the switch path.
+- **BUG-002: root cause confirmed (§8); external limitation documented (§8.5); awaiting the owner's choice (§8.7).**
+  - Cause: the app goes over the Free plan's 10 ms on almost every dynamic invocation. Cold start 215–950 ms; warm
+    8–45 ms; the jobs' own work only 14–45 ms. Cloudflare stops invocations once overruns are sustained.
+  - Now: 1 kill in 6,272 invocations in the last 24 h (a merged cron run before the split). 0 user-request kills in
+    32 h. 0 cron kills since the split.
+  - No application code change: none of the code options would remove the limit, and the live code has no active
+    defect left.
   - The platform is not declared free of error 1102.
 - **BUG-005: VERIFIED**, accepted by the owner on 2026-12-17. Production evidence is in BUG_REGISTER.
 
+**Now measured (were unverified):**
+- per-job CPU over a full day (§8.2);
+- the split: 0 kills since it was switched on, consistent with fewer kills but not statistically proven (§8.6);
+- the every-minute job: still 0 kills (§8.1).
+
 **What remains unverified:**
 - behaviour of the current code under sustained multi-user load;
-- per-job CPU over a full day (measured on 3 runs each so far, §7 deploy 2);
-- whether the split lowers kills, or raises them because total cron CPU roughly doubled (§7 deploy 2);
-- Cloudflare's exact enforcement algorithm;
-- whether the 0-kill state of the every-minute job lasts.
+- Cloudflare's exact enforcement algorithm.

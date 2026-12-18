@@ -12,7 +12,7 @@ in d95e9cb, the stability fixes deployed 15:53 UTC, the 429 retry 16:33 UTC, the
 
 | Blocker | Severity | Who can clear it |
 |---|---|---|
-| Error 1102 under sustained load on the Workers Free plan (BUG-002; reduced: 0 every-minute job kills and 0 real-browser kills in the last 24 h) | P1 | Owner decided 2026-12-18: Free plan with guard rails and a daily check for the small Devnet group; Paid ($5/month) if a switch threshold is crossed. See [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6 |
+| Error 1102 under sustained load on the Workers Free plan (BUG-002; root cause confirmed, external limitation documented 2026-12-18: 0 user-request kills in 32 h, 0 cron kills since the split) | P1 | Owner decided 2026-12-18: Free plan with guard rails and a daily check for the small Devnet group. Still open: accept BUG-002 as a Free-plan limitation, or Paid ($5/month). Public beta and Mainnet need Paid. See [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6 and §8 |
 | BUG-008 fix deployed but not verified in production (no killed market request seen since) | P2 | Production evidence over time |
 
 ### Why not lower

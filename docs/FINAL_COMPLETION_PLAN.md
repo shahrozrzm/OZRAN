@@ -27,7 +27,7 @@ the Mainnet phase.
 
 | ID | Sev. | What | State | Blocks the release? |
 |---|---|---|---|---|
-| BUG-002 | P1 | Cloudflare error 1102 (Free-plan CPU limit) | Reduced. 0 real-visitor kills in the last measured 24 h. Free plan with guard rails (owner decision). Daily check | **Yes**, until §7 criterion 1 holds for 7 days (or the owner moves to the Paid plan) |
+| BUG-002 | P1 | Cloudflare error 1102 (Free-plan CPU limit) | Root cause confirmed and external limitation documented (BUG002_FINAL_REPORT §8, 2026-12-18). 0 real-visitor kills in 32 h, 0 cron kills since the split. Free plan with guard rails (owner decision). Daily check | **Yes**, until §7 criterion 1 holds for 7 days (or the owner moves to the Paid plan) |
 | BUG-008 | P2 | One killed market request could turn into 500s for others | Fixed and deployed. Not seen in production since; checking it there would need a load test, which is forbidden | No. Stays open as a known limitation (owner decision 12-18: no owner action needed) |
 | BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: production failures 9/72 → 3/96 | No. Accept as a known limitation (third-party rate limits) |
 | BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | GitHub-side. The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
