@@ -28,7 +28,7 @@ Related: `docs/SUPPLY_CHAIN.md` (dependency audits, secret scan, reconciliation,
 
 - **Built in, but inactive:** the first occurrence of each server error is emailed to `ADMIN_EMAILS` (`src/lib/server/errors.ts`). This needs `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_EMAILS`, and **none is set**.
 - **Health endpoints:**
-  - `GET /api/health`: liveness. No external calls; returns the public build id (`NEXT_PUBLIC_BUILD_SHA`, set by the deploy workflow) and the Mainnet switch. Use this for a load balancer or external pinger.
+  - `GET /api/health`: liveness. No external calls; returns the public build id (`NEXT_PUBLIC_BUILD_SHA`, set by the deploy workflow) and the Mainnet switch. Use this for a load balancer or external pinger. On Cloudflare the Worker entry answers it without starting Next.js (`fastHealth` in `src/lib/server/edge-fast.ts`; values from `.open-next/ozran-build.json`, written at build time), so a frequent pinger costs almost no CPU. HEAD and `?ready=1` still go to the Next.js route.
   - `GET /api/health?ready=1`: readiness. Adds `select 1` on the database with a 3 s budget; **503** when it fails. Rate limited (60/min per IP).
   - `GET /api/status`: detailed dependency checks (database, storage, RPC, market providers, copy executor).
 - **Request ids and logs (2026-12-16):** middleware gives every `/api/*` request an `x-request-id` (a well-formed incoming one, 8–64 of `A-Za-z0-9._-`, is kept; anything else is replaced) and returns it on the response. An unhandled error logs one JSON line (`level`, `msg`, `time`, `requestId`, `path`, `error`, first stack frames) and the 500 body carries the same `requestId`, so a user's report can be matched to the log in Cloudflare → Workers → Logs.

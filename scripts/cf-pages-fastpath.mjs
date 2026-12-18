@@ -12,6 +12,7 @@
  *
  * Output: .open-next/assets/__ozran/pages/<path>.ozhtml (an extension the asset server does not rewrite) and
  * .open-next/ozran-pages.json (imported by worker.ts). Public URLs: English pages without the /en prefix.
+ * Also .open-next/ozran-build.json: the public build id and Mainnet switch for the /api/health fast path.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -52,4 +53,11 @@ for (const [route, info] of Object.entries(manifest.routes)) {
 }
 
 writeFileSync(join(root, ".open-next/ozran-pages.json"), JSON.stringify(pages));
+
+// Public build facts for the GET /api/health fast path (fastHealth in edge-fast.ts): the same expressions as
+// src/app/api/health/route.ts and src/lib/env.ts, read from the environment this build ran with, which is the one
+// Next.js inlined into the route.
+const buildFacts = { build: process.env.NEXT_PUBLIC_BUILD_SHA?.slice(0, 12) || "dev", mainnetEnabled: process.env.NEXT_PUBLIC_ENABLE_MAINNET === "true" };
+writeFileSync(join(root, ".open-next/ozran-build.json"), JSON.stringify(buildFacts));
+console.log(`cf-pages-fastpath: /api/health fast path reports build ${buildFacts.build}, mainnetEnabled ${buildFacts.mainnetEnabled}`);
 console.log(`cf-pages-fastpath: ${Object.keys(pages).length} prerendered pages prepared for the Worker fast path (${skipped} skipped)`);

@@ -12,6 +12,10 @@
  * - `apiPrelude`: for /api/* only. Rejects a malformed percent-escape with the same 400 the middleware used to send
  *   (Next's router would throw a 500), and sets a well-formed x-request-id on the request (kept from the client when
  *   valid). The middleware no longer runs for /api (see src/middleware.ts); routes echo the id (route() in api.ts).
+ * - `fastHealth`: GET /api/health without `ready` (liveness), the same JSON as the Next.js route. Liveness means "the
+ *   Worker answers", which this proves; readiness (`?ready=1`, a database check) and HEAD still go to the route, and the
+ *   deploy smoke test also calls /api/status, which runs the app. An external uptime pinger (BUG-020) would otherwise
+ *   pay the Next.js pipeline (p50 9 ms, near the Free plan's 10 ms) on every ping.
  * - `fastRpc`: POST /api/rpc/devnet with the same checks as the Next.js route (same origin, allow-list, body and batch
  *   limits, per-IP budget). Calls that carry `sendTransaction` or `getProgramAccounts` are handed to the Next.js route,
  *   because their budgets are shared across instances in the database. Mainnet always goes to the Next.js route, so
@@ -77,6 +81,20 @@ function clientIp(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     "unknown"
   );
+}
+
+/**
+ * Public build facts for the /api/health fast path, written at build time by scripts/cf-pages-fastpath.mjs from the
+ * same environment Next.js inlines into the route (NEXT_PUBLIC_BUILD_SHA, NEXT_PUBLIC_ENABLE_MAINNET).
+ */
+export type BuildInfo = { build: string; mainnetEnabled: boolean };
+
+/** The liveness answer of src/app/api/health/route.ts, or null when the request is anything else. */
+export function fastHealth(request: Request, url: URL, requestId: string, info: BuildInfo | undefined): Response | null {
+  if (request.method !== "GET" || url.pathname !== "/api/health" || url.searchParams.has("ready")) return null;
+  if (!info || typeof info.build !== "string" || typeof info.mainnetEnabled !== "boolean") return null;
+  const body = { ok: true, status: "live", service: "ozran-web", build: info.build, mainnetEnabled: info.mainnetEnabled, time: new Date().toISOString(), requestId };
+  return addSecurityHeaders(Response.json(body, { headers: { "cache-control": "no-store", [REQUEST_ID_HEADER]: requestId } }));
 }
 
 /** `appUrl`: the configured site URL (APP_URL), used by the same-origin check. */
