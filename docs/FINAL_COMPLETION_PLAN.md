@@ -381,3 +381,36 @@ needs the owner's approval.
 | Backups | Needs 7 scheduled backups in a row (earliest about 2026-12-25) |
 | Mainnet, external audit | Owner |
 | Languages | A manual screen-reader review |
+
+### Release deploy of `claude/complete-partials` (owner-approved, 2026-12-18)
+
+The owner chose to publish now ("الان انتشار کن", "publish now"), knowing it restarts the 7-day count.
+
+- `claude/ozran-build` fast-forwarded `4702bd0` → `4b7be67`. Deploy run
+  [50367920870](https://github.com/shahrozrzm/OZRAN/actions/runs/50367920870): success, including its live smoke test.
+  Cloudflare version `ea9fa59a-f43c-498e-b5f2-8909820b3d94`, deployed 19:14 UTC.
+- Production database: "No pending migrations to apply" (the branch has no migration). The "applied" lines in the
+  log belong to the empty CI test database.
+- Checks after the deploy (read-only):
+  - `/api/health`: build `4b7be67787d7`, `mainnetEnabled: false`.
+  - `/api/status`: database, storage and Devnet RPC operational. DexScreener "down, rate limited" is the external
+    provider, not this deploy.
+  - Home in 6 locales, `/app`, `/fa/app`, roadmap, `/docs/portfolio`, Transaction Center, sale verification and wallet
+    scanner pages: 200.
+  - `/api/me/pnl` and `/api/admin/roles` without sign-in: 401.
+- New texts live: the Persian and English roadmap show the new Transaction Center text; `/docs/portfolio` has "Profit
+  and loss"; the Spanish roadmap has the new translations.
+- e2e against the live site (`E2E_BASE_URL`, read-only, no sign-in, so no production user is created): the sale card
+  test and the accessibility scan of `/fa`, `/fa/roadmap`, `/app/launchpad/verify` and `/app/scanner/wallet`, 5 of 5
+  passed.
+- Production browser matrix [50367920833](https://github.com/shahrozrzm/OZRAN/actions/runs/50367920833):
+  - Firefox: **257 passed, 6 skipped, 0 flaky**.
+  - WebKit: **280 passed, 3 skipped, 1 flaky**. The flaky test is `neon-fx.spec.ts` "keep moving brings back every
+    animation": after a reload, no card's scroll reveal ran within 15 s; it passed on retry. No file on this branch
+    touches motion code. It is the first flaky result of this test (0 on the `4702bd0` production run and in both branch
+    runs). Open observation, not investigated.
+- Not checked: the signed-in features (P&L, Moderator role, the bell) on production with a real account; they are
+  covered by local and CI tests only.
+- **7-day count restarted** at 2026-12-18 19:14 UTC; earliest finish about 2026-12-25 19:14 UTC. The daily scheduled
+  check was updated to count from this deploy.
+- Previous production for a rollback: `4702bd0` (Cloudflare `ec75aca9`). A rollback needs its own approval.
