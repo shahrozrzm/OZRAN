@@ -33,7 +33,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
 | BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (660074f); 429 retry deployed 16:33 (ba7b6e9). Production failures fell from 9/72 to 3/96 requests, but a retry still fails 3 times in 4; **not fully fixed** |
-| BUG-020 | P3 | GitHub starts scheduled workflows hours late or skips them: the uptime monitor (every 15 min) ran 5 times in 24 h; the nightly backup starts 6–19 h late | OPEN: GitHub-side behaviour; no change made; owner decision on an external monitor |
+| BUG-020 | P3 | GitHub starts scheduled workflows hours late or drops them: uptime monitor 19 of about 806 runs since 12-10; nightly backup 5.9–19.4 h late (every day, 6 of 6) | **Cause confirmed: GitHub scheduler** (runs start instantly once created; the delay is in creating the event; documented by GitHub). No user-facing impact: all user-facing jobs run on Cloudflare Cron Triggers, on time. Guard test on branch `claude/bug020-schedule-guard` (33361ef, not merged). Owner option: external free uptime monitor |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010); deployed (660074f) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
@@ -677,25 +677,77 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
 
 ## BUG-020 — scheduled GitHub workflows run hours late or not at all (P3)
 
-- **Description:** workflows on a `schedule` start much later than their cron time, and many runs never start.
-- **Evidence** (`gh run list`, 2026-12-18 02:45 UTC):
-  - uptime monitor, cron `7,22,37,52 * * * *` (96 runs a day): **5** scheduled runs in the last 24 h, all successful;
-    16 since 2026-12-11;
-  - nightly backup, cron `17 2 * * *`: the last five scheduled runs started at 08:25, 13:27, 21:39, 17:24 and
-    15:57 UTC.
-- **Cause:** GitHub's documented behaviour, from `github/docs`, `data/reusables/actions/schedule-delay.md`, fetched
-  2026-12-18: "The `schedule` event can be delayed during periods of high loads … If the load is sufficiently high
-  enough, some queued jobs may be dropped." Not a defect in this repository's code.
-- **User impact:** an outage could go unnoticed for hours, because the uptime monitor rarely runs. The backup still ran
-  once a day on each of those days, at a varying time.
-- **Security / financial impact:** none directly. The backup's recovery point is up to about a day and a half old, not
-  one day.
-- **Proposed fix (owner decision, not done):**
-  - an external uptime monitor that does not depend on GitHub's scheduler, for example a free plan of a monitoring
-    service. That is a new account, so it is the owner's choice.
-  - Meanwhile, the daily guard-rail check in the Claude session (BUG002_FINAL_REPORT §6) also reads the Worker's
-    errors once a day.
-- **Status:** OPEN.
+- **Description:** workflows on a `schedule` start much later than their cron time, and most runs never start.
+- **Evidence** (GitHub Actions API, every scheduled run since each workflow was created; read 2026-12-18 22:05 UTC):
+
+  | Workflow | Cron | Expected runs | Scheduled runs that happened | Delay / gap |
+  |---|---|---|---|---|
+  | Uptime monitor | `7,22,37,52 * * * *` | about 806 since 12-10 12:46 | **19 (2.4 %)** | gap between runs 3.1–21.6 h, median 8.2 h |
+  | Database backup | `17 2 * * *` | 6 since 12-12 21:42 | 6 (one a day) | started **5.9–19.4 h late**; gap between backups 15.8–28.3 h |
+  | Security scans | `17 4 * * 1` | 1 | 1 | started 16.5 h late |
+
+- **Cause: GitHub's scheduler, confirmed; not this repository.**
+  - **Where the delay is:** every scheduled run started the second GitHub created it (`run_started_at` equals
+    `created_at`, 26 of 26). The delay is in GitHub creating the `schedule` event. It is not a queue, a runner or a
+    concurrency group: the jobs take 8–136 s, so they never block each other.
+  - **Ruled out on this repository's side:**
+    - the cron syntax is valid and registered (runs do arrive as `schedule` events);
+    - the workflows are `active` and on the default branch (`claude/ozran-build`);
+    - the actor is the owner's account, which is active;
+    - the repository is active, so the 60-day pause does not apply;
+    - no schedule uses minute 0, GitHub's busiest time.
+  - **GitHub documents this behaviour** (`github/docs`, `data/reusables/actions/schedule-delay.md`, fetched 2026-12-18):
+    "The `schedule` event can be delayed during periods of high loads … If the load is sufficiently high enough, some
+    queued jobs may be dropped. To decrease the chance of delay, schedule your workflow to run at a different time of
+    the hour."
+    - That advice is already followed.
+    - GitHub gives no guarantee or service level for scheduled events.
+  - **Observation, not proven:** the last two backups, and 5 of the 19 uptime runs, started within 45 minutes after a
+    push to the default branch. Other runs came days after the last push, so pushes are not the trigger. GitHub does
+    not document this.
+- **User impact: none on site functions.**
+  - Everything users depend on runs on Cloudflare Cron Triggers (`worker.ts`, `src/lib/server/cron-plan.ts`): price
+    alerts, the monitor, data retention, token-creation recovery (BUG-005), curve upkeep, copy automation and webhooks.
+  - In the 24 h read for BUG-002 §8 they fired on time:
+    - every-minute: 1,440 of 1,440;
+    - `*/5`: 288 of 288;
+    - the two 5-minute slots: every 5 minutes since they were added.
+  - The app reads nothing that a GitHub scheduled job produces.
+- **Operations impact (owner, not users):**
+  - **Outage detection from outside:** designed every 15 min, in practice every 3–22 h.
+    - The Worker's own monitor still runs every 5 minutes on Cloudflare. It covers the database, RPC, error spikes, the
+      treasury, the programs and the audit chain.
+    - It raises alerts in the admin panel; Telegram and email only if those are set up (not checked).
+    - It cannot report when the Worker itself is down.
+  - **Backup recovery point:** up to 28.3 h old instead of 24 h, so about 4 h more at worst. The backup still ran every
+    day (6 of 6).
+- **Security / financial impact:** none.
+- **Fix (smallest safe):**
+  - **No change to workflows or production.**
+    - The delay cannot be removed from this repository.
+    - Extra cron slots or a catch-up trigger would still depend on the same scheduler.
+    - Either would need a push to `claude/ozran-build`, which starts a production deploy.
+  - **Regression guard** (branch `claude/bug020-schedule-guard`, commit 33361ef, from production 4b7be67, not merged,
+    no deploy): `tests/unit/scheduled-workflows.test.ts`, 6 tests. It fails when:
+    - a new scheduled workflow appears (only the three operations jobs are allowed);
+    - any workflow calls `/api/cron/` (user-facing jobs stay on Cloudflare, and every cron job keeps its route);
+    - a schedule starts at minute 0;
+    - a scheduled workflow loses its manual trigger, so a dropped run could no longer be replaced by hand;
+    - the backup or the uptime check could overlap, or cancel a run in progress.
+  - **Tests:**
+    - 6 of 6 pass.
+    - Each rule was broken on purpose: cron moved to `*/15`, manual trigger removed, a new scheduled workflow calling
+      `/api/cron/curves`, `cancel-in-progress: true`. 4 of 6 tests failed, then 1 of 6, as intended.
+    - Full unit suite: 578 passed, 1 skipped. eslint and `tsc` clean.
+  - **Owner options (no purchase):**
+    - an external uptime monitor on a free plan, independent of GitHub (a new account, so the owner's choice);
+    - when a backup is more than 26 h old, start it by hand (Actions → "Database backup" → Run workflow). The daily
+      guard-rail check in the Claude session already reads the backup's age.
+- **Status:**
+  - Cause confirmed: GitHub-side, documented by GitHub.
+  - No user-facing impact.
+  - Guard test ready on a branch, to merge with the next approved release. A merge on its own would start a production
+    deploy and restart the 7-day count.
 
 ## BUG-006 — evidence script below the safety screen (P4)
 - **Cause:** `scripts/vault-executor-devnet-live.ts` seeded a 0.3 SOL pool and bought 4 s after the pool opened. The
