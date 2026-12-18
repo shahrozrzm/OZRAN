@@ -637,14 +637,14 @@
       "languages": {
         "title": "Languages and accessibility",
         "description": "Six languages with right-to-left layouts, and accessibility to WCAG 2.2 AA.",
-        "done": "English, Persian, Russian, Chinese, Spanish and Arabic with an automatic completeness check, right-to-left layouts and a reduced-motion setting.",
-        "remaining": "A full WCAG 2.2 AA review (focus, contrast, target size, screen-reader labels) is under way. Some technical terms are still in English."
+        "done": "English, Persian, Russian, Chinese, Spanish and Arabic with an automatic completeness check, right-to-left layouts and a reduced-motion setting. Automated WCAG 2.2 AA checks pass on 54 pages, signed-in pages included.",
+        "remaining": "A manual review with screen readers (VoiceOver, TalkBack, NVDA) has not been done yet. Brand and network names stay in English on purpose."
       },
       "markets": {
         "title": "Market data and scanners",
         "description": "Live prices, charts, token and wallet scanners, watchlists and price alerts.",
-        "done": "Live markets from public sources with caching, charts, token scanner, watchlist and price alerts with web push.",
-        "remaining": "The wallet scanner has only partial automated tests."
+        "done": "Live markets from public sources with caching, charts, token and wallet scanners with automated tests, watchlist and price alerts with web push.",
+        "remaining": "Nothing planned. Prices exist only for Mainnet tokens; Devnet assets have no market value."
       },
       "tokenCreator": {
         "title": "Token Creator",
@@ -709,8 +709,8 @@
       "txCenter": {
         "title": "Transaction Center and portfolio",
         "description": "Every transaction in one place, portfolio value and fee calculation.",
-        "done": "Transaction Center with live confirmation status, receipts, portfolio balances and value, and fees shown before signing.",
-        "remaining": "Realized and unrealized profit and loss are not built yet."
+        "done": "Transaction Center with live confirmation status, receipts, portfolio balances and value, fees shown before signing, and realized and unrealized profit and loss from the trades OZRAN recorded.",
+        "remaining": "Nothing planned. Profit and loss counts only trades made through OZRAN, so it is not a tax report."
       },
       "intelligence": {
         "title": "Launch Intelligence and Trust Score",
@@ -745,8 +745,8 @@
       "adminOps": {
         "title": "Admin, finance and support",
         "description": "Admin panel, roles, finance dashboard, moderation and support tickets.",
-        "done": "Role-based admin, finance dashboard with CSV export, project review flow, support tickets and emergency switches.",
-        "remaining": "There is no ready-made moderator role yet."
+        "done": "Role-based admin with ready-made Super Admin, Moderator and Finance roles, finance dashboard with CSV export, project review flow, support tickets and emergency switches.",
+        "remaining": "Nothing planned."
       },
       "notifications": {
         "title": "Notifications and alerts",
@@ -3329,6 +3329,10 @@
             "how": {
               "h": "How it is calculated",
               "body": "Balances are read from Solana for each linked wallet and valued with current provider prices. Tokens without a price are listed without a value rather than estimated."
+            },
+            "pnl": {
+              "h": "Profit and loss",
+              "body": "The Transaction Center shows realized and unrealized profit and loss in SOL, by average cost, from the trades OZRAN recorded: curve trades and swaps with SOL. Fees paid to OZRAN and to the token creator are included; network fees are not. Unrealized P&L uses a real price only (the curve's indexed reserves, or the Raydium pool for a migrated token) and says \"unknown\" when there is none. Tokens bought or received outside OZRAN have no known cost, so a sale of them is marked and left out. It is not a tax report."
             }
           }
         },

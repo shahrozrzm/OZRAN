@@ -637,14 +637,14 @@
       "languages": {
         "title": "Idiomas y accesibilidad",
         "description": "Seis idiomas con diseños de derecha a izquierda y accesibilidad WCAG 2.2 AA.",
-        "done": "Inglés, persa, ruso, chino, español y árabe con comprobación automática, diseños de derecha a izquierda y ajuste de movimiento reducido.",
-        "remaining": "Está en marcha una revisión completa WCAG 2.2 AA (foco, contraste, tamaño de objetivos, etiquetas para lectores de pantalla). Algunos términos técnicos siguen en inglés."
+        "done": "Inglés, persa, ruso, chino, español y árabe con comprobación automática, diseños de derecha a izquierda y ajuste de movimiento reducido. Las comprobaciones automáticas WCAG 2.2 AA pasan en 54 páginas, incluidas las de sesión iniciada.",
+        "remaining": "Aún no se ha hecho una revisión manual con lectores de pantalla (VoiceOver, TalkBack, NVDA). Los nombres de marcas y redes se mantienen en inglés a propósito."
       },
       "markets": {
         "title": "Datos de mercado y escáneres",
         "description": "Precios en vivo, gráficos, escáneres de tokens y wallets, listas de seguimiento y alertas de precio.",
-        "done": "Mercados en vivo de fuentes públicas con caché, gráficos, escáner de tokens, lista de seguimiento y alertas de precio con notificaciones web.",
-        "remaining": "El escáner de wallets solo tiene tests automáticos parciales."
+        "done": "Mercados en vivo de fuentes públicas con caché, gráficos, escáneres de tokens y de billeteras con tests automáticos, lista de seguimiento y alertas de precio con notificaciones web.",
+        "remaining": "Nada planificado. Solo los tokens de Mainnet tienen precio; los activos de Devnet no tienen valor de mercado."
       },
       "tokenCreator": {
         "title": "Creador de tokens",
@@ -709,8 +709,8 @@
       "txCenter": {
         "title": "Centro de transacciones y cartera",
         "description": "Todas las transacciones en un solo lugar, valor de la cartera y cálculo de comisiones.",
-        "done": "Centro de transacciones con estado de confirmación en vivo, recibos, saldos y valor de la cartera, y comisiones mostradas antes de firmar.",
-        "remaining": "Las ganancias y pérdidas realizadas y no realizadas aún no están hechas."
+        "done": "Centro de transacciones con estado de confirmación en vivo, recibos, saldos y valor de la cartera, comisiones mostradas antes de firmar, y ganancias y pérdidas realizadas y no realizadas de las operaciones que OZRAN registró.",
+        "remaining": "Nada planificado. Las ganancias y pérdidas cuentan solo las operaciones hechas a través de OZRAN, así que no son un informe fiscal."
       },
       "intelligence": {
         "title": "Launch Intelligence y Trust Score",
@@ -745,8 +745,8 @@
       "adminOps": {
         "title": "Administración, finanzas y soporte",
         "description": "Panel de administración, roles, panel financiero, moderación y tickets de soporte.",
-        "done": "Administración por roles, panel financiero con exportación CSV, flujo de revisión de proyectos, tickets de soporte e interruptores de emergencia.",
-        "remaining": "Todavía no hay un rol de moderador predefinido."
+        "done": "Administración por roles con roles predefinidos Super Admin, Moderador y Finanzas, panel financiero con exportación CSV, flujo de revisión de proyectos, tickets de soporte e interruptores de emergencia.",
+        "remaining": "Nada planificado."
       },
       "notifications": {
         "title": "Notificaciones y alertas",
@@ -3329,6 +3329,10 @@
             "how": {
               "h": "Cómo se calcula",
               "body": "Los saldos de cada wallet vinculada se leen de Solana y se valoran con los precios actuales de los proveedores. Los tokens sin precio se listan sin valor en lugar de estimarse."
+            },
+            "pnl": {
+              "h": "Ganancias y pérdidas",
+              "body": "El Centro de transacciones muestra ganancias y pérdidas realizadas y no realizadas en SOL, por costo promedio, a partir de las operaciones que OZRAN registró: operaciones en la curva e intercambios con SOL. Se incluyen las comisiones pagadas a OZRAN y al creador del token; las de red no. Las no realizadas usan solo un precio real (las reservas indexadas de la curva, o el pool de Raydium para un token migrado) y dicen «desconocido» si no lo hay. Los tokens comprados o recibidos fuera de OZRAN no tienen costo conocido, así que su venta se marca y se deja fuera. No es un informe fiscal."
             }
           }
         },
