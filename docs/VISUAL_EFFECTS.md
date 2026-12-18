@@ -83,6 +83,26 @@ Result on the same emulated phone with the effects on (two runs each, live site 
 idle 17–18 → about 26 frames a second, janky idle frames 22–25 → 5–6; janky frames during a scroll 126–184 → 92–94.
 Without the effects the difference was within the noise. Not measured on a real phone.
 
+## "Keep moving" covers the whole site (2026-12-18, after the owner's second report)
+
+After the phone fixes the owner said scrolling was smooth but the animations were still static. The Settings note on
+their phone read "Your device asks for reduced motion…", so the phone's own reduced-motion setting is on. "Keep
+moving" then moved only the background and the hero core; every other animation (card rise, scroll reveal, ticker,
+glows, number rolls, tilt) still followed the device. The owner asked for the switch to cover all of them.
+
+- The switch now lifts the device's request for every animation on the site; see "How Keep moving reaches every
+  animation" in [MOTION.md](MOTION.md). It stays off by default and is shown only on a device that asks for reduced
+  motion, so nobody else sees a change. The site's own Animations "Off" still wins.
+- It no longer greys out when the background is off (it is not only about the background any more); it greys out
+  when Animations is "Off".
+- The Settings note and the switch's hint say "the background and the site's animations" in all six languages.
+- `PreferencesProvider` waits for the saved preferences before it writes `<html>` attributes; before, the first
+  render briefly wrote the defaults over the boot script's values (seen in the test below as
+  `[null, "on", "off", "off", "on"]` with the wait removed).
+
+Checked by breaking the code on purpose (each made the new browser test fail, then restored): the ticker rule
+without the guard, Tailwind's built-in `motion-reduce` variant, and the provider without the wait.
+
 ## Tests
 
 - `tests/unit/fx-prefs.test.ts`: preference sanitising, palettes, quality levels, tilt angles, and the real
@@ -118,9 +138,11 @@ Without the effects the difference was within the noise. Not measured on a real 
 
 ## Limits (honest)
 
-- The phone fixes were measured only on an emulated phone with software WebGL; the cause on the owner's phone is
-  not known yet (the Settings note on that phone will say whether it asks for reduced motion or has no GPU path).
-- "Keep moving" overrides the device's reduced-motion request only when the user turns it on by hand.
+- The phone fixes were measured only on an emulated phone with software WebGL. On the owner's phone the still
+  animations came from the phone's reduced-motion setting (its Settings note said so); "Keep moving" for the whole
+  site was tested only on an emulated reduced-motion device, not yet on that phone.
+- "Keep moving" overrides the device's reduced-motion request only when the user turns it on by hand, on each
+  browser (it is saved in that browser's storage).
 - Drawing was seen only in headless Chromium with a software WebGL renderer (SwiftShader). WebKit ran the
   drawing tests in CI (no pictures); headless Firefox in CI had no WebGL, so the moving background has not been
   seen in Firefox. Not yet seen on a real GPU, a real phone or real Safari; frame cost on a real GPU was not

@@ -1,7 +1,7 @@
 "use client";
 /**
  * Site-wide motion details, all cheap and all switched off by the Animations setting ("off") and the OS
- * reduced-motion flag:
+ * reduced-motion flag (unless "Keep moving" is on; see lib/client/reduced-motion.ts):
  *  - Spotlight: on pointer devices, the card under the mouse gets a soft light that follows it (CSS vars --mx/--my,
  *    drawn by `.card::after` in globals.css). One passive listener for the whole page, at most one update per frame.
  *  - 3D tilt (quantum style, "3D tilt" setting on, full animations): a clickable card leans toward the mouse
@@ -13,9 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useScrollReveal } from "@/components/motion/use-scroll-reveal";
 import { tiltFor } from "@/lib/fx-prefs";
-
-const motionOff = () =>
-  document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { reducedMotionNow as motionOff } from "@/lib/client/reduced-motion";
 
 const TILT_VARS = ["--tilt-rx", "--tilt-ry"] as const;
 

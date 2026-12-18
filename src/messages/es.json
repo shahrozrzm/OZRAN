@@ -1138,9 +1138,9 @@
         "software": "Este dispositivo dibuja los gráficos sin tarjeta gráfica, así que el fondo en movimiento está en pausa para ahorrar energía. Elige calidad Baja o Alta para activarlo de todos modos.",
         "motionOff": "Las animaciones están desactivadas (aquí o en los ajustes del dispositivo), así que el fondo es una imagen fija.",
         "minimal": "El estilo Minimalista no tiene efectos de fondo. Elige otro estilo para usarlos.",
-        "deviceReduced": "Tu dispositivo pide reducir el movimiento, así que el fondo está quieto. Para que siga moviéndose, activa «Mantener movimiento» abajo.",
+        "deviceReduced": "Tu dispositivo pide reducir el movimiento, así que el fondo y las animaciones del sitio están quietos. Para que sigan moviéndose, activa «Mantener movimiento» abajo.",
         "forceMotion": "Mantener movimiento",
-        "forceMotionHint": "El fondo y el núcleo 3D se mueven aunque tu dispositivo pida reducir el movimiento."
+        "forceMotionHint": "El fondo, el núcleo 3D y todas las demás animaciones del sitio se mueven aunque tu dispositivo pida reducir el movimiento."
       }
     },
     "language": {

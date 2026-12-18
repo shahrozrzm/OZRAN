@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Keypair, LAMPORTS_PER_SOL } from "@solana/web3.js";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useDeviceReducedMotion } from "@/lib/client/reduced-motion";
 import { toast } from "sonner";
 import { AlertTriangle, Check, CheckCircle2, ExternalLink, ImagePlus, Loader2, Lock, ShieldAlert, Upload, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -60,7 +61,7 @@ export function CreateWizard() {
   const t = useTranslations("creator");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const reduce = useReducedMotion();
+  const reduce = useDeviceReducedMotion();
   const { user, refresh } = useAuth();
   const wallet = useWallet();
   const { ensureLinked } = useLinkedWallet();

@@ -64,6 +64,31 @@ async function drawsDuring(page: Page, ms: number, scrolling: boolean) {
   return (await draws(page)) - before;
 }
 
+/**
+ * Adds probe elements that use the site's own animated classes (independent of live data), reads what the browser
+ * computed for them, and removes them: the ticker marquee, the confirmation pop, and Tailwind's motion-reduce variant.
+ */
+async function motionProbe(page: Page) {
+  return page.evaluate(() => {
+    const host = document.createElement("div");
+    host.setAttribute("data-no-reveal", "");
+    host.innerHTML = '<div class="ticker"><div class="ticker-track">a</div></div><span class="success-pop">b</span><span class="motion-reduce:hidden">c</span>';
+    document.querySelector("main")!.appendChild(host);
+    const [ticker, pop, ping] = [host.querySelector(".ticker-track")!, host.querySelector(".success-pop")!, host.children[2]];
+    const out = {
+      force: document.documentElement.dataset.forceMotion,
+      ticker: getComputedStyle(ticker).animationName,
+      pop: getComputedStyle(pop).animationDuration,
+      ping: getComputedStyle(ping).display,
+    };
+    host.remove();
+    return out;
+  });
+}
+const STILL = { force: "off", ticker: "none", ping: "none" };
+/** Items the scroll reveal has picked up (it only runs when the page may move). */
+const revealed = (page: Page) => page.locator("main .rv-pending, main .rv-in, main .rv-done").count();
+
 test.describe("Quantum style and neon background", () => {
   test("is the default: quantum style, effects on, a decorative canvas behind the page", async ({ page }) => {
     await page.goto("/");
@@ -284,6 +309,52 @@ test.describe("Quantum style and neon background", () => {
     await expect(field(page)).toHaveAttribute("data-state", "running");
   });
 
+  test("a reduced-motion device holds every animation still by default", async ({ page }) => {
+    await page.goto("/app/settings?tab=appearance");
+    await expect(page.getByTestId("fx-force-motion")).toBeVisible();
+    const p = await motionProbe(page);
+    expect(p).toMatchObject(STILL);
+    expect(p.pop).not.toBe("0.32s");
+    expect(await revealed(page)).toBe(0);
+  });
+
+  test("\"keep moving\" brings back every animation, even with the background off; at once and after a reload", async ({ page }) => {
+    await prefs(page, { fx: false });
+    // Every value <html data-force-motion> takes while the page loads (the boot script, then React).
+    await page.addInitScript(() => {
+      const w = window as unknown as { __force: (string | null)[] };
+      w.__force = [];
+      // oldValue keeps values that were replaced before the observer's callback ran.
+      new MutationObserver((rs) => { for (const r of rs) w.__force.push(r.oldValue); })
+        .observe(document, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-force-motion"] });
+    });
+    await page.goto("/app/settings?tab=appearance");
+    expect(await motionProbe(page)).toMatchObject(STILL);
+    await clickUntil(page, "fx-force-motion", () => expect(page.locator("html")).toHaveAttribute("data-force-motion", "on", { timeout: 3000 }));
+    await expect(page.getByTestId("fx-force-motion")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("fx-note")).toHaveCount(0);
+    const moving = { force: "on", ticker: "tickerMove", pop: "0.32s" };
+    const live = await motionProbe(page);
+    expect(live).toMatchObject(moving);
+    expect(live.ping).not.toBe("none");
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.reload();
+    await expect(page.getByTestId("fx-force-motion")).toHaveAttribute("aria-checked", "true");
+    const after = await motionProbe(page);
+    expect(after).toMatchObject(moving);
+    expect(after.ping).not.toBe("none");
+    // The scroll reveal runs again for cards below the first screen.
+    await expect.poll(() => revealed(page)).toBeGreaterThan(0);
+    // Loading never passed through "off" (that would stop every animation for a frame).
+    const seen = await page.evaluate(() => [...(window as unknown as { __force: (string | null)[] }).__force, document.documentElement.dataset.forceMotion]);
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen).not.toContain("off");
+
+    await clickUntil(page, "fx-force-motion", () => expect(page.locator("html")).toHaveAttribute("data-force-motion", "off", { timeout: 3000 }));
+    expect(await motionProbe(page)).toMatchObject(STILL);
+  });
+
   test.describe("the \"keep moving\" switch", () => {
     test.use({ reducedMotion: "no-preference" });
     test("is not shown on a device that does not ask for reduced motion", async ({ page }) => {
@@ -291,6 +362,14 @@ test.describe("Quantum style and neon background", () => {
       await expect(page.getByTestId("fx-card")).toBeVisible();
       await expect(page.getByTestId("fx-tilt")).toBeVisible();
       await expect(page.getByTestId("fx-force-motion")).toHaveCount(0);
+    });
+
+    test("and animations run there as before, with the switch never touched", async ({ page }) => {
+      await page.goto("/app/settings?tab=appearance");
+      await expect(page.getByTestId("fx-card")).toBeVisible();
+      const p = await motionProbe(page);
+      expect(p).toMatchObject({ force: "off", ticker: "tickerMove", pop: "0.32s" });
+      expect(p.ping).not.toBe("none");
     });
   });
 });

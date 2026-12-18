@@ -8,12 +8,13 @@
  * Safety:
  *  - Only JS adds the hidden state, so without JavaScript (and for search engines) everything shows.
  *  - Content already on screen is never hidden (it keeps the normal card rise on load).
- *  - Nothing happens when Animations is "off" or the OS asks for reduced motion; CSS also forces
- *    pending items visible in those modes and when printing.
+ *  - Nothing happens when Animations is "off" or the OS asks for reduced motion (unless "Keep moving"
+ *    is on); CSS also forces pending items visible in those modes and when printing.
  *  - Sticky/fixed elements, cards inside cards and anything under `[data-no-reveal]` are skipped.
  */
 import { useEffect } from "react";
 import { PREFS_KEY } from "@/components/providers/preferences-provider";
+import { motionReduced } from "@/lib/fx-prefs";
 
 const PENDING = "rv-pending";
 const IN = "rv-in";
@@ -22,14 +23,17 @@ const STAGGER_MS = 60;
 const MAX_STAGGER_MS = 240;
 const SETTLE_MS = 750;
 
-/** Animations "off" (read from saved preferences too: on first load they reach <html> a moment later) or OS reduced motion. */
+/**
+ * Animations "off", or OS reduced motion without "Keep moving". Saved preferences are read too: on first load they
+ * can reach <html> a moment later.
+ */
 function motionOff() {
-  if (document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
-  try {
-    return (JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") as { motion?: string }).motion === "off";
-  } catch {
-    return false;
-  }
+  const d = document.documentElement.dataset;
+  let saved: { motion?: string; fxForceMotion?: unknown } = {};
+  try { saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") ?? {}; } catch {}
+  const motion = d.motion === "off" || saved.motion === "off" ? "off" : d.motion;
+  const force = d.forceMotion === "on" || saved.fxForceMotion === true;
+  return motionReduced(motion, force, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 
 /**

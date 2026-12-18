@@ -126,6 +126,14 @@ export function shouldAnimate(p: { motion: string; fxSpeed: number; fxForceMotio
   return p.motion !== "off" && p.fxSpeed > 0 && (!osReduced || p.fxForceMotion);
 }
 
+/**
+ * Whether the rest of the site holds still (CSS animations, scroll reveal, tilt, number rolls): the Animations
+ * setting is "off", or the device asks for reduced motion and "Keep moving" (fxForceMotion) is off.
+ */
+export function motionReduced(motion: string | undefined, forceMotion: boolean, osReduced: boolean): boolean {
+  return motion === "off" || (osReduced && !forceMotion);
+}
+
 /** Time multiplier for the shaders: 50 is normal speed, 0 is still, 100 is double. */
 export const speedFactor = (speed: number) => clampPercent(speed, DEFAULT_FX.fxSpeed) / 50;
 

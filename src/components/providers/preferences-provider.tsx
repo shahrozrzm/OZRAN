@@ -59,13 +59,19 @@ export function readStoredPrefs(): Prefs {
 
 export function PreferencesProvider({ children }: { children: React.ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage after mount to avoid an SSR mismatch
     setPrefs(readStoredPrefs());
+    setHydrated(true); // always a change, so the effect below runs once the saved preferences are in
   }, []);
 
   useEffect(() => {
+    // Until the saved preferences are loaded, `prefs` holds the defaults. The boot script has already put the saved
+    // values on <html>; writing the defaults over them would flash the wrong state for a frame (for example, a device
+    // that asks for reduced motion would briefly stop every animation of a user who turned on "Keep moving").
+    if (!hydrated) return;
     const d = document.documentElement.dataset;
     d.reduceMotion = String(prefs.motion === "off");
     d.motion = prefs.motion;
@@ -76,6 +82,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     d.hideBalances = String(prefs.hideBalances);
     d.fx = prefs.fx ? "on" : "off";
     d.tilt = prefs.tilt3d ? "on" : "off";
+    d.forceMotion = prefs.fxForceMotion ? "on" : "off";
     // Browser chrome (mobile address bar, PWA title bar) follows the active theme's background.
     const sync = () => {
       const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
@@ -86,7 +93,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     const o = new MutationObserver(sync);
     o.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => o.disconnect();
-  }, [prefs]);
+  }, [prefs, hydrated]);
 
   const setPref = useCallback<Ctx["setPref"]>((k, v) => {
     setPrefs((p) => {
@@ -101,7 +108,8 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
 
   return (
     <PrefContext.Provider value={{ ...prefs, setPref, resetPrefs }}>
-      <MotionConfig reducedMotion={prefs.motion === "full" ? "user" : "always"}>{children}</MotionConfig>
+      {/* "user" follows the device's reduced-motion flag; "Keep moving" (fxForceMotion) overrides it with "never". */}
+      <MotionConfig reducedMotion={prefs.motion !== "full" ? "always" : prefs.fxForceMotion ? "never" : "user"}>{children}</MotionConfig>
     </PrefContext.Provider>
   );
 }

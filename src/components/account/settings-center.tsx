@@ -387,10 +387,11 @@ function EffectsCard() {
         <Row title={t("tilt")} hint={t("tiltHint")}>
           <Switch checked={p.tilt3d} onCheckedChange={(v) => p.setPref("tilt3d", v)} aria-label={t("tilt")} data-testid="fx-tilt" />
         </Row>
-        {/* Only on a device that asks for reduced motion: there the device setting wins unless this is turned on. */}
+        {/* Only on a device that asks for reduced motion: there the device setting wins unless this is turned on. It covers
+            every animation on the site, not only the background, so it stays usable with the background off. */}
         {osReduced && (
           <Row title={t("forceMotion")} hint={t("forceMotionHint")}>
-            <Switch checked={p.fxForceMotion} disabled={off} onCheckedChange={(v) => p.setPref("fxForceMotion", v)} aria-label={t("forceMotion")} data-testid="fx-force-motion" />
+            <Switch checked={p.fxForceMotion} disabled={p.motion === "off"} onCheckedChange={(v) => p.setPref("fxForceMotion", v)} aria-label={t("forceMotion")} data-testid="fx-force-motion" />
           </Row>
         )}
         <Row title={t("quality")} hint={t("qualityHint")}>

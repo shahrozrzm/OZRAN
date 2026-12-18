@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Tailwind's motion-reduce / motion-safe, with the "Keep moving" override (see the reduced-motion rules below). */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) & { @slot; } }
+}
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) { @slot; }
+  :root[data-force-motion="on"] & { @slot; }
+}
 
 /* ---------- OZRAN design tokens ---------- */
 :root {
@@ -183,8 +191,10 @@
   .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 }
 
+/* The device asks for reduced motion: hold still, unless the user turned on "Keep moving" (Settings → Visual effects),
+   which puts data-force-motion="on" on <html>. Every prefers-reduced-motion rule in this file carries the same guard. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  :root:not([data-force-motion="on"]), :root:not([data-force-motion="on"]) *, :root:not([data-force-motion="on"]) *::before, :root:not([data-force-motion="on"]) *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
 html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, html[data-reduce-motion="true"] *::after {
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
@@ -485,7 +495,7 @@ html[data-motion="subtle"] .aurora, html[data-motion="subtle"] .glow-ring::after
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; padding: 1px;
 }
 .glow-card:hover::before { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .glow-card::before { display: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) .glow-card::before { display: none; } }
 
 /* Launchpad hero: slow aurora behind the headline. */
 .lp-hero { position: relative; overflow: hidden; isolation: isolate; }
@@ -495,7 +505,7 @@ html[data-motion="subtle"] .aurora, html[data-motion="subtle"] .glow-ring::after
 }
 .lp-hero::before { inset-inline-start: -10%; top: -40%; background: var(--color-accent); }
 .lp-hero::after { inset-inline-end: -15%; bottom: -55%; background: var(--color-signal); animation-delay: -7s; }
-@media (prefers-reduced-motion: reduce) { .lp-hero::before, .lp-hero::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) .lp-hero::before, :root:not([data-force-motion="on"]) .lp-hero::after { animation: none; } }
 
 /* Ticker: seamless marquee (content duplicated), edges faded; static scroll row when motion is reduced. */
 .ticker { contain: layout paint; max-width: 100%; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
@@ -503,7 +513,7 @@ html[data-motion="subtle"] .aurora, html[data-motion="subtle"] .glow-ring::after
 [dir="rtl"] .ticker-track { animation-name: tickerMoveRtl; }
 @keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes tickerMoveRtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
-@media (prefers-reduced-motion: reduce) { .ticker { overflow-x: auto; } .ticker-track { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) .ticker { overflow-x: auto; } :root:not([data-force-motion="on"]) .ticker-track { animation: none; } }
 html[data-motion="off"] .ticker, html[data-reduce-motion="true"] .ticker { overflow-x: auto; }
 html[data-motion="off"] .ticker-track, html[data-reduce-motion="true"] .ticker-track { animation: none; }
 
@@ -526,7 +536,7 @@ html[data-motion="subtle"] .page-header::before, html[data-motion="off"] .page-h
 [dir="rtl"] .progress-grow { transform-origin: right; }
 @keyframes progressGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 html[data-motion="off"] .progress-grow, html[data-reduce-motion="true"] .progress-grow { animation: none; }
-@media (prefers-reduced-motion: reduce) { .progress-grow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) .progress-grow { animation: none; } }
 
 /* ---------- Motion system v2: tokens, page transitions, press feedback, scroll reveal, success pop ----------
    Tokens mirror src/lib/motion.ts. Only transform and opacity animate. Every rule below is switched
@@ -575,7 +585,7 @@ main .rv-pending { opacity: 0; transform: translateY(calc(var(--motion-rise) * 1
 main .rv-in { opacity: 1; transform: none; transition: opacity var(--motion-slow) var(--motion-ease-out), transform var(--motion-slow) var(--motion-ease-out); }
 html[data-motion="subtle"] main .rv-pending { transform: none; }
 html[data-motion="off"] main .rv-pending, html[data-reduce-motion="true"] main .rv-pending { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { main .rv-pending { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) main .rv-pending { opacity: 1; transform: none; } }
 @media print { main .rv-pending { opacity: 1 !important; transform: none !important; } }
 
 /* Small "done" pop for confirmations (copied, saved, created). */
@@ -586,8 +596,8 @@ html[data-motion="off"] :is(.page-enter, .success-pop, main .scroll-reveal > *),
 html[data-reduce-motion="true"] :is(.page-enter, .success-pop, main .scroll-reveal > *) { animation: none !important; }
 html[data-motion="off"] :is(a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active) { transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter, .success-pop, main .scroll-reveal > * { animation: none !important; }
-  a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active { transform: none; }
+  :root:not([data-force-motion="on"]) :is(.page-enter, .success-pop, main .scroll-reveal > *) { animation: none !important; }
+  :root:not([data-force-motion="on"]) :is(a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active) { transform: none; }
 }
 
 /* Phones: lighter decorative effects (smaller blur areas) to keep scrolling smooth. */

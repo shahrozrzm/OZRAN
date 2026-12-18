@@ -1138,9 +1138,9 @@
         "software": "This device draws graphics without a graphics card, so the moving background is paused to save power. Choose Low or High quality to turn it on anyway.",
         "motionOff": "Animations are off (here or in your device settings), so the background is a still image.",
         "minimal": "The Minimal style has no background effects. Choose another style to use them.",
-        "deviceReduced": "Your device asks for reduced motion, so the background is still. To keep it moving anyway, turn on “Keep moving” below.",
+        "deviceReduced": "Your device asks for reduced motion, so the background and the site's animations are still. To keep them moving anyway, turn on “Keep moving” below.",
         "forceMotion": "Keep moving",
-        "forceMotionHint": "Moves the background and the 3D core even though your device asks for reduced motion."
+        "forceMotionHint": "Keeps the background, the 3D core and every other animation on the site moving, even though your device asks for reduced motion."
       }
     },
     "language": {

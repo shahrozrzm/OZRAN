@@ -48,10 +48,28 @@ Tokens live in `src/lib/motion.ts` (JS, used by `motion/react`) and as `--motion
 | Animations: Full | everything above |
 | Animations: Subtle | fades only, no movement (also enforced for `motion/react` via `MotionConfig`) |
 | Animations: Off | no animations (`html[data-motion="off"]`, `data-reduce-motion="true"`) |
-| OS "reduce motion" | same as Off, even when the setting is Full |
+| OS "reduce motion" | same as Off, even when the setting is Full, unless "Keep moving" is on |
+| "Keep moving" (Settings → Visual effects; shown only on a device that asks for reduced motion; off by default) | lifts the OS request for the whole site: background, hero core, CSS animations, scroll reveal, tilt, number rolls. The site's own Off still wins |
 
 Scroll-driven animations ignore durations, so Off / reduced motion set `animation: none` on them
 explicitly.
+
+How "Keep moving" reaches every animation (`fxForceMotion` in the saved preferences):
+
+- `<html data-force-motion="on|off">`, set before first paint by the boot script (`lib/prefs-boot.ts`) and kept in
+  step by `PreferencesProvider`, which no longer writes its defaults over the boot script's values before the saved
+  preferences are loaded (that would flash "off" for a frame).
+- CSS: every `@media (prefers-reduced-motion: reduce)` rule in `globals.css` is scoped with
+  `:root:not([data-force-motion="on"])`. Tailwind's `motion-reduce:` and `motion-safe:` variants are redefined the
+  same way at the top of the file.
+- `motion/react`: `MotionConfig reducedMotion` is "never" when the setting is Full and Keep moving is on.
+  Components use `useDeviceReducedMotion()` (`lib/client/reduced-motion.ts`) instead of `useReducedMotion()`.
+- Other JavaScript asks `reducedMotionNow()` from the same file (tilt, spotlight); the scroll reveal and the shaders
+  use `motionReduced()` / `shouldAnimate()` from `lib/fx-prefs.ts`.
+
+Rule for new code: a new `prefers-reduced-motion` CSS rule gets the same `:root:not([data-force-motion="on"])` scope,
+and new JavaScript uses the helpers above, never `matchMedia("(prefers-reduced-motion: reduce)")` or
+`useReducedMotion()` directly.
 
 ## Tests
 
@@ -59,6 +77,10 @@ explicitly.
 the Off setting leaves no running or scroll-driven animations and the last list item is fully
 opaque; the site-wide reveal hides only below-the-fold blocks, all of them end visible after
 scrolling, and it does nothing when animations are off; OS reduced motion removes the scroll reveal; no horizontal overflow at 360 px in fa/ar.
+`tests/e2e/neon-fx.spec.ts`: on a reduced-motion device the ticker, the confirmation pop, `motion-reduce:` and the
+scroll reveal hold still by default; "Keep moving" brings all of them back at once and after a reload (also with
+the background off), loading never passes through `data-force-motion="off"`, and turning it off stills them again;
+on a device without the request nothing changes.
 `tests/e2e/a11y.spec.ts` (axe) runs with reduced motion.
 
 ## Limits (honest)

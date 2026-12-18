@@ -1,10 +1,12 @@
 "use client";
 /**
  * Live, animated building blocks. All of them respect the user's motion preference through the app's MotionConfig
- * (Settings → motion), and render the final value on the server so there is no hydration mismatch.
+ * (Settings → motion) and the device's reduced-motion flag (unless "Keep moving" is on), and render the final value on
+ * the server so there is no hydration mismatch.
  */
 import { useEffect, useRef } from "react";
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
+import { useDeviceReducedMotion } from "@/lib/client/reduced-motion";
 import { cn } from "@/lib/utils";
 import { DURATION, EASE_OUT, RISE_PX } from "@/lib/motion";
 import { useMounted } from "@/lib/client/use-mounted";
@@ -15,7 +17,7 @@ import { useNow } from "@/lib/client/use-now";
  * `from` makes it count up from that value when it first appears (for data that loads after the page).
  */
 export function AnimatedNumber({ value, format, className, duration = 0.9, from }: { value: number; format: (v: number) => string; className?: string; duration?: number; from?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useDeviceReducedMotion();
   const mv = useMotionValue(from !== undefined && !reduce ? from : value);
   const text = useTransform(mv, (v) => format(v));
   const first = useRef(true);
@@ -72,7 +74,7 @@ export function ProgressRing({ value, marker, size = 176, stroke = 12, children,
   const c = 2 * Math.PI * r;
   const v = Math.min(1, Math.max(0, value));
   const m = marker === undefined ? null : Math.min(1, Math.max(0, marker));
-  const reduce = useReducedMotion();
+  const reduce = useDeviceReducedMotion();
   // Marker position: rounded so server and browser render the same coordinates.
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
   const mx = m === null ? 0 : r3(size / 2 + r * Math.sin(m * 2 * Math.PI));
@@ -131,7 +133,7 @@ export function GlowCard({ children, className }: { children: React.ReactNode; c
 
 /** A semicircle score dial (0–100) with an animated needle arc. */
 export function ScoreDial({ score, grade, label, size = 200 }: { score: number; grade: string; label: string; size?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useDeviceReducedMotion();
   const stroke = 14, r = (size - stroke) / 2, half = Math.PI * r;
   const tone = score >= 90 ? "var(--color-positive)" : score >= 75 ? "var(--color-accent)" : score >= 60 ? "var(--color-warning)" : "var(--color-negative)";
   const h = size / 2 + stroke;
@@ -159,7 +161,7 @@ export function ScoreDial({ score, grade, label, size = 200 }: { score: number; 
  * rounded so server and browser render identical SVG.
  */
 export function PulseGauge({ value, label, sub, size = 220 }: { value: number; label: string; sub?: React.ReactNode; size?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useDeviceReducedMotion();
   const stroke = 16, r = (size - stroke) / 2, cx = size / 2, cy = size / 2;
   const v = Math.min(100, Math.max(0, value));
   const h = size / 2 + stroke + 4;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_FX, PALETTE_COLORS, clampPercent, coreSettings, hexToRgb, qualitySettings, resolvePalette, sanitizeFx, shouldAnimate,
-  speedFactor, tiltFor,
+  DEFAULT_FX, PALETTE_COLORS, clampPercent, coreSettings, hexToRgb, motionReduced, qualitySettings, resolvePalette, sanitizeFx,
+  shouldAnimate, speedFactor, tiltFor,
 } from "@/lib/fx-prefs";
 import { frameStep } from "@/components/fx/use-shader";
 import { PREFS_BOOT_SCRIPT } from "@/lib/prefs-boot";
@@ -123,6 +123,19 @@ describe("animation clock (frameStep)", () => {
   });
 });
 
+describe("\"keep moving\" covers every animation on the site", () => {
+  it("the site holds still for Animations off, and for a reduced-motion device unless keep moving is on", () => {
+    expect(motionReduced("full", false, false)).toBe(false);
+    expect(motionReduced("full", false, true)).toBe(true);
+    expect(motionReduced("full", true, true)).toBe(false);
+    expect(motionReduced("subtle", true, true)).toBe(false);
+    // The site's own "off" always wins, keep moving or not.
+    expect(motionReduced("off", true, false)).toBe(true);
+    expect(motionReduced("off", true, true)).toBe(true);
+    expect(motionReduced(undefined, false, false)).toBe(false);
+  });
+});
+
 describe("3D tilt", () => {
   it("is flat in the centre and leans toward the pointer within 6°/5°", () => {
     expect(tiltFor(150, 100, 300, 200).angle).toBe(0);
@@ -175,6 +188,13 @@ describe("boot script (runs before first paint)", () => {
   it("applies saved effect switches", () => {
     const { dataset } = boot({ "ozran.prefs": JSON.stringify({ fx: false, tilt3d: false, motion: "off" }), "ozran.quantum": "1" });
     expect(dataset).toMatchObject({ fx: "off", tilt: "off", motion: "off", reduceMotion: "true" });
+  });
+
+  it("puts keep moving on <html> only when it was saved as true", () => {
+    const on = (saved: unknown) => boot({ "ozran.prefs": JSON.stringify({ fxForceMotion: saved }), "ozran.quantum": "1" }).dataset.forceMotion;
+    expect(on(true)).toBe("on");
+    for (const v of [false, "true", 1, null, undefined]) expect(on(v)).toBe("off");
+    expect(boot({}).dataset.forceMotion).toBe("off");
   });
 
   it("survives a corrupted save", () => {
