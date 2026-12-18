@@ -347,7 +347,7 @@ Verdict: **GUARD RAILS: OK** (no log threshold crossed).
      the BUG-008 and BUG-019 trials. Run them in local workerd or on a preview Worker.
    - Still allowed:
      - the deploy smoke test;
-     - the uptime monitor (every 15 minutes, unchanged);
+     - the uptime monitor (scheduled every 15 minutes, unchanged; in practice GitHub ran it 5 times in 24 h, BUG-020);
      - single manual checks;
      - read-only Workers Logs queries, which do not call the Worker.
    - The browser matrix runs against a local server in CI, not against production.

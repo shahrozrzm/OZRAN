@@ -33,6 +33,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
 | BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (660074f); 429 retry deployed 16:33 (ba7b6e9). Production failures fell from 9/72 to 3/96 requests, but a retry still fails 3 times in 4; **not fully fixed** |
+| BUG-020 | P3 | GitHub starts scheduled workflows hours late or skips them: the uptime monitor (every 15 min) ran 5 times in 24 h; the nightly backup starts 6–19 h late | OPEN: GitHub-side behaviour; no change made; owner decision on an external monitor |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010); deployed (660074f) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
@@ -244,6 +245,9 @@ Approved separately by the owner ("Deploy backup fix", answering "deploy the bac
   default branch passed (run 50171109335).
 - **Status:** fixed. Not yet observed: the first **scheduled** run (02:17 UTC). A failure there would open a
   "Database backup failed" issue.
+- **Check at 2026-12-18 02:45 UTC:** the scheduled run had **not started yet**. This is not a failure. GitHub starts
+  this repository's scheduled runs late: the last five scheduled backup runs (12-13 → 12-17) started between 08:25
+  and 21:39 UTC for a 02:17 schedule (see BUG-020). Status unchanged; the run will be checked again later the same day.
 
 ## BUG-005 — token not recorded when the tab closes after signing (P2)
 
@@ -524,6 +528,28 @@ Approved separately by the owner ("Deploy backup fix", answering "deploy the bac
   - The error rate fell, but a single retry after 0.5–0.9 s does not get past Jupiter's limit in 3 of 4 cases.
   - The remaining failures are the provider's rate limit, shown to users as a clear "rate limited" message, not a crash.
   - A longer wait or more retries would hold the request (and the Free-plan worker) longer, so it is not done without a decision.
+
+## BUG-020 — scheduled GitHub workflows run hours late or not at all (P3)
+
+- **Description:** workflows on a `schedule` start much later than their cron time, and many runs never start.
+- **Evidence** (`gh run list`, 2026-12-18 02:45 UTC):
+  - uptime monitor, cron `7,22,37,52 * * * *` (96 runs a day): **5** scheduled runs in the last 24 h, all successful;
+    16 since 2026-12-11;
+  - nightly backup, cron `17 2 * * *`: the last five scheduled runs started at 08:25, 13:27, 21:39, 17:24 and
+    15:57 UTC.
+- **Cause:** GitHub's documented behaviour, from `github/docs`, `data/reusables/actions/schedule-delay.md`, fetched
+  2026-12-18: "The `schedule` event can be delayed during periods of high loads … If the load is sufficiently high
+  enough, some queued jobs may be dropped." Not a defect in this repository's code.
+- **User impact:** an outage could go unnoticed for hours, because the uptime monitor rarely runs. The backup still ran
+  once a day on each of those days, at a varying time.
+- **Security / financial impact:** none directly. The backup's recovery point is up to about a day and a half old, not
+  one day.
+- **Proposed fix (owner decision, not done):**
+  - an external uptime monitor that does not depend on GitHub's scheduler, for example a free plan of a monitoring
+    service. That is a new account, so it is the owner's choice.
+  - Meanwhile, the daily guard-rail check in the Claude session (BUG002_FINAL_REPORT §6) also reads the Worker's
+    errors once a day.
+- **Status:** OPEN.
 
 ## BUG-006 — evidence script below the safety screen (P4)
 - **Cause:** `scripts/vault-executor-devnet-live.ts` seeded a 0.3 SOL pool and bought 4 s after the pool opened. The

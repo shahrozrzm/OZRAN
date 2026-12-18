@@ -23,7 +23,7 @@ in d95e9cb, the stability fixes deployed 15:53 UTC, the 429 retry 16:33 UTC and 
 
 ### Path to DEVNET BETA CANDIDATE
 
-1. BUG-009: ~~backup secret set, one successful run, artifact downloaded and its restore checked~~. Done 2026-12-17, and the script fix 27d920d is deployed. Left: see the first scheduled run succeed.
+1. BUG-009: ~~backup secret set, one successful run, artifact downloaded and its restore checked~~. Done 2026-12-17, and the script fix 27d920d is deployed. Left: see the first scheduled run succeed (not started yet at 02:45 UTC on 12-18; GitHub starts scheduled runs late, BUG-020).
 2. ~~Deploy the audit fixes~~ — done 2026-12-17 (d95e9cb); production protocol run twice, two tail runs, no error logs.
 3. ~~BUG-005: one Devnet creation with the page closed right after signing, recorded by the monitor job~~. Done 2026-12-17 on the live site with the QA wallet: recorded about 7 minutes after sending, exactly once. Optional: one more with a real Phantom extension (owner).
 4. ~~BUG-002: either the paid plan, or the Free plan with the guard rails and switch threshold~~. Decided 2026-12-18: Free plan with guard rails ([BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6). Left: follow the daily check.
@@ -50,6 +50,7 @@ None of these are in scope here, and Mainnet stays disabled.
 | Deploy pipeline | Push to `claude/ozran-build` → Cloudflare deploy + Firefox/WebKit matrix; last 4 deploys succeeded | `gh run list` |
 | Diagnostics | `production-diagnostics.yml`: deployments list + tail summary per version | 7a14d99 |
 | Uptime monitor | Running (last run success 08:39) | `gh run list` |
+| Scheduled workflows (uptime monitor, backup) | **Unreliable timing:** GitHub ran the 15-minute uptime monitor 5 times in 24 h and starts the nightly backup 6–19 h late | BUG-020 |
 | Alerting on failed workflows | **Missing in production**: backup failures went unnoticed for 5 days. A failed scheduled backup now opens a GitHub issue (dc9e5d4), deployed to the default branch 2026-12-17 15:44 (660074f); not yet triggered | BUG-009 root cause |
 | Emergency switches | Present (admin), audit-logged; alert failure now logged (BUG-016) | code |
 | Mainnet | Disabled (`mainnetEnabled: false`), automation refuses Mainnet in code | code, `/api/health` |

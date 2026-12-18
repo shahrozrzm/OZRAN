@@ -22,6 +22,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-016 | P4 | Jobs / alerts | Four failures silently ignored (cron curve sync, sale mirror, two alerts) | FIXED (2133b11), deployed 2026-12-17 (d95e9cb) |
 | BUG-017 | P3 | Token Creator | A failed creation check could overwrite another user's transaction record (signature taken from the client) | FIXED (6b053a3), deployed 2026-12-17 (d95e9cb) |
 | BUG-018 | P4 | Transaction Center | Every recorded token creation was listed twice | FIXED (d4ee1c3), deployed 2026-12-17 (d95e9cb) |
+| BUG-020 | P3 (operations) | Monitoring | GitHub starts scheduled workflows hours late or skips them: uptime monitor 5 runs in 24 h instead of 96; nightly backup starts 6–19 h late | OPEN: GitHub-side; no change made; external monitor is an owner decision (BUG_REGISTER) |
 
 Engineering audit of 2026-12-17 (full register with P0–P4 severities, causes and evidence):
 [BUG_REGISTER.md](BUG_REGISTER.md), [COMPREHENSIVE_ENGINEERING_AUDIT.md](COMPREHENSIVE_ENGINEERING_AUDIT.md).
