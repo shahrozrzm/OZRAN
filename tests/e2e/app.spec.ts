@@ -52,8 +52,21 @@ test.describe("app (signed in)", () => {
     expect(sale.network).toBe("devnet");
     expect(sale.enabled).toBe(true);
     expect(sale.sale).toBeNull();
-    await page.getByRole("tab", { name: /launch plan/i }).click();
-    await expect(page.getByText(sale.deployed ? "No on-chain sale" : "Sale program is not live yet")).toBeVisible();
+    expect([true, false, null]).toContain(sale.deployed);
+    // The tab is in the server HTML before React attaches its handler: click until it is selected.
+    const tab = page.getByRole("tab", { name: /launch plan/i });
+    await expect(async () => {
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
+    // Whether the sale program is live is read from public Devnet RPC, separately by the test and by the panel, so the
+    // two reads can differ: an RPC error gives "unknown" (null), never "not deployed". The panel must show one of the
+    // three honest states, and the owner's next step when the program is reachable.
+    const notice = page.getByText(/^(No on-chain sale|Sale program is not live yet|Network status unknown)$/);
+    await expect(notice).toBeVisible();
+    if ((await notice.textContent()) === "No on-chain sale") {
+      await expect(page.getByText("Add your token's mint address and get the project approved to create a sale.")).toBeVisible();
+    }
     await expect(page.getByRole("heading", { name: "E2E Draft" })).toBeVisible();
     await expect(page.getByText("Draft", { exact: true })).toBeVisible();
 
