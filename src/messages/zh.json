@@ -3765,6 +3765,8 @@
       "internal": "服务器发生意外错误",
       "badResponse": "意外的响应（{status}）",
       "network": "网络错误，请检查连接后重试。",
+      "upstream": "{provider} 目前没有响应。请稍后再试。",
+      "upstreamBusy": "{provider} 目前繁忙（请求过多）。请几秒钟后再试。",
       "resources": {
         "token": "代币",
         "project": "项目",

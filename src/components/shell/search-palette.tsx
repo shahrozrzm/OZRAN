@@ -20,25 +20,30 @@ export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenCha
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [loading, setLoading] = useState(false);
+  /** Why the token search failed (already in the reader's language), so it is not shown as "no results" (BUG-019). */
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- palette state resets each time it closes
-    if (!open) { setQ(""); setHits([]); setCursor(0); }
+    if (!open) { setQ(""); setHits([]); setSearchError(null); setCursor(0); }
   }, [open]);
 
   useEffect(() => {
     const query = q.trim();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- search results come from the network; clearing on short queries is part of that sync
-    if (query.length < 2) { setHits([]); return; }
+    if (query.length < 2) { setHits([]); setSearchError(null); return; }
     setLoading(true);
     const ctl = new AbortController();
     const id = setTimeout(async () => {
       try {
         const d = await api<{ items: Hit[] }>(`/api/market/search?q=${encodeURIComponent(query)}`, { signal: ctl.signal });
         setHits(d.items.slice(0, 8));
-      } catch {
+        setSearchError(null);
+      } catch (e) {
+        if ((e as Error)?.name === "AbortError") return; // a newer query took over
         setHits([]);
+        setSearchError((e as Error)?.message || String(e)); // api() errors arrive translated (ApiErrorLocalizer)
       } finally {
         setLoading(false);
       }
@@ -105,7 +110,8 @@ export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenCha
             {loading && <Loader2 className="size-4 animate-spin text-fg-subtle" />}
           </div>
           <ul className="max-h-[60vh] overflow-y-auto p-2 scrollbar-thin" role="listbox">
-            {actions.length === 0 && <li className="px-3 py-8 text-center text-sm text-fg-muted">{ts("noResults")}</li>}
+            {searchError && <li role="alert" className="mx-1 mb-1 rounded-xl border border-warning/30 bg-warning/8 px-3 py-2.5 text-sm text-warning" data-testid="search-error">{searchError}</li>}
+            {actions.length === 0 && !searchError && <li className="px-3 py-8 text-center text-sm text-fg-muted">{ts("noResults")}</li>}
             {actions.map((a, i) => (
               <li key={a.key} role="option" aria-selected={i === cursor}>
                 <button onMouseEnter={() => setCursor(i)} onClick={() => run(a)} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm text-fg-muted", i === cursor && "bg-surface-2 text-fg")}>
