@@ -558,4 +558,8 @@ count.
 
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
-| 0 | 2026-12-19 04:41 | release deploy (count starts) | | |
+| 0 | 2026-12-19 04:41 | Release deploy (count starts). Daily check at 04:47 (run 50445177963): OK, 0 kills of any kind in the 24 h before | 12-19 scheduled run not started yet at 04:47 (GitHub delay, BUG-020). The 12-18 run passed, restore OK | Release deploy `03a8fbf` (owner-approved), the start of the count |
+
+**F-4 result (daily check, 2026-12-19):** 0 killed runs on every trigger in 24 h (five-minute family 0 of 864, every
+minute 0 of 1,440), against 1 of 288 before the test period. Recommendation: keep `CRON_SPLIT` on. That needs no deploy,
+so the count is not affected. Details: BUG002_FINAL_REPORT §7, "24-hour result".

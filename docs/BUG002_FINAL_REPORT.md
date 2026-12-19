@@ -380,6 +380,7 @@ Read-only, from the daily scheduled check (`production-analytics.yml`, mode `col
 | Date (UTC) | Run | Real browsers: requests / killed | Every-minute job killed | 5-minute job killed | Longest killed run | Verdict | Nightly backup | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-18 04:41 | [50226587068](https://github.com/shahrozrzm/OZRAN/actions/runs/50226587068) | 706 / 0 | 0 of 1,440 | 1 of 288 (12-17 22:15, before the test period) | 1 | OK | Scheduled run not started yet (GitHub delay, BUG-020); manual runs of 12-17 passed | 0 kills of any kind since the test period began (12-18 00:31). Test-tool kills (218) are all from 12-17 QA hours. Deploy 1 of options 2 and 7 is live: the two new triggers fired 5 times, no-op, 0 ms CPU each |
+| 2026-12-19 04:47 | [50445177963](https://github.com/shahrozrzm/OZRAN/actions/runs/50445177963) | 2,366 / 0 | 0 of 1,440 | 0 of 288 | 0 | OK | Scheduled run not started yet at 04:47 (GitHub delay, BUG-020; the 12-18 run started at 08:12 and passed, restore OK) | Window 12-18 04:47 → 12-19 04:47. Tools and monitors 1,240 / 0. Cron slots 0 of 576 killed (monitor 0 of 288, curves 0 of 288); cron run [50445184473](https://github.com/shahrozrzm/OZRAN/actions/runs/50445184473). The release deploy `03a8fbf` went live at 04:41:47, 6 minutes before the end of this window |
 
 ---
 
@@ -537,6 +538,30 @@ say otherwise:
 - **Owner decision (2026-12-18, after deploy 2):** keep the split on until the next daily check (2026-12-19 04:41 UTC).
   That check compares kills per trigger with the split-off baseline and gives a recommendation. Switching the split
   off stays a deploy that needs the owner's approval.
+
+#### 24-hour result (daily check, 2026-12-19)
+
+Run [50445184473](https://github.com/shahrozrzm/OZRAN/actions/runs/50445184473) (`MODE=cron`, 24 h, 12-18 04:47 → 12-19
+04:47 UTC; read-only). The split went on at 05:02 on 12-18, so the first 3 five-minute runs of the window (04:50, 04:55,
+05:00) still ran all three jobs together, and the two slots did nothing at those times.
+
+| Trigger | Runs | Killed | Longest killed streak | Job logged | CPU ms p50 (p90) |
+|---|---|---|---|---|---|
+| `*/5 * * * *` | 288 | **0** | 0 | price-alerts (285); all three jobs (3, before the split) | 240 (328); the 3 combined runs 436 |
+| minutes `1,6,…,56` | 288 | **0** | 0 | monitor (285); nothing (3, before the split) | 316 (680) |
+| minutes `2,7,…,57` | 288 | **0** | 0 | curves (285); nothing (3, before the split) | 371 (595) |
+| `* * * * *` | 1,440 | **0** | 0 | copy-automation + webhooks | 27 (353) |
+
+- **Against the split-off baseline:** 1 killed five-minute run of 288 in the 24 h before the test period (run
+  50193031447), and 0 kills from 12-18 00:31 to 05:02. With the split on: 0 killed of 864 five-minute-family runs
+  (288 + 288 + 288), and 0 of 1,440 every-minute runs.
+- **What it shows:** no kill on any trigger in 24 h. A baseline of 1 in 288 is too rare for one day to prove the split
+  is better; it does show the split is not worse, although each job now pays its own start-up cost (total CPU per
+  5 minutes about 930 ms by the p50s, against about 470 ms before).
+- **Recommendation: keep the split on.** Keeping it on needs no change and no deploy. Switching it off would be a deploy
+  with no measured benefit. The daily check keeps counting kills per trigger.
+- **Status of F-4:** recommendation given; the owner's decision on 12-18 (keep it on) stays in force unless the owner
+  says otherwise.
 
 ---
 
