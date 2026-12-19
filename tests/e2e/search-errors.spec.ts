@@ -6,8 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
  * token search must say so, in the reader's language. It must not look like "no results" or "no market data for this
  * mint", which would tell the user that a real token does not exist.
  *
- * The trade page token picker (src/components/trade/token-select.tsx) has the same problem, but it is only reachable on
- * Mainnet (Devnet shows "Switch to Mainnet" instead), so it is left as a recorded follow-up, not covered here.
+ * The trade token picker (src/components/trade/token-select.tsx) is covered at the end. It is only reachable on Mainnet,
+ * so those tests pick Mainnet in the browser, as the DCA test does; the local server has Mainnet switched on.
  */
 const BUSY = { ok: false, error: { code: "UPSTREAM_ERROR", message: "jupiter is unavailable (rate limited)", details: { provider: "jupiter" } } };
 const DOWN = { ok: false, error: { code: "UPSTREAM_ERROR", message: "jupiter is unavailable (HTTP 503)", details: { provider: "jupiter" } } };
@@ -53,7 +53,8 @@ test.describe("token search when the market provider fails (BUG-019)", () => {
     await expect(page.getByTestId("search-error")).toHaveText(msgs("en").errors.api.upstream.replace("{provider}", "Jupiter"));
     fail = false;
     await page.getByTestId("search-input").fill("zzqqxy");
-    await expect(page.getByText("Bonk", { exact: true })).toBeVisible();
+    // Look inside the palette only: the live price ticker on the page can list Bonk too.
+    await expect(page.getByRole("dialog").getByText("Bonk", { exact: true })).toBeVisible();
     await expect(page.getByTestId("search-error")).toHaveCount(0);
   });
 
@@ -65,5 +66,66 @@ test.describe("token search when the market provider fails (BUG-019)", () => {
     await expect(card).toBeVisible({ timeout: 30_000 });
     await expect(card).toContainText(m.errors.api.upstreamBusy.replace("{provider}", "Jupiter"));
     await expect(card).not.toContainText("rate limited");
+  });
+});
+
+test.describe("trade token picker when the market provider fails (Mainnet only)", () => {
+  const isDefaults = (u: URL) => u.pathname === "/api/market/tokens" && u.searchParams.get("category") === "verified" && u.searchParams.get("pageSize") === "30";
+  const BONK = { id: MINT, chain: "solana", symbol: "BONK", name: "Bonk", decimals: 5, icon: null, verified: true, priceUsd: 0.00002 };
+  async function openPicker(page: Page) {
+    await page.addInitScript(() => localStorage.setItem("ozran.network", "mainnet"));
+    await page.goto("/app/trade");
+    await expect(async () => {
+      await page.getByTestId("token-select").first().click();
+      await expect(page.getByTestId("token-search")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
+  }
+
+  test("a pasted mint says the provider is busy, not that the mint has no market data", async ({ page }) => {
+    const m = msgs("en");
+    await page.route((u) => isDefaults(u), (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, data: { items: [] } }) }));
+    const calls = await failSearch(page, BUSY);
+    await openPicker(page);
+    await page.getByTestId("token-search").fill(MINT);
+    await expect.poll(calls).toBeGreaterThan(0);
+    await expect(page.getByTestId("token-search-error")).toHaveText(m.errors.api.upstreamBusy.replace("{provider}", "Jupiter"));
+    await expect(page.getByText(m.trade.unknownMint)).toHaveCount(0);
+    await expect(page.getByText(m.trade.noResults, { exact: true })).toHaveCount(0);
+  });
+
+  test("the message clears once a search works again (fa)", async ({ page }) => {
+    const m = msgs("fa");
+    let fail = true;
+    await page.route((u) => isDefaults(u), (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, data: { items: [] } }) }));
+    await page.route("**/api/market/search?**", (r) => fail
+      ? r.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify(DOWN) })
+      : r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, data: { items: [BONK] } }) }));
+    await page.addInitScript(() => localStorage.setItem("ozran.network", "mainnet"));
+    await page.goto("/fa/app/trade");
+    await expect(async () => {
+      await page.getByTestId("token-select").first().click();
+      await expect(page.getByTestId("token-search")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
+    await page.getByTestId("token-search").fill("bonk");
+    await expect(page.getByTestId("token-search-error")).toHaveText(m.errors.api.upstream.replace("{provider}", "Jupiter"));
+    fail = false;
+    await page.getByTestId("token-search").fill("bonk2");
+    await expect(page.getByRole("option").filter({ hasText: "BONK" })).toBeVisible();
+    await expect(page.getByTestId("token-search-error")).toHaveCount(0);
+  });
+
+  test("a failed default list shows the error and a retry, not an endless loading list", async ({ page }) => {
+    const m = msgs("en");
+    let fail = true;
+    await page.route((u) => isDefaults(u), (r) => fail
+      ? r.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify(BUSY) })
+      : r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, data: { items: [BONK] } }) }));
+    await openPicker(page);
+    const err = page.getByTestId("token-list-error");
+    await expect(err).toContainText(m.errors.api.upstreamBusy.replace("{provider}", "Jupiter"));
+    fail = false;
+    await err.getByRole("button", { name: m.common.retry }).click();
+    await expect(page.getByRole("option").filter({ hasText: "BONK" })).toBeVisible();
+    await expect(err).toHaveCount(0);
   });
 });
