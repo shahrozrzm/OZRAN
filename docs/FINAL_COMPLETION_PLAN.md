@@ -29,7 +29,7 @@ the Mainnet phase.
 |---|---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free-plan CPU limit) | Root cause confirmed and external limitation documented (BUG002_FINAL_REPORT §8, 2026-12-18). 0 real-visitor kills in 32 h, 0 cron kills since the split. Free plan with guard rails (owner decision). Daily check | **Yes**, until §7 criterion 1 holds for 7 days (or the owner moves to the Paid plan) |
 | BUG-008 | P2 | One killed market request could turn into 500s for others | Fixed and deployed. Not seen in production since; checking it there would need a load test, which is forbidden | No. Stays open as a known limitation (owner decision 12-18: no owner action needed) |
-| BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: trial failures 9/72 → 3/96; real traffic since the retry deploy: 0 × 502 in 146 market requests (low volume). A failed search showed "No results": display fix **deployed** 12-19 (`03a8fbf`, see "Release deploy of `claude/release-rc1`" at the end) | No. The remaining cause is Jupiter's rate limit (external) |
+| BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: trial failures 9/72 → 3/96; real traffic since the retry deploy: 0 × 502 in 146 market requests (low volume). A failed search showed "No results": display fix **deployed** 12-19 (`03a8fbf`, see "Release deploy of `claude/release-rc1`" at the end). The Mainnet-only token picker follow-up is fixed on `claude/token-picker-errors` (691f9a8), not merged | No. The remaining cause is Jupiter's rate limit (external) |
 | BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | Cause confirmed: GitHub's scheduler creates the events late and drops most (BUG_REGISTER). No user-facing impact: user jobs run on Cloudflare Cron Triggers, on time. Guard test deployed 12-19 (`6c255d2`). The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
 | TEST-1 | Test | Flaky browser tests (the gate must show 0 flaky) | Firefox `app.spec.ts:40` "project draft lifecycle": cause found, test fixed (`f8e1496`), deployed; 0 flaky since. WebKit `neon-fx.spec.ts:321` "keep moving … after a reload": 1 flaky on the `4b7be67` production run; cause confirmed in the test (it assumed a reloaded page starts at the top) | **No longer.** WebKit test fix deployed 12-19 (`34fad40`, release `03a8fbf`). The release commit's own matrix: Firefox 261 passed and WebKit 285 passed, **0 flaky** (criterion 4 met for this release) |
 
@@ -553,6 +553,21 @@ count.
 - **Rollback target:** `4b7be67` (Cloudflare version `ea9fa59a`). A rollback needs its own owner approval.
 - **7-day count restarted** from this deploy: day 0 = 2026-12-19 04:41 UTC; earliest finish about **2026-12-26 04:42
   UTC**. The daily check (04:41 UTC) now counts from here and expects build `03a8fbf942a1`.
+
+### Token picker follow-up (2026-12-19, branch `claude/token-picker-errors`, not merged, not deployed)
+
+The owner asked for it on a branch, without a deploy, so the 7-day count is not affected. Full record: BUG_REGISTER,
+BUG-019, "Follow-up: trade token picker".
+
+- **Defect, reproduced locally:** in the Mainnet-only token picker, a busy provider made a pasted mint read "No market
+  data for this mint" and "No tokens found"; a failed default list loaded forever.
+- **Fix (691f9a8):** the translated provider error is shown instead; the default list gets an error card with a retry.
+- **Tests:** 3 new; all 3 fail on the old component. Unit 770 passed; Chromium 291 passed; Firefox 264 and WebKit 288
+  passed, 0 flaky (run 50463813405).
+- The same commit makes the released palette test look inside the palette only (the live price ticker can list the
+  same token and made it fail locally).
+- **Not merged.** Merging into `claude/ozran-build` is a deploy and restarts the count. Recommended: merge with the first
+  release after the count ends (earliest 2026-12-26 04:42 UTC), or before the Mainnet phase.
 
 ### Finish countdown (from the `03a8fbf` release deploy)
 

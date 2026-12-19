@@ -713,9 +713,27 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
     [50438981548](https://github.com/shahrozrzm/OZRAN/actions/runs/50438981548): Firefox **261 passed, 6 skipped,
     0 flaky**; WebKit **285 passed, 3 skipped, 0 flaky**. Each is 4 more than the TEST-1 branch run (257, 281): the new
     tests ran in both browsers.
-- **Follow-up, not fixed:** the trade page token picker (`src/components/trade/token-select.tsx`) also turns a provider
-  error into an empty list and "no market data for this mint". It is only reachable on Mainnet (Devnet shows "Switch to
-  Mainnet"), and Mainnet is off. Fix it before the Mainnet phase.
+- **Follow-up: trade token picker** (`src/components/trade/token-select.tsx`; swap, limit and DCA; only reachable on
+  Mainnet, which is off in production). **Fixed on branch `claude/token-picker-errors` (691f9a8, from production
+  `03a8fbf`), not merged, not deployed** (owner asked for it on a branch, 2026-12-19).
+  - **Reproduced** on the local server (Mainnet is on locally; the network is picked in the browser, as the DCA test
+    does), with a faked 502 "rate limited" answer:
+    - a pasted mint showed "No market data for this mint. It may be new or illiquid." and "No tokens found";
+    - a failed default list showed 6 loading bars that never ended, with no error and no retry.
+  - **Fix:** the search error is shown (`role="alert"`, translated by `ApiErrorLocalizer`) in place of those lines; a
+    failed default list shows the error card with a retry (loading bars while it retries); an answer for an older
+    query can no longer overwrite a newer one. Display only, no server change.
+  - **Tests:** 3 new picker tests in `tests/e2e/search-errors.spec.ts` (busy mint in en; message clears after a working
+    search in fa; failed default list with retry). With only the test ids added to the old component, **all 3 fail**;
+    with the fix all pass (spec 21 of 21 over 3 repeats).
+  - **Test fix in the same commit:** the palette test from the release looked for "Bonk" on the whole page; the live
+    price ticker on `/app` listed Bonk too, so it failed (strict mode, 2 matches). It now looks inside the palette only.
+    The released suite has the same fragile check; it only fails while the live ticker lists Bonk.
+  - **Branch checks:** types and `eslint .` clean; translations 0 problems; unit tests 770 passed, 1 skipped; Chromium
+    291 passed, 0 failed (no retries); Firefox/WebKit matrix
+    [50463813405](https://github.com/shahrozrzm/OZRAN/actions/runs/50463813405): Firefox **264 passed, 6 skipped,
+    0 flaky**; WebKit **288 passed, 3 skipped, 0 flaky**.
+  - Merging deploys and restarts the 7-day count; it waits for the owner's approval.
 - **Status:** cause external (Jupiter's free-tier rate limit); rate reduced; display defect **fixed and deployed**.
 - **Deployed** 2026-12-19 04:41:47 UTC in the owner-approved release `03a8fbf` (`claude/release-rc1`; the fix is commit
   `03a8fbf`, same files as a80b23b), Cloudflare version `1aeb90cd`. Checks on the live site:
