@@ -8,6 +8,17 @@ const DEFAULT_FORBIDDEN = "You do not have permission to perform this action";
 
 const camel = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+(.)/g, (_, c: string) => c.toUpperCase());
 
+/** Display names of the market data providers the server names in a 502 UPSTREAM_ERROR (`details.provider`). */
+const PROVIDERS: Record<string, string> = {
+  jupiter: "Jupiter",
+  coingecko: "CoinGecko",
+  dexscreener: "DexScreener",
+  geckoterminal: "GeckoTerminal",
+  birdeye: "Birdeye",
+  helius: "Helius",
+  "solana-rpc": "Solana RPC",
+};
+
 /**
  * Translates generic API errors into the reader's language, by error code, for every api() call (error cards and
  * toasts alike). Free-text messages written for a specific situation are left as the server sent them.
@@ -37,6 +48,12 @@ export function ApiErrorLocalizer() {
           return t("badResponse", { status });
         case "NETWORK":
           return t("network");
+        case "UPSTREAM_ERROR": {
+          // "<provider> is unavailable (rate limited)" when the provider answered 429 (BUG-019), else "(HTTP 5xx)" etc.
+          const provider = typeof d.provider === "string" ? PROVIDERS[d.provider] : undefined;
+          if (!provider) return undefined;
+          return message.includes("(rate limited)") ? t("upstreamBusy", { provider }) : t("upstream", { provider });
+        }
         case "BAD_REQUEST":
           return d.code === "SECRET_DETECTED" ? t("secretDetected") : undefined;
         case "FEATURE_UNAVAILABLE":
