@@ -87,6 +87,33 @@ export async function run({ pageEvents, now, H, HOURS }) {
     if (r.path.startsWith("/api/market/")) { lastByUrl.set(r.url, r.t); prevAny.push(r.t); if (prevAny.length > 50) prevAny.shift(); }
   }
   console.log(`502s with the same URL requested in the 3 s before: ${burst}; with any market request in the 3 s before: ${burstAny}`);
+  // 3. Before and after a cut time (default: the 429-retry deploy, 2026-12-17 16:33 UTC), and per day.
+  const cut = Date.parse(process.env.MARKET_CUT || "2026-12-17T16:33:00Z");
+  const side = (a) => {
+    const m = a.filter((r) => r.path.startsWith("/api/market/"));
+    const s = m.filter((r) => r.path === "/api/market/search");
+    const b = m.filter((r) => r.ua === "browser");
+    const any502 = a.filter((r) => r.status === 502).length;
+    return `market ${m.length} (502: ${m.filter((r) => r.status === 502).length}); search ${s.length} (502: ${s.filter((r) => r.status === 502).length}); market from browsers ${b.length} (502: ${b.filter((r) => r.status === 502).length}); 502 on any API route: ${any502}; hours ${(a.length ? (a[a.length - 1].t - a[0].t) / H : 0).toFixed(1)}`;
+  };
+  console.log(`\n== 3. before / after ${new Date(cut).toISOString()}`);
+  console.log("before:", side(real.filter((r) => r.t < cut)));
+  console.log("after: ", side(real.filter((r) => r.t >= cut)));
+  const day = new Map();
+  for (const r of real) {
+    if (!r.path.startsWith("/api/market/")) continue;
+    const d = new Date(r.t).toISOString().slice(0, 10);
+    const x = day.get(d) ?? { n: 0, e: 0, search: 0, browser: 0 };
+    x.n++; if (r.status === 502) x.e++; if (r.path === "/api/market/search") x.search++; if (r.ua === "browser") x.browser++;
+    day.set(d, x);
+  }
+  console.log("market per day (UTC): day requests 502 search browser");
+  for (const [d, x] of day) console.log(`${d} ${String(x.n).padStart(5)} ${String(x.e).padStart(4)} ${String(x.search).padStart(5)} ${String(x.browser).padStart(5)}`);
+  const mr = new Map();
+  for (const r of real.filter((x) => x.path.startsWith("/api/market/") && x.t >= cut)) { const k = r.route; const x = mr.get(k) ?? {}; const st = String(r.status ?? r.outcome); x[st] = (x[st] ?? 0) + 1; mr.set(k, x); }
+  console.log("market routes after the cut, all statuses:");
+  for (const [k, x] of mr) console.log(`${k.padEnd(42)} ${JSON.stringify(x)}`);
+
   // Each 502 on its own line: time, route, client class, wall, version (no URL, no query).
   console.log("\nlist (time UTC, route, client, wall ms, version):");
   for (const r of all502.slice(-80)) console.log(`${new Date(r.t).toISOString().slice(5, 19)} ${r.route.padEnd(36)} ${r.ua.padEnd(7)} ${String(r.wall).padStart(5)} ${r.ver}`);
