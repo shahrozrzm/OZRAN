@@ -491,3 +491,38 @@ Full record: BUG_REGISTER, BUG-019.
 - **Follow-up:** the Mainnet-only trade token picker has the same display problem. Fix it before the Mainnet phase.
 
 **Not merged; no deploy.** It goes with the next approved release, with the TEST-1 fix and the BUG-020 guard test.
+
+### Release candidate `claude/release-rc1` (2026-12-19, not merged, not deployed)
+
+One branch with the three fixes that were waiting, so they can go out in one approved deploy.
+
+- **Base:** production `4b7be67`. Three commits on top, each with the same file contents as its fix branch (checked
+  with `git diff`):
+
+  | Commit | Fix | From |
+  |---|---|---|
+  | `34fad40` | TEST-1: the keep-moving reload test no longer depends on where a reloaded page is scrolled | `7bf4674`, `claude/test1-reveal-reload` |
+  | `6c255d2` | BUG-020: guard test for the scheduled workflows | `33361ef`, `claude/bug020-schedule-guard` |
+  | `03a8fbf` | BUG-019: a busy provider is shown as such, not as "No results"; `UPSTREAM_ERROR` translated in 6 locales | `a80b23b`, `claude/bug019-market-ratelimit` |
+
+  - Changed: 11 files (2 components, 6 locale files, 3 test files). No server code, database, migration, key,
+    financial setting or Mainnet flag is touched.
+- **The same checks as the deploy gate** (local, Postgres): no pending migrations; types clean; `eslint .` clean;
+  translations 4,393 keys, 0 problems; unit and integration tests **770 passed, 1 skipped** (135 files; 6 more than
+  production, from the BUG-020 guard test).
+- **Cloudflare build** (`npm run cf:build`, local, nothing uploaded): passed. Worker size from `wrangler deploy
+  --dry-run`: 32,051.28 KiB, gzip **6,848.33 KiB**. The `4b7be67` production deploy reported 32,044.18 KiB, gzip
+  6,846.68 KiB (+1.65 KiB gzip).
+- **Browser tests, no retries:**
+  - Chromium, local (desktop and phone smoke): **288 passed, 0 failed**;
+  - Firefox/WebKit matrix on the branch (no secrets, no deploy),
+    [50441402930](https://github.com/shahrozrzm/OZRAN/actions/runs/50441402930): Firefox **261 passed, 6 skipped,
+    0 flaky**; WebKit **285 passed, 3 skipped, 0 flaky** (the matrix uses its usual 1 retry; no test needed it).
+- Pushing the branch started no other workflow: deploy, Devnet program deploy and security scans run only from
+  `claude/ozran-build`. The last deploy run is still `4b7be67`.
+
+**Not merged; no deploy.** Merging into `claude/ozran-build` deploys to production and restarts the 7-day count
+(release criterion 1). Recommended: merge after the count ends (earliest 2026-12-25 19:14 UTC), with the owner's
+explicit approval. The branch sits directly on `4b7be67`, so the merge is a fast-forward while production does not
+move. Release criterion 4 (0 flaky) is judged on the matrix of the merged commit itself; this branch's matrix is the
+preview.
