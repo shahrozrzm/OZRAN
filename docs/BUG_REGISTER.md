@@ -32,7 +32,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED (6b053a3), deployed (d95e9cb) |
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
-| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (660074f); 429 retry deployed 16:33 (ba7b6e9). Production failures fell from 9/72 to 3/96 requests, but a retry still fails 3 times in 4; **not fully fixed** |
+| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (660074f); 429 retry deployed 16:33 (ba7b6e9). Trial failures fell from 9/72 to 3/96; real traffic since: 0 × 502 in 146 market requests (low volume). Remaining cause: Jupiter's free-tier rate limit (external). A failed search showed "No results": display fix on branch (a80b23b), **not deployed** |
 | BUG-020 | P3 | GitHub starts scheduled workflows hours late or drops them: uptime monitor 19 of about 806 runs since 12-10; nightly backup 5.9–19.4 h late (every day, 6 of 6) | **Cause confirmed: GitHub scheduler** (runs start instantly once created; the delay is in creating the event; documented by GitHub). No user-facing impact: all user-facing jobs run on Cloudflare Cron Triggers, on time. Guard test on branch `claude/bug020-schedule-guard` (33361ef, not merged). Owner option: external free uptime monitor |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010); deployed (660074f) |
 
@@ -674,6 +674,51 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
   - The error rate fell, but a single retry after 0.5–0.9 s does not get past Jupiter's limit in 3 of 4 cases.
   - The remaining failures are the provider's rate limit, shown to users as a clear "rate limited" message, not a crash.
   - A longer wait or more retries would hold the request (and the Free-plan worker) longer, so it is not done without a decision.
+- **Real traffic since the retry deploy** (read 2026-12-19, read-only: `production-analytics.yml` mode `market`, runs
+  50436935364 and 50437159869; 168 h of Workers Logs, 12-12 04:53 → 12-19 02:45 UTC; 9,839 API requests; the 203 QA
+  trial requests are excluded):
+
+  | Window | Market requests | Market 502 | Of them, search | 502 on any API route |
+  |---|---|---|---|---|
+  | 131 h before the retry deploy (to 12-17 16:33) | 617 | 44 | 3 (0 × 502) | 89 |
+  | 34 h after it (to 12-19 02:45) | 146 | **0** | 2 (0 × 502) | **0** |
+
+  - The last 502 on any API route was at 12-17 12:02 UTC (`/api/market/tokens`), before the retry deploy.
+  - Most earlier 502s came in two bursts: 12-12 08–09 h (mostly `/api/market/chart`, called by tools) and 12-16
+    21–22 h (mostly `/api/platform/network`, 2–4.5 s walls, during the BUG-002 period).
+  - **This does not prove a fix.** Real token searches are rare (5 in 7 days). The trials above showed that Jupiter's
+    free-tier limit can still answer 429 after the retry. The remaining cause is external.
+- **Display defect found and reproduced (2026-12-19).** When a search did fail, the user was told something false:
+  - the search palette (`src/components/shell/search-palette.tsx`) caught the error and showed "No results", as if the
+    token did not exist. Reproduced locally on `/fa/app` with a 502 `UPSTREAM_ERROR` answer;
+  - market error cards showed the server's English text "jupiter is unavailable (rate limited)" in all six locales:
+    `ApiErrorLocalizer` had no translation for `UPSTREAM_ERROR`.
+- **Fix (a80b23b, branch `claude/bug019-market-ratelimit`, from production 4b7be67; not merged, not deployed):**
+  - search palette: shows the error (`role="alert"`) in place of "No results". It clears on the next working search, on
+    a query too short to search, and when the palette closes. Aborted requests are still ignored;
+  - `ApiErrorLocalizer`: translates `UPSTREAM_ERROR` from `details.provider`: "{provider} is busy right now (too many
+    requests)…" for a rate limit, "{provider} is not answering right now…" otherwise. An unknown provider keeps the
+    server text;
+  - `errors.api.upstream` and `errors.api.upstreamBusy` added in all six locales;
+  - display only: no change to retries, caching, rate limits, server code or how long a request holds the worker.
+- **Regression tests:** `tests/e2e/search-errors.spec.ts`, 4 tests: busy message in en and fa; the message clears after a
+  working search; translated market list error card (fa). **All 4 fail on the old components** (no error element; the
+  card shows "jupiter is unavailable (rate limited)") and pass with the fix, 20 of 20 over 5 repeats.
+- **Branch checks:**
+  - types and lint clean; translations 4,393 keys, 0 problems;
+  - unit tests 764 passed, 1 skipped;
+  - nearby browser specs (`errors`, `a11y`, `app`, Chromium): 64 passed;
+  - screenshots, Persian, desktop and phone: the message fits and reads right to left;
+  - Firefox/WebKit matrix on the branch (no secrets, no deploy),
+    [50438981548](https://github.com/shahrozrzm/OZRAN/actions/runs/50438981548): Firefox **261 passed, 6 skipped,
+    0 flaky**; WebKit **285 passed, 3 skipped, 0 flaky**. Each is 4 more than the TEST-1 branch run (257, 281): the new
+    tests ran in both browsers.
+- **Follow-up, not fixed:** the trade page token picker (`src/components/trade/token-select.tsx`) also turns a provider
+  error into an empty list and "no market data for this mint". It is only reachable on Mainnet (Devnet shows "Switch to
+  Mainnet"), and Mainnet is off. Fix it before the Mainnet phase.
+- **Status:** cause external (Jupiter's free-tier rate limit); rate reduced; display defect fixed on the branch, **not
+  deployed**. Merging to `claude/ozran-build` deploys and restarts the 7-day count, so it waits for the next approved
+  release.
 
 ## BUG-020 — scheduled GitHub workflows run hours late or not at all (P3)
 

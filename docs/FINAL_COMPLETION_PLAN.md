@@ -29,9 +29,8 @@ the Mainnet phase.
 |---|---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free-plan CPU limit) | Root cause confirmed and external limitation documented (BUG002_FINAL_REPORT §8, 2026-12-18). 0 real-visitor kills in 32 h, 0 cron kills since the split. Free plan with guard rails (owner decision). Daily check | **Yes**, until §7 criterion 1 holds for 7 days (or the owner moves to the Paid plan) |
 | BUG-008 | P2 | One killed market request could turn into 500s for others | Fixed and deployed. Not seen in production since; checking it there would need a load test, which is forbidden | No. Stays open as a known limitation (owner decision 12-18: no owner action needed) |
-| BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: production failures 9/72 → 3/96 | No. Accept as a known limitation (third-party rate limits) |
+| BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: trial failures 9/72 → 3/96; real traffic since the retry deploy: 0 × 502 in 146 market requests (low volume). A failed search showed "No results": display fix on `claude/bug019-market-ratelimit` (a80b23b), not merged (see "BUG-019" at the end) | No. The remaining cause is Jupiter's rate limit (external). Merge the display fix with the next approved release |
 | BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | Cause confirmed: GitHub's scheduler creates the events late and drops most (BUG_REGISTER). No user-facing impact: user jobs run on Cloudflare Cron Triggers, on time. Guard test on `claude/bug020-schedule-guard`, not merged. The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
-| BUG-021 | P4 | Curve trade panel: a failed balance read is not retried, so the sell presets stay disabled until reload | Known since the 12-17 beta report (no ID then). The code still has no retry (`src/components/trade/use-balance.ts`) | No, but cheap to fix (F-2). **Fixed on branch, 12-18 (§10)** |
 | TEST-1 | Test | Flaky browser tests (the gate must show 0 flaky) | Firefox `app.spec.ts:40` "project draft lifecycle": cause found, test fixed (`f8e1496`), deployed; 0 flaky since. WebKit `neon-fx.spec.ts:321` "keep moving … after a reload": 1 flaky on the `4b7be67` production run; cause confirmed in the test (it assumed a reloaded page starts at the top) | **Yes, for the "green gate"**: a flaky gate hides real failures (F-1). WebKit test fixed on `claude/test1-reveal-reload`, not merged (§10 "TEST-1, WebKit"). Criterion 4 is met only by the release commit's matrix |
 
 ### 1.2 Closed with evidence: do not reopen without new evidence
@@ -42,18 +41,19 @@ the Mainnet phase.
 | BUG-005 | Verified on the production Worker. The owner accepted it on 12-17. A real Phantom check is part of the manual checks (§6), not a bug |
 | BUG-009 | Fixed. The first **scheduled** backup passed on 12-18 (run 50254711856: 64 tables, 721 rows, restore test OK). The restore drill passed on 12-17 |
 | Phone lag / still animations (12-18) | Fixed and deployed: 8b5f35f and ab59d7b (VISUAL_EFFECTS.md) |
+| BUG-021, C-1 | Fixed and deployed in `4702bd0` (owner-approved, 12-18), still live in `4b7be67`. BUG-021 (`8e0c1b5`): the old code fails its e2e test 12 of 12 (BUG_REGISTER). C-1: roadmap text in 6 locales. Moved here 12-19; the rows said "on branch" |
 
 ### 1.3 Two old notes, settled from the code (not a new audit)
 
 - **Launch Simulator "405"** (12-17 beta report): `src/app/api/simulator/route.ts` exports only `POST`. The QA harness
   sent the wrong method. **Not a bug.** The simulator is covered by e2e tests.
-- **Curve balance read without retry**: confirmed in code. Now **BUG-021** above.
+- **Curve balance read without retry**: confirmed in code. Became **BUG-021**, now fixed and deployed (§1.2).
 
 ### 1.4 Content
 
 | ID | What | Fix |
 |---|---|---|
-| C-1 | The site roadmap item "Backups" still says the first scheduled backup has not been seen. It was seen on 12-18 | Update the text in 6 locales (F-3). **Done on branch, 12-18 (§10)** |
+| C-1 | The site roadmap item "Backups" still says the first scheduled backup has not been seen. It was seen on 12-18 | Update the text in 6 locales (F-3). **Done and deployed** in `4702bd0`, 12-18 (§10) |
 
 ## 2. Severity split
 
@@ -62,8 +62,8 @@ the Mainnet phase.
 | Critical (P0) | **0** | none |
 | High (P1) | **1** | BUG-002 |
 | Medium (P2–P3) | **2** | BUG-008 (fixed, not verifiable without load), BUG-020 (GitHub-side) |
-| Low (P4, test, content) | **4** | BUG-019, BUG-021, TEST-1, C-1 |
-| **Total open** | **7** | |
+| Low (P4, test, content) | **2** | BUG-019 (display fix on a branch), TEST-1 (fix on a branch). BUG-021 and C-1 closed: deployed in `4702bd0` |
+| **Total open** | **5** | |
 
 **Release blockers: 2.** BUG-002 (time-based evidence or the Paid plan) and TEST-1 (a dependable test gate).
 Everything else is accepted or a small fix.
@@ -475,3 +475,19 @@ and passed on retry.
 **Not merged; no deploy.** Merging to `claude/ozran-build` deploys and restarts the 7-day count. This change goes with
 the next approved release, together with the BUG-020 guard test (`claude/bug020-schedule-guard`). Release criterion 4
 is met only when the release commit's own matrix shows 0 flaky.
+
+### BUG-019: provider rate limit shown as "No results" (2026-12-19, branch `claude/bug019-market-ratelimit`, not merged, not deployed)
+
+Full record: BUG_REGISTER, BUG-019.
+
+- **Real traffic** (Workers Logs, read-only): 0 × 502 on any API route since the 429-retry deploy (34 h, 146 market
+  requests), against 44 market 502s in the 131 h before. Real searches are rare (5 in 7 days), so this does not prove a
+  fix. The remaining cause is Jupiter's free-tier rate limit, which we do not control.
+- **User-facing defect, reproduced:** a failed search showed "No results", as if the token did not exist. Market error
+  cards showed raw English ("jupiter is unavailable (rate limited)") in every locale.
+- **Fix (a80b23b):** the search palette shows the error instead; `UPSTREAM_ERROR` is translated in 6 locales ("busy" for
+  a rate limit, "not answering" otherwise). Display only: no extra retries and no longer worker holds.
+- **Tests:** `tests/e2e/search-errors.spec.ts`, 4 tests; all 4 fail on the old components and pass with the fix.
+- **Follow-up:** the Mainnet-only trade token picker has the same display problem. Fix it before the Mainnet phase.
+
+**Not merged; no deploy.** It goes with the next approved release, with the TEST-1 fix and the BUG-020 guard test.
