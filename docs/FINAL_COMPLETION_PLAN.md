@@ -568,6 +568,8 @@ BUG-019, "Follow-up: trade token picker".
   same token and made it fail locally).
 - **Not merged.** Merging into `claude/ozran-build` is a deploy and restarts the count. Recommended: merge with the first
   release after the count ends (earliest 2026-12-26 04:42 UTC), or before the Mainnet phase.
+- **Owner decision (2026-12-19):** wait until the count ends (about 2026-12-26), then ask for approval to merge and
+  deploy it.
 
 ### Finish countdown (from the `03a8fbf` release deploy)
 
