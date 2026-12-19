@@ -29,9 +29,9 @@ the Mainnet phase.
 |---|---|---|---|---|
 | BUG-002 | P1 | Cloudflare error 1102 (Free-plan CPU limit) | Root cause confirmed and external limitation documented (BUG002_FINAL_REPORT §8, 2026-12-18). 0 real-visitor kills in 32 h, 0 cron kills since the split. Free plan with guard rails (owner decision). Daily check | **Yes**, until §7 criterion 1 holds for 7 days (or the owner moves to the Paid plan) |
 | BUG-008 | P2 | One killed market request could turn into 500s for others | Fixed and deployed. Not seen in production since; checking it there would need a load test, which is forbidden | No. Stays open as a known limitation (owner decision 12-18: no owner action needed) |
-| BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: trial failures 9/72 → 3/96; real traffic since the retry deploy: 0 × 502 in 146 market requests (low volume). A failed search showed "No results": display fix on `claude/bug019-market-ratelimit` (a80b23b), not merged (see "BUG-019" at the end) | No. The remaining cause is Jupiter's rate limit (external). Merge the display fix with the next approved release |
-| BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | Cause confirmed: GitHub's scheduler creates the events late and drops most (BUG_REGISTER). No user-facing impact: user jobs run on Cloudflare Cron Triggers, on time. Guard test on `claude/bug020-schedule-guard`, not merged. The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
-| TEST-1 | Test | Flaky browser tests (the gate must show 0 flaky) | Firefox `app.spec.ts:40` "project draft lifecycle": cause found, test fixed (`f8e1496`), deployed; 0 flaky since. WebKit `neon-fx.spec.ts:321` "keep moving … after a reload": 1 flaky on the `4b7be67` production run; cause confirmed in the test (it assumed a reloaded page starts at the top) | **Yes, for the "green gate"**: a flaky gate hides real failures (F-1). WebKit test fixed on `claude/test1-reveal-reload`, not merged (§10 "TEST-1, WebKit"). Criterion 4 is met only by the release commit's matrix |
+| BUG-019 | P4 | A second identical market request is often rate-limited by the provider (502) | Partly fixed: trial failures 9/72 → 3/96; real traffic since the retry deploy: 0 × 502 in 146 market requests (low volume). A failed search showed "No results": display fix **deployed** 12-19 (`03a8fbf`, see "Release deploy of `claude/release-rc1`" at the end) | No. The remaining cause is Jupiter's rate limit (external) |
+| BUG-020 | P3 | GitHub starts scheduled workflows hours late (uptime monitor, nightly backup) | Cause confirmed: GitHub's scheduler creates the events late and drops most (BUG_REGISTER). No user-facing impact: user jobs run on Cloudflare Cron Triggers, on time. Guard test deployed 12-19 (`6c255d2`). The daily check is started by hand, so it does not depend on it | No for the beta. An external uptime monitor is an owner choice (free tiers exist; no purchase needed) |
+| TEST-1 | Test | Flaky browser tests (the gate must show 0 flaky) | Firefox `app.spec.ts:40` "project draft lifecycle": cause found, test fixed (`f8e1496`), deployed; 0 flaky since. WebKit `neon-fx.spec.ts:321` "keep moving … after a reload": 1 flaky on the `4b7be67` production run; cause confirmed in the test (it assumed a reloaded page starts at the top) | **No longer.** WebKit test fix deployed 12-19 (`34fad40`, release `03a8fbf`). The release commit's own matrix: Firefox 261 passed and WebKit 285 passed, **0 flaky** (criterion 4 met for this release) |
 
 ### 1.2 Closed with evidence: do not reopen without new evidence
 
@@ -62,10 +62,11 @@ the Mainnet phase.
 | Critical (P0) | **0** | none |
 | High (P1) | **1** | BUG-002 |
 | Medium (P2–P3) | **2** | BUG-008 (fixed, not verifiable without load), BUG-020 (GitHub-side) |
-| Low (P4, test, content) | **2** | BUG-019 (display fix on a branch), TEST-1 (fix on a branch). BUG-021 and C-1 closed: deployed in `4702bd0` |
-| **Total open** | **5** | |
+| Low (P4, test, content) | **1** | BUG-019 (external rate limit; the display fix is deployed). TEST-1 closed 12-19: fix deployed, release matrix 0 flaky. BUG-021 and C-1 closed: deployed in `4702bd0` |
+| **Total open** | **4** | |
 
-**Release blockers: 2.** BUG-002 (time-based evidence or the Paid plan) and TEST-1 (a dependable test gate).
+**Release blockers: 1** (since 12-19). BUG-002 (time-based evidence or the Paid plan). TEST-1 was the second; its fix is
+live and the release commit's matrix showed 0 flaky.
 Everything else is accepted or a small fix.
 
 ## 3. Audits: what will not be repeated
@@ -526,3 +527,35 @@ One branch with the three fixes that were waiting, so they can go out in one app
 explicit approval. The branch sits directly on `4b7be67`, so the merge is a fast-forward while production does not
 move. Release criterion 4 (0 flaky) is judged on the matrix of the merged commit itself; this branch's matrix is the
 preview.
+
+### Release deploy of `claude/release-rc1` (owner-approved, 2026-12-19)
+
+The owner asked for this release to go out now ("نه همین الان منتشر کن", 2026-12-19), knowing that it restarts the 7-day
+count.
+
+- `claude/ozran-build` fast-forwarded `4b7be67` → `03a8fbf` (the three commits in the table above). Deploy run
+  [50444009247](https://github.com/shahrozrzm/OZRAN/actions/runs/50444009247), every step green:
+  - gate: types, lint, translations (4,393 keys, 0 problems), unit and integration tests **770 passed, 1 skipped**;
+  - production database: no pending migrations (nothing applied);
+  - network selection: Mainnet **false**, Launchpad Mainnet **false**;
+  - Worker 32,050.09 KiB, gzip 6,847.98 KiB; Cloudflare version **`1aeb90cd`**, live at **04:41:47 UTC**;
+  - post-deploy smoke: live build `03a8fbf942a1`, database and Devnet RPC operational.
+- **Checks on the live site** (after the deploy):
+  - `/api/health`: build `03a8fbf942a1`, `mainnetEnabled: false`;
+  - home, `/app` and `/app/market` in all six locales: 18 of 18 answered 200;
+  - `tests/e2e/search-errors.spec.ts` against the live site (provider answers faked in the browser, no sign-in, no data
+    written): **4 passed**, no retries.
+- **Browser matrix on the released commit**, [50444009315](https://github.com/shahrozrzm/OZRAN/actions/runs/50444009315):
+  Firefox **261 passed, 6 skipped, 0 flaky**; WebKit **285 passed, 3 skipped, 0 flaky**. Release criterion 4 holds for
+  this release.
+- Nothing else changed: no database write, no key or setting, no plan change, no purchase; Mainnet, Launchpad Mainnet and
+  the financial features stay off.
+- **Rollback target:** `4b7be67` (Cloudflare version `ea9fa59a`). A rollback needs its own owner approval.
+- **7-day count restarted** from this deploy: day 0 = 2026-12-19 04:41 UTC; earliest finish about **2026-12-26 04:42
+  UTC**. The daily check (04:41 UTC) now counts from here and expects build `03a8fbf942a1`.
+
+### Finish countdown (from the `03a8fbf` release deploy)
+
+| Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
+|---|---|---|---|---|
+| 0 | 2026-12-19 04:41 | release deploy (count starts) | | |

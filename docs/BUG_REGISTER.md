@@ -32,8 +32,8 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-015 | P4 | One fee payment can be counted for two creations in a crafted transaction; second creation stuck | FIXED (6b053a3), deployed (d95e9cb) |
 | BUG-016 | P4 | Four errors silently ignored (cron sync, sale mirror, two alerts) | FIXED (2133b11), deployed (d95e9cb) |
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
-| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (660074f); 429 retry deployed 16:33 (ba7b6e9). Trial failures fell from 9/72 to 3/96; real traffic since: 0 × 502 in 146 market requests (low volume). Remaining cause: Jupiter's free-tier rate limit (external). A failed search showed "No results": display fix on branch (a80b23b), **not deployed** |
-| BUG-020 | P3 | GitHub starts scheduled workflows hours late or drops them: uptime monitor 19 of about 806 runs since 12-10; nightly backup 5.9–19.4 h late (every day, 6 of 6) | **Cause confirmed: GitHub scheduler** (runs start instantly once created; the delay is in creating the event; documented by GitHub). No user-facing impact: all user-facing jobs run on Cloudflare Cron Triggers, on time. Guard test on branch `claude/bug020-schedule-guard` (33361ef, not merged). Owner option: external free uptime monitor |
+| BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (660074f); 429 retry deployed 16:33 (ba7b6e9). Trial failures fell from 9/72 to 3/96; real traffic since: 0 × 502 in 146 market requests (low volume). Remaining cause: Jupiter's free-tier rate limit (external). A failed search showed "No results": display fix **deployed** 2026-12-19 04:41 UTC (`03a8fbf`, owner-approved release); its 4 e2e tests pass against the live site |
+| BUG-020 | P3 | GitHub starts scheduled workflows hours late or drops them: uptime monitor 19 of about 806 runs since 12-10; nightly backup 5.9–19.4 h late (every day, 6 of 6) | **Cause confirmed: GitHub scheduler** (runs start instantly once created; the delay is in creating the event; documented by GitHub). No user-facing impact: all user-facing jobs run on Cloudflare Cron Triggers, on time. Guard test merged and deployed with the 2026-12-19 release (`6c255d2`). Owner option: external free uptime monitor |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010); deployed (660074f) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
@@ -716,9 +716,14 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
 - **Follow-up, not fixed:** the trade page token picker (`src/components/trade/token-select.tsx`) also turns a provider
   error into an empty list and "no market data for this mint". It is only reachable on Mainnet (Devnet shows "Switch to
   Mainnet"), and Mainnet is off. Fix it before the Mainnet phase.
-- **Status:** cause external (Jupiter's free-tier rate limit); rate reduced; display defect fixed on the branch, **not
-  deployed**. Merging to `claude/ozran-build` deploys and restarts the 7-day count, so it waits for the next approved
-  release.
+- **Status:** cause external (Jupiter's free-tier rate limit); rate reduced; display defect **fixed and deployed**.
+- **Deployed** 2026-12-19 04:41:47 UTC in the owner-approved release `03a8fbf` (`claude/release-rc1`; the fix is commit
+  `03a8fbf`, same files as a80b23b), Cloudflare version `1aeb90cd`. Checks on the live site:
+  - `/api/health`: build `03a8fbf942a1`, `mainnetEnabled: false`;
+  - `tests/e2e/search-errors.spec.ts` against the live site (`E2E_BASE_URL`; the provider answers are faked in the
+    browser, no sign-in, no data written): **4 passed**, no retries.
+  - Not checked live: a real Jupiter 429 reaching a real user. It cannot be caused on purpose without load on
+    production, which is not allowed.
 
 ## BUG-020 — scheduled GitHub workflows run hours late or not at all (P3)
 
@@ -772,8 +777,8 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
     - The delay cannot be removed from this repository.
     - Extra cron slots or a catch-up trigger would still depend on the same scheduler.
     - Either would need a push to `claude/ozran-build`, which starts a production deploy.
-  - **Regression guard** (branch `claude/bug020-schedule-guard`, commit 33361ef, from production 4b7be67, not merged,
-    no deploy): `tests/unit/scheduled-workflows.test.ts`, 6 tests. It fails when:
+  - **Regression guard** (branch `claude/bug020-schedule-guard`, commit 33361ef; merged as `6c255d2` in the owner-approved
+    release of 2026-12-19, `03a8fbf`): `tests/unit/scheduled-workflows.test.ts`, 6 tests. It fails when:
     - a new scheduled workflow appears (only the three operations jobs are allowed);
     - any workflow calls `/api/cron/` (user-facing jobs stay on Cloudflare, and every cron job keeps its route);
     - a schedule starts at minute 0;
