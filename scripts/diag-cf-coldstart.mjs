@@ -3,6 +3,7 @@
 // line to the invocation that started the isolate (same $metadata.requestId), so every invocation is either "fresh"
 // (it started an isolate) or "warm". Prints only aggregates (see diag-cf-analytics.mjs for the rules).
 import { appendFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
 
 const q = (a, f) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(f * s.length))]; };
 const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(1)}%` : "-");
@@ -177,6 +178,9 @@ function perDay(inv, now) {
   const sz = inv.slice(0, 2000).reduce((a, e) => a + JSON.stringify(e).length, 0) / Math.max(1, Math.min(2000, inv.length));
   console.log(`average invocation event size: ${Math.round(sz)} bytes (JSON as returned by the query API; ingestion size may differ)`);
   guardRails(inv, now, kindOf);
+  const visitorLines = visitorSummary(inv, now - 24 * 3600_000, now, kindOf);
+  console.log(`\n${visitorLines.join("\n")}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\`\`\`\n${visitorLines.join("\n")}\n\`\`\`\n`);
 }
 
 // Guard rails for the Free-plan test period (docs/BUG002_FINAL_REPORT.md §5), over the last 24 h of the window.
@@ -219,3 +223,40 @@ function guardRails(inv, now, kindOf) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\`\`\`\n${lines.join("\n")}\n\`\`\`\n`);
 }
 
+// Visitors over [from, to): real-browser requests only (kindOf "fetch browsers"). A visitor is one network address,
+// turned into a SHA-256 hash with a random salt made for this run only. The address, the hash and the salt are never
+// printed, written or kept: only counts leave this function, so two runs cannot be linked to each other.
+// Limits: several people behind one address count as one; one person on two networks (phone data, VPN) counts as two;
+// a test run with a desktop or phone browser profile looks like a real browser and is counted too.
+export function visitorSummary(inv, from, to, kindOf, salt = randomBytes(32)) {
+  const VISIT_GAP = 30 * 60_000;
+  const id = (ip) => createHash("sha256").update(salt).update(String(ip)).digest("base64url");
+  const times = new Map(), hourly = new Map();
+  let requests = 0, noAddress = 0, pageLoads = 0;
+  for (const e of inv) {
+    if (e.timestamp < from || e.timestamp >= to || kindOf(e) !== "fetch browsers") continue;
+    requests++;
+    const req = e.$workers?.event?.request ?? {}, h = req.headers ?? {};
+    const path = (() => { try { return new URL(req.url ?? "").pathname; } catch { return ""; } })();
+    const mode = String(h["sec-fetch-mode"] ?? "");
+    if ((req.method ?? "GET") === "GET" && !path.startsWith("/api/") && (mode ? mode === "navigate" : /text\/html/.test(String(h.accept ?? "")))) pageLoads++;
+    const ip = h["cf-connecting-ip"] ?? h["x-real-ip"];
+    if (!ip) { noAddress++; continue; }
+    const v = id(ip);
+    (times.get(v) ?? times.set(v, []).get(v)).push(e.timestamp);
+    const hour = `${new Date(e.timestamp).toISOString().slice(5, 13)}h`;
+    (hourly.get(hour) ?? hourly.set(hour, new Set()).get(hour)).add(v);
+  }
+  let visits = 0;
+  for (const list of times.values()) {
+    list.sort((a, b) => a - b);
+    visits += 1 + list.slice(1).filter((t, i) => t - list[i] > VISIT_GAP).length;
+  }
+  const span = `${new Date(from).toISOString().slice(0, 16)} → ${new Date(to).toISOString().slice(0, 16)} UTC`;
+  const lines = [`-- visitors (real browsers only; counts only, no address is printed or kept), ${span}`];
+  lines.push(`unique visitors: ${times.size} · visits (a new visit after 30 min without requests): ${visits} · full page loads: ${pageLoads} · requests: ${requests}${noAddress ? ` (${noAddress} without an address, not counted as visitors)` : ""}`);
+  const hours = [...hourly].sort(([a], [b]) => a.localeCompare(b)).map(([k, set]) => `${k} ${set.size}`);
+  lines.push(`visitors per hour (UTC): ${hours.length ? hours.join(", ") : "none"}`);
+  lines.push("note: a visitor is one network address; a test run with a desktop or phone browser profile is counted as a visitor too");
+  return lines;
+}
