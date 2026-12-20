@@ -576,7 +576,7 @@ BUG-019, "Follow-up: trade token picker".
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
 | 0 | 2026-12-19 04:41 | Release deploy (count starts). Daily check at 04:47 (run 50445177963): OK, 0 kills of any kind in the 24 h before | **Yes.** Scheduled run started at 07:52, 5.6 h late (BUG-020): run 50462086426 passed; 64 tables, 723 rows, the same as the source; restore and decrypt checks OK | Release deploy `03a8fbf` (owner-approved), the start of the count |
-| 1 | 2026-12-20 04:42 | **Yes.** Daily check (run 50582071901): OK, 0 kills of any kind in 24 h (real browsers 1,050 / 0; scheduled runs 0 of 2,305) | **Pending.** Today's scheduled run had not started at 04:45 (GitHub delay, BUG-020); the last completed run (12-19, run 50462086426) passed | **Yes.** Production branch and live build still `03a8fbf` (`03a8fbf942a1`); the last deploy run is the release (50444009247) |
+| 1 | 2026-12-20 04:42 | **Yes.** Daily check (run 50582071901): OK, 0 kills of any kind in 24 h (real browsers 1,050 / 0; scheduled runs 0 of 2,305) | **Yes.** Scheduled run started at 08:08, 5.9 h late (BUG-020): run 50600064325 passed; 64 tables, 726 rows, the same as the source; restore and decrypt checks OK | **Yes.** Production branch and live build still `03a8fbf` (`03a8fbf942a1`); the last deploy run is the release (50444009247) |
 
 **F-4 result (daily check, 2026-12-19):** 0 killed runs on every trigger in 24 h (five-minute family 0 of 864, every
 minute 0 of 1,440), against 1 of 288 before the test period. Recommendation: keep `CRON_SPLIT` on. That needs no deploy,
