@@ -104,7 +104,8 @@ BUG-022 was called BUG-021 in the first commit; that number was already in use.
 
 ## 7. Test results
 
-Commit `6247f74`, 2026-12-23, unless another commit is named.
+This table is for commit `6247f74`, 2026-12-23, unless another commit is named. **Results for the redesign that came after it
+are in section 12.**
 
 | Check | Result |
 |---|---|
@@ -206,7 +207,14 @@ This report makes no claim of legal compliance.
 | `b19bb32` | Phone fixes found by the full route check, faster first text, and the final documents |
 | `6247f74` | Headings for screen readers on the sign-in gate, receipts and the Phantom return page |
 
-The commit after these holds only documents and pictures.
+| `a8cfc2a` | Documents and pictures |
+| `8fc7179` | Trading terminal; trades on token pages |
+| `d5c7938` | Redesign of dashboard, navigation, settings, admin, roadmap, support, documentation and My tokens |
+| `132ef95` | Watched wallets: one RPC call per address |
+| `5da5607` | Early typing kept; wide admin tables and the market page stay inside the screen |
+| `dfc7aff` | Whole letters in gradient headings, unclipped totals, localised digits |
+
+The commit after these holds only documents.
 
 All changed files: `git diff --stat 03a8fbf..claude/master-overhaul`.
 
@@ -218,3 +226,63 @@ All changed files: `git diff --stat 03a8fbf..claude/master-overhaul`.
 - The hub's after-launch mode was tested with simulated answers only.
 - Price and wallet alerts can arrive up to 30 minutes late on the free database plan.
 - Several third-party image hosts are blocked in the test environment, so those pictures were not seen.
+
+## 12. Interface redesign
+
+Built after sections 1 to 11. **Implemented and tested on the branch. Not deployed, not independently verified.**
+
+| Page | What changed |
+|---|---|
+| Trade | Terminal on one screen: price, liquidity, volume, holders, chart with moving averages, recent trades, pools, order form. Phones get three tabs: order, chart, activity. On Devnet a note says that the market shown is real Mainnet data |
+| Token page | Recent trades and pools |
+| Dashboard | Own wallet, activity, transactions and notifications come first; market parts follow |
+| Navigation | Six named groups, the same in the sidebar and the phone menu |
+| Settings, Admin | Grouped list beside the content; one menu on phones. Admin opens with what waits for a decision |
+| Roadmap | Progress bar, done and total per area, details on request. **No status was changed** |
+| Support, Documentation | Search in guides and questions, grouped guides. Guides are readable without signing in |
+| My tokens | Totals, search, actions on every card, next steps |
+| Profile, portfolio, analytics, transactions, Creator Studio | Names in place of raw codes, layouts that fit a phone |
+
+The home page, sign-in, Token Creator form, launchpad and market list kept their structure and got only fixes: they worked and
+were tested.
+
+**Faults found and fixed on the way**
+
+| Fault | Cause | Test |
+|---|---|---|
+| Tab content ran left to right in Persian and Arabic (**live today**) | The component library was not told the direction | e2e, both languages |
+| Words typed in the search box before the scripts arrive gave no results (new on this branch) | React does not hear early typing | e2e with scripts held back |
+| Admin fee, revenue and error pages wider than a phone (branch) | Cards could not shrink | e2e, five sections |
+| Market page 21 px too wide for a moment (cause also in the live code) | Entrance animation in 3D | e2e |
+| Letters cut off at the bottom of the gradient headline, most visible in Persian (live today) | The gradient is painted only inside a tight line box | Looked at, no automatic test |
+| Watched wallets: one RPC call per person, so a popular address could use up the rate limit (live today) | No sharing between watchers | unit test |
+
+**Checks**
+
+| Check | Commit | Result |
+|---|---|---|
+| TypeScript, ESLint, production build | `dfc7aff` | No errors |
+| Unit tests | `dfc7aff` code | 820 passed, 1 skipped |
+| End-to-end, Chromium, desktop and phone | `dfc7aff` code, before one dashboard width change | 336 passed, 0 failed |
+| The same, only the pages touched last | `dfc7aff` | 134 passed |
+| Firefox in CI | `5da5607` | 293 passed, 6 skipped, 0 failed |
+| WebKit in CI | `5da5607` | 333 passed, 0 failed |
+| Firefox and WebKit in CI | `dfc7aff` | Firefox 293 passed, 6 skipped; WebKit 333 passed, 3 skipped; 0 failed |
+| 360 px width, 14 pages in 7 languages | `dfc7aff` | 98 loads, nothing wider than the screen |
+| Route check | before `5da5607` | 93 routes, 299 loads; no script error, no sideways scroll. "Not found" answers only for records that do not exist or are private |
+| Translations | `dfc7aff` | 4,749 keys in 7 languages, 0 problems |
+| Cloudflare build, local `wrangler dev` | `dfc7aff` code | 16 addresses gave the expected status; 33,616 KiB (7,192 KiB compressed) |
+
+One end-to-end run on the way had a failure in the watched-wallet push test. Cause: 53 rows left by earlier runs of that test
+used up the public RPC limit. The test now removes its rows, and the job asks once per address.
+
+**Speed**, measured as in section 8, one run, on the redesign before the last small fixes: `/` 1380 ms, `/fa` 1544 ms, `/app`
+1292 ms, `/ozran` 1216 ms. `/fa/app/trade` first paint 1228 ms, main content 5492 ms: the terminal is still slow to complete
+on a slow phone, because of the wallet libraries.
+
+**Limits**
+
+- The order form was not tested here with a real wallet or a real phone.
+- Trades and pools come from GeckoTerminal's free service, which limits the number of requests. When it refuses, the lists
+  say so.
+- The new texts have no native-speaker review.

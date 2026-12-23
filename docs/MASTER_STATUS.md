@@ -22,6 +22,8 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
 5. Roadmap categories and history; settings; display currency; lighter fonts.
 6. Phone fixes: sign-in page, logo, first text, trade page.
 7. Route check, feature decisions, technology and font evaluation, priority matrix, final report.
+8. Interface redesign (prompt sections 6, 11, 14, 23, 24, 37): trading terminal, dashboard, grouped navigation, settings,
+   admin, roadmap, support, documentation, My tokens. See `MASTER_REPORT.md` section 12.
 
 ## Current task
 
