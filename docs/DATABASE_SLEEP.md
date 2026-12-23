@@ -1,6 +1,8 @@
-# Letting the database sleep (BUG-021)
+# Letting the database sleep (BUG-022)
 
 Status on 2026-12-23: **implemented and tested on `claude/master-overhaul`; not deployed.**
+
+Numbering: the commit d76bbce calls this BUG-021. That number was already taken by the wallet balance retry; the register uses BUG-022.
 
 ## 1. The outage
 

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shell/page-header";
-
+import { Skeleton } from "@/components/ui/misc";
 import { SwapPanel } from "@/components/trade/swap-panel";
 import { TradeSafety } from "@/components/trade/trade-safety";
 
@@ -17,7 +17,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <PageHeader eyebrow={n("trading")} title={t("swapTitle")} description={t("swapDesc")} docsHref="/docs/trading" docsLabel={n("documentation")} />
-      <Suspense><SwapPanel /></Suspense>
+      {/* As tall as the form, so the cards below do not jump when it appears. */}
+      <Suspense fallback={<Skeleton className="mx-auto h-[20.75rem] w-full max-w-lg sm:h-[18.75rem]" />}><SwapPanel /></Suspense>
       <TradeSafety />
     </>
   );

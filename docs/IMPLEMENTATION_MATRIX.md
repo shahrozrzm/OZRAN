@@ -36,7 +36,7 @@ The earlier 19-phase matrix for the rest of the platform is in `FINAL_DELIVERY_R
 
 | Item | Status |
 |---|---|
-| Six locales (en, fa, ru, zh, es, ar) | Implemented · i18n checker: 0 problems |
+| Seven locales (en, fa, ru, zh, es, ar, fr) | Implemented · i18n checker: 0 problems |
 | Light and dark themes, mobile layout | Implemented · e2e desktop + mobile; Firefox and WebKit in CI |
 | Integration with existing pages | Curves are a tab of the existing launchpad. The Trust Score, simulator, project pages and admin review were extended, not duplicated. |
 | Recurring cost | No new paid service. Uses free public RPC, the existing Postgres and the existing Worker cron (`COSTS.md`). |
@@ -61,7 +61,7 @@ Full report: `MISSION_REPORT.md`. Same status vocabulary; "e2e" = Playwright, "l
 | 2 | Multi-DEX migration (Meteora) | Not implemented (planned) | roadmap `multiDex` |
 | 3 | Creator Studio and profiles | Implemented · Integration + e2e tested | `tx-center-creator.db.test.ts`, `creator-tx-center.spec.ts` |
 | 4 | Transaction Center | Implemented · Integration + e2e tested | same |
-| 4 | Realized / unrealized P&L | Not implemented | roadmap `txCenter` |
+| 4 | Realized / unrealized P&L | Implemented (2026-12-18) | roadmap `txCenter` |
 | 5 | Launch Intelligence | Implemented · Unit + e2e tested | `launch-wizard.spec.ts` |
 | 6 | Security Center, incident history, request IDs, health | Implemented · Integration + e2e tested · live | `incidents.db.test.ts`, `security-center.spec.ts` |
 | 7, 14 | Accessibility (WCAG 2.2 AA automated rules) | Implemented · e2e (21 pages) | `a11y.spec.ts`, `ACCESSIBILITY.md`. Manual screen-reader and real-device tests: not done |
@@ -77,3 +77,7 @@ Full report: `MISSION_REPORT.md`. Same status vocabulary; "e2e" = Playwright, "l
 | 18 | Mainnet | Not deployed · Requires audit · Requires owner action | live health `mainnetEnabled:false` |
 
 Test totals (2026-12-16): vitest 112 files · 623 passed · 1 skipped; e2e 219 passed; Rust 92 passed; i18n 0 problems; npm audit 0 high/critical.
+
+## Master overhaul (2026-12-23)
+
+Branch `claude/master-overhaul`, **not deployed**. Every feature with its decision, tests and limits: `MASTER_REPORT.md`.

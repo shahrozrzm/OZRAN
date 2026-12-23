@@ -64,6 +64,31 @@ test.describe("public site", () => {
     expect(await (await request.get("/sitemap.xml")).text()).toContain("/fr/ozran");
   });
 
+  test("the first text of the home and sign-in pages does not wait for JavaScript", async ({ request }) => {
+    for (const u of ["/", "/fa", "/auth"]) {
+      const html = await (await request.get(u)).text();
+      const h1 = html.indexOf("<h1");
+      expect(h1, u).toBeGreaterThan(0);
+      // An inline opacity:0 is an entrance animation that only a script can finish: the text is invisible until then.
+      expect(html.slice(h1 - 400, html.indexOf("</h1>") + 400), u).not.toContain("opacity:0");
+    }
+  });
+
+  test("the sign-in page fits a small phone in every language", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const l of ["en", "ru", "fr", "es", "fa"]) {
+      await page.goto(l === "en" ? "/auth" : `/${l}/auth`);
+      await expect(page.getByTestId("auth-connect-wallet")).toBeVisible();
+      // The logo's colours must not come from a copy that is hidden on phones: the browser then paints nothing.
+      expect(await page.evaluate(() => {
+        const svg = [...document.querySelectorAll('a[href] svg[viewBox="0 0 64 64"]')].find((s) => s.checkVisibility())!;
+        const id = svg.querySelector("path[fill^='url']")!.getAttribute("fill")!.slice(5, -1);
+        return document.getElementById(id)!.closest("svg") === svg;
+      }), l).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - 360), l).toBeLessThanOrEqual(0);
+    }
+  });
+
   test("legal texts are translated, right-to-left in Persian, and say the English version applies", async ({ page }) => {
     await page.goto("/fa/legal/terms");
     await expect(page.locator("h1")).toHaveText("شرایط استفاده از خدمات");

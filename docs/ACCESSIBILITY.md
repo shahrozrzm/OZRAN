@@ -1,10 +1,10 @@
 # Accessibility (WCAG 2.2 AA)
 
-Updated 2026-12-18 (signed-in pages added to the automated scan).
+Updated 2026-12-23 (French, the Token Hub and the community page added to the automated scan).
 
 ## What is checked automatically
 
-`tests/e2e/a11y.spec.ts` injects axe-core 4.14 (pinned dev dependency) and runs the WCAG 2.0, 2.1 and 2.2 A/AA rule sets on 54 pages: 35 public and signed-out pages in all six languages (site, market, launchpad, curves, sale verification, trade, copy trading, limit and DCA, scanners, token creator, simulator, trust, governance, analytics) and 19 signed-in pages with a fresh test account (overview, portfolio, Transaction Center, Creator Studio, settings, profile, notifications, support, receipts, referrals, developer, watchlists, vaults, tokens, my launches, locks, trade history, plus Persian and Arabic versions). The test fails on any **serious** or **critical** violation, with reduced motion on. It runs in every e2e run. On signed-in pages the scan waits for the notification badge, because its text is part of what the name check compares.
+`tests/e2e/a11y.spec.ts` injects axe-core 4.14 (pinned dev dependency) and runs the WCAG 2.0, 2.1 and 2.2 A/AA rule sets on 57 pages: 38 public and signed-out pages in all seven languages (site, market, launchpad, curves, sale verification, trade, copy trading, limit and DCA, scanners, token creator, simulator, trust, governance, analytics) and 19 signed-in pages with a fresh test account (overview, portfolio, Transaction Center, Creator Studio, settings, profile, notifications, support, receipts, referrals, developer, watchlists, vaults, tokens, my launches, locks, trade history, plus Persian and Arabic versions). The test fails on any **serious** or **critical** violation, with reduced motion on. It runs in every e2e run. On signed-in pages the scan waits for the notification badge, because its text is part of what the name check compares.
 
 | Run | Result |
 |---|---|
@@ -12,6 +12,7 @@ Updated 2026-12-18 (signed-in pages added to the automated scan).
 | After the fixes below (2026-12-16, `npx playwright test`) | 21 of 21 pages: 0 serious or critical violations. Full e2e suite: 219 passed |
 | Scan widened to 54 pages, signed-in pages included (2026-12-18) | 20 pages failed before fixes: `label-content-name-mismatch` (profile and notifications buttons, every signed-in page), `aria-progressbar-name`, `nested-interactive` and `target-size` (sale cards on `/app/launchpad/verify`), `scrollable-region-focusable` (market table on `/app`, seen once) |
 | After the 2026-12-18 fixes | 54 of 54 pages: 0 serious or critical violations |
+| French, `/ozran` and `/community` added (2026-12-23) | 57 of 57 pages: 0 serious or critical violations |
 
 ## Fixes in this pass
 

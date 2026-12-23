@@ -64,4 +64,4 @@ The `wizard` part of `scripts/curve-devnet-e2e.ts` compares the estimate with th
 - Per-wallet limits can be avoided with many wallets. The UI says so.
 - Nothing says a launch is safe or will succeed. This is not an audit.
 
-User-facing methodology: `/docs/launch-intelligence` (6 locales).
+User-facing methodology: `/docs/launch-intelligence` (7 locales).

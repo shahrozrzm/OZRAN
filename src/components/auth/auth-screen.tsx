@@ -43,7 +43,7 @@ export function AuthScreen({ error, next, googleEnabled }: { error?: string; nex
   const errKey = error && ["google_not_configured", "oauth_state", "oauth_failed", "email_unverified", "suspended", "session_required"].includes(error) ? error : error ? "generic" : null;
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
       {/* Cinematic side panel */}
       <div className="relative hidden overflow-hidden border-e border-border bg-bg-elevated lg:block">
         <div className="absolute inset-0 grid-bg" />
@@ -67,13 +67,13 @@ export function AuthScreen({ error, next, googleEnabled }: { error?: string; nex
           <div className="flex"><LanguageSelector /><ThemeSelector compact /></div>
         </div>
         <div className="flex flex-1 items-center justify-center px-5 pb-16">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="w-full max-w-md">
+          <div className="ph-in w-full max-w-md">
             <h1 className="font-display text-3xl font-semibold tracking-tight">{t("title")}</h1>
             <p className="mt-2 text-fg-muted">{t("subtitle")}</p>
 
             {errKey && <Notice tone="negative" className="mt-6">{t(`errors.${errKey}`)}</Notice>}
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               {user ? (
                 <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="card mt-8 p-6 text-center">
                   <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-positive/15 text-positive"><Check /></span>
@@ -98,11 +98,11 @@ export function AuthScreen({ error, next, googleEnabled }: { error?: string; nex
 
                   {/* Option B — Wallet */}
                   <div className="card p-5">
-                    <ol className="mb-5 flex items-center gap-2 text-xs">
+                    <ol className="mb-5 flex items-start gap-2 text-xs sm:items-center">
                       {[t("step1"), t("step2"), t("step3")].map((s, i) => (
-                        <li key={s} className="flex flex-1 items-center gap-2">
+                        <li key={s} className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center sm:flex-row sm:text-start">
                           <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full border", i < step ? "border-accent bg-accent text-accent-fg" : i === step ? "border-accent text-accent" : "border-border text-fg-subtle")}>{i < step ? <Check className="size-3" /> : i + 1}</span>
-                          <span className={cn("truncate", i === step ? "text-fg" : "text-fg-subtle")}>{s}</span>
+                          <span className={cn("min-w-0 max-w-full break-words", i === step ? "text-fg" : "text-fg-subtle")}>{s}</span>
                         </li>
                       ))}
                     </ol>
@@ -132,7 +132,7 @@ export function AuthScreen({ error, next, googleEnabled }: { error?: string; nex
                 risk: (c) => <Link href="/legal/risk" className="underline hover:text-fg">{c}</Link>,
               })}
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
       <WalletPicker open={pickerOpen} onOpenChange={setPickerOpen} />

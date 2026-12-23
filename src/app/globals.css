@@ -524,6 +524,11 @@ html[data-motion="off"] .ticker-track, html[data-reduce-motion="true"] .ticker-t
   filter: blur(20px); animation: aurora 16s ease-in-out infinite;
 }
 .ph-in { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.hero-word { animation: heroWord .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes heroWord { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+html[data-motion="subtle"] .hero-word { animation-name: fadeIn; }
+html:is([data-motion="off"], [data-reduce-motion="true"]) :is(.hero-word, .ph-in) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) :is(.hero-word, .ph-in) { animation: none; } }
 .ph-line { transform-origin: left; animation: phLine .7s .18s cubic-bezier(.2,.8,.2,1) both; }
 [dir="rtl"] .ph-line { transform-origin: right; }
 .ph-dot { animation: glowPulse 2.4s ease-in-out infinite; box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 40%, transparent); }

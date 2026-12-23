@@ -19,6 +19,7 @@ Checked at commit `da0e780` (2026-12-10).
 | `NEXT_PUBLIC_DEFAULT_NETWORK` | var | `devnet` | Initial network in the UI |
 | `NEXT_PUBLIC_LAUNCHPAD_PROGRAM_ID` | var | not set; code default is the Devnet ID `9Zi8…MXW3` | Launchpad program |
 | `NEXT_PUBLIC_OZRN_MINT` | var (`vars.OZRN_MINT`) | not set | $OZRN mint; **no Mainnet token exists** |
+| `OZRN_TRADING_ENABLED` | var (`wrangler.jsonc`) | not set | Owner authorization for Buy/Sell on `/ozran`; anything but `true` keeps them locked (`OZRAN_TOKEN_HUB.md`) |
 | `NEXT_PUBLIC_GOOGLE_ENABLED` | var | see deploy workflow | Show Google sign-in |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | secret | yes | Google OAuth |
 | `SOLANA_RPC_MAINNET`, `SOLANA_RPC_DEVNET` | var | not set: with `HELIUS_API_KEY` set, the Helius endpoints are used (`src/lib/env.ts`) | RPC override (server only) |

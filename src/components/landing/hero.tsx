@@ -122,6 +122,8 @@ export function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  // The entrance runs in CSS (ph-in, hero-word): with a script, the text stayed invisible until all JavaScript had
+  // loaded, which took over 5 seconds on a slow phone.
   const words = t("headline").split(" ");
 
   return (
@@ -135,30 +137,25 @@ export function Hero() {
       </div>
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
         <motion.div style={{ opacity }}>
-          <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1 text-xs text-fg-muted backdrop-blur">
+          <p className="ph-in mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1 text-xs text-fg-muted backdrop-blur">
             <span className="size-1.5 rounded-full bg-metal" /> {t("badge")}
-          </motion.p>
+          </p>
           <h1 className="font-display text-[clamp(2.4rem,7vw,5.2rem)] font-semibold leading-[0.98] tracking-[-0.03em]">
             {words.map((w, i) => (
-              <motion.span key={i} className={`inline-block ${i % 2 === 1 ? "text-metal" : ""}`} initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.8, delay: 0.15 + i * 0.12, ease: [0.2, 0.8, 0.2, 1] }}>
-                {w}&nbsp;
-              </motion.span>
+              <span key={i} className="hero-word inline-block" style={{ animationDelay: `${i * 90}ms` }}><span className={i % 2 === 1 ? "inline-block text-metal" : undefined}>{w}&nbsp;</span></span>
             ))}
           </h1>
-          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.7 }}
-            className="mt-6 max-w-xl text-lg leading-relaxed text-fg-muted">
+          <p className="ph-in mt-6 max-w-xl text-lg leading-relaxed text-fg-muted" style={{ animationDelay: "200ms" }}>
             {t("sub")}
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.85 }} className="mt-9 flex flex-wrap items-center gap-3">
+          </p>
+          <div className="ph-in mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "300ms" }}>
             <Button size="lg" variant="primary" asChild><Link href="/app">{t("explore")} <ArrowUpRight className="rtl:-scale-x-100" /></Link></Button>
             <Button size="lg" variant="metal" asChild><Link href="/app/create"><Rocket /> {t("launchToken")}</Link></Button>
             <span className="inline-flex"><WalletButton variant="outline" className="h-12 rounded-xl px-5 text-[15px]" /></span>
-          </motion.div>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="mt-8 flex items-center gap-2 text-sm text-fg-subtle">
+          </div>
+          <p className="ph-in mt-8 flex items-center gap-2 text-sm text-fg-subtle" style={{ animationDelay: "400ms" }}>
             <Wallet className="size-4" /> {t("philosophy")}
-          </motion.p>
+          </p>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 30, rotateX: 8 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1, delay: 0.4, ease: [0.2, 0.8, 0.2, 1] }} style={{ transformPerspective: 1200 }}>
           <div className="relative">

@@ -23,7 +23,7 @@ Added 2026-12-18 on branch `claude/ui-neon-overhaul`. Not deployed until the own
 - **Settings → Appearance → Visual effects**: background on/off, scene, brightness, speed (0 = still),
   colours (style colours, cyber, aurora, sunset, ice), follow the pointer, 3D tilt, quality (auto, low, high),
   reset. Stored with the other interface preferences in `localStorage["ozran.prefs"]`; never sent to the server.
-  All six locales.
+  All seven locales.
 - **Fix found on the way**: in Persian and Arabic the knob of every on/off switch (`Switch` in
   `src/components/ui/misc.tsx`) slid outside its track when switched on (also on the live site). It is now
   positioned from a physical edge; covered by an e2e test.
@@ -95,7 +95,7 @@ glows, number rolls, tilt) still followed the device. The owner asked for the sw
   motion, so nobody else sees a change. The site's own Animations "Off" still wins.
 - It no longer greys out when the background is off (it is not only about the background any more); it greys out
   when Animations is "Off".
-- The Settings note and the switch's hint say "the background and the site's animations" in all six languages.
+- The Settings note and the switch's hint say "the background and the site's animations" in all seven languages.
 - `PreferencesProvider` waits for the saved preferences before it writes `<html>` attributes; before, the first
   render briefly wrote the defaults over the boot script's values (seen in the test below as
   `[null, "on", "off", "off", "on"]` with the wait removed).
