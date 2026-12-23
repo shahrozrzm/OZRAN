@@ -5,5 +5,5 @@ import { VaultDetail } from "@/components/vaults/vault-detail";
 export default async function Page({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  return <RequireAuth><VaultDetail id={id} /></RequireAuth>;
+  return <RequireAuth standalone><VaultDetail id={id} /></RequireAuth>;
 }

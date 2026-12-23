@@ -114,7 +114,7 @@ export function PhantomReturn() {
         {state.s === "error" && (
           <div className="space-y-4">
             <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-negative/15 text-negative"><TriangleAlert /></span>
-            <p className="text-sm" data-testid="phantom-error">{t(state.reason)}</p>
+            <h1 className="text-sm" data-testid="phantom-error">{t(state.reason)}</h1>
             <Button variant="secondary" className="w-full" asChild><Link href="/auth">{t("restart")}</Link></Button>
           </div>
         )}

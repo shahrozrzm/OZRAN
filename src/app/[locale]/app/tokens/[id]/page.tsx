@@ -8,5 +8,5 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   setRequestLocale(locale);
   // "/app/tokens/create" and "/app/tokens/new" are natural guesses for the creator; send them there.
   if (id === "create" || id === "new") redirect({ href: "/app/create", locale });
-  return <RequireAuth><TokenManager id={id} /></RequireAuth>;
+  return <RequireAuth standalone><TokenManager id={id} /></RequireAuth>;
 }

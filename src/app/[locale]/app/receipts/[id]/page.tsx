@@ -10,5 +10,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Page({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  return <RequireAuth><ReceiptView id={id} /></RequireAuth>;
+  return <RequireAuth standalone><ReceiptView id={id} /></RequireAuth>;
 }

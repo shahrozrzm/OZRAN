@@ -82,7 +82,7 @@ export function ReceiptView({ id }: { id: string }) {
               ) : null}
             </div>
             <div className="text-end">
-              <p className="font-display text-2xl font-semibold">{t("receipt")}</p>
+              <h1 className="font-display text-2xl font-semibold">{t("receipt")}</h1>
               <p className="mt-1 text-xs text-fg-subtle">{t("subtitle")}</p>
             </div>
           </div>

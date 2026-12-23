@@ -7,11 +7,15 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/misc";
 
-/** Sign-in gate: says plainly what signing in is (a free message signature) and what it is not. */
-export function RequireAuth({ children, message }: { children: React.ReactNode; message?: string }) {
+/**
+ * Sign-in gate: says plainly what signing in is (a free message signature) and what it is not.
+ * `standalone`: the page has no heading of its own, so the gate's title is the page heading.
+ */
+export function RequireAuth({ children, message, standalone }: { children: React.ReactNode; message?: string; standalone?: boolean }) {
   const { user, loading } = useAuth();
   const t = useTranslations("common");
   const pathname = usePathname();
+  const Title = standalone ? "h1" : "h2";
   if (loading) return <div className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>;
   if (!user) {
     const points = t.raw("gate.points") as string[];
@@ -20,7 +24,7 @@ export function RequireAuth({ children, message }: { children: React.ReactNode; 
         <div className="pointer-events-none absolute -end-24 -top-24 size-80 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--accent)_16%,transparent),transparent_65%)]" />
         <div className="relative mx-auto flex max-w-lg flex-col items-center text-center">
           <span className="flex size-14 items-center justify-center rounded-2xl border border-border bg-surface-2 shadow-[0_0_40px_-8px_var(--accent)]"><LogIn className="size-6 text-accent" /></span>
-          <h2 className="mt-6 font-display text-2xl font-semibold tracking-tight">{message ?? t("signInRequired")}</h2>
+          <Title className="mt-6 font-display text-2xl font-semibold tracking-tight">{message ?? t("signInRequired")}</Title>
           <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t("gate.body")}</p>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-fg-muted">
             {points.map((p) => <li key={p} className="flex items-center gap-1.5"><Check className="size-3.5 text-positive" />{p}</li>)}
