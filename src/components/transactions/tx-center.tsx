@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { ExternalLink, History, RefreshCw } from "lucide-react";
+import { Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { api } from "@/lib/client/api";
 import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber } from "@/lib/utils";
+import { useTxKind } from "./tx-kind";
 import { PnlCard } from "./pnl-card";
 
 type Status = "prepared" | "pending" | "confirmed" | "failed" | "expired";
@@ -93,7 +95,7 @@ export function TxCenter() {
 
   const sol = (l: string | null) => (l == null ? null : `${formatNumber(Number(l) / 1e9, locale, { maxFrac: 6 })} SOL`);
   const when = (d: string) => new Date(d).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
-  const kindLabel = (k: string) => (KNOWN_KINDS.has(k) ? t(`kind.${k}`) : k.replace(/_/g, " "));
+  const kindLabel = useTxKind();
 
   if (error && !items.length) return <ErrorState message={error} onRetry={() => void load()} />;
 
@@ -102,14 +104,14 @@ export function TxCenter() {
       <PnlCard />
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-xs text-fg-muted">{t("filterStatus")}
-          <select data-testid="tx-filter-status" value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="h-10 min-w-36 rounded-lg border border-border bg-surface px-2 text-sm text-fg">
+          <Select data-testid="tx-filter-status" value={status} onChange={(e) => setStatus(e.target.value as Status | "all")} className="min-w-40 text-fg">
             {STATUSES.map((s) => <option key={s} value={s}>{s === "all" ? t("all") : t(`status.${s}`)}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="grid gap-1 text-xs text-fg-muted">{t("filterKind")}
-          <select data-testid="tx-filter-kind" value={kind} onChange={(e) => setKind(e.target.value as (typeof KINDS)[number])} className="h-10 min-w-36 rounded-lg border border-border bg-surface px-2 text-sm text-fg">
+          <Select data-testid="tx-filter-kind" value={kind} onChange={(e) => setKind(e.target.value as (typeof KINDS)[number])} className="min-w-40 text-fg">
             {KINDS.map((k) => <option key={k} value={k}>{k === "all" ? t("all") : k === "other" ? t("kindOther") : t(`kind.${k}`)}</option>)}
-          </select>
+          </Select>
         </label>
         <Button variant="secondary" onClick={() => void load()} disabled={loading} className="ms-auto"><RefreshCw className={loading ? "animate-spin" : ""} /> {t("refresh")}</Button>
       </div>
@@ -130,7 +132,7 @@ export function TxCenter() {
                       <CardContent className="grid gap-2 p-3 text-sm sm:p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-medium">{kindLabel(i.kind)}{subject && <span className="ms-1.5 text-fg-muted">{subject}</span>}</span>
-                          <span className="flex flex-wrap items-center gap-1.5"><Badge>{i.network}</Badge><Badge tone={tone[i.status]}>{t(`status.${i.status}`)}</Badge></span>
+                          <span className="flex flex-wrap items-center gap-1.5"><Badge>{i.network === "mainnet" ? "Mainnet" : "Devnet"}</Badge><Badge tone={tone[i.status]}>{t(`status.${i.status}`)}</Badge></span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
                           <time dateTime={i.at}>{when(i.at)}</time>

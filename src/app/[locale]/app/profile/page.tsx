@@ -23,6 +23,9 @@ type Activity = {
 function Profile() {
   const t = useTranslations("profile");
   const tn = useTranslations("nav");
+  const tc = useTranslations("common");
+  const ts = useTranslations("launchpad.status");
+  const actionName = (a: string) => { const k = `actions.${a.replace(/\./g, "_")}` as "actions.auth_login"; return t.has(k) ? t(k) : a; };
   const locale = useLocale();
   const { user } = useAuth();
   const { data, loading } = useApi<Activity>("/api/me/activity");
@@ -66,30 +69,30 @@ function Profile() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><Coins className="size-4" />{t("createdTokens")}</CardTitle><Link href="/app/tokens" className="text-xs text-fg-muted">→</Link></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Coins className="size-4" />{t("createdTokens")}</CardTitle><Link href="/app/tokens" aria-label={tc("viewAll")} className="-m-2 p-2 text-xs text-fg-muted hover:text-fg"><span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
           <CardContent className="space-y-2">
             {loading ? <Skeleton className="h-16" /> : !data?.tokens.length ? <EmptyState className="py-6" title={t("noTokens")} action={<Button size="sm" asChild><Link href="/app/create">{tn("createToken")}</Link></Button>} /> :
               data.tokens.map((tk) => (
                 <Link key={tk.id} href={`/app/tokens/${tk.mint}?network=${tk.network}`} className="flex items-center justify-between rounded-xl border border-border px-3 py-2.5 hover:bg-surface-2">
                   <span><span className="font-medium">{tk.symbol}</span> <span className="text-sm text-fg-muted">{tk.name}</span></span>
-                  <Badge tone={tk.network === "mainnet" ? "positive" : "warning"}>{tk.network}</Badge>
+                  <Badge tone={tk.network === "mainnet" ? "warning" : "neutral"}>{tk.network === "mainnet" ? "Mainnet" : "Devnet"}</Badge>
                 </Link>
               ))}
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><Rocket className="size-4" />{t("projects")}</CardTitle><Link href="/app/launchpad/mine" className="text-xs text-fg-muted">→</Link></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Rocket className="size-4" />{t("projects")}</CardTitle><Link href="/app/launchpad/mine" aria-label={tc("viewAll")} className="-m-2 p-2 text-xs text-fg-muted hover:text-fg"><span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
           <CardContent className="space-y-2">
             {loading ? <Skeleton className="h-16" /> : !data?.projects.length ? <p className="text-sm text-fg-muted">{t("noProjects")}</p> :
               data.projects.map((p) => (
                 <Link key={p.id} href={`/app/launchpad/${p.slug}`} className="flex items-center justify-between rounded-xl border border-border px-3 py-2.5 hover:bg-surface-2">
-                  <span className="font-medium">{p.name}</span><Badge>{p.status}</Badge>
+                  <span className="font-medium">{p.name}</span><Badge>{ts.has(p.status as "DRAFT") ? ts(p.status as "DRAFT") : p.status}</Badge>
                 </Link>
               ))}
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><ArrowLeftRight className="size-4" />{t("tradingHistory")}</CardTitle><Link href="/app/trade/history" className="text-xs text-fg-muted">→</Link></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2"><ArrowLeftRight className="size-4" />{t("tradingHistory")}</CardTitle><Link href="/app/trade/history" aria-label={tc("viewAll")} className="-m-2 p-2 text-xs text-fg-muted hover:text-fg"><span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
           <CardContent className="space-y-2">
             {loading ? <Skeleton className="h-16" /> : !data?.trades.length ? <p className="text-sm text-fg-muted">{t("noTrades")}</p> :
               data.trades.slice(0, 6).map((tr) => (
@@ -108,7 +111,7 @@ function Profile() {
             <ol className="space-y-2 border-s border-border ps-4">
               {data.activity.map((a) => (
                 <li key={a.id} className="relative text-sm"><span className="absolute -start-[21px] top-1.5 size-2 rounded-full bg-surface-3" />
-                  <span className="font-mono text-xs text-fg-muted">{a.action}</span> <span className="text-xs text-fg-subtle">· {timeAgo(a.createdAt, locale)}</span>
+                  <span>{actionName(a.action)}</span> <span className="text-xs text-fg-subtle">· {timeAgo(a.createdAt, locale)}</span>
                 </li>
               ))}
             </ol>

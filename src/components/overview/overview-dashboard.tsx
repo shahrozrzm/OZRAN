@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useUsd } from "@/lib/client/use-usd";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
-import { Coins, ScanSearch, Wallet, ArrowLeftRight, Landmark, Rocket, ArrowUpRight, Activity } from "lucide-react";
+import { Coins, ScanSearch, Wallet, ArrowLeftRight, Landmark, Rocket, ArrowUpRight, Activity, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +25,9 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@/lib/solana/constants";
-import { shortAddress, timeAgo } from "@/lib/utils";
+import { useTxKind } from "@/components/transactions/tx-kind";
+import { NotificationText, type NotificationRow } from "@/components/notifications/notification-text";
+import { cn, shortAddress, timeAgo } from "@/lib/utils";
 import type { MarketToken, ProviderHealth } from "@/lib/market/types";
 
 type ListRes = { items: MarketToken[]; degraded?: boolean };
@@ -110,29 +112,106 @@ function WalletCard() {
   );
 }
 
-function Activity_() {
-  const t = useTranslations("overview");
-  const tc = useTranslations("common");
+type Summary = { tokens: number; projects: number; vaults: number; trades: number };
+
+/** What is left to do before the platform is useful to this person. Gone once every step is done. */
+function GettingStarted({ summary }: { summary: Summary | null }) {
+  const t = useTranslations("overview.start");
+  const format = useFormatter();
   const { user } = useAuth();
-  const { data } = useApi<{ tokens: number; projects: number; vaults: number; trades: number }>(user ? "/api/me/summary" : null);
+  const { publicKey } = useWallet();
+  const steps = [
+    { k: "wallet", done: !!publicKey || !!user?.wallets.length, action: <WalletButton /> },
+    { k: "signIn", done: !!user, action: <Button size="sm" variant="secondary" asChild><Link href="/auth">{t("signIn.action")}</Link></Button> },
+    { k: "token", done: !!summary?.tokens, action: <Button size="sm" variant="secondary" asChild><Link href="/app/create">{t("token.action")}</Link></Button> },
+  ] as const;
+  // Signed in but the counts are still loading: do not flash a step that may be done.
+  if (steps.every((s) => s.done) || (user && !summary)) return null;
+  const next = steps.findIndex((s) => !s.done);
   return (
-    <Card className="h-full">
-      <CardHeader><CardTitle>{t("myActivity")}</CardTitle></CardHeader>
+    <Card data-testid="getting-started">
+      <CardHeader><CardTitle>{t("title")}</CardTitle><span className="text-xs text-fg-muted">{t("progress", { done: format.number(steps.filter((s) => s.done).length), total: format.number(steps.length) })}</span></CardHeader>
       <CardContent>
-        {!user ? (
-          <div className="space-y-4"><p className="text-sm text-fg-muted">{t("signInPrompt")}</p><Button size="sm" variant="secondary" asChild><Link href="/auth">{tc("signIn")}</Link></Button></div>
-        ) : (
-          <div className="grid grid-cols-2 gap-4">
-            <Stat label={t("tokensCreated")} value={data?.tokens ?? "—"} />
-            <Stat label={t("projects")} value={data?.projects ?? "—"} />
-            <Stat label={t("vaults")} value={data?.vaults ?? "—"} />
-            <Stat label={t("trades")} value={data?.trades ?? "—"} />
-          </div>
-        )}
+        <ol className="grid gap-3 md:grid-cols-3">
+          {steps.map((s, i) => (
+            <li key={s.k} data-done={s.done} className={cn("flex flex-col gap-3 rounded-2xl border p-4", i === next ? "border-accent/50 bg-accent/5" : "border-border")}>
+              <div className="flex items-start gap-3">
+                <span className={cn("grid size-7 shrink-0 place-items-center rounded-full border text-xs font-semibold tabular", s.done ? "border-positive/40 bg-positive/10 text-positive" : "border-border text-fg-muted")}>{s.done ? <Check className="size-4" aria-label={t("done")} /> : i + 1}</span>
+                <div><p className="text-sm font-medium">{t(`${s.k}.title`)}</p><p className="mt-0.5 text-xs leading-relaxed text-fg-muted">{t(`${s.k}.body`)}</p></div>
+              </div>
+              {i === next && <div className="mt-auto">{s.action}</div>}
+            </li>
+          ))}
+        </ol>
       </CardContent>
     </Card>
   );
 }
+
+function MyActivity({ data }: { data: Summary | null }) {
+  const format = useFormatter();
+  const t = useTranslations("overview");
+  const rows = [["tokensCreated", "/app/tokens", data?.tokens], ["projects", "/app/launchpad/mine", data?.projects], ["vaults", "/app/vaults", data?.vaults], ["trades", "/app/trade/history", data?.trades]] as const;
+  return (
+    <Card className="h-full" data-testid="my-activity">
+      <CardHeader><CardTitle>{t("myActivity")}</CardTitle></CardHeader>
+      <CardContent className="grid grid-cols-2 gap-2">
+        {rows.map(([k, href, v]) => (
+          <Link key={k} href={href} className="rounded-xl border border-border px-3 py-2.5 transition-colors hover:border-border-strong hover:bg-surface-2/60">
+            <span className="block font-display text-xl font-semibold tabular">{v == null ? "—" : format.number(v)}</span><span className="block text-xs text-fg-muted">{t(k)}</span>
+          </Link>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+type Tx = { id: string; kind: string; status: "prepared" | "pending" | "confirmed" | "failed" | "expired"; at: string; summary: Record<string, string | null> };
+const TX_TONE = { confirmed: "positive", pending: "warning", prepared: "neutral", failed: "negative", expired: "neutral" } as const;
+
+/** The last few transactions OZRAN recorded, with the recorded status: pending is never shown as confirmed. */
+function RecentTransactions() {
+  const t = useTranslations("overview");
+  const tx = useTranslations("txCenter");
+  const kind = useTxKind();
+  const locale = useLocale();
+  const { data, error, refresh } = useApi<{ items: Tx[] }>("/api/me/transactions");
+  return (
+    <Card className="h-full" data-testid="recent-transactions">
+      <CardHeader><CardTitle>{t("recentTx")}</CardTitle><MoreLink href="/app/transactions">{t("viewAll")}</MoreLink></CardHeader>
+      <CardContent>
+        {error && !data ? <ErrorState message={error.message} onRetry={refresh} /> : !data ? <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>
+          : !data.items.length ? <p className="text-sm leading-relaxed text-fg-muted">{t("noTx")}</p>
+          : <ul className="-my-2 divide-y divide-border">{data.items.slice(0, 4).map((x) => (
+              <li key={x.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <span className="min-w-0"><span className="block truncate font-medium">{kind(x.kind)}{x.summary.symbol && <span className="ms-1.5 text-fg-muted">{x.summary.symbol}</span>}</span><span className="block text-xs text-fg-subtle">{timeAgo(x.at, locale)}</span></span>
+                <Badge tone={TX_TONE[x.status]}>{tx(`status.${x.status}`)}</Badge>
+              </li>
+            ))}</ul>}
+      </CardContent>
+    </Card>
+  );
+}
+
+function LatestNotifications() {
+  const t = useTranslations("notifications");
+  const to = useTranslations("overview");
+  const locale = useLocale();
+  const { data } = useApi<{ items: NotificationRow[] }>("/api/notifications?limit=3");
+  if (!data?.items.length) return null;
+  return (
+    <Card data-testid="latest-notifications">
+      <CardHeader><CardTitle>{t("title")}</CardTitle><MoreLink href="/app/notifications">{to("viewAll")}</MoreLink></CardHeader>
+      <CardContent className="space-y-1 pt-3">
+        {data.items.map((n) => (
+          <Link key={n.id} href={n.href ?? "/app/notifications"} className="-mx-2 block rounded-lg px-2 py-2 hover:bg-surface-2"><NotificationText n={n} /><span className="mt-1 block text-[11px] text-fg-subtle">{timeAgo(n.createdAt, locale)}</span></Link>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+const MoreLink = ({ href, children }: { href: string; children: React.ReactNode }) => <Link href={href} className="-my-2 shrink-0 py-2 text-xs text-fg-muted hover:text-fg">{children} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link>;
 
 function NewTokens() {
   const t = useTranslations("overview");
@@ -142,7 +221,7 @@ function NewTokens() {
   const { data, loading, error } = useApi<ListRes>("/api/market/tokens?category=new&pageSize=6", { refreshMs: 60_000 });
   return (
     <Card>
-      <CardHeader><CardTitle>{t("newTokens")}</CardTitle><Link href="/app/market?category=new" className="-my-2 py-2 text-xs text-fg-muted hover:text-fg">{tn("markets")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
+      <CardHeader><CardTitle>{t("newTokens")}</CardTitle><MoreLink href="/app/market?category=new">{tn("markets")}</MoreLink></CardHeader>
       <CardContent className="space-y-1 pt-3">
         {loading && !data && Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="my-2 h-8" />)}
         {error && <p className="text-sm text-fg-muted">{error.message}</p>}
@@ -180,6 +259,7 @@ const ROADMAP_COUNTS = roadmapCounts();
 
 /** Where the project itself stands: roadmap progress and the state of the OZRAN token. Both from the code, nothing fetched. */
 function ProjectCard() {
+  const format = useFormatter();
   const t = useTranslations("overview");
   const tn = useTranslations("nav");
   const tr = useTranslations("roadmap");
@@ -187,10 +267,10 @@ function ProjectCard() {
   const done = ROADMAP_COUNTS.completed;
   return (
     <Card data-testid="project-card">
-      <CardHeader><CardTitle>{t("project")}</CardTitle><Link href="/community" className="-my-2 py-2 text-xs text-fg-muted hover:text-fg">{tn("community")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
+      <CardHeader><CardTitle>{t("project")}</CardTitle><MoreLink href="/community">{tn("community")}</MoreLink></CardHeader>
       <CardContent className="space-y-4 pt-3 text-sm">
         <Link href="/roadmap" className="group block">
-          <span className="flex justify-between gap-3"><span className="group-hover:text-accent">{tr("title")}</span><span className="text-fg-muted">{t("roadmapDone", { done, total: ROADMAP.length })}</span></span>
+          <span className="flex justify-between gap-3"><span className="group-hover:text-accent">{tr("title")}</span><span className="text-fg-muted">{t("roadmapDone", { done: format.number(done), total: format.number(ROADMAP.length) })}</span></span>
           <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span className="progress-grow block h-full origin-left rounded-full bg-metal rtl:origin-right" style={{ width: `${(done / ROADMAP.length) * 100}%` }} /></span>
         </Link>
         <Link href="/ozran" className="group flex justify-between gap-3"><span className="group-hover:text-accent">{tn("ozrn")}</span><Badge tone="warning">{OZRN_MINT ? to("statusPublished") : to("statusPre")}</Badge></Link>
@@ -203,6 +283,8 @@ export function OverviewDashboard() {
   const t = useTranslations("overview");
   const tn = useTranslations("nav");
   const { user } = useAuth();
+  const { publicKey } = useWallet();
+  const summary = useApi<Summary>(user ? "/api/me/summary" : null);
   const trending = useApi<ListRes>("/api/market/tokens?category=trending&interval=1h&pageSize=8", { refreshMs: 60_000 });
   const { favorites, toggle } = useFavorites();
   const name = user?.displayName ? `, ${user.displayName}` : "";
@@ -220,9 +302,9 @@ export function OverviewDashboard() {
     <div className="space-y-8">
       <PageHeader eyebrow={tn("overview")} title={user ? t("welcome", { name }) : t("guest")} description={t("subtitle")} />
 
-      <MarketPulse />
+      <GettingStarted summary={summary.data} />
       <Announcements limit={2} hideEmpty />
-      <MoversTicker />
+      {user ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"><WalletCard /><MyActivity data={summary.data} /><div className="md:col-span-2 xl:col-span-1"><RecentTransactions /></div></div> : publicKey && <WalletCard />}
 
       <section aria-label={t("quickActions")} className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {actions.map((a) => (
@@ -233,19 +315,19 @@ export function OverviewDashboard() {
         ))}
       </section>
 
+      <MarketPulse />
+      <MoversTicker />
       <section><h2 className="mb-3 font-display text-sm font-semibold text-fg-muted">{t("majors")}</h2><Majors /></section>
-
-      <div className="grid gap-4 lg:grid-cols-2"><WalletCard /><Activity_ /></div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
         <Card className="overflow-hidden">
-          <CardHeader><CardTitle>{t("trending")}</CardTitle><Link href="/app/market?category=trending" className="-my-2 py-2 text-xs text-fg-muted hover:text-fg">{tn("markets")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
+          <CardHeader><CardTitle>{t("trending")}</CardTitle><MoreLink href="/app/market?category=trending">{tn("markets")}</MoreLink></CardHeader>
           <div className="mt-3">
             {trending.error ? <ErrorState className="m-5" message={trending.error.message} onRetry={trending.refresh} /> :
               <MarketTable items={trending.data?.items ?? null} loading={trending.loading} compact rows={8} favorites={favorites} onToggleFavorite={toggle} />}
           </div>
         </Card>
-        <div className="space-y-4"><ProjectCard /><NewTokens /><Providers /></div>
+        <div className="space-y-4">{user && <LatestNotifications />}<ProjectCard /><NewTokens /><Providers /></div>
       </div>
     </div>
   );

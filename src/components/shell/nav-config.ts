@@ -5,12 +5,14 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-export type NavItem = { key: string; href: string; icon: LucideIcon; children?: { key: string; href: string; icon: LucideIcon }[]; permission?: string };
+export const NAV_GROUPS = ["main", "discover", "build", "trade", "ozran", "help", "account"] as const;
+export type NavGroup = (typeof NAV_GROUPS)[number];
+export type NavItem = { group: NavGroup; key: string; href: string; icon: LucideIcon; children?: { key: string; href: string; icon: LucideIcon }[]; permission?: string };
 
 export const NAV: NavItem[] = [
-  { key: "overview", href: "/app", icon: LayoutGrid },
+  { group: "main", key: "overview", href: "/app", icon: LayoutGrid },
   {
-    key: "marketScanner", href: "/app/market", icon: LineChart,
+    group: "discover", key: "marketScanner", href: "/app/market", icon: LineChart,
     children: [
       { key: "markets", href: "/app/market", icon: LineChart },
       { key: "tokenScanner", href: "/app/scanner/token", icon: ScanSearch },
@@ -19,8 +21,9 @@ export const NAV: NavItem[] = [
       { key: "watchlists", href: "/app/watchlists", icon: Star },
     ],
   },
+  { group: "discover", key: "analytics", href: "/app/analytics", icon: BarChart3 },
   {
-    key: "tokenCreator", href: "/app/create", icon: Coins,
+    group: "build", key: "tokenCreator", href: "/app/create", icon: Coins,
     children: [
       { key: "launchSimulator", href: "/app/simulator", icon: FlaskConical },
       { key: "createToken", href: "/app/create", icon: PlusCircle },
@@ -29,7 +32,7 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    key: "launchpad", href: "/app/launchpad", icon: Rocket,
+    group: "build", key: "launchpad", href: "/app/launchpad", icon: Rocket,
     children: [
       { key: "browseProjects", href: "/app/launchpad", icon: Rocket },
       { key: "creatorStudio", href: "/app/creator", icon: Sparkles },
@@ -43,7 +46,7 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    key: "trading", href: "/app/trade", icon: ArrowLeftRight,
+    group: "trade", key: "trading", href: "/app/trade", icon: ArrowLeftRight,
     children: [
       { key: "swap", href: "/app/trade", icon: ArrowLeftRight },
       { key: "limitOrders", href: "/app/trade/limit", icon: Clock },
@@ -52,24 +55,23 @@ export const NAV: NavItem[] = [
       { key: "tradeHistory", href: "/app/trade/history", icon: History },
     ],
   },
-  { key: "ozrn", href: "/ozran", icon: Hexagon },
-  { key: "transactions", href: "/app/transactions", icon: ScrollText },
-  { key: "vaults", href: "/app/vaults", icon: Landmark },
-  { key: "portfolio", href: "/app/portfolio", icon: PieChart },
-  { key: "analytics", href: "/app/analytics", icon: BarChart3 },
-  { key: "community", href: "/community", icon: MessagesSquare,
+  { group: "trade", key: "portfolio", href: "/app/portfolio", icon: PieChart },
+  { group: "trade", key: "transactions", href: "/app/transactions", icon: ScrollText },
+  { group: "trade", key: "vaults", href: "/app/vaults", icon: Landmark },
+  { group: "ozran", key: "ozrn", href: "/ozran", icon: Hexagon },
+  { group: "ozran", key: "community", href: "/community", icon: MessagesSquare,
     children: [
       { key: "community", href: "/community", icon: MessagesSquare },
       { key: "governance", href: "/app/governance", icon: Vote },
     ],
   },
-  { key: "roadmap", href: "/roadmap", icon: MapIcon },
-  { key: "documentation", href: "/docs", icon: BookOpen },
-  { key: "support", href: "/app/support", icon: LifeBuoy },
-  { key: "settings", href: "/app/settings", icon: Settings },
-  { key: "developer", href: "/app/developer", icon: Code2 },
-  { key: "referrals", href: "/app/referrals", icon: Users },
-  { key: "admin", href: "/app/admin", icon: Shield, permission: "admin.access" },
+  { group: "ozran", key: "roadmap", href: "/roadmap", icon: MapIcon },
+  { group: "help", key: "documentation", href: "/docs", icon: BookOpen },
+  { group: "help", key: "support", href: "/app/support", icon: LifeBuoy },
+  { group: "help", key: "developer", href: "/app/developer", icon: Code2 },
+  { group: "account", key: "settings", href: "/app/settings", icon: Settings },
+  { group: "account", key: "referrals", href: "/app/referrals", icon: Users },
+  { group: "account", key: "admin", href: "/app/admin", icon: Shield, permission: "admin.access" },
 ];
 
 export function isActive(pathname: string, href: string) {

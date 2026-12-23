@@ -17,6 +17,7 @@ import { explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber } from "@/lib/utils";
 
 type Net = "devnet" | "mainnet";
+const NET: Record<Net, string> = { devnet: "Devnet", mainnet: "Mainnet" };
 type Curve = {
   id: string; address: string; network: Net; mint: string; tokenName: string | null; tokenSymbol: string | null; phase: string; progressBps: number;
   buys: number; sells: number; volumeSol: string; creatorFeeBps: number; lpMode: string; lpUnlockAt: string | null; pool: string | null;
@@ -38,6 +39,8 @@ const short = (s: string) => `${s.slice(0, 4)}…${s.slice(-4)}`;
 
 export function CreatorStudio() {
   const t = useTranslations("creatorStudio");
+  const ts = useTranslations("launchpad.status");
+  const tl = useTranslations("curves.locks.category");
   const locale = useLocale();
   const { data, error, loading, refresh } = useApi<Data>("/api/me/creator", { refreshMs: 60_000 });
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
@@ -76,7 +79,7 @@ export function CreatorStudio() {
                 <div key={c.id} className="grid gap-2 rounded-xl border border-border p-3" data-testid="creator-curve">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link href={`/app/launchpad/curves/${c.address}`} className="font-medium hover:underline">{c.tokenSymbol ?? short(c.mint)} <span className="text-xs text-fg-subtle">{c.tokenName}</span></Link>
-                    <div className="flex flex-wrap gap-1.5"><Badge>{c.network}</Badge><Badge tone={phaseTone[c.phase] ?? "neutral"}>{t(`phase.${c.phase}`)}</Badge></div>
+                    <div className="flex flex-wrap gap-1.5"><Badge>{NET[c.network]}</Badge><Badge tone={phaseTone[c.phase] ?? "neutral"}>{t(`phase.${c.phase}`)}</Badge></div>
                   </div>
                   <div className="grid gap-1">
                     <div className="flex justify-between text-xs text-fg-muted"><span>{t("progress")}</span><span className="tabular" dir="ltr">{(c.progressBps / 100).toFixed(1)}%</span></div>
@@ -106,7 +109,7 @@ export function CreatorStudio() {
                   <div key={tk.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 py-1.5 last:border-0">
                     <Link href={`/app/tokens/${tk.id}`} className="hover:underline">{tk.symbol} <span className="text-xs text-fg-subtle">{tk.name}</span></Link>
                     <span className="flex items-center gap-2 text-xs">
-                      <Badge>{tk.network}</Badge>
+                      <Badge>{NET[tk.network]}</Badge>
                       <Link href={`/app/launchpad/curves/new?mint=${tk.mint}`} className="text-fg-muted underline">{t("launchCurve")}</Link>
                       <a href={explorerUrl("tx", tk.createSignature, tk.network)} target="_blank" rel="noreferrer" aria-label={t("viewTx")} className="text-fg-muted"><ExternalLink className="size-3.5" /></a>
                     </span>
@@ -120,7 +123,7 @@ export function CreatorStudio() {
                 {!data.projects.length ? <p className="text-fg-muted">{t("noProjects")} <Link href="/app/launchpad/new" className="underline">{t("submitProject")}</Link></p> : data.projects.map((p) => (
                   <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 py-1.5 last:border-0">
                     <Link href={`/app/launchpad/${p.slug}`} className="hover:underline">{p.name} <span className="text-xs text-fg-subtle">{p.tokenSymbol}</span></Link>
-                    <Badge>{p.status.toLowerCase().replace(/_/g, " ")}</Badge>
+                    <Badge>{ts.has(p.status as "DRAFT") ? ts(p.status as "DRAFT") : p.status}</Badge>
                   </div>
                 ))}
               </CardContent>
@@ -133,7 +136,7 @@ export function CreatorStudio() {
               {!data.locks.length ? <p className="text-sm text-fg-muted">{t("noLocks")} <Link href="/app/launchpad/locks" className="underline">{t("createLock")}</Link></p> : data.locks.map((l) => (
                 <div key={l.address} className="grid gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-4 sm:items-center">
                   <span className="font-mono" dir="ltr">{short(l.mint)}</span>
-                  <span>{l.category} · <Badge>{l.network}</Badge></span>
+                  <span>{tl.has(l.category as "team") ? tl(l.category as "team") : l.category} · <Badge>{NET[l.network]}</Badge></span>
                   <span className="tabular" dir="ltr">{l.claimed} / {l.total}</span>
                   <span className="text-fg-muted">{t("lockEnds", { date: date(l.endAt) })}</span>
                 </div>

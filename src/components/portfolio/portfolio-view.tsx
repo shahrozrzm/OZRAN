@@ -52,7 +52,7 @@ export function PortfolioView() {
     <div className="space-y-6">
       {data.errors.length > 0 && <Notice tone="warning">{t("partial", { n: data.errors.length })}</Notice>}
       {network === "devnet" && <Notice tone="signal">{t("devnetNote")}</Notice>}
-      <Card className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">
+      <Card className="grid grid-cols-2 gap-x-4 gap-y-5 p-5 lg:grid-cols-4">
         <Stat label={t("totalValue")} value={<span className="sensitive">{network === "mainnet" && total != null ? <AnimatedNumber value={total} from={0} format={(v) => usd(v)} /> : "—"}</span>} sub={data.totals?.unpriced ? t("unpriced", { n: data.totals.unpriced }) : undefined} />
         <Stat label={t("change24h")} value={data.totals?.change24hUsd != null && wallet === "all" ? <span className="sensitive flex items-center gap-2">{usd(data.totals.change24hUsd)} <ChangePill value={data.totals.change24hPct} locale={locale} /></span> : "—"} />
         <Stat label={t("assets")} value={<AnimatedNumber value={rows.length} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} />
@@ -73,12 +73,11 @@ export function PortfolioView() {
               </Select>
             </div>
           </CardHeader>
-          <div className="overflow-x-auto">
+          {!rows.length ? <p className="border-t border-border px-5 py-12 text-center text-sm text-fg-muted">{t("noAssets")}</p> : <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <caption className="sr-only">{t("holdings")}</caption>
               <thead><tr className="border-y border-border text-xs text-fg-subtle"><th scope="col" className="px-5 py-2.5 text-start font-medium">{t("asset")}</th><th scope="col" className="px-3 py-2.5 text-end font-medium">{t("balance")}</th><th scope="col" className="px-3 py-2.5 text-end font-medium">{t("price")}</th><th scope="col" className="px-3 py-2.5 text-end font-medium">24h</th><th scope="col" className="px-5 py-2.5 text-end font-medium">{t("value")}</th></tr></thead>
               <tbody className="divide-y divide-border">
-                {!rows.length && <tr><td colSpan={5} className="px-5 py-12 text-center text-sm text-fg-muted">{t("noAssets")}</td></tr>}
                 {rows.map((p) => (
                   <tr key={p.mint}>
                     <td className="px-5 py-3"><Link href={`/app/market/${p.mint}`} className="flex items-center gap-3 hover:text-accent"><TokenIcon src={p.icon} symbol={p.symbol ?? "?"} size={28} /><span><span className="block font-medium">{p.symbol ?? shortAddress(p.mint, 4, 4)}</span>{p.name && <span className="block text-xs text-fg-muted">{p.name}</span>}</span></Link></td>
@@ -90,7 +89,7 @@ export function PortfolioView() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </Card>
         <div className="space-y-6">
           <Card><CardHeader><CardTitle>{t("allocation")}</CardTitle></CardHeader><CardContent>{allocation.length ? <AllocationDonut data={allocation} /> : <EmptyState icon={<PieChart className="size-5" />} title={tc("notAvailable")} />}</CardContent></Card>

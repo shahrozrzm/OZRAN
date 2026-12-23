@@ -3,7 +3,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { pageMetadata } from "@/lib/page-meta";
 import { Link } from "@/i18n/navigation";
 import { ProseDoc, sectionKeys } from "@/components/site/prose";
-import { DOC_SLUGS, type DocSlug } from "@/lib/docs";
+import { DOC_GROUPS, DOC_SLUGS, type DocGroup, type DocSlug } from "@/lib/docs";
 
 export const generateStaticParams = () => DOC_SLUGS.map((slug) => ({ slug }));
 
@@ -40,5 +40,16 @@ async function DocBody({ slug }: { slug: DocSlug }) {
 
 /** Docs pages use "summary" instead of "description"; map it for the shared renderer. */
 async function ProseDocWithSummary({ slug, sections }: { slug: DocSlug; sections: string[] }) {
-  return <ProseDoc ns={`site.docs.pages.${slug}`} sections={sections} descriptionKey="summary" compact />;
+  const t = await getTranslations("site.docs");
+  const sidebar = (
+    <nav aria-label={t("title")} className="grid gap-4 text-sm" data-testid="docs-nav">
+      {(Object.keys(DOC_GROUPS) as DocGroup[]).map((g) => (
+        <div key={g} className="grid gap-0.5">
+          <p className="mb-1 text-xs font-medium uppercase tracking-wider text-fg-subtle">{t(`groups.${g}`)}</p>
+          {DOC_GROUPS[g].map((d) => <Link key={d} href={`/docs/${d}`} aria-current={d === slug ? "page" : undefined} className={d === slug ? "-mx-2 rounded-lg bg-surface-2 px-2 py-1.5 text-fg" : "-mx-2 rounded-lg px-2 py-1.5 text-fg-muted hover:text-fg"}>{t(`pages.${d}.title`)}</Link>)}
+        </div>
+      ))}
+    </nav>
+  );
+  return <ProseDoc sidebar={sidebar} ns={`site.docs.pages.${slug}`} sections={sections} descriptionKey="summary" compact />;
 }

@@ -16,12 +16,12 @@ export default defineConfig({
   projects: [
     ...(extra.length ? [] : [
       { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-      { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /smoke\.spec\.ts/ },
+      { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(smoke|redesign)\.spec\.ts/ },
     ]),
     ...(extra.includes("firefox") ? [{ name: "firefox", use: { ...devices["Desktop Firefox"] } }] : []),
     ...(extra.includes("webkit") ? [
       { name: "webkit", use: { ...devices["Desktop Safari"] } },
-      { name: "mobile-safari", use: { ...devices["iPhone 13"] }, testMatch: /smoke\.spec\.ts/ },
+      { name: "mobile-safari", use: { ...devices["iPhone 13"] }, testMatch: /(smoke|redesign)\.spec\.ts/ },
     ] : []),
   ],
   // Starts a server unless one is already running (E2E_BASE_URL skips this entirely). E2E_SERVER_COMMAND lets CI run a

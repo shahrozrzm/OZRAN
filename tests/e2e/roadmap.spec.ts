@@ -10,6 +10,8 @@ test.describe("Roadmap", () => {
     const mainnet = page.locator('[data-key="mainnet"]');
     await expect(mainnet).toContainText("Awaiting owner approval");
     await expect(mainnet).toContainText("Independent security audit"); // dependency, by name
+    await expect(mainnet.getByRole("link", { name: /MAINNET_READINESS_REPORT\.md/ })).toBeHidden(); // details start closed
+    await mainnet.locator("summary").click();
     await expect(mainnet.getByRole("link", { name: /MAINNET_READINESS_REPORT\.md/ })).toHaveAttribute("href", /github\.com\/shahrozrzm\/OZRAN\/blob\/HEAD\/docs\/MAINNET_READINESS_REPORT\.md$/);
     await expect(page.locator('[data-key="backups"]')).toContainText("Partially completed");
   });

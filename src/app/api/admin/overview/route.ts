@@ -6,7 +6,7 @@ import { requirePermission } from "@/lib/server/session";
 export const GET = route(async () => {
   const { permissions } = await requirePermission("admin.access");
   const since = new Date(Date.now() - 7 * 86400_000);
-  const [users, newUsers, activeSessions, restricted, pending, approved, tokens, txByKind, feeRows, failedLogins] = await Promise.all([
+  const [users, newUsers, activeSessions, restricted, pending, approved, tokens, txByKind, feeRows, failedLogins, openTickets, openAlerts, criticalAlerts] = await Promise.all([
     db.user.count({ where: { status: { not: "DELETED" } } }),
     db.user.count({ where: { createdAt: { gte: since } } }),
     db.session.count({ where: { revokedAt: null, expiresAt: { gt: new Date() } } }),
@@ -17,6 +17,9 @@ export const GET = route(async () => {
     db.transaction.groupBy({ by: ["kind", "status"], _count: true, where: { createdAt: { gte: since } } }),
     db.feeReceipt.groupBy({ by: ["network"], _sum: { lamports: true }, _count: true }),
     db.loginEvent.count({ where: { success: false, createdAt: { gte: since } } }),
+    db.supportTicket.count({ where: { status: "open" } }),
+    db.opsAlert.count({ where: { status: "open" } }),
+    db.opsAlert.count({ where: { status: "open", severity: "critical" } }),
   ]);
   return ok(serialize({
     users: { total: users, new7d: newUsers, activeSessions, restricted },
@@ -24,6 +27,7 @@ export const GET = route(async () => {
     tokens: Object.fromEntries(tokens.map((t) => [t.network, t._count])),
     transactions7d: txByKind.map((r) => ({ kind: r.kind, status: r.status, count: r._count })),
     feeRevenue: permissions.includes("admin.reports.view") || permissions.includes("admin.fees.view") ? feeRows.map((r) => ({ network: r.network, lamports: (r._sum.lamports ?? 0n).toString(), count: r._count })) : null,
+    attention: { openTickets, openAlerts, criticalAlerts },
     security: { failedLogins7d: failedLogins },
   }));
 });

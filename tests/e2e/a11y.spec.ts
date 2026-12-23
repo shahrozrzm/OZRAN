@@ -7,14 +7,14 @@ import { signIn, sql } from "./helpers";
  * right-to-left locales. Automated rules catch only part of WCAG; manual checks are listed in docs/ACCESSIBILITY.md.
  */
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-const PAGES = ["/", "/about", "/docs", "/roadmap", "/security", "/fees", "/faq", "/status", "/transparency", "/ozran", "/community", "/contact", "/legal/terms",
+const PAGES = ["/", "/about", "/docs", "/docs/trading", "/roadmap", "/security", "/fees", "/faq", "/status", "/transparency", "/ozran", "/community", "/contact", "/legal/terms",
   "/fr", "/fa", "/fa/roadmap", "/fa/ozran", "/ar/security", "/ru/fees", "/zh/faq", "/es/about", "/app/market", "/app/launchpad", "/app/launchpad/curves", "/app/trade",
   "/app/tokens/create", "/app/simulator", "/app/scanner/token", "/app/scanner/wallet", "/app/launchpad/liquidity", "/app/launchpad/unlocks",
   "/app/launchpad/verify", "/app/trust", "/app/governance", "/app/analytics", "/app/trade/copy", "/app/trade/limit", "/app/trade/dca"];
 /** Pages that need a signed-in account (a fresh throwaway wallet, so they show their empty states). */
 const SIGNED_IN = ["/app", "/app/portfolio", "/app/transactions", "/app/creator", "/app/settings", "/app/profile", "/app/notifications",
   "/app/support", "/app/receipts", "/app/referrals", "/app/developer", "/app/watchlists", "/app/vaults", "/app/tokens", "/app/launchpad/mine",
-  "/app/launchpad/locks", "/app/trade/history", "/fa/app/transactions", "/ar/app/settings"];
+  "/app/launchpad/locks", "/app/trade/history", "/fa/app/transactions", "/ar/app/settings", "/app/settings?tab=appearance"];
 
 async function seriousViolations(page: Page, path: string, signedIn = false) {
   await page.goto(path, { waitUntil: "domcontentloaded" });

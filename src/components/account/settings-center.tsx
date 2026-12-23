@@ -7,13 +7,14 @@ import { useTheme } from "next-themes";
 import { useSearchParams } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
-import { Trash2, Star, Link2, LogOut, Monitor, ShieldAlert, KeyRound, Sparkles, Info, RotateCcw } from "lucide-react";
+import { ArrowLeftRight, Bell, Trash2, Star, Languages, Link2, Lock, LogOut, Monitor, Palette, ShieldAlert, ShieldCheck, KeyRound, Sparkles, Info, RotateCcw, UserRound, Wallet } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { Address, Notice, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
+import { Address, Notice, Skeleton, Switch, TabsContent } from "@/components/ui/misc";
+import { SideTabs } from "@/components/ui/side-tabs";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAuth } from "@/components/providers/auth-provider";
 import { usePreferences } from "@/components/providers/preferences-provider";
@@ -176,7 +177,7 @@ function WalletTab({ settings, save }: { settings: Settings | null; save: (p: Se
       <Card>
         <CardContent>
           <Row title={t("defaultNetwork")}>
-            <Select value={(settings?.defaultNetwork as string) ?? network} onChange={(e) => { const v = e.target.value as "devnet" | "mainnet"; save({ defaultNetwork: v }); if (v === "devnet") setNetwork("devnet"); }} className="w-40">
+            <Select aria-label={t("defaultNetwork")} value={(settings?.defaultNetwork as string) ?? network} onChange={(e) => { const v = e.target.value as "devnet" | "mainnet"; save({ defaultNetwork: v }); if (v === "devnet") setNetwork("devnet"); }} className="w-40">
               <option value="devnet">Devnet</option>
               <option value="mainnet" disabled={!mainnetEnabled}>Mainnet</option>
             </Select>
@@ -448,7 +449,7 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
             options={[{ v: "sm", label: t("small") }, { v: "md", label: t("medium") }, { v: "lg", label: t("large") }]} />
         </Row>
         <Row title={t("density")}>
-          <Select value={density} onChange={(e) => { const v = e.target.value as "comfortable" | "compact"; setPref("density", v); save({ density: v }); }} className="w-44">
+          <Select aria-label={t("density")} value={density} onChange={(e) => { const v = e.target.value as "comfortable" | "compact"; setPref("density", v); save({ density: v }); }} className="w-44">
             <option value="comfortable">{t("comfortable")}</option><option value="compact">{t("compact")}</option>
           </Select>
         </Row>
@@ -593,7 +594,7 @@ function TradingTab({ settings, save }: { settings: Settings | null; save: (p: S
         {bps > 500 && <Notice tone="warning">{t("highSlippage")}</Notice>}
         <Row title={t("priority")} hint={t("priorityHint")}>
           <div className="flex flex-wrap items-center justify-end gap-1">
-            <Select value={isCustomFee ? "custom" : fee} onChange={(e) => { if (e.target.value !== "custom") save({ priorityFee: e.target.value }); else setCustomFee(isCustomFee ? fee.slice(7) : "10000"); }} className="w-36">
+            <Select aria-label={t("priority")} value={isCustomFee ? "custom" : fee} onChange={(e) => { if (e.target.value !== "custom") save({ priorityFee: e.target.value }); else setCustomFee(isCustomFee ? fee.slice(7) : "10000"); }} className="w-36">
               {["auto", "low", "medium", "high"].map((v) => <option key={v} value={v}>{t(v)}</option>)}
               <option value="custom">{t("custom")}</option>
             </Select>
@@ -611,25 +612,31 @@ function TradingTab({ settings, save }: { settings: Settings | null; save: (p: S
   );
 }
 
-const TABS = ["account", "wallet", "security", "appearance", "privacy", "language", "notifications", "trading"] as const;
+const GROUPS = [
+  { key: "you", items: [["account", UserRound], ["wallet", Wallet], ["security", ShieldCheck], ["privacy", Lock]] },
+  { key: "app", items: [["appearance", Palette], ["language", Languages], ["notifications", Bell], ["trading", ArrowLeftRight]] },
+] as const;
+const TABS: string[] = GROUPS.flatMap((g) => g.items.map(([k]) => k));
 const PUBLIC_TABS = new Set(["appearance", "privacy", "language"]);
 
 export function SettingsCenter() {
   const t = useTranslations("settings");
   const params = useSearchParams();
-  const initial = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? params.get("tab")! : "account";
-  const [tab, setTab] = useState(initial);
+  const asked = params.get("tab") ?? "";
+  // The address holds the open section, so links from the menus work on this page too and Back returns to the last one.
+  const tab = TABS.includes(asked) ? asked : "account";
+  const setTab = (v: string) => {
+    // A click reports the new section twice (press, then focus) before the address change is rendered: add one step to the history, not two.
+    if (new URLSearchParams(window.location.search).get("tab") !== v) window.history.pushState(null, "", `?tab=${v}`);
+  };
   const { settings, save, signedIn } = useServerSettings();
   const { loading } = useAuth();
 
   const needsAuth = !PUBLIC_TABS.has(tab) && !signedIn && !loading;
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="space-y-6">
-      <TabsList className="w-full sm:w-auto">
-        {TABS.map((k) => <TabsTrigger key={k} value={k}>{t(`tabs.${k}`)}</TabsTrigger>)}
-      </TabsList>
-      {!signedIn && !loading && <Notice tone="signal">{t("signInHint")}</Notice>}
+    <SideTabs value={tab} onChange={setTab} label={t("sections")} groups={GROUPS.map((g) => ({ label: t(`groups.${g.key}`), items: g.items.map(([key, icon]) => ({ key, icon, label: t(`tabs.${key}`) })) }))}>
+      {!signedIn && !loading && <Notice tone="signal" className="mb-5">{t("signInHint")}</Notice>}
       {needsAuth ? null : (
         <>
           <TabsContent value="account"><AccountTab /></TabsContent>
@@ -642,6 +649,6 @@ export function SettingsCenter() {
           <TabsContent value="trading"><TradingTab settings={settings} save={save} /></TabsContent>
         </>
       )}
-    </Tabs>
+    </SideTabs>
   );
 }

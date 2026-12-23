@@ -1,3 +1,11 @@
-/** Docs page order. Content lives in messages under site.docs.pages.<slug>. */
-export const DOC_SLUGS = ["getting-started", "wallets-security", "market", "scanner", "token-creator", "launchpad", "launch-intelligence", "trading", "vaults", "portfolio", "api"] as const;
-export type DocSlug = (typeof DOC_SLUGS)[number];
+/** Docs pages by subject; the order here is also the reading order (previous / next). Content lives in messages under site.docs.pages.<slug>. */
+export const DOC_GROUPS = {
+  start: ["getting-started", "wallets-security"],
+  explore: ["market", "scanner", "portfolio"],
+  create: ["token-creator", "launchpad", "launch-intelligence"],
+  trade: ["trading", "vaults"],
+  developers: ["api"],
+} as const;
+export type DocGroup = keyof typeof DOC_GROUPS;
+export type DocSlug = (typeof DOC_GROUPS)[DocGroup][number];
+export const DOC_SLUGS = Object.values(DOC_GROUPS).flat() as DocSlug[];

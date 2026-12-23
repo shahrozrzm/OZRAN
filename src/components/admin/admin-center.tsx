@@ -2,9 +2,10 @@
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ShieldOff } from "lucide-react";
+import { Activity, Ban, Bug, FileBarChart, KeyRound, Landmark, LayoutDashboard, LifeBuoy, Megaphone, Percent, Rocket, ScrollText, ShieldOff, Siren, Users } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
-import { EmptyState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
+import { EmptyState, Skeleton, TabsContent } from "@/components/ui/misc";
+import { SideTabs } from "@/components/ui/side-tabs";
 import { AdminOverview } from "./overview";
 import { AdminUsers } from "./users";
 import { AdminRoles } from "./roles";
@@ -21,21 +22,23 @@ import { AdminIncidents } from "./incidents";
 import { AdminContent } from "./content";
 
 const TABS = [
-  { key: "overview", perm: "admin.access", C: AdminOverview },
-  { key: "users", perm: "admin.users.view", C: AdminUsers },
-  { key: "roles", perm: "admin.users.view", C: AdminRoles },
-  { key: "projects", perm: "admin.projects.view", C: AdminProjects },
-  { key: "fees", perm: "admin.fees.view", C: AdminFees },
-  { key: "revenue", perm: "admin.reports.view", C: AdminRevenue },
-  { key: "reports", perm: "admin.reports.view", C: AdminReports },
-  { key: "audit", perm: "admin.audit.view", C: AdminAudit },
-  { key: "errors", perm: "admin.audit.view", C: AdminErrors },
-  { key: "ops", perm: "admin.audit.view", C: AdminOps },
-  { key: "content", perm: "admin.access", C: AdminContent },
-  { key: "incidents", perm: "admin.access", C: AdminIncidents },
-  { key: "support", perm: "admin.users.view", C: AdminSupport },
-  { key: "copyBlocks", perm: "admin.settings.manage", C: AdminCopyBlocks },
+  { key: "overview", group: "main", icon: LayoutDashboard, perm: "admin.access", C: AdminOverview },
+  { key: "users", group: "people", icon: Users, perm: "admin.users.view", C: AdminUsers },
+  { key: "roles", group: "people", icon: KeyRound, perm: "admin.users.view", C: AdminRoles },
+  { key: "projects", group: "content", icon: Rocket, perm: "admin.projects.view", C: AdminProjects },
+  { key: "fees", group: "money", icon: Percent, perm: "admin.fees.view", C: AdminFees },
+  { key: "revenue", group: "money", icon: Landmark, perm: "admin.reports.view", C: AdminRevenue },
+  { key: "reports", group: "money", icon: FileBarChart, perm: "admin.reports.view", C: AdminReports },
+  { key: "audit", group: "system", icon: ScrollText, perm: "admin.audit.view", C: AdminAudit },
+  { key: "errors", group: "system", icon: Bug, perm: "admin.audit.view", C: AdminErrors },
+  { key: "ops", group: "system", icon: Activity, perm: "admin.audit.view", C: AdminOps },
+  { key: "content", group: "content", icon: Megaphone, perm: "admin.access", C: AdminContent },
+  { key: "incidents", group: "system", icon: Siren, perm: "admin.access", C: AdminIncidents },
+  { key: "support", group: "people", icon: LifeBuoy, perm: "admin.users.view", C: AdminSupport },
+  { key: "copyBlocks", group: "content", icon: Ban, perm: "admin.settings.manage", C: AdminCopyBlocks },
 ] as const;
+
+const GROUPS = ["main", "people", "content", "money", "system"] as const;
 
 /** Tabs are hidden without the matching permission; every API behind them enforces the same permission server-side. */
 export function AdminCenter() {
@@ -49,9 +52,9 @@ export function AdminCenter() {
   const tabs = TABS.filter((x) => user.permissions.includes(x.perm));
   const current = tabs.find((x) => x.key === sp.get("tab"))?.key ?? "overview";
   return (
-    <Tabs value={current} onValueChange={(v) => router.replace(`${pathname}?tab=${v}`, { scroll: false })}>
-      <TabsList className="mb-5 flex-wrap">{tabs.map((x) => <TabsTrigger key={x.key} value={x.key}>{t(`tabs.${x.key}`)}</TabsTrigger>)}</TabsList>
+    <SideTabs value={current} onChange={(v) => router.replace(`${pathname}?tab=${v}`, { scroll: false })} label={t("sections")}
+      groups={GROUPS.map((g) => ({ label: g === "main" ? undefined : t(`groups.${g}`), items: tabs.filter((x) => x.group === g).map((x) => ({ key: x.key, icon: x.icon, label: t(`tabs.${x.key}`) })) }))}>
       {tabs.map(({ key, C }) => <TabsContent key={key} value={key}>{current === key && <C permissions={user.permissions} />}</TabsContent>)}
-    </Tabs>
+    </SideTabs>
   );
 }

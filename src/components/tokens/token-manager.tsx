@@ -156,9 +156,10 @@ export function TokenManager({ id }: { id: string }) {
       <Card className="mt-6">
         <CardHeader><CardTitle>{t("history")}</CardTitle></CardHeader>
         <div className="divide-y divide-border">
+          {!history.length && <p className="px-5 pb-5 text-sm text-fg-muted">{t("noHistory")}</p>}
           {history.map((h) => (
             <div key={h.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-              <span className="flex-1">{t(`kinds.${h.kind}`)}</span>
+              <span className="flex-1">{t.has(`kinds.${h.kind}`) ? t(`kinds.${h.kind}`) : h.kind.replace(/_/g, " ")}</span>
               <Badge tone={h.status === "CONFIRMED" ? "positive" : h.status === "FAILED" ? "negative" : "neutral"}>{t(`txStatus.${h.status}`)}</Badge>
               <a href={explorerUrl("tx", h.signature, token.network)} target="_blank" rel="noreferrer" className="font-mono text-xs text-fg-muted hover:text-accent">{h.signature.slice(0, 10)}…</a>
               <span className="text-xs text-fg-subtle">{timeAgo(h.createdAt, locale)}</span>

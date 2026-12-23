@@ -38,7 +38,6 @@ export function SupportCenter() {
   return (
     <div className="grid gap-4">
       <SeedWarning />
-      <p className="text-sm text-fg-muted">{t.rich("faqHint", { faq: (c) => <Link href="/faq" className="text-accent hover:underline">{c}</Link> })}</p>
       {creating ? <NewTicket onDone={(id) => { setCreating(false); router.push(`/app/support?ticket=${id}`); }} onCancel={() => setCreating(false)} /> : (
         <div><Button variant="metal" onClick={() => setCreating(true)} data-testid="support-new"><Plus /> {t("newTicket")}</Button></div>
       )}

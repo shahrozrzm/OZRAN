@@ -54,7 +54,7 @@ function MarketAnalytics() {
   return (
     <div className="grid grid-cols-1 gap-5">
       {data.degraded && <Notice tone="warning">{t("degraded")}</Notice>}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Card className="p-5"><Stat label={t("trackedTokens")} value={<AnimatedNumber value={items.length} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} sub={t("topSnapshot")} /></Card>
         <Card className="p-5"><Stat label={t("combinedMcap")} value={<AnimatedNumber value={totalMcap} from={0} format={(v) => usd(v, { compact: true })} />} /></Card>
         <Card className="p-5"><Stat label={t("combinedVolume")} value={<AnimatedNumber value={totalVol} from={0} format={(v) => usd(v, { compact: true })} />} /></Card>
@@ -89,7 +89,7 @@ function MyAnalytics() {
   return (
     <div className="grid grid-cols-1 gap-5">
       <div className="flex justify-end"><Select aria-label={t("range")} className="w-36" value={days} onChange={(e) => setDays(e.target.value)}>{["7", "30", "90", "365"].map((d) => <option key={d} value={d}>{t("days", { n: d })}</option>)}</Select></div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Card className="p-5"><Stat label={t("swaps")} value={<AnimatedNumber value={data.trades} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} /></Card>
         <Card className="p-5"><Stat label={t("swapVolume")} value={<AnimatedNumber value={data.usdVolume} from={0} format={(v) => usd(v, { compact: true })} />} sub={t("atRecord")} /></Card>
         <Card className="p-5"><Stat label={t("tokensCreated")} value={<AnimatedNumber value={data.tokensCreated} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} /></Card>

@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { ThemeProvider } from "next-themes";
+import { Direction } from "radix-ui";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NetworkProvider } from "./network-provider";
@@ -21,7 +22,9 @@ z.config({ jitless: true });
 const NeonField = dynamic(() => import("@/components/fx/neon-field"), { ssr: false });
 
 export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {
+  // Radix parts (tabs, menus) write their own dir attribute and default to left-to-right unless told otherwise.
   return (
+    <Direction.Provider dir={dir}>
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false} storageKey="ozran.theme">
       <ApiErrorLocalizer />
       <PreferencesProvider>
@@ -41,6 +44,7 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
         </NetworkProvider>
       </PreferencesProvider>
     </ThemeProvider>
+    </Direction.Provider>
   );
 }
 

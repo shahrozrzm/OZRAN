@@ -3,14 +3,14 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { PageTransition } from "@/components/motion/page-transition";
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, X, User, Settings, LogOut, Search } from "lucide-react";
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, X, User, Settings, LogOut, Search, ScrollText, ShieldCheck, PieChart, SlidersHorizontal } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
-import { NAV, isActive, type NavItem } from "./nav-config";
+import { NAV, NAV_GROUPS, isActive, type NavItem } from "./nav-config";
 import { LanguageSelector, NetworkSelector, ThemeSelector } from "./controls";
 import { WalletButton } from "./wallet-button";
 import { NotificationBell } from "./notification-bell";
@@ -34,7 +34,7 @@ function SidebarItem({ item, collapsed, onNavigate }: { item: NavItem; collapsed
   useEffect(() => { if (active) setOpen(true); }, [active]);
   const Icon = item.icon;
 
-  const base = "group relative flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm transition-colors";
+  const base = "group relative flex h-9 w-full items-center gap-3 rounded-xl px-3 text-sm transition-colors";
   const indicator = active && (
     <motion.span layoutId="nav-indicator" className="absolute inset-y-2 start-0 w-[3px] rounded-full bg-metal" transition={{ type: "spring", stiffness: 500, damping: 40 }} />
   );
@@ -81,10 +81,20 @@ function SidebarItem({ item, collapsed, onNavigate }: { item: NavItem; collapsed
 }
 
 function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const t = useTranslations("nav");
   const items = useVisibleNav();
   return (
     <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2 scrollbar-thin" aria-label="Main">
-      {items.map((item) => <SidebarItem key={item.key} item={item} collapsed={collapsed} onNavigate={onNavigate} />)}
+      {NAV_GROUPS.map((g) => {
+        const list = items.filter((i) => i.group === g);
+        if (!list.length) return null;
+        return (
+          <div key={g} role="group" aria-label={g === "main" ? undefined : t(`groups.${g}`)} className={cn("space-y-0.5", g !== "main" && (collapsed ? "border-t border-border pt-2" : "pt-3"))}>
+            {g !== "main" && !collapsed && <p aria-hidden className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-fg-subtle">{t(`groups.${g}`)}</p>}
+            {list.map((item) => <SidebarItem key={item.key} item={item} collapsed={collapsed} onNavigate={onNavigate} />)}
+          </div>
+        );
+      })}
     </nav>
   );
 }
@@ -120,7 +130,12 @@ function UserMenu() {
         </DropdownLabel>
         <DropdownSeparator />
         <DropdownItem asChild><Link href="/app/profile"><User /> {t("profile")}</Link></DropdownItem>
+        <DropdownItem asChild><Link href="/app/portfolio"><PieChart /> {t("portfolio")}</Link></DropdownItem>
+        <DropdownItem asChild><Link href="/app/transactions"><ScrollText /> {t("transactions")}</Link></DropdownItem>
+        <DropdownSeparator />
         <DropdownItem asChild><Link href="/app/settings"><Settings /> {t("settings")}</Link></DropdownItem>
+        <DropdownItem asChild><Link href="/app/settings?tab=trading"><SlidersHorizontal /> {t("tradingPrefs")}</Link></DropdownItem>
+        <DropdownItem asChild><Link href="/app/settings?tab=security"><ShieldCheck /> {t("security")}</Link></DropdownItem>
         <DropdownSeparator />
         <DropdownItem onSelect={() => void logout()}><LogOut /> {t("signOut")}</DropdownItem>
       </DropdownContent>
@@ -272,11 +287,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+const TABS = ["overview", "marketScanner", "trading", "launchpad", "transactions"].map((k) => NAV.find((n) => n.key === k)!);
+
 /** Mobile-first bottom tab bar (independent of the desktop sidebar). */
 function MobileTabBar() {
   const t = useTranslations("nav");
   const pathname = usePathname();
-  const tabs = [NAV[0], NAV[1], NAV[4], NAV[3], NAV[6]];
+  const tabs = TABS;
   return (
     <nav className="glass fixed inset-x-0 bottom-0 z-30 border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Mobile">
       <div className="grid grid-cols-5">

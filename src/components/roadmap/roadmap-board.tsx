@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { STATUS_META } from "@/components/roadmap/status";
@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 const isStatus = (v: string | null): v is RoadmapStatus => !!v && (ROADMAP_STATUSES as readonly string[]).includes(v);
 const isCategory = (v: string | null): v is RoadmapCategory => !!v && (ROADMAP_CATEGORIES as readonly string[]).includes(v);
 const counts = roadmapCounts();
+/** The bar's colour for each status; the chips below it carry the same dot, an icon and the name. */
+const BAR: Record<RoadmapStatus, string> = { completed: "bg-positive", partial: "bg-accent", inProgress: "bg-signal", planned: "bg-fg-subtle", blocked: "bg-negative", awaitingAudit: "bg-warning", awaitingOwner: "bg-warning/60" };
 
 /** Filters and list. The page is static (prerendered with every item); the filters live in `?status=` and `?area=` on the client. */
 export function RoadmapBoard() {
@@ -33,6 +35,7 @@ export function RoadmapBoard() {
   const chooseArea = (a: RoadmapCategory | null) => { setArea(a); setParam("area", a); };
   const items = ROADMAP.filter((i) => (!active || i.status === active) && (!area || i.category === area));
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const date = (d: string) => <time dateTime={d}>{day.format(new Date(`${d}T00:00:00Z`))}</time>;
   const chip = "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors";
   const on = "border-accent bg-accent/10 text-fg";
@@ -40,26 +43,43 @@ export function RoadmapBoard() {
 
   return (
     <>
-      <div role="group" aria-label={t("filter")} className="mt-8 flex flex-wrap gap-2" data-testid="roadmap-filter">
-        <button type="button" aria-pressed={!active} onClick={() => choose(null)} className={cn(chip, !active ? on : off)}>{t("all")} <span className="tabular-nums text-fg-subtle">{ROADMAP.length}</span></button>
-        {ROADMAP_STATUSES.map((s) => {
-          const { icon: I } = STATUS_META[s];
+      <section aria-labelledby="progress" className="mt-8 rounded-2xl border border-border p-5 sm:p-6" data-testid="roadmap-progress">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="progress" className="font-display text-xl font-semibold">{t("progressTitle")}</h2>
+          <p className="text-sm text-fg-muted">{t("progressDone", { done: num(counts.completed), total: num(ROADMAP.length) })}</p>
+        </div>
+        <div className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+          {ROADMAP_STATUSES.filter((s) => counts[s]).map((s) => <span key={s} className={BAR[s]} style={{ flexGrow: counts[s] }} />)}
+        </div>
+        <div role="group" aria-label={t("filter")} className="mt-4 flex flex-wrap gap-2" data-testid="roadmap-filter">
+          <button type="button" aria-pressed={!active} onClick={() => choose(null)} className={cn(chip, !active ? on : off)}>{t("all")} <span className="tabular-nums text-fg-subtle">{num(ROADMAP.length)}</span></button>
+          {ROADMAP_STATUSES.map((s) => {
+            const { icon: I } = STATUS_META[s];
+            return (
+              <button key={s} type="button" aria-pressed={active === s} onClick={() => choose(s)} title={t(`statusHint.${s}`)} data-status={s} className={cn(chip, active === s ? on : off)}>
+                <span className={cn("size-2 rounded-full", BAR[s])} aria-hidden /><I className="size-3.5" aria-hidden /> {t(`status.${s}`)} <span className="tabular-nums text-fg-subtle">{num(counts[s])}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      <div role="group" aria-label={t("filterArea")} className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-2 scrollbar-thin sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6" data-testid="roadmap-areas">
+        {[null, ...ROADMAP_CATEGORIES].map((c) => {
+          const list = c ? ROADMAP.filter((i) => i.category === c) : ROADMAP;
+          const done = list.filter((i) => i.status === "completed").length;
           return (
-            <button key={s} type="button" aria-pressed={active === s} onClick={() => choose(s)} title={t(`statusHint.${s}`)} data-status={s} className={cn(chip, active === s ? on : off)}>
-              <I className="size-3.5" aria-hidden /> {t(`status.${s}`)} <span className="tabular-nums text-fg-subtle">{counts[s]}</span>
+            <button key={c ?? "all"} type="button" aria-pressed={area === c} onClick={() => chooseArea(c)} data-area={c ?? undefined} className={cn("flex w-36 shrink-0 flex-col justify-between gap-2 rounded-xl border px-3 py-2.5 text-start text-sm transition-colors sm:w-auto sm:min-w-0", area === c ? on : off)}>
+              <span className="[overflow-wrap:anywhere]">{c ? t(`category.${c}`) : t("allAreas")}</span>
+              <span className="flex items-center gap-2"><span className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3" aria-hidden><span className="block h-full rounded-full bg-positive" style={{ width: `${(done / list.length) * 100}%` }} /></span><span className="text-xs tabular-nums text-fg-subtle" >{num(done)}/{num(list.length)}</span></span>
             </button>
           );
         })}
-      </div>
-      <div role="group" aria-label={t("filterArea")} className="mt-3 flex flex-wrap gap-2" data-testid="roadmap-areas">
-        <button type="button" aria-pressed={!area} onClick={() => chooseArea(null)} className={cn(chip, !area ? on : off)}>{t("allAreas")}</button>
-        {ROADMAP_CATEGORIES.map((c) => <button key={c} type="button" aria-pressed={area === c} onClick={() => chooseArea(c)} data-area={c} className={cn(chip, area === c ? on : off)}>{t(`category.${c}`)}</button>)}
       </div>
       {active && <p className="mt-3 text-sm text-fg-muted">{t(`statusHint.${active}`)}</p>}
       <p className="sr-only" aria-live="polite">{active || area ? t("count", { n: items.length }) : ""}</p>
 
       {items.length === 0 ? <p className="mt-10 text-fg-muted">{t("empty")}</p> : (
-        <ul className="scroll-reveal mt-8 grid gap-4 lg:grid-cols-2" data-testid="roadmap-items">
+        <ul className="scroll-reveal mt-8 grid items-start gap-4 lg:grid-cols-2" data-testid="roadmap-items">
           {items.map((it) => {
             const { icon: I, tone } = STATUS_META[it.status];
             return (
@@ -70,7 +90,9 @@ export function RoadmapBoard() {
                   <Badge tone={tone} className="whitespace-normal"><I aria-hidden /> {t(`status.${it.status}`)}</Badge>
                 </div>
                 <p className="mt-2 text-fg-muted">{t(`items.${it.key}.description`)}</p>
-                <dl className="mt-4 grid gap-3 text-sm">
+                <details className="group mt-auto pt-4 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-accent">{t("more")}<span className="sr-only">: {t(`items.${it.key}.title`)}</span><ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden /></summary>
+                <dl className="mt-3 grid gap-3 border-t border-border pt-4 text-sm">
                   <div><dt className="text-xs font-medium uppercase tracking-wide text-fg-subtle">{t("fields.done")}</dt><dd className="mt-0.5">{t(`items.${it.key}.done`)}</dd></div>
                   <div><dt className="text-xs font-medium uppercase tracking-wide text-fg-subtle">{t("fields.remaining")}</dt><dd className="mt-0.5">{t(`items.${it.key}.remaining`)}</dd></div>
                   <div><dt className="text-xs font-medium uppercase tracking-wide text-fg-subtle">{t("fields.deps")}</dt>
@@ -86,6 +108,7 @@ export function RoadmapBoard() {
                       <a key={d} href={DOCS_BASE + d} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center gap-1 font-mono text-xs text-accent underline-offset-2 hover:underline [overflow-wrap:anywhere]">{d}<ExternalLink className="size-3" aria-hidden /></a>
                     ))}</dd></div>
                 </dl>
+                </details>
               </li>
             );
           })}

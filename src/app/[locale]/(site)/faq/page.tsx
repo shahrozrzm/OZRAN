@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         {keys.map((k) => (
           <details key={k} className="group p-5 [&_summary::-webkit-details-marker]:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">{t(`items.${k}.q`)}<span className="text-fg-subtle transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
-            <p className="mt-3 leading-relaxed text-fg-muted">{t(`items.${k}.a`)}</p>
+            <p id={k} className="mt-3 scroll-mt-40 leading-relaxed text-fg-muted">{t(`items.${k}.a`)}</p>
           </details>
         ))}
       </div>
