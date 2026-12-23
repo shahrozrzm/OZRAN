@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
-const LOCALES = ["en", "zh", "es", "ar", "fa", "ru"];
+const LOCALES = ["en", "zh", "es", "ar", "fa", "ru", "fr"];
 const DEFAULT = "en";
 const SKIP_HEADERS = new Set(["x-next-cache-tags", "x-middleware-set-cookie"]);
 

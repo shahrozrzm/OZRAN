@@ -7,9 +7,10 @@ import es from "../messages/es.json";
 import ar from "../messages/ar.json";
 import fa from "../messages/fa.json";
 import ru from "../messages/ru.json";
+import fr from "../messages/fr.json";
 
 // Static imports (not a template `import()`): bundlers for Cloudflare Workers cannot load dynamically resolved chunks.
-const MESSAGES = { en, zh, es, ar, fa, ru } as const;
+const MESSAGES = { en, zh, es, ar, fa, ru, fr } as const;
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;

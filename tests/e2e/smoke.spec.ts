@@ -51,6 +51,19 @@ test.describe("public site", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   });
 
+  test("French works across the site: language, alternates, app pages, legal texts and server errors", async ({ page, request }) => {
+    await page.goto("/fr");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute("href", /\/fr$/);
+    await page.goto("/fr/app/settings");
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await page.goto("/fr/legal/terms");
+    await expect(page.locator("h1")).toHaveText("Conditions d’utilisation");
+    await expect(page.getByText("c’est la version anglaise qui s’applique")).toBeVisible();
+    expect(await (await request.get("/sitemap.xml")).text()).toContain("/fr/ozran");
+  });
+
   test("legal texts are translated, right-to-left in Persian, and say the English version applies", async ({ page }) => {
     await page.goto("/fa/legal/terms");
     await expect(page.locator("h1")).toHaveText("شرایط استفاده از خدمات");

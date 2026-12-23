@@ -123,7 +123,7 @@ export type PageEntry = { a: string; e: string; l: string; r: string; h: Record<
 type Assets = { fetch(request: Request): Promise<Response> };
 
 /** Mirrors src/i18n/routing.ts (locale order is the order next-intl lists the alternates in). */
-const LOCALES = ["en", "zh", "es", "ar", "fa", "ru"];
+const LOCALES = ["en", "zh", "es", "ar", "fa", "ru", "fr"];
 const DEFAULT_LOCALE = "en";
 const LOCALE_COOKIE = "NEXT_LOCALE";
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;

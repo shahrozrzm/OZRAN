@@ -1,6 +1,6 @@
 import { defineRouting } from "next-intl/routing";
 
-export const locales = ["en", "zh", "es", "ar", "fa", "ru"] as const;
+export const locales = ["en", "zh", "es", "ar", "fa", "ru", "fr"] as const;
 export type Locale = (typeof locales)[number];
 export const rtlLocales: readonly Locale[] = ["ar", "fa"];
 

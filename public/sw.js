@@ -6,7 +6,7 @@
  * wallets), non-GET requests and HTML pages. Financial data is always live; when the network is down the app says so
  * instead of showing stale numbers.
  */
-const VERSION = "ozran-v2";
+const VERSION = "ozran-v3";
 const STATIC = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 

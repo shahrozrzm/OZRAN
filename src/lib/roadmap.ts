@@ -2,7 +2,7 @@ import { OFFICIAL_LINKS } from "@/lib/site-content";
 
 /**
  * Single source of truth for the public roadmap. Update a status only with evidence (a test run, a Devnet
- * transaction, a live check or an audit report) and change the item's text in all six locales at the same time.
+ * transaction, a live check or an audit report) and change the item's text in all seven locales at the same time.
  *
  * Status rules:
  * - completed: built, tested and live for users (on Devnet where the feature touches funds).
