@@ -49,6 +49,9 @@ export interface MarketPair {
   labels: string[];
 }
 
+/** One trade as the market-data provider reports it. Third-party data: the explorer is the proof. */
+export type TokenTrade = { signature: string; kind: "buy" | "sell"; amount: number; usd: number | null; wallet: string; time: string };
+
 export type Timeframe = "1m" | "5m" | "15m" | "1h" | "4h" | "1d" | "1w" | "1M";
 export const ALL_TIMEFRAMES: Timeframe[] = ["1m", "5m", "15m", "1h", "4h", "1d", "1w", "1M"];
 

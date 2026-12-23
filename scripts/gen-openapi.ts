@@ -51,6 +51,7 @@ const SUMMARIES: Record<string, string> = {
   "POST /auth/wallet/verify": "Verify a signed sign-in message and start a session (or link a wallet)", "POST /auth/logout": "End the current session",
   "GET /auth/google": "Start Google sign-in", "GET /auth/google/callback": "Google OAuth callback",
   "GET /market/tokens": "List tokens by category with sorting and filters", "GET /market/token/{id}": "Token market data and pairs",
+  "GET /market/trades/{mint}": "Latest trades of a Mainnet token in its largest pool",
   "GET /market/chart/{id}": "OHLC candles for a supported timeframe", "GET /market/search": "Search tokens", "GET /market/trending": "Trending tokens",
   "GET /market/fx": "Currency rates per US dollar used to show prices in another currency (CoinGecko, hourly)",
   "GET /market/prices": "Prices for up to 100 mints", "GET /market/batch": "Market data for up to 100 assets", "GET /market/status": "Market data provider health",

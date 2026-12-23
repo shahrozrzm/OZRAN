@@ -2,18 +2,23 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, LineSeries, type IChartApi, type UTCTimestamp } from "lightweight-charts";
+import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, LineSeries, createSeriesMarkers, type IChartApi, type ISeriesApi, type UTCTimestamp } from "lightweight-charts";
 import { Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { cn } from "@/lib/utils";
 import type { Candle, ChartSeries, Timeframe } from "@/lib/market/types";
 import { CHART_MODES, type ChartMode } from "@/lib/chart-prefs";
 import { usePrefsOptional } from "@/components/providers/preferences-provider";
+import { placeMarks, sma, type TradeMark } from "@/lib/market/chart-tools";
 import { GT_ACCEPT, gtOhlcvUrl, parseGtOhlcv } from "@/lib/market/gt-ohlcv";
 
 import { cssVar, useThemeKey, withAlpha } from "@/lib/client/theme-colors";
 
-export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: string; timeframes: Timeframe[]; height?: number }) {
+const AVERAGES = [{ period: 20, color: "--signal" }, { period: 50, color: "--warning" }] as const;
+
+/** `marks`: the signed-in user's own recorded trades of this token, drawn as arrows. */
+export function PriceChart({ assetId, timeframes, height = 380, marks }: { assetId: string; timeframes: Timeframe[]; height?: number; marks?: TradeMark[] }) {
+  const [averages, setAverages] = useState(false);
   const t = useTranslations("market.chart");
   const tc = useTranslations("common");
   const { chartTimeframe, chartMode } = usePrefsOptional();
@@ -71,24 +76,33 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
     const pos = cssVar("--positive");
     const neg = cssVar("--negative");
     const bars = candles.map((k) => ({ ...k, time: k.time as UTCTimestamp }));
+    let main: ISeriesApi<"Candlestick"> | ISeriesApi<"Line"> | ISeriesApi<"Area">;
     if (mode === "candles") {
-      c.addSeries(CandlestickSeries, { upColor: pos, downColor: neg, borderVisible: false, wickUpColor: pos, wickDownColor: neg }).setData(bars);
+      main = c.addSeries(CandlestickSeries, { upColor: pos, downColor: neg, borderVisible: false, wickUpColor: pos, wickDownColor: neg });
+      main.setData(bars);
     } else if (mode === "line") {
-      c.addSeries(LineSeries, { color: cssVar("--accent"), lineWidth: 2 }).setData(bars.map((k) => ({ time: k.time, value: k.close })));
+      main = c.addSeries(LineSeries, { color: cssVar("--accent"), lineWidth: 2 });
+      main.setData(bars.map((k) => ({ time: k.time, value: k.close })));
     } else {
       const accent = cssVar("--accent");
-      c.addSeries(AreaSeries, { lineColor: accent, topColor: withAlpha(accent, 0.25), bottomColor: withAlpha(accent, 0), lineWidth: 2 })
-        .setData(bars.map((k) => ({ time: k.time, value: k.close })));
+      main = c.addSeries(AreaSeries, { lineColor: accent, topColor: withAlpha(accent, 0.25), bottomColor: withAlpha(accent, 0), lineWidth: 2 });
+      main.setData(bars.map((k) => ({ time: k.time, value: k.close })));
     }
     if (bars.some((k) => k.volume)) {
-      const vol = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" } });
+      const vol = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
       c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
       vol.setData(bars.map((k) => ({ time: k.time, value: k.volume ?? 0, color: withAlpha(k.close >= k.open ? pos : neg, 0.33) })));
     }
+    if (averages) for (const a of AVERAGES) {
+      c.addSeries(LineSeries, { color: cssVar(a.color), lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false })
+        .setData(sma(candles, a.period).map((x) => ({ time: x.time as UTCTimestamp, value: x.value })));
+    }
+    const placed = marks?.length ? placeMarks(candles, marks) : [];
+    if (placed.length) createSeriesMarkers(main as ISeriesApi<"Line">, placed.map((m) => ({ time: m.time as UTCTimestamp, position: m.side === "buy" ? "belowBar" as const : "aboveBar" as const, shape: m.side === "buy" ? "arrowUp" as const : "arrowDown" as const, color: m.side === "buy" ? pos : neg })));
     c.timeScale().fitContent();
     chart.current = c;
     return () => { c.remove(); chart.current = null; };
-  }, [candles, mode, height, themeKey, tf]);
+  }, [candles, mode, height, themeKey, tf, averages, marks]);
 
   return (
     <div>
@@ -102,8 +116,10 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
           {CHART_MODES.map((m) => (
             <button key={m} onClick={() => setMode(m)} aria-pressed={m === mode} data-testid={`chart-${m}`} className={cn("rounded-lg px-2.5 py-1 text-xs", m === mode ? "bg-surface-3 text-fg" : "text-fg-muted")}>{t(m)}</button>
           ))}
+          <button onClick={() => setAverages(!averages)} aria-pressed={averages} aria-label={`MA: ${t("averages")}`} title={t("averages")} data-testid="chart-averages" className={cn("rounded-lg px-2.5 py-1 text-xs", averages ? "bg-surface-3 text-fg" : "text-fg-muted")}>MA</button>
         </div>
       </div>
+      {averages && <p className="mb-2 flex gap-4 text-[11px] text-fg-muted">{AVERAGES.map((a) => <span key={a.period} className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded" style={{ background: `var(${a.color})` }} />{t("averageOf", { n: a.period })}</span>)}</p>}
       <div className="relative" style={{ height }}>
         {((loading && !data) || retrying || directWaiting) && <Skeleton className="absolute inset-0 h-full" />}
         {retrying && <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-muted" data-testid="chart-retrying">{t("busy")}</div>}

@@ -11,7 +11,7 @@ import { DevnetTrade, PoolTrade } from "./devnet-trade";
 import { SwapForm } from "./swap-form";
 
 /** The Trade page: the Jupiter swap form or a Raydium pool, depending on the network, the link and the chosen tab. */
-export function SwapPanel() {
+export function SwapPanel({ onPair }: { onPair?: (from: string, to: string) => void }) {
   const t = useTranslations("trade");
   const { network, setNetwork, mainnetEnabled } = useNetwork();
   const params = useSearchParams();
@@ -49,5 +49,5 @@ export function SwapPanel() {
   );
   if (mode === "pool") return <div>{modeTabs}<PoolTrade initialMint={linkedMint} /></div>;
 
-  return <div>{modeTabs}<SwapForm /></div>;
+  return <div>{modeTabs}<SwapForm onPair={onPair} /></div>;
 }

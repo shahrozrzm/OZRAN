@@ -11,14 +11,14 @@ const ITEMS = [
   { k: "wallet", icon: Wallet },
 ] as const;
 
-/** What happens before any swap is signed. Shown under the trade panels. */
-export function TradeSafety() {
+/** What happens before any swap is signed. Shown under the order form. */
+export function TradeSafety({ className }: { className?: string }) {
   const t = useTranslations("trade.safety");
   const { network } = useNetwork();
   // Devnet swaps go straight to Raydium pools, so the Jupiter routing point only applies on Mainnet.
   const items = network === "mainnet" ? ITEMS : ITEMS.filter((it) => it.k !== "route");
   return (
-    <ul className={cn("mx-auto mt-8 grid grid-cols-1 gap-3", items.length === 4 ? "max-w-3xl sm:grid-cols-2" : "max-w-5xl sm:grid-cols-3")} data-testid="trade-safety">
+    <ul className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1", className)} data-testid="trade-safety">
       {items.map((it) => (
         <li key={it.k} className="flex items-start gap-3 rounded-2xl border border-border bg-surface/60 p-4">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-2"><it.icon className="size-4 text-accent" /></span>

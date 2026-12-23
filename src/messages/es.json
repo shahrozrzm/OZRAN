@@ -162,7 +162,17 @@
     "securityCenter": "Centro de seguridad",
     "developer": "Desarrolladores",
     "referrals": "Invitaciones",
-    "community": "Comunidad"
+    "community": "Comunidad",
+    "groups": {
+      "discover": "Explorar",
+      "build": "Crear",
+      "trade": "Operar y activos",
+      "ozran": "OZRAN",
+      "help": "Ayuda",
+      "account": "Cuenta"
+    },
+    "tradingPrefs": "Preferencias de trading",
+    "security": "Seguridad"
   },
   "network": {
     "title": "Red",
@@ -826,7 +836,10 @@
     },
     "historyTitle": "Cambios de estado",
     "historyIntro": "Todos los cambios desde que se rehizo esta hoja de ruta el 16 de diciembre de 2026, retrocesos incluidos.",
-    "updatesTitle": "Novedades del equipo"
+    "updatesTitle": "Novedades del equipo",
+    "progressTitle": "Progreso",
+    "progressDone": "{done} de {total} completados",
+    "more": "Detalles"
   },
   "faq": {
     "title": "Preguntas frecuentes",
@@ -890,7 +903,29 @@
     "tokenAccounts": "Cuentas de token",
     "viewPortfolio": "Ver portafolio",
     "project": "Proyecto OZRAN",
-    "roadmapDone": "{done} de {total} completados"
+    "roadmapDone": "{done} de {total} completados",
+    "recentTx": "Transacciones recientes",
+    "viewAll": "Ver todo",
+    "noTx": "Aún no hay registros. Los tokens que cree, los swaps y las acciones de bóveda aparecerán aquí con su estado.",
+    "start": {
+      "title": "Primeros pasos",
+      "progress": "{done} de {total} listos",
+      "done": "Listo",
+      "wallet": {
+        "title": "Conecte una billetera",
+        "body": "Phantom, Solflare u otra billetera de Solana. Sus claves permanecen en la billetera."
+      },
+      "signIn": {
+        "title": "Inicie sesión",
+        "body": "Una firma gratuita demuestra que la billetera es suya y OZRAN puede guardar su historial.",
+        "action": "Iniciar sesión"
+      },
+      "token": {
+        "title": "Cree un token de prueba",
+        "body": "Pruebe todo el proceso en Devnet. Los tokens de prueba no tienen valor.",
+        "action": "Crear un token"
+      }
+    }
   },
   "market": {
     "title": "Datos de mercado",
@@ -956,7 +991,8 @@
       "launchpad": "Lanzado en",
       "external": "Activo fuera de Solana: el análisis on-chain no está disponible.",
       "notFound": "Token no encontrado",
-      "notFoundDesc": "No hay datos de mercado para esta dirección. Puede ser nuevo, no estar listado o no ser un mint de token."
+      "notFoundDesc": "No hay datos de mercado para esta dirección. Puede ser nuevo, no estar listado o no ser un mint de token.",
+      "recentTrades": "Operaciones recientes"
     },
     "chart": {
       "candles": "Velas",
@@ -967,7 +1003,9 @@
       "unsupported": "Solo se muestran los períodos que ofrece el proveedor configurado.",
       "loadFailed": "No se pudieron cargar los datos del gráfico.",
       "busy": "El proveedor del gráfico está ocupado. Reintentando…",
-      "area": "Área"
+      "area": "Área",
+      "averages": "Medias móviles",
+      "averageOf": "Media de {n} velas"
     },
     "traders24h": "Operadores",
     "volShort": "Vol",
@@ -1042,7 +1080,47 @@
     "noActivity": "Aún no hay actividad",
     "default": "Predeterminada",
     "portfolio": "Resumen del portafolio",
-    "signInToView": "Inicia sesión para ver tu perfil"
+    "signInToView": "Inicia sesión para ver tu perfil",
+    "actions": {
+      "auth_login": "Inició sesión",
+      "auth_logout": "Cerró sesión",
+      "copy_automation_enabled": "Copia automática activada",
+      "copy_automation_disabled": "Copia automática desactivada",
+      "copy_automation_exits": "Salidas de copia modificadas",
+      "governance_voted": "Votó en una encuesta",
+      "launch_created": "Plan de lanzamiento creado",
+      "launch_updated": "Plan de lanzamiento actualizado",
+      "launch_sale_attached": "Venta vinculada a un proyecto",
+      "project_created": "Proyecto creado",
+      "project_updated": "Proyecto actualizado",
+      "project_submitted": "Proyecto enviado a revisión",
+      "project_deleted": "Proyecto eliminado",
+      "support_ticket_opened": "Ticket de soporte abierto",
+      "token_created": "Token creado",
+      "token_create_failed": "Falló la creación del token",
+      "token_metadata_updated": "Datos del token actualizados",
+      "token_revoke_mint": "Autoridad de acuñación revocada",
+      "token_revoke_freeze": "Autoridad de congelación revocada",
+      "token_make_immutable": "Metadatos del token bloqueados",
+      "trade_swap_recorded": "Swap registrado",
+      "trade_limit_create": "Orden limitada creada",
+      "trade_limit_cancel": "Orden limitada cancelada",
+      "trade_dca_create": "Compra recurrente iniciada",
+      "trade_dca_cancel": "Compra recurrente cancelada",
+      "upload_image": "Imagen subida",
+      "user_registered": "Cuenta creada",
+      "user_profile_updated": "Perfil actualizado",
+      "user_google_linked": "Cuenta de Google vinculada",
+      "user_wallet_linked": "Billetera vinculada",
+      "user_wallet_unlinked": "Billetera desvinculada",
+      "user_referred": "Se unió por una referencia",
+      "user_account_deleted": "Cuenta eliminada",
+      "vault_registered": "Bóveda añadida",
+      "vault_watch_added": "Bóveda de solo lectura añadida",
+      "vault_watch_replaced": "Bóveda de solo lectura reemplazada",
+      "vault_proposal_created": "Propuesta de bóveda creada",
+      "token_mint_more": "Suministro adicional acuñado"
+    }
   },
   "settings": {
     "title": "Ajustes",
@@ -1277,6 +1355,11 @@
       "timeframe": "Intervalo del gráfico",
       "timeframeHint": "Un gráfico que no lo ofrezca se abre en 1h.",
       "chartMode": "Tipo de gráfico"
+    },
+    "sections": "Secciones de ajustes",
+    "groups": {
+      "you": "Usted",
+      "app": "Aplicación"
     }
   },
   "scanner": {
@@ -1730,7 +1813,34 @@
       "tooBig": "El suministro total superaría el máximo",
       "fixed": "Autoridad de emisión revocada: el suministro nunca puede aumentar",
       "authorityOnly": "Solo la billetera de la autoridad de emisión puede emitir más"
-    }
+    },
+    "stats": {
+      "total": "Tokens creados",
+      "devnet": "En Devnet",
+      "mainnet": "En Mainnet",
+      "unfinished": "Intentos sin terminar"
+    },
+    "find": "Buscar por nombre, símbolo o dirección",
+    "noneMatch": "Ningún token coincide.",
+    "standard": "Estándar",
+    "created": "Creado",
+    "manage": "Gestionar",
+    "next": {
+      "title": "Qué hacer ahora",
+      "launch": {
+        "title": "Enviar un proyecto",
+        "body": "Dé a su token una página pública en el launchpad tras la revisión."
+      },
+      "lock": {
+        "title": "Bloquear o liberar por plazos",
+        "body": "Demuestre que una parte no puede venderse antes de una fecha."
+      },
+      "simulate": {
+        "title": "Simular un lanzamiento",
+        "body": "Pruebe precios y liquidez con números antes de decidir."
+      }
+    },
+    "noHistory": "Aún no hay registros de este token."
   },
   "trade": {
     "swapTitle": "Intercambio",
@@ -1882,7 +1992,22 @@
     "networkFee": "Comisión de red",
     "networkFeeValue": "≈ 0,000005 SOL + comisión de prioridad (máx. 0,001 SOL)",
     "buyTab": "Comprar",
-    "sellTab": "Vender"
+    "sellTab": "Vender",
+    "terminal": {
+      "title": "Operar",
+      "desc": "Gráfico, datos de mercado en vivo y formulario de orden en un solo lugar. Usted revisa y firma cada transacción en su billetera.",
+      "views": "Vistas de trading",
+      "tabTrade": "Orden",
+      "tabChart": "Gráfico",
+      "tabActivity": "Actividad",
+      "recentTrades": "Operaciones recientes",
+      "pools": "Pools",
+      "myTrades": "Mis operaciones",
+      "verified": "Verificado por Jupiter",
+      "details": "Detalles",
+      "scan": "Analizar",
+      "devnetNote": "Este mercado muestra datos reales de Mainnet, como referencia. El formulario de orden opera con tokens de prueba en Devnet, que no tienen valor."
+    }
   },
   "portfolio": {
     "title": "Portafolio",
@@ -2462,7 +2587,13 @@
       "noFees": "No se ha cobrado ninguna comisión de plataforma.",
       "payments": "{n} pagos",
       "feeNote": "Solo se cuentan las comisiones de plataforma verificadas on-chain como pagadas a la tesorería. Los saldos de usuarios, los swaps y los fondos de bóvedas nunca son ingresos.",
-      "failedLogins": "Inicios de sesión fallidos (7 días)"
+      "failedLogins": "Inicios de sesión fallidos (7 días)",
+      "todo": "Pendiente de usted",
+      "todoItems": {
+        "projects": "Proyectos por revisar",
+        "tickets": "Tickets de soporte abiertos",
+        "alerts": "Alertas del sistema abiertas"
+      }
     },
     "userStatus": {
       "ACTIVE": "Activa",
@@ -2841,6 +2972,13 @@
       "saveLinks": "Guardar enlaces",
       "tokenTitle": "Comprobaciones del token OZRAN",
       "tokenNote": "Solo lectura. La dirección, la aprobación y la tokenomics cambian con un despliegue revisado, nunca desde este panel; el resto se lee de Solana."
+    },
+    "sections": "Secciones de administración",
+    "groups": {
+      "people": "Personas",
+      "content": "Proyectos y contenido",
+      "money": "Finanzas",
+      "system": "Sistema"
     }
   },
   "analytics": {
@@ -3463,6 +3601,13 @@
             }
           }
         }
+      },
+      "groups": {
+        "start": "Empiece aquí",
+        "explore": "Investigar y seguir",
+        "create": "Crear y lanzar",
+        "trade": "Operar y custodiar en grupo",
+        "developers": "Para desarrolladores"
       }
     },
     "legalTranslationNote": "Esta es una traducción. Si difiere de la versión en inglés, prevalece la versión en inglés."
@@ -4600,7 +4745,6 @@
     "description": "Pide ayuda al equipo de OZRAN. Las respuestas llegan aquí y a tus notificaciones.",
     "seedTitle": "Nunca compartas tu frase semilla ni tu clave privada",
     "seedBody": "El equipo de OZRAN nunca te pedirá tu frase de recuperación, tu clave privada ni una firma de la billetera para \"verificarte\". Quien lo haga es un estafador. Los mensajes que las contengan se rechazan automáticamente.",
-    "faqHint": "Muchas preguntas tienen respuesta en las <faq>preguntas frecuentes</faq>.",
     "newTicket": "Nuevo ticket",
     "none": "Aún no hay tickets",
     "noneDesc": "Abre un ticket y el equipo responderá aquí.",
@@ -5586,7 +5730,13 @@
       "token_create": "Creación de token",
       "curve_buy": "Compra en curva",
       "curve_sell": "Venta en curva",
-      "swap": "Intercambio"
+      "swap": "Intercambio",
+      "authority_update": "Autoridad revocada",
+      "metadata_update": "Metadatos bloqueados",
+      "token_mint": "Suministro acuñado",
+      "limit_order": "Orden limitada",
+      "dca_order": "Compra recurrente (DCA)",
+      "vault_propose": "Propuesta de bóveda"
     },
     "kindOther": "Otras",
     "refresh": "Actualizar",
@@ -5828,5 +5978,32 @@
       }
     },
     "moreQuestions": "Más preguntas"
+  },
+  "help": {
+    "searchTitle": "Buscar ayuda",
+    "placeholder": "Buscar guías y preguntas",
+    "results": "{n, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
+    "noResults": "Nada coincide. Pruebe con otra palabra o abra un ticket.",
+    "moreHelp": "¿Sigue con dudas? Lea las <faq>preguntas frecuentes</faq> o <support>pregunte a soporte</support>.",
+    "tickets": "Sus tickets",
+    "guides": "Guías",
+    "places": {
+      "faq": {
+        "title": "Preguntas frecuentes",
+        "body": "Respuestas breves sobre custodia, billeteras, redes y comisiones."
+      },
+      "status": {
+        "title": "Estado del sistema",
+        "body": "Compruebe si OZRAN y sus proveedores de datos funcionan ahora."
+      },
+      "security": {
+        "title": "Seguridad",
+        "body": "Cómo se protege su cuenta y cómo informar de un problema."
+      },
+      "community": {
+        "title": "Comunidad",
+        "body": "Solo canales oficiales. Compruebe aquí un enlace antes de confiar en él."
+      }
+    }
   }
 }

@@ -162,7 +162,17 @@
     "securityCenter": "安全中心",
     "developer": "开发者",
     "referrals": "邀请",
-    "community": "社区"
+    "community": "社区",
+    "groups": {
+      "discover": "发现",
+      "build": "创建",
+      "trade": "交易与资产",
+      "ozran": "OZRAN",
+      "help": "帮助",
+      "account": "账户"
+    },
+    "tradingPrefs": "交易偏好",
+    "security": "安全"
   },
   "network": {
     "title": "网络",
@@ -826,7 +836,10 @@
     },
     "historyTitle": "状态变更",
     "historyIntro": "自 2026 年 12 月 16 日重建路线图以来的所有变更，包括倒退。",
-    "updatesTitle": "团队更新"
+    "updatesTitle": "团队更新",
+    "progressTitle": "进度",
+    "progressDone": "已完成 {done}/{total}",
+    "more": "详情"
   },
   "faq": {
     "title": "常见问题",
@@ -890,7 +903,29 @@
     "tokenAccounts": "代币账户",
     "viewPortfolio": "查看资产组合",
     "project": "OZRAN 项目",
-    "roadmapDone": "已完成 {done}/{total}"
+    "roadmapDone": "已完成 {done}/{total}",
+    "recentTx": "最近交易",
+    "viewAll": "查看全部",
+    "noTx": "暂无记录。您创建的代币、兑换和金库操作会连同状态显示在这里。",
+    "start": {
+      "title": "开始使用",
+      "progress": "已完成 {done}/{total}",
+      "done": "已完成",
+      "wallet": {
+        "title": "连接钱包",
+        "body": "Phantom、Solflare 或其他 Solana 钱包。密钥始终留在钱包中。"
+      },
+      "signIn": {
+        "title": "登录",
+        "body": "免费签名即可证明钱包属于您，OZRAN 便能保存您的历史记录。",
+        "action": "登录"
+      },
+      "token": {
+        "title": "创建测试代币",
+        "body": "在 Devnet 上体验完整流程。测试代币没有价值。",
+        "action": "创建代币"
+      }
+    }
   },
   "market": {
     "title": "市场数据",
@@ -956,7 +991,8 @@
       "launchpad": "发行平台",
       "external": "非 Solana 资产——无法进行链上分析。",
       "notFound": "未找到代币",
-      "notFoundDesc": "此地址没有市场数据。它可能是新代币、未上市代币，或者不是代币铸造地址。"
+      "notFoundDesc": "此地址没有市场数据。它可能是新代币、未上市代币，或者不是代币铸造地址。",
+      "recentTrades": "最近成交"
     },
     "chart": {
       "candles": "K 线",
@@ -967,7 +1003,9 @@
       "unsupported": "仅显示已配置提供方支持的时间范围。",
       "loadFailed": "无法加载图表数据。",
       "busy": "图表数据源繁忙，正在重试…",
-      "area": "面积"
+      "area": "面积",
+      "averages": "移动平均线",
+      "averageOf": "{n} 根K线均值"
     },
     "traders24h": "交易者",
     "volShort": "量",
@@ -1042,7 +1080,47 @@
     "noActivity": "尚无动态",
     "default": "默认",
     "portfolio": "资产组合概览",
-    "signInToView": "登录以查看你的资料"
+    "signInToView": "登录以查看你的资料",
+    "actions": {
+      "auth_login": "已登录",
+      "auth_logout": "已退出",
+      "copy_automation_enabled": "已开启自动跟单",
+      "copy_automation_disabled": "已关闭自动跟单",
+      "copy_automation_exits": "已更改跟单退出设置",
+      "governance_voted": "已参与投票",
+      "launch_created": "已创建发行计划",
+      "launch_updated": "已更新发行计划",
+      "launch_sale_attached": "发售已关联项目",
+      "project_created": "已创建项目",
+      "project_updated": "已更新项目",
+      "project_submitted": "项目已提交审核",
+      "project_deleted": "已删除项目",
+      "support_ticket_opened": "已提交工单",
+      "token_created": "已创建代币",
+      "token_create_failed": "代币创建失败",
+      "token_metadata_updated": "已更新代币信息",
+      "token_revoke_mint": "已撤销铸造权限",
+      "token_revoke_freeze": "已撤销冻结权限",
+      "token_make_immutable": "代币元数据已锁定",
+      "trade_swap_recorded": "已记录兑换",
+      "trade_limit_create": "已下限价单",
+      "trade_limit_cancel": "已取消限价单",
+      "trade_dca_create": "已开始定期买入",
+      "trade_dca_cancel": "已取消定期买入",
+      "upload_image": "已上传图片",
+      "user_registered": "账户已创建",
+      "user_profile_updated": "已更新资料",
+      "user_google_linked": "已关联 Google 账户",
+      "user_wallet_linked": "已关联钱包",
+      "user_wallet_unlinked": "已解除关联钱包",
+      "user_referred": "通过推荐加入",
+      "user_account_deleted": "账户已删除",
+      "vault_registered": "已添加金库",
+      "vault_watch_added": "已添加仅查看金库",
+      "vault_watch_replaced": "已替换仅查看金库",
+      "vault_proposal_created": "已创建金库提案",
+      "token_mint_more": "已增发供应量"
+    }
   },
   "settings": {
     "title": "设置",
@@ -1277,6 +1355,11 @@
       "timeframe": "图表周期",
       "timeframeHint": "不支持该周期的图表将以 1h 打开。",
       "chartMode": "图表类型"
+    },
+    "sections": "设置分区",
+    "groups": {
+      "you": "您的账户",
+      "app": "应用"
     }
   },
   "scanner": {
@@ -1730,7 +1813,34 @@
       "tooBig": "总供应量将超过上限",
       "fixed": "铸币权限已撤销：供应量永远不会增加",
       "authorityOnly": "只有铸币权限钱包可以增发"
-    }
+    },
+    "stats": {
+      "total": "已创建代币",
+      "devnet": "在 Devnet",
+      "mainnet": "在 Mainnet",
+      "unfinished": "未完成的尝试"
+    },
+    "find": "按名称、符号或地址查找",
+    "noneMatch": "没有匹配的代币。",
+    "standard": "标准",
+    "created": "创建时间",
+    "manage": "管理",
+    "next": {
+      "title": "下一步",
+      "launch": {
+        "title": "提交项目",
+        "body": "审核通过后，您的代币将在发行平台拥有公开页面。"
+      },
+      "lock": {
+        "title": "锁仓或归属",
+        "body": "向持有者证明部分代币在某日期前无法出售。"
+      },
+      "simulate": {
+        "title": "模拟发行",
+        "body": "决定之前先用数字测试价格和流动性。"
+      }
+    },
+    "noHistory": "此代币暂无记录。"
   },
   "trade": {
     "swapTitle": "兑换",
@@ -1882,7 +1992,22 @@
     "networkFee": "网络手续费",
     "networkFeeValue": "≈ 0.000005 SOL + 优先费（最多 0.001 SOL）",
     "buyTab": "买入",
-    "sellTab": "卖出"
+    "sellTab": "卖出",
+    "terminal": {
+      "title": "交易",
+      "desc": "图表、实时市场数据和下单表单集中在一处。每笔交易都由您在钱包中核对并签名。",
+      "views": "交易视图",
+      "tabTrade": "下单",
+      "tabChart": "图表",
+      "tabActivity": "动态",
+      "recentTrades": "最近成交",
+      "pools": "流动性池",
+      "myTrades": "我的成交",
+      "verified": "经 Jupiter 验证",
+      "details": "详情",
+      "scan": "扫描",
+      "devnetNote": "此市场为真实的 Mainnet 数据，仅供参考。旁边的下单表单在 Devnet 上交易测试代币，它们没有价值。"
+    }
   },
   "portfolio": {
     "title": "资产组合",
@@ -2462,7 +2587,13 @@
       "noFees": "尚未收取任何平台费。",
       "payments": "{n} 笔付款",
       "feeNote": "仅统计经链上验证已支付至资金库的平台费。用户余额、兑换和金库资金绝不计为收入。",
-      "failedLogins": "登录失败（7 天）"
+      "failedLogins": "登录失败（7 天）",
+      "todo": "待处理",
+      "todoItems": {
+        "projects": "待审核项目",
+        "tickets": "未处理工单",
+        "alerts": "未处理系统警报"
+      }
     },
     "userStatus": {
       "ACTIVE": "正常",
@@ -2841,6 +2972,13 @@
       "saveLinks": "保存链接",
       "tokenTitle": "OZRAN 代币发行检查",
       "tokenNote": "只读。地址、发行批准和代币经济只能通过经审核的部署更改，不能在此面板修改；其余内容读取自 Solana。"
+    },
+    "sections": "管理分区",
+    "groups": {
+      "people": "用户",
+      "content": "项目与内容",
+      "money": "财务",
+      "system": "系统"
     }
   },
   "analytics": {
@@ -3463,6 +3601,13 @@
             }
           }
         }
+      },
+      "groups": {
+        "start": "从这里开始",
+        "explore": "研究与跟踪",
+        "create": "创建与发行",
+        "trade": "交易与共同持有",
+        "developers": "开发者"
       }
     },
     "legalTranslationNote": "本文为译文。如与英文版本不一致，以英文版本为准。"
@@ -4600,7 +4745,6 @@
     "description": "向 OZRAN 团队求助。回复会显示在这里和您的通知中。",
     "seedTitle": "切勿分享您的助记词或私钥",
     "seedBody": "OZRAN 工作人员绝不会为了“验证”您而索要助记词、私钥或钱包签名。任何这样做的人都是骗子。包含这些内容的消息会被自动拒绝。",
-    "faqHint": "许多问题的答案在<faq>常见问题</faq>中。",
     "newTicket": "新工单",
     "none": "还没有工单",
     "noneDesc": "提交工单后，团队会在这里回复。",
@@ -5586,7 +5730,13 @@
       "token_create": "创建代币",
       "curve_buy": "曲线买入",
       "curve_sell": "曲线卖出",
-      "swap": "兑换"
+      "swap": "兑换",
+      "authority_update": "权限已撤销",
+      "metadata_update": "元数据已锁定",
+      "token_mint": "已增发供应量",
+      "limit_order": "限价单",
+      "dca_order": "定期买入（DCA）",
+      "vault_propose": "金库提案"
     },
     "kindOther": "其他",
     "refresh": "刷新",
@@ -5828,5 +5978,32 @@
       }
     },
     "moreQuestions": "更多问题"
+  },
+  "help": {
+    "searchTitle": "搜索帮助",
+    "placeholder": "搜索指南和问题",
+    "results": "{n, plural, =0 {没有结果} other {# 条结果}}",
+    "noResults": "没有匹配内容。请换个词，或提交工单。",
+    "moreHelp": "仍有疑问？请查看<faq>常见问题</faq>或<support>联系支持</support>。",
+    "tickets": "您的工单",
+    "guides": "指南",
+    "places": {
+      "faq": {
+        "title": "常见问题",
+        "body": "关于托管、钱包、网络和费用的简短解答。"
+      },
+      "status": {
+        "title": "系统状态",
+        "body": "查看 OZRAN 及其数据提供商当前是否正常。"
+      },
+      "security": {
+        "title": "安全",
+        "body": "了解账户如何受到保护以及如何报告问题。"
+      },
+      "community": {
+        "title": "社区",
+        "body": "仅列出官方渠道。信任链接前请在此核对。"
+      }
+    }
   }
 }

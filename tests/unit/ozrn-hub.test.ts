@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OZRN_CHECKS, PRE_LAUNCH_CHECKS, TOKENOMICS, UTILITIES, tradingOpen, type OzrnOnChain } from "@/lib/ozrn";
-import { evaluateOzrn, ozrnState, parseTrades } from "@/lib/server/ozrn";
+import { evaluateOzrn, ozrnState } from "@/lib/server/ozrn";
+import { parseTrades } from "@/lib/server/token-trades";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const chain: OzrnOnChain = { program: "SPL_TOKEN", decimals: 6, supply: "1000000000000000", mintAuthority: null, freezeAuthority: null, updateAuthority: null, name: "OZRAN", symbol: "OZRN", uri: null };

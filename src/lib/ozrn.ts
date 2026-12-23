@@ -31,7 +31,6 @@ export type OzrnOnChain = {
   updateAuthority: string | null; name: string | null; symbol: string | null; uri: string | null;
 };
 export type OzrnState = { mint: string | null; checks: OzrnChecks; tradingOpen: boolean; onChain: OzrnOnChain | null; checkedAt: string };
-export type OzrnTrade = { signature: string; kind: "buy" | "sell"; amount: number; usd: number | null; wallet: string; time: string };
 
 /**
  * Approved tokenomics. null = not approved: the page then says "under development" and shows no numbers. Only the owner

@@ -4,12 +4,11 @@ import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { publicEnv } from "@/lib/env";
 import { decodeMetadata, metadataPda } from "@/lib/solana/metaplex";
 import { getPairs } from "@/lib/market";
-import { fetchJson, ProviderError } from "@/lib/market/http";
-import { GT_ACCEPT } from "@/lib/market/gt-ohlcv";
+import { ProviderError } from "@/lib/market/http";
 import { jupQuote } from "@/lib/trade/jupiter";
 import { NATIVE_MINT } from "@/lib/solana/constants";
 import { rpc } from "./rpc";
-import { OZRN_MINT, OZRN_SYMBOL, PRE_LAUNCH_CHECKS, tradingOpen, type OzrnChecks, type OzrnOnChain, type OzrnState, type OzrnTrade } from "@/lib/ozrn";
+import { OZRN_MINT, OZRN_SYMBOL, PRE_LAUNCH_CHECKS, tradingOpen, type OzrnChecks, type OzrnOnChain, type OzrnState } from "@/lib/ozrn";
 
 type ParsedMint = { value: { owner: string; data: { parsed?: { type: string; info: { decimals: number; supply: string; mintAuthority: string | null; freezeAuthority: string | null; extensions?: { extension: string; state?: Record<string, unknown> }[] } } } } | null };
 
@@ -71,24 +70,4 @@ export async function ozrnState(mint: string | null = OZRN_MINT): Promise<OzrnSt
   const [onChain, pairs, route] = await Promise.all([orUndefined(readOzrnMint(mint)), orUndefined(getPairs(mint)), orUndefined(hasRoute(mint))]);
   const checks = evaluateOzrn({ ...config, onChain, poolLiquidityUsd: pairs ? Math.max(0, ...pairs.pairs.map((x) => x.liquidityUsd ?? 0)) : undefined, route });
   return { mint, checks, tradingOpen: tradingOpen(checks), onChain: onChain ?? null, checkedAt };
-}
-
-type GtTrades = { data?: { attributes?: { tx_hash?: string; tx_from_address?: string; kind?: string; from_token_amount?: string; to_token_amount?: string; volume_in_usd?: string; block_timestamp?: string } }[] };
-
-/** Rows with a missing or odd field are dropped, never filled in. Exported for tests. */
-export function parseTrades(body: GtTrades): OzrnTrade[] {
-  return (body.data ?? []).flatMap(({ attributes: a }) => {
-    if (!a?.tx_hash || !a.tx_from_address || !a.block_timestamp || (a.kind !== "buy" && a.kind !== "sell")) return [];
-    const amount = Number(a.kind === "buy" ? a.to_token_amount : a.from_token_amount);
-    const usd = Number(a.volume_in_usd ?? NaN);
-    if (!Number.isFinite(amount) || Number.isNaN(Date.parse(a.block_timestamp))) return [];
-    return [{ signature: a.tx_hash, kind: a.kind, amount, usd: Number.isFinite(usd) ? usd : null, wallet: a.tx_from_address, time: a.block_timestamp }];
-  });
-}
-
-export async function ozrnTrades(mint: string): Promise<{ pool: string | null; trades: OzrnTrade[] }> {
-  const pool = (await getPairs(mint)).pairs[0]?.pairAddress ?? null;
-  if (!pool) return { pool: null, trades: [] };
-  const url = `https://api.geckoterminal.com/api/v2/networks/solana/pools/${pool}/trades?token=${mint}`;
-  return { pool, trades: parseTrades(await fetchJson<GtTrades>("geckoterminal", url, { headers: { Accept: GT_ACCEPT } })).slice(0, 25) };
 }

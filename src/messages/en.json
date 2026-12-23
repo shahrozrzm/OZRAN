@@ -162,7 +162,17 @@
     "securityCenter": "Security Center",
     "developer": "Developer",
     "referrals": "Referrals",
-    "community": "Community"
+    "community": "Community",
+    "groups": {
+      "discover": "Discover",
+      "build": "Create",
+      "trade": "Trade and assets",
+      "ozran": "OZRAN",
+      "help": "Help",
+      "account": "Account"
+    },
+    "tradingPrefs": "Trading preferences",
+    "security": "Security"
   },
   "network": {
     "title": "Network",
@@ -826,7 +836,10 @@
     },
     "historyTitle": "Status changes",
     "historyIntro": "Every change since this roadmap was rebuilt on 16 December 2026, including steps back.",
-    "updatesTitle": "Updates from the team"
+    "updatesTitle": "Updates from the team",
+    "progressTitle": "Progress",
+    "progressDone": "{done} of {total} completed",
+    "more": "Details"
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -890,7 +903,29 @@
     "tokenAccounts": "Token accounts",
     "viewPortfolio": "View portfolio",
     "project": "OZRAN project",
-    "roadmapDone": "{done} of {total} completed"
+    "roadmapDone": "{done} of {total} completed",
+    "recentTx": "Recent transactions",
+    "viewAll": "View all",
+    "noTx": "Nothing recorded yet. Tokens you create, swaps and vault actions appear here with their status.",
+    "start": {
+      "title": "Get started",
+      "progress": "{done} of {total} done",
+      "done": "Done",
+      "wallet": {
+        "title": "Connect a wallet",
+        "body": "Phantom, Solflare or another Solana wallet. Your keys stay in the wallet."
+      },
+      "signIn": {
+        "title": "Sign in",
+        "body": "A free signature proves the wallet is yours, so OZRAN can keep your history.",
+        "action": "Sign in"
+      },
+      "token": {
+        "title": "Create a test token",
+        "body": "Try the whole flow on Devnet. Test tokens have no value.",
+        "action": "Create a token"
+      }
+    }
   },
   "market": {
     "title": "Market Data",
@@ -956,7 +991,8 @@
       "launchpad": "Launched on",
       "external": "Non-Solana asset — on-chain analysis is not available.",
       "notFound": "Token not found",
-      "notFoundDesc": "No market data for this address. It may be new, unlisted or not a token mint."
+      "notFoundDesc": "No market data for this address. It may be new, unlisted or not a token mint.",
+      "recentTrades": "Recent trades"
     },
     "chart": {
       "candles": "Candles",
@@ -967,7 +1003,9 @@
       "unsupported": "Only timeframes offered by the configured provider are shown.",
       "loadFailed": "Chart data could not be loaded.",
       "busy": "The chart provider is busy. Retrying…",
-      "area": "Area"
+      "area": "Area",
+      "averages": "Moving averages",
+      "averageOf": "Average of {n} bars"
     },
     "traders24h": "Traders",
     "volShort": "Vol",
@@ -1042,7 +1080,47 @@
     "noActivity": "No activity yet",
     "default": "Default",
     "portfolio": "Portfolio overview",
-    "signInToView": "Sign in to view your profile"
+    "signInToView": "Sign in to view your profile",
+    "actions": {
+      "auth_login": "Signed in",
+      "auth_logout": "Signed out",
+      "copy_automation_enabled": "Copy trading automation turned on",
+      "copy_automation_disabled": "Copy trading automation turned off",
+      "copy_automation_exits": "Copy trading exits changed",
+      "governance_voted": "Voted in a poll",
+      "launch_created": "Launch plan created",
+      "launch_updated": "Launch plan updated",
+      "launch_sale_attached": "Sale linked to a project",
+      "project_created": "Project created",
+      "project_updated": "Project updated",
+      "project_submitted": "Project sent for review",
+      "project_deleted": "Project deleted",
+      "support_ticket_opened": "Support ticket opened",
+      "token_created": "Token created",
+      "token_create_failed": "Token creation failed",
+      "token_metadata_updated": "Token details updated",
+      "token_revoke_mint": "Mint authority revoked",
+      "token_revoke_freeze": "Freeze authority revoked",
+      "token_make_immutable": "Token metadata locked",
+      "trade_swap_recorded": "Swap recorded",
+      "trade_limit_create": "Limit order placed",
+      "trade_limit_cancel": "Limit order cancelled",
+      "trade_dca_create": "Recurring buy started",
+      "trade_dca_cancel": "Recurring buy cancelled",
+      "upload_image": "Image uploaded",
+      "user_registered": "Account created",
+      "user_profile_updated": "Profile updated",
+      "user_google_linked": "Google account linked",
+      "user_wallet_linked": "Wallet linked",
+      "user_wallet_unlinked": "Wallet unlinked",
+      "user_referred": "Joined through a referral",
+      "user_account_deleted": "Account deleted",
+      "vault_registered": "Vault added",
+      "vault_watch_added": "Watch-only vault added",
+      "vault_watch_replaced": "Watch-only vault replaced",
+      "vault_proposal_created": "Vault proposal created",
+      "token_mint_more": "More supply minted"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -1277,6 +1355,11 @@
       "timeframe": "Chart timeframe",
       "timeframeHint": "A chart that does not offer it opens at 1h.",
       "chartMode": "Chart type"
+    },
+    "sections": "Settings sections",
+    "groups": {
+      "you": "You",
+      "app": "App"
     }
   },
   "scanner": {
@@ -1730,7 +1813,34 @@
       "tooBig": "Total supply would exceed the maximum",
       "fixed": "Mint authority revoked: supply can never increase",
       "authorityOnly": "Only the mint authority's wallet can mint more"
-    }
+    },
+    "stats": {
+      "total": "Tokens created",
+      "devnet": "On Devnet",
+      "mainnet": "On Mainnet",
+      "unfinished": "Unfinished attempts"
+    },
+    "find": "Find by name, symbol or address",
+    "noneMatch": "No token matches.",
+    "standard": "Standard",
+    "created": "Created",
+    "manage": "Manage",
+    "next": {
+      "title": "What to do next",
+      "launch": {
+        "title": "Submit a project",
+        "body": "Give your token a public page on the launchpad after review."
+      },
+      "lock": {
+        "title": "Lock or vest tokens",
+        "body": "Show holders that a share cannot be sold before a date."
+      },
+      "simulate": {
+        "title": "Simulate a launch",
+        "body": "Test prices and liquidity with numbers before you decide."
+      }
+    },
+    "noHistory": "Nothing recorded for this token yet."
   },
   "trade": {
     "swapTitle": "Swap",
@@ -1882,7 +1992,22 @@
     "networkFee": "Network fee",
     "networkFeeValue": "≈ 0.000005 SOL + priority fee (max 0.001 SOL)",
     "buyTab": "Buy",
-    "sellTab": "Sell"
+    "sellTab": "Sell",
+    "terminal": {
+      "title": "Trade",
+      "desc": "Chart, live market data and the order form in one place. You review and sign every transaction in your wallet.",
+      "views": "Trade views",
+      "tabTrade": "Order",
+      "tabChart": "Chart",
+      "tabActivity": "Activity",
+      "recentTrades": "Recent trades",
+      "pools": "Pools",
+      "myTrades": "My trades",
+      "verified": "Verified by Jupiter",
+      "details": "Details",
+      "scan": "Scan",
+      "devnetNote": "This market is real Mainnet data, for reference. The order form next to it trades test tokens on Devnet, which have no value."
+    }
   },
   "portfolio": {
     "title": "Portfolio",
@@ -2462,7 +2587,13 @@
       "noFees": "No platform fees have been collected.",
       "payments": "{n} payments",
       "feeNote": "Only platform fees verified on-chain as paid to the treasury are counted. User balances, swaps and vault funds are never revenue.",
-      "failedLogins": "Failed sign-ins (7 days)"
+      "failedLogins": "Failed sign-ins (7 days)",
+      "todo": "Waiting for you",
+      "todoItems": {
+        "projects": "Projects to review",
+        "tickets": "Open support tickets",
+        "alerts": "Open system alerts"
+      }
     },
     "userStatus": {
       "ACTIVE": "Active",
@@ -2841,6 +2972,13 @@
       "saveLinks": "Save links",
       "tokenTitle": "OZRAN Token launch checks",
       "tokenNote": "Read only. The address, the launch approval and the tokenomics change through a reviewed deployment, never from this panel; the rest is read from Solana."
+    },
+    "sections": "Admin sections",
+    "groups": {
+      "people": "People",
+      "content": "Projects and content",
+      "money": "Finance",
+      "system": "System"
     }
   },
   "analytics": {
@@ -3463,6 +3601,13 @@
             }
           }
         }
+      },
+      "groups": {
+        "start": "Start here",
+        "explore": "Research and track",
+        "create": "Create and launch",
+        "trade": "Trade and hold together",
+        "developers": "For developers"
       }
     },
     "legalTranslationNote": "This is a translation. If it differs from the English version, the English version applies."
@@ -4600,7 +4745,6 @@
     "description": "Ask the OZRAN team for help. Replies arrive here and in your notifications.",
     "seedTitle": "Never share your seed phrase or private key",
     "seedBody": "OZRAN staff will never ask for your recovery phrase, private key or a wallet signature to \"verify\" you. Anyone who does is a scammer. Messages that contain them are refused automatically.",
-    "faqHint": "Many questions are answered in the <faq>FAQ</faq>.",
     "newTicket": "New ticket",
     "none": "No tickets yet",
     "noneDesc": "Open a ticket and the team will reply here.",
@@ -5586,7 +5730,13 @@
       "token_create": "Token creation",
       "curve_buy": "Curve buy",
       "curve_sell": "Curve sell",
-      "swap": "Swap"
+      "swap": "Swap",
+      "authority_update": "Authority revoked",
+      "metadata_update": "Metadata locked",
+      "token_mint": "Supply minted",
+      "limit_order": "Limit order",
+      "dca_order": "Recurring buy (DCA)",
+      "vault_propose": "Vault proposal"
     },
     "kindOther": "Other",
     "refresh": "Refresh",
@@ -5828,5 +5978,32 @@
       }
     },
     "moreQuestions": "More questions"
+  },
+  "help": {
+    "searchTitle": "Search help",
+    "placeholder": "Search guides and questions",
+    "results": "{n, plural, =0 {No results} one {# result} other {# results}}",
+    "noResults": "Nothing matches. Try another word, or open a ticket.",
+    "moreHelp": "Still stuck? Read the <faq>FAQ</faq> or <support>ask support</support>.",
+    "tickets": "Your tickets",
+    "guides": "Guides",
+    "places": {
+      "faq": {
+        "title": "Common questions",
+        "body": "Short answers about custody, wallets, networks and fees."
+      },
+      "status": {
+        "title": "System status",
+        "body": "See whether OZRAN and its data providers are working now."
+      },
+      "security": {
+        "title": "Security",
+        "body": "How your account is protected and how to report a problem."
+      },
+      "community": {
+        "title": "Community",
+        "body": "Official channels only. Check a link here before you trust it."
+      }
+    }
   }
 }

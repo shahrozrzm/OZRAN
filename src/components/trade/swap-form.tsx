@@ -58,7 +58,7 @@ function FixedToken({ token }: { token: TradeToken }) {
  * Swap through Jupiter on Mainnet: quote, checks in this browser, signature in the wallet, confirmation.
  * `fixed`: only SOL against this token, with Buy and Sell tabs (the OZRAN Token Hub). Everything else is the same path.
  */
-export function SwapForm({ fixed }: { fixed?: TradeToken }) {
+export function SwapForm({ fixed, onPair }: { fixed?: TradeToken; onPair?: (from: string, to: string) => void }) {
   const tradingPaused = useEmergency("trading").paused;
   const t = useTranslations("trade");
   const tc = useTranslations("common");
@@ -95,6 +95,7 @@ export function SwapForm({ fixed }: { fixed?: TradeToken }) {
       .then((r) => { const tk = toTradeToken(r.token); if (tk) { setTo(tk); setQuote(null); } else setOutputErr(t("unknownMint")); })
       .catch((e: Error) => setOutputErr(e.message));
   }, [output, network, t]);
+  useEffect(() => { onPair?.(from.mint, to.mint); }, [onPair, from.mint, to.mint]);
   const reqId = useRef(0);
 
   useEffect(() => {

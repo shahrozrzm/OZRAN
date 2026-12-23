@@ -7,11 +7,12 @@ import { getTokensByIds } from "@/lib/market";
 
 export const GET = route(async (req) => {
   const { user } = await requireUser();
-  const q = parseQuery(req, z.object({ page: z.coerce.number().int().min(1).max(500).default(1), format: z.enum(["json", "csv"]).default("json") }));
+  const q = parseQuery(req, z.object({ page: z.coerce.number().int().min(1).max(500).default(1), mint: z.string().max(44).optional(), format: z.enum(["json", "csv"]).default("json") }));
   const take = q.format === "csv" ? 5000 : 25;
+  const where = { userId: user.id, ...(q.mint ? { OR: [{ inputMint: q.mint }, { outputMint: q.mint }] } : {}) };
   const [items, total] = await Promise.all([
-    db.tradingHistory.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take, skip: q.format === "csv" ? 0 : (q.page - 1) * take }),
-    db.tradingHistory.count({ where: { userId: user.id } }),
+    db.tradingHistory.findMany({ where, orderBy: { createdAt: "desc" }, take, skip: q.format === "csv" ? 0 : (q.page - 1) * take }),
+    db.tradingHistory.count({ where }),
   ]);
   const mints = [...new Set(items.flatMap((i) => [i.inputMint, i.outputMint]))];
   const tokens = mints.length ? await getTokensByIds(mints.slice(0, 100)).catch(() => []) : [];

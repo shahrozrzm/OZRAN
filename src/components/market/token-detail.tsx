@@ -10,6 +10,8 @@ import { Address, ChangePill, EmptyState, ErrorState, Notice, Skeleton, Stat } f
 import { TokenIcon } from "./token-icon";
 import { PriceAlertButton } from "@/components/alerts/price-alerts";
 import { PriceChart } from "./price-chart";
+import { PoolsTable } from "./pools-table";
+import { RecentTrades } from "./trades-table";
 import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { explorerUrl, solscanUrl, TOKEN_2022_PROGRAM_ID } from "@/lib/solana/constants";
@@ -56,7 +58,8 @@ export function TokenDetail({ id }: { id: string }) {
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-fg-muted">
               <span className="font-medium text-fg">{tk.symbol}</span>
               {sol && <Address value={tk.id} href={explorerUrl("token", tk.id, "mainnet")} />}
-              {tk.tokenProgram === TOKEN_2022_PROGRAM_ID && <Badge tone="signal">Token-2022</Badge>}
+              {sol && <Badge>Solana Mainnet</Badge>}
+              {tk.tokenProgram && <Badge tone={tk.tokenProgram === TOKEN_2022_PROGRAM_ID ? "signal" : "neutral"}>{tk.tokenProgram === TOKEN_2022_PROGRAM_ID ? "Token-2022" : "SPL Token"}</Badge>}
               {tk.launchpad && <Badge>{td("launchpad")}: {tk.launchpad}</Badge>}
             </div>
           </div>
@@ -117,31 +120,16 @@ export function TokenDetail({ id }: { id: string }) {
       </div>
 
       {sol && (
+        <Card className="overflow-hidden" data-testid="token-trades">
+          <CardHeader><CardTitle>{td("recentTrades")}</CardTitle><span className="text-xs text-fg-subtle">GeckoTerminal</span></CardHeader>
+          <div className="mt-3"><RecentTrades mint={tk.id} /></div>
+        </Card>
+      )}
+
+      {sol && (
         <Card className="overflow-hidden">
           <CardHeader><CardTitle>{td("pairs")}</CardTitle><span className="text-xs text-fg-subtle">DexScreener</span></CardHeader>
-          <div className="mt-3 overflow-x-auto">
-            {!data.pairsAvailable ? <p className="px-5 pb-5 text-sm text-fg-muted">{td("pairsUnavailable")}</p> : pairs.length === 0 ? <p className="px-5 pb-5 text-sm text-fg-muted">{td("noPairs")}</p> : (
-              <table className="w-full min-w-[640px] text-sm">
-                <thead className="border-b border-border text-xs text-fg-subtle"><tr>
-                  <th className="px-5 py-2.5 text-start font-medium">{td("dex")}</th><th className="px-3 py-2.5 text-start font-medium">{td("pair")}</th>
-                  <th className="px-3 py-2.5 text-end font-medium">{t("price")}</th><th className="px-3 py-2.5 text-end font-medium">{t("liquidity")}</th>
-                  <th className="px-3 py-2.5 text-end font-medium">{t("volume24h")}</th><th className="px-5 py-2.5 text-end font-medium">{td("buys")} / {td("sells")}</th>
-                </tr></thead>
-                <tbody>
-                  {pairs.slice(0, 12).map((p) => (
-                    <tr key={p.pairAddress} className="border-b border-border last:border-0 hover:bg-surface-2/60">
-                      <td className="px-5 py-2.5 capitalize"><a href={safeHref(p.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{p.dex}</a></td>
-                      <td className="px-3 py-2.5" dir="ltr">{p.baseSymbol}/{p.quoteSymbol}</td>
-                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{usd(p.priceUsd)}</td>
-                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{usd(p.liquidityUsd, { compact: true })}</td>
-                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{usd(p.volume24h, { compact: true })}</td>
-                      <td className="px-5 py-2.5 text-end tabular"><span className="text-positive">{formatNumber(p.buys24h, locale)}</span> / <span className="text-negative">{formatNumber(p.sells24h, locale)}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <div className="mt-3"><PoolsTable pairs={pairs} available={data.pairsAvailable} /></div>
         </Card>
       )}
     </div>

@@ -162,7 +162,17 @@
     "securityCenter": "Centre de sécurité",
     "developer": "Développeurs",
     "referrals": "Parrainage",
-    "community": "Communauté"
+    "community": "Communauté",
+    "groups": {
+      "discover": "Explorer",
+      "build": "Créer",
+      "trade": "Trading et actifs",
+      "ozran": "OZRAN",
+      "help": "Aide",
+      "account": "Compte"
+    },
+    "tradingPrefs": "Préférences de trading",
+    "security": "Sécurité"
   },
   "network": {
     "title": "Réseau",
@@ -826,7 +836,10 @@
     },
     "historyTitle": "Changements d’état",
     "historyIntro": "Tous les changements depuis la refonte de cette feuille de route le 16 décembre 2026, retours en arrière compris.",
-    "updatesTitle": "Nouvelles de l’équipe"
+    "updatesTitle": "Nouvelles de l’équipe",
+    "progressTitle": "Avancement",
+    "progressDone": "{done} sur {total} terminés",
+    "more": "Détails"
   },
   "faq": {
     "title": "Questions fréquentes",
@@ -890,7 +903,29 @@
     "tokenAccounts": "Comptes de jetons",
     "viewPortfolio": "Voir le portefeuille",
     "project": "Projet OZRAN",
-    "roadmapDone": "{done} sur {total} terminés"
+    "roadmapDone": "{done} sur {total} terminés",
+    "recentTx": "Transactions récentes",
+    "viewAll": "Tout voir",
+    "noTx": "Rien d’enregistré pour l’instant. Les jetons créés, les échanges et les actions de coffre apparaîtront ici avec leur statut.",
+    "start": {
+      "title": "Premiers pas",
+      "progress": "{done} sur {total} terminées",
+      "done": "Terminé",
+      "wallet": {
+        "title": "Connectez un portefeuille",
+        "body": "Phantom, Solflare ou un autre portefeuille Solana. Vos clés restent dans le portefeuille."
+      },
+      "signIn": {
+        "title": "Connectez-vous",
+        "body": "Une signature gratuite prouve que le portefeuille est à vous ; OZRAN peut alors garder votre historique.",
+        "action": "Se connecter"
+      },
+      "token": {
+        "title": "Créez un jeton de test",
+        "body": "Essayez tout le parcours sur Devnet. Les jetons de test n’ont aucune valeur.",
+        "action": "Créer un jeton"
+      }
+    }
   },
   "market": {
     "title": "Données de marché",
@@ -956,7 +991,8 @@
       "launchpad": "Lancé sur",
       "external": "Actif hors Solana : l’analyse on-chain n’est pas disponible.",
       "notFound": "Jeton introuvable",
-      "notFoundDesc": "Aucune donnée de marché pour cette adresse. Le jeton est peut-être nouveau, non listé, ou ce n’est pas un jeton."
+      "notFoundDesc": "Aucune donnée de marché pour cette adresse. Le jeton est peut-être nouveau, non listé, ou ce n’est pas un jeton.",
+      "recentTrades": "Transactions récentes"
     },
     "chart": {
       "candles": "Bougies",
@@ -967,7 +1003,9 @@
       "unsupported": "Seules les unités de temps proposées par le fournisseur configuré sont affichées.",
       "loadFailed": "Les données du graphique n’ont pas pu être chargées.",
       "busy": "Le fournisseur du graphique est occupé. Nouvelle tentative…",
-      "area": "Aire"
+      "area": "Aire",
+      "averages": "Moyennes mobiles",
+      "averageOf": "Moyenne de {n} bougies"
     },
     "traders24h": "Traders",
     "volShort": "Vol",
@@ -1042,7 +1080,47 @@
     "noActivity": "Aucune activité",
     "default": "Par défaut",
     "portfolio": "Aperçu du portefeuille",
-    "signInToView": "Connectez-vous pour voir votre profil"
+    "signInToView": "Connectez-vous pour voir votre profil",
+    "actions": {
+      "auth_login": "Connexion",
+      "auth_logout": "Déconnexion",
+      "copy_automation_enabled": "Copie automatique activée",
+      "copy_automation_disabled": "Copie automatique désactivée",
+      "copy_automation_exits": "Sorties de copie modifiées",
+      "governance_voted": "Vote dans un sondage",
+      "launch_created": "Plan de lancement créé",
+      "launch_updated": "Plan de lancement mis à jour",
+      "launch_sale_attached": "Vente liée à un projet",
+      "project_created": "Projet créé",
+      "project_updated": "Projet mis à jour",
+      "project_submitted": "Projet envoyé pour examen",
+      "project_deleted": "Projet supprimé",
+      "support_ticket_opened": "Ticket d’assistance ouvert",
+      "token_created": "Jeton créé",
+      "token_create_failed": "Échec de la création du jeton",
+      "token_metadata_updated": "Informations du jeton mises à jour",
+      "token_revoke_mint": "Autorité d’émission révoquée",
+      "token_revoke_freeze": "Autorité de gel révoquée",
+      "token_make_immutable": "Métadonnées du jeton verrouillées",
+      "trade_swap_recorded": "Échange enregistré",
+      "trade_limit_create": "Ordre limité placé",
+      "trade_limit_cancel": "Ordre limité annulé",
+      "trade_dca_create": "Achat récurrent lancé",
+      "trade_dca_cancel": "Achat récurrent annulé",
+      "upload_image": "Image envoyée",
+      "user_registered": "Compte créé",
+      "user_profile_updated": "Profil mis à jour",
+      "user_google_linked": "Compte Google associé",
+      "user_wallet_linked": "Portefeuille associé",
+      "user_wallet_unlinked": "Portefeuille dissocié",
+      "user_referred": "Inscription par parrainage",
+      "user_account_deleted": "Compte supprimé",
+      "vault_registered": "Coffre ajouté",
+      "vault_watch_added": "Coffre en lecture seule ajouté",
+      "vault_watch_replaced": "Coffre en lecture seule remplacé",
+      "vault_proposal_created": "Proposition de coffre créée",
+      "token_mint_more": "Offre supplémentaire émise"
+    }
   },
   "settings": {
     "title": "Paramètres",
@@ -1277,6 +1355,11 @@
       "timeframe": "Unité de temps du graphique",
       "timeframeHint": "Un graphique qui ne la propose pas s’ouvre en 1h.",
       "chartMode": "Type de graphique"
+    },
+    "sections": "Sections des paramètres",
+    "groups": {
+      "you": "Vous",
+      "app": "Application"
     }
   },
   "scanner": {
@@ -1730,7 +1813,34 @@
       "tooBig": "L’offre totale dépasserait le maximum",
       "fixed": "Autorité d’émission révoquée : l’offre ne peut plus jamais augmenter",
       "authorityOnly": "Seul le portefeuille détenant l’autorité d’émission peut émettre davantage"
-    }
+    },
+    "stats": {
+      "total": "Jetons créés",
+      "devnet": "Sur Devnet",
+      "mainnet": "Sur Mainnet",
+      "unfinished": "Tentatives inachevées"
+    },
+    "find": "Rechercher par nom, symbole ou adresse",
+    "noneMatch": "Aucun jeton ne correspond.",
+    "standard": "Standard",
+    "created": "Créé",
+    "manage": "Gérer",
+    "next": {
+      "title": "Et ensuite",
+      "launch": {
+        "title": "Soumettre un projet",
+        "body": "Donnez à votre jeton une page publique sur le launchpad après examen."
+      },
+      "lock": {
+        "title": "Verrouiller ou acquérir progressivement",
+        "body": "Montrez qu’une part ne peut pas être vendue avant une date."
+      },
+      "simulate": {
+        "title": "Simuler un lancement",
+        "body": "Testez prix et liquidité avec des chiffres avant de décider."
+      }
+    },
+    "noHistory": "Rien d’enregistré pour ce jeton pour l’instant."
   },
   "trade": {
     "swapTitle": "Échange",
@@ -1882,7 +1992,22 @@
     "networkFee": "Frais de réseau",
     "networkFeeValue": "≈ 0,000005 SOL + frais de priorité (max 0,001 SOL)",
     "buyTab": "Acheter",
-    "sellTab": "Vendre"
+    "sellTab": "Vendre",
+    "terminal": {
+      "title": "Trading",
+      "desc": "Graphique, données de marché en direct et formulaire d’ordre au même endroit. Vous vérifiez et signez chaque transaction dans votre portefeuille.",
+      "views": "Vues de trading",
+      "tabTrade": "Ordre",
+      "tabChart": "Graphique",
+      "tabActivity": "Activité",
+      "recentTrades": "Transactions récentes",
+      "pools": "Pools",
+      "myTrades": "Mes transactions",
+      "verified": "Vérifié par Jupiter",
+      "details": "Détails",
+      "scan": "Analyser",
+      "devnetNote": "Ce marché affiche de vraies données Mainnet, à titre de référence. Le formulaire d’ordre voisin utilise des jetons de test sur Devnet, sans valeur."
+    }
   },
   "portfolio": {
     "title": "Portefeuille global",
@@ -2462,7 +2587,13 @@
       "noFees": "Aucun frais de plateforme n’a été perçu.",
       "payments": "{n} paiements",
       "feeNote": "Seuls les frais de plateforme vérifiés on-chain comme versés à la trésorerie sont comptés. Les soldes des utilisateurs, les échanges et les fonds des coffres ne sont jamais des revenus.",
-      "failedLogins": "Connexions échouées (7 jours)"
+      "failedLogins": "Connexions échouées (7 jours)",
+      "todo": "En attente de vous",
+      "todoItems": {
+        "projects": "Projets à examiner",
+        "tickets": "Tickets d’assistance ouverts",
+        "alerts": "Alertes système ouvertes"
+      }
     },
     "userStatus": {
       "ACTIVE": "Active",
@@ -2841,6 +2972,13 @@
       "saveLinks": "Enregistrer les liens",
       "tokenTitle": "Vérifications du jeton OZRAN",
       "tokenNote": "Lecture seule. L’adresse, l’approbation du lancement et la tokenomics changent par un déploiement relu, jamais depuis ce panneau ; le reste est lu sur Solana."
+    },
+    "sections": "Sections d’administration",
+    "groups": {
+      "people": "Personnes",
+      "content": "Projets et contenu",
+      "money": "Finances",
+      "system": "Système"
     }
   },
   "analytics": {
@@ -3463,6 +3601,13 @@
             }
           }
         }
+      },
+      "groups": {
+        "start": "Commencez ici",
+        "explore": "Rechercher et suivre",
+        "create": "Créer et lancer",
+        "trade": "Échanger et conserver à plusieurs",
+        "developers": "Pour les développeurs"
       }
     },
     "legalTranslationNote": "Ceci est une traduction. En cas de différence avec la version anglaise, c’est la version anglaise qui s’applique."
@@ -4600,7 +4745,6 @@
     "description": "Demandez de l’aide à l’équipe OZRAN. Les réponses arrivent ici et dans vos notifications.",
     "seedTitle": "Ne partagez jamais votre phrase secrète ni votre clé privée",
     "seedBody": "L’équipe OZRAN ne vous demandera jamais votre phrase de récupération, votre clé privée ni une signature de portefeuille pour vous « vérifier ». Quiconque le fait est un escroc. Les messages qui en contiennent sont refusés automatiquement.",
-    "faqHint": "Beaucoup de questions ont leur réponse dans la <faq>FAQ</faq>.",
     "newTicket": "Nouveau ticket",
     "none": "Aucun ticket",
     "noneDesc": "Ouvrez un ticket et l’équipe vous répondra ici.",
@@ -5586,7 +5730,13 @@
       "token_create": "Création de jeton",
       "curve_buy": "Achat sur courbe",
       "curve_sell": "Vente sur courbe",
-      "swap": "Échange"
+      "swap": "Échange",
+      "authority_update": "Autorité révoquée",
+      "metadata_update": "Métadonnées verrouillées",
+      "token_mint": "Offre émise",
+      "limit_order": "Ordre à cours limité",
+      "dca_order": "Achat récurrent (DCA)",
+      "vault_propose": "Proposition de coffre"
     },
     "kindOther": "Autre",
     "refresh": "Actualiser",
@@ -5828,5 +5978,32 @@
       }
     },
     "moreQuestions": "Autres questions"
+  },
+  "help": {
+    "searchTitle": "Rechercher dans l’aide",
+    "placeholder": "Rechercher dans les guides et questions",
+    "results": "{n, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+    "noResults": "Aucune correspondance. Essayez un autre mot ou ouvrez un ticket.",
+    "moreHelp": "Toujours bloqué ? Lisez la <faq>FAQ</faq> ou <support>contactez l’assistance</support>.",
+    "tickets": "Vos tickets",
+    "guides": "Guides",
+    "places": {
+      "faq": {
+        "title": "Questions fréquentes",
+        "body": "Réponses courtes sur la garde, les portefeuilles, les réseaux et les frais."
+      },
+      "status": {
+        "title": "État du système",
+        "body": "Vérifiez si OZRAN et ses fournisseurs de données fonctionnent."
+      },
+      "security": {
+        "title": "Sécurité",
+        "body": "Comment votre compte est protégé et comment signaler un problème."
+      },
+      "community": {
+        "title": "Communauté",
+        "body": "Canaux officiels uniquement. Vérifiez ici un lien avant de lui faire confiance."
+      }
+    }
   }
 }
