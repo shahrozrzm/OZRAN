@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -37,6 +37,13 @@ const useWide = () => useSyncExternalStore(
   () => window.matchMedia(WIDE).matches, () => false,
 );
 
+/** Reports the page's query string. Alone in its Suspense boundary, so the rest of the page is in the first HTML. */
+function LinkReader({ onChange }: { onChange: (query: string) => void }) {
+  const query = useSearchParams().toString();
+  useEffect(() => { onChange(query); }, [query, onChange]);
+  return null;
+}
+
 /**
  * The Trade page: market on one side, order form on the other. On a phone the three parts are tabs, and the parts that
  * are not shown load nothing. Market figures are always Mainnet data; on Devnet the page says so next to them.
@@ -46,7 +53,8 @@ export function TradeTerminal() {
   const { network } = useNetwork();
   const { user } = useAuth();
   const router = useRouter();
-  const params = useSearchParams();
+  const [query, setQuery] = useState("");
+  const params = useMemo(() => new URLSearchParams(query), [query]);
   const wide = useWide();
   const linked = params.get("output");
   const [view, setView] = useState<View>("trade");
@@ -71,6 +79,7 @@ export function TradeTerminal() {
   const tabs = [["trade", Repeat, t("tabTrade")], ["chart", CandlestickChart, t("tabChart")], ["activity", ListOrdered, t("tabActivity")]] as const;
   return (
     <div data-testid="terminal">
+      <Suspense fallback={null}><LinkReader onChange={setQuery} /></Suspense>
       <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface/60 p-1 lg:hidden" role="group" aria-label={t("views")}>
         {tabs.map(([k, Icon, label]) => (
           <button key={k} type="button" aria-pressed={view === k} data-testid={`terminal-${k}`} onClick={() => setView(k)} className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-medium", view === k ? "bg-surface-3 text-fg" : "text-fg-muted")}><Icon className="size-4" aria-hidden /> {label}</button>
@@ -78,6 +87,8 @@ export function TradeTerminal() {
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:items-start">
         <div className={cn("min-w-0 space-y-4 lg:block", view === "trade" && "hidden")}>
+          {/* First HTML and phones: nothing is loaded; a wide screen keeps the room, so the form does not jump. */}
+          {!showMarket && <Skeleton className="hidden h-[42rem] lg:block" />}
           {showMarket && (
             <>
               <MarketBar market={market} loading={!feed.error} value={market ? toTradeToken(market.token) : picked ?? (mint === NATIVE_MINT ? SOL : null)} onPick={pick} devnet={network !== "mainnet"} />
@@ -96,7 +107,7 @@ export function TradeTerminal() {
             </>
           )}
         </div>
-        <div className={cn("min-w-0 lg:block", view !== "trade" && "hidden")} data-testid="terminal-form"><SwapPanel onPair={onPair} /><TradeSafety className="mt-4" /></div>
+        <div className={cn("min-w-0 lg:block", view !== "trade" && "hidden")} data-testid="terminal-form"><SwapPanel key={params.get("mint") ?? ""} link={params} onPair={onPair} /><TradeSafety className="mt-4" /></div>
       </div>
     </div>
   );

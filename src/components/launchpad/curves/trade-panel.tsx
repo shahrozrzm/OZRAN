@@ -18,7 +18,7 @@ import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { NATIVE_MINT, explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import {
-  buildBuy, buildSell, curveReserves, decodePosition, positionPda, quoteBuy, quoteSell, spotPrice, withSlippage, CurveMathError,
+  buildBuy, buildSell, buyOverhead, curveReserves, decodePosition, positionPda, quoteBuy, quoteSell, spotPrice, withSlippage, CurveMathError,
   type CurveState, type PositionState,
 } from "@/lib/launchpad/curve";
 import { fmtPrice, txErrorKey } from "./shared";
@@ -42,13 +42,15 @@ export function TradePanel({ curve, decimals, network, now, onTraded }: { curve:
   const [slip, setSlip] = useState(100);
   const [busy, setBusy] = useState(false);
   const [position, setPosition] = useState<PositionState | null>(null);
+  // Known only once the position was read: a wallet without one also pays the account deposits.
+  const [firstBuy, setFirstBuy] = useState<boolean | null>(null);
   const { paused } = useEmergency("launchpadContribute");
 
   useEffect(() => {
     if (!wallet.publicKey) return;
     let live = true;
     connection.getAccountInfo(positionPda(curve.address, wallet.publicKey), "confirmed")
-      .then((a) => { if (live) setPosition(a ? decodePosition(a.data) : null); })
+      .then((a) => { if (live) { setPosition(a ? decodePosition(a.data) : null); setFirstBuy(!a); } })
       .catch(() => {});
     return () => { live = false; };
   }, [connection, wallet.publicKey, curve.address, curve.buys, curve.sells]);
@@ -82,14 +84,14 @@ export function TradePanel({ curve, decimals, network, now, onTraded }: { curve:
       if (curve.maxBuySol > 0n && solIn > curve.maxBuySol) return "maxBuy";
       if (protecting && curve.protectionMaxBuySol > 0n && (position?.protectionSol ?? 0n) + solIn > curve.protectionMaxBuySol) return "protectionLimit";
       if (curve.maxWalletTokens > 0n && (tok.balance ?? 0n) + quote.tokensOut > curve.maxWalletTokens) return "maxWallet";
-      if (sol.balance != null && quote.cost > sol.balance) return "noSol";
+      if (sol.balance != null && quote.cost + buyOverhead(firstBuy) > sol.balance) return "noSol";
     } else {
       if (protecting && curve.protectionNoSell) return "sellLocked";
       if (curve.maxSellTokens > 0n && quote.tokensIn > curve.maxSellTokens) return "maxSell";
       if (tok.balance != null && quote.tokensIn > tok.balance) return "noTokens";
     }
     return null;
-  }, [quote, curve, protecting, position, tok.balance, sol.balance]);
+  }, [quote, curve, protecting, position, tok.balance, sol.balance, firstBuy]);
 
   const notStarted = now < curve.startTs;
   const trading = curve.status === "trading" && !notStarted;

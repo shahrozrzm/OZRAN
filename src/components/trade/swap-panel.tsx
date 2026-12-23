@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Layers, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,11 +9,13 @@ import { cn } from "@/lib/utils";
 import { DevnetTrade, PoolTrade } from "./devnet-trade";
 import { SwapForm } from "./swap-form";
 
-/** The Trade page: the Jupiter swap form or a Raydium pool, depending on the network, the link and the chosen tab. */
-export function SwapPanel({ onPair }: { onPair?: (from: string, to: string) => void }) {
+/**
+ * The Trade page: the Jupiter swap form or a Raydium pool, depending on the network, the link and the chosen tab.
+ * `link`: the query of the page address. It is empty in the first HTML; the terminal mounts this again for a linked mint.
+ */
+export function SwapPanel({ link: params, onPair }: { link: URLSearchParams; onPair?: (from: string, to: string) => void }) {
   const t = useTranslations("trade");
   const { network, setNetwork, mainnetEnabled } = useNetwork();
-  const params = useSearchParams();
   const linkedMint = params.get("mint") ?? undefined;
   const [mode, setMode] = useState<"swap" | "pool">(linkedMint ? "pool" : "swap");
   // A link from a token page names the token's network; follow it once.
@@ -49,5 +50,5 @@ export function SwapPanel({ onPair }: { onPair?: (from: string, to: string) => v
   );
   if (mode === "pool") return <div>{modeTabs}<PoolTrade initialMint={linkedMint} /></div>;
 
-  return <div>{modeTabs}<SwapForm onPair={onPair} /></div>;
+  return <div>{modeTabs}<SwapForm output={params.get("output")} onPair={onPair} /></div>;
 }

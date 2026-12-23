@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
@@ -58,7 +57,7 @@ function FixedToken({ token }: { token: TradeToken }) {
  * Swap through Jupiter on Mainnet: quote, checks in this browser, signature in the wallet, confirmation.
  * `fixed`: only SOL against this token, with Buy and Sell tabs (the OZRAN Token Hub). Everything else is the same path.
  */
-export function SwapForm({ fixed, onPair }: { fixed?: TradeToken; onPair?: (from: string, to: string) => void }) {
+export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken; output?: string | null; onPair?: (from: string, to: string) => void }) {
   const tradingPaused = useEmergency("trading").paused;
   const t = useTranslations("trade");
   const tc = useTranslations("common");
@@ -67,7 +66,6 @@ export function SwapForm({ fixed, onPair }: { fixed?: TradeToken; onPair?: (from
   const { user } = useAuth();
   const wallet = useWallet();
   const { connection } = useConnection();
-  const params = useSearchParams();
   const [from, setFrom] = useState<TradeToken>(SOL);
   const [to, setTo] = useState<TradeToken>(fixed ?? USDC);
   const [amount, setAmount] = useState("");
@@ -84,8 +82,8 @@ export function SwapForm({ fixed, onPair }: { fixed?: TradeToken; onPair?: (from
   const [lastSig, setLastSig] = useState<string | null>(null);
   const [confirmPref, setConfirmPref] = useState(true);
   const bal = useTokenBalance(from.mint);
-  // "Trade" on a token page links here with ?output=<mint>. The token is looked up, so its decimals are the real ones.
-  const output = (!fixed && params.get("output")) || null;
+  // "Trade" on a token page links here with ?output=<mint> (`output`). The token is looked up, so its decimals are the real ones.
+  const output = (!fixed && linked) || null;
   const [outputErr, setOutputErr] = useState<string | null>(null);
   const outputDone = useRef<string | null>(null);
   useEffect(() => {

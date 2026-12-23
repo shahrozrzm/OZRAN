@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useWallet } from "@solana/wallet-adapter-react";
@@ -24,7 +24,7 @@ export function HubTrade({ mint, state, error, onRetry }: Props) {
   if (mint && error && !state) return <ErrorState message={error.message} onRetry={onRetry} />;
   if (mint && !state) return <Skeleton className="h-96" />;
   if (mint && state?.tradingOpen && state.mint === mint && oc) {
-    return <Suspense><div data-testid="hub-trade-open"><SwapForm fixed={{ mint, symbol: "OZRN", name: "OZRAN", decimals: oc.decimals, icon: null, verified: true }} /></div></Suspense>;
+    return <div data-testid="hub-trade-open"><SwapForm fixed={{ mint, symbol: "OZRN", name: "OZRAN", decimals: oc.decimals, icon: null, verified: true }} /></div>;
   }
   return <LockedTrade launched={!!mint} />;
 }
