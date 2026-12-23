@@ -289,8 +289,7 @@ on a slow phone, because of the wallet libraries.
 ## 13. The rest of the prompt
 
 A second comparison of all 38 sections with the code found the gaps below. **Implemented and tested on the branch. Not
-deployed, not independently verified.** Commits `c0250e0`, `94f97f1`, `4957eaf` and the one
-that adds Tokens and launches.
+deployed, not independently verified.** Commits `c0250e0`, `94f97f1`, `4957eaf` and `a897132`.
 
 | Prompt section | What was missing | What is there now | Limit |
 |---|---|---|---|
@@ -314,11 +313,11 @@ that adds Tokens and launches.
 | TypeScript, ESLint, production build | No errors |
 | Unit and integration tests | 850 passed, 1 skipped. New: RFC 6238 test vectors; a code used twice, by three requests at once, after 12 hours; recovery codes; every staff route behind the second factor; hiding a curve and retrying a migration |
 | End-to-end, Chromium, desktop and phone | 347 passed, 0 failed (before two display-only fixes on the launches page) |
-| Firefox and WebKit in CI, `4957eaf` | Firefox 303 passed, 6 skipped; WebKit 343 passed, 3 skipped; 0 failed ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51412356454)) |
+| Firefox and WebKit in CI, `a897132` (final code) | Firefox 304 passed, 6 skipped; WebKit 344 passed, 3 skipped; 0 failed ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51417589142)). The first WebKit attempt hung while installing the browser, before any test; it was cancelled and repeated |
 | Route check | 101 routes, 312 loads; no script error, no sideways scroll (`ROUTE_VERIFICATION.md`) |
 | 360 px width, 17 pages in 7 languages | 119 loads, nothing wider than the screen |
 | Translations | 4,952 keys in 7 languages, 0 problems |
-| Cloudflare runtime, local `wrangler dev` | Second factor, admin pages, token page: 4 tests passed; 34,287 KiB (7,297 KiB compressed) |
+| Cloudflare runtime, local `wrangler dev` | Second factor, admin pages, token page: 4 tests passed; final code 34,372 KiB (7,306 KiB compressed). Tokens and launches was not run in this runtime |
 | `npm audit` | 0 critical, 0 high, 5 moderate |
 
 One earlier run had two failures: an outdated number of guides in a test (corrected), and a fee test that broke because the unit
