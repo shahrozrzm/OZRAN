@@ -104,13 +104,29 @@ BUG-022 was called BUG-021 in the first commit; that number was already in use.
 
 ## 7. Test results
 
-@@TESTS@@
+Commit `6247f74`, 2026-12-23, unless another commit is named.
+
+| Check | Result |
+|---|---|
+| TypeScript, ESLint, production build | No errors |
+| Unit tests (`b19bb32`) | 809 passed, 1 skipped, 143 files |
+| End-to-end, Chromium, desktop and phone size | 308 passed, 0 failed; includes 57 automatic accessibility page checks |
+| End-to-end, Firefox in CI (`b19bb32`) | 278 passed, 6 skipped, 0 failed |
+| End-to-end, WebKit in CI (`b19bb32`) | 304 passed, 3 skipped, 0 failed, **1 passed only on the second try** (`sale-room.spec.ts:13`) |
+| Translations | 4,616 keys in 7 languages, 0 problems |
+| Route check | 93 routes, 299 page loads, no broken page link (`ROUTE_VERIFICATION.md`) |
+| Cloudflare build, run locally with `wrangler dev` | 13 addresses checked; all gave the expected status |
+
+`6247f74` came after `b19bb32` and changes only which text is marked as the page heading.
+
+**The WebKit test that needed a second try:** the page that verifies a launchpad sale did not show its passport card within
+15 s. That page reads a real sale from public Devnet servers, and its code is the same as in production. A slow Devnet
+answer is the likely cause, but it is **not proven**. Chromium and Firefox passed the first time.
 
 **Phantom and wallets:** tested with a simulated Wallet Standard wallet and real signature checks. A real Phantom on a real
 phone was **not** tested.
 
-**Browsers:** Chromium (desktop and phone size) on this branch. Firefox and WebKit run in CI only when the production branch
-is pushed; their last full pass was on `03a8fbf`. **They have not run on this branch.**
+**Browsers:** WebKit in CI is the engine of Safari, not Safari on a real iPhone.
 
 **Backup and recovery:** the nightly backup and its restore test passed every day up to 2026-12-21 08:51 UTC. They fail since
 the outage. On 2026-12-12 the owner restored production into a separate Neon branch, and it worked. An encrypted backup has
@@ -121,7 +137,27 @@ load.
 
 ## 8. Performance
 
-@@PERF@@
+Local production builds of both versions, same machine, simulated slow phone (processor 4 times slower, 1.6 Mbit/s, 150 ms
+delay), reduced motion, median of 5 cold loads. "Main content" is LCP. Each version is one run of the script, so small
+differences mean nothing.
+
+| Page | First paint, ms | Main content, ms | Layout shift | Fonts, KB (files) | JavaScript, KB |
+|---|---|---|---|---|---|
+| `/` | 1920 → 1520 | **6000 → 1520** | 0 → 0 | 282 (9) → 111 (3) | 555 → 558 |
+| `/fa` | 2256 → 1620 | **6164 → 1620** | 0 → 0.001 | 282 (9) → 157 (4) | 549 → 558 |
+| `/app` | 1640 → 1312 | 1640 → 1312 | 0.094 → 0.056 | 282 (9) → 111 (3) | 551 → 555 |
+| `/fa/app/trade` | 1968 → 1268 | 6028 → 5528 | **0.219 → 0.006** | 282 (9) → 157 (4) | 568 → 570 |
+
+- `/ozran` is new: first paint and main content 1260 ms, no layout shift, 602 KB of JavaScript.
+- The trade form still appears only after its JavaScript has loaded. The JavaScript size did not go down; most of it is the
+  wallet libraries.
+- With animations on, the home page's text is also visible early, but the browser's own LCP figure still read about 5.6 s,
+  because it ignores text that fades in and counts the live price list instead.
+- These numbers do not describe Cloudflare or real phones.
+
+Worker size: 33,370 KiB (7,140 KiB compressed) in a dry run; the live version is 32,050 KiB (6,848 KiB). Cloudflare's limit is
+64 MiB uncompressed on every plan, and there is no compressed limit any more
+([changelog](https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/)).
 
 ## 9. Priority matrix
 
@@ -143,7 +179,6 @@ load.
 | Item | Who |
 |---|---|
 | Deploy this branch; then 7 days without faults | Owner approval |
-| Firefox and WebKit run on this branch | Engineering, at deploy |
 | Own domain and e-mail alerts | Owner |
 | Cloudflare rate rules (M-6) | Owner |
 | Decision on the free plans, using measured traffic (BUG-002, BUG-022) | Owner |
@@ -159,12 +194,25 @@ This report makes no claim of legal compliance.
 
 ## 10. Commits
 
-@@COMMITS@@
+| Commit | What |
+|---|---|
+| `691f9a8` | Token picker: show a provider error instead of "no market data" or an endless list |
+| `d76bbce` | Let the database sleep between scheduled jobs (now numbered BUG-022) |
+| `f146a25` | OZRAN Token Hub, community page, announcements and official links |
+| `e0ee2e7` | Settings, roadmap history, admin safety and lighter fonts |
+| `43a910b` | Token Hub: honest status and texts once an address is published, valid HTML in stat tiles |
+| `c7a75a3` | French locale across the whole platform |
+| `90e8d45` | Support role, and notifications fully in the reader's language |
+| `b19bb32` | Phone fixes found by the full route check, faster first text, and the final documents |
+| `6247f74` | Headings for screen readers on the sign-in gate, receipts and the Phantom return page |
+
+The commit after these holds only documents and pictures.
 
 All changed files: `git diff --stat 03a8fbf..claude/master-overhaul`.
 
 ## 11. Remaining limits
 
+- One WebKit test passed only on its second try (section 7); cause not proven.
 - BUG-022's fix is proven by tests and a simulation, not in production. It is unknown whether idle Hyperdrive connections
   delay the database's sleep.
 - The hub's after-launch mode was tested with simulated answers only.

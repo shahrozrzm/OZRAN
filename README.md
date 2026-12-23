@@ -72,6 +72,10 @@ docs/                      architecture, deployment, security, feature report, c
 
 ## Documentation
 
+- [docs/MASTER_STATUS.md](docs/MASTER_STATUS.md): current state and next actions. Start here.
+- [docs/MASTER_REPORT.md](docs/MASTER_REPORT.md): final engineering report, feature decisions, priorities.
+- [docs/OZRAN_TOKEN_HUB.md](docs/OZRAN_TOKEN_HUB.md): the official token page.
+- [docs/ROUTE_VERIFICATION.md](docs/ROUTE_VERIFICATION.md): every page and its check.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module map, data model and decisions (ADRs).
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): production setup and operations.
 - [docs/LAUNCH.fa.md](docs/LAUNCH.fa.md): launch checklist (Persian).

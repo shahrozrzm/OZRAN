@@ -12,6 +12,11 @@ The official page of $OZRN. Route: `/ozran` (the old `/ozrn` redirects permanent
 $OZRN has no Mainnet token. The page is in its pre-launch mode: it shows no price, volume, holders or address, and Buy and
 Sell are locked.
 
+![The hub before launch, desktop](images/token-hub/desktop-en.jpg)
+
+More pictures: [desktop, trading](images/token-hub/desktop-en-trade.jpg), [phone, Persian](images/token-hub/phone-fa.jpg),
+[phone, trading](images/token-hub/phone-fa-trade.jpg).
+
 ## 1. Two modes
 
 `NEXT_PUBLIC_OZRN_MINT` decides the mode when the site is built.
@@ -94,7 +99,7 @@ An admin cannot edit the mint, the checks, tokenomics, the official accounts, or
 | 3 | Logo and brand | Pass: the shared `LogoMark` |
 | 4 | In the navigation | Pass: e2e "every menu leads to the hub" |
 | 5 | Independent of Trade | Pass: own route, components and API |
-| 6 | Sections work | Pass before launch. After launch: tested with simulated provider answers only, because no token exists |
+| 6 | Sections work | Pass before launch. After launch: checked by hand-run script with simulated answers (all checks passed, not authorized, route unknown, every provider down; desktop and phone), because no token exists |
 | 7 | No invented statistics | Pass: e2e, no figure and no market request before launch |
 | 8 | No unverified address shown as official | Pass: e2e |
 | 9 | Buy and Sell locked | Pass: e2e, and unit tests for each check |
