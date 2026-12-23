@@ -3,6 +3,7 @@ export const PERMISSIONS = [
   "admin.access",
   "admin.users.view",
   "admin.users.manage",
+  "admin.support.manage",
   "admin.roles.manage",
   "admin.projects.view",
   "admin.projects.moderate",
@@ -23,6 +24,11 @@ export const DEFAULT_ROLES: Record<string, { description: string; permissions: P
   Moderator: {
     description: "Reviews projects, answers support tickets and restricts abusive accounts",
     permissions: ["admin.access", "admin.users.view", "admin.users.manage", "admin.projects.view", "admin.projects.moderate", "admin.audit.view"],
+  },
+  // Answers tickets and sees the account a ticket belongs to; changes nothing else.
+  Support: {
+    description: "Answers support tickets",
+    permissions: ["admin.access", "admin.users.view", "admin.support.manage"],
   },
   Finance: {
     description: "Fees and financial reports",

@@ -46,7 +46,7 @@ function PermissionGrid({ all, value, onChange, disabled }: { all: string[]; val
 }
 
 /** Translated descriptions of the ready-made roles; custom roles show what their creator wrote. */
-const PRESET_KEYS: Record<string, string> = { "Super Admin": "superAdmin", Moderator: "moderator", Finance: "finance" };
+const PRESET_KEYS: Record<string, string> = { "Super Admin": "superAdmin", Moderator: "moderator", Support: "support", Finance: "finance" };
 
 function RoleCard({ role, all, preset, canManage, onDone }: { role: Role; all: string[]; preset?: string[]; canManage: boolean; onDone: () => void }) {
   const t = useTranslations("admin");

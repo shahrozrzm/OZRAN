@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { botError } from "@/lib/notification-text";
 import { runsElsewhere } from "@/lib/copy-trade/vault-owner";
 import { PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import { NATIVE_MINT, TOKEN_PROGRAM_ID, createCloseAccountInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
@@ -59,6 +60,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
   const t = useTranslations("copyTrade.vault");
   const ta = useTranslations("copyTrade.auto");
   const tcm = useTranslations("common");
+  const tr = useTranslations();
   const tsk = useTranslations("copyTrade.bot.skip");
   const locale = useLocale();
   const wallet = useWallet();
@@ -255,7 +257,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
             {vault.paused && <><dt className="text-fg-muted">{t("state")}</dt><dd className="text-end">{t("paused")}</dd></>}
             {auto && <><dt className="text-fg-muted">{ta("lastRun")}</dt><dd className="text-end">{auto.lastRunAt ? new Date(auto.lastRunAt).toLocaleString(locale) : "—"}</dd></>}
           </dl>
-          {auto?.lastError && <Notice tone="negative">{auto.lastError}</Notice>}
+          {auto?.lastError && <Notice tone="negative">{botError(tr, auto.lastError)}</Notice>}
 
           <div className="flex flex-wrap items-end gap-2">
             <Field label={ta("amount")} className="w-32"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>

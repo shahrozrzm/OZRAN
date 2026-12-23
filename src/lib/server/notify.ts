@@ -2,6 +2,10 @@ import "server-only";
 import { db } from "./db";
 import { serverEnv } from "@/lib/env";
 import { pushToUser } from "./web-push";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import { notificationText, notificationVars } from "@/lib/notification-text";
 import type { NotificationType, Prisma } from "@/generated/prisma/client";
 
 /**
@@ -41,24 +45,29 @@ export async function notify(
   // `always`: safety notices the user must see whatever their preferences (e.g. their copy bot was stopped).
   if (!opts.always && settings && prefKey && settings[prefKey] === false) return null;
   const created = await db.notification.create({ data: { userId, type, title: n.title, body: n.body, href: n.href, data: n.data } });
-  if (settings?.emailNotifications) void sendEmail(userId, type).catch((e) => console.error("[notify] email failed", e));
+  if (settings?.emailNotifications) void sendEmail(userId, settings.locale, n).catch((e) => console.error("[notify] email failed", e));
   await pushToUser(userId); // bounded and never throws; the in-app notification above is the record
   return created;
 }
 
-async function sendEmail(userId: string, type: NotificationType) {
+/** The notification itself, in the language chosen in the user's settings. */
+async function sendEmail(userId: string, settingsLocale: string, n: { title: string; body: string; href?: string; data?: Prisma.InputJsonValue }) {
   const env = serverEnv();
   if (!env.resendApiKey || !env.emailFrom) return; // email not configured
   const user = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
   if (!user?.email) return;
+  const locale = hasLocale(routing.locales, settingsLocale) ? settingsLocale : routing.defaultLocale;
+  const t = await getTranslations({ locale });
+  const vars = notificationVars(t, n.data as Record<string, unknown> | undefined);
+  const path = n.href?.startsWith("/") && !n.href.startsWith("//") ? n.href : "/app/notifications";
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.resendApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: env.emailFrom,
       to: user.email,
-      subject: `OZRAN — ${type.replaceAll("_", " ").toLowerCase()}`,
-      text: `You have a new ${type.replaceAll("_", " ").toLowerCase()} notification. Open ${env.appUrl}/app/notifications to view it.`,
+      subject: `OZRAN — ${notificationText(t, n.title, vars)}`,
+      text: `${notificationText(t, n.body, vars)}\n\n${t("notifications.emailMore")} ${env.appUrl}${locale === routing.defaultLocale ? "" : `/${locale}`}${path}`,
     }),
   });
 }

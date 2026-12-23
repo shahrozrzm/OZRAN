@@ -5,7 +5,8 @@ import { requireUser } from "@/lib/server/session";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
-import { PRIORITIES, STAFF_ACT, STAFF_VIEW, STATUSES, assertNoSecret, bodySchema } from "@/lib/support/tickets";
+import { needsFreshSignIn } from "@/lib/auth/permissions";
+import { PRIORITIES, STAFF_VIEW, STATUSES, assertNoSecret, bodySchema, canActOnTickets } from "@/lib/support/tickets";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -25,12 +26,18 @@ export const GET = route<Ctx>(async (_req, { params }) => {
   return ok(serialize({ ticket: t, messages, owner, staff }));
 });
 
-/** Reply. Staff replies need admin.users.manage; `internal` notes are staff-only. */
+/** Staff actions need the permission and, like every admin change, a recent sign-in: replies speak for OZRAN. */
+function assertStaffCanAct(permissions: readonly string[], signedInAt: Date) {
+  if (!canActOnTickets(permissions)) throw Errors.forbidden();
+  if (needsFreshSignIn("admin.support.manage", signedInAt)) throw Errors.signInAgain();
+}
+
+/** Reply. Staff replies need admin.support.manage or admin.users.manage; `internal` notes are staff-only. */
 export const POST = route<Ctx>(async (req, { params }) => {
-  const { user, t, permissions } = await load({ id: (await params).id }, STAFF_VIEW);
+  const { user, t, permissions, session } = await load({ id: (await params).id }, STAFF_VIEW);
   const isOwner = t.userId === user.id;
   const asStaff = !isOwner;
-  if (asStaff && !permissions.includes(STAFF_ACT)) throw Errors.forbidden();
+  if (asStaff) assertStaffCanAct(permissions, session.createdAt);
   await enforceRateLimit(`support-msg:${user.id}`, 30, 3_600_000);
   const b = await parseJson(req, z.object({ body: bodySchema, internal: z.boolean().default(false) }));
   if (b.internal && !asStaff) throw Errors.forbidden();
@@ -43,18 +50,18 @@ export const POST = route<Ctx>(async (req, { params }) => {
   ]);
   if (asStaff) {
     await audit({ action: b.internal ? "support.note.added" : "support.reply.sent", category: "admin", actorId: user.id, targetType: "SupportTicket", targetId: t.id });
-    if (!b.internal) await notify(t.userId, "ACCOUNT_UPDATE", { title: `Support replied to ticket #${t.number}`, body: t.subject, href: `/app/support?ticket=${t.id}` }, { always: true }).catch(() => null);
+    if (!b.internal) await notify(t.userId, "ACCOUNT_UPDATE", { title: "notifications.supportReply.title", body: "notifications.supportReply.body", data: { number: t.number, subject: t.subject }, href: `/app/support?ticket=${t.id}` }, { always: true }).catch(() => null);
   }
   return ok({ sent: true });
 });
 
 /** Status and priority. Owners may only close (or reopen a resolved ticket); staff may set anything. */
 export const PATCH = route<Ctx>(async (req, { params }) => {
-  const { user, t, permissions } = await load({ id: (await params).id }, STAFF_VIEW);
+  const { user, t, permissions, session } = await load({ id: (await params).id }, STAFF_VIEW);
   const b = await parseJson(req, z.object({ status: z.enum(STATUSES).optional(), priority: z.enum(PRIORITIES).optional() }));
   const isOwner = t.userId === user.id;
-  if (!isOwner && !permissions.includes(STAFF_ACT)) throw Errors.forbidden();
-  if (isOwner && !permissions.includes(STAFF_ACT)) {
+  if (!isOwner) assertStaffCanAct(permissions, session.createdAt);
+  if (isOwner && !canActOnTickets(permissions)) {
     if (b.priority || !b.status || !(b.status === "closed" || (b.status === "open" && t.status === "resolved"))) throw Errors.forbidden("You can close the ticket, or reopen a resolved one.");
   }
   const row = await db.supportTicket.update({ where: { id: t.id }, data: { ...(b.status ? { status: b.status } : {}), ...(b.priority ? { priority: b.priority } : {}) } });

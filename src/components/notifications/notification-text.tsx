@@ -1,6 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { shortAddress } from "@/lib/utils";
+import { notificationText, notificationVars } from "@/lib/notification-text";
 
 export type NotificationRow = {
   id: string;
@@ -16,10 +16,8 @@ export type NotificationRow = {
 /** Titles/bodies are message keys (e.g. "notifications.tokenCreated.title") rendered in the reader's language. */
 export function NotificationText({ n }: { n: NotificationRow }) {
   const t = useTranslations();
-  const vars = Object.fromEntries(
-    Object.entries(n.data ?? {}).map(([k, v]) => [k, typeof v === "string" && v.length > 32 && k.toLowerCase().includes("address") ? shortAddress(v) : String(v ?? "")]),
-  );
-  const tr = (key: string) => (key.startsWith("notifications.") && t.has(key) ? t(key, vars) : key);
+  const vars = notificationVars(t, n.data);
+  const tr = (key: string) => notificationText(t, key, vars);
   return (
     <>
       <span className="block text-sm font-medium text-fg">{tr(n.title)}</span>

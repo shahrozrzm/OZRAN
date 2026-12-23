@@ -396,7 +396,21 @@
       "title": "Stop-loss : vendu",
       "body": "Le bot a vendu {tokenAddress} pour environ {value} SOL ({pct} %) pour un coût de {cost} SOL."
     },
-    "bellLabel": "Notifications{n, plural, =0 {} other {, {count} non lues}}"
+    "bellLabel": "Notifications{n, plural, =0 {} other {, {count} non lues}}",
+    "kinds": {
+      "swap": "d’échange",
+      "token_create": "de création de jeton"
+    },
+    "states": {
+      "active": "actif",
+      "restricted": "restreint",
+      "suspended": "suspendu"
+    },
+    "supportReply": {
+      "title": "L’assistance a répondu au ticket n° {number}",
+      "body": "{subject}"
+    },
+    "emailMore": "Ouvrir sur OZRAN :"
   },
   "search": {
     "scanAsToken": "Analyser comme adresse de jeton",
@@ -2495,7 +2509,8 @@
       "preset": {
         "superAdmin": "Contrôle total de la plateforme. A toujours toutes les permissions.",
         "moderator": "Examine les projets, répond aux tickets et restreint ou suspend les comptes abusifs. Aucun accès aux frais, paramètres ou rôles, et ne peut pas restreindre d’autres administrateurs.",
-        "finance": "Frais, dépenses et rapports financiers. Aucun accès aux utilisateurs, projets ou rôles."
+        "finance": "Frais, dépenses et rapports financiers. Aucun accès aux utilisateurs, projets ou rôles.",
+        "support": "Consulte les comptes et répond aux tickets. Ne peut ni restreindre des comptes, ni examiner des projets, ni ouvrir les frais, paramètres ou rôles."
       },
       "offPreset": "Les permissions de ce rôle diffèrent du modèle prêt à l’emploi.",
       "usePreset": "Utiliser le modèle"
@@ -2512,7 +2527,8 @@
       "admin_fees_manage": "Modifier les frais",
       "admin_reports_view": "Voir et exporter les rapports",
       "admin_settings_manage": "Gérer les paramètres de la plateforme et les coffres administratifs",
-      "admin_audit_view": "Voir et exporter le journal d’audit"
+      "admin_audit_view": "Voir et exporter le journal d’audit",
+      "admin_support_manage": "Répondre aux tickets"
     },
     "fees": {
       "note": "Les frais ne sont prélevés que dans les parcours qui les prévoient et sont toujours calculés sur le serveur. Des frais sans trésorerie, ou désactivés, valent zéro.",
@@ -3810,6 +3826,18 @@
       "autoSellRow": "Take-profit / stop-loss",
       "release": "Arrêter la gestion",
       "releaseConfirm": "Le bot ne vendra plus ce jeton. Les jetons restent dans votre coffre. Continuer ?"
+    },
+    "stop": {
+      "stopped": "Arrêté : {reason}",
+      "expired": "Expiré : réactivez-le pour continuer",
+      "vaultUnavailable": "le programme du coffre n’est pas disponible ici",
+      "vaultChanged": "le coffre a changé",
+      "rolesChanged": "les rôles du portefeuille ont changé",
+      "feeMissing": "les frais OZRAN ne sont pas encore configurés sur ce réseau",
+      "termsUpdated": "réactivez l’automatisation pour accepter les conditions mises à jour",
+      "feeAbove": "les frais OZRAN ({fee} %) dépassent ce que vous avez accepté ; réactivez l’automatisation pour les accepter",
+      "failures": "{n} opérations échouées de suite",
+      "dailyLoss": "limite de perte quotidienne atteinte ({pct} % en 24 h)"
     }
   },
   "alerts": {

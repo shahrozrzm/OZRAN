@@ -12,7 +12,7 @@ import { Pager, type AdminTabProps } from "./shared";
 
 const STATUSES = ["open", "waiting_user", "resolved", "closed"] as const;
 
-/** Staff support queue. Reading needs admin.users.view; replying and changing status need admin.users.manage. */
+/** Staff support queue. Reading needs admin.users.view; replying and changing status need admin.support.manage (or admin.users.manage). */
 export function AdminSupport({ permissions }: AdminTabProps) {
   const t = useTranslations("support");
   const sp = useSearchParams();
@@ -22,7 +22,7 @@ export function AdminSupport({ permissions }: AdminTabProps) {
   const [page, setPage] = useState(1);
   const { data, error, refresh } = useApi<{ items: { id: string; number: number; subject: string; category: string; status: string; priority: string; lastMessageAt: string }[]; total: number; page: number; pageSize: number; counts: Record<string, number> }>(ticket ? null : `/api/admin/support?status=${status}&page=${page}`);
 
-  if (ticket) return <TicketThread id={ticket} canAct={permissions.includes("admin.users.manage")} onBack={() => router.push("/app/admin?tab=support")} />;
+  if (ticket) return <TicketThread id={ticket} canAct={permissions.includes("admin.support.manage") || permissions.includes("admin.users.manage")} onBack={() => router.push("/app/admin?tab=support")} />;
   return (
     <div className="grid gap-4" data-testid="admin-support">
       <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-border p-1">

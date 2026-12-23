@@ -396,7 +396,21 @@
       "title": "Stop-loss: vendido",
       "body": "El bot vendió {tokenAddress} por unos {value} SOL ({pct}%) frente a un coste de {cost} SOL."
     },
-    "bellLabel": "Notificaciones{n, plural, =0 {} other {, {count} sin leer}}"
+    "bellLabel": "Notificaciones{n, plural, =0 {} other {, {count} sin leer}}",
+    "kinds": {
+      "swap": "intercambio",
+      "token_create": "creación de token"
+    },
+    "states": {
+      "active": "activa",
+      "restricted": "restringida",
+      "suspended": "suspendida"
+    },
+    "supportReply": {
+      "title": "Soporte respondió al ticket #{number}",
+      "body": "{subject}"
+    },
+    "emailMore": "Ábrelo en OZRAN:"
   },
   "search": {
     "scanAsToken": "Escanear como mint de token",
@@ -2495,7 +2509,8 @@
       "preset": {
         "superAdmin": "Control total de la plataforma. Siempre tiene todos los permisos.",
         "moderator": "Revisa proyectos, responde tickets de soporte y restringe o suspende cuentas abusivas. Sin acceso a comisiones, ajustes ni roles, y no puede restringir a otros administradores.",
-        "finance": "Comisiones, gastos e informes financieros. Sin acceso a usuarios, proyectos ni roles."
+        "finance": "Comisiones, gastos e informes financieros. Sin acceso a usuarios, proyectos ni roles.",
+        "support": "Consulta cuentas y responde tickets de soporte. No puede restringir cuentas, revisar proyectos ni abrir comisiones, ajustes o roles."
       },
       "offPreset": "Los permisos de este rol difieren del predefinido.",
       "usePreset": "Usar predefinido"
@@ -2512,7 +2527,8 @@
       "admin_fees_manage": "Cambiar comisiones",
       "admin_reports_view": "Ver y exportar informes",
       "admin_settings_manage": "Gestionar ajustes de la plataforma y bóvedas administrativas",
-      "admin_audit_view": "Ver y exportar el registro de auditoría"
+      "admin_audit_view": "Ver y exportar el registro de auditoría",
+      "admin_support_manage": "Responder tickets de soporte"
     },
     "fees": {
       "note": "Las comisiones solo se cobran en los flujos que las implementan y siempre se calculan en el servidor. Una comisión sin tesorería, o desactivada, es cero.",
@@ -3810,6 +3826,18 @@
       "autoSellRow": "Take-profit / stop-loss",
       "release": "Dejar de gestionar",
       "releaseConfirm": "El bot ya no venderá este token. Los tokens se quedan en tu bóveda. ¿Continuar?"
+    },
+    "stop": {
+      "stopped": "Detenido: {reason}",
+      "expired": "Venció: actívalo de nuevo para continuar",
+      "vaultUnavailable": "el programa de la bóveda no está disponible aquí",
+      "vaultChanged": "la bóveda cambió",
+      "rolesChanged": "los roles de la billetera cambiaron",
+      "feeMissing": "la comisión de OZRAN aún no está configurada en esta red",
+      "termsUpdated": "activa la automatización de nuevo para aceptar los términos actualizados",
+      "feeAbove": "la comisión de OZRAN ({fee}%) supera la que aceptaste; activa la automatización de nuevo para aceptarla",
+      "failures": "{n} operaciones fallidas seguidas",
+      "dailyLoss": "se alcanzó el límite de pérdida diaria ({pct}% en 24 h)"
     }
   },
   "alerts": {

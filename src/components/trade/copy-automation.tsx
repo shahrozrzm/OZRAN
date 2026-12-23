@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { botError } from "@/lib/notification-text";
 import { PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
@@ -43,6 +44,7 @@ const STATUS_TONE: Record<Exec["status"], "positive" | "negative" | "neutral" | 
 export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const t = useTranslations("copyTrade.auto");
   const tcm = useTranslations("common");
+  const tr = useTranslations();
   const tsk = useTranslations("copyTrade.bot.skip");
   const locale = useLocale();
   const wallet = useWallet();
@@ -143,7 +145,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
               <dt className="text-fg-muted">{t("lastRun")}</dt><dd className="text-end">{auto.lastRunAt ? new Date(auto.lastRunAt).toLocaleString(locale) : "—"}</dd>
               {auto.enabled && auto.expiresAt && <><dt className="text-fg-muted">{t("until")}</dt><dd className="text-end">{new Date(auto.expiresAt).toLocaleString(locale)}</dd></>}</>}
           </dl>
-          {auto?.lastError && <Notice tone="negative">{auto.lastError}</Notice>}
+          {auto?.lastError && <Notice tone="negative">{botError(tr, auto.lastError)}</Notice>}
 
           <div className="flex flex-wrap items-end gap-2">
             <Field label={t("amount")} className="w-32"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>

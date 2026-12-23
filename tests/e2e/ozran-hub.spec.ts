@@ -72,7 +72,7 @@ async function makeEditor(page: Page, address: string, perms: string[]) {
 }
 
 test("announcements and extra links: admin only, public after publishing, audited", async ({ page, context, baseURL }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(200_000);
   const headers = { Origin: baseURL! };
   const { address } = await signIn(page.request, context, baseURL!);
   expect((await page.request.get("/api/admin/announcements")).status()).toBe(403);
@@ -97,8 +97,11 @@ test("announcements and extra links: admin only, public after publishing, audite
     // A question for the FAQ page appears there and not among the news.
     const question = `${title} question?`;
     expect((await page.request.post("/api/admin/announcements", { headers, data: { topic: "faq", category: "community", title: question, body: "An answer.", state: "published" } })).status()).toBe(201);
-    await page.goto("/faq");
-    await expect(page.getByTestId("more-questions")).toContainText(question);
+    // The public list is shared for a minute, so another visit just before this one can delay the new row by that long.
+    await expect(async () => {
+      await page.goto("/faq");
+      await expect(page.getByTestId("more-questions")).toContainText(question, { timeout: 5_000 });
+    }).toPass({ timeout: 75_000, intervals: [1000, 5000] });
     // Changes need a recent sign-in; reading does not.
     await sql(`UPDATE "Session" SET "createdAt" = now() - interval '13 hours' WHERE "userId" = $1`, [userId]);
     const stale = await page.request.put("/api/admin/community-links", { headers, data: {} });

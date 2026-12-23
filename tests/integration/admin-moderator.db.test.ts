@@ -11,7 +11,7 @@ const fromEnvFile = existsSync(".env") ? /^DATABASE_URL="?([^"\n]+)"?/m.exec(rea
 const url = process.env.DATABASE_URL ?? fromEnvFile;
 if (url) process.env.DATABASE_URL = url;
 
-const who = vi.hoisted(() => ({ ctx: null as null | { user: { id: string; adminRoleId: string | null; adminRole: { name: string } | null }; permissions: string[] } }));
+const who = vi.hoisted(() => ({ ctx: null as null | { user: { id: string; adminRoleId: string | null; adminRole: { name: string } | null }; permissions: string[]; session?: { createdAt: Date } } }));
 vi.mock("@/lib/server/session", async (orig) => {
   const actual = await orig<typeof import("@/lib/server/session")>();
   const requireUser = vi.fn(async () => { if (!who.ctx) throw new Error("no session"); return who.ctx; });
@@ -50,8 +50,8 @@ describe.skipIf(!url)("ready-made Moderator role (real database)", async () => {
     await db.adminRole.deleteMany({ where: { id: { in: [modRole.id, otherAdminRole.id] } } });
   });
 
-  const asModerator = () => { who.ctx = { user: { id: moderator.id, adminRoleId: modRole.id, adminRole: { name: modRole.name } }, permissions: [...preset] }; };
-  const asMember = () => { who.ctx = { user: { id: member.id, adminRoleId: null, adminRole: null }, permissions: [] }; };
+  const asModerator = () => { who.ctx = { user: { id: moderator.id, adminRoleId: modRole.id, adminRole: { name: modRole.name } }, permissions: [...preset], session: { createdAt: new Date() } }; };
+  const asMember = () => { who.ctx = { user: { id: member.id, adminRoleId: null, adminRole: null }, permissions: [], session: { createdAt: new Date() } }; };
   const req = (path: string, method: string, body: object) => new NextRequest(`http://localhost${path}`, { method, body: JSON.stringify(body), headers: { "content-type": "application/json" } });
   const patchUser = (id: string, body: object) => users.PATCH(req(`/api/admin/users/${id}`, "PATCH", body), { params: Promise.resolve({ id }) });
 
@@ -97,6 +97,28 @@ describe.skipIf(!url)("ready-made Moderator role (real database)", async () => {
     asMember();
     const own = await tickets.PATCH(req(`/api/support/tickets/${t.id}`, "PATCH", { priority: "urgent" }), { params: Promise.resolve({ id: t.id }) });
     expect(own.status).toBe(403);
+  });
+
+  it("a Support role answers tickets but cannot touch accounts or projects, and needs a recent sign-in to act", async () => {
+    const support = DEFAULT_ROLES.Support.permissions;
+    expect(support).toEqual(["admin.access", "admin.users.view", "admin.support.manage"]);
+    const as = (permissions: string[], signedInAt = new Date()) => { who.ctx = { user: { id: moderator.id, adminRoleId: modRole.id, adminRole: { name: "Support" } }, permissions, session: { createdAt: signedInAt } }; };
+    const t = await db.supportTicket.create({ data: { userId: member.id, subject: "Lost access", category: "account" } });
+    const reply = () => tickets.POST(req(`/api/support/tickets/${t.id}`, "POST", { body: "Please try again now." }), { params: Promise.resolve({ id: t.id }) });
+    as(support);
+    expect((await reply()).status).toBe(200);
+    expect((await tickets.PATCH(req(`/api/support/tickets/${t.id}`, "PATCH", { priority: "high" }), { params: Promise.resolve({ id: t.id }) })).status).toBe(200);
+    expect((await patchUser(member.id, { status: "SUSPENDED", reason: "x" })).status).toBe(403);
+    expect((await db.user.findUniqueOrThrow({ where: { id: member.id } })).status).toBe("ACTIVE");
+    // Reading only: no replies in OZRAN's name.
+    as(["admin.access", "admin.users.view"]);
+    expect((await reply()).status).toBe(403);
+    // A 30-day session left open somewhere cannot answer as OZRAN.
+    as(support, new Date(Date.now() - 13 * 3600_000));
+    const old = await reply();
+    expect(old.status).toBe(403);
+    expect(((await old.json()) as { error: { code: string } }).error.code).toBe("SIGN_IN_AGAIN");
+    expect(await db.supportMessage.count({ where: { ticketId: t.id } })).toBe(1);
   });
 
   it("an existing role keeps its saved permissions; only an explicit, audited update applies the preset", async () => {

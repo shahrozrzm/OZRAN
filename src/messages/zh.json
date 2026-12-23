@@ -396,7 +396,21 @@
       "title": "止损：已卖出",
       "body": "机器人以约 {value} SOL（{pct}%）卖出了 {tokenAddress}，成本为 {cost} SOL。"
     },
-    "bellLabel": "通知{n, plural, =0 {} other {，{count} 条未读}}"
+    "bellLabel": "通知{n, plural, =0 {} other {，{count} 条未读}}",
+    "kinds": {
+      "swap": "兑换",
+      "token_create": "代币创建"
+    },
+    "states": {
+      "active": "正常",
+      "restricted": "受限",
+      "suspended": "已停用"
+    },
+    "supportReply": {
+      "title": "支持团队回复了工单 #{number}",
+      "body": "{subject}"
+    },
+    "emailMore": "在 OZRAN 中打开："
   },
   "search": {
     "scanAsToken": "作为代币铸造地址扫描",
@@ -2495,7 +2509,8 @@
       "preset": {
         "superAdmin": "完全控制平台，始终拥有全部权限。",
         "moderator": "审核项目、回复支持工单、限制或停用违规账户。无权访问费用、设置或角色，也不能限制其他管理员。",
-        "finance": "费用、支出和财务报告。无权访问用户、项目或角色。"
+        "finance": "费用、支出和财务报告。无权访问用户、项目或角色。",
+        "support": "查看账户并回复支持工单。不能限制账户、审核项目，也不能访问费用、设置或角色。"
       },
       "offPreset": "此角色的权限与预设不同。",
       "usePreset": "使用预设"
@@ -2512,7 +2527,8 @@
       "admin_fees_manage": "修改费用",
       "admin_reports_view": "查看并导出报表",
       "admin_settings_manage": "管理平台设置和行政金库",
-      "admin_audit_view": "查看并导出审计日志"
+      "admin_audit_view": "查看并导出审计日志",
+      "admin_support_manage": "回复支持工单"
     },
     "fees": {
       "note": "费用仅在已实现收费的流程中收取，且始终在服务器端计算。未设置资金库或已停用的费用为零。",
@@ -3810,6 +3826,18 @@
       "autoSellRow": "止盈 / 止损",
       "release": "停止管理",
       "releaseConfirm": "机器人将不再卖出此代币。代币仍留在您的金库中。继续吗？"
+    },
+    "stop": {
+      "stopped": "已停止：{reason}",
+      "expired": "已到期：如需继续，请重新开启",
+      "vaultUnavailable": "金库程序在此处不可用",
+      "vaultChanged": "金库已被更改",
+      "rolesChanged": "钱包的角色已更改",
+      "feeMissing": "此网络尚未设置 OZRAN 费用",
+      "termsUpdated": "请重新开启自动化以接受更新后的条款",
+      "feeAbove": "OZRAN 费用（{fee}%）高于你接受的水平；请重新开启自动化以接受",
+      "failures": "连续 {n} 笔交易失败",
+      "dailyLoss": "达到每日亏损上限（24 小时内 {pct}%）"
     }
   },
   "alerts": {

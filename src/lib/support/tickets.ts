@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { Errors } from "@/lib/server/api";
+import type { Permission } from "@/lib/auth/permissions";
 import { looksLikeSecret } from "./secrets";
 
 export const CATEGORIES = ["account", "wallet", "trading", "token", "launchpad", "copy", "fees", "security", "other"] as const;
@@ -16,4 +17,6 @@ export function assertNoSecret(...texts: string[]) {
 }
 
 export const STAFF_VIEW = "admin.users.view" as const;
-export const STAFF_ACT = "admin.users.manage" as const;
+/** Either permission lets staff reply and change a ticket. */
+const STAFF_ACT: readonly Permission[] = ["admin.support.manage", "admin.users.manage"];
+export const canActOnTickets = (permissions: readonly string[]) => STAFF_ACT.some((p) => permissions.includes(p));
