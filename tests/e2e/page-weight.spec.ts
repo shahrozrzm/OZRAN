@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installFakePhantom } from "./helpers";
 
+// The development server neither minifies nor preloads, so sizes and preloading say nothing there (WebKit in CI uses it).
+const DEV = !process.env.E2E_BASE_URL && !/start/.test(process.env.E2E_SERVER_COMMAND ?? "npm run dev");
+
 /** All script text a page downloads until the network is quiet, and whether it asked for a session. */
 async function visit(page: Page, path: string) {
   const bodies: Promise<string>[] = [];
@@ -13,6 +16,7 @@ async function visit(page: Page, path: string) {
 }
 
 test.describe("page weight", () => {
+  test.skip(DEV, "needs a production build");
   // Uncompressed, with everything the page preloads for its menu links. The limit is about 15% above the measured size
   // (docs/PERFORMANCE_REPORT.md). A page over it has usually gained an import that pulls in a large library: load that
   // part with next/dynamic instead of raising the number.
@@ -35,6 +39,7 @@ test.describe("page weight", () => {
 });
 
 test("a list of tokens asks the server for a token page only when the visitor points at it", async ({ page }) => {
+  test.skip(DEV, "needs a production build");
   const asked: string[] = [];
   page.on("request", (r) => { const u = new URL(r.url()); if (u.searchParams.has("_rsc") && /\/app\/market\/./.test(u.pathname)) asked.push(u.pathname); });
   await page.route("**/api/market/tokens**", (r) => r.fulfill({ json: { ok: true, data: { items: ["aaa", "bbb"].map((id, i) => ({

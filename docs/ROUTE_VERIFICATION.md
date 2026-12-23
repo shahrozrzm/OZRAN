@@ -4,11 +4,11 @@ Date: 2026-12-23. Branch `claude/master-overhaul`, local production build, local
 
 ## Result
 
-- 101 routes, 312 page loads, in four settings: desktop, phone and tablet; English, Persian and French; signed in and
+- 101 routes, 314 page loads, in four settings: desktop, phone and tablet; English, Persian and French; signed in and
   signed out.
 - No script error, no sideways scroll, no wrong status, no missing translation on any page.
-- This is the last run, after section 13 of `MASTER_REPORT.md`. Earlier runs covered 93 routes, with the same result.
-- 516 internal links followed; all lead to a page. The Google sign-in link leads to a "not configured" message here, because
+- This is the last run, after section 14 of `MASTER_REPORT.md`. Earlier runs covered 93 routes, with the same result.
+- 517 internal links followed; all lead to a page. The Google sign-in link leads to a "not configured" message here, because
   this test machine has no Google keys.
 - Sideways scroll was also checked at 360 px in French, Russian and Spanish: 180 loads. The one page that failed, sign-in,
   is fixed and has a test.

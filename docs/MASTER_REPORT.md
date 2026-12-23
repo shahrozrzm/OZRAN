@@ -374,9 +374,11 @@ size.
 |---|---|
 | TypeScript, ESLint, translations, production build | No errors |
 | Unit and integration tests | 862 passed, 1 skipped |
-| End-to-end, Chromium, desktop and phone | @@E2E@@ |
+| End-to-end, Chromium, desktop and phone | 355 passed, 0 failed |
 | Firefox and WebKit in CI | @@CI@@ |
-| Cloudflare build | @@CF@@ |
+| Route check | 314 loads, 517 links; no script error, no sideways scroll. The Google sign-in link cannot be followed on this machine (no Google keys) |
+| 360 px width, 17 pages in 7 languages | 119 loads, nothing wider than the screen |
+| Cloudflare build | 34,058 KiB, 7,242 KiB compressed (before: 34,372 and 7,306). In the local Cloudflare runtime 17 tests passed: page weight, wallet connection, administrator pages, hiding a launch |
 
 The first full run had two failures. Both were in the tests: made-up market data without the list of time frames, which the
 server always sends, and the limit of 20 sign-ins a minute, reached because the whole suite signs in from one address
