@@ -42,7 +42,6 @@ export const CPMM: Record<CpmmNetwork, { programId: PublicKey; createPoolFeeAcco
 };
 /** @deprecated use CPMM.devnet */
 export const CPMM_DEVNET = CPMM.devnet;
-const netOf = (programId: PublicKey): CpmmNetwork => (programId.equals(CPMM.mainnet.programId) ? "mainnet" : "devnet");
 
 const FEE_DENOMINATOR = 1_000_000n;
 const DISC = {
@@ -345,5 +344,3 @@ export function buildBurnLpIxs(args: { owner: PublicKey; pool: CpmmPool; amount:
   const lpAta = getAssociatedTokenAddressSync(args.pool.lpMint, args.owner, false, TOKEN_PROGRAM_ID);
   return [createBurnCheckedInstruction(lpAta, args.pool.lpMint, args.owner, args.amount, args.pool.lpDecimals, [], TOKEN_PROGRAM_ID)];
 }
-
-export { netOf as cpmmNetworkOf };

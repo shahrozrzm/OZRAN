@@ -6,7 +6,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from "moti
 import { ArrowUpRight, Rocket, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { WalletButton } from "@/components/shell/wallet-button";
+import { LazyWalletButton } from "@/components/shell/lazy-wallet";
 import { useApi } from "@/lib/client/use-fetch";
 import { TokenIcon } from "@/components/market/token-icon";
 import { ChangePill, Skeleton } from "@/components/ui/misc";
@@ -151,7 +151,7 @@ export function Hero() {
           <div className="ph-in mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "300ms" }}>
             <Button size="lg" variant="primary" asChild><Link href="/app">{t("explore")} <ArrowUpRight className="rtl:-scale-x-100" /></Link></Button>
             <Button size="lg" variant="metal" asChild><Link href="/app/create"><Rocket /> {t("launchToken")}</Link></Button>
-            <span className="inline-flex"><WalletButton variant="outline" className="h-12 rounded-xl px-5 text-[15px]" /></span>
+            <span className="inline-flex"><LazyWalletButton variant="outline" className="h-12 rounded-xl px-5 text-[15px]" /></span>
           </div>
           <p className="ph-in mt-8 flex items-center gap-2 text-sm text-fg-subtle" style={{ animationDelay: "400ms" }}>
             <Wallet className="size-4" /> {t("philosophy")}

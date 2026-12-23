@@ -220,14 +220,14 @@ export function useWalletSignIn() {
   return { run, busy };
 }
 
-export function WalletButton({ className, fullWidth, variant = "metal" }: { className?: string; fullWidth?: boolean; variant?: "metal" | "secondary" | "outline" }) {
+export function WalletButton({ className, fullWidth, variant = "metal", defaultOpen = false }: { className?: string; fullWidth?: boolean; variant?: "metal" | "secondary" | "outline"; defaultOpen?: boolean }) {
   const t = useTranslations("wallet");
   const tn = useTranslations("nav");
   const { publicKey, disconnect, wallet, connected } = useWallet();
   const { connection } = useConnection();
   const { network } = useNetwork();
   const { user, logout } = useAuth();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [balance, setBalance] = useState<number | null>(null);
   const signIn = useWalletSignIn();
   const address = publicKey?.toBase58();

@@ -8,8 +8,6 @@
 export const PRESET_BPS = [1_000, 2_500, 5_000, 7_500, 10_000] as const;
 /** Lamports kept for network fees and rent when spending SOL (0.01 SOL, same as the existing "Max" button). */
 export const SOL_FEE_RESERVE = 10_000_000n;
-/** Base fee of one signature, in lamports (the priority fee is added separately when known). */
-export const BASE_SIGNATURE_FEE = 5_000n;
 
 /** What can actually be spent: the whole token balance, or SOL minus the reserve (never negative). */
 export function spendable(balance: bigint, isSol: boolean, reserve: bigint = SOL_FEE_RESERVE): bigint {

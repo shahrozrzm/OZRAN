@@ -6,10 +6,9 @@
  */
 import { useEffect, useId, useRef } from "react";
 import { useLocale } from "next-intl";
-import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useDeviceReducedMotion } from "@/lib/client/reduced-motion";
 import { cn, formatNumber } from "@/lib/utils";
-import { DURATION, EASE_OUT, RISE_PX } from "@/lib/motion";
 import { useMounted } from "@/lib/client/use-mounted";
 import { useNow } from "@/lib/client/use-now";
 
@@ -100,17 +99,6 @@ export function ProgressRing({ value, marker, size = 176, stroke = 12, children,
       {m !== null && <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="pointer-events-none absolute inset-0 rtl:-scale-x-100" aria-hidden><circle cx={mx} cy={my} r={stroke / 2 + 2} fill="var(--color-bg)" stroke="var(--color-warning)" strokeWidth={3} /></svg>}
       <div className="relative grid place-items-center text-center">{children}</div>
     </div>
-  );
-}
-
-/** Fades and lifts its children in when they scroll into view (once). */
-export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
-  return (
-    <motion.div ref={ref} data-no-reveal className={className} initial={{ opacity: 0, y: RISE_PX }} animate={seen ? { opacity: 1, y: 0 } : undefined} transition={{ duration: DURATION.slow, delay, ease: EASE_OUT }}>
-      {children}
-    </motion.div>
   );
 }
 

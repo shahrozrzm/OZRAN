@@ -1,4 +1,4 @@
-import { PublicKey } from "@solana/web3.js";
+import bs58 from "bs58";
 
 /**
  * The official $OZRN mint. Empty until the token is launched; set NEXT_PUBLIC_OZRN_MINT (at build time) to the address
@@ -6,14 +6,13 @@ import { PublicKey } from "@solana/web3.js";
  * on the hub also needs every check in OZRN_CHECKS.
  */
 function parseMint(v: string | undefined): string | null {
-  if (!v) return null;
-  try { return new PublicKey(v.trim()).toBase58(); } catch { return null; }
+  const mint = v?.trim();
+  if (!mint) return null;
+  // An address is 32 bytes. Decoded here rather than with web3.js, which would add 90 KB to the public token page.
+  try { return bs58.decode(mint).length === 32 ? mint : null; } catch { return null; }
 }
 export const OZRN_MINT = parseMint(process.env.NEXT_PUBLIC_OZRN_MINT);
 export const OZRN_SYMBOL = "OZRN";
-/** Supply of every token created on pump.fun, the planned launch venue. A plan, not an on-chain fact, until launch. */
-export const OZRN_SUPPLY = 1_000_000_000;
-export const pumpFunUrl = (mint: string) => `https://pump.fun/coin/${mint}`;
 
 /**
  * What must be true before the hub opens Buy and Sell, in the order shown on the page. The first three are decisions

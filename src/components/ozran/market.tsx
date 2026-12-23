@@ -1,13 +1,16 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useUsd } from "@/lib/client/use-usd";
 import { CandlestickChart, Droplets } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChangePill, EmptyState, ErrorState, Skeleton, Stat } from "@/components/ui/misc";
-import { PriceChart } from "@/components/market/price-chart";
 import { formatNumber, safeHref, shortAddress, timeAgo } from "@/lib/utils";
 import { solscanUrl } from "@/lib/solana/constants";
 import type { MarketPair, MarketToken, Timeframe } from "@/lib/market/types";
+
+// The chart library is large: it loads only when there is something to draw.
+const PriceChart = dynamic(() => import("@/components/market/price-chart").then((m) => m.PriceChart), { ssr: false, loading: () => <Skeleton className="h-[28rem]" /> });
 
 export type HubMarket = { token: MarketToken; pairs: MarketPair[]; pairsAvailable: boolean; timeframes: Timeframe[] };
 type Feed = { data: HubMarket | null; error: Error | null; loading: boolean; refresh: () => void };

@@ -51,9 +51,6 @@ export const rentExempt = (size: number) => BigInt((size + 128) * 6_960);
  * position and its token account (165 bytes). `firstBuy` null = not known yet, so only the fee is counted (U-1).
  */
 export const buyOverhead = (firstBuy: boolean | null) => 5_000n + (firstBuy ? rentExempt(POSITION_SIZE) + rentExempt(165) : 0n);
-/** Byte offsets for getProgramAccounts filters. */
-export const CURVE_OFFSET = { creator: 8, mint: 40, platformTreasury: 72 } as const;
-export const LOCK_OFFSET = { funder: 8, beneficiary: 40, mint: 72 } as const;
 
 export const BPS = 10_000n;
 export const MAX_FEE_BPS = 100;

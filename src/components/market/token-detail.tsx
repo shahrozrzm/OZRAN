@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useUsd } from "@/lib/client/use-usd";
 import { BadgeCheck, Star, ArrowLeftRight, ScanSearch, Globe, ExternalLink } from "lucide-react";
@@ -10,7 +11,6 @@ import { Address, ChangePill, EmptyState, ErrorState, Notice, Skeleton, Stat } f
 import { TokenIcon } from "./token-icon";
 import { PriceAlertButton } from "@/components/alerts/price-alerts";
 import { ChainFacts, PROVIDER_NAMES } from "./chain-facts";
-import { PriceChart } from "./price-chart";
 import { PoolsTable } from "./pools-table";
 import { RecentTrades } from "./trades-table";
 import { useApi } from "@/lib/client/use-fetch";
@@ -18,6 +18,9 @@ import { useFavorites } from "@/lib/client/use-favorites";
 import { explorerUrl, solscanUrl, TOKEN_2022_PROGRAM_ID } from "@/lib/solana/constants";
 import { cn, formatNumber, safeHref, timeAgo } from "@/lib/utils";
 import type { MarketPair, MarketToken, Timeframe } from "@/lib/market/types";
+
+// The chart library is large: it loads after the page itself.
+const PriceChart = dynamic(() => import("./price-chart").then((m) => m.PriceChart), { ssr: false, loading: () => <Skeleton className="h-[28rem]" /> });
 
 type Res = { token: MarketToken; pairs: MarketPair[]; pairsAvailable: boolean; links: { websites?: { url: string }[]; socials?: { type: string; url: string }[] } | null; timeframes: Timeframe[] };
 

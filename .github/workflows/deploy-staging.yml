@@ -1,0 +1,84 @@
+name: Deploy staging
+
+# A second copy of the site with its own Worker and its own database, to try a branch before production.
+# Runs only by hand (Actions → Deploy staging → choose the branch). Setup: docs/STAGING.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    env:
+      DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran # throwaway database for the build
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:16
+        env:
+          POSTGRES_USER: ozran
+          POSTGRES_PASSWORD: ozran
+          POSTGRES_DB: ozran
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ozran" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Switch the configuration to staging (stops if anything points at production)
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          STAGING_HYPERDRIVE_ID: ${{ vars.STAGING_HYPERDRIVE_ID }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: node scripts/staging-config.mjs
+      - name: Migrate the staging database
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: DATABASE_URL="$STAGING_DATABASE_URL" npx prisma migrate deploy
+      - name: Build and deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://ozran:ozran@localhost:5432/ozran
+          APP_URL: ${{ vars.STAGING_URL }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.STAGING_URL }}
+          NEXT_PUBLIC_DEFAULT_NETWORK: devnet
+          NEXT_PUBLIC_ENABLE_MAINNET: "false"
+          NEXT_PUBLIC_LAUNCHPAD_MAINNET: "false"
+          NEXT_PUBLIC_STAGING: "true"
+          NEXT_PUBLIC_BUILD_SHA: ${{ github.sha }}
+          SESSION_SECRET: build-only-not-used-at-runtime
+        run: |
+          npx prisma migrate deploy
+          npm run cf:deploy
+      - name: Set the session secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+          STAGING_SESSION_SECRET: ${{ secrets.STAGING_SESSION_SECRET }}
+        run: |
+          if [ "${#STAGING_SESSION_SECRET}" -lt 32 ]; then echo "::error::STAGING_SESSION_SECRET needs at least 32 characters"; exit 1; fi
+          printf '%s' "$STAGING_SESSION_SECRET" | npx wrangler secret put SESSION_SECRET > /dev/null && echo "set SESSION_SECRET"
+      - name: Check
+        env:
+          SITE: ${{ vars.STAGING_URL }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8; do
+            body=$(curl -fsS "$SITE/api/health" || true)
+            if printf '%s' "$body" | grep -q "${GITHUB_SHA:0:12}" && printf '%s' "$body" | grep -q '"mainnetEnabled":false'; then echo "$body"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Staging did not answer with this commit and Mainnet off"; exit 1

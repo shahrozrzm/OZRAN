@@ -2,19 +2,18 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useWallet } from "@solana/wallet-adapter-react";
 import { ArrowDown, CheckCircle2, Circle, HelpCircle, Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/ui/misc";
-import { WalletButton } from "@/components/shell/wallet-button";
+import { LazyWalletButton } from "@/components/shell/lazy-wallet";
 import { LogoMark } from "@/components/brand/logo";
 import { OZRN_CHECKS, PRE_LAUNCH_CHECKS, type OzrnState } from "@/lib/ozrn";
 import { cn } from "@/lib/utils";
 
-// Only loaded once trading is open: the pre-launch page needs none of the swap code.
-const SwapForm = dynamic(() => import("@/components/trade/swap-form").then((m) => m.SwapForm), { ssr: false, loading: () => <Skeleton className="h-96" /> });
+// Only loaded once trading is open: the pre-launch page needs none of the swap and wallet code.
+const HubSwap = dynamic(() => import("./hub-swap").then((m) => m.HubSwap), { ssr: false, loading: () => <Skeleton className="h-96" /> });
 
 type Props = { mint: string | null; state: OzrnState | null; error: Error | null; onRetry: () => void };
 
@@ -24,7 +23,7 @@ export function HubTrade({ mint, state, error, onRetry }: Props) {
   if (mint && error && !state) return <ErrorState message={error.message} onRetry={onRetry} />;
   if (mint && !state) return <Skeleton className="h-96" />;
   if (mint && state?.tradingOpen && state.mint === mint && oc) {
-    return <div data-testid="hub-trade-open"><SwapForm fixed={{ mint, symbol: "OZRN", name: "OZRAN", decimals: oc.decimals, icon: null, verified: true }} /></div>;
+    return <div data-testid="hub-trade-open"><HubSwap fixed={{ mint, symbol: "OZRN", name: "OZRAN", decimals: oc.decimals, icon: null, verified: true }} /></div>;
   }
   return <LockedTrade launched={!!mint} />;
 }
@@ -32,7 +31,6 @@ export function HubTrade({ mint, state, error, onRetry }: Props) {
 function LockedTrade({ launched }: { launched: boolean }) {
   const t = useTranslations("ozrn");
   const tt = useTranslations("trade");
-  const { publicKey } = useWallet();
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const row = (label: string, symbol: string) => (
     <div className="rounded-2xl border border-border bg-surface-2/50 p-4">
@@ -62,7 +60,7 @@ function LockedTrade({ launched }: { launched: boolean }) {
       <p className="mt-4 text-sm leading-relaxed text-fg-muted" id="hub-trade-why">{launched ? t("tradeLockedWhy") : t("tradePre")}</p>
       <div className="mt-auto space-y-3 pt-5">
         <Button variant="metal" size="lg" className="w-full" disabled aria-describedby="hub-trade-why" data-testid="hub-trade-button"><Lock /> {side === "buy" ? t("buyDisabled") : t("sellDisabled")}</Button>
-        {!publicKey && <WalletButton fullWidth />}
+        <LazyWalletButton fullWidth />
       </div>
     </Card>
   );

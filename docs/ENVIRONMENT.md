@@ -46,6 +46,8 @@ Checked at commit `da0e780` (2026-12-10).
 | Variable | Used by |
 |---|---|
 | `DEVNET_SECRET`, `DEVNET_RPC` | Devnet scripts (`scripts/devnet-create-token.ts`, `scripts/fetch-programs.ts`); a **Devnet-only** test key in GitHub secrets |
+| `NEXT_PUBLIC_STAGING` | Build of the staging copy only: hides it from search engines and labels every page ([STAGING.md](STAGING.md)) |
+| `STAGING_URL`, `STAGING_HYPERDRIVE_ID`, `STAGING_DATABASE_URL`, `STAGING_SESSION_SECRET` | "Deploy staging" workflow, in the GitHub environment `staging`; not set yet |
 | `NEXT_MINIMAL` | Build patch script for Workers |
 | `PRODUCTION_DATABASE_URL` | Deploy workflow (migrations) and the read-only diagnostics workflow |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Deploy and diagnostics workflows |

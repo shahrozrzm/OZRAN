@@ -108,7 +108,7 @@ Hosts that route outbound traffic through an HTTP proxy need `NODE_USE_ENV_PROXY
 The app also runs on Cloudflare Workers through [OpenNext](https://opennext.js.org/cloudflare). The Node/Docker setup above stays the reference deployment. Persian walkthrough: [CLOUDFLARE.fa.md](CLOUDFLARE.fa.md).
 
 **Requirements**
-- **Workers Paid plan.** The compressed worker is about 4.8 MB, and the Free plan limit is 3 MB.
+- **A Workers plan.** The live site runs on the Free plan (December 2026). What that plan allows and where it is tight: [infrastructure/CAPACITY.md](infrastructure/CAPACITY.md).
 - **A PostgreSQL database reachable from the internet**, such as Neon, Supabase or your own server with TLS. Workers reach it through **Hyperdrive**.
 - **Uploads.** Workers have no disk. `wrangler.jsonc` sets `STORAGE_DRIVER=db` (images in PostgreSQL). For heavier use, create an R2 bucket, set the `S3_*` secrets and switch to `s3`.
 

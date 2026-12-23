@@ -30,13 +30,6 @@ export const SOL: TradeToken = { mint: NATIVE_MINT, symbol: "SOL", name: "Solana
 export const USDC: TradeToken = { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", symbol: "USDC", name: "USD Coin", decimals: 6, icon: "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png", verified: true };
 const FEE_RESERVE = 10_000_000n; // keep 0.01 SOL for fees and rent when using "Max"
 
-export function b64ToBytes(b64: string) {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
 const fmt = (base: string | bigint, decimals: number, locale: string, max = 6) => {
   const s = fromBaseUnits(base, decimals);
   const n = Number(s);

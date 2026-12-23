@@ -122,7 +122,7 @@ test("announcements and extra links: admin only, public after publishing, audite
 test("Trade on a token page opens the swap with that token", async ({ page }) => {
   const mint = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
   await page.addInitScript(() => localStorage.setItem("ozran.network", "mainnet"));
-  await page.route(`**/api/market/token/${mint}`, (r) => r.fulfill(json({ token: { id: mint, chain: "solana", symbol: "JUPTEST", name: "Jupiter", decimals: 6, icon: null, verified: true }, pairs: [] })));
+  await page.route(`**/api/market/token/${mint}`, (r) => r.fulfill(json({ token: { id: mint, chain: "solana", symbol: "JUPTEST", name: "Jupiter", decimals: 6, icon: null, verified: true }, pairs: [], timeframes: ["1h"] })));
   await page.goto(`/app/trade?output=${mint}`);
   // The order form and the market shown beside it are both for that token.
   for (const part of ["terminal-form", "terminal-bar"]) await expect(page.getByTestId(part).getByRole("button", { name: /JUPTEST/ })).toBeVisible({ timeout: 20_000 });

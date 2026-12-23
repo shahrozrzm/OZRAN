@@ -337,3 +337,47 @@ and browser tests ran at the same time on one database. Both pass when run separ
 
 - Not possible here: real wallets on real phones, an external audit, legal review, native-speaker review, deployment.
 - Needs the owner: final tokenomics, launch date, the four project wallets, the discussion group link, a domain and e-mail.
+
+## 14. Page weight, database indexes, staging
+
+A third comparison with the prompt (sections on speed, database, environments and clean code). **Implemented and tested on the
+branch. Not deployed, not independently verified.**
+
+| Prompt topic | What was wrong | What is there now | Limit |
+|---|---|---|---|
+| Speed | Every public page downloaded the wallet, account and form-checking code (31 files, 1,685 KB uncompressed on `/about`) and asked for a session | That code loads in the app and at sign-in. On public pages the wallet button downloads it when it is used, or at once for a visitor who connected before | The first press on the button waits for the download |
+| Speed, server load | Links preloaded what they point to. A public page fetched the app's code in the background, and each visit to the home page made the server render six token pages nobody had opened | Links into the app, and links to one token, project, vault or receipt, preload on hover, touch or focus (`src/i18n/link-intent.ts`) | Opening such a page by a quick tap starts loading at the tap |
+| Speed | The token page loaded a 346 KB Solana library to check one address, and the chart library with no chart to draw | Neither is loaded before launch | - |
+| Database | 9 of the foreign keys had no index: deleting a user or listing their contributions read the whole table | Migration `20261223210000_foreign_key_indexes`: 9 indexes, no change to data. A test fails if a new foreign key has none | Creating an index locks writes to its table for a moment; the tables are small. Not run on production |
+| Environments | No staging | Configuration, manual workflow and guards that refuse the production database and address ([STAGING.md](STAGING.md)) | **Prepared, not created.** The workflow has never run |
+| Clean code | 17 functions, components and constants nobody used | Removed | Names used only inside their own file are still exported |
+| Documentation | 60 pages without a list; two outdated statements | [README.md](README.md) lists them; a test checks the list and every link between pages | - |
+
+**Before and after**, local production build, fresh browser:
+
+| | Before | After |
+|---|---|---|
+| JavaScript, compressed: `/`, `/fa` | 560 KB | 364 KB |
+| JavaScript, compressed: `/docs/phantom` | 565 KB | 369 KB |
+| All scripts of `/about` with background preloading, uncompressed | 2,049 KB | 1,208 KB |
+| Token pages rendered by the server for one visit to `/` | 6 | 0 |
+| Main content visible: `/`, `/fa`, `/docs/phantom` | 1348, 1528, 1112 ms | 1360, 1484, 1108 ms |
+
+The time to the main content did not change: the text was already in the first HTML. What falls is the data a phone downloads
+and the code it has to run. This was not measured on a real phone. The 2,049 KB was measured with the wallet code already split
+but before the change to the links. `tests/e2e/page-weight.spec.ts` keeps the wallet code out of public pages and limits their
+size.
+
+**Checks on this code**
+
+| Check | Result |
+|---|---|
+| TypeScript, ESLint, translations, production build | No errors |
+| Unit and integration tests | 862 passed, 1 skipped |
+| End-to-end, Chromium, desktop and phone | @@E2E@@ |
+| Firefox and WebKit in CI | @@CI@@ |
+| Cloudflare build | @@CF@@ |
+
+The first full run had two failures. Both were in the tests: made-up market data without the list of time frames, which the
+server always sends, and the limit of 20 sign-ins a minute, reached because the whole suite signs in from one address
+(confirmed by filling the limit on purpose).

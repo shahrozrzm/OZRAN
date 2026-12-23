@@ -52,8 +52,22 @@ The 1,214-request probe (`SECURITY_AUDIT_REPORT.md`) did not record per-request 
 
 | Item | Severity | Note |
 |---|---|---|
-| Largest chunk 99 KB gzip | Low | Wallet libraries; already loaded only on wallet-using pages. A future move to web3.js 2.x would shrink it, but is a breaking change (see S-5) |
+| Largest chunk 99 KB gzip | Low | Wallet libraries. Correction (2026-12-23): they were loaded on every page; since that date only in the app and at sign-in, or when a wallet button is used (last section). A future move to web3.js 2.x would shrink it, but is a breaking change (see S-5) |
 | External APIs (Jupiter, CoinGecko, GeckoTerminal, DexScreener) | Low | Their latency and rate limits drive market pages; responses are cached and failures shown as "unavailable", never as fake prices |
 | Production timings | Not measured here | Measure on Cloudflare with real traffic; Cloudflare analytics is the cheapest source |
 
 No performance change was required in this task.
+
+## Update 2026-12-23: size of public pages
+
+Measured and limited by `tests/e2e/page-weight.spec.ts`: all scripts a public page downloads until the network is quiet,
+uncompressed, with what it preloads for its menu links.
+
+| Page | Size | Limit |
+|---|---|---|
+| `/about`, `/docs` | 1,208 KB | 1,400 KB |
+| `/` | 1,202 KB | 1,400 KB |
+| `/ozran` | 1,193 KB | 1,400 KB |
+
+The same test fails when a public page downloads the Solana library or asks for a session. Before and after:
+`MASTER_REPORT.md` section 14.

@@ -53,7 +53,3 @@ export const ROLE_PRESETS: Record<string, Permission[]> = Object.fromEntries(
 export const ADMIN_FRESH_SIGN_IN_MS = 12 * 60 * 60 * 1000;
 export const needsFreshSignIn = (p: Permission, signedInAt: Date, now = Date.now()) =>
   p !== "admin.access" && !p.endsWith(".view") && now - signedInAt.getTime() > ADMIN_FRESH_SIGN_IN_MS;
-
-export function hasPermission(granted: readonly string[] | undefined, needed: Permission) {
-  return !!granted?.includes(needed);
-}

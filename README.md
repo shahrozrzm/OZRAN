@@ -65,13 +65,14 @@ src/app/api                JSON API (envelope { ok, data } / { ok:false, error }
 src/lib/solana             pure transaction builders and verifiers (tested in LiteSVM)
 src/lib/server             session, RBAC, audit, fees, rate limits, RPC, upstream wrappers
 src/lib/market             provider clients, caching, health
-src/messages               en / zh / es / ar
+src/messages               en / zh / es / ar / fa / ru / fr
 prisma/schema.prisma       data model
 docs/                      architecture, deployment, security, feature report, costs
 ```
 
 ## Documentation
 
+- [docs/README.md](docs/README.md): list of all documentation.
 - [docs/MASTER_STATUS.md](docs/MASTER_STATUS.md): current state and next actions. Start here.
 - [docs/MASTER_REPORT.md](docs/MASTER_REPORT.md): final engineering report, feature decisions, priorities.
 - [docs/OZRAN_TOKEN_HUB.md](docs/OZRAN_TOKEN_HUB.md): the official token page.

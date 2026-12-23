@@ -5,11 +5,6 @@ import { importVapidKey, isAllowedPushEndpoint, vapidAuthorization } from "@/lib
 
 let keyCache: { pub: string; key: Promise<CryptoKey> } | null = null;
 
-export const pushConfigured = () => {
-  const e = serverEnv();
-  return !!(e.vapidPublicKey && e.vapidPrivateKey);
-};
-
 /**
  * Wakes the user's subscribed devices. Bounded (10 devices, 4 s each) and never throws: a push is a courtesy on top
  * of the in-app notification, which is already saved. Subscriptions the push service reports as gone are deleted.

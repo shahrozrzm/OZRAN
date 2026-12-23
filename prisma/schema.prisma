@@ -160,6 +160,7 @@ model User {
 
   @@index([status])
   @@index([createdAt])
+  @@index([adminRoleId])
 }
 
 model UserProfile {
@@ -409,6 +410,7 @@ model Project {
 
   @@index([status, featured])
   @@index([ownerId])
+  @@index([tokenId])
 }
 
 model Launch {
@@ -456,6 +458,7 @@ model LaunchParticipant {
   createdAt DateTime @default(now())
 
   @@unique([launchId, wallet])
+  @@index([userId])
 }
 
 model Contribution {
@@ -472,6 +475,7 @@ model Contribution {
   createdAt  DateTime @default(now())
 
   @@index([launchId])
+  @@index([userId])
 }
 
 model Claim {
@@ -487,6 +491,7 @@ model Claim {
   createdAt  DateTime @default(now())
 
   @@index([launchId])
+  @@index([userId])
 }
 
 model LiquidityPool {
@@ -502,6 +507,7 @@ model LiquidityPool {
   createdAt   DateTime @default(now())
 
   @@unique([poolAddress, network])
+  @@index([projectId])
 }
 
 // ---------- Transactions & trading ----------
@@ -768,6 +774,7 @@ model VaultMember {
   createdAt  DateTime @default(now())
 
   @@unique([vaultId, address])
+  @@index([userId])
 }
 
 model VaultTransaction {
@@ -791,6 +798,7 @@ model VaultTransaction {
   updatedAt        DateTime        @updatedAt
 
   @@unique([vaultId, transactionIndex])
+  @@index([proposerId])
 }
 
 model VaultApproval {
@@ -805,6 +813,7 @@ model VaultApproval {
   createdAt DateTime         @default(now())
 
   @@unique([vaultTxId, member])
+  @@index([userId])
 }
 
 // ---------- Platform / admin ----------

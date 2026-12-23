@@ -28,6 +28,9 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
    administrators, token page settings, configuration view, abuse signals, project wallets, project news, chain facts on token
    pages, three guides, offline notice, page trail, faster trade page. See `MASTER_REPORT.md` section 13.
 
+10. Page weight, foreign key indexes, staging prepared, unused code removed, documentation list. See `MASTER_REPORT.md`
+    section 14.
+
 ## Current task
 
 None. The work waits for the owner's decisions below.
@@ -37,12 +40,13 @@ None. The work waits for the owner's decisions below.
 1. **Owner:** choose the database recovery (`DATABASE_SLEEP.md` section 4). In the Neon console, read the reset date and set
    the maximum compute size to 0.25 CU.
 2. **Owner:** approve the deploy of `claude/master-overhaul`. It includes the token picker fix (`691f9a8`).
-3. Deploy, only after both. Two migrations run by themselves and only add tables: `20261223143408_announcements` and
-   `20261223182726_roadmap_changes_admin_second_factor`. The Cloudflare token needs
+3. Deploy, only after both. Three migrations run by themselves and only add tables and indexes: `20261223143408_announcements`,
+   `20261223182726_roadmap_changes_admin_second_factor` and `20261223210000_foreign_key_indexes`. The Cloudflare token needs
    permission to edit Workers KV; without it the site works and jobs keep to their 30-minute slots.
 4. After the deploy: run a backup by hand and check its restore test; check sign-in and `/ozran`; turn on the authenticator app for the owner (Admin → Admin sign-in) and keep the recovery codes on paper; compare the database's
    awake time in the Neon console after 24 hours; start the new 7-day count.
-5. Then the items in the priority matrix (`MASTER_REPORT.md` section 9).
+5. **Owner, optional:** create staging (`STAGING.md`).
+6. Then the items in the priority matrix (`MASTER_REPORT.md` section 9).
 
 ## Known issues
 

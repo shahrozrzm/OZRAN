@@ -187,17 +187,3 @@ export function TradePanel({ curve, decimals, network, now, onTraded }: { curve:
 function Row({ k, v, warn }: { k: string; v: string; warn?: boolean }) {
   return <div className="flex justify-between gap-3"><dt className="text-fg-muted">{k}</dt><dd className={cn("tabular", warn && "text-warning")} dir="ltr">{v}</dd></div>;
 }
-
-/** Token decimals, read once from the mint account. */
-export function useMintDecimals(mint: string) {
-  const { connection } = useConnection();
-  const [d, setD] = useState<number | null>(null);
-  useEffect(() => {
-    let live = true;
-    import("@solana/web3.js").then(({ PublicKey }) => connection.getParsedAccountInfo(new PublicKey(mint)))
-      .then((r) => { const dec = (r.value?.data as { parsed?: { info?: { decimals?: number } } } | undefined)?.parsed?.info?.decimals; if (live && dec != null) setD(dec); })
-      .catch(() => {});
-    return () => { live = false; };
-  }, [connection, mint]);
-  return d;
-}

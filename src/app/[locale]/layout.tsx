@@ -69,6 +69,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-dvh">
+        {publicEnv.staging && <p dir="ltr" className="pointer-events-none fixed bottom-2 left-2 z-[100] rounded-md bg-warning px-2 py-1 text-xs font-semibold text-black">STAGING</p>}
         {/* Links the site to its official accounts for search engines. Static data only: no user input. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "OZRAN", url: publicEnv.appUrl, logo: `${publicEnv.appUrl}/icon.svg`, sameAs: [SOCIAL.x, SOCIAL.telegram] }) }} />
         <NextIntlClientProvider messages={pickMessages(await getMessages(), SHELL_NAMESPACES)}>

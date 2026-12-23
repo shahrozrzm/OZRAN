@@ -10,6 +10,8 @@ export const publicEnv = {
   defaultNetwork: (process.env.NEXT_PUBLIC_DEFAULT_NETWORK === "mainnet" ? "mainnet" : "devnet") as NetworkId,
   mainnetEnabled: process.env.NEXT_PUBLIC_ENABLE_MAINNET === "true",
   googleEnabled: process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true",
+  /** The test copy of the site (docs/STAGING.md): hidden from search engines and labelled on every page. */
+  staging: process.env.NEXT_PUBLIC_STAGING === "true",
 };
 
 export function serverEnv() {
