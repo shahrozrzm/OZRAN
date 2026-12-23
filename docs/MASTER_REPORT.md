@@ -10,8 +10,9 @@ Companion documents: `MASTER_STATUS.md` (current state and next actions), `OZRAN
 
 ## 1. Summary
 
-- **Production has a P0 fault:** its database has been down since 2026-12-22, about 02:45 UTC (BUG-022). Sign-in and
-  everything that is stored does not work. The fix is on this branch. Recovery needs a decision by the owner.
+- **The production database works again since 2026-12-23, about 21:18 UTC** (BUG-022). It was down from 2026-12-22, about
+  02:45 UTC. The owner created a new Neon project; the backup of 12-21 08:51 UTC was restored into it. The cause is still in
+  production: the fix is on this branch and is not deployed, so the new allowance can run out too.
 - The branch adds the OZRAN Token Hub, a community page, announcements, French, a support role, translated notifications,
   a choice of display currency, and faster pages on phones.
 - The audit kept most of the platform: it was working and tested. No large rebuild was justified.
@@ -43,14 +44,14 @@ Readiness: **Devnet** = usable on the test network. Everything marked Devnet nee
 | Trading Vault | Program and executor tested on Devnet | KEEP | - | No audit | Devnet, inactive |
 | Copy trading | Works | FIX | Stop reasons are translated; its jobs no longer keep the database awake | Signals can take up to 30 min after the monthly limit | Devnet |
 | Wallets and Phantom | Works | KEEP | - | Not checked on a real phone | Ready |
-| Sign-in | Works | FIX | Fits small phones in Russian, French and Spanish; logo visible on phones | Needs the database | Blocked by BUG-022 |
+| Sign-in | Works | FIX | Fits small phones in Russian, French and Spanish; logo visible on phones | Needs the database | Database restored 2026-12-23; a live sign-in has not been tried since |
 | Dashboard | Works | REFACTOR | Project card, announcements, market settings | - | Ready |
 | Analytics | Works | KEEP | Display currency | - | Ready |
 | Trust Score | Works | KEEP | - | A description, not advice | Ready |
 | Launch Simulator | Works | KEEP | - | Estimates | Ready |
 | Admin | Works | REFACTOR | Content tab, support role, sign-in within 12 h for changes | Second factor added later (section 13) | Ready |
 | API | 173 route files | KEEP | 8 new routes; 503 with a clear code while the database is away | - | Ready |
-| Database | Never slept | FIX | BUG-022 | 6 h history on the free plan | **Down in production** |
+| Database | Never slept | FIX | BUG-022 | 6 h history on the free plan | Restored in production on 2026-12-23; the sleep fix is not deployed |
 | Rate limiting | In place | KEEP | - | No Cloudflare WAF rules | Ready |
 | Background jobs | Every minute | REFACTOR | Short slots every 30 min, sooner when there is work | Alerts can be up to 30 min late | Ready |
 | Community | Links only | REBUILD | Own page, official links, announcements | Discussion group link missing | Ready |
@@ -375,7 +376,7 @@ size.
 | TypeScript, ESLint, translations, production build | No errors |
 | Unit and integration tests | 862 passed, 1 skipped |
 | End-to-end, Chromium, desktop and phone | 355 passed, 0 failed |
-| Firefox and WebKit in CI | @@CI@@ |
+| Firefox and WebKit in CI | [Run 51436443120](https://github.com/shahrozrzm/OZRAN/actions/runs/51436443120) on `8629ea1`: Firefox 312 passed, 6 skipped; WebKit 346 passed, 9 skipped; 0 failed. WebKit runs on the development server, so the page-weight tests are skipped there |
 | Route check | 314 loads, 517 links; no script error, no sideways scroll. The Google sign-in link cannot be followed on this machine (no Google keys) |
 | 360 px width, 17 pages in 7 languages | 119 loads, nothing wider than the screen |
 | Cloudflare build | 34,058 KiB, 7,242 KiB compressed (before: 34,372 and 7,306). In the local Cloudflare runtime 17 tests passed: page weight, wallet connection, administrator pages, hiding a launch |

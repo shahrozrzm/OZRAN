@@ -58,7 +58,7 @@ measure after a deploy:** whether idle Hyperdrive connections delay that (Neon c
 
 Minute-level work around the clock needs a paid database.
 
-## 4. Recovery options (owner's decision)
+## 4. Recovery options (the owner chose B on 2026-12-23)
 
 | Option | Data | Cost | Needs |
 |---|---|---|---|
@@ -68,3 +68,18 @@ Minute-level work around the clock needs a paid database.
 
 The deploy itself needs a working database: its migration step and its smoke test both use it.
 In every case, set the maximum compute size to 0.25 CU in the Neon console; a larger size uses the allowance faster.
+
+## 5. The recovery on 2026-12-23
+
+| Step | Result | Evidence |
+|---|---|---|
+| The owner created a new Neon project and put its address in `PRODUCTION_DATABASE_URL` | Postgres 18, empty | run 51440030116 |
+| Restore of the 12-21 08:51 UTC backup | 64 tables and 737 rows, the same totals as the backup | [run 51440030116](https://github.com/shahrozrzm/OZRAN/actions/runs/51440030116) |
+| Hyperdrive pointed at the new project, with the owner's approval | the live site reached the database on the first check | [run 51440314355](https://github.com/shahrozrzm/OZRAN/actions/runs/51440314355) |
+| New backup with restore test | 64 tables, 742 rows: the live site is writing again | [run 51440559639](https://github.com/shahrozrzm/OZRAN/actions/runs/51440559639) |
+
+The application code was not changed or deployed. Production still queries the database every minute, so this fix must be
+deployed before the new allowance is spent.
+
+**Open:** changes made between 12-21 08:51 and 12-22 about 02:45 UTC exist only in the old project. When it wakes in its next
+billing period they can be compared and, with the owner's approval, copied over. Do not delete the old project before that.

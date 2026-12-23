@@ -10,7 +10,7 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
 | Tested | Yes, locally and in CI browsers; results in `MASTER_REPORT.md` section 7 |
 | Deployed | **No.** Production is still `03a8fbf` |
 | Independently verified | **No** |
-| Production database | **Down since 2026-12-22 about 02:45 UTC** (BUG-022) |
+| Production database | Works since 2026-12-23 about 21:18 UTC, in a new Neon project (BUG-022, `DATABASE_SLEEP.md` section 5) |
 | Mainnet | Off |
 
 ## Completed
@@ -37,10 +37,10 @@ None. The work waits for the owner's decisions below.
 
 ## Next exact actions
 
-1. **Owner:** choose the database recovery (`DATABASE_SLEEP.md` section 4). In the Neon console, read the reset date and set
-   the maximum compute size to 0.25 CU.
+1. **Owner:** in the new Neon project, set the maximum compute size to 0.25 CU. Keep the old project: it holds the changes
+   made between the backup and the outage.
 2. **Owner:** approve the deploy of `claude/master-overhaul`. It includes the token picker fix (`691f9a8`).
-3. Deploy, only after both. Three migrations run by themselves and only add tables and indexes: `20261223143408_announcements`,
+3. Deploy, only after the approval. Three migrations run by themselves and only add tables and indexes: `20261223143408_announcements`,
    `20261223182726_roadmap_changes_admin_second_factor` and `20261223210000_foreign_key_indexes`. The Cloudflare token needs
    permission to edit Workers KV; without it the site works and jobs keep to their 30-minute slots.
 4. After the deploy: run a backup by hand and check its restore test; check sign-in and `/ozran`; turn on the authenticator app for the owner (Admin → Admin sign-in) and keep the recovery codes on paper; compare the database's
