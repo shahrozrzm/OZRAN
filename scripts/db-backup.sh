@@ -15,6 +15,7 @@ set -euo pipefail
 : "${RESTORE_URL:?RESTORE_URL is required}"
 : "${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE is required}"
 OUT_DIR=${OUT_DIR:-backup-out}
+SOURCE_URL="${SOURCE_URL/-pooler./.}" # a read-only session needs Neon's direct address
 if [ "${#BACKUP_PASSPHRASE}" -lt 24 ]; then
   echo "BACKUP_PASSPHRASE must be at least 24 characters" >&2
   exit 1

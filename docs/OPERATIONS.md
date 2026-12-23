@@ -80,6 +80,12 @@ Related: `docs/SUPPLY_CHAIN.md` (dependency audits, secret scan, reconciliation,
   5. Check row counts, then point Hyperdrive at it only after checking (see "Real restore" above).
   - Rehearsed locally on 2026-12-12 with this exact procedure: restored `User` count equal to the source; a wrong passphrase fails with "Bad session key".
 
+- **Moving to a new Neon project with the workflow** (written 2026-12-23 for BUG-022; `scripts/db-restore.sh`):
+  1. Owner: create the project (Postgres 18, AWS US East 1) and put its address in the `PRODUCTION_DATABASE_URL` secret.
+  2. Run `db-backup.yml` with mode `restore`, the run number of a good backup, and the tables and rows its log reported. It refuses a database that holds any table, and compares the totals afterwards. The live site is not touched.
+  3. With the owner's approval, run it with mode `switch`: it points Hyperdrive at the new database and waits until `/api/status` says the database works.
+  4. To go back: put the old address in the secret and run `switch` again.
+
 ## 4. Incident response
 
 The full procedure, the emergency switches and what is possible on-chain are in [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md). The table below is the key-specific quick reference.
