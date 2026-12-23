@@ -1,7 +1,7 @@
 import {
   LayoutGrid, LineChart, ScanSearch, Wallet as WalletIcon, Star, Coins, Rocket, ArrowLeftRight, Landmark, PieChart,
   BarChart3, BookOpen, Settings, Shield, PlusCircle, ListChecks, Droplets, History, Clock, Repeat, FolderKanban, Copy, ReceiptText,
-  Gauge, FlaskConical, LifeBuoy, CalendarClock, Vote, ShieldCheck, TrendingUp, LockKeyhole, Sparkles, ScrollText, Code2, Users,
+  Gauge, FlaskConical, LifeBuoy, CalendarClock, Vote, ShieldCheck, TrendingUp, LockKeyhole, Sparkles, ScrollText, Code2, Users, Hexagon, MessagesSquare, Map as MapIcon,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -52,12 +52,19 @@ export const NAV: NavItem[] = [
       { key: "tradeHistory", href: "/app/trade/history", icon: History },
     ],
   },
+  { key: "ozrn", href: "/ozran", icon: Hexagon },
   { key: "transactions", href: "/app/transactions", icon: ScrollText },
   { key: "vaults", href: "/app/vaults", icon: Landmark },
   { key: "portfolio", href: "/app/portfolio", icon: PieChart },
   { key: "analytics", href: "/app/analytics", icon: BarChart3 },
+  { key: "community", href: "/community", icon: MessagesSquare,
+    children: [
+      { key: "community", href: "/community", icon: MessagesSquare },
+      { key: "governance", href: "/app/governance", icon: Vote },
+    ],
+  },
+  { key: "roadmap", href: "/roadmap", icon: MapIcon },
   { key: "documentation", href: "/docs", icon: BookOpen },
-  { key: "governance", href: "/app/governance", icon: Vote },
   { key: "support", href: "/app/support", icon: LifeBuoy },
   { key: "settings", href: "/app/settings", icon: Settings },
   { key: "developer", href: "/app/developer", icon: Code2 },

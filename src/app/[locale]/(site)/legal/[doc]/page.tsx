@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { ProseDoc, sectionKeys } from "@/components/site/prose";
 
 const DOCS = ["terms", "privacy", "risk", "launchpad", "acceptable-use", "cookies"] as const;
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, doc } = await params;
   if (!DOCS.includes(doc as (typeof DOCS)[number])) return {};
   const t = await getTranslations({ locale, namespace: `site.legal.${doc}` });
-  return { title: t("title"), description: t("description") };
+  return pageMetadata({ locale, path: `/legal/${doc}`, title: t("title"), shareTitle: t("title"), description: t("description") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string; doc: string }> }) {

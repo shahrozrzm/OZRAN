@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { locales } from "./src/i18n/routing";
 import { securityHeaders as securityHeadersFor } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -31,6 +32,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "**" },
     ],
+  },
+  // The token page moved to /ozran. The old address is already on the official channels, so it keeps working.
+  async redirects() {
+    return [
+      { source: "/ozrn", destination: "/ozran", permanent: true },
+      { source: `/:locale(${locales.join("|")})/ozrn`, destination: "/:locale/ozran", permanent: true },
+    ];
   },
   async headers() {
     return [

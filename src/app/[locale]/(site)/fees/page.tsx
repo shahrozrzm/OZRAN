@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/misc";
 import { getFee } from "@/lib/server/fees";
@@ -9,8 +10,9 @@ import { explorerUrl } from "@/lib/solana/constants";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: "site.fees" });
-  return { title: t("title"), description: t("description") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "site.fees" });
+  return pageMetadata({ locale, path: "/fees", title: t("title"), shareTitle: t("title"), description: t("description") });
 }
 
 const ROWS = ["token_creation", "trading_bps", "launchpad_listing", "launchpad_raise_bps", "treasury_service_bps"] as const;

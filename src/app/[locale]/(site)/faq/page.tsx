@@ -1,9 +1,11 @@
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { sectionKeys } from "@/components/site/prose";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: "faq" });
-  return { title: t("title") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "faq" });
+  return pageMetadata({ locale, path: "/faq", title: t("title"), shareTitle: t("title") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

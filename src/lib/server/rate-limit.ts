@@ -17,7 +17,7 @@ export { rateLimit };
 type Result = RateLimitResult;
 
 /** Key prefixes (the part before the first ":") that stay per instance. Everything else is shared. */
-export const LOCAL_ONLY = new Set(["network", "market", "chart", "rpc", "quote", "search", "similar", "dca-orders", "limit-orders", "sim"]);
+export const LOCAL_ONLY = new Set(["network", "market", "chart", "rpc", "quote", "search", "similar", "dca-orders", "limit-orders", "sim", "announcements", "community-links", "ozrn", "ozrn-activity", "incidents", "fx"]);
 
 const prefix = (key: string) => key.split(":", 1)[0];
 /** Off in unit tests (no database) unless a test turns it on; RATE_LIMIT_STORE=memory turns it off anywhere. */

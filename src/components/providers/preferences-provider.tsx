@@ -1,4 +1,6 @@
 "use client";
+import { CHART_MODES, DEFAULT_TIMEFRAMES, type ChartMode } from "@/lib/chart-prefs";
+import type { Timeframe } from "@/lib/market/types";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { DEFAULT_FX, sanitizeFx, type FxPrefs } from "@/lib/fx-prefs";
@@ -24,11 +26,15 @@ export type Prefs = FxPrefs & {
   refreshRate: "fast" | "normal" | "saver" | "paused";
   /** Short vibration on confirmed transactions (phones that support it). */
   haptics: boolean;
+  /** First timeframe and drawing of every price chart. */
+  chartTimeframe: Timeframe;
+  chartMode: ChartMode;
 };
 export const DEFAULT_PREFS: Prefs = {
   ...DEFAULT_FX,
   style: "quantum", reduceMotion: false, motion: "full", density: "comfortable", fontScale: "md", accent: "auto",
   hideBalances: false, toastPosition: "bottom", refreshRate: "normal", haptics: true,
+  chartTimeframe: "1h", chartMode: "candles",
 };
 type Ctx = Prefs & { setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void; resetPrefs: () => void };
 const PrefContext = createContext<Ctx | null>(null);
@@ -51,6 +57,8 @@ export function readStoredPrefs(): Prefs {
       if (saved.style != null) localStorage.setItem(PREFS_KEY, JSON.stringify({ ...saved, style: p.style }));
     }
     if (!(STYLES as readonly string[]).includes(p.style)) p.style = DEFAULT_PREFS.style;
+    if (!DEFAULT_TIMEFRAMES.includes(p.chartTimeframe)) p.chartTimeframe = DEFAULT_PREFS.chartTimeframe;
+    if (!(CHART_MODES as readonly string[]).includes(p.chartMode)) p.chartMode = DEFAULT_PREFS.chartMode;
     return { ...p, ...sanitizeFx(saved) };
   } catch {
     return DEFAULT_PREFS;

@@ -145,7 +145,7 @@
     "acceptableUse": "可接受使用",
     "cookies": "Cookie",
     "copyTrading": "跟单交易",
-    "ozrn": "$OZRN",
+    "ozrn": "OZRAN 代币",
     "receipts": "收据",
     "transparency": "透明度",
     "dca": "定投 (DCA)",
@@ -161,7 +161,8 @@
     "transactions": "交易记录",
     "securityCenter": "安全中心",
     "developer": "开发者",
-    "referrals": "邀请"
+    "referrals": "邀请",
+    "community": "社区"
   },
   "network": {
     "title": "网络",
@@ -910,7 +911,8 @@
       "provider": "图表数据：{provider}",
       "unsupported": "仅显示已配置提供方支持的时间范围。",
       "loadFailed": "无法加载图表数据。",
-      "busy": "图表数据源繁忙，正在重试…"
+      "busy": "图表数据源繁忙，正在重试…",
+      "area": "面积"
     },
     "traders24h": "交易者",
     "volShort": "量",
@@ -1815,7 +1817,9 @@
     "applyPct": "应用",
     "reserveNote": "保留 0.01 SOL 用于手续费",
     "networkFee": "网络手续费",
-    "networkFeeValue": "≈ 0.000005 SOL + 优先费（最多 0.001 SOL）"
+    "networkFeeValue": "≈ 0.000005 SOL + 优先费（最多 0.001 SOL）",
+    "buyTab": "买入",
+    "sellTab": "卖出"
   },
   "portfolio": {
     "title": "资产组合",
@@ -2367,7 +2371,8 @@
       "copyBlocks": "跟单屏蔽列表",
       "ops": "监控",
       "support": "支持",
-      "incidents": "事件"
+      "incidents": "事件",
+      "content": "内容"
     },
     "exportCsv": "导出 CSV",
     "pageOf": "第 {page} 页，共 {pages} 页",
@@ -2736,6 +2741,39 @@
       "addUpdate": "添加更新",
       "post": "发布更新",
       "cancel": "取消"
+    },
+    "content": {
+      "publicNote": "发布的公告会立即公开显示在社区页面；代币主题的公告还会显示在 OZRAN 代币页面。只写目前属实的内容。",
+      "newTitle": "新公告",
+      "edit": "编辑",
+      "topic": "主题",
+      "topics": {
+        "platform": "平台",
+        "token": "OZRAN 代币"
+      },
+      "category": "类别",
+      "stage": "进度",
+      "noStage": "不显示",
+      "title": "标题",
+      "text": "正文",
+      "source": "来源链接（可选，https）",
+      "badLink": "请输入完整的 https:// 地址。",
+      "publish": "发布",
+      "saveDraft": "保存为草稿",
+      "archive": "撤下",
+      "cancel": "取消",
+      "saved": "已保存",
+      "state": {
+        "draft": "草稿",
+        "published": "已发布",
+        "archived": "已撤下"
+      },
+      "linksTitle": "其他社区链接",
+      "linksNote": "X、Telegram 频道、网站和 GitHub 写在代码中，无法在此更改，因此被盗的管理员会话也无法替换它们。",
+      "badHost": "必须是指向 {hosts} 的 https 链接。",
+      "saveLinks": "保存链接",
+      "tokenTitle": "OZRAN 代币发行检查",
+      "tokenNote": "只读。地址、发行批准和代币经济只能通过经审核的部署更改，不能在此面板修改；其余内容读取自 Solana。"
     }
   },
   "analytics": {
@@ -3793,66 +3831,17 @@
     }
   },
   "ozrn": {
-    "metaTitle": "$OZRN — OZRAN 代币",
-    "metaDescription": "$OZRN 是 OZRAN 的社区代币。尚未发行，将在 pump.fun 上发行。官方 mint 地址、发行进度与安全提示。",
-    "statusPre": "未发行 · 尚未上线",
+    "metaTitle": "OZRAN 代币（$OZRN）官方中心",
+    "metaDescription": "$OZRN 官方页面。代币尚未发行：发行进度、已验证信息、代币经济状态、公告与官方链接。",
+    "statusPre": "代币尚未发行",
     "statusLive": "已上线",
     "onPump": "将在 pump.fun 发行",
-    "tagline": "OZRAN 代币。",
-    "intro": "$OZRN 是 OZRAN 平台的社区代币，目前尚未发行。它将在 pump.fun 上公开发行，所有人都在同一条公开曲线上买入：没有预售、没有私募、也没有白名单。",
-    "viewOnPump": "在 pump.fun 查看",
+    "tagline": "不止是代币",
+    "intro": "$OZRN 是 OZRAN 生态中正在开发的数字资产，旨在连接平台、社区与未来用途。它目前尚未存在于主网。公告、验证以及发行后的交易都会在这里进行。",
     "followX": "关注 X",
     "joinTelegram": "加入 Telegram",
     "mintTitle": "官方 mint 地址",
     "mintPending": "尚未公布。发行时，真实地址会同时出现在此页面、X 和 Telegram 上。在此之前，任何名为 OZRAN 或 OZRN 的代币都不是我们的。",
-    "copyMint": "复制",
-    "official": "官方",
-    "howTitle": "pump.fun 发行如何运作",
-    "howIntro": "以下是在 pump.fun 上创建的代币所具备的特性，而不是 OZRAN 的承诺。",
-    "facts": {
-      "supply": {
-        "h": "固定供应量：{supply}",
-        "body": "每个 pump.fun 代币的总供应量相同。创建时没有任何人获得特殊分配。"
-      },
-      "noMint": {
-        "h": "无增发权限",
-        "body": "任何人（包括 OZRAN）之后都无法增发代币。"
-      },
-      "noFreeze": {
-        "h": "无冻结权限",
-        "body": "任何人都无法冻结你钱包中的代币。"
-      },
-      "curve": {
-        "h": "联合曲线定价",
-        "body": "价格随买卖沿公开曲线变动。所有人（包括团队）都在同一条曲线上买入。"
-      },
-      "graduation": {
-        "h": "毕业进入公开池",
-        "body": "曲线填满后，流动性会自动转入 pump.fun 自有交易所上的公开交易池。"
-      }
-    },
-    "verifyYourself": "mint 地址公布后，请用 OZRAN 代币扫描器亲自核实以上内容，不要只听我们说。",
-    "statusTitle": "发行进度",
-    "done": "已完成",
-    "notYet": "尚未",
-    "steps": {
-      "page": {
-        "h": "代币页面",
-        "body": "本页面与官方渠道。"
-      },
-      "launch": {
-        "h": "在 pump.fun 发行",
-        "body": "公开、开放的发行。"
-      },
-      "mint": {
-        "h": "公布 mint 地址",
-        "body": "同时在此页面、X 和 Telegram 公布。"
-      },
-      "data": {
-        "h": "OZRAN 实时数据",
-        "body": "价格、图表、持有人和扫描检查。"
-      }
-    },
     "utilityTitle": "$OZRN 将用于什么？",
     "utility": "不做空洞承诺。$OZRN 在 OZRAN 中的任何用途，只有在开发完成并上线后才会公布，并列在此处。目前它是一个社区代币，不承诺任何收益、权利或奖励。",
     "safetyTitle": "注意安全",
@@ -3863,18 +3852,150 @@
       "risk": "新代币波动极大，可能损失全部价值。请只使用你能承受损失的资金。"
     },
     "disclaimer": "本页面仅为信息，不构成投资建议或销售要约。$OZRN 不代表对 OZRAN 的所有权、利润分成、分红或任何权利。购买任何代币前，请了解你所在地的相关规定。",
-    "noData": "市场数据暂不可用，通常会在发行后几分钟内出现。",
     "stats": {
       "price": "价格",
       "marketCap": "市值",
       "liquidity": "流动性",
       "volume": "24 小时成交量",
-      "holders": "持有人"
+      "holders": "持有人",
+      "fdv": "完全稀释估值",
+      "circulating": "流通供应量",
+      "totalSupply": "总供应量"
     },
-    "openMarket": "图表与行情",
-    "scan": "扫描代币",
     "dataSource": "实时数据来自公开市场来源，可能有延迟或不完整。",
-    "teaser": "OZRAN 社区代币，尚未发行。了解发行方式、官方渠道以及如何避免假币。"
+    "teaser": "OZRAN 代币官方中心：发行进度、已验证信息、公告以及如何识别假冒。",
+    "comingSoon": "即将推出",
+    "symbol": "符号",
+    "network": "网络",
+    "networkPlanned": "Solana（计划中）",
+    "planned": "计划中",
+    "notPublished": "尚未公布",
+    "goTrade": "交易 $OZRN",
+    "goStatus": "查看发行进度",
+    "notLaunched": "尚未发行",
+    "notAvailable": "暂无数据",
+    "statsPre": "目前没有市场，因此没有任何数据。OZRAN 不会用估算值或零来代替。",
+    "chartPreTitle": "图表从第一笔真实交易开始",
+    "chartPre": "$OZRN 从未交易过，因此没有价格历史。发行后，这里会显示 1 分钟到 1 周的蜡烛图、折线图、面积图和成交量。",
+    "poolsPreTitle": "尚无流动性池",
+    "poolsPre": "只有代币存在后才会有资金池。你现在看到的任何 $OZRN 资金池都不是我们的。",
+    "noPools": "未找到资金池",
+    "poolCreated": "资金池创建时间",
+    "lockNote": "按市场数据提供方的报告显示。OZRAN 不声称该流动性已锁定。",
+    "tradeTitle": "买卖 $OZRN",
+    "tradeLocked": "已锁定",
+    "tradeLockedWhy": "在下方所有发行检查通过之前，交易保持关闭。",
+    "tradePre": "$OZRN 尚未发行，因此在任何地方都无法买卖。官方发行后此面板才会开放。",
+    "buyDisabled": "买入未开放",
+    "sellDisabled": "卖出未开放",
+    "checks": {
+      "mintSet": "官方 mint 地址已公布",
+      "mainnet": "OZRAN 主网交易已开放",
+      "authorized": "所有者已批准发行",
+      "mintOnChain": "在 Solana 主网上找到 mint",
+      "metadata": "链上符号为 OZRN",
+      "noMintAuthority": "无人能增发代币",
+      "noFreezeAuthority": "无人能冻结你的代币",
+      "pool": "流动性池已存在",
+      "route": "找到可用的兑换路径"
+    },
+    "checkYes": "已通过",
+    "checkNo": "尚未",
+    "checkUnknown": "目前无法检查",
+    "checksTitle": "开放交易前必须满足的条件",
+    "checksIntro": "只有服务器确认全部九项后，买卖才会开放。任何一项失败或无法读取，交易都保持关闭。",
+    "seeRoadmap": "查看路线图",
+    "venuePlan": "计划在 pump.fun 发行：公开曲线，没有预售、私募或白名单。在那里创建的代币供应量固定，且没有增发或冻结权限。在代币存在之前，这只是计划，而非事实。",
+    "revoked": "无（已撤销）",
+    "info": {
+      "name": "名称",
+      "symbol": "符号",
+      "mint": "Mint 地址",
+      "network": "网络",
+      "standard": "代币标准",
+      "decimals": "小数位",
+      "totalSupply": "总供应量",
+      "mintAuthority": "增发权限",
+      "freezeAuthority": "冻结权限",
+      "updateAuthority": "更新权限",
+      "created": "首个资金池创建时间",
+      "metadata": "元数据文件",
+      "verification": "验证"
+    },
+    "openMetadata": "打开",
+    "readFromChain": "读取自 Solana 主网",
+    "pendingVerification": "等待验证",
+    "tokenomicsPreTitle": "代币经济制定中",
+    "tokenomicsPre": "尚未批准任何分配方案。以下是方案必须涵盖的方面。比例、归属与锁定期将在批准后在此公布。",
+    "tokenomicsApproved": "{date} 批准。为计划分配，并非链上余额。",
+    "tokenomicsPlan": "发行后请在区块浏览器上核对真实持有者。",
+    "notDecided": "未决定",
+    "alloc": {
+      "liquidity": "流动性",
+      "community": "社区",
+      "development": "开发",
+      "treasury": "金库",
+      "creator": "创建者"
+    },
+    "utilities": {
+      "services": {
+        "h": "平台服务",
+        "body": "持有 $OZRN 是否可解锁 OZRAN 的部分功能。目前没有构建，也没有承诺任何此类功能。"
+      },
+      "fees": {
+        "h": "服务费用",
+        "body": "是否可用 $OZRN 支付或减免费用。目前 OZRAN 的所有费用均以 SOL 支付。"
+      },
+      "participation": {
+        "h": "参与决策",
+        "body": "社区投票目前使用已登录的钱包即可参与，不使用 $OZRN，也不具约束力。"
+      },
+      "community": {
+        "h": "社区用途",
+        "body": "发行后社区可能提出的用途。目前尚未决定。"
+      }
+    },
+    "utilityStatus": {
+      "available": "已可用",
+      "testing": "测试中",
+      "inDevelopment": "开发中",
+      "planned": "计划中",
+      "notAvailable": "尚不可用"
+    },
+    "utilityIntro": "$OZRN 目前在 OZRAN 中没有任何用途。以下是正在考虑的方向及其真实状态。",
+    "activityPreTitle": "尚无链上活动",
+    "activityPre": "代币尚不存在，因此 $OZRN 没有主网交易。发行后，买卖记录会附带浏览器链接在此列出。",
+    "noTrades": "最大资金池尚无交易",
+    "activitySource": "最大资金池的最新交易，数据来自 GeckoTerminal。可在浏览器中打开交易进行确认。",
+    "table": {
+      "type": "类型",
+      "amount": "数量",
+      "value": "价值",
+      "wallet": "钱包",
+      "time": "时间",
+      "tx": "交易"
+    },
+    "marketTitle": "价格与交易",
+    "marketPre": "目前没有可交易的内容。实时市场将在这里显示。",
+    "infoTitle": "代币信息",
+    "tokenomicsTitle": "代币经济",
+    "activityTitle": "交易记录",
+    "liquidityTitle": "流动性",
+    "updatesTitle": "代币动态",
+    "updatesIntro": "仅由 OZRAN 团队发布。",
+    "allNews": "所有公告",
+    "linksTitle": "官方链接",
+    "linksIntro": "在其他地方使用代币地址之前，请先在这里核对。",
+    "sections": "页面章节",
+    "nav": {
+      "trade": "市场",
+      "launch": "发行检查",
+      "token": "代币",
+      "activity": "活动",
+      "utility": "用途",
+      "updates": "动态",
+      "links": "链接"
+    }
   },
   "receipts": {
     "title": "收据",
@@ -5564,5 +5685,64 @@
     "last30": "最近 30 天",
     "signedUp": "{date} 注册",
     "privacy": "你只能看到数量和日期，看不到是谁注册的。"
+  },
+  "official": {
+    "metaTitle": "OZRAN 社区与官方链接",
+    "metaDescription": "OZRAN 唯一的官方渠道、团队公告以及参与方式。",
+    "title": "在真正的官方渠道关注 OZRAN",
+    "intro": "以下是唯一的官方渠道。不在此页面上的账号、群组或网站，请视为假冒。",
+    "linksTitle": "官方渠道",
+    "links": {
+      "x": "X",
+      "telegram": "Telegram 频道",
+      "website": "官方网站",
+      "github": "GitHub 源代码",
+      "telegramGroup": "Telegram 群组",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "medium": "Medium",
+      "reddit": "Reddit",
+      "linkedin": "LinkedIn"
+    },
+    "newsTitle": "公告",
+    "newsIntro": "来自 OZRAN 团队，以撰写时的语言显示。",
+    "noNews": "暂无公告",
+    "noNewsBody": "团队发布后，消息会显示在这里。",
+    "source": "来源",
+    "category": {
+      "development": "开发",
+      "launch": "发行",
+      "tokenomics": "代币经济",
+      "security": "安全",
+      "liquidity": "流动性",
+      "integration": "集成",
+      "milestone": "里程碑",
+      "community": "社区",
+      "maintenance": "维护"
+    },
+    "stage": {
+      "planned": "计划中",
+      "inProgress": "进行中",
+      "completed": "已完成"
+    },
+    "joinTitle": "参与",
+    "join": {
+      "polls": {
+        "h": "参与社区投票",
+        "body": "告诉团队接下来该做什么。投票供参考，但不具约束力。"
+      },
+      "roadmap": {
+        "h": "关注路线图",
+        "body": "查看已完成、进行中和仍缺少的内容。"
+      },
+      "support": {
+        "h": "报告问题",
+        "body": "提交支持工单。我们绝不会索要助记词或私钥。"
+      },
+      "ozrn": {
+        "h": "OZRAN 代币中心",
+        "body": "核对官方代币地址和发行进度的唯一位置。"
+      }
+    }
   }
 }

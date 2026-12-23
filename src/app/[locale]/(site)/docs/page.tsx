@@ -1,12 +1,14 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { ArrowUpRight, FileCode2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { DOC_SLUGS } from "@/lib/docs";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: "site.docs" });
-  return { title: t("title"), description: t("description") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "site.docs" });
+  return pageMetadata({ locale, path: "/docs", title: t("title"), shareTitle: t("title"), description: t("description") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

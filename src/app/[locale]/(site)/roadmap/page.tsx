@@ -1,11 +1,13 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { Info } from "lucide-react";
 import { RoadmapBoard } from "@/components/roadmap/roadmap-board";
 import { ROADMAP_REVIEWED } from "@/lib/roadmap";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: "roadmap" });
-  return { title: t("title"), description: t("description") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "roadmap" });
+  return pageMetadata({ locale, path: "/roadmap", title: t("title"), shareTitle: t("title"), description: t("description") });
 }
 
 /** Static: prerendered per locale with every item. Filtering happens on the client (see RoadmapBoard). */

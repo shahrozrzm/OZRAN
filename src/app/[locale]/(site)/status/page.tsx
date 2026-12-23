@@ -1,9 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { StatusBoard } from "@/components/site/status-board";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: "site.status" });
-  return { title: t("title") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "site.status" });
+  return pageMetadata({ locale, path: "/status", title: t("title"), shareTitle: t("title") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

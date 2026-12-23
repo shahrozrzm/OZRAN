@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { Link } from "@/i18n/navigation";
 import { ProseDoc, sectionKeys } from "@/components/site/prose";
 import { DOC_SLUGS, type DocSlug } from "@/lib/docs";
@@ -10,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, slug } = await params;
   if (!DOC_SLUGS.includes(slug as DocSlug)) return {};
   const t = await getTranslations({ locale, namespace: `site.docs.pages.${slug}` });
-  return { title: t("title"), description: t("summary") };
+  return pageMetadata({ locale, path: `/docs/${slug}`, title: t("title"), shareTitle: t("title"), description: t("summary") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string; slug: string }> }) {

@@ -11,13 +11,15 @@ import { InstallAppButton } from "@/components/pwa/pwa";
 import { SocialLinks } from "@/components/brand/social-links";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
+/** `wide`: only on wide screens, where every link fits on one line in every language. All of them are in the phone menu. */
+const LINKS: { key: string; href: string; wide?: boolean }[] = [
   { key: "about", href: "/about" },
-  { key: "ozrn", href: "/ozrn" },
+  { key: "ozrn", href: "/ozran" },
   { key: "documentation", href: "/docs" },
   { key: "roadmap", href: "/roadmap" },
-  { key: "transparency", href: "/transparency" },
-  { key: "faq", href: "/faq" },
+  { key: "community", href: "/community" },
+  { key: "transparency", href: "/transparency", wide: true },
+  { key: "faq", href: "/faq", wide: true },
 ];
 
 export function SiteHeader() {
@@ -39,7 +41,7 @@ export function SiteHeader() {
         <Link href="/" aria-label="OZRAN"><Logo /></Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Site">
           {LINKS.map((l) => (
-            <Link key={l.key} href={l.href} className="rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:text-fg">{t(l.key)}</Link>
+            <Link key={l.key} href={l.href} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:text-fg", l.wide && "hidden xl:block")}>{t(l.key)}</Link>
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1">

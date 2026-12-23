@@ -7,8 +7,8 @@ import { signIn, sql } from "./helpers";
  * right-to-left locales. Automated rules catch only part of WCAG; manual checks are listed in docs/ACCESSIBILITY.md.
  */
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-const PAGES = ["/", "/about", "/docs", "/roadmap", "/security", "/fees", "/faq", "/status", "/transparency", "/ozrn", "/contact", "/legal/terms",
-  "/fa", "/fa/roadmap", "/ar/security", "/ru/fees", "/zh/faq", "/es/about", "/app/market", "/app/launchpad", "/app/launchpad/curves", "/app/trade",
+const PAGES = ["/", "/about", "/docs", "/roadmap", "/security", "/fees", "/faq", "/status", "/transparency", "/ozran", "/community", "/contact", "/legal/terms",
+  "/fa", "/fa/roadmap", "/fa/ozran", "/ar/security", "/ru/fees", "/zh/faq", "/es/about", "/app/market", "/app/launchpad", "/app/launchpad/curves", "/app/trade",
   "/app/tokens/create", "/app/simulator", "/app/scanner/token", "/app/scanner/wallet", "/app/launchpad/liquidity", "/app/launchpad/unlocks",
   "/app/launchpad/verify", "/app/trust", "/app/governance", "/app/analytics", "/app/trade/copy", "/app/trade/limit", "/app/trade/dca"];
 /** Pages that need a signed-in account (a fresh throwaway wallet, so they show their empty states). */

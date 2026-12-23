@@ -1,10 +1,12 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { TransparencyView } from "@/components/transparency/transparency-view";
 import { LAUNCHPAD_PROGRAM_ID } from "@/lib/launchpad/program";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: "transparency" });
-  return { title: t("title"), description: t("description") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "transparency" });
+  return pageMetadata({ locale, path: "/transparency", title: t("title"), shareTitle: t("title"), description: t("description") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

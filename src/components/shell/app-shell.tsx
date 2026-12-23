@@ -192,7 +192,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <NetworkPulse />
             <InstallAppButton className="w-full justify-center" />
             <div className="rounded-xl border border-border bg-surface-2/50 p-3 text-xs text-fg-muted">
-              <Link href="/ozrn" className="font-display font-semibold tracking-wide text-fg hover:text-accent"><bdi dir="ltr">$OZRN</bdi> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link>
+              <Link href="/ozran" className="font-display font-semibold tracking-wide text-fg hover:text-accent"><bdi dir="ltr">$OZRN</bdi> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link>
               <p className="mt-1 leading-relaxed">{tl("philosophy")}</p>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-fg-subtle">{tl("footerCommunity")}</span>

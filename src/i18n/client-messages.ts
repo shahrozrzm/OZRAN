@@ -11,7 +11,7 @@ export const SHELL_NAMESPACES = ["errors", "pwa"] as const;
 /** Public site: landing, legal, docs, fees, status and the other (site) pages. */
 export const SITE_NAMESPACES = [
   ...SHELL_NAMESPACES,
-  "common", "creator", "faq", "landing", "launchpad", "market.detail", "nav", "network", "ozrn", "roadmap",
+  "common", "creator", "emergency", "faq", "landing", "launchpad", "market.chart", "market.detail", "nav", "network", "official", "ozrn", "roadmap",
   "scanner.token", "securityCenter", "site.status", "tokens", "trade", "transparency", "vaults", "wallet",
 ] as const;
 

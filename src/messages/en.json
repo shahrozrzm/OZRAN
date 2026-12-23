@@ -145,7 +145,7 @@
     "acceptableUse": "Acceptable Use",
     "cookies": "Cookies",
     "copyTrading": "Copy trading",
-    "ozrn": "$OZRN",
+    "ozrn": "OZRAN Token",
     "receipts": "Receipts",
     "transparency": "Transparency",
     "dca": "Recurring buy (DCA)",
@@ -161,7 +161,8 @@
     "transactions": "Transactions",
     "securityCenter": "Security Center",
     "developer": "Developer",
-    "referrals": "Referrals"
+    "referrals": "Referrals",
+    "community": "Community"
   },
   "network": {
     "title": "Network",
@@ -910,7 +911,8 @@
       "provider": "Chart data: {provider}",
       "unsupported": "Only timeframes offered by the configured provider are shown.",
       "loadFailed": "Chart data could not be loaded.",
-      "busy": "The chart provider is busy. Retrying…"
+      "busy": "The chart provider is busy. Retrying…",
+      "area": "Area"
     },
     "traders24h": "Traders",
     "volShort": "Vol",
@@ -1815,7 +1817,9 @@
     "applyPct": "Apply",
     "reserveNote": "0.01 SOL kept for fees",
     "networkFee": "Network fee",
-    "networkFeeValue": "≈ 0.000005 SOL + priority fee (max 0.001 SOL)"
+    "networkFeeValue": "≈ 0.000005 SOL + priority fee (max 0.001 SOL)",
+    "buyTab": "Buy",
+    "sellTab": "Sell"
   },
   "portfolio": {
     "title": "Portfolio",
@@ -2367,7 +2371,8 @@
       "copyBlocks": "Copy block-list",
       "ops": "Monitoring",
       "support": "Support",
-      "incidents": "Incidents"
+      "incidents": "Incidents",
+      "content": "Content"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -2736,6 +2741,39 @@
       "addUpdate": "Add update",
       "post": "Post update",
       "cancel": "Cancel"
+    },
+    "content": {
+      "publicNote": "Published announcements are public at once, on the community page and, for the token topic, on the OZRAN Token page. Only state what is true today.",
+      "newTitle": "New announcement",
+      "edit": "Edit",
+      "topic": "Topic",
+      "topics": {
+        "platform": "Platform",
+        "token": "OZRAN Token"
+      },
+      "category": "Category",
+      "stage": "Progress",
+      "noStage": "Not shown",
+      "title": "Title",
+      "text": "Text",
+      "source": "Source link (optional, https)",
+      "badLink": "Enter a full https:// address.",
+      "publish": "Publish",
+      "saveDraft": "Save as draft",
+      "archive": "Take down",
+      "cancel": "Cancel",
+      "saved": "Saved",
+      "state": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Taken down"
+      },
+      "linksTitle": "Extra community links",
+      "linksNote": "X, the Telegram channel, the website and GitHub are part of the code and cannot be changed here, so a stolen admin session cannot swap them.",
+      "badHost": "This must be an https link to {hosts}.",
+      "saveLinks": "Save links",
+      "tokenTitle": "OZRAN Token launch checks",
+      "tokenNote": "Read only. The address, the launch approval and the tokenomics change through a reviewed deployment, never from this panel; the rest is read from Solana."
     }
   },
   "analytics": {
@@ -3793,66 +3831,17 @@
     }
   },
   "ozrn": {
-    "metaTitle": "$OZRN — the OZRAN token",
-    "metaDescription": "$OZRN is the community token of OZRAN. It has not launched yet; it will launch on pump.fun. Official mint, launch status and safety notes.",
-    "statusPre": "Pre-launch · not live yet",
+    "metaTitle": "OZRAN Token ($OZRN): official hub",
+    "metaDescription": "The official page of $OZRN. The token has not launched yet: launch status, verified information, tokenomics status, announcements and official links.",
+    "statusPre": "Token not yet launched",
     "statusLive": "Live",
     "onPump": "Launching on pump.fun",
-    "tagline": "The OZRAN token.",
-    "intro": "$OZRN is the community token of the OZRAN platform. It has not launched yet. It will launch publicly on pump.fun, where everyone buys on the same open curve: there is no presale, no private round and no whitelist.",
-    "viewOnPump": "View on pump.fun",
+    "tagline": "Beyond a Token",
+    "intro": "$OZRN is a digital asset in development within the OZRAN ecosystem, meant to connect the platform, its community and future uses. It does not exist on Mainnet yet. This is where it will be announced, verified and, after launch, traded.",
     "followX": "Follow on X",
     "joinTelegram": "Join Telegram",
     "mintTitle": "Official mint address",
     "mintPending": "Not published yet. The real address will appear here, on X and in Telegram at launch. Until then, any token called OZRAN or OZRN is not ours.",
-    "copyMint": "Copy",
-    "official": "Official",
-    "howTitle": "How a pump.fun launch works",
-    "howIntro": "These are properties of tokens created on pump.fun, not promises from OZRAN.",
-    "facts": {
-      "supply": {
-        "h": "Fixed supply: {supply}",
-        "body": "Every pump.fun token starts with the same total supply. No one gets a special allocation at creation."
-      },
-      "noMint": {
-        "h": "No mint authority",
-        "body": "No one, including OZRAN, can create more tokens later."
-      },
-      "noFreeze": {
-        "h": "No freeze authority",
-        "body": "No one can freeze your tokens in your wallet."
-      },
-      "curve": {
-        "h": "Bonding curve pricing",
-        "body": "The price moves with buys and sells along a public curve. Everyone, including the team, buys on the same curve."
-      },
-      "graduation": {
-        "h": "Graduation to an open pool",
-        "body": "When the curve fills, liquidity moves automatically to a public trading pool on pump.fun's own exchange."
-      }
-    },
-    "verifyYourself": "Once the mint is published, check all of this yourself with the OZRAN Token Scanner. Don't take our word for it.",
-    "statusTitle": "Launch status",
-    "done": "Done",
-    "notYet": "Not yet",
-    "steps": {
-      "page": {
-        "h": "Token page",
-        "body": "This page and the official channels."
-      },
-      "launch": {
-        "h": "Launch on pump.fun",
-        "body": "Public, open launch."
-      },
-      "mint": {
-        "h": "Mint address published",
-        "body": "Here, on X and in Telegram, at the same time."
-      },
-      "data": {
-        "h": "Live data on OZRAN",
-        "body": "Price, chart, holders and scanner checks."
-      }
-    },
     "utilityTitle": "What will $OZRN be used for?",
     "utility": "No empty promises. Any use of $OZRN inside OZRAN will be announced only when it is built and live, and it will be listed here. Today it is a community token with no promised returns, rights or rewards.",
     "safetyTitle": "Stay safe",
@@ -3863,18 +3852,150 @@
       "risk": "New tokens are extremely volatile and can lose all their value. Only use money you can afford to lose."
     },
     "disclaimer": "This page is information, not investment advice or an offer to sell. $OZRN gives no ownership, profit share, dividend or claim on OZRAN. Check the rules where you live before buying any token.",
-    "noData": "Market data is not available yet. It usually appears a few minutes after launch.",
     "stats": {
       "price": "Price",
       "marketCap": "Market cap",
       "liquidity": "Liquidity",
       "volume": "Volume 24h",
-      "holders": "Holders"
+      "holders": "Holders",
+      "fdv": "Fully diluted value",
+      "circulating": "Circulating supply",
+      "totalSupply": "Total supply"
     },
-    "openMarket": "Chart & market",
-    "scan": "Scan token",
     "dataSource": "Live data from public market sources. It can be delayed or incomplete.",
-    "teaser": "The OZRAN community token. Not launched yet: see how the launch works, the official channels and how to avoid fakes."
+    "teaser": "The official hub of the OZRAN token: launch status, verified information, announcements and how to avoid fakes.",
+    "comingSoon": "Coming soon",
+    "symbol": "Symbol",
+    "network": "Network",
+    "networkPlanned": "Solana (planned)",
+    "planned": "Planned",
+    "notPublished": "Not published yet",
+    "goTrade": "Trade $OZRN",
+    "goStatus": "See launch status",
+    "notLaunched": "Not yet launched",
+    "notAvailable": "Not available",
+    "statsPre": "There is no market yet, so there are no figures. OZRAN never shows an estimate or a zero in their place.",
+    "chartPreTitle": "The chart starts with the first real trade",
+    "chartPre": "$OZRN has never been traded, so there is no price history. Candles, line, area and volume from 1 minute to 1 week will appear here after launch.",
+    "poolsPreTitle": "No liquidity pool yet",
+    "poolsPre": "A pool can only exist after the token does. Any $OZRN pool you find today is not ours.",
+    "noPools": "No pools found",
+    "poolCreated": "Pool age",
+    "lockNote": "Shown as reported by the market data provider. OZRAN does not claim that this liquidity is locked.",
+    "tradeTitle": "Buy and sell $OZRN",
+    "tradeLocked": "Locked",
+    "tradeLockedWhy": "Trading stays closed until every launch check below has passed.",
+    "tradePre": "$OZRN has not been launched, so it cannot be bought or sold anywhere. This panel opens after the official launch.",
+    "buyDisabled": "Buying is not open",
+    "sellDisabled": "Selling is not open",
+    "checks": {
+      "mintSet": "Official mint address published",
+      "mainnet": "OZRAN trading open on Mainnet",
+      "authorized": "Launch approved by the owner",
+      "mintOnChain": "Mint found on Solana Mainnet",
+      "metadata": "On-chain symbol is OZRN",
+      "noMintAuthority": "No one can create more tokens",
+      "noFreezeAuthority": "No one can freeze your tokens",
+      "pool": "Liquidity pool exists",
+      "route": "Working swap route found"
+    },
+    "checkYes": "Passed",
+    "checkNo": "Not yet",
+    "checkUnknown": "Could not be checked now",
+    "checksTitle": "What must be true before trading opens",
+    "checksIntro": "Buy and Sell unlock only when the server confirms all nine. If one fails or cannot be read, trading stays closed.",
+    "seeRoadmap": "See the roadmap",
+    "venuePlan": "The planned launch venue is pump.fun: a public curve with no presale, private round or whitelist. Tokens created there have a fixed supply and no mint or freeze authority. This is a plan, not a fact, until the token exists.",
+    "revoked": "None (revoked)",
+    "info": {
+      "name": "Name",
+      "symbol": "Symbol",
+      "mint": "Mint address",
+      "network": "Network",
+      "standard": "Token standard",
+      "decimals": "Decimals",
+      "totalSupply": "Total supply",
+      "mintAuthority": "Mint authority",
+      "freezeAuthority": "Freeze authority",
+      "updateAuthority": "Update authority",
+      "created": "First pool created",
+      "metadata": "Metadata file",
+      "verification": "Verification"
+    },
+    "openMetadata": "Open",
+    "readFromChain": "Read from Solana Mainnet",
+    "pendingVerification": "Pending verification",
+    "tokenomicsPreTitle": "Tokenomics under development",
+    "tokenomicsPre": "No allocation has been approved. These are the areas a plan has to cover. Percentages, vesting and lock periods will be published here once they are approved.",
+    "tokenomicsApproved": "Approved on {date}. Planned allocation, not on-chain balances.",
+    "tokenomicsPlan": "Check the real holders on a blockchain explorer after launch.",
+    "notDecided": "Not decided",
+    "alloc": {
+      "liquidity": "Liquidity",
+      "community": "Community",
+      "development": "Development",
+      "treasury": "Treasury",
+      "creator": "Creator"
+    },
+    "utilities": {
+      "services": {
+        "h": "Platform services",
+        "body": "Whether holding $OZRN could unlock parts of OZRAN. Nothing of this kind is built or promised."
+      },
+      "fees": {
+        "h": "Service fees",
+        "body": "Whether fees could be paid or reduced with $OZRN. Today every OZRAN fee is paid in SOL."
+      },
+      "participation": {
+        "h": "Taking part in decisions",
+        "body": "Community polls work today with a signed-in wallet. They do not use $OZRN and are not binding."
+      },
+      "community": {
+        "h": "Community use",
+        "body": "Uses the community may suggest after launch. Nothing has been decided."
+      }
+    },
+    "utilityStatus": {
+      "available": "Available",
+      "testing": "Testing",
+      "inDevelopment": "In development",
+      "planned": "Planned",
+      "notAvailable": "Not yet available"
+    },
+    "utilityIntro": "$OZRN has no use inside OZRAN today. These are the areas being considered, each with its real status.",
+    "activityPreTitle": "No on-chain activity yet",
+    "activityPre": "$OZRN has no Mainnet transactions because the token does not exist yet. Buys and sells will be listed here with explorer links after launch.",
+    "noTrades": "No trades in the largest pool yet",
+    "activitySource": "Latest trades in the largest pool, from GeckoTerminal. Open a transaction in the explorer to confirm it.",
+    "table": {
+      "type": "Type",
+      "amount": "Amount",
+      "value": "Value",
+      "wallet": "Wallet",
+      "time": "Time",
+      "tx": "Transaction"
+    },
+    "marketTitle": "Price and trading",
+    "marketPre": "Nothing to trade yet. This is where the live market will be.",
+    "infoTitle": "Token information",
+    "tokenomicsTitle": "Tokenomics",
+    "activityTitle": "Trades",
+    "liquidityTitle": "Liquidity",
+    "updatesTitle": "Token updates",
+    "updatesIntro": "Published by the OZRAN team only.",
+    "allNews": "All announcements",
+    "linksTitle": "Official links",
+    "linksIntro": "Check the token address here before you use it anywhere else.",
+    "sections": "Page sections",
+    "nav": {
+      "trade": "Market",
+      "launch": "Launch checks",
+      "token": "Token",
+      "activity": "Activity",
+      "utility": "Utility",
+      "updates": "Updates",
+      "links": "Links"
+    }
   },
   "receipts": {
     "title": "Receipts",
@@ -5564,5 +5685,64 @@
     "last30": "Last 30 days",
     "signedUp": "Sign-up on {date}",
     "privacy": "You see only counts and dates, never who signed up."
+  },
+  "official": {
+    "metaTitle": "OZRAN community and official links",
+    "metaDescription": "The only official OZRAN channels, announcements from the team, and how to take part.",
+    "title": "Follow OZRAN where it really is",
+    "intro": "These are the only official channels. If an account, group or website is not on this page, treat it as fake.",
+    "linksTitle": "Official channels",
+    "links": {
+      "x": "X",
+      "telegram": "Telegram channel",
+      "website": "Website",
+      "github": "Source code on GitHub",
+      "telegramGroup": "Telegram group",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "medium": "Medium",
+      "reddit": "Reddit",
+      "linkedin": "LinkedIn"
+    },
+    "newsTitle": "Announcements",
+    "newsIntro": "From the OZRAN team, in the language they were written in.",
+    "noNews": "No announcements yet",
+    "noNewsBody": "News will appear here when the team publishes it.",
+    "source": "Source",
+    "category": {
+      "development": "Development",
+      "launch": "Launch",
+      "tokenomics": "Tokenomics",
+      "security": "Security",
+      "liquidity": "Liquidity",
+      "integration": "Integration",
+      "milestone": "Milestone",
+      "community": "Community",
+      "maintenance": "Maintenance"
+    },
+    "stage": {
+      "planned": "Planned",
+      "inProgress": "In progress",
+      "completed": "Completed"
+    },
+    "joinTitle": "Take part",
+    "join": {
+      "polls": {
+        "h": "Vote in community polls",
+        "body": "Tell the team what to build next. Polls guide decisions but do not bind them."
+      },
+      "roadmap": {
+        "h": "Follow the roadmap",
+        "body": "See what is finished, in progress and still missing."
+      },
+      "support": {
+        "h": "Report a problem",
+        "body": "Open a support ticket. We never ask for a seed phrase or private key."
+      },
+      "ozrn": {
+        "h": "OZRAN Token hub",
+        "body": "The only place to check the official token address and launch status."
+      }
+    }
   }
 }

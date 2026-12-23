@@ -24,12 +24,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
+  // Language alternates and canonical addresses belong to single pages: see pageMetadata().
   return {
     metadataBase: new URL(publicEnv.appUrl),
     title: { default: t("title"), template: "%s · OZRAN" },
     description: t("description"),
     applicationName: "OZRAN",
-    openGraph: { title: t("title"), description: t("description"), siteName: "OZRAN", type: "website" },
+    openGraph: { title: t("title"), description: t("description"), siteName: "OZRAN", type: "website", images: [{ url: "/og/ozran.png", width: 1200, height: 630, alt: "OZRAN" }] },
     twitter: { card: "summary_large_image", site: "@THEOZRAN", creator: "@THEOZRAN" },
     icons: {
       icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }],
@@ -39,7 +40,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     // iOS home-screen app: full-screen, status bar drawn over our dark header (safe-area padding keeps content clear of it).
     appleWebApp: { capable: true, title: "OZRAN", statusBarStyle: "black-translucent" },
     formatDetection: { telephone: false, address: false, email: false },
-    alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, l === "en" ? "/" : `/${l}`])) },
   };
 }
 

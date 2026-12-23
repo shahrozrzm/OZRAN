@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { Mail, MessageCircle, ShieldAlert, Send } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/misc";
@@ -6,8 +7,9 @@ import { SOCIAL } from "@/lib/roadmap";
 import { serverEnv } from "@/lib/env";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: "site.contact" });
-  return { title: t("title") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "site.contact" });
+  return pageMetadata({ locale, path: "/contact", title: t("title"), shareTitle: t("title") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

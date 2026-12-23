@@ -1,3 +1,5 @@
+import { OFFICIAL_LINKS } from "@/lib/site-content";
+
 /**
  * Single source of truth for the public roadmap. Update a status only with evidence (a test run, a Devnet
  * transaction, a live check or an audit report) and change the item's text in all six locales at the same time.
@@ -65,7 +67,4 @@ export function roadmapCounts(items: RoadmapItem[] = ROADMAP) {
   return Object.fromEntries(ROADMAP_STATUSES.map((s) => [s, items.filter((i) => i.status === s).length])) as Record<RoadmapStatus, number>;
 }
 
-export const SOCIAL = {
-  x: "https://x.com/THEOZRAN",
-  telegram: "https://t.me/OZRANOfficial",
-};
+export const SOCIAL = { x: OFFICIAL_LINKS.x, telegram: OFFICIAL_LINKS.telegram };

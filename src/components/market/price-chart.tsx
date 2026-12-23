@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, type IChartApi, type UTCTimestamp } from "lightweight-charts";
+import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, LineSeries, type IChartApi, type UTCTimestamp } from "lightweight-charts";
 import { Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { cn } from "@/lib/utils";
 import type { Candle, ChartSeries, Timeframe } from "@/lib/market/types";
+import { CHART_MODES, type ChartMode } from "@/lib/chart-prefs";
+import { usePrefsOptional } from "@/components/providers/preferences-provider";
 import { GT_ACCEPT, gtOhlcvUrl, parseGtOhlcv } from "@/lib/market/gt-ohlcv";
 
 import { cssVar, useThemeKey, withAlpha } from "@/lib/client/theme-colors";
@@ -14,8 +16,13 @@ import { cssVar, useThemeKey, withAlpha } from "@/lib/client/theme-colors";
 export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: string; timeframes: Timeframe[]; height?: number }) {
   const t = useTranslations("market.chart");
   const tc = useTranslations("common");
-  const [tf, setTf] = useState<Timeframe>(timeframes.includes("1h") ? "1h" : timeframes[0]);
-  const [mode, setMode] = useState<"candles" | "line">("candles");
+  const { chartTimeframe, chartMode } = usePrefsOptional();
+  // The saved default applies until the visitor picks something on this chart.
+  const [pickedTf, setTf] = useState<Timeframe | null>(null);
+  const [pickedMode, setMode] = useState<ChartMode | null>(null);
+  const wanted = pickedTf ?? chartTimeframe;
+  const tf = timeframes.includes(wanted) ? wanted : timeframes.includes("1h") ? "1h" : timeframes[0];
+  const mode = pickedMode ?? chartMode;
   const { data, error, loading, refresh } = useApi<ChartSeries>(timeframes.length ? `/api/market/chart/${encodeURIComponent(assetId)}?tf=${tf}` : null, { refreshMs: 60_000 });
   // The free chart provider rate-limits shared server IPs. With nothing to show yet, retry quietly a few times
   // (10s, 20s, 40s) before saying it failed; once a chart is on screen a failed refresh just keeps it.
@@ -37,7 +44,7 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
     const ctl = new AbortController();
     fetch(gtOhlcvUrl(data.pool, data.timeframe, assetId.startsWith("cg:") ? undefined : assetId), { headers: { Accept: GT_ACCEPT }, signal: ctl.signal })
       .then((r) => { if (!r.ok) throw new Error(r.status === 429 ? "rate limited" : `HTTP ${r.status}`); return r.json(); })
-      .then((j) => setDirect({ key: directKey, candles: parseGtOhlcv(j) }))
+      .then((j) => setDirect({ key: directKey, candles: parseGtOhlcv(j, data.timeframe) }))
       .catch((e: Error) => { if (e.name !== "AbortError") setDirect((d) => ({ key: directKey, candles: d?.key === directKey ? d.candles : undefined, error: e.message })); });
     return () => ctl.abort();
   }, [data, directKey, assetId]);
@@ -66,6 +73,8 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
     const bars = candles.map((k) => ({ ...k, time: k.time as UTCTimestamp }));
     if (mode === "candles") {
       c.addSeries(CandlestickSeries, { upColor: pos, downColor: neg, borderVisible: false, wickUpColor: pos, wickDownColor: neg }).setData(bars);
+    } else if (mode === "line") {
+      c.addSeries(LineSeries, { color: cssVar("--accent"), lineWidth: 2 }).setData(bars.map((k) => ({ time: k.time, value: k.close })));
     } else {
       const accent = cssVar("--accent");
       c.addSeries(AreaSeries, { lineColor: accent, topColor: withAlpha(accent, 0.25), bottomColor: withAlpha(accent, 0), lineWidth: 2 })
@@ -90,8 +99,8 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
           ))}
         </div>
         <div className="flex gap-1 rounded-xl border border-border p-1">
-          {(["candles", "line"] as const).map((m) => (
-            <button key={m} onClick={() => setMode(m)} className={cn("rounded-lg px-2.5 py-1 text-xs", m === mode ? "bg-surface-3 text-fg" : "text-fg-muted")}>{t(m)}</button>
+          {CHART_MODES.map((m) => (
+            <button key={m} onClick={() => setMode(m)} aria-pressed={m === mode} data-testid={`chart-${m}`} className={cn("rounded-lg px-2.5 py-1 text-xs", m === mode ? "bg-surface-3 text-fg" : "text-fg-muted")}>{t(m)}</button>
           ))}
         </div>
       </div>

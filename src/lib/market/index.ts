@@ -153,7 +153,7 @@ export function supportedTimeframes(id: string): Timeframe[] {
   return GT_TIMEFRAMES;
 }
 
-const GT_TTL: Partial<Record<Timeframe, number>> = { "1m": 30_000, "5m": 60_000, "15m": 2 * 60_000, "1h": 3 * 60_000, "4h": 10 * 60_000, "1d": 30 * 60_000 };
+const GT_TTL: Partial<Record<Timeframe, number>> = { "1m": 30_000, "5m": 60_000, "15m": 2 * 60_000, "1h": 3 * 60_000, "4h": 10 * 60_000, "1d": 30 * 60_000, "1w": 60 * 60_000 };
 
 export async function getChart(id: string, timeframe: Timeframe): Promise<ChartSeries> {
   const supported = supportedTimeframes(id);

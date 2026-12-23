@@ -1,9 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/page-meta";
 import { SecurityCenter } from "@/components/security/security-center";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({ locale: (await params).locale, namespace: "securityCenter" });
-  return { title: t("title"), description: t("description") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "securityCenter" });
+  return pageMetadata({ locale, path: "/security", title: t("title"), shareTitle: t("title"), description: t("description") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

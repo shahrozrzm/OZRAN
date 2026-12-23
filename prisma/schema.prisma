@@ -1288,6 +1288,24 @@ model IncidentUpdate {
   @@index([incidentId, createdAt])
 }
 
+/// Announcement written by an administrator (OZRAN Token Hub, community page, dashboard). Public only while published.
+model Announcement {
+  id          String    @id @default(cuid())
+  topic       String    @db.VarChar(16) // platform | token
+  category    String    @db.VarChar(16) // see ANNOUNCEMENT_CATEGORIES in src/lib/site-content.ts
+  stage       String?   @db.VarChar(16) // planned | inProgress | completed: the state of the work described, if any
+  title       String    @db.VarChar(140)
+  body        String    @db.VarChar(4000)
+  sourceUrl   String?   @db.VarChar(300)
+  state       String    @default("draft") @db.VarChar(16) // draft | published | archived
+  publishedAt DateTime? // set by the server the first time it is published
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([state, topic, publishedAt])
+}
+
 /// Outbound webhook endpoint. The signing secret is not stored: it is derived from SESSION_SECRET, the endpoint id
 /// and secretVersion (rotation bumps the version). See src/lib/server/webhooks.ts.
 model WebhookEndpoint {

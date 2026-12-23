@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, Notice, Progress, Skeleton, Tabs, TabsList, Tab
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
 import { TokenSelect, type TradeToken } from "./token-select";
-import { SOL, USDC } from "./swap-panel";
+import { SOL, USDC } from "./swap-form";
 import { verifyCancelTx, verifyOrderTx } from "@/lib/client/verify-server-tx";
 import { useTokenBalance } from "./use-balance";
 import { api } from "@/lib/client/api";

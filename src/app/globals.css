@@ -778,3 +778,32 @@ html:is([data-fx-state="running"], [data-fx-state="static"]) body::after { displ
   html[data-style="quantum"] .text-metal { animation: none !important; }
   html[data-style="quantum"] .glow-ring::after { animation: none !important; }
 }
+
+/* ---------- OZRAN Token Hub ---------- */
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+/* Two soft beams that meet behind the emblem. Painted once, no animation. */
+.hub-beams {
+  background:
+    radial-gradient(60% 80% at 82% 40%, color-mix(in oklab, var(--metal-1) 26%, transparent), transparent 70%),
+    linear-gradient(115deg, transparent 52%, color-mix(in oklab, var(--metal-2) 12%, transparent) 60%, transparent 68%),
+    linear-gradient(65deg, transparent 58%, color-mix(in oklab, var(--metal-3) 10%, transparent) 66%, transparent 74%);
+}
+[dir="rtl"] .hub-beams { transform: scaleX(-1); }
+/* Hexagon orbits, the shape of the logo. Only transforms move, so the page is never repainted. */
+@keyframes hubTurn { to { transform: rotate(1turn); } }
+.hub-ring {
+  position: absolute; inset: 0; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%, 50% 0, 50% 1.2%, 7.8% 25.6%, 7.8% 74.4%, 50% 98.8%, 92.2% 74.4%, 92.2% 25.6%, 50% 1.2%);
+  background: linear-gradient(140deg, var(--metal-1), var(--metal-3), var(--metal-2)); animation: hubTurn 60s linear infinite;
+}
+.hub-ring-1 { opacity: 0.55; }
+.hub-ring-2 { inset: 11%; opacity: 0.35; animation-duration: 44s; animation-direction: reverse; }
+.hub-ring-3 { inset: 21%; opacity: 0.22; animation-duration: 32s; }
+html:not([data-motion="full"]) .hub-ring, html[data-reduce-motion="true"] .hub-ring { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:not([data-force-motion="on"]) .hub-ring { animation: none; } }
+/* An empty plot area: grid lines only, nothing that could be read as a price. */
+.hub-chart-empty::before {
+  content: ""; position: absolute; inset: 0; opacity: 0.6;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 100% 4.5rem, 4.5rem 100%;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 35%, #000); mask-image: radial-gradient(closest-side, transparent 35%, #000);
+}

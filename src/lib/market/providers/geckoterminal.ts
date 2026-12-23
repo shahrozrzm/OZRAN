@@ -7,5 +7,5 @@ export { GT_TIMEFRAMES } from "../gt-ohlcv";
 
 export async function gtOhlcv(pool: string, timeframe: Timeframe, mint?: string): Promise<Candle[]> {
   const data = await fetchJson<unknown>("geckoterminal", gtOhlcvUrl(pool, timeframe, mint), { headers: { Accept: GT_ACCEPT } });
-  return parseGtOhlcv(data);
+  return parseGtOhlcv(data, timeframe);
 }
