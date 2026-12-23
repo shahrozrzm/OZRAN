@@ -12,12 +12,13 @@ in d95e9cb, the stability fixes deployed 15:53 UTC, the 429 retry 16:33 UTC, the
 
 | Blocker | Severity | Who can clear it |
 |---|---|---|
+| Production database down since 2026-12-22 (BUG-022) | **P0** | Owner: recovery option, then approval to deploy the fix |
 | Error 1102 under sustained load on the Workers Free plan (BUG-002; root cause confirmed, external limitation documented 2026-12-18: 0 user-request kills in 32 h, 0 cron kills since the split) | P1 | Owner decided 2026-12-18: Free plan with guard rails and a daily check for the small Devnet group. Still open: accept BUG-002 as a Free-plan limitation, or Paid ($5/month). Public beta and Mainnet need Paid. See [BUG002_FINAL_REPORT.md](BUG002_FINAL_REPORT.md) §6 and §8 |
 | BUG-008 fix deployed but not verified in production (no killed market request seen since) | P2 | Production evidence over time |
 
 ### Why not lower
 
-- No P0 defect found.
+- No P0 defect found in the audit of 12-17. BUG-022 (P0) appeared on 12-22.
 - Core workflows pass automated tests: unit, integration, e2e and Rust.
 - The core workflows passed live checks today: sign-in, signed-in routes, CSRF, health, database routes.
 - Financial records are verified on chain and written idempotently.

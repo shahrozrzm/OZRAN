@@ -34,6 +34,7 @@ Older entries (BUG-001…BUG-008) keep their history in [BUG_TRACKER.md](BUG_TRA
 | BUG-018 | P4 | Transaction Center listed every recorded token creation twice | FIXED (d4ee1c3), deployed (d95e9cb) |
 | BUG-019 | P4 | Near-simultaneous identical upstream requests are no longer de-duplicated; the second is often rate-limited (502) | Partly fixed: in-isolate wait deployed 2026-12-17 15:53 (660074f); 429 retry deployed 16:33 (ba7b6e9). Trial failures fell from 9/72 to 3/96; real traffic since: 0 × 502 in 146 market requests (low volume). Remaining cause: Jupiter's free-tier rate limit (external). A failed search showed "No results": display fix **deployed** 2026-12-19 04:41 UTC (`03a8fbf`, owner-approved release); its 4 e2e tests pass against the live site |
 | BUG-020 | P3 | GitHub starts scheduled workflows hours late or drops them: uptime monitor 19 of about 806 runs since 12-10; nightly backup 5.9–19.4 h late (every day, 6 of 6) | **Cause confirmed: GitHub scheduler** (runs start instantly once created; the delay is in creating the event; documented by GitHub). No user-facing impact: all user-facing jobs run on Cloudflare Cron Triggers, on time. Guard test merged and deployed with the 2026-12-19 release (`6c255d2`). Owner option: external free uptime monitor |
+| BUG-022 | **P0** | Production database down since 2026-12-22 about 02:45 UTC (Neon Free monthly compute used up) | **OPEN in production**; fix `d76bbce` on `claude/master-overhaul`, not deployed |
 | BUG-006 | P4 | Devnet evidence script seeds less liquidity than the executor's safety screen needs | FIXED (51d2684), verified on Devnet (run 50083086010); deployed (660074f) |
 
 Fixed earlier and not re-opened: BUG-001 (deployed), BUG-003, BUG-004 (tests).
@@ -855,3 +856,20 @@ Approved by the owner ("اره منتشر کن", "yes, publish it") after the ow
 | OBS-4 | The RPC proxy's general per-IP budget counts a batch (≤ 20 calls) as one request; `sendTransaction` and `getProgramAccounts` are counted per call. |
 | OBS-5 | Webhook URL guard is name-based (https, port 443, no IP literals, no internal names, no redirects); it does not resolve DNS. On Workers this relies on the platform not routing to private networks — not verified in this audit. |
 | OBS-6 | GitHub Actions warns that `actions/checkout@v4` (Node 20) is forced onto Node 24; Rust dependency `proc-macro-error2` has a future-incompatibility warning. |
+
+## BUG-022 — production database out of its monthly allowance (P0)
+
+- **Symptom:** since 2026-12-22 about 02:45 UTC every query fails with code 53000, "Your account or project has exceeded
+  the quota". Sign-in, profiles, alerts, uploads, support and admin do not work. Public pages, market data and quotes do.
+- **Evidence:** `/api/health?ready=1` (`database: unreachable`, checked again 12-23 15:26 UTC); failed uptime runs since
+  12-22 02:56; failed backups [51015198843](https://github.com/shahrozrzm/OZRAN/actions/runs/51015198843) and [51290066122](https://github.com/shahrozrzm/OZRAN/actions/runs/51290066122); job logs [51354457105](https://github.com/shahrozrzm/OZRAN/actions/runs/51354457105) and [51355794384](https://github.com/shahrozrzm/OZRAN/actions/runs/51355794384).
+- **Cause (confirmed in code and logs):** the scheduled jobs queried the database every minute, so it never went to sleep.
+  The free plan pays for about 400 hours a month at the smallest size; an always-awake month has 744. In 96 hours all
+  3,618 successful copy-automation runs found nothing to do.
+- **Not confirmed:** the usage figure, compute size and reset date (visible only in the owner's Neon console).
+- **Fix:** `d76bbce` on `claude/master-overhaul`: jobs work in short slots every 30 minutes unless there is a reason to
+  run; idle tabs stop asking; a clear message while the database is away. Details, trade-offs and recovery options:
+  `docs/DATABASE_SLEEP.md` on that branch.
+- **Numbering:** the commit message and early texts call this BUG-021, a number already used for the balance retry.
+- **Status:** implemented and tested; **not deployed, not verified in production**. The deploy also needs a working database.
+- **Lost data:** none known. Nothing could be stored during the outage; the last backup is run [50764003244](https://github.com/shahrozrzm/OZRAN/actions/runs/50764003244).

@@ -59,13 +59,13 @@ the Mainnet phase.
 
 | Level | Count | Items |
 |---|---|---|
-| Critical (P0) | **0** | none |
+| Critical (P0) | **1** | BUG-022, since 2026-12-22: production database down. Fix on `claude/master-overhaul`, not deployed |
 | High (P1) | **1** | BUG-002 |
 | Medium (P2–P3) | **2** | BUG-008 (fixed, not verifiable without load), BUG-020 (GitHub-side) |
 | Low (P4, test, content) | **1** | BUG-019 (external rate limit; the display fix is deployed). TEST-1 closed 12-19: fix deployed, release matrix 0 flaky. BUG-021 and C-1 closed: deployed in `4702bd0` |
-| **Total open** | **4** | |
+| **Total open** | **5** | |
 
-**Release blockers: 1** (since 12-19). BUG-002 (time-based evidence or the Paid plan). TEST-1 was the second; its fix is
+**Release blockers: 2** (BUG-022 since 12-22). BUG-002 (time-based evidence or the Paid plan). TEST-1 was the second; its fix is
 live and the release commit's matrix showed 0 flaky.
 Everything else is accepted or a small fix.
 
@@ -577,6 +577,12 @@ BUG-019, "Follow-up: trade token picker".
 |---|---|---|---|---|
 | 0 | 2026-12-19 04:41 | Release deploy (count starts). Daily check at 04:47 (run 50445177963): OK, 0 kills of any kind in the 24 h before | **Yes.** Scheduled run started at 07:52, 5.6 h late (BUG-020): run 50462086426 passed; 64 tables, 723 rows, the same as the source; restore and decrypt checks OK | Release deploy `03a8fbf` (owner-approved), the start of the count |
 | 1 | 2026-12-20 04:42 | **Yes.** Daily check (run 50582071901): OK, 0 kills of any kind in 24 h (real browsers 1,050 / 0; scheduled runs 0 of 2,305) | **Yes.** Scheduled run started at 08:08, 5.9 h late (BUG-020): run 50600064325 passed; 64 tables, 726 rows, the same as the source; restore and decrypt checks OK | **Yes.** Production branch and live build still `03a8fbf` (`03a8fbf942a1`); the last deploy run is the release (50444009247) |
+| 2 | 2026-12-21 | **Not measured**: no daily run exists | **Yes.** Run 50764003244 at 08:51 passed | **Yes.** Still `03a8fbf` |
+| 3 | 2026-12-22 | **No.** The database stopped answering at about 02:45 UTC (BUG-022) | **No.** Run 51015198843 failed | **Yes.** Still `03a8fbf` |
+
+**The count ended on 2026-12-22 without passing.** The production database is out of its monthly free allowance
+(BUG-022). The planned finish of 2026-12-26 is void. A new 7-day count starts at the first owner-approved deploy after the
+database is back. There are now two release blockers: BUG-022 (P0) and BUG-002.
 
 **F-4 result (daily check, 2026-12-19):** 0 killed runs on every trigger in 24 h (five-minute family 0 of 864, every
 minute 0 of 1,440), against 1 of 288 before the test period. Recommendation: keep `CRON_SPLIT` on. That needs no deploy,
