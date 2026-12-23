@@ -12,7 +12,7 @@ export type SideTabGroup = { label?: string; items: { key: string; label: string
 export function SideTabs({ value, onChange, groups, label, children }: { value: string; onChange: (v: string) => void; groups: SideTabGroup[]; label: string; children: React.ReactNode }) {
   const shown = groups.filter((g) => g.items.length);
   return (
-    <Tabs value={value} onValueChange={onChange} orientation="vertical" className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-8">
+    <Tabs value={value} onValueChange={onChange} orientation="vertical" className="grid grid-cols-1 gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-8">
       <Select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="lg:hidden" data-testid="side-tabs-select">
         {shown.map((g, i) => g.label
           ? <optgroup key={g.label} label={g.label}>{g.items.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>

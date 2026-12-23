@@ -164,7 +164,7 @@
     background: linear-gradient(120deg, var(--metal-1), var(--metal-3) 50%, var(--metal-2));
   }
   .hairline-top { box-shadow: inset 0 1px 0 0 var(--border); }
-  .card {
+  .card { min-width: 0; /* a wide table scrolls inside its card instead of stretching the grid it sits in */
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-2xl);

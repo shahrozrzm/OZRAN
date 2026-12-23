@@ -40,7 +40,7 @@ export function AdminFees({ permissions }: AdminTabProps) {
               </div>
             </CardHeader>
             {!rows.length ? <CardContent><p className="text-sm text-fg-muted">{t("fees.noRows")}</p></CardContent> : (
-              <table className="w-full text-sm">
+              <div className="overflow-x-auto"><table className="w-full text-sm">
                 <thead><tr className="border-b border-border"><th className={th}>{t("fees.scope")}</th><th className={th}>{t("fees.amount")}</th><th className={th}>{t("fees.treasury")}</th><th className={th}>{t("fees.state")}</th><th className={th}>{t("fees.updated")}</th><th className={th} /></tr></thead>
                 <tbody>
                   {rows.map((r) => (
@@ -54,7 +54,7 @@ export function AdminFees({ permissions }: AdminTabProps) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </Card>
         );

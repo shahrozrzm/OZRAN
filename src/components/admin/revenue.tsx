@@ -74,10 +74,10 @@ export function AdminRevenue({ permissions }: AdminTabProps) {
           {data.monthly.length > 0 && (
             <Card>
               <CardHeader><CardTitle>{t("monthly")}</CardTitle></CardHeader>
-              <table className="w-full text-sm">
+              <div className="overflow-x-auto"><table className="w-full text-sm">
                 <thead><tr className="border-b border-border"><th className={th}>{t("month")}</th><th className={th}>{t("count")}</th><th className={`${th} text-end`}>{t("amount")}</th></tr></thead>
                 <tbody>{data.monthly.map((m) => <tr key={m.month} className="border-b border-border/60 last:border-0"><td className={`${td} tabular`}>{m.month}</td><td className={`${td} tabular`}>{formatNumber(m.count, locale)}</td><td className={`${td} text-end tabular`}>{sol(m.lamports)}</td></tr>)}</tbody>
-              </table>
+              </table></div>
             </Card>
           )}
 

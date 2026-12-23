@@ -86,6 +86,8 @@ test("settings: sections open from the address, and Back returns", async ({ page
   await page.goto("/app/settings?tab=appearance");
   const panel = page.getByRole("tabpanel");
   await expect(panel).toBeVisible();
+  // The dev server sends this menu before its script runs (a production build does not), so wait until React listens to it.
+  await page.waitForFunction(() => Object.keys(document.querySelector('[data-testid="side-tabs-select"]') ?? {}).some((k) => k.startsWith("__reactProps")));
   if (isMobile) await page.getByTestId("side-tabs-select").selectOption("language"); else await page.getByRole("tab", { name: "Language" }).click();
   await expect(page).toHaveURL(/tab=language/);
   await expect(panel).toContainText("Français");
@@ -133,4 +135,52 @@ test("my tokens: totals, address, explorer link and actions", async ({ page, con
   await expect(card.getByRole("link", { name: "Open in explorer" })).toHaveAttribute("href", /cluster=devnet/);
   await expect(page.getByTestId("token-stats")).toContainText("1");
   await sql(`DELETE FROM "Token" WHERE id = 'e2e_my_' || $1`, [id]);
+});
+
+test("admin: wide tables stay inside a phone screen, and sections are chosen from one menu", async ({ page, context, baseURL }) => {
+  const { address } = await signIn(page.request, context, baseURL!);
+  const role = `e2e_side_${address.slice(0, 8)}`;
+  await sql(`INSERT INTO "AdminRole" (id, name, description) VALUES ($1, $1, 'test')`, [role]);
+  await sql(`INSERT INTO "AdminPermission" (id, "roleId", permission) SELECT $1 || p, $1, p FROM unnest(ARRAY['admin.access','admin.audit.view','admin.fees.view','admin.reports.view','admin.users.view']) p`, [role]);
+  await sql(`UPDATE "User" SET "adminRoleId" = $1 WHERE id = (SELECT "userId" FROM "Wallet" WHERE address = $2)`, [role, address]);
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/app/admin");
+    await expect(page.getByTestId("admin-todo")).toBeVisible();
+    for (const k of ["fees", "revenue", "errors", "audit", "users"]) {
+      await page.getByTestId("side-tabs-select").selectOption(k);
+      await expect(page).toHaveURL(new RegExp(`tab=${k}`));
+      await page.waitForLoadState("networkidle").catch(() => {});
+      expect(await overflow(page), k).toBeLessThanOrEqual(1);
+    }
+    await expect(page.getByTestId("side-tabs-select").locator('option[value="copyBlocks"]')).toHaveCount(0); // no permission, no entry
+  } finally {
+    await sql(`UPDATE "User" SET "adminRoleId" = NULL WHERE "adminRoleId" = $1`, [role]);
+    await sql(`DELETE FROM "AdminPermission" WHERE "roleId" = $1`, [role]);
+    await sql(`DELETE FROM "AdminRole" WHERE id = $1`, [role]);
+  }
+});
+
+test("market: the table's entrance animation never makes the page wider than the screen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/app/market", { waitUntil: "commit" });
+  let widest = 0;
+  for (let i = 0; i < 50; i++) { widest = Math.max(widest, await overflow(page).catch(() => 0)); await page.waitForTimeout(60); }
+  await expect(page.locator("main table").first()).toBeAttached();
+  expect(widest).toBeLessThanOrEqual(1);
+});
+
+test("documentation: words typed before the page's scripts arrive are still searched", async ({ page, context }) => {
+  // Hold every script back, as a slow phone connection does.
+  let release = () => {};
+  const held = new Promise<void>((r) => { release = r; });
+  await context.route("**/_next/static/**/*.js*", async (r) => { await held; await r.continue().catch(() => {}); });
+  await page.goto("/docs", { waitUntil: "commit" });
+  const box = page.getByTestId("help-search");
+  await box.fill("slippage");
+  await expect(page.getByTestId("help-results")).toHaveCount(0);
+  release();
+  await expect(page.getByTestId("help-results").getByRole("link").first()).toBeVisible();
+  await expect(box).toHaveValue("slippage");
 });

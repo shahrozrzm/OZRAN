@@ -44,8 +44,8 @@ export function AdminErrors(_props: AdminTabProps) {
                 <div className="flex flex-wrap items-start gap-3">
                   <Badge tone={i.source === "server" ? "negative" : i.source === "csp" ? "neutral" : "warning"}>{t(`source.${i.source}`)}</Badge>
                   <button className="min-w-0 flex-1 text-start" onClick={() => setOpen(open === i.id ? null : i.id)}>
-                    <p className="break-words font-mono text-sm" dir="ltr">{i.message}</p>
-                    <p className="mt-1 text-xs text-fg-subtle">{i.path ?? "—"} · {t("times", { n: formatNumber(i.count, locale) })} · {t("lastSeen", { date: new Date(i.lastSeen).toLocaleString(locale) })}</p>
+                    <p className="font-mono text-sm [overflow-wrap:anywhere]" dir="ltr">{i.message}</p>
+                    <p className="mt-1 text-xs text-fg-subtle [overflow-wrap:anywhere]">{i.path ?? "—"} · {t("times", { n: formatNumber(i.count, locale) })} · {t("lastSeen", { date: new Date(i.lastSeen).toLocaleString(locale) })}</p>
                   </button>
                   <Button size="sm" variant="secondary" onClick={() => toggle(i)}>{i.resolvedAt ? <><RotateCcw /> {t("reopen")}</> : <><CheckCircle2 /> {t("resolve")}</>}</Button>
                 </div>
