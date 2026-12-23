@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Search, ChevronLeft, ChevronRight, Star, SlidersHorizontal, LayoutList, LayoutGrid, Grid3x3, Columns3, Download, RefreshCw, X, TrendingUp, TrendingDown, BadgeCheck } from "lucide-react";
@@ -16,7 +17,7 @@ import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
-import { cn, formatUsd } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { MarketToken } from "@/lib/market/types";
 
 const CATEGORIES = ["top", "trending", "majors", "new", "verified", "organic", "boosted", "favorites"] as const;
@@ -73,6 +74,7 @@ function FavoritesView({ favorites, toggle, columns }: { favorites: Set<string>;
 function SummaryStrip({ s, loading }: { s?: Summary; loading: boolean }) {
   const t = useTranslations("market.summary");
   const locale = useLocale();
+  const usd = useUsd();
   if (!s) return loading ? <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[84px] rounded-2xl" />)}</div> : null;
   const known = s.gainers + s.losers;
   const upPct = known ? (s.gainers / known) * 100 : 0;
@@ -111,7 +113,7 @@ function SummaryStrip({ s, loading }: { s?: Summary; loading: boolean }) {
       {mover(s.topGainer, t("topGainer"))}
       {mover(s.topLoser, t("topLoser"))}
       <p className="col-span-2 -mt-1 text-[11px] text-fg-subtle lg:col-span-4">
-        {t("volume", { v: s.totalVolume24h != null ? formatUsd(s.totalVolume24h, locale, { compact: true }) : "—", n: s.volumeReported, total: s.count })}
+        {t("volume", { v: s.totalVolume24h != null ? usd(s.totalVolume24h, { compact: true }) : "—", n: s.volumeReported, total: s.count })}
       </p>
     </div>
   );
@@ -120,6 +122,7 @@ function SummaryStrip({ s, loading }: { s?: Summary; loading: boolean }) {
 function TokenCards({ items, loading, favorites, toggle }: { items: MarketToken[] | null; loading: boolean; favorites: Set<string>; toggle: (id: string) => void }) {
   const t = useTranslations("market");
   const locale = useLocale();
+  const usd = useUsd();
   if (loading && !items) return <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</div>;
   return (
     <ul className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="market-cards">
@@ -134,13 +137,13 @@ function TokenCards({ items, loading, favorites, toggle }: { items: MarketToken[
               </div>
             </div>
             <div className="mt-3 flex items-end justify-between gap-2">
-              <span key={tk.priceUsd ?? ""} className="value-tick font-display text-xl font-semibold tabular" dir="ltr">{formatUsd(tk.priceUsd, locale)}</span>
+              <span key={tk.priceUsd ?? ""} className="value-tick font-display text-xl font-semibold tabular" dir="ltr">{usd(tk.priceUsd)}</span>
               <span className="text-sm"><ChangePill value={tk.change24h} locale={locale} /></span>
             </div>
             <dl className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
-              <div><dt className="text-fg-subtle">{t("mcapShort")}</dt><dd className="tabular" dir="ltr">{formatUsd(tk.marketCap, locale, { compact: true })}</dd></div>
-              <div><dt className="text-fg-subtle">{t("volShort")}</dt><dd className="tabular" dir="ltr">{formatUsd(tk.volume24h, locale, { compact: true })}</dd></div>
-              <div><dt className="text-fg-subtle">{t("liqShort")}</dt><dd className="tabular" dir="ltr">{formatUsd(tk.liquidity, locale, { compact: true })}</dd></div>
+              <div><dt className="text-fg-subtle">{t("mcapShort")}</dt><dd className="tabular" dir="ltr">{usd(tk.marketCap, { compact: true })}</dd></div>
+              <div><dt className="text-fg-subtle">{t("volShort")}</dt><dd className="tabular" dir="ltr">{usd(tk.volume24h, { compact: true })}</dd></div>
+              <div><dt className="text-fg-subtle">{t("liqShort")}</dt><dd className="tabular" dir="ltr">{usd(tk.liquidity, { compact: true })}</dd></div>
             </dl>
           </Link>
           <button onClick={() => toggle(tk.id)} aria-label={t("favorite")} aria-pressed={favorites.has(tk.id)} className="hit absolute end-3 top-3 rounded-md p-1.5 text-fg-subtle hover:text-accent">
@@ -158,7 +161,7 @@ function TokenCards({ items, loading, favorites, toggle }: { items: MarketToken[
  */
 function Heatmap({ items, loading }: { items: MarketToken[] | null; loading: boolean }) {
   const t = useTranslations("market");
-  const locale = useLocale();
+  const usd = useUsd();
   if (loading && !items) return <div className="grid grid-cols-3 gap-1 p-4 sm:grid-cols-5 lg:grid-cols-8">{Array.from({ length: 24 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>;
   const tone = (c: number | null) => {
     if (c == null) return { background: "var(--surface-3)" };
@@ -175,7 +178,7 @@ function Heatmap({ items, loading }: { items: MarketToken[] | null; loading: boo
               className="flex h-full min-h-20 flex-col items-center justify-center p-2 text-center transition-[filter] hover:brightness-110" style={tone(tk.change24h)}>
               <span className={cn("max-w-full truncate font-display font-semibold text-fg", i < 2 ? "text-xl" : "text-sm")}>{tk.symbol}</span>
               <span className="text-xs tabular text-fg" dir="ltr">{tk.change24h == null ? "—" : `${tk.change24h > 0 ? "+" : ""}${tk.change24h.toFixed(2)}%`}</span>
-              {i < 2 && <span className="mt-1 text-xs tabular text-fg-muted" dir="ltr">{formatUsd(tk.priceUsd, locale)}</span>}
+              {i < 2 && <span className="mt-1 text-xs tabular text-fg-muted" dir="ltr">{usd(tk.priceUsd)}</span>}
             </Link>
           </li>
         ))}

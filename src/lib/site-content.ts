@@ -1,5 +1,5 @@
 /** Rules for admin-managed public content (announcements, extra community links). Shared by the server and the forms. */
-export const ANNOUNCEMENT_TOPICS = ["platform", "token"] as const;
+export const ANNOUNCEMENT_TOPICS = ["platform", "token", "roadmap", "faq"] as const;
 export const ANNOUNCEMENT_CATEGORIES = ["development", "launch", "tokenomics", "security", "liquidity", "integration", "milestone", "community", "maintenance"] as const;
 export const ANNOUNCEMENT_STAGES = ["planned", "inProgress", "completed"] as const;
 export const ANNOUNCEMENT_STATES = ["draft", "published", "archived"] as const;

@@ -122,7 +122,7 @@ export function PriceChart({ assetId, timeframes, height = 380 }: { assetId: str
         {data && candles && !candles.length && <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-muted">{t("noData", { provider: data.provider })}</div>}
         <div ref={el} className="h-full w-full" />
       </div>
-      <p className="mt-2 text-[11px] text-fg-subtle">{data && t("provider", { provider: data.provider })} · {t("unsupported")}</p>
+      <p className="mt-2 text-[11px] text-fg-subtle">{data && t("provider", { provider: data.provider })} · USD · {t("unsupported")}</p>
     </div>
   );
 }

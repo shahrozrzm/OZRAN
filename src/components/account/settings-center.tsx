@@ -17,6 +17,8 @@ import { Address, Notice, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTri
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAuth } from "@/components/providers/auth-provider";
 import { usePreferences } from "@/components/providers/preferences-provider";
+import { CHART_MODES, DEFAULT_TIMEFRAMES } from "@/lib/chart-prefs";
+import { CURRENCIES, type Currency } from "@/lib/currencies";
 import { DEFAULT_FX, FX_PALETTES, FX_QUALITIES, FX_SCENES, type FxPalette } from "@/lib/fx-prefs";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useWalletSignIn } from "@/components/shell/wallet-button";
@@ -419,6 +421,7 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
       <CardContent><StylePicker /></CardContent>
     </Card>
     <EffectsCard />
+    <MarketsCard />
     <Card>
       <CardContent>
         <Row title={t("theme")}>
@@ -460,6 +463,29 @@ function AppearanceTab({ save }: { save: (p: Settings) => void }) {
       </CardContent>
     </Card>
     </div>
+  );
+}
+
+/** Kept on this device, so they also work without an account. */
+function MarketsCard() {
+  const t = useTranslations("settings.markets");
+  const tc = useTranslations("market.chart");
+  const locale = useLocale();
+  const { chartTimeframe, chartMode, currency, setPref } = usePreferences();
+  const names = new Intl.DisplayNames([locale], { type: "currency" });
+  return (
+    <Card>
+      <CardHeader><CardTitle>{t("title")}</CardTitle></CardHeader>
+      <CardContent>
+        <Row title={t("currency")} hint={t("currencyHint")}>
+          <Select value={currency} onChange={(e) => setPref("currency", e.target.value as Currency)} className="w-56" aria-label={t("currency")} data-testid="pref-currency">
+            {CURRENCIES.map((c) => <option key={c} value={c}>{`${c} · ${names.of(c)}`}</option>)}
+          </Select>
+        </Row>
+        <Row title={t("timeframe")} hint={t("timeframeHint")}><Segmented label={t("timeframe")} value={chartTimeframe} onChange={(v) => setPref("chartTimeframe", v)} options={DEFAULT_TIMEFRAMES.map((v) => ({ v, label: v }))} testid="pref-tf" /></Row>
+        <Row title={t("chartMode")}><Segmented label={t("chartMode")} value={chartMode} onChange={(v) => setPref("chartMode", v)} options={CHART_MODES.map((v) => ({ v, label: tc(v) }))} testid="pref-chart" /></Row>
+      </CardContent>
+    </Card>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
@@ -14,7 +15,7 @@ import { ScanInput } from "./scan-input";
 import { useApi } from "@/lib/client/use-fetch";
 import { useNetwork } from "@/components/providers/network-provider";
 import { explorerUrl } from "@/lib/solana/constants";
-import { cn, formatNumber, formatUsd, fromBaseUnits, safeHref } from "@/lib/utils";
+import { cn, formatNumber, fromBaseUnits, safeHref } from "@/lib/utils";
 import type { TokenScan, IndicatorLevel } from "@/lib/solana/scan-token";
 
 const LEVEL_STYLE: Record<IndicatorLevel, { icon: typeof Info; tone: "positive" | "signal" | "warning" | "negative" | "neutral"; text: string }> = {
@@ -31,6 +32,7 @@ export function TokenScanner() {
   const t = useTranslations("scanner.token");
   const tc = useTranslations("common");
   const locale = useLocale();
+  const usd = useUsd();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -159,11 +161,11 @@ export function TokenScanner() {
             <CardContent>
               {!data.market ? <p className="text-sm text-fg-muted">{data.network === "devnet" ? t("lim.devnetMarket") : t("noMarket")}</p> : (
                 <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-                  <Stat label="Price" value={<span dir="ltr">{formatUsd(data.market.priceUsd, locale)}</span>} />
-                  <Stat label="Market cap" value={<span dir="ltr">{formatUsd(data.market.marketCap, locale, { compact: true })}</span>} />
-                  <Stat label="FDV" value={<span dir="ltr">{formatUsd(data.market.fdv, locale, { compact: true })}</span>} />
-                  <Stat label="Liquidity" value={<span dir="ltr">{formatUsd(data.market.liquidity, locale, { compact: true })}</span>} />
-                  <Stat label="Volume 24h" value={<span dir="ltr">{formatUsd(data.market.volume24h, locale, { compact: true })}</span>} />
+                  <Stat label="Price" value={<span dir="ltr">{usd(data.market.priceUsd)}</span>} />
+                  <Stat label="Market cap" value={<span dir="ltr">{usd(data.market.marketCap, { compact: true })}</span>} />
+                  <Stat label="FDV" value={<span dir="ltr">{usd(data.market.fdv, { compact: true })}</span>} />
+                  <Stat label="Liquidity" value={<span dir="ltr">{usd(data.market.liquidity, { compact: true })}</span>} />
+                  <Stat label="Volume 24h" value={<span dir="ltr">{usd(data.market.volume24h, { compact: true })}</span>} />
                   <Stat label="Buys / Sells 24h" value={<span className="text-base"><span className="text-positive">{formatNumber(data.market.buys24h, locale, { compact: true })}</span> / <span className="text-negative">{formatNumber(data.market.sells24h, locale, { compact: true })}</span></span>} />
                 </div>
               )}
@@ -173,7 +175,7 @@ export function TokenScanner() {
                   <div className="flex flex-wrap gap-2">
                     {data.pairs.slice(0, 10).map((p) => (
                       <a key={p.pairAddress} href={safeHref(p.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border px-3 py-2 text-xs hover:bg-surface-2">
-                        <span className="capitalize">{p.dex}</span> · <span dir="ltr">{p.baseSymbol}/{p.quoteSymbol}</span> · <span className="tabular" dir="ltr">{formatUsd(p.liquidityUsd, locale, { compact: true })}</span>
+                        <span className="capitalize">{p.dex}</span> · <span dir="ltr">{p.baseSymbol}/{p.quoteSymbol}</span> · <span className="tabular" dir="ltr">{usd(p.liquidityUsd, { compact: true })}</span>
                       </a>
                     ))}
                   </div>

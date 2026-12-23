@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Roadmap", () => {
-  test("shows 24 items with status, work done and left, dependencies, verification and docs", async ({ page }) => {
+  test("shows 26 items with status, work done and left, dependencies, verification and docs", async ({ page }) => {
     await page.goto("/roadmap");
     await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
     await expect(page.getByTestId("roadmap-honesty")).toContainText("No external security audit has taken place yet");
     const items = page.getByTestId("roadmap-item");
-    await expect(items).toHaveCount(24);
+    await expect(items).toHaveCount(26);
     const mainnet = page.locator('[data-key="mainnet"]');
     await expect(mainnet).toContainText("Awaiting owner approval");
     await expect(mainnet).toContainText("Independent security audit"); // dependency, by name
@@ -37,7 +37,19 @@ test.describe("Roadmap", () => {
     await expect(page.getByText("No items with this status.")).toBeVisible();
     await expect(page.locator('button[data-status="blocked"]')).toContainText("0");
     await page.goto("/roadmap?status=<script>");
-    await expect(items).toHaveCount(24);
+    await expect(items).toHaveCount(26);
+  });
+
+  test("filters by area, and lists releases and status changes with dates", async ({ page }) => {
+    await page.goto("/roadmap");
+    await expect(page.getByTestId("roadmap-areas").getByRole("button")).toHaveCount(11);
+    await page.locator('button[data-area="security"]').click();
+    await expect(page).toHaveURL(/area=security/);
+    await expect(page.getByTestId("roadmap-item")).toHaveCount(2);
+    await page.locator('button[data-status="completed"]').click();
+    await expect(page.getByTestId("roadmap-item")).toHaveCount(1);
+    await expect(page.getByTestId("roadmap-releases").getByRole("link", { name: "03a8fbf" })).toHaveAttribute("href", /github\.com\/shahrozrzm\/OZRAN\/commit\/03a8fbf$/);
+    await expect(page.getByTestId("roadmap-history")).toContainText("Platform foundation: Completed");
   });
 
   test("is translated, right-to-left, and fits a phone in Persian and Arabic", async ({ page }) => {

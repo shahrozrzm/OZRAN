@@ -1,4 +1,5 @@
 import { fetchJson } from "../http";
+import { ratesPerUsd, type FxRates } from "@/lib/currencies";
 import type { Candle, MarketToken } from "../types";
 import { serverEnv } from "@/lib/env";
 
@@ -88,4 +89,10 @@ export async function cgOhlc(id: string, days: 1 | 7 | 14 | 30 | 90 | 180 | 365)
 
 export function coingeckoConfigured() {
   return !!serverEnv().coingeckoApiKey;
+}
+
+export async function cgFxRates(): Promise<FxRates> {
+  const { base, headers } = cfg();
+  const data = await fetchJson<{ rates?: Record<string, { value?: unknown }> }>("coingecko", `${base}/exchange_rates`, { headers });
+  return { rates: ratesPerUsd(data.rates ?? {}), fetchedAt: new Date().toISOString() };
 }

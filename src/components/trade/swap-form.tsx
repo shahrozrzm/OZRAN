@@ -92,9 +92,9 @@ export function SwapForm({ fixed }: { fixed?: TradeToken }) {
     if (!output || network !== "mainnet" || output === NATIVE_MINT || outputDone.current === output) return;
     outputDone.current = output;
     api<{ token: MarketToken }>(`/api/market/token/${encodeURIComponent(output)}`)
-      .then((r) => { const tk = toTradeToken(r.token); if (tk) { setTo(tk); setQuote(null); } })
+      .then((r) => { const tk = toTradeToken(r.token); if (tk) { setTo(tk); setQuote(null); } else setOutputErr(t("unknownMint")); })
       .catch((e: Error) => setOutputErr(e.message));
-  }, [output, network]);
+  }, [output, network, t]);
   const reqId = useRef(0);
 
   useEffect(() => {

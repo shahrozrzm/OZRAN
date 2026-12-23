@@ -1,17 +1,19 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
+import { useUsd } from "@/lib/client/use-usd";
 import { ScrollText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
-import { formatNumber, formatUsd, shortAddress, timeAgo } from "@/lib/utils";
+import { formatNumber, shortAddress, timeAgo } from "@/lib/utils";
 import type { OzrnTrade } from "@/lib/ozrn";
 
 export function HubActivity({ mint }: { mint: string | null }) {
   const t = useTranslations("ozrn");
   const tt = useTranslations("trade");
   const locale = useLocale();
+  const usd = useUsd();
   const { data, error, refresh } = useApi<{ pool: string | null; trades: OzrnTrade[] }>(mint ? "/api/platform/ozrn/activity" : null, { refreshMs: 60_000 });
   if (!mint) return <EmptyState icon={<ScrollText className="size-5" />} title={t("activityPreTitle")} description={t("activityPre")} />;
   if (error && !data) return <ErrorState message={error.message} onRetry={refresh} />;
@@ -29,7 +31,7 @@ export function HubActivity({ mint }: { mint: string | null }) {
               <tr key={`${x.signature}:${i}`} className="border-b border-border last:border-0">
                 <td className="px-4 py-2.5"><Badge tone={x.kind === "buy" ? "positive" : "negative"}>{tt(x.kind === "buy" ? "buyTab" : "sellTab")}</Badge></td>
                 <td className="px-4 py-2.5 tabular" dir="ltr">{formatNumber(x.amount, locale, { compact: true })}</td>
-                <td className="px-4 py-2.5 tabular" dir="ltr">{x.usd == null ? t("notAvailable") : formatUsd(x.usd, locale)}</td>
+                <td className="px-4 py-2.5 tabular" dir="ltr">{x.usd == null ? t("notAvailable") : usd(x.usd)}</td>
                 <td className="px-4 py-2.5 font-mono text-xs"><a href={explorerUrl("address", x.wallet, "mainnet")} target="_blank" rel="noopener noreferrer" className="hover:text-accent" dir="ltr">{shortAddress(x.wallet)}</a></td>
                 <td className="px-4 py-2.5 text-fg-muted">{timeAgo(x.time, locale)}</td>
                 <td className="px-4 py-2.5 font-mono text-xs"><a href={explorerUrl("tx", x.signature, "mainnet")} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline" dir="ltr">{shortAddress(x.signature)}</a></td>

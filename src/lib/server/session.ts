@@ -7,7 +7,7 @@ import { Errors } from "./api";
 import { audit } from "./audit";
 import { notify } from "./notify";
 import { serverEnv } from "@/lib/env";
-import { DEFAULT_ROLES, type Permission } from "@/lib/auth/permissions";
+import { DEFAULT_ROLES, needsFreshSignIn, type Permission } from "@/lib/auth/permissions";
 
 export const SESSION_COOKIE = "ozran_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days, sliding
@@ -157,6 +157,7 @@ export async function requirePermission(permission: Permission) {
     await audit({ action: "admin.permission_denied", category: "security", severity: "warning", actorId: ctx.user.id, meta: { permission } });
     throw Errors.forbidden();
   }
+  if (needsFreshSignIn(permission, ctx.session.createdAt)) throw Errors.signInAgain();
   return ctx;
 }
 

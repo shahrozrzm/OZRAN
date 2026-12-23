@@ -1,5 +1,6 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
+import { useUsd } from "@/lib/client/use-usd";
 import { motion } from "motion/react";
 import { Activity, Gauge } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -8,7 +9,7 @@ import { ChangePill, Skeleton } from "@/components/ui/misc";
 import { AnimatedNumber, LiveDot, PulseGauge, Ticker } from "@/components/ui/live";
 import { TokenIcon } from "@/components/market/token-icon";
 import { useApi } from "@/lib/client/use-fetch";
-import { formatNumber, formatUsd } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 import { pulseIndex } from "@/lib/market/pulse";
 import type { MarketToken } from "@/lib/market/types";
 
@@ -20,6 +21,7 @@ type Net = { slot: number; tps: number | null; epoch: number; epochProgress: num
 export function MarketPulse() {
   const t = useTranslations("pulse");
   const locale = useLocale();
+  const usd = useUsd();
   const top = useApi<ListRes>("/api/market/tokens?category=top&pageSize=5", { refreshMs: 60_000 });
   const net = useApi<Net>("/api/platform/network", { refreshMs: 15_000 });
   const s = top.data?.summary;
@@ -46,7 +48,7 @@ export function MarketPulse() {
           )}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Tile label={t("median")} value={s?.medianChange24h != null ? <ChangePill value={s.medianChange24h} locale={locale} /> : "—"} />
-            <Tile label={t("volume")} value={s?.totalVolume24h != null ? <AnimatedNumber value={s.totalVolume24h} format={(v) => formatUsd(v, locale, { compact: true })} /> : "—"} />
+            <Tile label={t("volume")} value={s?.totalVolume24h != null ? <AnimatedNumber value={s.totalVolume24h} format={(v) => usd(v, { compact: true })} /> : "—"} />
             <Tile label={<><LiveDot className="me-1" />{t("tps")}</>} value={net.data?.tps != null ? <AnimatedNumber value={net.data.tps} format={(v) => formatNumber(Math.round(v), locale)} /> : "—"} />
             <Tile label={t("slot")} value={net.data ? <AnimatedNumber value={net.data.slot} format={(v) => formatNumber(Math.round(v), locale)} /> : "—"} />
           </div>
@@ -70,6 +72,7 @@ function Tile({ label, value }: { label: React.ReactNode; value: React.ReactNode
 export function MoversTicker({ category = "trending" }: { category?: string }) {
   const t = useTranslations("pulse");
   const locale = useLocale();
+  const usd = useUsd();
   const { data } = useApi<ListRes>(`/api/market/tokens?category=${category}&interval=1h&pageSize=20`, { refreshMs: 60_000 });
   const items = (data?.items ?? []).filter((x) => x.change24h != null).slice(0, 20);
   if (!items.length) return null;
@@ -81,7 +84,7 @@ export function MoversTicker({ category = "trending" }: { category?: string }) {
           <Link key={x.id} href={`/app/market/${x.id}`} className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-surface-2/70 px-3 py-1 text-xs hover:border-border-strong">
             <TokenIcon src={x.icon} symbol={x.symbol} size={16} />
             <span className="font-medium">{x.symbol}</span>
-            <span className="tabular text-fg-muted" dir="ltr">{formatUsd(x.priceUsd, locale)}</span>
+            <span className="tabular text-fg-muted" dir="ltr">{usd(x.priceUsd)}</span>
             <ChangePill value={x.change24h} locale={locale} />
           </Link>
         ))}

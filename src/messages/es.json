@@ -633,13 +633,13 @@
         "title": "Base de la plataforma",
         "description": "Acceso con wallet y Google, sesiones, roles y permisos, temas y la app instalable.",
         "done": "Acceso con protección contra repetición, gestión de cuentas suspendidas, permisos por rol, registro de auditoría con cadena de hashes, temas y app instalable.",
-        "remaining": "En el plan gratuito de Cloudflare, una solicitud todavía puede fallar de vez en cuando con el error 1102 (límite de CPU), sobre todo con carga alta sostenida. El uso de CPU se ha reducido y, en las 24 horas anteriores a esta revisión, ninguna solicitud de visitantes reales falló por este motivo. El plan de pago de Workers (decisión del propietario) eliminaría el límite; mientras tanto se revisa a diario."
+        "remaining": "Desde el 22 de diciembre de 2026 la base de datos en producción no estuvo disponible porque se agotó el cómputo mensual del plan gratuito. Ahora el sitio deja dormir la base de datos cuando nadie la usa. En el plan gratuito de Cloudflare una solicitud también puede fallar de vez en cuando con el error 1102 (límite de CPU). Los planes de pago son decisión del propietario."
       },
       "languages": {
         "title": "Idiomas y accesibilidad",
-        "description": "Seis idiomas con diseños de derecha a izquierda y accesibilidad WCAG 2.2 AA.",
-        "done": "Inglés, persa, ruso, chino, español y árabe con comprobación automática, diseños de derecha a izquierda y ajuste de movimiento reducido. Las comprobaciones automáticas WCAG 2.2 AA pasan en 54 páginas, incluidas las de sesión iniciada.",
-        "remaining": "Aún no se ha hecho una revisión manual con lectores de pantalla (VoiceOver, TalkBack, NVDA). Los nombres de marcas y redes se mantienen en inglés a propósito."
+        "description": "Siete idiomas con diseños de derecha a izquierda y accesibilidad WCAG 2.2 AA.",
+        "done": "Inglés, persa, ruso, chino, español, árabe y francés con comprobación automática, diseños de derecha a izquierda y ajuste de movimiento reducido. Las comprobaciones automáticas WCAG 2.2 AA pasan en 57 páginas, incluidas las de sesión iniciada.",
+        "remaining": "Las traducciones aún no las ha revisado un hablante nativo ni se ha hecho una revisión manual con lectores de pantalla (VoiceOver, TalkBack, NVDA). Los nombres de marcas y redes se mantienen en inglés a propósito."
       },
       "markets": {
         "title": "Datos de mercado y escáneres",
@@ -759,7 +759,7 @@
         "title": "Copias de seguridad y recuperación",
         "description": "Copias diarias cifradas de la base de datos con una restauración probada.",
         "done": "Se hacen copias cifradas de la base de datos en producción y se restauran en una base de datos temporal. La primera copia según la programación diaria automática se ejecutó el 18 de diciembre (64 tablas, prueba de restauración superada). Si falla una copia programada, se avisa a los operadores.",
-        "remaining": "Antes de marcar este punto como completado, se sigue observando una semana entera de copias diarias programadas seguidas."
+        "remaining": "Las copias programadas del 22 y 23 de diciembre fallaron porque la base de datos estaba caída, y se avisó a los operadores. Debe pasar una semana entera de copias diarias seguidas antes de marcar este punto como completado."
       },
       "observability": {
         "title": "Monitorización y observabilidad",
@@ -772,8 +772,47 @@
         "description": "Desplegar los programas en Mainnet y crear el token oficial $OZRN.",
         "done": "Mainnet está desactivada por defecto; informe de preparación y ensayo de Squads 2 de 3 en Devnet.",
         "remaining": "Necesita la auditoría externa, copias nocturnas que hayan demostrado funcionar según lo programado y la aprobación explícita del propietario, incluida la asignación final de tokens."
+      },
+      "tokenHub": {
+        "title": "Centro del token OZRAN y comunidad",
+        "description": "Un único lugar oficial para el token: comprobaciones de lanzamiento, información verificada, anuncios y enlaces oficiales.",
+        "done": "La página del token, la de comunidad y los anuncios gestionados por administradores con registro de auditoría. Comprar y vender sigue bloqueado hasta que el servidor confirme nueve comprobaciones.",
+        "remaining": "El token no se ha creado. La tokenomics, la fecha y la dirección oficial son decisiones del propietario y ninguna se ha tomado."
+      },
+      "mobileApp": {
+        "title": "Móvil y app instalable",
+        "description": "OZRAN en el móvil: app web instalable, diseño táctil, página sin conexión y notificaciones push.",
+        "done": "App instalable con página sin conexión, diseños comprobados a tamaño móvil en todos los idiomas y pruebas automáticas en tres motores de navegador.",
+        "remaining": "Falta probar a mano la firma con una app de billetera real en iPhone y Android reales. No hay versión en tiendas de apps."
       }
-    }
+    },
+    "filterArea": "Filtrar por área",
+    "allAreas": "Todas las áreas",
+    "since": "En este estado desde",
+    "category": {
+      "foundation": "Base",
+      "uiux": "Interfaz",
+      "tokenCreator": "Creador de tokens",
+      "launchpad": "Launchpad",
+      "trading": "Trading",
+      "analytics": "Analítica",
+      "security": "Seguridad",
+      "community": "Comunidad",
+      "mobile": "Móvil",
+      "mainnet": "Mainnet"
+    },
+    "releasesTitle": "Historial de versiones",
+    "releasesIntro": "Despliegues correctos en el sitio en producción. Cada uno enlaza a su código.",
+    "releases": {
+      "busyProvider": "La búsqueda avisa cuando el proveedor de datos está ocupado, en lugar de no mostrar resultados.",
+      "pnl": "Ganancias y pérdidas en el Centro de transacciones, un rol de moderador y una revisión de accesibilidad de las páginas con sesión.",
+      "visuals": "Un nuevo estilo visual con fondo en movimiento y páginas más rápidas en el móvil.",
+      "backups": "Copias cifradas de la base de datos que se restauran y comprueban, y creación de tokens que se recupera si cierras la página.",
+      "creatorTools": "Asistente de lanzamiento, Creator Studio, Centro de transacciones, Centro de seguridad, API para desarrolladores y la hoja de ruta rehecha."
+    },
+    "historyTitle": "Cambios de estado",
+    "historyIntro": "Todos los cambios desde que se rehizo esta hoja de ruta el 16 de diciembre de 2026, retrocesos incluidos.",
+    "updatesTitle": "Novedades del equipo"
   },
   "faq": {
     "title": "Preguntas frecuentes",
@@ -835,7 +874,9 @@
     "majorsDegraded": "CoinGecko está limitando las solicitudes; solo se muestran los principales activos nativos de Solana. Configura COINGECKO_API_KEY para BTC, ETH y BNB.",
     "solBalance": "Saldo de SOL",
     "tokenAccounts": "Cuentas de token",
-    "viewPortfolio": "Ver portafolio"
+    "viewPortfolio": "Ver portafolio",
+    "project": "Proyecto OZRAN",
+    "roadmapDone": "{done} de {total} completados"
   },
   "market": {
     "title": "Datos de mercado",
@@ -1214,6 +1255,14 @@
       "resetDone": "Ajustes de interfaz restablecidos",
       "clearCache": "Borrar caché sin conexión",
       "cacheCleared": "Caché sin conexión borrada"
+    },
+    "markets": {
+      "title": "Precios y gráficos",
+      "currency": "Moneda de visualización",
+      "currencyHint": "Los precios y valores de mercado se convierten desde dólares con el tipo de CoinGecko. Los gráficos, las alertas y todo lo que pagas o firmas siguen en su moneda original.",
+      "timeframe": "Intervalo del gráfico",
+      "timeframeHint": "Un gráfico que no lo ofrezca se abre en 1h.",
+      "chartMode": "Tipo de gráfico"
     }
   },
   "scanner": {
@@ -2749,7 +2798,9 @@
       "topic": "Tema",
       "topics": {
         "platform": "Plataforma",
-        "token": "Token OZRAN"
+        "token": "Token OZRAN",
+        "roadmap": "Página de la hoja de ruta",
+        "faq": "Preguntas frecuentes (el título es la pregunta)"
       },
       "category": "Categoría",
       "stage": "Progreso",
@@ -3827,7 +3878,8 @@
         "alert": "alerta"
       },
       "secretDetected": "Este mensaje parece contener una frase semilla o una clave privada, así que no se envió ni se guardó. El equipo de OZRAN nunca las pedirá. Si las compartiste en algún sitio, mueve tus fondos a una billetera nueva ahora.",
-      "paused": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados."
+      "paused": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados.",
+      "signInAgain": "Por seguridad, los cambios administrativos requieren un inicio de sesión de las últimas 12 horas. Cierra sesión, vuelve a entrar e inténtalo de nuevo."
     }
   },
   "ozrn": {
@@ -5743,6 +5795,7 @@
         "h": "Centro del token OZRAN",
         "body": "El único lugar para comprobar la dirección oficial del token y el estado del lanzamiento."
       }
-    }
+    },
+    "moreQuestions": "Más preguntas"
   }
 }

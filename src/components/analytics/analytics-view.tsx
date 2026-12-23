@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { Activity, BarChart3 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { AllocationDonut, BarSeries } from "@/components/charts/simple-charts";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Link } from "@/i18n/navigation";
 import { useApi } from "@/lib/client/use-fetch";
-import { formatNumber, formatPct, formatUsd, shortAddress } from "@/lib/utils";
+import { formatNumber, formatPct, shortAddress } from "@/lib/utils";
 import type { MarketToken } from "@/lib/market/types";
 import { AnimatedNumber } from "@/components/ui/live";
 
@@ -31,6 +32,7 @@ export function AnalyticsView() {
 function MarketAnalytics() {
   const t = useTranslations("analytics");
   const locale = useLocale();
+  const usd = useUsd();
   const { data, error, refresh } = useApi<{ items: MarketToken[]; degraded?: boolean }>("/api/market/tokens?category=top&pageSize=100", { refreshMs: 120_000 });
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
   if (!data) return <Skeleton className="h-96" />;
@@ -54,8 +56,8 @@ function MarketAnalytics() {
       {data.degraded && <Notice tone="warning">{t("degraded")}</Notice>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-5"><Stat label={t("trackedTokens")} value={<AnimatedNumber value={items.length} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} sub={t("topSnapshot")} /></Card>
-        <Card className="p-5"><Stat label={t("combinedMcap")} value={<AnimatedNumber value={totalMcap} from={0} format={(v) => formatUsd(v, locale, { compact: true })} />} /></Card>
-        <Card className="p-5"><Stat label={t("combinedVolume")} value={<AnimatedNumber value={totalVol} from={0} format={(v) => formatUsd(v, locale, { compact: true })} />} /></Card>
+        <Card className="p-5"><Stat label={t("combinedMcap")} value={<AnimatedNumber value={totalMcap} from={0} format={(v) => usd(v, { compact: true })} />} /></Card>
+        <Card className="p-5"><Stat label={t("combinedVolume")} value={<AnimatedNumber value={totalVol} from={0} format={(v) => usd(v, { compact: true })} />} /></Card>
         <Card className="p-5"><Stat label={t("breadth")} value={`${up} / ${withChange.length}`} sub={t("breadthSub")} /></Card>
       </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -75,6 +77,7 @@ function MarketAnalytics() {
 function MyAnalytics() {
   const t = useTranslations("analytics");
   const locale = useLocale();
+  const usd = useUsd();
   const [days, setDays] = useState("30");
   const { data, error, refresh } = useApi<Me>(`/api/analytics/me?days=${days}`);
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
@@ -88,7 +91,7 @@ function MyAnalytics() {
       <div className="flex justify-end"><Select aria-label={t("range")} className="w-36" value={days} onChange={(e) => setDays(e.target.value)}>{["7", "30", "90", "365"].map((d) => <option key={d} value={d}>{t("days", { n: d })}</option>)}</Select></div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-5"><Stat label={t("swaps")} value={<AnimatedNumber value={data.trades} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} /></Card>
-        <Card className="p-5"><Stat label={t("swapVolume")} value={<AnimatedNumber value={data.usdVolume} from={0} format={(v) => formatUsd(v, locale, { compact: true })} />} sub={t("atRecord")} /></Card>
+        <Card className="p-5"><Stat label={t("swapVolume")} value={<AnimatedNumber value={data.usdVolume} from={0} format={(v) => usd(v, { compact: true })} />} sub={t("atRecord")} /></Card>
         <Card className="p-5"><Stat label={t("tokensCreated")} value={<AnimatedNumber value={data.tokensCreated} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} /></Card>
         <Card className="p-5"><Stat label={t("successRate")} value={all ? `${formatNumber((confirmed / all) * 100, locale, { maxFrac: 1 })}%` : "—"} sub={t("ofTx", { n: all })} /></Card>
       </div>

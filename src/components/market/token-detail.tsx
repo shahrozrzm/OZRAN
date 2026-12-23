@@ -1,5 +1,6 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
+import { useUsd } from "@/lib/client/use-usd";
 import { BadgeCheck, Star, ArrowLeftRight, ScanSearch, Globe, ExternalLink, ShieldCheck, ShieldAlert, HelpCircle } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { PriceChart } from "./price-chart";
 import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { explorerUrl, solscanUrl, TOKEN_2022_PROGRAM_ID } from "@/lib/solana/constants";
-import { cn, formatNumber, formatUsd, safeHref, timeAgo } from "@/lib/utils";
+import { cn, formatNumber, safeHref, timeAgo } from "@/lib/utils";
 import type { MarketPair, MarketToken, Timeframe } from "@/lib/market/types";
 
 type Res = { token: MarketToken; pairs: MarketPair[]; pairsAvailable: boolean; links: { websites?: { url: string }[]; socials?: { type: string; url: string }[] } | null; timeframes: Timeframe[] };
@@ -35,6 +36,7 @@ export function TokenDetail({ id }: { id: string }) {
   const t = useTranslations("market");
   const td = useTranslations("market.detail");
   const locale = useLocale();
+  const usd = useUsd();
   const { data, error, loading, refresh } = useApi<Res>(`/api/market/token/${encodeURIComponent(id)}`, { refreshMs: 30_000 });
   const { favorites, toggle } = useFavorites();
 
@@ -60,7 +62,7 @@ export function TokenDetail({ id }: { id: string }) {
           </div>
         </div>
         <div className="flex flex-wrap items-end gap-6">
-          <div><p className="font-display text-3xl font-semibold tabular" dir="ltr">{formatUsd(tk.priceUsd, locale)}</p><p className="text-sm"><ChangePill value={tk.change24h} locale={locale} /> <span className="text-fg-subtle">24h</span></p></div>
+          <div><p className="font-display text-3xl font-semibold tabular" dir="ltr">{usd(tk.priceUsd)}</p><p className="text-sm"><ChangePill value={tk.change24h} locale={locale} /> <span className="text-fg-subtle">24h</span></p></div>
           <div className="flex min-w-0 flex-wrap gap-2">
             <Button variant="secondary" size="icon" onClick={() => toggle(tk.id)} aria-label={t("favorite")} aria-pressed={favorites.has(tk.id)}><Star className={cn(favorites.has(tk.id) && "fill-accent text-accent")} /></Button>
             <PriceAlertButton assetId={tk.id} symbol={tk.symbol} priceUsd={tk.priceUsd} />
@@ -73,10 +75,10 @@ export function TokenDetail({ id }: { id: string }) {
       {!sol && <Notice tone="signal">{td("external")}</Notice>}
 
       <Card><CardContent className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-        <Stat label={t("marketCap")} value={<span dir="ltr">{formatUsd(tk.marketCap, locale, { compact: true })}</span>} />
-        <Stat label={t("fdv")} value={<span dir="ltr">{formatUsd(tk.fdv, locale, { compact: true })}</span>} />
-        <Stat label={t("volume24h")} value={<span dir="ltr">{formatUsd(tk.volume24h, locale, { compact: true })}</span>} />
-        <Stat label={t("liquidity")} value={<span dir="ltr">{formatUsd(tk.liquidity, locale, { compact: true })}</span>} />
+        <Stat label={t("marketCap")} value={<span dir="ltr">{usd(tk.marketCap, { compact: true })}</span>} />
+        <Stat label={t("fdv")} value={<span dir="ltr">{usd(tk.fdv, { compact: true })}</span>} />
+        <Stat label={t("volume24h")} value={<span dir="ltr">{usd(tk.volume24h, { compact: true })}</span>} />
+        <Stat label={t("liquidity")} value={<span dir="ltr">{usd(tk.liquidity, { compact: true })}</span>} />
         <Stat label={t("holders")} value={formatNumber(tk.holders, locale, { compact: true })} />
         <Stat label={t("circulating")} value={formatNumber(tk.circulatingSupply, locale, { compact: true })} sub={<span className="text-fg-subtle">{t("totalSupply")}: {formatNumber(tk.totalSupply, locale, { compact: true })}</span>} />
       </CardContent></Card>
@@ -130,9 +132,9 @@ export function TokenDetail({ id }: { id: string }) {
                     <tr key={p.pairAddress} className="border-b border-border last:border-0 hover:bg-surface-2/60">
                       <td className="px-5 py-2.5 capitalize"><a href={safeHref(p.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{p.dex}</a></td>
                       <td className="px-3 py-2.5" dir="ltr">{p.baseSymbol}/{p.quoteSymbol}</td>
-                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{formatUsd(p.priceUsd, locale)}</td>
-                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{formatUsd(p.liquidityUsd, locale, { compact: true })}</td>
-                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{formatUsd(p.volume24h, locale, { compact: true })}</td>
+                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{usd(p.priceUsd)}</td>
+                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{usd(p.liquidityUsd, { compact: true })}</td>
+                      <td className="px-3 py-2.5 text-end tabular" dir="ltr">{usd(p.volume24h, { compact: true })}</td>
                       <td className="px-5 py-2.5 text-end tabular"><span className="text-positive">{formatNumber(p.buys24h, locale)}</span> / <span className="text-negative">{formatNumber(p.sells24h, locale)}</span></td>
                     </tr>
                   ))}

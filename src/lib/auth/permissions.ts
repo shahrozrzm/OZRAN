@@ -39,6 +39,15 @@ export const ROLE_PRESETS: Record<string, Permission[]> = Object.fromEntries(
   Object.entries(DEFAULT_ROLES).filter(([name]) => name !== "Super Admin").map(([name, r]) => [name, r.permissions]),
 );
 
+/**
+ * Permissions that change something need a sign-in from the last 12 hours, so a cookie stolen or left behind on a device
+ * (sessions live for 30 days) cannot change roles, fees or settings. Signing in again means a new wallet signature or a
+ * new Google sign-in, with whatever second factor those have. Reading is not affected.
+ */
+export const ADMIN_FRESH_SIGN_IN_MS = 12 * 60 * 60 * 1000;
+export const needsFreshSignIn = (p: Permission, signedInAt: Date, now = Date.now()) =>
+  p !== "admin.access" && !p.endsWith(".view") && now - signedInAt.getTime() > ADMIN_FRESH_SIGN_IN_MS;
+
 export function hasPermission(granted: readonly string[] | undefined, needed: Permission) {
   return !!granted?.includes(needed);
 }

@@ -633,13 +633,13 @@
         "title": "Platform foundation",
         "description": "Wallet and Google sign-in, sessions, roles and permissions, themes and the installable app.",
         "done": "Sign-in with replay protection, suspended-account handling, role-based permissions, a hash-chained audit log, themes and an installable app.",
-        "remaining": "On the free Cloudflare plan, a request can still fail now and then with error 1102 (CPU limit), mainly under sustained heavy load. CPU use has been reduced, and in the 24 hours before this review no real visitor's request failed this way. The paid Workers plan (owner decision) would remove the limit; until then it is checked every day."
+        "remaining": "From 22 December 2026 the live database was unavailable because the free plan's monthly compute allowance ran out. The site now lets the database sleep when nobody uses it. On the free Cloudflare plan a request can also still fail now and then with error 1102 (CPU limit). Paid plans are an owner decision."
       },
       "languages": {
         "title": "Languages and accessibility",
-        "description": "Six languages with right-to-left layouts, and accessibility to WCAG 2.2 AA.",
-        "done": "English, Persian, Russian, Chinese, Spanish and Arabic with an automatic completeness check, right-to-left layouts and a reduced-motion setting. Automated WCAG 2.2 AA checks pass on 54 pages, signed-in pages included.",
-        "remaining": "A manual review with screen readers (VoiceOver, TalkBack, NVDA) has not been done yet. Brand and network names stay in English on purpose."
+        "description": "Seven languages with right-to-left layouts, and accessibility to WCAG 2.2 AA.",
+        "done": "English, Persian, Russian, Chinese, Spanish, Arabic and French with an automatic completeness check, right-to-left layouts and a reduced-motion setting. Automated WCAG 2.2 AA checks pass on 57 pages, signed-in pages included.",
+        "remaining": "A native speaker has not reviewed the translations yet, and a manual review with screen readers (VoiceOver, TalkBack, NVDA) has not been done. Brand and network names stay in English on purpose."
       },
       "markets": {
         "title": "Market data and scanners",
@@ -759,7 +759,7 @@
         "title": "Backups and disaster recovery",
         "description": "Encrypted daily database backups with a tested restore.",
         "done": "Encrypted backups of the live database are made and restored into a scratch database. The first backup on the automatic daily schedule ran on 18 December (64 tables, restore test passed). If a scheduled backup fails, the operators are alerted.",
-        "remaining": "A full week of scheduled daily backups in a row is still being watched before this item is marked complete."
+        "remaining": "The scheduled backups of 22 and 23 December failed because the database was offline, and the operators were alerted. A full week of daily backups in a row has to pass before this item is marked complete."
       },
       "observability": {
         "title": "Monitoring and observability",
@@ -772,8 +772,47 @@
         "description": "Deploying the programs to Mainnet and creating the official $OZRN token.",
         "done": "Mainnet is switched off by default; readiness report and a Squads 2-of-3 rehearsal on Devnet.",
         "remaining": "Needs the external audit, nightly backups proven to run on schedule, and the owner's explicit approval, including the final token allocation."
+      },
+      "tokenHub": {
+        "title": "OZRAN Token Hub and community",
+        "description": "One official place for the token: launch checks, verified information, announcements and official links.",
+        "done": "The token page, the community page and announcements managed by administrators with an audit log. Buying and selling stay locked until the server confirms nine checks.",
+        "remaining": "The token has not been created. Tokenomics, the launch date and the official address are owner decisions, and none has been made."
+      },
+      "mobileApp": {
+        "title": "Phone and installable app",
+        "description": "OZRAN on phones: installable web app, touch layouts, offline page and push notifications.",
+        "done": "Installable app with an offline page, layouts checked at phone size in every language, and automated tests in three browser engines.",
+        "remaining": "Signing with a real wallet app on real iPhone and Android phones still needs a manual test. There is no app store version."
       }
-    }
+    },
+    "filterArea": "Filter by area",
+    "allAreas": "All areas",
+    "since": "This status since",
+    "category": {
+      "foundation": "Foundation",
+      "uiux": "UI/UX",
+      "tokenCreator": "Token Creator",
+      "launchpad": "Launchpad",
+      "trading": "Trading",
+      "analytics": "Analytics",
+      "security": "Security",
+      "community": "Community",
+      "mobile": "Mobile",
+      "mainnet": "Mainnet"
+    },
+    "releasesTitle": "Release history",
+    "releasesIntro": "Successful deployments to the live site. Each one links to its code.",
+    "releases": {
+      "busyProvider": "The search now says when the market data provider is busy, instead of showing no results.",
+      "pnl": "Profit and loss in the Transaction Center, a Moderator role, and an accessibility pass over the signed-in pages.",
+      "visuals": "A new visual style with a moving background, and faster pages on phones.",
+      "backups": "Encrypted database backups that are restored and checked, and token creation that recovers when the page is closed.",
+      "creatorTools": "Launch wizard, Creator Studio, Transaction Center, Security Center, developer API and the rebuilt roadmap."
+    },
+    "historyTitle": "Status changes",
+    "historyIntro": "Every change since this roadmap was rebuilt on 16 December 2026, including steps back.",
+    "updatesTitle": "Updates from the team"
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -835,7 +874,9 @@
     "majorsDegraded": "CoinGecko is rate-limited; only Solana-native majors are shown. Configure COINGECKO_API_KEY for BTC, ETH and BNB.",
     "solBalance": "SOL balance",
     "tokenAccounts": "Token accounts",
-    "viewPortfolio": "View portfolio"
+    "viewPortfolio": "View portfolio",
+    "project": "OZRAN project",
+    "roadmapDone": "{done} of {total} completed"
   },
   "market": {
     "title": "Market Data",
@@ -1214,6 +1255,14 @@
       "resetDone": "Interface settings reset",
       "clearCache": "Clear offline cache",
       "cacheCleared": "Offline cache cleared"
+    },
+    "markets": {
+      "title": "Prices and charts",
+      "currency": "Display currency",
+      "currencyHint": "Market prices and values are converted from US dollars at CoinGecko's rate. Charts, alerts and anything you pay or sign stay in the original currency.",
+      "timeframe": "Chart timeframe",
+      "timeframeHint": "A chart that does not offer it opens at 1h.",
+      "chartMode": "Chart type"
     }
   },
   "scanner": {
@@ -2749,7 +2798,9 @@
       "topic": "Topic",
       "topics": {
         "platform": "Platform",
-        "token": "OZRAN Token"
+        "token": "OZRAN Token",
+        "roadmap": "Roadmap page",
+        "faq": "FAQ (title is the question)"
       },
       "category": "Category",
       "stage": "Progress",
@@ -3827,7 +3878,8 @@
         "alert": "Alert"
       },
       "secretDetected": "This message looks like it contains a seed phrase or private key, so it was not sent or stored. OZRAN staff will never ask for them. If you shared them anywhere, move your funds to a new wallet now.",
-      "paused": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected."
+      "paused": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected.",
+      "signInAgain": "For safety, administrative changes need a sign-in from the last 12 hours. Sign out, sign in again and retry."
     }
   },
   "ozrn": {
@@ -5743,6 +5795,7 @@
         "h": "OZRAN Token hub",
         "body": "The only place to check the official token address and launch status."
       }
-    }
+    },
+    "moreQuestions": "More questions"
   }
 }

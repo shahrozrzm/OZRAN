@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
@@ -20,7 +21,7 @@ import { api } from "@/lib/client/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { explorerUrl } from "@/lib/solana/constants";
-import { cn, formatNumber, formatUsd, shortAddress, timeAgo } from "@/lib/utils";
+import { cn, formatNumber, shortAddress, timeAgo } from "@/lib/utils";
 import type { Holding, WalletTx } from "@/lib/solana/scan-wallet";
 
 type WalletRes = {
@@ -111,6 +112,7 @@ export function WalletScanner() {
   const t = useTranslations("scanner.wallet");
   const tc = useTranslations("common");
   const locale = useLocale();
+  const usd = useUsd();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -155,8 +157,8 @@ export function WalletScanner() {
               <TrackButton address={data.address} />
             </CardContent>
             <div className="grid grid-cols-2 gap-5 border-t border-border p-5 sm:grid-cols-4">
-              <Stat label={t("totalValue")} value={<span dir="ltr">{data.totalValueUsd != null ? formatUsd(data.totalValueUsd, locale) : "—"}</span>} />
-              <Stat label={t("solBalance")} value={<span dir="ltr">{formatNumber(data.sol, locale, { maxFrac: 4 })}</span>} sub={data.solValueUsd != null ? <span className="text-fg-muted" dir="ltr">{formatUsd(data.solValueUsd, locale)}</span> : null} />
+              <Stat label={t("totalValue")} value={<span dir="ltr">{data.totalValueUsd != null ? usd(data.totalValueUsd) : "—"}</span>} />
+              <Stat label={t("solBalance")} value={<span dir="ltr">{formatNumber(data.sol, locale, { maxFrac: 4 })}</span>} sub={data.solValueUsd != null ? <span className="text-fg-muted" dir="ltr">{usd(data.solValueUsd)}</span> : null} />
               <Stat label={t("tokens")} value={data.holdings.filter((h) => !h.likelyNft).length} />
               <Stat label={t("nfts")} value={data.nftCount} />
             </div>
@@ -178,7 +180,7 @@ export function WalletScanner() {
                       <thead className="border-b border-border text-xs text-fg-subtle"><tr><th scope="col" className="px-5 py-3 text-start font-medium">{t("asset")}</th><th scope="col" className="px-3 py-3 text-end font-medium">{t("balance")}</th><th scope="col" className="px-3 py-3 text-end font-medium">{t("price")}</th><th scope="col" className="px-5 py-3 text-end font-medium">{t("value")}</th></tr></thead>
                       <tbody>
                         <tr className="border-b border-border"><td className="px-5 py-3"><div className="flex items-center gap-3"><TokenIcon symbol="SOL" size={28} /><span className="font-medium">SOL</span></div></td>
-                          <td className="px-3 py-3 text-end tabular" dir="ltr">{formatNumber(data.sol, locale, { maxFrac: 6 })}</td><td className="px-3 py-3 text-end tabular" dir="ltr">{formatUsd(data.solPriceUsd, locale)}</td><td className="px-5 py-3 text-end tabular" dir="ltr">{formatUsd(data.solValueUsd, locale)}</td></tr>
+                          <td className="px-3 py-3 text-end tabular" dir="ltr">{formatNumber(data.sol, locale, { maxFrac: 6 })}</td><td className="px-3 py-3 text-end tabular" dir="ltr">{usd(data.solPriceUsd)}</td><td className="px-5 py-3 text-end tabular" dir="ltr">{usd(data.solValueUsd)}</td></tr>
                         {data.holdings.slice(0, 200).map((h) => (
                           <tr key={h.mint + h.program} className="border-b border-border last:border-0 hover:bg-surface-2/60">
                             <td className="px-5 py-3"><Link href={data.network === "mainnet" ? `/app/market/${h.mint}` : `/app/scanner/token?address=${h.mint}&network=devnet`} className="flex items-center gap-3">
@@ -186,8 +188,8 @@ export function WalletScanner() {
                               <span className="min-w-0"><span className="block font-medium">{h.symbol ?? shortAddress(h.mint)}</span><span className="block text-xs text-fg-subtle">{h.name ?? shortAddress(h.mint, 6, 6)}{h.likelyNft && " · NFT"}{h.program === "TOKEN_2022" && " · Token-2022"}</span></span>
                             </Link></td>
                             <td className="px-3 py-3 text-end tabular" dir="ltr">{formatNumber(h.uiAmount, locale, { compact: h.uiAmount > 1e6 })}</td>
-                            <td className="px-3 py-3 text-end tabular" dir="ltr">{formatUsd(h.priceUsd, locale)}</td>
-                            <td className="px-5 py-3 text-end tabular" dir="ltr">{formatUsd(h.valueUsd, locale)}</td>
+                            <td className="px-3 py-3 text-end tabular" dir="ltr">{usd(h.priceUsd)}</td>
+                            <td className="px-5 py-3 text-end tabular" dir="ltr">{usd(h.valueUsd)}</td>
                           </tr>
                         ))}
                       </tbody>

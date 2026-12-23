@@ -10,16 +10,18 @@ export function shortAddress(a: string, head = 4, tail = 4) {
   return a.length <= head + tail + 1 ? a : `${a.slice(0, head)}…${a.slice(-tail)}`;
 }
 
-/** Compact USD / number formatting. Returns "—" for missing values instead of inventing numbers. */
-export function formatUsd(v: number | null | undefined, locale = "en", opts: { compact?: boolean } = {}) {
+/** Compact money / number formatting. Returns "—" for missing values instead of inventing numbers. */
+export function formatMoney(v: number | null | undefined, currency: string, locale = "en", opts: { compact?: boolean } = {}) {
   if (v == null || !Number.isFinite(v)) return "—";
   const abs = Math.abs(v);
   if (opts.compact && abs >= 10_000) {
-    return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(v);
+    return new Intl.NumberFormat(locale, { style: "currency", currency, notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(v);
   }
   const digits = abs === 0 ? 2 : abs < 0.0001 ? 10 : abs < 0.01 ? 6 : abs < 1 ? 4 : 2;
-  return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: digits, minimumFractionDigits: Math.min(2, digits) }).format(v);
+  return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: digits, minimumFractionDigits: Math.min(2, digits) }).format(v);
 }
+
+export const formatUsd = (v: number | null | undefined, locale = "en", opts: { compact?: boolean } = {}) => formatMoney(v, "USD", locale, opts);
 
 export function formatNumber(v: number | null | undefined, locale = "en", opts: { compact?: boolean; maxFrac?: number } = {}) {
   if (v == null || !Number.isFinite(v)) return "—";

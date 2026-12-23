@@ -1,5 +1,6 @@
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/page-meta";
+import { MoreQuestions } from "@/components/community/announcements";
 import { sectionKeys } from "@/components/site/prose";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -23,6 +24,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </details>
         ))}
       </div>
+      <MoreQuestions />
     </div>
   );
 }

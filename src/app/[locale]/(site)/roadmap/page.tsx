@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/page-meta";
 import { Info } from "lucide-react";
+import { Announcements } from "@/components/community/announcements";
 import { RoadmapBoard } from "@/components/roadmap/roadmap-board";
 import { ROADMAP_REVIEWED } from "@/lib/roadmap";
 
@@ -24,6 +25,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
         <div><p>{t("honesty")}</p><p className="mt-1 text-xs text-fg-subtle">{t("reviewed", { date })}</p></div>
       </div>
+      <Announcements topic="roadmap" hideEmpty title={t("updatesTitle")} />
       <RoadmapBoard />
     </div>
   );

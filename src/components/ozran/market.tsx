@@ -1,10 +1,11 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
+import { useUsd } from "@/lib/client/use-usd";
 import { CandlestickChart, Droplets } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChangePill, EmptyState, ErrorState, Skeleton, Stat } from "@/components/ui/misc";
 import { PriceChart } from "@/components/market/price-chart";
-import { formatNumber, formatUsd, safeHref, shortAddress, timeAgo } from "@/lib/utils";
+import { formatNumber, safeHref, shortAddress, timeAgo } from "@/lib/utils";
 import { solscanUrl } from "@/lib/solana/constants";
 import type { MarketPair, MarketToken, Timeframe } from "@/lib/market/types";
 
@@ -17,10 +18,11 @@ const STATS = ["price", "marketCap", "fdv", "liquidity", "volume", "holders", "c
 export function HubStats({ mint, feed }: { mint: string | null; feed: Feed }) {
   const t = useTranslations("ozrn");
   const locale = useLocale();
+  const usd = useUsd();
   const k = feed.data?.token;
-  const usd = (v: number | null | undefined, compact = true) => (v == null ? null : formatUsd(v, locale, { compact }));
+  const money = (v: number | null | undefined, compact = true) => (v == null ? null : usd(v, { compact }));
   const values: Record<(typeof STATS)[number], string | null> = {
-    price: usd(k?.priceUsd, false), marketCap: usd(k?.marketCap), fdv: usd(k?.fdv), liquidity: usd(k?.liquidity), volume: usd(k?.volume24h),
+    price: money(k?.priceUsd, false), marketCap: money(k?.marketCap), fdv: money(k?.fdv), liquidity: money(k?.liquidity), volume: money(k?.volume24h),
     holders: k?.holders == null ? null : formatNumber(k.holders, locale), circulating: k?.circulatingSupply == null ? null : formatNumber(k.circulatingSupply, locale, { compact: true }),
     totalSupply: k?.totalSupply == null ? null : formatNumber(k.totalSupply, locale, { compact: true }),
   };
@@ -66,6 +68,7 @@ export function HubChart({ mint, feed }: { mint: string | null; feed: Feed }) {
 export function HubLiquidity({ mint, feed }: { mint: string | null; feed: Feed }) {
   const t = useTranslations("ozrn");
   const locale = useLocale();
+  const usd = useUsd();
   if (!mint) return <EmptyState icon={<Droplets className="size-5" />} title={t("poolsPreTitle")} description={t("poolsPre")} />;
   if (feed.error && !feed.data) return <ErrorState message={feed.error.message} onRetry={feed.refresh} />;
   if (!feed.data) return <Skeleton className="h-40" />;
@@ -76,8 +79,8 @@ export function HubLiquidity({ mint, feed }: { mint: string | null; feed: Feed }
         {feed.data.pairs.slice(0, 5).map((p) => (
           <li key={p.pairAddress} className="card grid grid-cols-2 gap-4 p-4 sm:grid-cols-5 sm:items-center">
             <div className="col-span-2 sm:col-span-1"><a href={safeHref(p.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="font-medium capitalize hover:text-accent">{p.dex}</a><p className="text-xs text-fg-muted" dir="ltr">{p.baseSymbol}/{p.quoteSymbol}</p></div>
-            <Stat label={t("stats.liquidity")} value={formatUsd(p.liquidityUsd, locale, { compact: true })} />
-            <Stat label={t("stats.volume")} value={formatUsd(p.volume24h, locale, { compact: true })} />
+            <Stat label={t("stats.liquidity")} value={usd(p.liquidityUsd, { compact: true })} />
+            <Stat label={t("stats.volume")} value={usd(p.volume24h, { compact: true })} />
             <Stat label={t("poolCreated")} value={<span className="text-sm">{p.createdAt ? timeAgo(p.createdAt, locale) : t("notAvailable")}</span>} />
             <a href={solscanUrl("address", p.pairAddress, "mainnet")} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-accent hover:underline" dir="ltr">{shortAddress(p.pairAddress, 6, 6)}</a>
           </li>

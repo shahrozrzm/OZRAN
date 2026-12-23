@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
+import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { Star, BadgeCheck, ArrowUpDown, ArrowDown, ArrowUp } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TokenIcon } from "./token-icon";
 import { ChangePill, Skeleton } from "@/components/ui/misc";
-import { cn, formatNumber, formatUsd } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import type { MarketToken } from "@/lib/market/types";
 
 export type SortState = { key: string; dir: "asc" | "desc" } | null;
@@ -44,6 +45,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
 }) {
   const t = useTranslations("market");
   const locale = useLocale();
+  const usd = useUsd();
   const cols: { key: string; label: string; sortable?: boolean; hideCompact?: boolean; optional?: boolean }[] = [
     { key: "priceUsd", label: t("price"), sortable: true },
     { key: "change1h", label: "1h", sortable: true, hideCompact: true, optional: true },
@@ -70,13 +72,13 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
 
   const cell = (tk: MarketToken, key: string) => {
     switch (key) {
-      case "priceUsd": return <span dir="ltr">{formatUsd(tk.priceUsd, locale)}</span>;
+      case "priceUsd": return <span dir="ltr">{usd(tk.priceUsd)}</span>;
       case "change1h": return <ChangePill value={tk.change1h} locale={locale} />;
       case "change24h": return <ChangePill value={tk.change24h} locale={locale} />;
-      case "volume24h": return <span dir="ltr">{formatUsd(tk.volume24h, locale, { compact: true })}</span>;
-      case "liquidity": return <span dir="ltr">{formatUsd(tk.liquidity, locale, { compact: true })}</span>;
-      case "marketCap": return <span dir="ltr">{formatUsd(tk.marketCap, locale, { compact: true })}</span>;
-      case "fdv": return <span dir="ltr">{formatUsd(tk.fdv, locale, { compact: true })}</span>;
+      case "volume24h": return <span dir="ltr">{usd(tk.volume24h, { compact: true })}</span>;
+      case "liquidity": return <span dir="ltr">{usd(tk.liquidity, { compact: true })}</span>;
+      case "marketCap": return <span dir="ltr">{usd(tk.marketCap, { compact: true })}</span>;
+      case "fdv": return <span dir="ltr">{usd(tk.fdv, { compact: true })}</span>;
       case "holders": return formatNumber(tk.holders, locale, { compact: true, maxFrac: 1 });
       case "traders24h": return formatNumber(tk.traders24h, locale, { compact: true, maxFrac: 1 });
     }
@@ -144,10 +146,10 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
               <TokenIcon src={tk.icon} symbol={tk.symbol} size={36} />
               <span className="min-w-0">
                 <span className="flex items-center gap-1 font-medium">{tk.symbol}{tk.verified && <BadgeCheck className="size-3.5 text-signal" />}</span>
-                <span className="block text-xs text-fg-subtle" dir="ltr">{t("mcapShort")} {formatUsd(tk.marketCap, locale, { compact: true })}</span>
+                <span className="block text-xs text-fg-subtle" dir="ltr">{t("mcapShort")} {usd(tk.marketCap, { compact: true })}</span>
               </span>
               <span className="ms-auto text-end">
-                <span key={tk.priceUsd ?? ""} className={cn("block rounded text-sm tabular", flash.get(tk.id) && `flash-${flash.get(tk.id)}`)} dir="ltr">{formatUsd(tk.priceUsd, locale)}</span>
+                <span key={tk.priceUsd ?? ""} className={cn("block rounded text-sm tabular", flash.get(tk.id) && `flash-${flash.get(tk.id)}`)} dir="ltr">{usd(tk.priceUsd)}</span>
                 <span className="block text-xs"><ChangePill value={tk.change24h} locale={locale} /></span>
               </span>
             </Link>

@@ -24,10 +24,10 @@ const fields = {
 export const createAnnouncementSchema = z.strictObject({ ...fields, stage: fields.stage.default(null), sourceUrl: fields.sourceUrl.default(null), state: fields.state.default("draft") });
 export const updateAnnouncementSchema = z.strictObject(fields).partial();
 
-/** Published only, newest first, without author ids. */
+/** Published only, newest first, without author ids. Questions for the FAQ page are not news: they are only listed when asked for. */
 export async function publicAnnouncements(topic?: AnnouncementTopic, limit = 20) {
   return db.announcement.findMany({
-    where: { state: "published", ...(topic ? { topic } : {}) }, orderBy: { publishedAt: "desc" }, take: limit,
+    where: { state: "published", topic: topic ?? { not: "faq" } }, orderBy: { publishedAt: "desc" }, take: limit,
     select: { id: true, topic: true, category: true, stage: true, title: true, body: true, sourceUrl: true, publishedAt: true },
   });
 }

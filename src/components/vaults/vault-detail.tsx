@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
@@ -24,7 +25,7 @@ import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
-import { formatNumber, formatUsd, fromBaseUnits, shortAddress, timeAgo } from "@/lib/utils";
+import { formatNumber, fromBaseUnits, shortAddress, timeAgo } from "@/lib/utils";
 
 type Holding = { mint: string; symbol: string | null; icon: string | null; uiAmount: number; decimals: number; valueUsd: number | null; likelyNft: boolean };
 type Proposal = { index: string; status: string; approved: string[]; rejected: string[]; stale: boolean; note: { recipient: string; mint: string | null; amount: string; memo: string | null; category: string | null } | null };
@@ -41,6 +42,7 @@ export function VaultDetail({ id }: { id: string }) {
   const t = useTranslations("vaults");
   const tc = useTranslations("common");
   const locale = useLocale();
+  const usd = useUsd();
   const { network, setNetwork } = useNetwork();
   const { connection } = useConnection();
   const wallet = useWallet();
@@ -91,7 +93,7 @@ export function VaultDetail({ id }: { id: string }) {
       {me && onchain && !meMember && <Notice tone="neutral" className="mb-6">{t("notMember")}</Notice>}
 
       <Card className="mb-6 grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("balance")} value={holdings?.totalValueUsd != null ? formatUsd(holdings.totalValueUsd, locale) : holdings ? `${formatNumber(holdings.sol, locale, { maxFrac: 4 })} SOL` : "—"} sub={holdings?.totalValueUsd != null ? `${formatNumber(holdings.sol, locale, { maxFrac: 4 })} SOL` : undefined} />
+        <Stat label={t("balance")} value={holdings?.totalValueUsd != null ? usd(holdings.totalValueUsd) : holdings ? `${formatNumber(holdings.sol, locale, { maxFrac: 4 })} SOL` : "—"} sub={holdings?.totalValueUsd != null ? `${formatNumber(holdings.sol, locale, { maxFrac: 4 })} SOL` : undefined} />
         <Stat label={t("threshold")} value={onchain ? t("thresholdOf", { m: onchain.threshold, n: onchain.members.length }) : "—"} />
         <Stat label={t("pending")} value={vault.custody === "SQUADS_V4" ? pending : "—"} />
         <Stat label={t("readFromChain")} value={timeAgo(data.readAt, locale)} />

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
@@ -12,6 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Notice, Skeleton, ChangePill, ErrorState, Stat } from "@/components/ui/misc";
 import { AnimatedNumber, GlowCard } from "@/components/ui/live";
 import { MarketPulse, MoversTicker } from "./market-pulse";
+import { Announcements } from "@/components/community/announcements";
+import { OZRN_MINT } from "@/lib/ozrn";
+import { ROADMAP, roadmapCounts } from "@/lib/roadmap";
 import { Badge } from "@/components/ui/badge";
 import { MarketTable } from "@/components/market/market-table";
 import { TokenIcon } from "@/components/market/token-icon";
@@ -21,7 +25,7 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@/lib/solana/constants";
-import { formatUsd, shortAddress, timeAgo } from "@/lib/utils";
+import { shortAddress, timeAgo } from "@/lib/utils";
 import type { MarketToken, ProviderHealth } from "@/lib/market/types";
 
 type ListRes = { items: MarketToken[]; degraded?: boolean };
@@ -29,6 +33,7 @@ type ListRes = { items: MarketToken[]; degraded?: boolean };
 function Majors() {
   const t = useTranslations("overview");
   const locale = useLocale();
+  const usd = useUsd();
   const { data, error, loading, refresh } = useApi<ListRes>("/api/market/tokens?category=majors&pageSize=10", { refreshMs: 60_000 });
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
   return (
@@ -40,7 +45,7 @@ function Majors() {
           <motion.div key={tk.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
             <GlowCard><Link href={`/app/market/${tk.id}`} className="card block h-full p-4 transition-colors hover:border-border-strong">
               <div className="flex items-center gap-2"><TokenIcon src={tk.icon} symbol={tk.symbol} size={20} /><span className="text-sm font-medium">{tk.symbol}</span></div>
-              <p className="mt-3 font-display text-lg font-semibold tabular" dir="ltr">{tk.priceUsd == null ? "—" : <AnimatedNumber value={tk.priceUsd} format={(v) => formatUsd(v, locale)} />}</p>
+              <p className="mt-3 font-display text-lg font-semibold tabular" dir="ltr">{tk.priceUsd == null ? "—" : <AnimatedNumber value={tk.priceUsd} format={(v) => usd(v)} />}</p>
               <p className="text-xs"><ChangePill value={tk.change24h} locale={locale} /></p>
             </Link></GlowCard>
           </motion.div>
@@ -53,6 +58,7 @@ function Majors() {
 function WalletCard() {
   const t = useTranslations("overview");
   const locale = useLocale();
+  const usd = useUsd();
   const { publicKey } = useWallet();
   const { connection } = useConnection();
   const { network } = useNetwork();
@@ -93,7 +99,7 @@ function WalletCard() {
             <p className="font-mono text-xs text-fg-muted" dir="ltr">{shortAddress(publicKey.toBase58(), 6, 6)}</p>
             <div className="grid grid-cols-2 gap-4">
               <Stat label={t("solBalance")} value={<span dir="ltr">{state.sol.toLocaleString(locale, { maximumFractionDigits: 4 })} SOL</span>}
-                sub={network === "mainnet" && solPrice ? <span className="text-fg-muted" dir="ltr">≈ {formatUsd(state.sol * solPrice, locale)}</span> : null} />
+                sub={network === "mainnet" && solPrice ? <span className="text-fg-muted" dir="ltr">≈ {usd(state.sol * solPrice)}</span> : null} />
               <Stat label={t("tokenAccounts")} value={state.accounts} />
             </div>
             <Button variant="secondary" size="sm" asChild><Link href="/app/portfolio">{t("viewPortfolio")} <ArrowUpRight className="rtl:-scale-x-100" /></Link></Button>
@@ -132,6 +138,7 @@ function NewTokens() {
   const t = useTranslations("overview");
   const tn = useTranslations("nav");
   const locale = useLocale();
+  const usd = useUsd();
   const { data, loading, error } = useApi<ListRes>("/api/market/tokens?category=new&pageSize=6", { refreshMs: 60_000 });
   return (
     <Card>
@@ -143,7 +150,7 @@ function NewTokens() {
           <Link key={tk.id} href={`/app/market/${tk.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-2">
             <TokenIcon src={tk.icon} symbol={tk.symbol} size={24} />
             <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{tk.symbol}</span><span className="block truncate text-[11px] text-fg-subtle">{tk.createdAt ? timeAgo(tk.createdAt, locale) : tk.name}</span></span>
-            <span className="text-sm tabular" dir="ltr">{formatUsd(tk.liquidity, locale, { compact: true })}</span>
+            <span className="text-sm tabular" dir="ltr">{usd(tk.liquidity, { compact: true })}</span>
           </Link>
         ))}
       </CardContent>
@@ -164,6 +171,29 @@ function Providers() {
             {!p.configured ? <Badge>{t("providerOff")}</Badge> : p.ok === null ? <Badge>{t("providerUnknown")}</Badge> : p.ok ? <Badge tone="positive">{t("providerOk")}</Badge> : <Badge tone="warning">{t("providerDegraded")}</Badge>}
           </div>
         ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+const ROADMAP_COUNTS = roadmapCounts();
+
+/** Where the project itself stands: roadmap progress and the state of the OZRAN token. Both from the code, nothing fetched. */
+function ProjectCard() {
+  const t = useTranslations("overview");
+  const tn = useTranslations("nav");
+  const tr = useTranslations("roadmap");
+  const to = useTranslations("ozrn");
+  const done = ROADMAP_COUNTS.completed;
+  return (
+    <Card data-testid="project-card">
+      <CardHeader><CardTitle>{t("project")}</CardTitle><Link href="/community" className="-my-2 py-2 text-xs text-fg-muted hover:text-fg">{tn("community")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span></Link></CardHeader>
+      <CardContent className="space-y-4 pt-3 text-sm">
+        <Link href="/roadmap" className="group block">
+          <span className="flex justify-between gap-3"><span className="group-hover:text-accent">{tr("title")}</span><span className="text-fg-muted">{t("roadmapDone", { done, total: ROADMAP.length })}</span></span>
+          <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span className="progress-grow block h-full origin-left rounded-full bg-metal rtl:origin-right" style={{ width: `${(done / ROADMAP.length) * 100}%` }} /></span>
+        </Link>
+        <Link href="/ozran" className="group flex justify-between gap-3"><span className="group-hover:text-accent">{tn("ozrn")}</span><Badge tone={OZRN_MINT ? "positive" : "warning"}>{OZRN_MINT ? to("statusLive") : to("statusPre")}</Badge></Link>
       </CardContent>
     </Card>
   );
@@ -191,6 +221,7 @@ export function OverviewDashboard() {
       <PageHeader eyebrow={tn("overview")} title={user ? t("welcome", { name }) : t("guest")} description={t("subtitle")} />
 
       <MarketPulse />
+      <Announcements limit={2} hideEmpty />
       <MoversTicker />
 
       <section aria-label={t("quickActions")} className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -214,7 +245,7 @@ export function OverviewDashboard() {
               <MarketTable items={trending.data?.items ?? null} loading={trending.loading} compact rows={8} favorites={favorites} onToggleFavorite={toggle} />}
           </div>
         </Card>
-        <div className="space-y-4"><NewTokens /><Providers /></div>
+        <div className="space-y-4"><ProjectCard /><NewTokens /><Providers /></div>
       </div>
     </div>
   );

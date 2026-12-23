@@ -12,6 +12,7 @@ export class ApiError extends Error {
 export const Errors = {
   unauthorized: () => new ApiError(401, "UNAUTHORIZED", "Sign in required"),
   forbidden: (msg = "You do not have permission to perform this action") => new ApiError(403, "FORBIDDEN", msg),
+  signInAgain: () => new ApiError(403, "SIGN_IN_AGAIN", "For safety, administrative changes need a sign-in from the last 12 hours. Sign out, sign in again and retry."),
   notFound: (what = "Resource") => new ApiError(404, "NOT_FOUND", `${what} not found`, { resource: what }),
   badRequest: (msg: string, details?: unknown) => new ApiError(400, "BAD_REQUEST", msg, details),
   conflict: (msg: string) => new ApiError(409, "CONFLICT", msg),

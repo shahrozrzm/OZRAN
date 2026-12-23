@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { Inter, Space_Grotesk, JetBrains_Mono, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Inter, Space_Grotesk, JetBrains_Mono, IBM_Plex_Sans_Arabic, Vazirmatn } from "next/font/google";
 import { routing, isRtl } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
 import { publicEnv } from "@/lib/env";
@@ -12,10 +12,13 @@ import { PREFS_BOOT_SCRIPT } from "@/lib/prefs-boot";
 // Each route-group layout adds the messages its client components need (see src/i18n/client-messages.ts).
 import { pickMessages, SHELL_NAMESPACES } from "@/i18n/client-messages";
 
-const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
+// `subsets` only says which files every page preloads. The other alphabets stay in the CSS and are fetched when a page uses them.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin", "cyrillic"], variable: "--font-mono-jb", display: "swap" });
-const arabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-arabic", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-jb", display: "swap" });
+const arabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-arabic", display: "swap", preload: false });
+// Persian: one variable file (46 KB) with Persian letter and digit shapes, instead of one file per weight.
+const persian = Vazirmatn({ subsets: ["arabic"], variable: "--font-arabic", display: "swap", preload: false });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -60,7 +63,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const dir = isRtl(locale) ? "rtl" : "ltr";
 
   return (
-    <html lang={locale} dir={dir} suppressHydrationWarning className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${arabic.variable}`}>
+    <html lang={locale} dir={dir} suppressHydrationWarning className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${locale === "fa" ? persian.variable : arabic.variable}`}>
       <head>
         {/* Applies the saved visual style before paint (static script, reads only this site's localStorage). */}
         <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT_SCRIPT }} />

@@ -633,13 +633,13 @@
         "title": "平台基础",
         "description": "钱包和 Google 登录、会话、角色与权限、主题以及可安装应用。",
         "done": "带防重放保护的登录、停用账户处理、基于角色的权限、哈希链审计日志、主题和可安装应用。",
-        "remaining": "在 Cloudflare 免费套餐上，个别请求仍可能偶尔因错误 1102（CPU 限制）失败，主要发生在持续高负载时。CPU 消耗已经降低，在本次审查前的 24 小时内，没有真实访客的请求因此失败。付费 Workers 套餐（由所有者决定）可以取消这一限制；在此之前每天都会检查。"
+        "remaining": "自 2026 年 12 月 22 日起，因免费套餐的每月计算额度用尽，线上数据库一度不可用。现在网站会在无人使用时让数据库休眠。在 Cloudflare 免费套餐上，请求仍可能偶尔因错误 1102（CPU 限制）失败。是否使用付费套餐由所有者决定。"
       },
       "languages": {
         "title": "语言与无障碍",
-        "description": "六种语言，支持从右到左布局，无障碍达到 WCAG 2.2 AA。",
-        "done": "英语、波斯语、俄语、中文、西班牙语和阿拉伯语，带自动完整性检查、从右到左布局和减少动效设置。WCAG 2.2 AA 自动检查在 54 个页面（包括登录后页面）上通过。",
-        "remaining": "尚未使用屏幕阅读器（VoiceOver、TalkBack、NVDA）进行人工审查。品牌和网络名称有意保留英文。"
+        "description": "七种语言，支持从右到左布局，无障碍达到 WCAG 2.2 AA。",
+        "done": "英语、波斯语、俄语、中文、西班牙语、阿拉伯语和法语，带自动完整性检查、从右到左布局和减少动效设置。WCAG 2.2 AA 自动检查在 57 个页面（包括登录后页面）上通过。",
+        "remaining": "译文尚未经母语人士审校，也尚未使用屏幕阅读器（VoiceOver、TalkBack、NVDA）进行人工审查。品牌和网络名称有意保留英文。"
       },
       "markets": {
         "title": "市场数据与扫描器",
@@ -759,7 +759,7 @@
         "title": "备份与灾难恢复",
         "description": "每日加密数据库备份，并经过测试的恢复。",
         "done": "线上数据库会进行加密备份，并恢复到临时数据库中验证。第一次按自动每日计划运行的备份已于 12 月 18 日完成（64 张表，恢复测试通过）。定时备份失败时会向运维人员发出提醒。",
-        "remaining": "在将此项标记为完成之前，仍在观察连续一整周的每日定时备份。"
+        "remaining": "12 月 22 日和 23 日的定时备份因数据库离线而失败，并已提醒运维人员。需要连续一整周每日备份成功后，此项才会标记为完成。"
       },
       "observability": {
         "title": "监控与可观测性",
@@ -772,8 +772,47 @@
         "description": "将程序部署到 Mainnet 并创建官方 $OZRN 代币。",
         "done": "Mainnet 默认关闭；就绪报告以及 Devnet 上的 Squads 2/3 演练。",
         "remaining": "需要外部审计、已证明能按计划运行的夜间备份，以及所有者的明确批准，包括最终代币分配。"
+      },
+      "tokenHub": {
+        "title": "OZRAN 代币中心与社区",
+        "description": "代币的唯一官方入口：发行检查、已验证信息、公告与官方链接。",
+        "done": "代币页面、社区页面，以及由管理员管理并带审计日志的公告。在服务器确认九项检查之前，买卖保持锁定。",
+        "remaining": "代币尚未创建。代币经济、发行日期与官方地址由所有者决定，目前均未确定。"
+      },
+      "mobileApp": {
+        "title": "手机与可安装应用",
+        "description": "手机上的 OZRAN：可安装的网页应用、触控布局、离线页面与推送通知。",
+        "done": "带离线页面的可安装应用；每种语言均在手机尺寸下检查布局；在三种浏览器引擎中进行自动化测试。",
+        "remaining": "仍需在真实的 iPhone 和 Android 手机上用真实钱包应用进行人工签名测试。没有应用商店版本。"
       }
-    }
+    },
+    "filterArea": "按领域筛选",
+    "allAreas": "所有领域",
+    "since": "当前状态始于",
+    "category": {
+      "foundation": "基础",
+      "uiux": "界面与体验",
+      "tokenCreator": "代币创建",
+      "launchpad": "发射台",
+      "trading": "交易",
+      "analytics": "分析",
+      "security": "安全",
+      "community": "社区",
+      "mobile": "移动端",
+      "mainnet": "主网"
+    },
+    "releasesTitle": "发布历史",
+    "releasesIntro": "成功部署到线上网站的版本，均附有对应代码链接。",
+    "releases": {
+      "busyProvider": "行情数据提供方繁忙时，搜索会明确提示，而不是显示无结果。",
+      "pnl": "交易中心新增盈亏统计、版主角色，并完善登录后页面的无障碍体验。",
+      "visuals": "全新视觉风格与动态背景，手机页面更流畅。",
+      "backups": "经恢复验证的加密数据库备份；关闭页面后仍可恢复的代币创建。",
+      "creatorTools": "发行向导、创作者工作室、交易中心、安全中心、开发者 API 以及重建的路线图。"
+    },
+    "historyTitle": "状态变更",
+    "historyIntro": "自 2026 年 12 月 16 日重建路线图以来的所有变更，包括倒退。",
+    "updatesTitle": "团队更新"
   },
   "faq": {
     "title": "常见问题",
@@ -835,7 +874,9 @@
     "majorsDegraded": "CoinGecko 已限流，仅显示 Solana 原生主流资产。配置 COINGECKO_API_KEY 以显示 BTC、ETH 和 BNB。",
     "solBalance": "SOL 余额",
     "tokenAccounts": "代币账户",
-    "viewPortfolio": "查看资产组合"
+    "viewPortfolio": "查看资产组合",
+    "project": "OZRAN 项目",
+    "roadmapDone": "已完成 {done}/{total}"
   },
   "market": {
     "title": "市场数据",
@@ -1214,6 +1255,14 @@
       "resetDone": "界面设置已重置",
       "clearCache": "清除离线缓存",
       "cacheCleared": "离线缓存已清除"
+    },
+    "markets": {
+      "title": "价格与图表",
+      "currency": "显示货币",
+      "currencyHint": "市场价格与价值按 CoinGecko 汇率由美元换算。图表、提醒以及你支付或签名的金额保持原货币。",
+      "timeframe": "图表周期",
+      "timeframeHint": "不支持该周期的图表将以 1h 打开。",
+      "chartMode": "图表类型"
     }
   },
   "scanner": {
@@ -2749,7 +2798,9 @@
       "topic": "主题",
       "topics": {
         "platform": "平台",
-        "token": "OZRAN 代币"
+        "token": "OZRAN 代币",
+        "roadmap": "路线图页面",
+        "faq": "常见问题（标题即问题）"
       },
       "category": "类别",
       "stage": "进度",
@@ -3827,7 +3878,8 @@
         "alert": "提醒"
       },
       "secretDetected": "此消息似乎包含助记词或私钥，因此未发送也未保存。OZRAN 工作人员绝不会索要它们。如果您曾在任何地方分享过，请立即将资金转移到新钱包。",
-      "paused": "已被 OZRAN 运营人员临时暂停。提现和退款不受影响。"
+      "paused": "已被 OZRAN 运营人员临时暂停。提现和退款不受影响。",
+      "signInAgain": "为安全起见，管理操作需要在过去 12 小时内登录过。请退出后重新登录再试。"
     }
   },
   "ozrn": {
@@ -5743,6 +5795,7 @@
         "h": "OZRAN 代币中心",
         "body": "核对官方代币地址和发行进度的唯一位置。"
       }
-    }
+    },
+    "moreQuestions": "更多问题"
   }
 }

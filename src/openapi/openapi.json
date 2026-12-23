@@ -3130,6 +3130,32 @@
         }
       }
     },
+    "/market/fx": {
+      "get": {
+        "summary": "Currency rates per US dollar used to show prices in another currency (CoinGecko, hourly)",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/market/prices": {
       "get": {
         "summary": "Prices for up to 100 mints",
