@@ -11,8 +11,8 @@ Companion documents: `MASTER_STATUS.md` (current state and next actions), `OZRAN
 ## 1. Summary
 
 - **The production database works again since 2026-12-23, about 21:18 UTC** (BUG-022). It was down from 2026-12-22, about
-  02:45 UTC. The owner created a new Neon project; the backup of 12-21 08:51 UTC was restored into it. The cause is still in
-  production: the fix is on this branch and is not deployed, so the new allowance can run out too.
+  02:45 UTC. The owner created a new Neon project; the backup of 12-21 08:51 UTC was restored into it. The fix for the
+  cause went live the same day (section 15); its effect on the real allowance is not measured yet.
 - The branch adds the OZRAN Token Hub, a community page, announcements, French, a support role, translated notifications,
   a choice of display currency, and faster pages on phones.
 - The audit kept most of the platform: it was working and tested. No large rebuild was justified.
@@ -51,7 +51,7 @@ Readiness: **Devnet** = usable on the test network. Everything marked Devnet nee
 | Launch Simulator | Works | KEEP | - | Estimates | Ready |
 | Admin | Works | REFACTOR | Content tab, support role, sign-in within 12 h for changes | Second factor added later (section 13) | Ready |
 | API | 173 route files | KEEP | 8 new routes; 503 with a clear code while the database is away | - | Ready |
-| Database | Never slept | FIX | BUG-022 | 6 h history on the free plan | Restored in production on 2026-12-23; the sleep fix is not deployed |
+| Database | Never slept | FIX | BUG-022 | 6 h history on the free plan | Restored in production on 2026-12-23; the sleep fix is live |
 | Rate limiting | In place | KEEP | - | No Cloudflare WAF rules | Ready |
 | Background jobs | Every minute | REFACTOR | Short slots every 30 min, sooner when there is work | Alerts can be up to 30 min late | Ready |
 | Community | Links only | REBUILD | Own page, official links, announcements | Discussion group link missing | Ready |
@@ -384,3 +384,27 @@ size.
 The first full run had two failures. Both were in the tests: made-up market data without the list of time frames, which the
 server always sends, and the limit of 20 sign-ins a minute, reached because the whole suite signs in from one address
 (confirmed by filling the limit on purpose).
+
+## 15. Production deploy on 2026-12-23
+
+Approved by the owner. Commit `50440c6`, live at 21:33 UTC. Mainnet and the Mainnet launchpad stayed off.
+
+| Check | Result |
+|---|---|
+| Deploy with its checks, three migrations and live smoke test | [run 51441820951](https://github.com/shahrozrzm/OZRAN/actions/runs/51441820951): success; `DB_WAKE` bound |
+| Backup after the migrations, with restore test | [run 51443428998](https://github.com/shahrozrzm/OZRAN/actions/runs/51443428998): 68 tables, 753 rows, equal to the source |
+| Firefox and WebKit on this commit (local server in CI) | [run 51441820823](https://github.com/shahrozrzm/OZRAN/actions/runs/51441820823): success |
+| 19 live pages and public APIs, one at a time | all answered 200 |
+
+**Error 1102 after the deploy.** A check with two browsers at the same time (12 page visits) got error 1102 on many requests, and
+a single visitor in the next minutes still did. After ten quiet minutes the same single visit made 74 requests with 0 errors.
+Cloudflare's log: 77 of 483 invocations of this version were stopped up to 21:47 UTC, all during our own checks.
+
+- Likely cause: our burst on new, cold instances used up the Free plan's tolerance (BUG-002). This is a conclusion from the
+  timing, not proof.
+- **Not known:** whether this release is worse than `03a8fbf` under the same burst; that was not compared. No real browser had
+  visited the new version yet. `03a8fbf` had 0 errors in real browsers on 12-18 to 12-20.
+- One visit to `/app` makes about 34 requests, 22 of them preloads of other pages. Loading those only on interest, as public
+  pages already do, would leave more room. Not done; it needs its own deploy.
+
+**Not checked:** a sign-in with a real wallet on the live site; the real compute hours of the new database.

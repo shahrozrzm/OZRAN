@@ -8,7 +8,7 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
 |---|---|
 | Implemented | Yes, on the branch |
 | Tested | Yes, locally and in CI browsers; results in `MASTER_REPORT.md` section 7 |
-| Deployed | **No.** Production is still `03a8fbf` |
+| Deployed | **Yes**, commit `50440c6` on 2026-12-23 at 21:33 UTC, approved by the owner. Mainnet off |
 | Independently verified | **No** |
 | Production database | Works since 2026-12-23 about 21:18 UTC, in a new Neon project (BUG-022, `DATABASE_SLEEP.md` section 5) |
 | Mainnet | Off |
@@ -33,18 +33,16 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
 
 ## Current task
 
-None. The work waits for the owner's decisions below.
+Watching the new release (`MASTER_REPORT.md` section 15). The 7-day count started on 2026-12-23 at 21:33 UTC.
 
 ## Next exact actions
 
 1. **Owner:** in the new Neon project, set the maximum compute size to 0.25 CU. Keep the old project: it holds the changes
    made between the backup and the outage.
-2. **Owner:** approve the deploy of `claude/master-overhaul`. It includes the token picker fix (`691f9a8`).
-3. Deploy, only after the approval. Three migrations run by themselves and only add tables and indexes: `20261223143408_announcements`,
-   `20261223182726_roadmap_changes_admin_second_factor` and `20261223210000_foreign_key_indexes`. The Cloudflare token needs
-   permission to edit Workers KV; without it the site works and jobs keep to their 30-minute slots.
-4. After the deploy: run a backup by hand and check its restore test; check sign-in and `/ozran`; turn on the authenticator app for the owner (Admin → Admin sign-in) and keep the recovery codes on paper; compare the database's
-   awake time in the Neon console after 24 hours; start the new 7-day count.
+2. **Owner:** sign in once on the live site with a real wallet and open `/ozran`; turn on the authenticator app (Admin →
+   Admin sign-in) and keep the recovery codes on paper.
+3. **Owner:** after 24 hours, read the compute hours used in the new Neon project. This is the first real proof of the sleep fix.
+4. Daily check: error 1102 in real browsers on the new release. Its limit is 1 %.
 5. **Owner, optional:** create staging (`STAGING.md`).
 6. Then the items in the priority matrix (`MASTER_REPORT.md` section 9).
 

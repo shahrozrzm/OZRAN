@@ -1,6 +1,7 @@
 # Letting the database sleep (BUG-022)
 
-Status on 2026-12-23: **implemented and tested on `claude/master-overhaul`; not deployed.**
+Status: **deployed on 2026-12-23 at 21:33 UTC (`50440c6`)**, with the `DB_WAKE` store bound. Its effect on the real
+compute hours is not measured yet.
 
 Numbering: the commit d76bbce calls this BUG-021. That number was already taken by the wallet balance retry; the register uses BUG-022.
 
@@ -78,8 +79,7 @@ In every case, set the maximum compute size to 0.25 CU in the Neon console; a la
 | Hyperdrive pointed at the new project, with the owner's approval | the live site reached the database on the first check | [run 51440314355](https://github.com/shahrozrzm/OZRAN/actions/runs/51440314355) |
 | New backup with restore test | 64 tables, 742 rows: the live site is writing again | [run 51440559639](https://github.com/shahrozrzm/OZRAN/actions/runs/51440559639) |
 
-The application code was not changed or deployed. Production still queries the database every minute, so this fix must be
-deployed before the new allowance is spent.
+The recovery changed no application code. The sleep fix was deployed the same day, at 21:33 UTC.
 
 **Open:** changes made between 12-21 08:51 and 12-22 about 02:45 UTC exist only in the old project. When it wakes in its next
 billing period they can be compared and, with the owner's approval, copied over. Do not delete the old project before that.
