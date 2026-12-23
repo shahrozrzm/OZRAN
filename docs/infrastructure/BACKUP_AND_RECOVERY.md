@@ -3,7 +3,7 @@
 | Layer | What | State |
 |---|---|---|
 | Neon built-in | Point-in-time restore window of the plan (Free plan: 6 hours) | Rehearsed 2026-12-12 into a separate branch: works |
-| Daily off-site dump | `db-backup.yml` 02:17 UTC: `pg_dump` in a READ ONLY session, encrypted with `BACKUP_PASSPHRASE`, stored as a workflow artifact, then **restored into a scratch Postgres on the runner** and row counts compared | **Works since 2026-12-17**, restore test included. Last good run 2026-12-21 08:51 UTC; failing since 12-22 because the production database is down (BUG-022, `DATABASE_SLEEP.md`) |
+| Daily off-site dump | `db-backup.yml` 02:17 UTC: `pg_dump` in a READ ONLY session, encrypted with `BACKUP_PASSPHRASE`, stored as a workflow artifact, then **restored into a scratch Postgres on the runner** and row counts compared | **Works since 2026-12-17**, restore test included. Failed on 12-22 and 12-23 while the database was down (BUG-022); a manual run passed on 2026-12-23 at 21:34 UTC. The first scheduled run on the new database is still to come |
 | Chain data | Curves, locks, trades | Rebuildable from the chain by the indexer |
 | Code and programs | Git, verifiable builds | Available |
 

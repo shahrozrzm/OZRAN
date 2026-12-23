@@ -6,9 +6,13 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
-| BUG-002 | Critical (availability) | Hosting | ~15–25% of live requests fail with Cloudflare error 1102 (CPU limit) | FIX ON BRANCH (claude/live-qa) — DB routes ~5× less CPU in workerd; not deployed, awaiting owner approval |
+| BUG-002 | P1 | Hosting | Requests fail with Cloudflare error 1102 (CPU limit) | Code fixes deployed; **the Free plan's limit remains**. Numbers: [RELEASE_CANDIDATE_REPORT.md](RELEASE_CANDIDATE_REPORT.md) section 2 |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
+| BUG-005 to BUG-021 | - | - | Found in the audit of 2026-12-17 and after | `BUG_REGISTER.md` on the branch `claude/stability-validation`. Still open: BUG-019 (market data limit), BUG-020 (late GitHub schedules) |
+| BUG-022 | P0 | Database | Production database out of its monthly allowance, 12-22 to 12-23 | Recovered and fix deployed 2026-12-23; compute hours not measured ([DATABASE_SLEEP.md](DATABASE_SLEEP.md)) |
+| BUG-023 | P1 | Interface | One late file that cannot be downloaded replaced the whole site with an error page | **FIXED (deployed)** cfd40fb, 2026-12-23 |
+| BUG-024 | P3 | Languages | An `/en/...` link opens in the visitor's earlier language while the service worker (`public/sw.js`) is active | OPEN. Reproduced on the live site 2026-12-23: wrong with the service worker, right with it blocked |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`

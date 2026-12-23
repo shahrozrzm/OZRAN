@@ -4,6 +4,7 @@ The reports in the last group describe the project on their date. Where they dif
 
 ## Start here
 
+- [Release candidate report](RELEASE_CANDIDATE_REPORT.md)
 - [Master overhaul: project status](MASTER_STATUS.md)
 - [Master overhaul: final engineering report](MASTER_REPORT.md)
 - [Remaining issues — 2026-12-12](REMAINING_ISSUES.md)

@@ -14,7 +14,7 @@ OZRAN is a non-custodial, all-in-one Solana platform: live market data and scann
 - **No browser-supplied money values.** Quotes are fetched again on the server, and fees are computed on the server from the admin fee table. With no fee configured, the fee is zero.
 - **No fabricated data.** No hardcoded prices, sample charts or invented signatures. When a provider is down, the UI says so.
 - **No safety verdicts.** Scanners show indicators with their limits. Liquidity locks are always shown as *not verified*. Wallet analysis never claims to identify people.
-- **Unfinished means unavailable.** Launchpad contributions are disabled until the sale program (`programs/ozran-launchpad`, written and tested) is audited and deployed. Roadmap items stay *in progress* until they are released.
+- **Unfinished means unavailable.** Launchpad contributions work on Devnet only; on Mainnet they stay off until the sale program (`programs/ozran-launchpad`) is audited. Roadmap items stay *in progress* until they are released.
 
 ## Stack
 

@@ -2,7 +2,7 @@
 
 Date: 2026-12-23. Branch: `claude/master-overhaul`, compared with production `03a8fbf`.
 
-**Nothing in this report is deployed.** "Tested" means automated tests on a local production build with a local database.
+**Deployed on 2026-12-23** (`50440c6`, then `cfd40fb`); see section 15 and `RELEASE_CANDIDATE_REPORT.md`. "Tested" means automated tests on a local production build with a local database.
 "Independently verified" is claimed nowhere: no outside party has checked this work.
 
 Companion documents: `MASTER_STATUS.md` (current state and next actions), `OZRAN_TOKEN_HUB.md`, `ROUTE_VERIFICATION.md`,
@@ -222,7 +222,7 @@ All changed files: `git diff --stat 03a8fbf..claude/master-overhaul`.
 ## 11. Remaining limits
 
 - One WebKit test passed only on its second try (section 7); cause not proven.
-- BUG-022's fix is proven by tests and a simulation, not in production. It is unknown whether idle Hyperdrive connections
+- BUG-022's fix is live, but its effect on the compute hours is not measured. It is unknown whether idle Hyperdrive connections
   delay the database's sleep.
 - The hub's after-launch mode was tested with simulated answers only.
 - Price and wallet alerts can arrive up to 30 minutes late on the free database plan.
@@ -407,6 +407,7 @@ Cloudflare's log: 77 of 483 invocations of this version were stopped up to 21:47
   visited the new version yet. `03a8fbf` had 0 errors in real browsers on 12-18 to 12-20.
 - One visit to `/app` makes about 34 requests, 22 of them preloads of other pages. Loading those only on interest, as public
   pages already do, would leave more room. Done on `claude/lighter-pages` for every page (`PERFORMANCE_REPORT.md`, last
-  section); it needs its own deploy.
+  section), and deployed at 23:07 UTC as `cfd40fb`
+  ([run 51458730390](https://github.com/shahrozrzm/OZRAN/actions/runs/51458730390)). Results: `RELEASE_CANDIDATE_REPORT.md`.
 
 **Not checked:** a sign-in with a real wallet on the live site; the real compute hours of the new database.

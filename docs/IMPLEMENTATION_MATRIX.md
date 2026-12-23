@@ -80,4 +80,4 @@ Test totals (2026-12-16): vitest 112 files · 623 passed · 1 skipped; e2e 219 p
 
 ## Master overhaul (2026-12-23)
 
-Branch `claude/master-overhaul`, **not deployed**. Every feature with its decision, tests and limits: `MASTER_REPORT.md`.
+Branch `claude/master-overhaul`, **deployed on 2026-12-23**. Every feature with its decision, tests and limits: `MASTER_REPORT.md`.

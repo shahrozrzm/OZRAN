@@ -44,6 +44,6 @@ GitHub Actions: deploy, browser matrix, security scans, uptime monitor, daily DB
 
 | Component | Effect if down | Mitigation today | Next step (cost) |
 |---|---|---|---|
-| Neon (one region) | Sign-in, writes and most API routes fail; static pages and market data keep working | Daily backup workflow (blocked: secrets missing); readiness probe | Neon read replica or PITR plan (paid) |
+| Neon (one region) | Sign-in, writes and most API routes fail; static pages and market data keep working | Daily backup workflow (works since 2026-12-17); readiness probe | Neon read replica or PITR plan (paid) |
 | Configured RPC | Reads fall back to the public endpoint; sends fail until it recovers | Failover for reads, circuit breaker | Second keyed provider (paid) |
 | Cloudflare | Site down | — | Accepted: no affordable alternative at this stage |

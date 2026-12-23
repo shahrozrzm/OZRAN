@@ -73,7 +73,7 @@ uncompressed. Links preload nothing until the visitor points at them (next secti
 The same test fails when a public page downloads the Solana library or asks for a session. Before and after:
 `MASTER_REPORT.md` section 14.
 
-## Update 2026-12-23: requests per page view (branch `claude/lighter-pages`, not deployed)
+## Update 2026-12-23: requests per page view (live since 23:07 UTC, `cfd40fb`)
 
 Next.js preloads every link on the screen. Each preload is one request to the Worker and uses its CPU allowance (BUG-002).
 `src/i18n/link.tsx` now preloads only on hover, touch or focus, on every page. Requests to the server for one visit, static

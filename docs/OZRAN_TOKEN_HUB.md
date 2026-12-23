@@ -6,7 +6,7 @@ The official page of $OZRN. Route: `/ozran` (the old `/ozrn` redirects permanent
 |---|---|
 | Implemented | Yes, on `claude/master-overhaul` |
 | Tested | Yes: unit, database, e2e and accessibility tests, listed below |
-| Deployed | **No.** Waits for the owner's approval |
+| Deployed | Yes, on 2026-12-23, in pre-launch mode |
 | Independently verified | **No.** Nobody outside this project has checked it |
 
 $OZRN has no Mainnet token. The page is in its pre-launch mode: it shows no price, volume, holders or address, and Buy and

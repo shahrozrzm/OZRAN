@@ -1,6 +1,6 @@
 # Master overhaul: project status
 
-Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when continuing the work.
+Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when continuing the work, then `RELEASE_CANDIDATE_REPORT.md`.
 
 ## State
 
@@ -8,7 +8,7 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
 |---|---|
 | Implemented | Yes, on the branch |
 | Tested | Yes, locally and in CI browsers; results in `MASTER_REPORT.md` section 7 |
-| Deployed | **Yes**, commit `50440c6` on 2026-12-23 at 21:33 UTC, approved by the owner. Mainnet off |
+| Deployed | **Yes**, commit `cfd40fb` on 2026-12-23 at 23:07 UTC, approved by the owner. Mainnet off |
 | Independently verified | **No** |
 | Production database | Works since 2026-12-23 about 21:18 UTC, in a new Neon project (BUG-022, `DATABASE_SLEEP.md` section 5) |
 | Mainnet | Off |
@@ -33,7 +33,7 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
 
 ## Current task
 
-Watching the new release (`MASTER_REPORT.md` section 15). The 7-day count started on 2026-12-23 at 21:33 UTC.
+Watching the new release (`MASTER_REPORT.md` section 15). The 7-day count started on 2026-12-23 at 23:07 UTC.
 
 ## Next exact actions
 
@@ -43,8 +43,6 @@ Watching the new release (`MASTER_REPORT.md` section 15). The 7-day count starte
    Admin sign-in) and keep the recovery codes on paper.
 3. **Owner:** after 24 hours, read the compute hours used in the new Neon project. This is the first real proof of the sleep fix.
 4. Daily check: error 1102 in real browsers on the new release. Its limit is 1 %.
-   **Owner:** approve or decline the deploy of `claude/lighter-pages` (fewer requests per page, `PERFORMANCE_REPORT.md`;
-   and BUG-023, a weak connection could replace the whole site with an error page).
 5. **Owner, optional:** create staging (`STAGING.md`).
 6. Then the items in the priority matrix (`MASTER_REPORT.md` section 9).
 
