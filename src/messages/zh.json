@@ -789,13 +789,13 @@
       "adminOps": {
         "title": "管理、财务与支持",
         "description": "管理面板、角色、财务面板、审核和支持工单。",
-        "done": "基于角色的管理，提供现成的 Super Admin、审核员和财务角色，可导出 CSV 的财务面板、项目审核流程、支持工单和紧急开关。",
+        "done": "基于角色的管理，提供现成的 Super Admin、审核员和财务角色、可选的管理员身份验证器应用、路线图与代币页面设置、可导出 CSV 的财务面板、项目审核流程、支持工单和紧急开关。",
         "remaining": "无计划。"
       },
       "notifications": {
         "title": "通知与提醒",
         "description": "面向用户的应用内和推送通知，以及面向运维的提醒。",
-        "done": "应用内通知和网页推送。运维的电子邮件和 Telegram 提醒已构建。",
+        "done": "应用内通知、网页推送，以及通知列表中的项目新闻。运维的电子邮件和 Telegram 提醒已构建。",
         "remaining": "电子邮件和 Telegram 提醒需要所有者设置凭据。"
       },
       "backups": {
@@ -987,7 +987,7 @@
       "overview": "概览",
       "chart": "图表",
       "pairs": "交易对",
-      "security": "安全指标",
+      "security": "交易活动",
       "about": "简介",
       "links": "链接",
       "buys": "24h 买入",
@@ -1012,7 +1012,21 @@
       "external": "非 Solana 资产——无法进行链上分析。",
       "notFound": "未找到代币",
       "notFoundDesc": "此地址没有市场数据。它可能是新代币、未上市代币，或者不是代币铸造地址。",
-      "recentTrades": "最近成交"
+      "recentTrades": "最近成交",
+      "facts": "代币信息",
+      "fromChain": "读取自 Solana",
+      "fromProvider": "来自 {name}；暂时无法读取 Solana",
+      "unavailable": "不可用",
+      "mint": "铸币地址",
+      "network": "网络",
+      "standard": "代币标准",
+      "supply": "供应量",
+      "updateAuthority": "元数据权限",
+      "metadata": "元数据文件",
+      "openMetadata": "打开文件",
+      "factsNote": "有效的铸币或冻结权限可以增发代币或冻结账户。名称和图片由代币创建者选择，交易前请核对铸币地址。",
+      "myTrades": "你的交易",
+      "marketSource": "市场数据来自第三方 {name}，OZRAN 未作核实。蓝色标记表示该提供商将此代币列为已验证。"
     },
     "chart": {
       "candles": "K 线",

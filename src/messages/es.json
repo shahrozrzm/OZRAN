@@ -789,13 +789,13 @@
       "adminOps": {
         "title": "Administración, finanzas y soporte",
         "description": "Panel de administración, roles, panel financiero, moderación y tickets de soporte.",
-        "done": "Administración por roles con roles predefinidos Super Admin, Moderador y Finanzas, panel financiero con exportación CSV, flujo de revisión de proyectos, tickets de soporte e interruptores de emergencia.",
+        "done": "Administración por roles con roles predefinidos Super Admin, Moderador y Finanzas, app de autenticación opcional para administradores, ajustes de la hoja de ruta y de la página del token, panel financiero con exportación CSV, revisión de proyectos, tickets de soporte e interruptores de emergencia.",
         "remaining": "Nada planificado."
       },
       "notifications": {
         "title": "Notificaciones y alertas",
         "description": "Notificaciones en la app y push para usuarios, y alertas para operadores.",
-        "done": "Notificaciones en la app y push web. Las alertas para operadores por email y Telegram están hechas.",
+        "done": "Notificaciones en la app, push web y noticias del proyecto en la lista de avisos. Las alertas para operadores por email y Telegram están hechas.",
         "remaining": "Las alertas por email y Telegram necesitan credenciales que debe configurar el propietario."
       },
       "backups": {
@@ -987,7 +987,7 @@
       "overview": "Resumen",
       "chart": "Gráfico",
       "pairs": "Pares de trading",
-      "security": "Indicadores de seguridad",
+      "security": "Actividad de trading",
       "about": "Acerca de",
       "links": "Enlaces",
       "buys": "Compras 24 h",
@@ -1012,7 +1012,21 @@
       "external": "Activo fuera de Solana: el análisis on-chain no está disponible.",
       "notFound": "Token no encontrado",
       "notFoundDesc": "No hay datos de mercado para esta dirección. Puede ser nuevo, no estar listado o no ser un mint de token.",
-      "recentTrades": "Operaciones recientes"
+      "recentTrades": "Operaciones recientes",
+      "facts": "Datos del token",
+      "fromChain": "Leído de Solana",
+      "fromProvider": "De {name}; ahora no se puede leer Solana",
+      "unavailable": "No disponible",
+      "mint": "Dirección del token",
+      "network": "Red",
+      "standard": "Estándar del token",
+      "supply": "Suministro",
+      "updateAuthority": "Autoridad de metadatos",
+      "metadata": "Archivo de metadatos",
+      "openMetadata": "Abrir archivo",
+      "factsNote": "Una autoridad de emisión o congelación activa puede crear más suministro o bloquear cuentas. El nombre y la imagen los elige quien creó el token: compara la dirección antes de negociar.",
+      "myTrades": "Tus operaciones",
+      "marketSource": "Las cifras de mercado provienen de {name}, un tercero. OZRAN no las verifica. La marca azul significa que el proveedor considera verificado el token."
     },
     "chart": {
       "candles": "Velas",

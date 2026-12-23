@@ -789,13 +789,13 @@
       "adminOps": {
         "title": "Administration, finances et assistance",
         "description": "Panneau d’administration, rôles, tableau financier, modération et tickets d’assistance.",
-        "done": "Administration par rôles avec Super Admin, Modérateur et Finance prêts à l’emploi, tableau financier avec export CSV, examen des projets, tickets d’assistance et interrupteurs d’urgence.",
+        "done": "Administration par rôles avec Super Admin, Modérateur et Finance prêts à l’emploi, application d’authentification facultative pour les administrateurs, réglages de la feuille de route et de la page du jeton, tableau financier avec export CSV, examen des projets, tickets d’assistance et interrupteurs d’urgence.",
         "remaining": "Rien de prévu."
       },
       "notifications": {
         "title": "Notifications et alertes",
         "description": "Notifications dans l’app et push pour les utilisateurs, alertes pour les opérateurs.",
-        "done": "Notifications dans l’app et push web. Les alertes opérateur par e-mail et Telegram sont construites.",
+        "done": "Notifications dans l’app, push web et nouvelles du projet dans la liste des notifications. Les alertes opérateur par e-mail et Telegram sont construites.",
         "remaining": "Les alertes e-mail et Telegram nécessitent des identifiants fournis par le propriétaire."
       },
       "backups": {
@@ -987,7 +987,7 @@
       "overview": "Vue d’ensemble",
       "chart": "Graphique",
       "pairs": "Paires de trading",
-      "security": "Indicateurs de sécurité",
+      "security": "Activité de trading",
       "about": "À propos",
       "links": "Liens",
       "buys": "Achats 24 h",
@@ -1012,7 +1012,21 @@
       "external": "Actif hors Solana : l’analyse on-chain n’est pas disponible.",
       "notFound": "Jeton introuvable",
       "notFoundDesc": "Aucune donnée de marché pour cette adresse. Le jeton est peut-être nouveau, non listé, ou ce n’est pas un jeton.",
-      "recentTrades": "Transactions récentes"
+      "recentTrades": "Transactions récentes",
+      "facts": "Données du jeton",
+      "fromChain": "Lu sur Solana",
+      "fromProvider": "De {name} ; Solana est illisible pour l’instant",
+      "unavailable": "Indisponible",
+      "mint": "Adresse du jeton",
+      "network": "Réseau",
+      "standard": "Standard du jeton",
+      "supply": "Offre",
+      "updateAuthority": "Autorité des métadonnées",
+      "metadata": "Fichier de métadonnées",
+      "openMetadata": "Ouvrir le fichier",
+      "factsNote": "Une autorité d’émission ou de gel active peut augmenter l’offre ou bloquer des comptes. Le nom et l’image sont choisis par le créateur du jeton : comparez l’adresse avant d’échanger.",
+      "myTrades": "Vos échanges",
+      "marketSource": "Les chiffres du marché viennent de {name}, un tiers. OZRAN ne les vérifie pas. Le badge bleu signifie que le fournisseur considère le jeton comme vérifié."
     },
     "chart": {
       "candles": "Bougies",

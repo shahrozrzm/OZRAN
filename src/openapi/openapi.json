@@ -3574,6 +3574,42 @@
         }
       }
     },
+    "/market/mint/{mint}": {
+      "get": {
+        "summary": "A Mainnet token's standard, supply, decimals, authorities and metadata, read from the chain",
+        "tags": [
+          "market"
+        ],
+        "parameters": [
+          {
+            "name": "mint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/market/prices": {
       "get": {
         "summary": "Prices for up to 100 mints",

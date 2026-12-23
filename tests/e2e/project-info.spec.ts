@@ -155,3 +155,24 @@ test("the new guides open from the documentation", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
 });
+
+test("token page: chain facts are named as such, and a chain outage falls back to the provider by name", async ({ page }) => {
+  const mint = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", holder = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
+  const token = { id: mint, chain: "solana", symbol: "JUP", name: "Jupiter", icon: null, decimals: 6, tokenProgram: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", mintAuthority: null, freezeAuthority: null, verified: true, priceUsd: 0.5, change24h: 1, source: "jupiter" };
+  await page.route("**/api/market/token/**", (r) => r.fulfill({ json: { ok: true, data: { token, pairs: [], pairsAvailable: true, links: null, timeframes: [] } } }));
+  await page.route("**/api/market/trades/**", (r) => r.fulfill({ json: { ok: true, data: { pool: null, trades: [] } } }));
+  await page.route("**/api/market/mint/**", (r) => r.fulfill({ json: { ok: true, data: { program: "SPL_TOKEN", decimals: 6, supply: "7000000000000000", mintAuthority: holder, freezeAuthority: null, updateAuthority: null, name: "Jupiter", symbol: "JUP", uri: "javascript:alert(1)", readAt: new Date().toISOString() } } }));
+  await page.goto(`/app/market/${mint}`);
+  const facts = page.getByTestId("chain-facts");
+  await expect(facts).toHaveAttribute("data-source", "chain");
+  await expect(facts).toContainText("7,000,000,000");
+  await expect(facts.locator(`a[href*="${holder}"]`)).toBeVisible(); // the chain's answer wins over the provider's
+  await expect(facts.locator('a[href^="javascript"]')).toHaveCount(0);
+  await expect(page.getByTestId("market-source")).toContainText("Jupiter, a third party");
+  expect(await overflow(page)).toBeLessThanOrEqual(1);
+  await page.route("**/api/market/mint/**", (r) => r.fulfill({ status: 502, json: { ok: false, error: { code: "UPSTREAM_ERROR", message: "Solana RPC is unavailable" } } }));
+  await page.reload();
+  await expect(facts).toHaveAttribute("data-source", "provider");
+  await expect(facts).toContainText("From Jupiter; Solana cannot be read now");
+  await expect(facts).toContainText("Unavailable"); // supply and metadata are not guessed
+});

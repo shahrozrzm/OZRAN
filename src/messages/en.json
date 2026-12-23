@@ -789,13 +789,13 @@
       "adminOps": {
         "title": "Admin, finance and support",
         "description": "Admin panel, roles, finance dashboard, moderation and support tickets.",
-        "done": "Role-based admin with ready-made Super Admin, Moderator and Finance roles, finance dashboard with CSV export, project review flow, support tickets and emergency switches.",
+        "done": "Role-based admin with ready-made Super Admin, Moderator and Finance roles, an optional authenticator app for administrators, roadmap and token page settings, finance dashboard with CSV export, project review flow, support tickets and emergency switches.",
         "remaining": "Nothing planned."
       },
       "notifications": {
         "title": "Notifications and alerts",
         "description": "In-app and push notifications for users, and alerts for operators.",
-        "done": "In-app notifications and web push. Operator alerts by email and Telegram are built.",
+        "done": "In-app notifications, web push, and project news in the notification list. Operator alerts by email and Telegram are built.",
         "remaining": "Email and Telegram alerts need credentials set by the owner."
       },
       "backups": {
@@ -987,7 +987,7 @@
       "overview": "Overview",
       "chart": "Chart",
       "pairs": "Trading pairs",
-      "security": "Security indicators",
+      "security": "Trading activity",
       "about": "About",
       "links": "Links",
       "buys": "Buys 24h",
@@ -1012,7 +1012,21 @@
       "external": "Non-Solana asset — on-chain analysis is not available.",
       "notFound": "Token not found",
       "notFoundDesc": "No market data for this address. It may be new, unlisted or not a token mint.",
-      "recentTrades": "Recent trades"
+      "recentTrades": "Recent trades",
+      "facts": "Token facts",
+      "fromChain": "Read from Solana",
+      "fromProvider": "From {name}; Solana cannot be read now",
+      "unavailable": "Unavailable",
+      "mint": "Mint address",
+      "network": "Network",
+      "standard": "Token standard",
+      "supply": "Supply",
+      "updateAuthority": "Metadata authority",
+      "metadata": "Metadata file",
+      "openMetadata": "Open file",
+      "factsNote": "An active mint or freeze authority can create more supply or block accounts. The name and picture are chosen by whoever created the token, so compare the mint address before you trade.",
+      "myTrades": "Your trades",
+      "marketSource": "Market figures come from {name}, a third party. OZRAN does not verify them. The blue mark means that the provider lists the token as verified."
     },
     "chart": {
       "candles": "Candles",

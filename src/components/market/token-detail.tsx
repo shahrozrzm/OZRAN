@@ -1,7 +1,7 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { useUsd } from "@/lib/client/use-usd";
-import { BadgeCheck, Star, ArrowLeftRight, ScanSearch, Globe, ExternalLink, ShieldCheck, ShieldAlert, HelpCircle } from "lucide-react";
+import { BadgeCheck, Star, ArrowLeftRight, ScanSearch, Globe, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Address, ChangePill, EmptyState, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
 import { TokenIcon } from "./token-icon";
 import { PriceAlertButton } from "@/components/alerts/price-alerts";
+import { ChainFacts, PROVIDER_NAMES } from "./chain-facts";
 import { PriceChart } from "./price-chart";
 import { PoolsTable } from "./pools-table";
 import { RecentTrades } from "./trades-table";
@@ -19,20 +20,6 @@ import { cn, formatNumber, safeHref, timeAgo } from "@/lib/utils";
 import type { MarketPair, MarketToken, Timeframe } from "@/lib/market/types";
 
 type Res = { token: MarketToken; pairs: MarketPair[]; pairsAvailable: boolean; links: { websites?: { url: string }[]; socials?: { type: string; url: string }[] } | null; timeframes: Timeframe[] };
-
-function Authority({ label, value }: { label: string; value: string | null | undefined }) {
-  const t = useTranslations("market.detail");
-  const state = value === undefined ? "unknown" : value === null ? "revoked" : "active";
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2.5">
-      <span className="flex items-center gap-2 text-sm">
-        {state === "revoked" ? <ShieldCheck className="size-4 text-positive" /> : state === "active" ? <ShieldAlert className="size-4 text-warning" /> : <HelpCircle className="size-4 text-fg-subtle" />}
-        {label}
-      </span>
-      <Badge tone={state === "revoked" ? "positive" : state === "active" ? "warning" : "neutral"}>{state === "revoked" ? t("revoked") : state === "active" ? t("active") : t("unknownAuth")}</Badge>
-    </div>
-  );
-}
 
 export function TokenDetail({ id }: { id: string }) {
   const t = useTranslations("market");
@@ -84,18 +71,18 @@ export function TokenDetail({ id }: { id: string }) {
         <Stat label={t("liquidity")} value={<span dir="ltr">{usd(tk.liquidity, { compact: true })}</span>} />
         <Stat label={t("holders")} value={formatNumber(tk.holders, locale, { compact: true })} />
         <Stat label={t("circulating")} value={formatNumber(tk.circulatingSupply, locale, { compact: true })} sub={<span className="text-fg-subtle">{t("totalSupply")}: {formatNumber(tk.totalSupply, locale, { compact: true })}</span>} />
+        <p className="col-span-full text-xs leading-relaxed text-fg-muted" data-testid="market-source">{td("marketSource", { name: PROVIDER_NAMES[tk.source] ?? tk.source })}</p>
       </CardContent></Card>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
         <Card><CardHeader><CardTitle>{td("chart")}</CardTitle></CardHeader><CardContent><PriceChart assetId={tk.id} timeframes={data.timeframes} /></CardContent></Card>
         <div className="space-y-4">
+          {sol && <ChainFacts key={tk.id} token={tk} />}
           {sol && (
             <Card>
               <CardHeader><CardTitle>{td("security")}</CardTitle></CardHeader>
               <CardContent className="space-y-2">
-                <Authority label={td("mintAuthority")} value={tk.mintAuthority} />
-                <Authority label={td("freezeAuthority")} value={tk.freezeAuthority} />
-                <div className="grid grid-cols-3 gap-2 pt-2 text-center">
+                <div className="grid grid-cols-3 gap-2 text-center">
                   <Stat label={td("buys")} value={formatNumber(tk.buys24h, locale, { compact: true })} />
                   <Stat label={td("sells")} value={formatNumber(tk.sells24h, locale, { compact: true })} />
                   <Stat label={td("traders")} value={formatNumber(tk.traders24h, locale, { compact: true })} />
