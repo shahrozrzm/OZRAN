@@ -19,10 +19,17 @@ export async function checkWalletActivity() {
   });
   let fired = 0;
   const queue = [...wallets];
+  // People often watch the same wallet: ask the RPC once per address, not once per person.
+  const seen = new Map<string, Promise<{ signature: string; err: unknown }[]>>();
+  const recent = (address: string) => {
+    let p = seen.get(address);
+    if (!p) seen.set(address, (p = rpc<{ signature: string; err: unknown }[]>("mainnet", "getSignaturesForAddress", [address, { limit: LOOKBACK }])));
+    return p;
+  };
   const worker = async () => {
     for (let w = queue.shift(); w; w = queue.shift()) {
       try {
-        const sigs = await rpc<{ signature: string; err: unknown }[]>("mainnet", "getSignaturesForAddress", [w.address, { limit: LOOKBACK }]);
+        const sigs = await recent(w.address);
         const newest = sigs[0]?.signature ?? null;
         if (!newest || newest === w.lastSignature) {
           await db.watchedWallet.update({ where: { id: w.id }, data: { lastCheckedAt: new Date() } });

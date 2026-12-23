@@ -38,17 +38,24 @@ test.describe("push notifications", () => {
 
 test("watched wallet activity notifies once, after a baseline", async ({ page, context, baseURL }) => {
   test.setTimeout(60_000);
-  await signIn(page.request, context, baseURL!);
+  const { address } = await signIn(page.request, context, baseURL!);
   const headers = { Origin: baseURL! };
   // A busy mainnet account (Jupiter v6 program): it always has recent transactions.
   const busy = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4";
-  expect((await page.request.post("/api/watched-wallets", { headers, data: { address: busy, label: "Busy", notify: true } })).status()).toBe(201);
+  const added = await page.request.post("/api/watched-wallets", { headers, data: { address: busy, label: "Busy", notify: true } });
+  expect(added.status()).toBe(201);
+  const [{ id: userId }] = await sql<{ id: string }>(`SELECT "userId" AS id FROM "Wallet" WHERE address = $1`, [address]);
   const secret = process.env.SESSION_SECRET ?? /^SESSION_SECRET="?([^"\n]+)"?/m.exec(readFileSync(".env.local", "utf8") + "\n" + readFileSync(".env", "utf8"))?.[1];
   test.skip(!secret, "SESSION_SECRET not available");
   // Pretend the last check saw an older transaction, so the next run finds something new.
-  await sql('UPDATE "WatchedWallet" SET "lastSignature" = $1, "lastCheckedAt" = NULL WHERE address = $2', ["old-signature", busy]);
-  const run = await page.request.post("/api/cron/price-alerts", { headers: { "x-ozran-cron": await cronKey(secret!) } });
-  expect(run.status()).toBe(200);
-  const items = (await (await page.request.get("/api/notifications")).json()).data.items as { type: string; title: string }[];
-  expect(items.some((n) => n.type === "WALLET_ACTIVITY")).toBe(true);
+  try {
+    await sql('UPDATE "WatchedWallet" SET "lastSignature" = $1, "lastCheckedAt" = NULL WHERE "userId" = $2', ["old-signature", userId]);
+    const run = await page.request.post("/api/cron/price-alerts", { headers: { "x-ozran-cron": await cronKey(secret!) } });
+    expect(run.status()).toBe(200);
+    const items = (await (await page.request.get("/api/notifications")).json()).data.items as { type: string; title: string }[];
+    expect(items.some((n) => n.type === "WALLET_ACTIVITY")).toBe(true);
+  } finally {
+    // Rows left behind are checked again by every later run, and together they use up the public RPC's rate limit.
+    await sql('DELETE FROM "WatchedWallet" WHERE "userId" = $1', [userId]);
+  }
 });
