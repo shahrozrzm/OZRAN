@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DOC_SLUGS } from "../../src/lib/docs";
 import { signIn, sql } from "./helpers";
 
 const JUP = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
@@ -119,7 +120,7 @@ test("documentation: search finds a guide section and says when nothing matches"
 
 test("support: guides without an account, tickets behind sign-in", async ({ page }) => {
   await page.goto("/app/support");
-  await expect(page.getByTestId("help-guides").getByRole("link")).toHaveCount(11);
+  await expect(page.getByTestId("help-guides").getByRole("link")).toHaveCount(DOC_SLUGS.length);
   await expect(page.getByTestId("auth-gate")).toBeVisible();
   await expect(page.getByTestId("support-new")).toHaveCount(0);
 });

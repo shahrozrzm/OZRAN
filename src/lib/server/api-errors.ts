@@ -13,6 +13,8 @@ export const Errors = {
   unauthorized: () => new ApiError(401, "UNAUTHORIZED", "Sign in required"),
   forbidden: (msg = "You do not have permission to perform this action") => new ApiError(403, "FORBIDDEN", msg),
   signInAgain: () => new ApiError(403, "SIGN_IN_AGAIN", "For safety, administrative changes need a sign-in from the last 12 hours. Sign out, sign in again and retry."),
+  secondFactor: () => new ApiError(403, "SECOND_FACTOR_REQUIRED", "Enter the code from your authenticator app to use the admin area."),
+  wrongCode: () => new ApiError(400, "WRONG_CODE", "This code is wrong or was already used. Wait for the next one and try again."),
   notFound: (what = "Resource") => new ApiError(404, "NOT_FOUND", `${what} not found`, { resource: what }),
   badRequest: (msg: string, details?: unknown) => new ApiError(400, "BAD_REQUEST", msg, details),
   conflict: (msg: string) => new ApiError(409, "CONFLICT", msg),

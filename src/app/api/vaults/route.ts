@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ok, parseJson, route, Errors, serialize } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { requireActiveUser, requireUser } from "@/lib/server/session";
+import { hasStaffAccess } from "@/lib/server/second-factor";
 import { audit } from "@/lib/server/audit";
 import { readMultisig } from "@/lib/server/vaults";
 import { pdas } from "@/lib/solana/squads";
@@ -31,8 +32,7 @@ export const POST = route(async (req) => {
     custody: z.enum(["SQUADS_V4", "WATCH_ONLY"]), multisig: zAddress.optional(), address: zAddress.optional(),
   }));
   if (b.kind === "ADMINISTRATIVE") {
-    const { permissions } = await requireUser();
-    if (!permissions.includes("admin.settings.manage")) throw Errors.forbidden("Only administrators can register administrative vaults");
+    if (!(await hasStaffAccess(await requireUser(), "admin.settings.manage"))) throw Errors.forbidden("Only administrators can register administrative vaults");
   }
   if ((await db.vault.count({ where: { createdById: user.id } })) >= 25) throw Errors.badRequest("Vault limit reached (25)");
 

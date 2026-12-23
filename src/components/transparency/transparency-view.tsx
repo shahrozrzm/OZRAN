@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { CopyButton, EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { BarSeries } from "@/components/charts/simple-charts";
 import { TokenIcon } from "@/components/market/token-icon";
+import { OfficialWallets } from "./official-wallets";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl, METADATA_PROGRAM_ID, SQUADS_V4_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@/lib/solana/constants";
 import { fromBaseUnits, shortAddress } from "@/lib/utils";
@@ -128,6 +129,8 @@ export function TransparencyView({ launchpadProgram }: { launchpadProgram: strin
           )}
         </section>
       </div>
+
+      <OfficialWallets />
 
       <section className="card overflow-hidden" data-testid="transparency-programs">
         <div className="p-6 pb-3">

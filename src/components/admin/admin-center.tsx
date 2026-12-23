@@ -2,9 +2,9 @@
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Activity, Ban, Bug, FileBarChart, KeyRound, Landmark, LayoutDashboard, LifeBuoy, Megaphone, Percent, Rocket, ScrollText, ShieldOff, Siren, Users } from "lucide-react";
+import { Activity, Ban, Bug, FileBarChart, Fingerprint, Hexagon, KeyRound, Landmark, LayoutDashboard, LifeBuoy, Map as MapIcon, Megaphone, Percent, Radar, Rocket, ScrollText, ShieldOff, Siren, SlidersHorizontal, Users } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
-import { EmptyState, Skeleton, TabsContent } from "@/components/ui/misc";
+import { EmptyState, ErrorState, Skeleton, TabsContent } from "@/components/ui/misc";
 import { SideTabs } from "@/components/ui/side-tabs";
 import { AdminOverview } from "./overview";
 import { AdminUsers } from "./users";
@@ -20,6 +20,12 @@ import { AdminOps } from "./ops";
 import { AdminSupport } from "./support";
 import { AdminIncidents } from "./incidents";
 import { AdminContent } from "./content";
+import { AdminRoadmap } from "./roadmap";
+import { AdminTokenHub } from "./token-hub";
+import { AdminConfig } from "./config";
+import { AdminSignals } from "./signals";
+import { AdminSecurity, SecondFactorGate, type SecondFactorState } from "./second-factor";
+import { useApi } from "@/lib/client/use-fetch";
 
 const TABS = [
   { key: "overview", group: "main", icon: LayoutDashboard, perm: "admin.access", C: AdminOverview },
@@ -33,6 +39,11 @@ const TABS = [
   { key: "errors", group: "system", icon: Bug, perm: "admin.audit.view", C: AdminErrors },
   { key: "ops", group: "system", icon: Activity, perm: "admin.audit.view", C: AdminOps },
   { key: "content", group: "content", icon: Megaphone, perm: "admin.access", C: AdminContent },
+  { key: "roadmap", group: "content", icon: MapIcon, perm: "admin.access", C: AdminRoadmap },
+  { key: "tokenHub", group: "content", icon: Hexagon, perm: "admin.access", C: AdminTokenHub },
+  { key: "signals", group: "people", icon: Radar, perm: "admin.users.view", C: AdminSignals },
+  { key: "security", group: "system", icon: Fingerprint, perm: "admin.access", C: AdminSecurity },
+  { key: "config", group: "system", icon: SlidersHorizontal, perm: "admin.access", C: AdminConfig },
   { key: "incidents", group: "system", icon: Siren, perm: "admin.access", C: AdminIncidents },
   { key: "support", group: "people", icon: LifeBuoy, perm: "admin.users.view", C: AdminSupport },
   { key: "copyBlocks", group: "content", icon: Ban, perm: "admin.settings.manage", C: AdminCopyBlocks },
@@ -47,8 +58,13 @@ export function AdminCenter() {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
+  const isAdmin = !!user?.permissions.includes("admin.access");
+  const factor = useApi<SecondFactorState>(isAdmin ? "/api/admin/second-factor" : null);
   if (loading) return <Skeleton className="h-96" />;
-  if (!user?.permissions.includes("admin.access")) return <EmptyState icon={<ShieldOff className="size-5" />} title={t("noAccess")} description={t("noAccessDesc")} />;
+  if (!user || !isAdmin) return <EmptyState icon={<ShieldOff className="size-5" />} title={t("noAccess")} description={t("noAccessDesc")} />;
+  // Nothing of the admin area is requested before this answer: without the code the server refuses it all anyway.
+  if (!factor.data) return factor.error ? <ErrorState message={factor.error.message} onRetry={factor.refresh} /> : <Skeleton className="h-96" />;
+  if (factor.data.enabled && !factor.data.verified) return <SecondFactorGate onPassed={factor.refresh} />;
   const tabs = TABS.filter((x) => user.permissions.includes(x.perm));
   const current = tabs.find((x) => x.key === sp.get("tab"))?.key ?? "overview";
   return (

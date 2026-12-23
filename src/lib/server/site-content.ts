@@ -1,10 +1,12 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "./db";
+import { notifyNews } from "./news";
 import {
   ANNOUNCEMENT_CATEGORIES, ANNOUNCEMENT_STAGES, ANNOUNCEMENT_STATES, ANNOUNCEMENT_TOPICS, EXTRA_LINK_KINDS,
   cleanExtraLink, cleanSourceUrl, type AnnouncementTopic, type ExtraLinks,
 } from "@/lib/site-content";
+import { HUB_OPTIONAL, readHubSettings } from "@/lib/token-hub";
 
 const fields = {
   topic: z.enum(ANNOUNCEMENT_TOPICS),
@@ -43,6 +45,28 @@ export async function updateAnnouncement(id: string, input: z.infer<typeof updat
     const publishedAt = before.publishedAt ?? (input.state === "published" ? new Date() : null);
     return { before, after: await tx.announcement.update({ where: { id }, data: { ...input, publishedAt } }) };
   });
+}
+
+const NEWS_PAGE: Record<AnnouncementTopic, string | null> = { platform: "/community", token: "/ozran#updates", roadmap: "/roadmap", faq: null };
+/** Tells readers about an announcement the first time it is published. Questions for the FAQ page are not news. */
+export async function announceNews(a: { topic: string; title: string; state: string }) {
+  const href = NEWS_PAGE[a.topic as AnnouncementTopic];
+  if (a.state === "published" && href) await notifyNews({ key: "announcement", href, data: { headline: a.title } });
+}
+
+const HUB_KEY = "token-hub";
+export const hubSettingsSchema = z.strictObject({
+  hidden: z.array(z.enum(HUB_OPTIONAL)).max(HUB_OPTIONAL.length),
+  progress: z.strictObject({ stage: z.enum(ANNOUNCEMENT_STAGES), note: z.string().trim().min(3).max(280) }).nullable(),
+});
+export const hubSettings = async () => readHubSettings((await db.systemSetting.findUnique({ where: { key: HUB_KEY } }))?.value);
+/** The server dates the progress note, and only when it changes. */
+export async function saveHubSettings(input: z.infer<typeof hubSettingsSchema>, actorId: string) {
+  const before = await hubSettings();
+  const same = input.progress && before.progress?.stage === input.progress.stage && before.progress.note === input.progress.note;
+  const after = { hidden: [...new Set(input.hidden)], progress: input.progress ? { ...input.progress, at: same ? before.progress!.at : new Date().toISOString() } : null };
+  await db.systemSetting.upsert({ where: { key: HUB_KEY }, create: { key: HUB_KEY, value: after, updatedById: actorId }, update: { value: after, updatedById: actorId } });
+  return { before, after };
 }
 
 const LINKS_KEY = "community-links";

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Search, Users } from "lucide-react";
@@ -15,13 +16,14 @@ import { timeAgo } from "@/lib/utils";
 import { CsvButton, Pager, th, td, type AdminTabProps } from "./shared";
 
 type Row = { id: string; email: string | null; username: string | null; status: string; createdAt: string; lastLoginAt: string | null; adminRole: { id: string; name: string } | null; profile: { displayName: string | null } | null; wallets: { address: string }[]; _count: { tokens: number; projects: number; trades: number } };
-type Detail = { user: Row & { loginEvents: { method: string; success: boolean; reason: string | null; newDevice: boolean; createdAt: string }[]; sessions: { id: string; method: string; userAgent: string | null; lastSeenAt: string }[] } };
+type Detail = { user: Row & { secondFactor: boolean; loginEvents: { method: string; success: boolean; reason: string | null; newDevice: boolean; createdAt: string }[]; sessions: { id: string; method: string; userAgent: string | null; lastSeenAt: string }[] } };
 const STATUS_TONE: Record<string, "positive" | "warning" | "negative" | "neutral"> = { ACTIVE: "positive", RESTRICTED: "warning", SUSPENDED: "negative", DELETED: "neutral" };
 
 export function AdminUsers({ permissions }: AdminTabProps) {
   const t = useTranslations("admin");
   const locale = useLocale();
-  const [q, setQ] = useState("");
+  const sp = useSearchParams();
+  const [q, setQ] = useState(sp.get("q") ?? "");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(null);
@@ -104,6 +106,14 @@ function UserDialog({ id, permissions, onClose, onChanged }: { id: string; permi
                   <option value="">{t("users.noRole")}</option>{roles.data.roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </Select>
               </Field>
+            )}
+            {roles.data && u.adminRole && u.secondFactor && (
+              <div className="grid gap-2 rounded-xl border border-border p-4"><p className="text-fg-muted">{t("users.secondFactorOn")}</p>
+                <Button size="sm" variant="secondary" className="justify-self-start" disabled={busy} onClick={async () => {
+                  if (!confirm(t("users.confirmSecondFactor"))) return;
+                  setBusy(true);
+                  try { await api(`/api/admin/second-factor/${id}`, { method: "DELETE" }); toast.success(t("saved")); void refresh(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+                }}>{t("users.removeSecondFactor")}</Button></div>
             )}
             <div>
               <p className="mb-2 text-xs font-medium text-fg-subtle">{t("users.sessions", { n: u.sessions.length })}</p>

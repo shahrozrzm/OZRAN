@@ -172,7 +172,8 @@
       "account": "账户"
     },
     "tradingPrefs": "交易偏好",
-    "security": "安全"
+    "security": "安全",
+    "breadcrumbs": "当前位置"
   },
   "network": {
     "title": "网络",
@@ -420,7 +421,19 @@
       "title": "支持团队回复了工单 #{number}",
       "body": "{subject}"
     },
-    "emailMore": "在 OZRAN 中打开："
+    "emailMore": "在 OZRAN 中打开：",
+    "announcement": {
+      "title": "OZRAN 新消息",
+      "body": "{headline}"
+    },
+    "roadmapChanged": {
+      "title": "路线图已更新",
+      "body": "{item}：{roadmapStatus}"
+    },
+    "secondFactorRemoved": {
+      "title": "双重验证已移除",
+      "body": "超级管理员已从你的账户移除身份验证器应用。如果这不是你要求的，请立即告知团队，然后重新设置。"
+    }
   },
   "search": {
     "scanAsToken": "作为代币铸造地址扫描",
@@ -621,7 +634,10 @@
       "planned": "已计划",
       "blocked": "受阻",
       "awaitingAudit": "等待审计",
-      "awaitingOwner": "等待所有者批准"
+      "awaitingOwner": "等待所有者批准",
+      "released": "已发布",
+      "testing": "测试中",
+      "delayed": "已延迟"
     },
     "statusHint": {
       "completed": "已构建、测试并上线（涉及资金时在 Devnet 上）。",
@@ -630,7 +646,10 @@
       "planned": "仅有设计或描述。",
       "blocked": "等待代码之外的事情。",
       "awaitingAudit": "链上代码，上 Mainnet 前需要独立审计。",
-      "awaitingOwner": "需要所有者的决定、付款或批准。"
+      "awaitingOwner": "需要所有者的决定、付款或批准。",
+      "released": "已随某个指定版本向用户上线。",
+      "testing": "已完成开发，上线前正在测试。",
+      "delayed": "晚于原计划，原因见该项目。"
     },
     "fields": {
       "done": "已完成的工作",
@@ -839,7 +858,8 @@
     "updatesTitle": "团队更新",
     "progressTitle": "进度",
     "progressDone": "已完成 {done}/{total}",
-    "more": "详情"
+    "more": "详情",
+    "evidence": "证据"
   },
   "faq": {
     "title": "常见问题",
@@ -2560,7 +2580,12 @@
       "ops": "监控",
       "support": "支持",
       "incidents": "事件",
-      "content": "内容"
+      "content": "内容",
+      "roadmap": "路线图",
+      "tokenHub": "OZRAN 代币页面",
+      "signals": "滥用信号",
+      "security": "管理员登录",
+      "config": "配置"
     },
     "exportCsv": "导出 CSV",
     "pageOf": "第 {page} 页，共 {pages} 页",
@@ -2625,7 +2650,10 @@
       "logins": "最近登录",
       "ok": "成功",
       "failed": "失败",
-      "newDevice": "新设备"
+      "newDevice": "新设备",
+      "secondFactorOn": "该管理员使用身份验证器应用登录。",
+      "removeSecondFactor": "移除（手机丢失）",
+      "confirmSecondFactor": "你是否已当面或通过语音确认是本人？移除双重验证会使账户更容易被盗用。"
     },
     "roles": {
       "create": "创建角色",
@@ -2979,6 +3007,113 @@
       "content": "项目与内容",
       "money": "财务",
       "system": "系统"
+    },
+    "roadmap": {
+      "rules": "更改会立即连同你的理由公开。它不能编辑或删除，只能用另一次更改来更正。已完成的工作需要公开链接作为证明。首页上的简短列表会随下个版本更新。",
+      "change": "更改状态",
+      "item": "路线图项目",
+      "newStatus": "新状态",
+      "choose": "请选择",
+      "now": "当前状态：",
+      "note": "理由，所有人可见（至少 10 个字符）",
+      "notePlaceholder": "有何变化，以及如何核实",
+      "evidenceRequired": "证据链接（此状态必填）",
+      "evidenceOptional": "证据链接（可选）",
+      "badLink": "请输入完整的 https:// 地址。",
+      "problem": {
+        "audit": "此项目涉及资金，在外部安全审计完成前不能标记为已完成。",
+        "evidence": "此状态需要提供证明链接。"
+      },
+      "save": "发布更改",
+      "saved": "更改已发布",
+      "history": "在此进行的更改",
+      "open": "查看公开页面",
+      "none": "此处尚无更改"
+    },
+    "tokenHub": {
+      "title": "页面显示内容",
+      "open": "打开页面",
+      "limits": "状态、上线检查、买卖、代币信息、官方链接和安全提示不能隐藏。代币经济、地址和市场数据不能在此编辑：它们来自经审核的部署、Solana 或数据提供商。",
+      "progress": "顶部显示的开发状态",
+      "noProgress": "不显示",
+      "note": "用一两句话说明当前实际情况",
+      "sections": "显示的部分",
+      "save": "保存",
+      "saved": "已保存。访客将在一分钟内看到。"
+    },
+    "config": {
+      "note": "只读。这些设置位于代码仓库中并通过部署生效，因此没有人能从此面板开启主网或交易。密钥的值绝不会显示。",
+      "environment": "环境",
+      "env": {
+        "production": "生产构建",
+        "development": "开发"
+      },
+      "network": "默认网络",
+      "build": "构建版本",
+      "flags": "发布开关",
+      "services": "已连接的服务",
+      "on": "开启",
+      "off": "关闭",
+      "set": "已设置",
+      "notSet": "未设置",
+      "paused": "已被紧急开关暂停：{list}。",
+      "nonePaused": "没有开启任何紧急开关。它们位于“监控”中。",
+      "flag": {
+        "mainnet": "主网",
+        "launchpadMainnet": "主网 Launchpad",
+        "ozrnMint": "OZRN 地址已公布",
+        "ozrnTrading": "OZRN 交易已批准",
+        "googleSignIn": "Google 登录",
+        "cronSplit": "后台任务使用独立计时器"
+      },
+      "service": {
+        "privateRpc": "自有 Solana RPC",
+        "feeTreasury": "费用钱包",
+        "email": "电子邮件",
+        "telegramAlerts": "运营人员 Telegram 警报",
+        "webPush": "浏览器推送",
+        "coingecko": "CoinGecko 密钥",
+        "jupiter": "Jupiter 密钥",
+        "birdeye": "Birdeye 密钥"
+      }
+    },
+    "signals": {
+      "note": "这些只是值得查看的理由，并非定论。家庭、办公室和移动网络也会共用地址。系统不会自动封禁或标记任何账户，也不显示具体地址。",
+      "referrals": "来自共用网络的推荐",
+      "referralsHint": "过去 90 天内，至少有 3 个被邀请账户使用同一网络地址的推荐人。",
+      "signUps": "来自同一网络的新账户",
+      "signUpsHint": "过去 30 天内创建、首次登录来自同一地址的 5 个或更多账户。",
+      "none": "没有异常。",
+      "referrer": "推荐人",
+      "invited": "已邀请",
+      "sameAsReferrer": "与推荐人同一网络",
+      "largestGroup": "同一网络的最大群组",
+      "accounts": "{n} 个账户"
+    },
+    "security": {
+      "title": "身份验证器应用",
+      "on": "已开启",
+      "off": "未开启",
+      "body": "仅用于管理区的第二步验证。开启后，即使会话被盗或在假网站上签名，也无法打开此面板：每 12 小时还需要手机上的 6 位验证码。",
+      "turnOn": "开始设置",
+      "turnOff": "关闭",
+      "turnedOff": "已关闭",
+      "scan": "供身份验证器应用扫描的二维码",
+      "step1": "在手机上打开身份验证器应用，例如 Google Authenticator 或 Aegis。",
+      "step2": "扫描此二维码添加账户。",
+      "step3": "输入它显示的 6 位数字。",
+      "manual": "无法扫描？在应用中输入此密钥。切勿分享。",
+      "code": "6 位验证码",
+      "codeOrRecovery": "6 位验证码或恢复码",
+      "confirm": "开启",
+      "recoveryTitle": "请立即保存这些恢复码",
+      "recoveryBody": "它们只显示一次。手机丢失时，每个恢复码可使用一次。请写在纸上或存入密码管理器，不要存在同一部手机上。",
+      "recoveryDone": "我已保存",
+      "recoveryLeft": "{n, plural, =0 {没有剩余恢复码} other {剩余 # 个恢复码}}",
+      "recoveryLow": "恢复码所剩不多。请关闭后重新设置以获取新的恢复码。",
+      "gateTitle": "还差一步",
+      "gateBody": "输入身份验证器应用中的验证码以打开管理区。在此设备上 12 小时内有效。",
+      "continue": "继续"
     }
   },
   "analytics": {
@@ -3600,6 +3735,76 @@
               "body": "在 应用 → 开发者 中添加 https 接收地址，以接收你账户的 <code>token.created</code> 和 <code>curve.migrated</code> 事件。每个 POST 都带有 <code>OZRAN-Event</code>、<code>OZRAN-Event-Id</code> 和 <code>OZRAN-Signature: t=…,v1=…</code>，其中 v1 是用你的签名密钥对 <code>t.body</code> 计算的 HMAC-SHA256。请拒绝过旧的时间戳，按事件 ID 去重，并在 10 秒内返回 2xx。失败的投递会重试约 15 小时；不跟随重定向。"
             }
           }
+        },
+        "token-management": {
+          "title": "管理你的代币",
+          "summary": "你的代币、其历史，以及无法撤销的更改。",
+          "sections": {
+            "find": {
+              "h": "你的代币在哪里",
+              "body": "“我的代币”列出你的钱包在 OZRAN 上创建的所有代币，包括 Devnet 和主网。打开任意一个即可查看供应量、各权限持有者、元数据及更改过它的交易。"
+            },
+            "mint": {
+              "h": "增发供应量",
+              "body": "只要你的钱包仍持有铸币权限，就可以增发代币。持有者能看到这一点，扫描工具会将其报告为风险。撤销铸币权限后，供应量将永远无法增加。"
+            },
+            "permanent": {
+              "h": "永久性更改",
+              "body": "撤销铸币权限、撤销冻结权限和锁定元数据，无论是你、OZRAN 还是任何人都无法撤回。请先检查名称、代号、图片和供应量。"
+            },
+            "checked": {
+              "h": "更改如何确认",
+              "body": "每次更改都由你在钱包中签名。随后 OZRAN 从 Solana 读取该交易和代币，仅在链上可见时才记录更改。如果提示尚未找到交易，请等待几秒并刷新，然后再考虑重新签名。"
+            }
+          }
+        },
+        "phantom": {
+          "title": "连接 Phantom",
+          "summary": "电脑与手机上的分步说明，以及无法连接时的处理方法。",
+          "sections": {
+            "desktop": {
+              "h": "在电脑上",
+              "body": "从 phantom.com 安装 Phantom 扩展并解锁。在 OZRAN 选择“连接钱包”，再选择 Phantom，并批准连接。登录时，Phantom 会请你签署一段简短的文字消息。这是免费的，且无法转移任何资产。"
+            },
+            "mobile": {
+              "h": "在手机上",
+              "body": "请先安装 Phantom 应用。在 OZRAN 选择“连接钱包”：Phantom 会打开，你批准后返回页面。如果浏览器没有返回，请在 Phantom 内置浏览器中打开 OZRAN。"
+            },
+            "network": {
+              "h": "Devnet 与测试 SOL",
+              "body": "OZRAN 目前运行在 Devnet 上。在 Phantom 中打开“设置”，进入“开发者设置”，开启测试网模式并选择 Solana Devnet。否则 Phantom 会显示你的主网余额，并可能对交易发出警告。测试 SOL 没有价值，可在 faucet.solana.com 免费领取。"
+            },
+            "trouble": {
+              "h": "无法连接时",
+              "body": "没有弹窗：点击 Phantom 图标并解锁，请求往往在那里等待。你关闭或拒绝了请求：没有发送任何内容，可以重试。你在 Phantom 中切换了账户：OZRAN 会察觉，请用新账户重新登录或在设置中关联它。交易已过期：网络繁忙，签署新交易前请先查看历史记录。"
+            },
+            "safety": {
+              "h": "批准之前",
+              "body": "检查浏览器中的网站地址。Phantom 会显示交易将带来的变化：如果与你在 OZRAN 上的请求不符，请拒绝。OZRAN 绝不会通过表单、消息或支持工单索取你的助记词。"
+            }
+          }
+        },
+        "fees": {
+          "title": "费用说明",
+          "summary": "创建或交易时各方收取什么，以及签名前在哪里查看。",
+          "sections": {
+            "network": {
+              "h": "Solana 的费用",
+              "body": "每笔交易都要支付少量网络费，网络繁忙时还可选择支付优先费。新账户（例如首次持有某代币时）还需要一笔称为租金的押金。这些费用归网络所有，而非 OZRAN。"
+            },
+            "platform": {
+              "h": "OZRAN 的费用",
+              "body": "当前金额见“平台费用”页面。费用始终在确认步骤中单独列出，你必须同意后钱包才会打开。如果某个网络未设置费用，则不收取。"
+            },
+            "trading": {
+              "h": "交易时",
+              "body": "路由中的资金池会收取各自的费用，已包含在报价中。价格影响不是费用，而是你的交易在小池子中推动价格的幅度。滑点是你设定的上限，并非成本。如果价格超出该上限，交易会失败，只损失网络费。"
+            },
+            "receipts": {
+              "h": "收据",
+              "body": "支付给 OZRAN 的每笔费用都会在“收据”中生成带编号的收据，并附交易链接。“透明度”页面显示总额及收款钱包。"
+            }
+          }
         }
       },
       "groups": {
@@ -3620,7 +3825,8 @@
     "iosStep2": "向下滚动并点击“添加到主屏幕” <icon></icon>。",
     "iosStep3": "点击“添加”。OZRAN 将出现在你的主屏幕上。",
     "iosSafari": "请在 Safari 中完成此步骤。安装后的应用与网站相同：绝不会索取你的助记词，未经你的钱包批准也无法签署任何内容。",
-    "gotIt": "知道了"
+    "gotIt": "知道了",
+    "offline": "你已离线。显示的内容可能已过时，操作需要网络连接。"
   },
   "devnetTrade": {
     "title": "Devnet 交易",
@@ -4052,7 +4258,9 @@
       },
       "secretDetected": "此消息似乎包含助记词或私钥，因此未发送也未保存。OZRAN 工作人员绝不会索要它们。如果您曾在任何地方分享过，请立即将资金转移到新钱包。",
       "paused": "已被 OZRAN 运营人员临时暂停。提现和退款不受影响。",
-      "signInAgain": "为安全起见，管理操作需要在过去 12 小时内登录过。请退出后重新登录再试。"
+      "signInAgain": "为安全起见，管理操作需要在过去 12 小时内登录过。请退出后重新登录再试。",
+      "secondFactor": "请输入身份验证器应用中的验证码以使用管理区。重新加载页面即可看到表单。",
+      "wrongCode": "验证码错误或已被使用。请等待下一个验证码后重试。"
     }
   },
   "ozrn": {
@@ -4223,7 +4431,8 @@
     },
     "statusPublished": "地址已公布，检查进行中",
     "introLive": "$OZRN 是 OZRAN 生态的代币，旨在连接平台、社区与未来用途。本页显示其官方地址、已验证的链上数据与实时行情。交易前请务必核对地址。",
-    "metaDescriptionLive": "$OZRN 官方页面：官方铸币地址、已验证的链上信息、实时行情、公告与官方链接。"
+    "metaDescriptionLive": "$OZRN 官方页面：官方铸币地址、已验证的链上信息、实时行情、公告与官方链接。",
+    "progressTitle": "开发状态"
   },
   "receipts": {
     "title": "收据",
@@ -4279,7 +4488,30 @@
     "program": "程序",
     "address": "地址",
     "network": "网络",
-    "generated": "数据生成于 {time}，每分钟刷新。"
+    "generated": "数据生成于 {time}，每分钟刷新。",
+    "wallets": {
+      "title": "OZRAN 自有钱包",
+      "intro": "每个用途一个钱包，资金互不混用。余额和流水直接读取自 Solana。任何其他自称属于 OZRAN 的地址都不是我们的。",
+      "notCreated": "尚未创建",
+      "balance": "余额",
+      "unreadable": "暂时无法读取",
+      "historyUnreadable": "暂时无法读取最近流水，请使用区块浏览器链接。",
+      "noMovements": "尚无 SOL 流动。",
+      "in": "转入",
+      "out": "转出",
+      "purpose": {
+        "fees": "平台费用",
+        "treasury": "项目金库",
+        "liquidity": "流动性",
+        "development": "开发"
+      },
+      "about": {
+        "fees": "接收用户批准的费用。该钱包不存在时不收取任何费用。",
+        "treasury": "存放项目资金。计划采用多签，任何个人都无法单独支出。",
+        "liquidity": "将在 OZRAN 代币上线后为交易池提供资金。",
+        "development": "将用于支付平台的开发与运营。"
+      }
+    }
   },
   "trustScore": {
     "title": "OZRAN 信任评分",
@@ -5227,7 +5459,7 @@
         "maxBuy": "超过此曲线每笔交易的最大买入。",
         "protectionLimit": "超过保护期内你剩余的额度。",
         "maxWallet": "你持有量将超过每个钱包的上限。",
-        "noSol": "SOL 不足。",
+        "noSol": "SOL 不足以支付该金额、网络费，以及首次购买时的账户押金（约 0.004 SOL）。",
         "sellLocked": "保护期结束前禁止卖出。",
         "maxSell": "超过此曲线每笔交易的最大卖出。",
         "noTokens": "你没有那么多代币。"

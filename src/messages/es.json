@@ -172,7 +172,8 @@
       "account": "Cuenta"
     },
     "tradingPrefs": "Preferencias de trading",
-    "security": "Seguridad"
+    "security": "Seguridad",
+    "breadcrumbs": "Estás aquí"
   },
   "network": {
     "title": "Red",
@@ -420,7 +421,19 @@
       "title": "Soporte respondió al ticket #{number}",
       "body": "{subject}"
     },
-    "emailMore": "Ábrelo en OZRAN:"
+    "emailMore": "Ábrelo en OZRAN:",
+    "announcement": {
+      "title": "Noticias de OZRAN",
+      "body": "{headline}"
+    },
+    "roadmapChanged": {
+      "title": "Hoja de ruta actualizada",
+      "body": "{item}: {roadmapStatus}"
+    },
+    "secondFactorRemoved": {
+      "title": "Segundo factor eliminado",
+      "body": "Un Super Admin quitó la app de autenticación de tu cuenta. Si no lo pediste, avisa al equipo de inmediato y vuelve a configurarla."
+    }
   },
   "search": {
     "scanAsToken": "Escanear como mint de token",
@@ -621,7 +634,10 @@
       "planned": "Planificado",
       "blocked": "Bloqueado",
       "awaitingAudit": "Pendiente de auditoría",
-      "awaitingOwner": "Pendiente de aprobación del propietario"
+      "awaitingOwner": "Pendiente de aprobación del propietario",
+      "released": "Publicado",
+      "testing": "En pruebas",
+      "delayed": "Retrasado"
     },
     "statusHint": {
       "completed": "Construido, probado y en vivo (en Devnet si hay fondos de por medio).",
@@ -630,7 +646,10 @@
       "planned": "Solo diseñado o descrito.",
       "blocked": "Espera algo ajeno al código.",
       "awaitingAudit": "Código on-chain que necesita una auditoría independiente antes de Mainnet.",
-      "awaitingOwner": "Necesita una decisión, un pago o la aprobación del propietario."
+      "awaitingOwner": "Necesita una decisión, un pago o la aprobación del propietario.",
+      "released": "Disponible para los usuarios desde una versión concreta.",
+      "testing": "Construido y en pruebas antes de publicarse.",
+      "delayed": "Más tarde de lo previsto. El motivo figura en el elemento."
     },
     "fields": {
       "done": "Trabajo completado",
@@ -839,7 +858,8 @@
     "updatesTitle": "Novedades del equipo",
     "progressTitle": "Progreso",
     "progressDone": "{done} de {total} completados",
-    "more": "Detalles"
+    "more": "Detalles",
+    "evidence": "Prueba"
   },
   "faq": {
     "title": "Preguntas frecuentes",
@@ -2560,7 +2580,12 @@
       "ops": "Monitoreo",
       "support": "Soporte",
       "incidents": "Incidentes",
-      "content": "Contenido"
+      "content": "Contenido",
+      "roadmap": "Hoja de ruta",
+      "tokenHub": "Página del token OZRAN",
+      "signals": "Señales de abuso",
+      "security": "Acceso de administrador",
+      "config": "Configuración"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -2625,7 +2650,10 @@
       "logins": "Inicios de sesión recientes",
       "ok": "OK",
       "failed": "Fallido",
-      "newDevice": "dispositivo nuevo"
+      "newDevice": "dispositivo nuevo",
+      "secondFactorOn": "Este administrador entra con una app de autenticación.",
+      "removeSecondFactor": "Quitarla (teléfono perdido)",
+      "confirmSecondFactor": "¿Confirmaste en persona o por voz que de verdad es quien dice ser? Sin el segundo factor es más fácil robar la cuenta."
     },
     "roles": {
       "create": "Crear rol",
@@ -2979,6 +3007,113 @@
       "content": "Proyectos y contenido",
       "money": "Finanzas",
       "system": "Sistema"
+    },
+    "roadmap": {
+      "rules": "Un cambio se publica al instante, con tu motivo. No se puede editar ni borrar, solo corregir con otro cambio. El trabajo terminado necesita un enlace público que lo demuestre. La lista breve de la portada se actualiza con la próxima versión.",
+      "change": "Cambiar un estado",
+      "item": "Elemento de la hoja de ruta",
+      "newStatus": "Nuevo estado",
+      "choose": "Elegir",
+      "now": "Estado actual:",
+      "note": "Motivo, visible para todos (al menos 10 caracteres)",
+      "notePlaceholder": "Qué cambió y cómo se comprobó",
+      "evidenceRequired": "Enlace de prueba (obligatorio para este estado)",
+      "evidenceOptional": "Enlace de prueba (opcional)",
+      "badLink": "Introduce una dirección https:// completa.",
+      "problem": {
+        "audit": "Este elemento maneja fondos, así que no puede completarse antes de la auditoría de seguridad externa.",
+        "evidence": "Este estado necesita un enlace que lo demuestre."
+      },
+      "save": "Publicar cambio",
+      "saved": "Cambio publicado",
+      "history": "Cambios hechos aquí",
+      "open": "Ver la página pública",
+      "none": "Aún no hay cambios aquí"
+    },
+    "tokenHub": {
+      "title": "Qué muestra la página",
+      "open": "Abrir la página",
+      "limits": "El estado, las comprobaciones de lanzamiento, Comprar y Vender, los datos del token, los enlaces oficiales y el texto de seguridad no se pueden ocultar. La tokenomics, las direcciones y las cifras de mercado no se editan aquí: vienen de un despliegue revisado, de Solana o de un proveedor de datos.",
+      "progress": "Estado del desarrollo mostrado arriba",
+      "noProgress": "No mostrar",
+      "note": "Lo que es cierto hoy, en una o dos frases",
+      "sections": "Secciones visibles",
+      "save": "Guardar",
+      "saved": "Guardado. Los visitantes lo verán en un minuto."
+    },
+    "config": {
+      "note": "Solo lectura. Se definen en el repositorio y con un despliegue, así que nadie puede activar Mainnet ni el trading desde este panel. Los valores de los secretos nunca se muestran.",
+      "environment": "Entorno",
+      "env": {
+        "production": "Compilación de producción",
+        "development": "Desarrollo"
+      },
+      "network": "Red predeterminada",
+      "build": "Compilación",
+      "flags": "Indicadores de lanzamiento",
+      "services": "Servicios conectados",
+      "on": "Activado",
+      "off": "Desactivado",
+      "set": "Configurado",
+      "notSet": "Sin configurar",
+      "paused": "En pausa por un interruptor de emergencia: {list}.",
+      "nonePaused": "No hay ningún interruptor de emergencia activado. Están en Supervisión.",
+      "flag": {
+        "mainnet": "Mainnet",
+        "launchpadMainnet": "Launchpad en Mainnet",
+        "ozrnMint": "Dirección de OZRN publicada",
+        "ozrnTrading": "Trading de OZRN aprobado",
+        "googleSignIn": "Acceso con Google",
+        "cronSplit": "Tareas en segundo plano con temporizadores separados"
+      },
+      "service": {
+        "privateRpc": "RPC de Solana propio",
+        "feeTreasury": "Billetera de comisiones",
+        "email": "Correo electrónico",
+        "telegramAlerts": "Alertas de Telegram para operadores",
+        "webPush": "Notificaciones push",
+        "coingecko": "Clave de CoinGecko",
+        "jupiter": "Clave de Jupiter",
+        "birdeye": "Clave de Birdeye"
+      }
+    },
+    "signals": {
+      "note": "Son motivos para mirar, no veredictos. Familias, oficinas y redes móviles también comparten direcciones. Nada se bloquea ni se marca automáticamente, y las direcciones no se muestran.",
+      "referrals": "Referidos desde redes compartidas",
+      "referralsHint": "Quienes tienen al menos 3 cuentas invitadas en una misma dirección de red en los últimos 90 días.",
+      "signUps": "Cuentas nuevas desde una misma red",
+      "signUpsHint": "Grupos de 5 o más cuentas creadas en los últimos 30 días cuyo primer acceso fue desde una misma dirección.",
+      "none": "Nada llama la atención.",
+      "referrer": "Quien invita",
+      "invited": "Invitados",
+      "sameAsReferrer": "Misma red que quien invita",
+      "largestGroup": "Mayor grupo en una red",
+      "accounts": "{n, plural, one {# cuenta} other {# cuentas}}"
+    },
+    "security": {
+      "title": "App de autenticación",
+      "on": "Activada",
+      "off": "Desactivada",
+      "body": "Un segundo paso solo para el área de administración. Con él activado, una sesión robada o una firma dada a un sitio falso no abren este panel: también hace falta un código de 6 dígitos de tu teléfono, cada 12 horas.",
+      "turnOn": "Configurar",
+      "turnOff": "Desactivar",
+      "turnedOff": "Desactivada",
+      "scan": "Código QR para tu app de autenticación",
+      "step1": "Abre una app de autenticación en tu teléfono, por ejemplo Google Authenticator o Aegis.",
+      "step2": "Añade una cuenta escaneando este código.",
+      "step3": "Introduce los 6 dígitos que muestra.",
+      "manual": "¿No puedes escanear? Escribe esta clave en la app. No la compartas nunca.",
+      "code": "Código de 6 dígitos",
+      "codeOrRecovery": "Código de 6 dígitos o de recuperación",
+      "confirm": "Activar",
+      "recoveryTitle": "Guarda ahora estos códigos de recuperación",
+      "recoveryBody": "Se muestran una sola vez. Cada uno sirve una vez, si pierdes el teléfono. Guárdalos en papel o en un gestor de contraseñas, no en el mismo teléfono.",
+      "recoveryDone": "Ya los guardé",
+      "recoveryLeft": "{n, plural, =0 {No quedan códigos de recuperación} one {Queda # código de recuperación} other {Quedan # códigos de recuperación}}",
+      "recoveryLow": "Quedan pocos códigos de recuperación. Desactívala y vuelve a configurarla para obtener nuevos.",
+      "gateTitle": "Un paso más",
+      "gateBody": "Introduce el código de tu app de autenticación para abrir el área de administración. Queda abierta 12 horas en este dispositivo.",
+      "continue": "Continuar"
     }
   },
   "analytics": {
@@ -3600,6 +3735,76 @@
               "body": "Añade un destino https en App → Desarrolladores para recibir los eventos <code>token.created</code> y <code>curve.migrated</code> de tu cuenta. Cada POST lleva <code>OZRAN-Event</code>, <code>OZRAN-Event-Id</code> y <code>OZRAN-Signature: t=…,v1=…</code>, donde v1 es el HMAC-SHA256 de <code>t.body</code> con tu secreto de firma. Rechaza marcas de tiempo antiguas, elimina duplicados por el id del evento y responde 2xx en 10 segundos. Las entregas fallidas se reintentan durante unas 15 horas; no se siguen redirecciones."
             }
           }
+        },
+        "token-management": {
+          "title": "Gestionar tu token",
+          "summary": "Tus tokens, su historial y los cambios que no se pueden deshacer.",
+          "sections": {
+            "find": {
+              "h": "Dónde están tus tokens",
+              "body": "Mis tokens muestra todos los tokens creados con tus billeteras en OZRAN, en Devnet y Mainnet. Abre uno para ver su suministro, quién tiene cada autoridad, sus metadatos y las transacciones que lo cambiaron."
+            },
+            "mint": {
+              "h": "Crear más suministro",
+              "body": "Mientras tu billetera tenga la autoridad de emisión, puedes crear más tokens. Los titulares pueden verlo y los escáneres lo señalan como riesgo. Cuando revocas esa autoridad, el suministro no puede crecer nunca más."
+            },
+            "permanent": {
+              "h": "Cambios permanentes",
+              "body": "Revocar la autoridad de emisión, revocar la de congelación y bloquear los metadatos no lo puede deshacer nadie: ni tú, ni OZRAN. Comprueba antes el nombre, el símbolo, la imagen y el suministro."
+            },
+            "checked": {
+              "h": "Cómo se confirma un cambio",
+              "body": "Firmas cada cambio en tu billetera. Después OZRAN lee la transacción y el token en Solana y solo registra el cambio cuando la cadena lo muestra. Si dice que aún no encuentra la transacción, espera unos segundos y actualiza antes de volver a firmar."
+            }
+          }
+        },
+        "phantom": {
+          "title": "Conectar Phantom",
+          "summary": "Paso a paso en el ordenador y en el móvil, y qué hacer si no funciona.",
+          "sections": {
+            "desktop": {
+              "h": "En el ordenador",
+              "body": "Instala la extensión de Phantom desde phantom.com y desbloquéala. En OZRAN elige Conectar billetera, luego Phantom, y aprueba la conexión. Para iniciar sesión, Phantom te pide firmar un breve mensaje de texto. Es gratis y no puede mover nada."
+            },
+            "mobile": {
+              "h": "En el móvil",
+              "body": "Instala antes la app de Phantom. Elige Conectar billetera en OZRAN: se abre Phantom, lo apruebas y vuelves a la página. Si el navegador no vuelve, abre el navegador integrado de Phantom y entra en OZRAN desde ahí."
+            },
+            "network": {
+              "h": "Devnet y SOL de prueba",
+              "body": "OZRAN funciona hoy en Devnet. En Phantom abre Ajustes, luego Ajustes de desarrollador, y activa el modo Testnet con Solana Devnet. Si no, Phantom muestra tu saldo de Mainnet y puede avisar sobre la transacción. El SOL de prueba no tiene valor y es gratis en faucet.solana.com."
+            },
+            "trouble": {
+              "h": "Si no funciona",
+              "body": "No aparece ninguna ventana: pulsa el icono de Phantom y desbloquéalo; la petición suele estar esperando ahí. Cerraste o rechazaste la petición: no se envió nada, puedes intentarlo de nuevo. Cambiaste de cuenta en Phantom: OZRAN lo detecta; inicia sesión con la nueva cuenta o vincúlala en Ajustes. La transacción caducó: la red estaba ocupada; mira tu historial antes de firmar otra."
+            },
+            "safety": {
+              "h": "Antes de aprobar nada",
+              "body": "Comprueba la dirección del sitio en tu navegador. Phantom muestra qué cambiará una transacción: si no coincide con lo que pediste en OZRAN, recházala. OZRAN nunca pide tu frase de recuperación, ni en un formulario, ni en un mensaje, ni en un ticket."
+            }
+          }
+        },
+        "fees": {
+          "title": "Las comisiones, explicadas",
+          "summary": "Quién recibe qué al crear o negociar, y dónde lo ves antes de firmar.",
+          "sections": {
+            "network": {
+              "h": "Las comisiones de Solana",
+              "body": "Cada transacción paga una pequeña comisión de red y, si la red está ocupada, una comisión de prioridad opcional. Una cuenta nueva, por ejemplo la primera vez que tienes un token, necesita además un depósito llamado renta. Todo esto va a la red, no a OZRAN."
+            },
+            "platform": {
+              "h": "Las comisiones de OZRAN",
+              "body": "Los importes actuales están en la página Comisiones de la plataforma. La comisión siempre aparece en su propia línea al revisar, y debes aceptarla antes de que se abra tu billetera. Si no está configurada en una red, allí no se cobra nada."
+            },
+            "trading": {
+              "h": "Al negociar",
+              "body": "Los pools de una ruta cobran su propia comisión, ya incluida en el importe cotizado. El impacto en el precio no es una comisión: es cuánto mueve tu operación el precio en un pool pequeño. El deslizamiento es un límite que fijas, no un coste. Si el precio lo supera, la operación falla y solo se gasta la comisión de red."
+            },
+            "receipts": {
+              "h": "Recibos",
+              "body": "Cada comisión pagada a OZRAN genera un recibo numerado con su transacción, en Recibos. La página Transparencia muestra los totales y la billetera que los recibe."
+            }
+          }
         }
       },
       "groups": {
@@ -3620,7 +3825,8 @@
     "iosStep2": "Desplázate y toca Añadir a pantalla de inicio <icon></icon>.",
     "iosStep3": "Toca Añadir. OZRAN aparecerá en tu pantalla de inicio.",
     "iosSafari": "Usa Safari para este paso. La app instalada es el mismo sitio web: nunca te pide tu frase semilla y no puede firmar nada sin la aprobación de tu billetera.",
-    "gotIt": "Entendido"
+    "gotIt": "Entendido",
+    "offline": "Estás sin conexión. Lo que ves puede estar desactualizado y las acciones necesitan conexión."
   },
   "devnetTrade": {
     "title": "Trading en Devnet",
@@ -4052,7 +4258,9 @@
       },
       "secretDetected": "Este mensaje parece contener una frase semilla o una clave privada, así que no se envió ni se guardó. El equipo de OZRAN nunca las pedirá. Si las compartiste en algún sitio, mueve tus fondos a una billetera nueva ahora.",
       "paused": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados.",
-      "signInAgain": "Por seguridad, los cambios administrativos requieren un inicio de sesión de las últimas 12 horas. Cierra sesión, vuelve a entrar e inténtalo de nuevo."
+      "signInAgain": "Por seguridad, los cambios administrativos requieren un inicio de sesión de las últimas 12 horas. Cierra sesión, vuelve a entrar e inténtalo de nuevo.",
+      "secondFactor": "Introduce el código de tu app de autenticación para usar el área de administración. Recarga la página para ver el formulario.",
+      "wrongCode": "El código es incorrecto o ya se usó. Espera al siguiente e inténtalo de nuevo."
     }
   },
   "ozrn": {
@@ -4223,7 +4431,8 @@
     },
     "statusPublished": "Dirección publicada, comprobaciones en curso",
     "introLive": "$OZRN es el token del ecosistema OZRAN, pensado para conectar la plataforma, su comunidad y usos futuros. Esta página muestra su dirección oficial, datos verificados en la cadena y el mercado en vivo. Compara siempre la dirección antes de operar.",
-    "metaDescriptionLive": "La página oficial de $OZRN: dirección oficial, información verificada en la cadena, mercado en vivo, anuncios y enlaces oficiales."
+    "metaDescriptionLive": "La página oficial de $OZRN: dirección oficial, información verificada en la cadena, mercado en vivo, anuncios y enlaces oficiales.",
+    "progressTitle": "Estado del desarrollo"
   },
   "receipts": {
     "title": "Recibos",
@@ -4279,7 +4488,30 @@
     "program": "Programa",
     "address": "Dirección",
     "network": "Red",
-    "generated": "Cifras generadas {time} y actualizadas cada minuto."
+    "generated": "Cifras generadas {time} y actualizadas cada minuto.",
+    "wallets": {
+      "title": "Billeteras propias de OZRAN",
+      "intro": "Una billetera por finalidad, para no mezclar nunca el dinero. Los saldos y movimientos se leen de Solana. Cualquier otra dirección que diga ser de OZRAN no es nuestra.",
+      "notCreated": "Aún no creada",
+      "balance": "Saldo",
+      "unreadable": "No se puede leer ahora",
+      "historyUnreadable": "Ahora no se pueden leer los últimos movimientos. Usa el enlace del explorador.",
+      "noMovements": "Aún no se ha movido SOL.",
+      "in": "Entrada",
+      "out": "Salida",
+      "purpose": {
+        "fees": "Comisiones de la plataforma",
+        "treasury": "Tesorería del proyecto",
+        "liquidity": "Liquidez",
+        "development": "Desarrollo"
+      },
+      "about": {
+        "fees": "Recibe las comisiones que aprueban los usuarios. Mientras no exista, no se cobra ninguna.",
+        "treasury": "Guarda los fondos del proyecto. Prevista como multifirma, para que nadie pueda gastar por su cuenta.",
+        "liquidity": "Financiaría los pools del token OZRAN tras su lanzamiento.",
+        "development": "Pagaría la construcción y el funcionamiento de la plataforma."
+      }
+    }
   },
   "trustScore": {
     "title": "Índice de confianza OZRAN",
@@ -5227,7 +5459,7 @@
         "maxBuy": "Supera la compra máxima por transacción.",
         "protectionLimit": "Supera tu cupo restante durante la protección.",
         "maxWallet": "Superarías el máximo por wallet.",
-        "noSol": "No tienes SOL suficiente.",
+        "noSol": "No hay SOL suficiente para este importe, la comisión de red y, en tu primera compra, el depósito de la cuenta (unos 0,004 SOL).",
         "sellLocked": "La venta está desactivada hasta que termine la protección.",
         "maxSell": "Supera la venta máxima por transacción.",
         "noTokens": "No tienes tantos tokens."

@@ -36,6 +36,10 @@ export function ApiErrorLocalizer() {
           return message === DEFAULT_FORBIDDEN ? t("forbidden") : undefined;
         case "SIGN_IN_AGAIN":
           return t("signInAgain");
+        case "SECOND_FACTOR_REQUIRED":
+          return t("secondFactor");
+        case "WRONG_CODE":
+          return t("wrongCode");
         case "NOT_FOUND": {
           const key = typeof d.resource === "string" ? `resources.${camel(d.resource)}` : "resources.resource";
           return t.has(key) ? t("notFound", { resource: t(key) }) : undefined;

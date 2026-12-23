@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { Errors } from "./api";
+import { hasStaffAccess } from "./second-factor";
 import { getSession } from "./session";
 
 /**
@@ -16,14 +17,14 @@ export async function loadProject(idOrSlug: string, opts: { forEdit?: boolean; a
   if (!project) throw Errors.notFound("Project");
   const ctx = await getSession();
   const isOwner = ctx?.user.id === project.ownerId;
-  const isMod = !!ctx?.permissions.includes("admin.projects.view");
+  const isMod = !!ctx && (await hasStaffAccess(ctx, "admin.projects.view"));
   if (opts.forEdit) {
     if (!ctx) throw Errors.unauthorized();
     if (!isOwner) throw Errors.forbidden();
     if (ctx.user.status === "RESTRICTED" && !opts.allowRestricted) throw Errors.forbidden("Your account is restricted. Contact support.");
     if (project.status === "SUSPENDED") throw Errors.forbidden("Suspended projects cannot be edited");
   } else if (project.status !== "APPROVED" && !isOwner && !isMod) throw Errors.notFound("Project");
-  const canModerate = !!ctx?.permissions.includes("admin.projects.moderate");
+  const canModerate = isMod && !!ctx?.permissions.includes("admin.projects.moderate");
   return { project, ctx, isOwner, isMod, canModerate };
 }
 

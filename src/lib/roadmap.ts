@@ -8,12 +8,15 @@ import { OFFICIAL_LINKS } from "@/lib/site-content";
  * - completed: built, tested and live for users (on Devnet where the feature touches funds).
  * - partial: live, but a named part is missing.
  * - inProgress: being built now.
+ * - testing: built, and being tested before it goes live.
+ * - released: live for users since a named release; "completed" also means nothing is left to do in it.
  * - planned: designed or described only.
+ * - delayed: later than intended (the reason is given in the change note).
  * - blocked: cannot move until something outside the code happens (named in "remaining").
  * - awaitingAudit: built and tested, but on-chain code that needs an independent audit before Mainnet.
  * - awaitingOwner: needs a decision, payment or approval from the owner.
  */
-export const ROADMAP_STATUSES = ["completed", "partial", "inProgress", "planned", "blocked", "awaitingAudit", "awaitingOwner"] as const;
+export const ROADMAP_STATUSES = ["completed", "released", "partial", "testing", "inProgress", "planned", "delayed", "blocked", "awaitingAudit", "awaitingOwner"] as const;
 export type RoadmapStatus = (typeof ROADMAP_STATUSES)[number];
 
 export const ROADMAP_CATEGORIES = ["foundation", "uiux", "tokenCreator", "launchpad", "trading", "analytics", "security", "community", "mobile", "mainnet"] as const;
@@ -66,6 +69,45 @@ export const ROADMAP: RoadmapItem[] = [
   { key: "mainnet", category: "mainnet", since: "2026-12-16", status: "awaitingOwner", deps: ["externalAudit", "backups", "curveProgram", "tradingVault"], verify: ["audit", "owner"], docs: ["MAINNET_READINESS_REPORT.md", "OZRN_TOKENOMICS_SCENARIOS.md", "SQUADS_OWNER_REHEARSAL.md"] },
 ];
 
+/** A status change made in the admin panel. The text of an item changes only in a reviewed commit. */
+export type RoadmapChange = { id: string; itemKey: string; fromStatus: RoadmapStatus; toStatus: RoadmapStatus; note: string; evidenceUrl: string | null; createdAt: string };
+export type LiveRoadmapItem = RoadmapItem & { change?: RoadmapChange };
+
+const isDone = (s: RoadmapStatus) => s === "completed" || s === "released";
+/** These claims need a public link that shows them. */
+export const NEEDS_EVIDENCE: readonly RoadmapStatus[] = ["completed", "released", "partial", "testing"];
+/** On-chain programs that hold funds, and Mainnet itself: never done before the external audit is. */
+export const NEEDS_AUDIT: readonly string[] = ["curveProgram", "launchProtection", "multiDex", "liquidityLock", "tradingVault", "mainnet"];
+
+/**
+ * The items with the newest administrator change of each applied. A change older than the item's own `since` is ignored:
+ * a later reviewed commit wins. Unknown items and statuses are ignored too.
+ */
+export function applyChanges(changes: readonly RoadmapChange[], items: readonly RoadmapItem[] = ROADMAP): LiveRoadmapItem[] {
+  const newest = new Map<string, RoadmapChange>();
+  for (const c of changes) {
+    if (!(ROADMAP_STATUSES as readonly string[]).includes(c.toStatus)) continue;
+    const seen = newest.get(c.itemKey);
+    if (!seen || seen.createdAt < c.createdAt) newest.set(c.itemKey, c);
+  }
+  return items.map((i) => {
+    const change = newest.get(i.key);
+    const day = change?.createdAt.slice(0, 10);
+    return change && day && day >= i.since ? { ...i, status: change.toStatus, since: day, change } : i;
+  });
+}
+
+export type ChangeProblem = "unknownItem" | "sameStatus" | "evidence" | "audit";
+/** Why an administrator may not make this change, or null. The server and the form use the same rule. */
+export function changeProblem(items: readonly RoadmapItem[], key: string, to: RoadmapStatus, evidenceUrl: string | null): ChangeProblem | null {
+  const item = items.find((i) => i.key === key);
+  if (!item) return "unknownItem";
+  if (item.status === to) return "sameStatus";
+  const audited = items.some((i) => i.key === "externalAudit" && isDone(i.status));
+  if (isDone(to) && NEEDS_AUDIT.includes(key) && !audited) return "audit";
+  return NEEDS_EVIDENCE.includes(to) && !evidenceUrl ? "evidence" : null;
+}
+
 /** Status changes, newest first, taken from the commits that changed this file. Add a line with every change of status. */
 export const ROADMAP_HISTORY: { date: string; key: string; from: RoadmapStatus; to: RoadmapStatus }[] = [
   { date: "2026-12-18", key: "languages", from: "inProgress", to: "partial" },
@@ -91,7 +133,9 @@ export const ROADMAP_HIGHLIGHTS = ["launchWizard", "securityCenter", "curveProgr
 
 export const DOCS_BASE = "https://github.com/shahrozrzm/OZRAN/blob/HEAD/docs/";
 
-export function roadmapCounts(items: RoadmapItem[] = ROADMAP) {
+export const doneCount = (items: readonly RoadmapItem[]) => items.filter((i) => isDone(i.status)).length;
+
+export function roadmapCounts(items: readonly RoadmapItem[] = ROADMAP) {
   return Object.fromEntries(ROADMAP_STATUSES.map((s) => [s, items.filter((i) => i.status === s).length])) as Record<RoadmapStatus, number>;
 }
 

@@ -5,6 +5,7 @@ import { ExternalLink, Landmark, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
+import { OfficialWallets } from "@/components/transparency/official-wallets";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber, shortAddress } from "@/lib/utils";
@@ -104,6 +105,7 @@ export function AdminRevenue({ permissions }: AdminTabProps) {
             )}
             <Pager page={data.page} total={data.total} pageSize={data.pageSize} onPage={setPage} />
           </Card>
+          <OfficialWallets />
         </>
       )}
     </div>

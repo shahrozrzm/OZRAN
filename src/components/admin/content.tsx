@@ -8,10 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Textarea } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Skeleton } from "@/components/ui/misc";
-import { HubLaunchChecks } from "@/components/ozran/trade-box";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
-import type { OzrnState } from "@/lib/ozrn";
 import {
   ANNOUNCEMENT_CATEGORIES, ANNOUNCEMENT_STAGES, ANNOUNCEMENT_TOPICS, EXTRA_LINK_HOSTS, EXTRA_LINK_KINDS, cleanExtraLink, cleanSourceUrl,
   type AnnouncementCategory, type AnnouncementStage, type AnnouncementState, type AnnouncementTopic, type ExtraLinks,
@@ -23,10 +21,10 @@ type Form = { topic: AnnouncementTopic; category: AnnouncementCategory; stage: A
 const EMPTY: Form = { topic: "platform", category: "development", stage: "", title: "", body: "", sourceUrl: "" };
 const select = "h-10 rounded-lg border border-border bg-surface px-2 text-sm text-fg";
 
-/** Announcements, extra community links and the (read-only) launch state of $OZRN. Every change is written to the audit log. */
+/** Announcements and extra community links. Every change is written to the audit log. */
 export function AdminContent({ permissions }: AdminTabProps) {
   const canManage = permissions.includes("admin.settings.manage");
-  return <div className="grid gap-8"><Announcements canManage={canManage} /><CommunityLinks canManage={canManage} /><TokenState /></div>;
+  return <div className="grid gap-8"><Announcements canManage={canManage} /><CommunityLinks canManage={canManage} /></div>;
 }
 
 function Announcements({ canManage }: { canManage: boolean }) {
@@ -129,18 +127,6 @@ function CommunityLinks({ canManage }: { canManage: boolean }) {
         ))}
         {canManage && <Button className="justify-self-start sm:col-span-2" loading={busy} disabled={!!bad.length || !Object.keys(edits).length} onClick={save} data-testid="links-save">{t("saveLinks")}</Button>}
       </CardContent></Card>
-    </section>
-  );
-}
-
-function TokenState() {
-  const t = useTranslations("admin.content");
-  const { data, error, refresh } = useApi<OzrnState>("/api/platform/ozrn");
-  return (
-    <section className="grid gap-4">
-      <h2 className="font-display text-lg font-semibold">{t("tokenTitle")}</h2>
-      <p className="text-sm text-fg-muted">{t("tokenNote")}</p>
-      {error && !data ? <ErrorState message={error.message} onRetry={refresh} /> : !data ? <Skeleton className="h-40" /> : <HubLaunchChecks state={data} />}
     </section>
   );
 }

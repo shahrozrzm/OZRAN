@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
+import { Breadcrumbs } from "./breadcrumbs";
 import { NAV, NAV_GROUPS, isActive, type NavItem } from "./nav-config";
 import { LanguageSelector, NetworkSelector, ThemeSelector } from "./controls";
 import { WalletButton } from "./wallet-button";
@@ -278,6 +279,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div data-network-banner className="border-b border-warning/20 bg-warning/5 px-4 py-1.5 text-center text-xs text-warning sm:px-6">{tn("devnetBanner")}</div>
         )}
         <main id="main" className="mx-auto w-full max-w-[1480px] flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-8 lg:pb-12">
+          <Breadcrumbs />
           <PageTransition>{children}</PageTransition>
         </main>
         <MobileTabBar />

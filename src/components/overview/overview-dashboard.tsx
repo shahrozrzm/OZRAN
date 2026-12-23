@@ -15,7 +15,8 @@ import { AnimatedNumber, GlowCard } from "@/components/ui/live";
 import { MarketPulse, MoversTicker } from "./market-pulse";
 import { Announcements } from "@/components/community/announcements";
 import { OZRN_MINT } from "@/lib/ozrn";
-import { ROADMAP, roadmapCounts } from "@/lib/roadmap";
+import { useRoadmap } from "@/components/roadmap/use-roadmap";
+import { doneCount } from "@/lib/roadmap";
 import { Badge } from "@/components/ui/badge";
 import { MarketTable } from "@/components/market/market-table";
 import { TokenIcon } from "@/components/market/token-icon";
@@ -255,23 +256,22 @@ function Providers() {
   );
 }
 
-const ROADMAP_COUNTS = roadmapCounts();
-
-/** Where the project itself stands: roadmap progress and the state of the OZRAN token. Both from the code, nothing fetched. */
+/** Where the project itself stands: roadmap progress and the state of the OZRAN token.  */
 function ProjectCard() {
   const format = useFormatter();
   const t = useTranslations("overview");
   const tn = useTranslations("nav");
   const tr = useTranslations("roadmap");
   const to = useTranslations("ozrn");
-  const done = ROADMAP_COUNTS.completed;
+  const { items } = useRoadmap();
+  const done = doneCount(items);
   return (
     <Card data-testid="project-card">
       <CardHeader><CardTitle>{t("project")}</CardTitle><MoreLink href="/community">{tn("community")}</MoreLink></CardHeader>
       <CardContent className="space-y-4 pt-3 text-sm">
         <Link href="/roadmap" className="group block">
-          <span className="flex justify-between gap-3"><span className="group-hover:text-accent">{tr("title")}</span><span className="text-fg-muted">{t("roadmapDone", { done: format.number(done), total: format.number(ROADMAP.length) })}</span></span>
-          <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span className="progress-grow block h-full origin-left rounded-full bg-metal rtl:origin-right" style={{ width: `${(done / ROADMAP.length) * 100}%` }} /></span>
+          <span className="flex justify-between gap-3"><span className="group-hover:text-accent">{tr("title")}</span><span className="text-fg-muted">{t("roadmapDone", { done: format.number(done), total: format.number(items.length) })}</span></span>
+          <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span className="progress-grow block h-full origin-left rounded-full bg-metal rtl:origin-right" style={{ width: `${(done / items.length) * 100}%` }} /></span>
         </Link>
         <Link href="/ozran" className="group flex justify-between gap-3"><span className="group-hover:text-accent">{tn("ozrn")}</span><Badge tone="warning">{OZRN_MINT ? to("statusPublished") : to("statusPre")}</Badge></Link>
       </CardContent>

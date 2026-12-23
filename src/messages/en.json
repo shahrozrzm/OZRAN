@@ -172,7 +172,8 @@
       "account": "Account"
     },
     "tradingPrefs": "Trading preferences",
-    "security": "Security"
+    "security": "Security",
+    "breadcrumbs": "You are here"
   },
   "network": {
     "title": "Network",
@@ -420,7 +421,19 @@
       "title": "Support replied to ticket #{number}",
       "body": "{subject}"
     },
-    "emailMore": "Open it on OZRAN:"
+    "emailMore": "Open it on OZRAN:",
+    "announcement": {
+      "title": "News from OZRAN",
+      "body": "{headline}"
+    },
+    "roadmapChanged": {
+      "title": "Roadmap updated",
+      "body": "{item}: {roadmapStatus}"
+    },
+    "secondFactorRemoved": {
+      "title": "Second factor removed",
+      "body": "A Super Admin removed the authenticator app from your account. If you did not ask for this, tell the team at once, then set it up again."
+    }
   },
   "search": {
     "scanAsToken": "Scan as token mint",
@@ -621,7 +634,10 @@
       "planned": "Planned",
       "blocked": "Blocked",
       "awaitingAudit": "Awaiting audit",
-      "awaitingOwner": "Awaiting owner approval"
+      "awaitingOwner": "Awaiting owner approval",
+      "released": "Released",
+      "testing": "Testing",
+      "delayed": "Delayed"
     },
     "statusHint": {
       "completed": "Built, tested and live (on Devnet where funds are involved).",
@@ -630,7 +646,10 @@
       "planned": "Designed or described only.",
       "blocked": "Waiting on something outside the code.",
       "awaitingAudit": "On-chain code that needs an independent audit before Mainnet.",
-      "awaitingOwner": "Needs a decision, payment or approval from the owner."
+      "awaitingOwner": "Needs a decision, payment or approval from the owner.",
+      "released": "Live for users since a named release.",
+      "testing": "Built, and being tested before it goes live.",
+      "delayed": "Later than intended. The reason is on the item."
     },
     "fields": {
       "done": "Completed work",
@@ -839,7 +858,8 @@
     "updatesTitle": "Updates from the team",
     "progressTitle": "Progress",
     "progressDone": "{done} of {total} completed",
-    "more": "Details"
+    "more": "Details",
+    "evidence": "Evidence"
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -2560,7 +2580,12 @@
       "ops": "Monitoring",
       "support": "Support",
       "incidents": "Incidents",
-      "content": "Content"
+      "content": "Content",
+      "roadmap": "Roadmap",
+      "tokenHub": "OZRAN Token page",
+      "signals": "Abuse signals",
+      "security": "Admin sign-in",
+      "config": "Configuration"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -2625,7 +2650,10 @@
       "logins": "Recent sign-ins",
       "ok": "OK",
       "failed": "Failed",
-      "newDevice": "new device"
+      "newDevice": "new device",
+      "secondFactorOn": "This administrator signs in with an authenticator app.",
+      "removeSecondFactor": "Remove it (lost phone)",
+      "confirmSecondFactor": "Did you confirm in person or by voice that this is really them? Removing the second factor makes the account easier to take over."
     },
     "roles": {
       "create": "Create role",
@@ -2979,6 +3007,113 @@
       "content": "Projects and content",
       "money": "Finance",
       "system": "System"
+    },
+    "roadmap": {
+      "rules": "A change is public at once, with your reason. It cannot be edited or deleted, only corrected with another change. Finished work needs a public link that proves it. The short list on the home page follows with the next release.",
+      "change": "Change a status",
+      "item": "Roadmap item",
+      "newStatus": "New status",
+      "choose": "Choose",
+      "now": "Status now:",
+      "note": "Reason, shown to everyone (at least 10 characters)",
+      "notePlaceholder": "What changed, and how it was checked",
+      "evidenceRequired": "Evidence link (required for this status)",
+      "evidenceOptional": "Evidence link (optional)",
+      "badLink": "Enter a full https:// address.",
+      "problem": {
+        "audit": "This item controls funds, so it cannot be completed before the external security audit is.",
+        "evidence": "This status needs a link that proves it."
+      },
+      "save": "Publish change",
+      "saved": "Change published",
+      "history": "Changes made here",
+      "open": "See the public page",
+      "none": "No changes made here yet"
+    },
+    "tokenHub": {
+      "title": "What the page shows",
+      "open": "Open the page",
+      "limits": "The status, launch checks, Buy and Sell, token facts, official links and safety text cannot be hidden. Tokenomics, addresses and market figures cannot be edited here: they come from a reviewed deployment, Solana or a data provider.",
+      "progress": "Development status shown at the top",
+      "noProgress": "Not shown",
+      "note": "What is true today, in one or two sentences",
+      "sections": "Sections shown",
+      "save": "Save",
+      "saved": "Saved. Visitors see it within a minute."
+    },
+    "config": {
+      "note": "To read only. These are set in the repository and by a deployment, so nobody can switch Mainnet or trading on from this panel. Values of secrets are never shown.",
+      "environment": "Environment",
+      "env": {
+        "production": "Production build",
+        "development": "Development"
+      },
+      "network": "Default network",
+      "build": "Build",
+      "flags": "Release flags",
+      "services": "Connected services",
+      "on": "On",
+      "off": "Off",
+      "set": "Set",
+      "notSet": "Not set",
+      "paused": "Paused by an emergency switch: {list}.",
+      "nonePaused": "No emergency switch is on. They are in Monitoring.",
+      "flag": {
+        "mainnet": "Mainnet",
+        "launchpadMainnet": "Launchpad on Mainnet",
+        "ozrnMint": "OZRN address published",
+        "ozrnTrading": "OZRN trading approved",
+        "googleSignIn": "Google sign-in",
+        "cronSplit": "Background jobs on separate timers"
+      },
+      "service": {
+        "privateRpc": "Own Solana RPC",
+        "feeTreasury": "Fee wallet",
+        "email": "E-mail",
+        "telegramAlerts": "Telegram alerts for operators",
+        "webPush": "Browser push",
+        "coingecko": "CoinGecko key",
+        "jupiter": "Jupiter key",
+        "birdeye": "Birdeye key"
+      }
+    },
+    "signals": {
+      "note": "Reasons to look, not verdicts. Families, offices and mobile networks share addresses too. Nothing is blocked or marked automatically; the addresses themselves are not shown.",
+      "referrals": "Referrals from shared networks",
+      "referralsHint": "Referrers with at least 3 invited accounts on one network address in the last 90 days.",
+      "signUps": "New accounts from one network",
+      "signUpsHint": "Groups of 5 or more accounts created in the last 30 days that first signed in from one address.",
+      "none": "Nothing stands out.",
+      "referrer": "Referrer",
+      "invited": "Invited",
+      "sameAsReferrer": "Same network as referrer",
+      "largestGroup": "Largest group on one network",
+      "accounts": "{n, plural, one {# account} other {# accounts}}"
+    },
+    "security": {
+      "title": "Authenticator app",
+      "on": "On",
+      "off": "Off",
+      "body": "A second step for the admin area only. With it on, a stolen session or a signature given to a fake site does not open this panel: a 6-digit code from your phone is needed too, every 12 hours.",
+      "turnOn": "Set it up",
+      "turnOff": "Turn off",
+      "turnedOff": "Turned off",
+      "scan": "QR code for your authenticator app",
+      "step1": "Open an authenticator app on your phone, for example Google Authenticator or Aegis.",
+      "step2": "Add an account by scanning this code.",
+      "step3": "Enter the 6 digits it shows.",
+      "manual": "Cannot scan? Type this key into the app. Never share it.",
+      "code": "6-digit code",
+      "codeOrRecovery": "6-digit code, or a recovery code",
+      "confirm": "Turn on",
+      "recoveryTitle": "Save these recovery codes now",
+      "recoveryBody": "They are shown once. Each works once, if you lose your phone. Keep them on paper or in a password manager, not on the same phone.",
+      "recoveryDone": "I saved them",
+      "recoveryLeft": "{n, plural, =0 {No recovery codes left} one {# recovery code left} other {# recovery codes left}}",
+      "recoveryLow": "Few recovery codes are left. Turn this off and set it up again to get new ones.",
+      "gateTitle": "One more step",
+      "gateBody": "Enter the code from your authenticator app to open the admin area. It stays open for 12 hours on this device.",
+      "continue": "Continue"
     }
   },
   "analytics": {
@@ -3600,6 +3735,76 @@
               "body": "Add an https endpoint in App → Developer to receive <code>token.created</code> and <code>curve.migrated</code> events for your account. Each POST carries <code>OZRAN-Event</code>, <code>OZRAN-Event-Id</code> and <code>OZRAN-Signature: t=…,v1=…</code>, where v1 is the HMAC-SHA256 of <code>t.body</code> with your signing secret. Reject old timestamps, dedupe on the event id, and answer 2xx within 10 seconds. Failed deliveries are retried for about 15 hours; redirects are not followed."
             }
           }
+        },
+        "token-management": {
+          "title": "Managing your token",
+          "summary": "Your tokens, their history, and the changes that cannot be undone.",
+          "sections": {
+            "find": {
+              "h": "Where your tokens are",
+              "body": "My tokens lists every token created with your wallets on OZRAN, on Devnet and Mainnet. Open one to see its supply, who holds each authority, its metadata and the transactions that changed it."
+            },
+            "mint": {
+              "h": "Creating more supply",
+              "body": "While your wallet still holds the mint authority, you can create more tokens. Holders can see that this is possible, and scanners report it as a risk. After you revoke the mint authority, the supply can never grow again."
+            },
+            "permanent": {
+              "h": "Changes that are permanent",
+              "body": "Revoking the mint authority, revoking the freeze authority and locking the metadata cannot be undone by you, by OZRAN or by anyone else. Check the name, symbol, image and supply first."
+            },
+            "checked": {
+              "h": "How a change is confirmed",
+              "body": "You sign every change in your wallet. OZRAN then reads the transaction and the token from Solana and records the change only when the chain shows it. If it says the transaction was not found yet, wait a few seconds and refresh before signing again."
+            }
+          }
+        },
+        "phantom": {
+          "title": "Connecting Phantom",
+          "summary": "Step by step on a computer and on a phone, and what to do when it does not work.",
+          "sections": {
+            "desktop": {
+              "h": "On a computer",
+              "body": "Install the Phantom extension from phantom.com and unlock it. On OZRAN choose Connect Wallet, then Phantom, and approve the connection. To sign in, Phantom asks you to sign a short text message. It is free and cannot move anything."
+            },
+            "mobile": {
+              "h": "On a phone",
+              "body": "Install the Phantom app first. Choose Connect Wallet on OZRAN: Phantom opens, you approve, and you come back to the page. If your browser does not come back, open the built-in browser inside Phantom and visit OZRAN there."
+            },
+            "network": {
+              "h": "Devnet and test SOL",
+              "body": "OZRAN runs on Devnet today. In Phantom, open Settings, then Developer Settings, and turn on Testnet Mode with Solana Devnet. Otherwise Phantom shows your Mainnet balance and may warn about the transaction. Test SOL has no value and is free from faucet.solana.com."
+            },
+            "trouble": {
+              "h": "When it does not work",
+              "body": "No window appears: click the Phantom icon and unlock it; the request is often waiting there. You closed or declined the request: nothing was sent, so you can try again. You changed account in Phantom: OZRAN notices it; sign in again with the new account or link it in Settings. The transaction expired: the network was busy; check your history before you sign a new one."
+            },
+            "safety": {
+              "h": "Before you approve anything",
+              "body": "Check the site address in your browser. Phantom shows what a transaction will change: if it differs from what you asked for on OZRAN, decline it. OZRAN never asks for your recovery phrase, not in a form, a message or a support ticket."
+            }
+          }
+        },
+        "fees": {
+          "title": "Fees explained",
+          "summary": "Who gets what when you create or trade, and where you see it before signing.",
+          "sections": {
+            "network": {
+              "h": "Solana's fees",
+              "body": "Every transaction pays a small network fee, and an optional priority fee when the network is busy. A new account, for example the first time you hold a token, also needs a deposit called rent. These go to the network, not to OZRAN."
+            },
+            "platform": {
+              "h": "OZRAN's fees",
+              "body": "The current amounts are on the Platform fees page. A fee is always its own line on the review step, and you must agree to it before your wallet opens. When a fee is not set up on a network, nothing is charged there."
+            },
+            "trading": {
+              "h": "When you trade",
+              "body": "The pools on a route keep their own fee, which is already inside the quoted amount. Price impact is not a fee: it is how much your own trade moves the price in a small pool. Slippage is a limit you set, not a cost. If the price moves past it, the trade fails and only the network fee is spent."
+            },
+            "receipts": {
+              "h": "Receipts",
+              "body": "Every fee paid to OZRAN gets a numbered receipt with its transaction, under Receipts. The Transparency page shows the totals and the wallet that receives them."
+            }
+          }
         }
       },
       "groups": {
@@ -3620,7 +3825,8 @@
     "iosStep2": "Scroll down and tap Add to Home Screen <icon></icon>.",
     "iosStep3": "Tap Add. OZRAN appears on your Home Screen.",
     "iosSafari": "Use Safari for this step. The installed app is the same website: it never asks for your seed phrase and can't sign anything without your wallet's approval.",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "offline": "You are offline. What you see may be out of date, and actions need a connection."
   },
   "devnetTrade": {
     "title": "Devnet trading",
@@ -4052,7 +4258,9 @@
       },
       "secretDetected": "This message looks like it contains a seed phrase or private key, so it was not sent or stored. OZRAN staff will never ask for them. If you shared them anywhere, move your funds to a new wallet now.",
       "paused": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected.",
-      "signInAgain": "For safety, administrative changes need a sign-in from the last 12 hours. Sign out, sign in again and retry."
+      "signInAgain": "For safety, administrative changes need a sign-in from the last 12 hours. Sign out, sign in again and retry.",
+      "secondFactor": "Enter the code from your authenticator app to use the admin area. Reload the page to see the form.",
+      "wrongCode": "This code is wrong or was already used. Wait for the next one and try again."
     }
   },
   "ozrn": {
@@ -4223,7 +4431,8 @@
     },
     "statusPublished": "Address published, checks running",
     "introLive": "$OZRN is the token of the OZRAN ecosystem, meant to connect the platform, its community and future uses. This page shows its official address, verified on-chain data and live market. Always compare the address before you trade.",
-    "metaDescriptionLive": "The official page of $OZRN: the official mint address, verified on-chain information, live market data, announcements and official links."
+    "metaDescriptionLive": "The official page of $OZRN: the official mint address, verified on-chain information, live market data, announcements and official links.",
+    "progressTitle": "Development status"
   },
   "receipts": {
     "title": "Receipts",
@@ -4279,7 +4488,30 @@
     "program": "Program",
     "address": "Address",
     "network": "Network",
-    "generated": "Figures generated {time} and refreshed every minute."
+    "generated": "Figures generated {time} and refreshed every minute.",
+    "wallets": {
+      "title": "OZRAN's own wallets",
+      "intro": "One wallet per purpose, so money for one thing is never mixed with another. Balances and movements are read from Solana. Any other address claiming to belong to OZRAN is not ours.",
+      "notCreated": "Not created yet",
+      "balance": "Balance",
+      "unreadable": "Cannot be read right now",
+      "historyUnreadable": "The latest movements cannot be read right now. Use the explorer link.",
+      "noMovements": "No SOL has moved yet.",
+      "in": "In",
+      "out": "Out",
+      "purpose": {
+        "fees": "Platform fees",
+        "treasury": "Project treasury",
+        "liquidity": "Liquidity",
+        "development": "Development"
+      },
+      "about": {
+        "fees": "Receives the fees users approve. No fee is charged while this wallet does not exist.",
+        "treasury": "Holds project funds. Planned as a multisig, so no single person can spend from it.",
+        "liquidity": "Would fund trading pools for the OZRAN token after its launch.",
+        "development": "Would pay for building and running the platform."
+      }
+    }
   },
   "trustScore": {
     "title": "OZRAN Trust Score",
@@ -5227,7 +5459,7 @@
         "maxBuy": "Above the curve's max buy per transaction.",
         "protectionLimit": "Above your remaining allowance during the protection window.",
         "maxWallet": "You would hold more than the per-wallet maximum.",
-        "noSol": "Not enough SOL for this amount.",
+        "noSol": "Not enough SOL for this amount, the network fee and, on your first buy, the account deposit (about 0.004 SOL).",
         "sellLocked": "Selling is disabled until the protection window ends.",
         "maxSell": "Above the curve's max sell per transaction.",
         "noTokens": "You do not hold that many tokens."

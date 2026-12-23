@@ -5,19 +5,21 @@ import { ChevronDown, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { STATUS_META } from "@/components/roadmap/status";
-import { commitUrl, DOCS_BASE, RELEASES, ROADMAP, ROADMAP_CATEGORIES, ROADMAP_HISTORY, ROADMAP_STATUSES, roadmapCounts, type RoadmapCategory, type RoadmapStatus } from "@/lib/roadmap";
-import { cn } from "@/lib/utils";
+import { useRoadmap } from "@/components/roadmap/use-roadmap";
+import { commitUrl, DOCS_BASE, doneCount, RELEASES, ROADMAP_CATEGORIES, ROADMAP_HISTORY, ROADMAP_STATUSES, roadmapCounts, type RoadmapCategory, type RoadmapStatus } from "@/lib/roadmap";
+import { cn, safeHref } from "@/lib/utils";
 
 const isStatus = (v: string | null): v is RoadmapStatus => !!v && (ROADMAP_STATUSES as readonly string[]).includes(v);
 const isCategory = (v: string | null): v is RoadmapCategory => !!v && (ROADMAP_CATEGORIES as readonly string[]).includes(v);
-const counts = roadmapCounts();
 /** The bar's colour for each status; the chips below it carry the same dot, an icon and the name. */
-const BAR: Record<RoadmapStatus, string> = { completed: "bg-positive", partial: "bg-accent", inProgress: "bg-signal", planned: "bg-fg-subtle", blocked: "bg-negative", awaitingAudit: "bg-warning", awaitingOwner: "bg-warning/60" };
+const BAR: Record<RoadmapStatus, string> = { completed: "bg-positive", released: "bg-positive/70", partial: "bg-accent", testing: "bg-signal/60", inProgress: "bg-signal", planned: "bg-fg-subtle", delayed: "bg-warning/80", blocked: "bg-negative", awaitingAudit: "bg-warning", awaitingOwner: "bg-warning/60" };
 
-/** Filters and list. The page is static (prerendered with every item); the filters live in `?status=` and `?area=` on the client. */
+/** Filters and list. The page is static (prerendered with every item); administrators' status changes are added when they load, and the filters live in `?status=` and `?area=` on the client. */
 export function RoadmapBoard() {
   const t = useTranslations("roadmap");
   const locale = useLocale();
+  const { items: all, changes } = useRoadmap();
+  const counts = roadmapCounts(all);
   const [active, setActive] = useState<RoadmapStatus | null>(null);
   const [area, setArea] = useState<RoadmapCategory | null>(null);
   useEffect(() => {
@@ -33,7 +35,7 @@ export function RoadmapBoard() {
   };
   const choose = (s: RoadmapStatus | null) => { setActive(s); setParam("status", s); };
   const chooseArea = (a: RoadmapCategory | null) => { setArea(a); setParam("area", a); };
-  const items = ROADMAP.filter((i) => (!active || i.status === active) && (!area || i.category === area));
+  const items = all.filter((i) => (!active || i.status === active) && (!area || i.category === area));
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const num = (n: number) => new Intl.NumberFormat(locale).format(n);
   const date = (d: string) => <time dateTime={d}>{day.format(new Date(`${d}T00:00:00Z`))}</time>;
@@ -46,14 +48,14 @@ export function RoadmapBoard() {
       <section aria-labelledby="progress" className="mt-8 rounded-2xl border border-border p-5 sm:p-6" data-testid="roadmap-progress">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="progress" className="font-display text-xl font-semibold">{t("progressTitle")}</h2>
-          <p className="text-sm text-fg-muted">{t("progressDone", { done: num(counts.completed), total: num(ROADMAP.length) })}</p>
+          <p className="text-sm text-fg-muted">{t("progressDone", { done: num(doneCount(all)), total: num(all.length) })}</p>
         </div>
         <div className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
           {ROADMAP_STATUSES.filter((s) => counts[s]).map((s) => <span key={s} className={BAR[s]} style={{ flexGrow: counts[s] }} />)}
         </div>
         <div role="group" aria-label={t("filter")} className="mt-4 flex flex-wrap gap-2" data-testid="roadmap-filter">
-          <button type="button" aria-pressed={!active} onClick={() => choose(null)} className={cn(chip, !active ? on : off)}>{t("all")} <span className="tabular-nums text-fg-subtle">{num(ROADMAP.length)}</span></button>
-          {ROADMAP_STATUSES.map((s) => {
+          <button type="button" aria-pressed={!active} onClick={() => choose(null)} className={cn(chip, !active ? on : off)}>{t("all")} <span className="tabular-nums text-fg-subtle">{num(all.length)}</span></button>
+          {ROADMAP_STATUSES.filter((s) => counts[s] || active === s).map((s) => {
             const { icon: I } = STATUS_META[s];
             return (
               <button key={s} type="button" aria-pressed={active === s} onClick={() => choose(s)} title={t(`statusHint.${s}`)} data-status={s} className={cn(chip, active === s ? on : off)}>
@@ -65,8 +67,8 @@ export function RoadmapBoard() {
       </section>
       <div role="group" aria-label={t("filterArea")} className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-2 scrollbar-thin sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6" data-testid="roadmap-areas">
         {[null, ...ROADMAP_CATEGORIES].map((c) => {
-          const list = c ? ROADMAP.filter((i) => i.category === c) : ROADMAP;
-          const done = list.filter((i) => i.status === "completed").length;
+          const list = c ? all.filter((i) => i.category === c) : all;
+          const done = doneCount(list);
           return (
             <button key={c ?? "all"} type="button" aria-pressed={area === c} onClick={() => chooseArea(c)} data-area={c ?? undefined} className={cn("flex w-36 shrink-0 flex-col justify-between gap-2 rounded-xl border px-3 py-2.5 text-start text-sm transition-colors sm:w-auto sm:min-w-0", area === c ? on : off)}>
               <span className="[overflow-wrap:anywhere]">{c ? t(`category.${c}`) : t("allAreas")}</span>
@@ -90,6 +92,7 @@ export function RoadmapBoard() {
                   <Badge tone={tone} className="whitespace-normal"><I aria-hidden /> {t(`status.${it.status}`)}</Badge>
                 </div>
                 <p className="mt-2 text-fg-muted">{t(`items.${it.key}.description`)}</p>
+                {it.change && <ChangeNote note={it.change.note} evidence={it.change.evidenceUrl} className="mt-3" />}
                 <details className="group mt-auto pt-4 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-accent">{t("more")}<span className="sr-only">: {t(`items.${it.key}.title`)}</span><ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden /></summary>
                 <dl className="mt-3 grid gap-3 border-t border-border pt-4 text-sm">
@@ -129,6 +132,10 @@ export function RoadmapBoard() {
           <h2 id="history" className="scroll-mt-28 font-display text-2xl font-semibold">{t("historyTitle")}</h2>
           <p className="mt-2 text-sm text-fg-muted">{t("historyIntro")}</p>
           <ol className="mt-5 grid gap-5 border-s border-border ps-5" data-testid="roadmap-history">
+            {changes.map((h) => (
+              <li key={h.id} data-testid="roadmap-change"><p className="text-xs text-fg-subtle">{date(h.createdAt.slice(0, 10))}</p><p className="mt-1">{t(`items.${h.itemKey}.title`)}: <span className="text-fg-muted">{t(`status.${h.fromStatus}`)}</span> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> {t(`status.${h.toStatus}`)}</p>
+                <ChangeNote note={h.note} evidence={h.evidenceUrl} className="mt-2" /></li>
+            ))}
             {ROADMAP_HISTORY.map((h) => (
               <li key={`${h.date}:${h.key}`}><p className="text-xs text-fg-subtle">{date(h.date)}</p><p className="mt-1">{t(`items.${h.key}.title`)}: <span className="text-fg-muted">{t(`status.${h.from}`)}</span> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> {t(`status.${h.to}`)}</p></li>
             ))}
@@ -136,5 +143,17 @@ export function RoadmapBoard() {
         </section>
       </div>
     </>
+  );
+}
+
+/** The administrator's reason, shown as written, with the link that proves it. */
+function ChangeNote({ note, evidence, className }: { note: string; evidence: string | null; className?: string }) {
+  const t = useTranslations("roadmap");
+  const href = evidence ? safeHref(evidence) : null;
+  return (
+    <div className={cn("rounded-lg border border-border bg-surface-2/50 px-3 py-2 text-sm text-fg-muted", className)}>
+      <p className="[overflow-wrap:anywhere]" dir="auto">{note}</p>
+      {href && <a href={href} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-6 items-center gap-1 text-accent hover:underline">{t("evidence")} <ExternalLink className="size-3" aria-hidden /></a>}
+    </div>
   );
 }

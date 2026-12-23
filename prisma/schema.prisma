@@ -148,6 +148,7 @@ model User {
   vaultMemberships  VaultMember[]
   vaultProposals    VaultTransaction[]
   vaultApprovals    VaultApproval[]
+  secondFactor      AdminSecondFactor?
   auditLogs         AuditLog[]          @relation("AuditActor")
   apiKeys           ApiKey[]
   pushSubscriptions PushSubscription[]
@@ -186,18 +187,19 @@ model Account {
 }
 
 model Session {
-  id         String    @id @default(cuid())
-  tokenHash  String    @unique
-  userId     String
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  method     String // "wallet" | "google"
-  userAgent  String?
-  ipAddress  String?
-  deviceHash String?
-  createdAt  DateTime  @default(now())
-  lastSeenAt DateTime  @default(now())
-  expiresAt  DateTime
-  revokedAt  DateTime?
+  id               String                 @id @default(cuid())
+  tokenHash        String                 @unique
+  userId           String
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method           String // "wallet" | "google"
+  userAgent        String?
+  ipAddress        String?
+  deviceHash       String?
+  createdAt        DateTime               @default(now())
+  lastSeenAt       DateTime               @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  secondFactorPass AdminSecondFactorPass?
 
   @@index([userId])
   @@index([expiresAt])
@@ -1304,6 +1306,40 @@ model Announcement {
   updatedAt   DateTime  @updatedAt
 
   @@index([state, topic, publishedAt])
+}
+
+/// A status change of a roadmap item made by an administrator, with its reason and evidence. Rows are never edited or
+/// deleted. The items themselves live in src/lib/roadmap.ts; a later reviewed commit wins over an older row.
+model RoadmapChange {
+  id          String   @id @default(cuid())
+  itemKey     String   @db.VarChar(40)
+  fromStatus  String   @db.VarChar(16)
+  toStatus    String   @db.VarChar(16)
+  note        String   @db.VarChar(500)
+  evidenceUrl String?  @db.VarChar(300)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// An administrator's authenticator app (TOTP). The secret is encrypted with a key derived from SESSION_SECRET;
+/// recovery codes are stored as hashes. Not in use until confirmedAt is set.
+model AdminSecondFactor {
+  userId      String    @id
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret      String    @db.VarChar(200)
+  recovery    String[]
+  lastStep    Int       @default(0) // the last accepted 30-second step: a code works once
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+/// A session in which the second factor was given, and when. Kept apart from Session so signing in never depends on it.
+model AdminSecondFactorPass {
+  sessionId String   @id
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  at        DateTime
 }
 
 /// Outbound webhook endpoint. The signing secret is not stored: it is derived from SESSION_SECRET, the endpoint id

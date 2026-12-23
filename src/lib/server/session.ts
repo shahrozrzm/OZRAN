@@ -5,6 +5,7 @@ import { cache } from "react";
 import { db } from "./db";
 import { Errors } from "./api";
 import { audit } from "./audit";
+import { assertSecondFactor } from "./second-factor";
 import { notify } from "./notify";
 import { serverEnv } from "@/lib/env";
 import { DEFAULT_ROLES, needsFreshSignIn, type Permission } from "@/lib/auth/permissions";
@@ -151,13 +152,15 @@ export async function requireActiveUser() {
   return ctx;
 }
 
-export async function requirePermission(permission: Permission) {
+/** Every administrative request comes through here. `secondFactor: false` is only for the routes that set up or give the code. */
+export async function requirePermission(permission: Permission, opts: { secondFactor?: false } = {}) {
   const ctx = await requireUser();
   if (!ctx.permissions.includes(permission)) {
     await audit({ action: "admin.permission_denied", category: "security", severity: "warning", actorId: ctx.user.id, meta: { permission } });
     throw Errors.forbidden();
   }
   if (needsFreshSignIn(permission, ctx.session.createdAt)) throw Errors.signInAgain();
+  if (opts.secondFactor !== false) await assertSecondFactor(ctx.user.id, ctx.session.id);
   return ctx;
 }
 

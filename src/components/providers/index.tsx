@@ -11,6 +11,7 @@ import { PreferencesProvider, usePrefsOptional } from "./preferences-provider";
 import { ServiceWorkerRegistrar } from "@/components/pwa/pwa";
 import { ErrorReporter } from "./error-reporter";
 import { Fx } from "./fx";
+import { OfflineNotice } from "@/components/shell/offline-notice";
 import { ApiErrorLocalizer } from "./api-error-localizer";
 import { z } from "zod";
 
@@ -27,6 +28,7 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
     <Direction.Provider dir={dir}>
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false} storageKey="ozran.theme">
       <ApiErrorLocalizer />
+      <OfflineNotice />
       <PreferencesProvider>
         <NetworkProvider>
           <SolanaWalletProvider>

@@ -1,8 +1,8 @@
 /** Docs pages by subject; the order here is also the reading order (previous / next). Content lives in messages under site.docs.pages.<slug>. */
 export const DOC_GROUPS = {
-  start: ["getting-started", "wallets-security"],
+  start: ["getting-started", "phantom", "wallets-security", "fees"],
   explore: ["market", "scanner", "portfolio"],
-  create: ["token-creator", "launchpad", "launch-intelligence"],
+  create: ["token-creator", "token-management", "launchpad", "launch-intelligence"],
   trade: ["trading", "vaults"],
   developers: ["api"],
 } as const;

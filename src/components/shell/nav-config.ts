@@ -78,3 +78,14 @@ export function isActive(pathname: string, href: string) {
   if (href === "/app") return pathname === "/app";
   return pathname === href || pathname.startsWith(href + "/");
 }
+
+/** The menu entries above a page that is not in the menu itself: the section, then the nearest entry. Empty for menu pages. */
+export function trailFor(pathname: string): { key: string; href: string }[] {
+  const under = (href: string) => href !== "/app" && pathname.startsWith(href + "/");
+  if (NAV.some((i) => i.href === pathname || i.children?.some((c) => c.href === pathname))) return [];
+  let best: { parent: NavItem; leaf: { key: string; href: string } } | null = null;
+  for (const parent of NAV) for (const leaf of parent.children ?? [parent]) if (under(leaf.href) && leaf.href.length > (best?.leaf.href.length ?? 0)) best = { parent, leaf };
+  if (!best) return [];
+  const { parent, leaf } = best;
+  return parent.key === leaf.key ? [leaf] : [{ key: parent.key, href: parent.href }, leaf];
+}

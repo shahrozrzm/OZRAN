@@ -87,6 +87,17 @@ const SUMMARIES: Record<string, string> = {
   "PATCH /me/profile": "Update my profile", "GET /me/sessions": "My active sessions", "DELETE /me/sessions": "Sign out all other sessions", "DELETE /me/sessions/{id}": "Revoke a session",
   "GET /me/settings": "My settings", "PATCH /me/settings": "Update my settings", "GET /me/summary": "Dashboard summary",
   "GET /health": "Health: liveness, or readiness with ?ready=1 (database check, 503 when not ready)",
+  "GET /platform/roadmap": "Roadmap status changes made by administrators, each with its reason and evidence, newest first",
+  "GET /admin/roadmap": "Roadmap status changes (admin)", "POST /admin/roadmap": "Change a roadmap item's status; finished statuses need an evidence link (admin.settings.manage)",
+  "GET /platform/token-hub": "Display settings of the $OZRN page: hidden optional sections and the progress note",
+  "GET /admin/token-hub": "Display settings of the $OZRN page (admin)", "PUT /admin/token-hub": "Change the display settings of the $OZRN page (admin.settings.manage)",
+  "GET /platform/treasury": "OZRAN's own wallets by purpose, with balances and latest movements read from the chain",
+  "GET /admin/config": "Release flags and which services are configured (names only, never values)",
+  "GET /admin/signals": "Referral and sign-up patterns that may mean abuse, for a person to review",
+  "GET /admin/second-factor": "Whether your second factor is on and was given in this session",
+  "POST /admin/second-factor": "Start setting up an authenticator app", "PUT /admin/second-factor": "Turn the second factor on with a first code; returns the recovery codes once",
+  "PATCH /admin/second-factor": "Give the code for this session, or turn the second factor off",
+  "DELETE /admin/second-factor/{userId}": "Remove another administrator's second factor (Super Admin)",
   "GET /platform/announcements": "Published announcements, newest first (topic=platform or token)", "GET /platform/community-links": "Official links and the extra community links",
   "GET /platform/ozrn": "$OZRN launch state: configured mint, on-chain checks and whether trading may open", "GET /platform/ozrn/activity": "Recent $OZRN trades of its largest pool (GeckoTerminal); empty before launch",
   "GET /admin/announcements": "Announcements in every state (admin)", "POST /admin/announcements": "Write an announcement (admin.settings.manage)", "PATCH /admin/announcements/{id}": "Edit, publish or archive an announcement (admin.settings.manage)",
@@ -143,7 +154,7 @@ export function buildSpec() {
       const method = m[1];
       // Inspect only this handler's body (up to the next exported handler) so per-method auth is accurate.
       const body = src.slice(m.index, exports[i + 1]?.index ?? src.length);
-      const perms = [...new Set([...body.matchAll(/requirePermission\("([^"]+)"\)/g)].map((x) => x[1]))];
+      const perms = [...new Set([...body.matchAll(/requirePermission\("([^"]+)"[,)]/g)].map((x) => x[1]))];
       const perm = perms.length ? perms.join(" | ") : undefined;
       const scope = /requireApiKey\(req, "([^"]+)"\)/.exec(body)?.[1];
       const auth = perm ? "admin" : scope ? "apiKey" : /require(Active)?User\(\)|requirePermission\(|forEdit: true/.test(body) ? "session" : "public";

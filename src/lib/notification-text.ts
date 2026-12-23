@@ -43,6 +43,8 @@ export function notificationVars(t: T, data: Record<string, unknown> | null | un
     if (k.toLowerCase().includes("address") && s.length > 32) return [k, shortAddress(s)];
     if (k === "kind" && has(t, `notifications.kinds.${s}`)) return [k, call(t, `notifications.kinds.${s}`)];
     if (k === "status" && has(t, `notifications.states.${s}`)) return [k, call(t, `notifications.states.${s}`)];
+    if (k === "item" && has(t, `roadmap.items.${s}.title`)) return [k, call(t, `roadmap.items.${s}.title`)];
+    if (k === "roadmapStatus" && has(t, `roadmap.status.${s}`)) return [k, call(t, `roadmap.status.${s}`)];
     if (k === "reason") return [k, botReason(t, s)];
     return [k, s];
   }));

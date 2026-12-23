@@ -1,5 +1,5 @@
 "use client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, Clock3, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,10 +7,13 @@ import { Address } from "@/components/ui/misc";
 import { LogoMark } from "@/components/brand/logo";
 import { TelegramIcon, XIcon } from "@/components/brand/social-links";
 import { OFFICIAL_LINKS } from "@/lib/site-content";
+import type { HubProgress } from "@/lib/token-hub";
 import { explorerUrl } from "@/lib/solana/constants";
 
-export function HubHero({ mint, open }: { mint: string | null; /** The server confirmed every launch check. */ open: boolean }) {
+export function HubHero({ mint, open, progress }: { mint: string | null; /** A short note by the team; plain text. */ progress: HubProgress | null; /** The server confirmed every launch check. */ open: boolean }) {
   const t = useTranslations("ozrn");
+  const o = useTranslations("official");
+  const locale = useLocale();
   return (
     <header id="overview" className="hub-hero relative isolate overflow-hidden rounded-[2rem] border border-border bg-surface">
       <div aria-hidden className="hub-beams absolute inset-0 -z-10" />
@@ -24,6 +27,13 @@ export function HubHero({ mint, open }: { mint: string | null; /** The server co
             <bdi dir="ltr" lang="en" className="text-metal">OZRAN</bdi><span className="mt-2 block text-2xl text-fg sm:text-4xl">{t("tagline")}</span>
           </h1>
           <p className="mt-5 max-w-xl leading-relaxed text-fg-muted">{mint ? t("introLive") : t("intro")}</p>
+          {progress && (
+            <div className="mt-5 max-w-xl rounded-xl border border-border bg-surface-2/60 p-4 text-sm" data-testid="hub-progress">
+              <p className="flex flex-wrap items-center gap-2"><span className="text-fg-subtle">{t("progressTitle")}</span><Badge tone={progress.stage === "completed" ? "positive" : progress.stage === "inProgress" ? "signal" : "neutral"}>{o(`stage.${progress.stage}`)}</Badge>
+                <time dateTime={progress.at} className="ms-auto text-xs text-fg-subtle">{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(progress.at))}</time></p>
+              <p className="mt-2 leading-relaxed [overflow-wrap:anywhere]" dir="auto">{progress.note}</p>
+            </div>
+          )}
           <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
             <div><dt className="text-xs text-fg-subtle">{t("symbol")}</dt><dd className="mt-0.5 font-mono font-medium" dir="ltr">$OZRN</dd></div>
             <div><dt className="text-xs text-fg-subtle">{t("network")}</dt><dd className="mt-0.5 font-medium">{mint ? "Solana Mainnet" : t("networkPlanned")}</dd></div>

@@ -5,18 +5,19 @@ import { requireUser } from "@/lib/server/session";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
-import { needsFreshSignIn } from "@/lib/auth/permissions";
+import { hasStaffAccess } from "@/lib/server/second-factor";
+import { needsFreshSignIn, type Permission } from "@/lib/auth/permissions";
 import { PRIORITIES, STAFF_VIEW, STATUSES, assertNoSecret, bodySchema, canActOnTickets } from "@/lib/support/tickets";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 /** Owner or staff. Ids that are not yours read as not found. */
-async function load(req: { id: string }, staffPerm: string) {
+async function load(req: { id: string }, staffPerm: Permission) {
   const ctx = await requireUser();
   const t = await db.supportTicket.findUnique({ where: { id: req.id } });
-  const staff = ctx.permissions.includes(staffPerm);
+  const staff = !!t && t.userId !== ctx.user.id && (await hasStaffAccess(ctx, staffPerm));
   if (!t || (t.userId !== ctx.user.id && !staff)) throw Errors.notFound("Ticket");
-  return { ...ctx, t, staff: staff && t.userId !== ctx.user.id };
+  return { ...ctx, t, staff };
 }
 
 export const GET = route<Ctx>(async (_req, { params }) => {

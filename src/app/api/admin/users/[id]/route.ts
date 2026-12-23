@@ -21,7 +21,8 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { par
     },
   });
   if (!user) throw Errors.notFound("User");
-  return ok(serialize({ user }));
+  const factor = await db.adminSecondFactor.findUnique({ where: { userId: id }, select: { confirmedAt: true } });
+  return ok(serialize({ user: { ...user, secondFactor: !!factor?.confirmedAt } }));
 });
 
 /** Change account status or admin role. Status needs users.manage; role needs roles.manage. Admins cannot change themselves. */

@@ -16,10 +16,13 @@ test.describe("Roadmap", () => {
     await expect(page.locator('[data-key="backups"]')).toContainText("Partially completed");
   });
 
-  test("filters by each of the seven statuses with counts that match", async ({ page }) => {
+  test("filters by status with counts that match", async ({ page }) => {
     await page.goto("/roadmap");
     const chips = page.getByTestId("roadmap-filter").locator("button[data-status]");
-    await expect(chips).toHaveCount(7);
+    // Only statuses that have items get a chip.
+    await expect(chips.first()).toBeVisible();
+    const used = new Set(await page.getByTestId("roadmap-item").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.status)));
+    await expect(chips).toHaveCount(used.size);
     await page.locator('button[data-status="awaitingAudit"]').click();
     await expect(page).toHaveURL(/status=awaitingAudit/);
     const items = page.getByTestId("roadmap-item");
@@ -33,7 +36,7 @@ test.describe("Roadmap", () => {
     await page.goto("/roadmap?status=partial");
     await expect(items.first()).toBeVisible();
     await expect(page.locator('[data-key="backups"]')).toHaveAttribute("data-status", "partial");
-    // A status with no items keeps its chip (count 0) and shows the empty text.
+    // A link to a status without items shows its chip (count 0) and the empty text.
     await page.goto("/roadmap?status=blocked");
     await expect(items).toHaveCount(0);
     await expect(page.getByText("No items with this status.")).toBeVisible();

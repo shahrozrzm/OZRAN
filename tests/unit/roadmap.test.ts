@@ -5,7 +5,7 @@ import { RELEASES, ROADMAP, ROADMAP_CATEGORIES, ROADMAP_HIGHLIGHTS, ROADMAP_HIST
 import { locales as LOCALES } from "@/i18n/routing";
 
 describe("roadmap data", () => {
-  it("has 26 unique items, each with an area, a date and one of the seven statuses", () => {
+  it("has 26 unique items, each with an area, a date and one of the known statuses", () => {
     // A status may have no items (none is "blocked" since backups started working); the filter then shows its empty text.
     expect(ROADMAP).toHaveLength(26);
     expect(new Set(ROADMAP.map((i) => i.key)).size).toBe(26);
