@@ -347,7 +347,7 @@ branch. Not deployed, not independently verified.**
 | Prompt topic | What was wrong | What is there now | Limit |
 |---|---|---|---|
 | Speed | Every public page downloaded the wallet, account and form-checking code (31 files, 1,685 KB uncompressed on `/about`) and asked for a session | That code loads in the app and at sign-in. On public pages the wallet button downloads it when it is used, or at once for a visitor who connected before | The first press on the button waits for the download |
-| Speed, server load | Links preloaded what they point to. A public page fetched the app's code in the background, and each visit to the home page made the server render six token pages nobody had opened | Links into the app, and links to one token, project, vault or receipt, preload on hover, touch or focus (`src/i18n/link-intent.ts`) | Opening such a page by a quick tap starts loading at the tap |
+| Speed, server load | Links preloaded what they point to. A public page fetched the app's code in the background, and each visit to the home page made the server render six token pages nobody had opened | Links into the app, and links to one token, project, vault or receipt, preload on hover, touch or focus (`src/i18n/link.tsx`; every link since `claude/lighter-pages`) | Opening such a page by a quick tap starts loading at the tap |
 | Speed | The token page loaded a 346 KB Solana library to check one address, and the chart library with no chart to draw | Neither is loaded before launch | - |
 | Database | 9 of the foreign keys had no index: deleting a user or listing their contributions read the whole table | Migration `20261223210000_foreign_key_indexes`: 9 indexes, no change to data. A test fails if a new foreign key has none | Creating an index locks writes to its table for a moment; the tables are small. Not run on production |
 | Environments | No staging | Configuration, manual workflow and guards that refuse the production database and address ([STAGING.md](STAGING.md)) | **Prepared, not created.** The workflow has never run |
@@ -405,6 +405,7 @@ Cloudflare's log: 77 of 483 invocations of this version were stopped up to 21:47
 - **Not known:** whether this release is worse than `03a8fbf` under the same burst; that was not compared. No real browser had
   visited the new version yet. `03a8fbf` had 0 errors in real browsers on 12-18 to 12-20.
 - One visit to `/app` makes about 34 requests, 22 of them preloads of other pages. Loading those only on interest, as public
-  pages already do, would leave more room. Not done; it needs its own deploy.
+  pages already do, would leave more room. Done on `claude/lighter-pages` for every page (`PERFORMANCE_REPORT.md`, last
+  section); it needs its own deploy.
 
 **Not checked:** a sign-in with a real wallet on the live site; the real compute hours of the new database.

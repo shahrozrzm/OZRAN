@@ -2,22 +2,21 @@
 import { useState } from "react";
 import { createNavigation } from "next-intl/navigation";
 import { routing } from "./routing";
-import { waitsForIntent } from "./link-intent";
 
-const { Link: IntlLink, usePathname } = createNavigation(routing);
+const { Link: IntlLink } = createNavigation(routing);
 
 type Props = React.ComponentProps<typeof IntlLink>;
 
-/** Locale-aware link. Preloads like next/link, except where `waitsForIntent`: there on hover, touch or focus. */
+/**
+ * Locale-aware link. next/link preloads every link on the screen, up to 35 server requests for one page view here, and
+ * each one uses the Worker's CPU allowance (BUG-002). This link preloads on hover, touch or focus instead.
+ */
 export function Link({ prefetch, onPointerEnter, onTouchStart, onFocus, ...props }: Props) {
-  const from = usePathname();
   const [interest, setInterest] = useState(false);
-  const href = typeof props.href === "string" ? props.href : props.href.pathname ?? "";
-  const wait = prefetch === undefined && !interest && waitsForIntent(href, from);
   return (
     <IntlLink
       {...props}
-      prefetch={wait ? false : prefetch}
+      prefetch={prefetch ?? (interest ? undefined : false)}
       onPointerEnter={(e) => { setInterest(true); onPointerEnter?.(e); }}
       onTouchStart={(e) => { setInterest(true); onTouchStart?.(e); }}
       onFocus={(e) => { setInterest(true); onFocus?.(e); }}

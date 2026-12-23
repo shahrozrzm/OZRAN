@@ -17,10 +17,10 @@ async function visit(page: Page, path: string) {
 
 test.describe("page weight", () => {
   test.skip(DEV, "needs a production build");
-  // Uncompressed, with everything the page preloads for its menu links. The limit is about 15% above the measured size
+  // Uncompressed. The limit is about 15% above the measured size
   // (docs/PERFORMANCE_REPORT.md). A page over it has usually gained an import that pulls in a large library: load that
   // part with next/dynamic instead of raising the number.
-  const limit = 1400;
+  const limit = 1200;
   for (const path of ["/en/about", "/en/docs", "/en/ozran", "/en"]) {
     test(`${path} loads no wallet code and asks for no session`, async ({ page }) => {
       const r = await visit(page, path);
@@ -52,6 +52,21 @@ test("a list of tokens asks the server for a token page only when the visitor po
   await expect.poll(() => asked.some((p) => p.endsWith("/bbb"))).toBe(true);
   expect(asked.some((p) => p.endsWith("/aaa"))).toBe(false);
 });
+
+for (const [path, target] of [["/en", "/about"], ["/en/app", "/app/trade"], ["/en/app/launchpad", "/app/launchpad/new"]]) {
+  test(`${path} preloads another page only when the visitor points at its link`, async ({ page }) => {
+    test.skip(DEV, "needs a production build");
+    const asked: string[] = [];
+    page.on("request", (r) => { const u = new URL(r.url()); if (u.searchParams.has("_rsc")) asked.push(u.pathname); });
+    await page.goto(path, { waitUntil: "load" });
+    await expect(page.locator("h1").first()).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(asked).toEqual([]);
+    await page.locator(`a[href$="${target}"]:visible`).last().hover();
+    await expect.poll(() => asked.some((p) => p.endsWith(target))).toBe(true);
+    expect(asked.filter((p) => !p.endsWith(target))).toEqual([]);
+  });
+}
 
 test.describe("wallet on public pages", () => {
   test("connects from the home page and stays connected in the app and back", async ({ page, context }) => {

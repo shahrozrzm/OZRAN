@@ -61,13 +61,44 @@ No performance change was required in this task.
 ## Update 2026-12-23: size of public pages
 
 Measured and limited by `tests/e2e/page-weight.spec.ts`: all scripts a public page downloads until the network is quiet,
-uncompressed, with what it preloads for its menu links.
+uncompressed. Links preload nothing until the visitor points at them (next section).
 
 | Page | Size | Limit |
 |---|---|---|
-| `/about`, `/docs` | 1,208 KB | 1,400 KB |
-| `/` | 1,202 KB | 1,400 KB |
-| `/ozran` | 1,193 KB | 1,400 KB |
+| `/about` | 943 KB | 1,200 KB |
+| `/docs` | 917 KB | 1,200 KB |
+| `/` | 1,021 KB | 1,200 KB |
+| `/ozran` | 985 KB | 1,200 KB |
 
 The same test fails when a public page downloads the Solana library or asks for a session. Before and after:
 `MASTER_REPORT.md` section 14.
+
+## Update 2026-12-23: requests per page view (branch `claude/lighter-pages`, not deployed)
+
+Next.js preloads every link on the screen. Each preload is one request to the Worker and uses its CPU allowance (BUG-002).
+`src/i18n/link.tsx` now preloads only on hover, touch or focus, on every page. Requests to the server for one visit, static
+files not counted, local production build:
+
+| Page | Phone before | Phone now | Desktop before | Desktop now |
+|---|---|---|---|---|
+| `/` | 9 | 5 | 23 | 5 |
+| `/ozran` | 8 | 4 | 22 | 4 |
+| `/app` | 34 | 12 | 45 | 12 |
+| `/app/trade` | 22 | 5 | 42 | 8 |
+| `/app/market` | 22 | 5 | 36 | 5 |
+| `/app/launchpad` | 26 | 5 | 40 | 5 |
+| `/app/portfolio` | 19 | 3 | 28 | 3 |
+| `/app/settings` | 17 | 3 | 26 | 3 |
+
+**Cost:** the first click on a link waits for the page. Median from click to heading, with 150 ms added to every request:
+
+| Click | Before | Now |
+|---|---|---|
+| Desktop, `/app` to `/app/trade` | 93 ms | 503 ms |
+| Desktop, `/` to `/about` | 38 ms | 254 ms |
+| Phone, `/app` to `/app/trade` | 201 ms | 611 ms |
+| Phone, `/app` to `/app/market` | 200 ms | 522 ms |
+
+The progress line at the top of the page shows that the click was received (not when animations are off).
+**Not measured:** the effect on error 1102 in production. `tests/e2e/page-weight.spec.ts` fails when a page preloads another
+one without interest.
