@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { partMissing } from "@/components/ui/part-missing";
 import { useLocale, useTranslations } from "next-intl";
 import { useUsd } from "@/lib/client/use-usd";
 import { BadgeCheck, Star, ArrowLeftRight, ScanSearch, Globe, ExternalLink } from "lucide-react";
@@ -20,7 +21,7 @@ import { cn, formatNumber, safeHref, timeAgo } from "@/lib/utils";
 import type { MarketPair, MarketToken, Timeframe } from "@/lib/market/types";
 
 // The chart library is large: it loads after the page itself.
-const PriceChart = dynamic(() => import("./price-chart").then((m) => m.PriceChart), { ssr: false, loading: () => <Skeleton className="h-[28rem]" /> });
+const PriceChart = dynamic(() => import("./price-chart").then((m) => m.PriceChart).catch(partMissing), { ssr: false, loading: () => <Skeleton className="h-[28rem]" /> });
 
 type Res = { token: MarketToken; pairs: MarketPair[]; pairsAvailable: boolean; links: { websites?: { url: string }[]; socials?: { type: string; url: string }[] } | null; timeframes: Timeframe[] };
 

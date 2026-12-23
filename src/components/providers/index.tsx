@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { noDecoration } from "@/lib/client/no-decoration";
 import { ThemeProvider } from "next-themes";
 import { Direction } from "radix-ui";
 import { Toaster } from "sonner";
@@ -12,7 +13,7 @@ import { OfflineNotice } from "@/components/shell/offline-notice";
 import { ApiErrorLocalizer } from "./api-error-localizer";
 
 // The neon background loads after the page, in its own chunk, and only in the browser (it is a WebGL canvas).
-const NeonField = dynamic(() => import("@/components/fx/neon-field"), { ssr: false });
+const NeonField = dynamic(() => import("@/components/fx/neon-field").then((m) => m.default).catch(noDecoration), { ssr: false });
 
 /** Everything every page needs. Wallet and account are in `AccountArea`, only where they are used. */
 export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {

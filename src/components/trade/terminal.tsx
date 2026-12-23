@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
+import { partMissing } from "@/components/ui/part-missing";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { BadgeCheck, CandlestickChart, ExternalLink, History, ListOrdered, Repeat, ScanSearch } from "lucide-react";
@@ -26,7 +27,7 @@ import { SwapPanel } from "./swap-panel";
 import { TradeSafety } from "./trade-safety";
 import { marketOf } from "@/lib/trade/market-of";
 
-const PriceChart = dynamic(() => import("@/components/market/price-chart").then((m) => m.PriceChart), { ssr: false, loading: () => <Skeleton className="h-[27rem]" /> });
+const PriceChart = dynamic(() => import("@/components/market/price-chart").then((m) => m.PriceChart).catch(partMissing), { ssr: false, loading: () => <Skeleton className="h-[27rem]" /> });
 
 type Market = { token: MarketToken; pairs: MarketPair[]; pairsAvailable: boolean; timeframes: Timeframe[] };
 type View = "trade" | "chart" | "activity";

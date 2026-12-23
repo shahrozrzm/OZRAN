@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import { partMissing } from "@/components/ui/part-missing";
 import { useTranslations } from "next-intl";
 import { ArrowDown, CheckCircle2, Circle, HelpCircle, Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { OZRN_CHECKS, PRE_LAUNCH_CHECKS, type OzrnState } from "@/lib/ozrn";
 import { cn } from "@/lib/utils";
 
 // Only loaded once trading is open: the pre-launch page needs none of the swap and wallet code.
-const HubSwap = dynamic(() => import("./hub-swap").then((m) => m.HubSwap), { ssr: false, loading: () => <Skeleton className="h-96" /> });
+const HubSwap = dynamic(() => import("./hub-swap").then((m) => m.HubSwap).catch(partMissing), { ssr: false, loading: () => <Skeleton className="h-96" /> });
 
 type Props = { mint: string | null; state: OzrnState | null; error: Error | null; onRetry: () => void };
 

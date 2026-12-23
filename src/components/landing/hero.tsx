@@ -1,6 +1,7 @@
 "use client";
 import { useRef } from "react";
 import dynamic from "next/dynamic";
+import { noDecoration } from "@/lib/client/no-decoration";
 import { useLocale, useTranslations } from "next-intl";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowUpRight, Rocket, Wallet } from "lucide-react";
@@ -14,7 +15,7 @@ import { formatUsd } from "@/lib/utils";
 import type { MarketToken } from "@/lib/market/types";
 
 // The 3D core is a WebGL canvas: browser only, loaded after the hero text.
-const QuantumCore = dynamic(() => import("@/components/fx/quantum-core").then((m) => m.QuantumCore), { ssr: false });
+const QuantumCore = dynamic(() => import("@/components/fx/quantum-core").then((m) => m.QuantumCore).catch(noDecoration), { ssr: false });
 
 /** Abstract hexagonal lattice — the ledger as geometry. Pure SVG, GPU-friendly transforms only. */
 function Lattice() {

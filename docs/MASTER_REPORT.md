@@ -80,6 +80,7 @@ Nothing was removed except the old token page.
 | Notifications showed codes such as `token_create` | Values were printed without translation | One shared mapping | unit test |
 | Token picker showed "no market data" when the provider was busy | The error was swallowed | The provider error is shown | 3 e2e tests |
 | Nine font files requested early on every page | Arabic fonts were preloaded for everyone | Preload only Latin; one variable Persian font | measured |
+| **BUG-023 (P1)** the whole site shows "temporarily unavailable" when one late file, even the animated background, cannot be downloaded (**live since 2026-12-18**) | Parts loaded with `next/dynamic` had no answer for a failed download | Decorations are left out; a chart or the swap form shows a message and a retry in its own place. On `claude/lighter-pages`, not deployed | `weak-connection.spec.ts` (fails on the old code), `lazy-parts.test.ts` |
 
 BUG-022 was called BUG-021 in the first commit; that number was already in use.
 
