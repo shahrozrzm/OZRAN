@@ -88,7 +88,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
     <>
       {/* Desktop / tablet table */}
       <div className="hidden overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:block" tabIndex={0} role="region" aria-label={t("title")}>
-        <table className="w-full min-w-[720px] text-sm">
+        <table className={cn("w-full text-sm", compact ? "min-w-[560px] [&_:is(td,th)]:px-2 [&_:is(td,th):last-child]:pe-4" : "min-w-[720px]")}>
           <thead className="border-b border-border">
             <tr>
               <th scope="col" className="w-10 px-3 py-3 text-start text-xs font-medium text-fg-subtle">#</th>

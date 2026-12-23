@@ -5,9 +5,10 @@
  * the server so there is no hydration mismatch.
  */
 import { useEffect, useId, useRef } from "react";
+import { useLocale } from "next-intl";
 import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
 import { useDeviceReducedMotion } from "@/lib/client/reduced-motion";
-import { cn } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import { DURATION, EASE_OUT, RISE_PX } from "@/lib/motion";
 import { useMounted } from "@/lib/client/use-mounted";
 import { useNow } from "@/lib/client/use-now";
@@ -163,6 +164,7 @@ export function ScoreDial({ score, grade, label, size = 200 }: { score: number; 
  */
 export function PulseGauge({ value, label, sub, size = 220 }: { value: number; label: string; sub?: React.ReactNode; size?: number }) {
   const grad = useId(); // one per drawing: a hidden copy with the same id would blank this one
+  const locale = useLocale();
   const reduce = useDeviceReducedMotion();
   const stroke = 16, r = (size - stroke) / 2, cx = size / 2, cy = size / 2;
   const v = Math.min(100, Math.max(0, value));
@@ -185,7 +187,7 @@ export function PulseGauge({ value, label, sub, size = 220 }: { value: number; l
         <circle cx={cx} cy={cy} r={7} fill="var(--color-fg)" />
       </svg>
       <div className="-mt-1 grid place-items-center">
-        <span className="tabular font-display text-3xl font-semibold leading-none">{Math.round(v)}</span>
+        <span className="tabular font-display text-3xl font-semibold leading-none">{formatNumber(Math.round(v), locale)}</span>
         <span className="mt-1 text-xs font-medium">{label}</span>
         {sub && <span className="text-[11px] text-fg-subtle">{sub}</span>}
       </div>

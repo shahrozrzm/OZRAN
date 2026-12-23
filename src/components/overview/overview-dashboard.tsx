@@ -319,7 +319,7 @@ export function OverviewDashboard() {
       <MoversTicker />
       <section><h2 className="mb-3 font-display text-sm font-semibold text-fg-muted">{t("majors")}</h2><Majors /></section>
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-4 min-[1400px]:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="overflow-hidden">
           <CardHeader><CardTitle>{t("trending")}</CardTitle><MoreLink href="/app/market?category=trending">{tn("markets")}</MoreLink></CardHeader>
           <div className="mt-3">

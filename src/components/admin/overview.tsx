@@ -65,7 +65,7 @@ export function AdminOverview({ permissions }: AdminTabProps) {
           <CardHeader><CardTitle>{t("ov.feeRevenue")}</CardTitle></CardHeader>
           <CardContent className="grid gap-3">
             {data.feeRevenue == null ? <p className="text-sm text-fg-muted">{t("ov.feeHidden")}</p> : !data.feeRevenue.length ? <p className="text-sm text-fg-muted">{t("ov.noFees")}</p> :
-              data.feeRevenue.map((f) => <div key={f.network} className="flex justify-between text-sm"><span className="capitalize text-fg-muted">{f.network}</span><span className="tabular">{formatNumber(lamportsToSol(f.lamports), locale, { maxFrac: 6 })} SOL · {t("ov.payments", { n: n(f.count) })}</span></div>)}
+              data.feeRevenue.map((f) => <div key={f.network} className="flex justify-between text-sm"><span className="capitalize text-fg-muted">{f.network}</span><span className="tabular"><bdi dir="ltr">{formatNumber(lamportsToSol(f.lamports), locale, { maxFrac: 6 })} SOL</bdi> · {t("ov.payments", { n: n(f.count) })}</span></div>)}
             <p className="text-[11px] leading-relaxed text-fg-subtle">{t("ov.feeNote")}</p>
             <div className="mt-2 flex justify-between border-t border-border pt-3 text-sm"><span className="text-fg-muted">{t("ov.failedLogins")}</span><span className="tabular">{n(data.security.failedLogins7d)}</span></div>
           </CardContent>

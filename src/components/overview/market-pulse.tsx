@@ -35,11 +35,11 @@ export function MarketPulse() {
         <div className="grid gap-4">
           <div>
             <p className="flex items-center gap-2 text-xs font-medium text-accent"><Gauge className="size-4" />{t("title")}</p>
-            <p className="mt-1 text-sm leading-relaxed text-fg-muted">{t("explain", { count: s?.count ?? 100 })}</p>
+            <p className="mt-1 text-sm leading-relaxed text-fg-muted">{t("explain", { count: formatNumber(s?.count ?? 100, locale) })}</p>
           </div>
           {s && p && (
             <div className="grid gap-1.5">
-              <div className="flex justify-between text-xs"><span className="text-positive">{t("gainers", { n: s.gainers })}</span><span className="text-negative">{t("losers", { n: s.losers })}</span></div>
+              <div className="flex justify-between text-xs"><span className="text-positive">{t("gainers", { n: formatNumber(s.gainers, locale) })}</span><span className="text-negative">{t("losers", { n: formatNumber(s.losers, locale) })}</span></div>
               <div className="flex h-2.5 overflow-hidden rounded-full bg-surface-3" dir="ltr">
                 <motion.div className="h-full bg-positive" initial={{ width: 0 }} animate={{ width: `${p.breadth * 100}%` }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }} />
                 <motion.div className="h-full bg-negative" initial={{ width: 0 }} animate={{ width: `${(1 - p.breadth) * 100}%` }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }} />

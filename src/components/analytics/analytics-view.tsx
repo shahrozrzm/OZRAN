@@ -49,16 +49,16 @@ function MarketAnalytics() {
   const movers = [...withChange].sort((a, b) => b.change24h! - a.change24h!);
   const turnover = items.filter((x) => x.volume24h && x.marketCap && x.marketCap > 1e6).map((x) => ({ ...x, r: x.volume24h! / x.marketCap! })).sort((a, b) => b.r - a.r).slice(0, 8);
   const row = (x: MarketToken, v: React.ReactNode) => (
-    <Link key={x.id} href={`/app/market/${x.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-accent"><span className="min-w-0 truncate">{x.symbol}<span className="ms-2 text-xs text-fg-subtle">{x.name}</span></span><span className="tabular shrink-0">{v}</span></Link>
+    <Link key={x.id} href={`/app/market/${x.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-accent"><span className="flex min-w-0 items-baseline gap-2"><bdi className="max-w-[60%] shrink-0 truncate">{x.symbol}</bdi><bdi className="min-w-0 truncate text-xs text-fg-subtle">{x.name}</bdi></span><span className="tabular shrink-0">{v}</span></Link>
   );
   return (
     <div className="grid grid-cols-1 gap-5">
       {data.degraded && <Notice tone="warning">{t("degraded")}</Notice>}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Card className="p-5"><Stat label={t("trackedTokens")} value={<AnimatedNumber value={items.length} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} sub={t("topSnapshot")} /></Card>
-        <Card className="p-5"><Stat label={t("combinedMcap")} value={<AnimatedNumber value={totalMcap} from={0} format={(v) => usd(v, { compact: true })} />} /></Card>
-        <Card className="p-5"><Stat label={t("combinedVolume")} value={<AnimatedNumber value={totalVol} from={0} format={(v) => usd(v, { compact: true })} />} /></Card>
-        <Card className="p-5"><Stat label={t("breadth")} value={`${up} / ${withChange.length}`} sub={t("breadthSub")} /></Card>
+        <Card className="p-4 sm:p-5"><Stat label={t("trackedTokens")} value={<AnimatedNumber value={items.length} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} sub={t("topSnapshot")} /></Card>
+        <Card className="p-4 sm:p-5"><Stat label={t("combinedMcap")} value={<AnimatedNumber value={totalMcap} from={0} format={(v) => usd(v, { compact: true })} />} /></Card>
+        <Card className="p-4 sm:p-5"><Stat label={t("combinedVolume")} value={<AnimatedNumber value={totalVol} from={0} format={(v) => usd(v, { compact: true })} />} /></Card>
+        <Card className="p-4 sm:p-5"><Stat label={t("breadth")} value={<bdi dir="ltr">{formatNumber(up, locale)} / {formatNumber(withChange.length, locale)}</bdi>} sub={t("breadthSub")} /></Card>
       </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card><CardHeader><CardTitle>{t("mcapShare")}</CardTitle></CardHeader><CardContent><AllocationDonut data={mcap} /></CardContent></Card>
@@ -90,10 +90,10 @@ function MyAnalytics() {
     <div className="grid grid-cols-1 gap-5">
       <div className="flex justify-end"><Select aria-label={t("range")} className="w-36" value={days} onChange={(e) => setDays(e.target.value)}>{["7", "30", "90", "365"].map((d) => <option key={d} value={d}>{t("days", { n: d })}</option>)}</Select></div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Card className="p-5"><Stat label={t("swaps")} value={<AnimatedNumber value={data.trades} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} /></Card>
-        <Card className="p-5"><Stat label={t("swapVolume")} value={<AnimatedNumber value={data.usdVolume} from={0} format={(v) => usd(v, { compact: true })} />} sub={t("atRecord")} /></Card>
-        <Card className="p-5"><Stat label={t("tokensCreated")} value={<AnimatedNumber value={data.tokensCreated} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} /></Card>
-        <Card className="p-5"><Stat label={t("successRate")} value={all ? `${formatNumber((confirmed / all) * 100, locale, { maxFrac: 1 })}%` : "—"} sub={t("ofTx", { n: all })} /></Card>
+        <Card className="p-4 sm:p-5"><Stat label={t("swaps")} value={<AnimatedNumber value={data.trades} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} /></Card>
+        <Card className="p-4 sm:p-5"><Stat label={t("swapVolume")} value={<AnimatedNumber value={data.usdVolume} from={0} format={(v) => usd(v, { compact: true })} />} sub={t("atRecord")} /></Card>
+        <Card className="p-4 sm:p-5"><Stat label={t("tokensCreated")} value={<AnimatedNumber value={data.tokensCreated} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} /></Card>
+        <Card className="p-4 sm:p-5"><Stat label={t("successRate")} value={all ? `${formatNumber((confirmed / all) * 100, locale, { maxFrac: 1 })}%` : "—"} sub={t("ofTx", { n: all })} /></Card>
       </div>
       {!data.trades && !all ? <EmptyState icon={<Activity className="size-5" />} title={t("noActivity")} description={t("noActivityDesc")} /> : (
         <>

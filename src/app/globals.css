@@ -159,6 +159,9 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    /* The gradient is painted only inside the box, so tight headings cut the tails of letters (g, y, and most Persian and Arabic ones). */
+    padding-block: 0.18em 0.3em; margin-block: -0.18em -0.3em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
   }
   .bg-metal {
     background: linear-gradient(120deg, var(--metal-1), var(--metal-3) 50%, var(--metal-2));
