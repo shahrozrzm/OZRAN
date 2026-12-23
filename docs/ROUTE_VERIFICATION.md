@@ -4,11 +4,11 @@ Date: 2026-12-23. Branch `claude/master-overhaul`, local production build, local
 
 ## Result
 
-- 93 routes, 299 page loads, in four settings: desktop, phone and tablet; English, Persian and French; signed in and
+- 101 routes, 312 page loads, in four settings: desktop, phone and tablet; English, Persian and French; signed in and
   signed out.
 - No script error, no sideways scroll, no wrong status, no missing translation on any page.
-- Repeated after the interface redesign (`MASTER_REPORT.md` section 12): 93 routes, 299 loads, same result.
-- 468 internal links followed; all lead to a page. The Google sign-in link leads to a "not configured" message here, because
+- This is the last run, after section 13 of `MASTER_REPORT.md`. Earlier runs covered 93 routes, with the same result.
+- 516 internal links followed; all lead to a page. The Google sign-in link leads to a "not configured" message here, because
   this test machine has no Google keys.
 - Sideways scroll was also checked at 360 px in French, Russian and Spanish: 180 loads. The one page that failed, sign-in,
   is fixed and has a test.
@@ -19,7 +19,7 @@ Date: 2026-12-23. Branch `claude/master-overhaul`, local production build, local
 
 ## What this check does not cover
 
-- Every button. Buttons and forms are covered by the 308 e2e tests for the main flows, not one by one on every page.
+- Every button. Buttons and forms are covered by the 347 e2e tests for the main flows, not one by one on every page.
 - Real wallets, real phones, and pages full of real data.
 
 ## Navigation (required list, prompt section 37)
@@ -51,19 +51,22 @@ Admin pages need the matching permission; the server checks it on every request 
 |---|---|---|---|---|---|
 | `/` | BUILD. LAUNCH. ANALYZE. MANAGE. | OK | OK | OK | OK |
 | `/about` | About OZRAN | OK | OK | OK | OK |
-| `/auth` | Welcome back | OK | OK | OK | OK |
+| `/auth` | Welcome to OZRAN | OK | OK | OK | OK |
 | `/auth/phantom` | This sign-in has expired or was finished in a different brow | OK | OK | OK | OK |
 | `/community` | Follow OZRAN where it really is | OK | OK | OK | OK |
 | `/contact` | Contact | OK | OK | OK | OK |
 | `/docs` | Documentation | OK | OK | OK | OK |
 | `/docs/api` | API | OK | - | - | - |
+| `/docs/fees` | Fees explained | OK | - | - | - |
 | `/docs/getting-started` | Getting started | OK | - | - | - |
 | `/docs/launch-intelligence` | Launch Intelligence | OK | - | - | - |
 | `/docs/launchpad` | Launchpad | OK | - | - | - |
 | `/docs/market` | Market data | OK | - | - | - |
+| `/docs/phantom` | Connecting Phantom | OK | - | - | - |
 | `/docs/portfolio` | Portfolio | OK | - | - | - |
 | `/docs/scanner` | Token and wallet scanner | OK | - | - | - |
 | `/docs/token-creator` | Token Creator | OK | - | - | - |
+| `/docs/token-management` | Managing your token | OK | - | - | - |
 | `/docs/trading` | Trading | OK | - | - | - |
 | `/docs/vaults` | Vaults | OK | - | - | - |
 | `/docs/wallets-security` | Wallets and security | OK | - | - | - |
@@ -85,7 +88,7 @@ Admin pages need the matching permission; the server checks it on every request 
 
 | Route | Heading | Desktop, English, signed in | Phone, Persian, signed in | Phone, French, signed out | Tablet, English, signed out |
 |---|---|---|---|---|---|
-| `/app` | Your Solana command center | OK | OK | OK | OK |
+| `/app` | Welcome back | OK | OK | OK | OK |
 | `/app/admin` | Admin Control Center | OK | OK | OK | OK |
 | `/app/analytics` | Analytics | OK | OK | OK | OK |
 | `/app/create` | Create a token | OK | OK | OK | OK |
@@ -93,7 +96,7 @@ Admin pages need the matching permission; the server checks it on every request 
 | `/app/developer` | Developer | OK | OK | OK | OK |
 | `/app/governance` | Community polls | OK | OK | OK | OK |
 | `/app/launchpad` | Launchpad | OK | OK | OK | OK |
-| `/app/launchpad/[id]` | Crawl project | OK | OK | Not found, as expected | Not found, as expected |
+| `/app/launchpad/[id]` | Crawl project | OK | OK | **no heading, error** | **no heading, error** |
 | `/app/launchpad/[id]/edit` | Edit project | OK | OK | OK | OK |
 | `/app/launchpad/creators/[address]` | Creator profile | OK | OK | OK | OK |
 | `/app/launchpad/curves` | Bonding curves | OK | OK | OK | OK |
@@ -119,9 +122,9 @@ Admin pages need the matching permission; the server checks it on every request 
 | `/app/simulator` | Launch simulator | OK | OK | OK | OK |
 | `/app/support` | Support | OK | OK | OK | OK |
 | `/app/tokens` | My tokens | OK | OK | OK | OK |
-| `/app/tokens/(unknown id)` |  | Not found, as expected | Not found, as expected | OK | OK |
-| `/app/tokens/[id]` | Crawl token | OK, chain card: mint not found | OK, chain card: mint not found | OK | OK |
-| `/app/trade` | Swap | OK | OK | OK | OK |
+| `/app/tokens/(unknown id)` |  | **no heading, error** | **no heading, error** | OK | OK |
+| `/app/tokens/[id]` | CRCrawl token CRWL | **error** | **error** | OK | OK |
+| `/app/trade` | Trade | OK | OK | OK | OK |
 | `/app/trade/copy` | Copy trading | OK | OK | OK | OK |
 | `/app/trade/dca` | Recurring buy (DCA) | OK | OK | OK | OK |
 | `/app/trade/history` | Trade history | OK | OK | OK | OK |
@@ -130,7 +133,7 @@ Admin pages need the matching permission; the server checks it on every request 
 | `/app/trust` | OZRAN Trust Score | OK | OK | OK | OK |
 | `/app/trust/[address]` | Trust Score report | OK | OK | OK | OK |
 | `/app/vaults` | Vaults | OK | OK | OK | OK |
-| `/app/vaults/(unknown id)` |  | Not found, as expected | Not found, as expected | OK | OK |
+| `/app/vaults/(unknown id)` |  | **no heading, error** | **no heading, error** | OK | OK |
 | `/app/vaults/[id]` | Crawl vault | OK | OK | OK | OK |
 | `/app/watchlists` | Watchlists | OK | OK | OK | OK |
 
@@ -139,6 +142,7 @@ Admin pages need the matching permission; the server checks it on every request 
 | Route | Heading | Desktop, English, signed in | Phone, Persian, signed in | Phone, French, signed out | Tablet, English, signed out |
 |---|---|---|---|---|---|
 | `/app/admin?tab=audit` | Admin Control Center | OK | OK | - | - |
+| `/app/admin?tab=config` | Admin Control Center | OK | OK | - | - |
 | `/app/admin?tab=content` | Admin Control Center | OK | OK | - | - |
 | `/app/admin?tab=copyBlocks` | Admin Control Center | OK | OK | - | - |
 | `/app/admin?tab=errors` | Admin Control Center | OK | OK | - | - |
@@ -149,6 +153,10 @@ Admin pages need the matching permission; the server checks it on every request 
 | `/app/admin?tab=projects` | Admin Control Center | OK | OK | - | - |
 | `/app/admin?tab=reports` | Admin Control Center | OK | OK | - | - |
 | `/app/admin?tab=revenue` | Admin Control Center | OK | OK | - | - |
+| `/app/admin?tab=roadmap` | Admin Control Center | OK | OK | - | - |
 | `/app/admin?tab=roles` | Admin Control Center | OK | OK | - | - |
+| `/app/admin?tab=security` | Admin Control Center | OK | OK | - | - |
+| `/app/admin?tab=signals` | Admin Control Center | OK | OK | - | - |
 | `/app/admin?tab=support` | Admin Control Center | OK | OK | - | - |
+| `/app/admin?tab=tokenHub` | Admin Control Center | OK | OK | - | - |
 | `/app/admin?tab=users` | Admin Control Center | OK | OK | - | - |

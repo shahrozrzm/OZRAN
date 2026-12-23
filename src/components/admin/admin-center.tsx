@@ -2,7 +2,7 @@
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Activity, Ban, Bug, FileBarChart, Fingerprint, Hexagon, KeyRound, Landmark, LayoutDashboard, LifeBuoy, Map as MapIcon, Megaphone, Percent, Radar, Rocket, ScrollText, ShieldOff, Siren, SlidersHorizontal, Users } from "lucide-react";
+import { Activity, Ban, Bug, Coins, FileBarChart, Fingerprint, Hexagon, KeyRound, Landmark, LayoutDashboard, LifeBuoy, Map as MapIcon, Megaphone, Percent, Radar, Rocket, ScrollText, ShieldOff, Siren, SlidersHorizontal, Users } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { EmptyState, ErrorState, Skeleton, TabsContent } from "@/components/ui/misc";
 import { SideTabs } from "@/components/ui/side-tabs";
@@ -12,6 +12,7 @@ import { AdminRoles } from "./roles";
 import { AdminFees } from "./fees";
 import { AdminRevenue } from "./revenue";
 import { AdminProjects } from "./projects";
+import { AdminLaunches } from "./launches";
 import { AdminReports } from "./reports";
 import { AdminAudit } from "./audit";
 import { AdminErrors } from "./errors";
@@ -32,6 +33,7 @@ const TABS = [
   { key: "users", group: "people", icon: Users, perm: "admin.users.view", C: AdminUsers },
   { key: "roles", group: "people", icon: KeyRound, perm: "admin.users.view", C: AdminRoles },
   { key: "projects", group: "content", icon: Rocket, perm: "admin.projects.view", C: AdminProjects },
+  { key: "launches", group: "content", icon: Coins, perm: "admin.projects.view", C: AdminLaunches },
   { key: "fees", group: "money", icon: Percent, perm: "admin.fees.view", C: AdminFees },
   { key: "revenue", group: "money", icon: Landmark, perm: "admin.reports.view", C: AdminRevenue },
   { key: "reports", group: "money", icon: FileBarChart, perm: "admin.reports.view", C: AdminReports },

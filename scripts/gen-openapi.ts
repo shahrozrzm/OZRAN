@@ -94,6 +94,7 @@ const SUMMARIES: Record<string, string> = {
   "GET /admin/token-hub": "Display settings of the $OZRN page (admin)", "PUT /admin/token-hub": "Change the display settings of the $OZRN page (admin.settings.manage)",
   "GET /platform/treasury": "OZRAN's own wallets by purpose, with balances and latest movements read from the chain",
   "GET /admin/config": "Release flags and which services are configured (names only, never values)",
+  "GET /admin/launches": "Curve launches with their migration state, and tokens created here", "PATCH /admin/launches/{id}": "Hide or show a curve in the lists, or let its automatic migration try again",
   "GET /admin/signals": "Referral and sign-up patterns that may mean abuse, for a person to review",
   "GET /admin/second-factor": "Whether your second factor is on and was given in this session",
   "POST /admin/second-factor": "Start setting up an authenticator app", "PUT /admin/second-factor": "Turn the second factor on with a first code; returns the recovery codes once",

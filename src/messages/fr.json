@@ -2599,7 +2599,8 @@
       "tokenHub": "Page du jeton OZRAN",
       "signals": "Signaux d’abus",
       "security": "Connexion admin",
-      "config": "Configuration"
+      "config": "Configuration",
+      "launches": "Tokens et lancements"
     },
     "exportCsv": "Exporter en CSV",
     "pageOf": "Page {page} sur {pages}",
@@ -3128,6 +3129,32 @@
       "gateTitle": "Encore une étape",
       "gateBody": "Saisissez le code de votre application d’authentification pour ouvrir l’administration. Elle reste ouverte 12 heures sur cet appareil.",
       "continue": "Continuer"
+    },
+    "launches": {
+      "note": "Masquer ou réessayer ne change que les listes et les données d’OZRAN. Les échanges, les fonds et les autorités sont sur la blockchain et personne ne peut les modifier ici.",
+      "curves": "Lancements sur courbe",
+      "tokens": "Tokens créés",
+      "filter": "Filtrer les lancements",
+      "all": "Tous les lancements",
+      "attention": "Migration échouée",
+      "hidden": "Masqué",
+      "search": "Nom, symbole ou adresse",
+      "waiting": "{n, plural, one {# courbe demande votre attention : sa migration a échoué} other {# courbes demandent votre attention : leur migration a échoué}}",
+      "token": "Token",
+      "creator": "Créateur",
+      "state": "État",
+      "standard": "Standard",
+      "created": "Créé",
+      "actions": "Actions",
+      "attempts": "Tentatives automatiques : {n} sur {max}",
+      "hide": "Masquer",
+      "show": "Afficher de nouveau",
+      "retry": "Réessayer la migration",
+      "hideHint": "La courbe quitte les listes et classements publics en moins d’une minute. Sa page s’ouvre toujours par adresse et elle reste échangeable sur la blockchain.",
+      "showHint": "La courbe revient dans les listes et classements publics en moins d’une minute.",
+      "retryHint": "Le compteur revient à zéro et la prochaine exécution planifiée réessaie. Corrigez d’abord la cause de la dernière erreur.",
+      "reason": "Motif, conservé dans le journal d’audit (au moins 10 caractères)",
+      "done": "Modification enregistrée"
     }
   },
   "analytics": {

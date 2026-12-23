@@ -30,7 +30,7 @@ Open after the QA task. Each item either needs the owner (a decision, an account
 
 | ID | Severity | Item | Note |
 |---|---|---|---|
-| U-1 | Low (UX) | Curve buy panel does not count the network fee and first-buy token-account rent in its "not enough SOL" check | Simulation catches it before signing; no funds move |
+| U-1 | **Fixed on `claude/master-overhaul`** | Curve buy panel now counts the network fee and, on a first buy, the deposits for the position and the token account | Unit test; not deployed |
 | S-5 | Low | 7 moderate npm advisories via `@solana/web3.js` 1.x → `jayson` → `stream-json` | Code path unused; fix needs web3.js 2.x/3.x migration |
 | L-1 | Low | Rust advisories in test/client tooling | Bump with Anchor/Solana |
 | L-6 | Accepted | OZRAN swap fee can be skipped by building a pool trade manually | Revenue only |

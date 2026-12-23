@@ -2599,7 +2599,8 @@
       "tokenHub": "OZRAN Token page",
       "signals": "Abuse signals",
       "security": "Admin sign-in",
-      "config": "Configuration"
+      "config": "Configuration",
+      "launches": "Tokens and launches"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -3128,6 +3129,32 @@
       "gateTitle": "One more step",
       "gateBody": "Enter the code from your authenticator app to open the admin area. It stays open for 12 hours on this device.",
       "continue": "Continue"
+    },
+    "launches": {
+      "note": "Hiding or retrying changes only OZRAN's own lists and records. Trading, funds and authorities are on the blockchain, and nobody can change them here.",
+      "curves": "Curve launches",
+      "tokens": "Created tokens",
+      "filter": "Filter launches",
+      "all": "All launches",
+      "attention": "Migration failed",
+      "hidden": "Hidden",
+      "search": "Name, symbol or address",
+      "waiting": "{n, plural, one {# curve needs attention: its migration failed} other {# curves need attention: their migration failed}}",
+      "token": "Token",
+      "creator": "Creator",
+      "state": "State",
+      "standard": "Standard",
+      "created": "Created",
+      "actions": "Actions",
+      "attempts": "Automatic attempts: {n} of {max}",
+      "hide": "Hide",
+      "show": "Show again",
+      "retry": "Retry migration",
+      "hideHint": "The curve leaves the public lists and rankings within a minute. Its page still opens by address, and it can still be traded on the blockchain.",
+      "showHint": "The curve returns to the public lists and rankings within a minute.",
+      "retryHint": "The attempt counter goes back to zero and the next scheduled run tries again. Fix the cause of the last error first.",
+      "reason": "Reason, kept in the audit log (at least 10 characters)",
+      "done": "Change saved"
     }
   },
   "analytics": {

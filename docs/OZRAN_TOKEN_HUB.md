@@ -69,6 +69,14 @@ Admin → Content (`admin.settings.manage`, sign-in from the last 12 hours, ever
 - announcements: draft, publish, archive; the server sets the date;
 - extra community links: https only, and only on the expected host for each network.
 
+Admin → OZRAN Token page (same permission, sign-in and audit log):
+
+- a short development status (planned, in progress, completed) shown at the top;
+- hide or show four sections: tokenomics, activity, utility, updates.
+
+The status, the launch checks, Buy and Sell, the token facts, the official links and the safety text cannot be hidden.
+Visitors see a change within a minute.
+
 An admin cannot edit the mint, the checks, tokenomics, the official accounts, or any on-chain or market value.
 
 ## 5. Components
@@ -107,7 +115,7 @@ An admin cannot edit the mint, the checks, tokenomics, the official accounts, or
 | 11 | Chart | Pass for the shared chart (`chart.spec.ts`); $OZRN itself has no data |
 | 12 | Phone and desktop | Pass: e2e, no sideways scroll |
 | 13 | Error and loading states | Pass: unit test with every provider down |
-| 14 | Admin permissions | Pass: database and e2e tests (403 without the permission, 403 with an old sign-in) |
+| 14 | Admin permissions | Pass: database and e2e tests (403 without the permission, with an old sign-in, or without the second factor when it is on) |
 | 15 | Data sources documented | Section 3 |
 | 16 | Security checks | Section 8; **no external audit** |
 | 17 | Regression tests | Pass: `MASTER_REPORT.md` |

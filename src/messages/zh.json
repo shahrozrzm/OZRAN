@@ -2599,7 +2599,8 @@
       "tokenHub": "OZRAN 代币页面",
       "signals": "滥用信号",
       "security": "管理员登录",
-      "config": "配置"
+      "config": "配置",
+      "launches": "代币与发行"
     },
     "exportCsv": "导出 CSV",
     "pageOf": "第 {page} 页，共 {pages} 页",
@@ -3128,6 +3129,32 @@
       "gateTitle": "还差一步",
       "gateBody": "输入身份验证器应用中的验证码以打开管理区。在此设备上 12 小时内有效。",
       "continue": "继续"
+    },
+    "launches": {
+      "note": "隐藏或重试只会更改 OZRAN 自己的列表和记录。交易、资金和权限都在区块链上，任何人都无法在此更改。",
+      "curves": "曲线发行",
+      "tokens": "已创建的代币",
+      "filter": "筛选发行",
+      "all": "全部发行",
+      "attention": "迁移失败",
+      "hidden": "已隐藏",
+      "search": "名称、符号或地址",
+      "waiting": "{n} 条曲线需要处理：迁移失败",
+      "token": "代币",
+      "creator": "创建者",
+      "state": "状态",
+      "standard": "标准",
+      "created": "创建时间",
+      "actions": "操作",
+      "attempts": "自动尝试：{n}/{max}",
+      "hide": "隐藏",
+      "show": "重新显示",
+      "retry": "重试迁移",
+      "hideHint": "该曲线会在一分钟内从公开列表和排名中消失。其页面仍可通过地址打开，并且仍可在区块链上交易。",
+      "showHint": "该曲线会在一分钟内重新出现在公开列表和排名中。",
+      "retryHint": "尝试次数归零，下一次定时任务会再次尝试。请先解决上次错误的原因。",
+      "reason": "原因，将记录在审计日志中（至少 10 个字符）",
+      "done": "更改已保存"
     }
   },
   "analytics": {

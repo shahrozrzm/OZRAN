@@ -2599,7 +2599,8 @@
       "tokenHub": "Página del token OZRAN",
       "signals": "Señales de abuso",
       "security": "Acceso de administrador",
-      "config": "Configuración"
+      "config": "Configuración",
+      "launches": "Tokens y lanzamientos"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -3128,6 +3129,32 @@
       "gateTitle": "Un paso más",
       "gateBody": "Introduce el código de tu app de autenticación para abrir el área de administración. Queda abierta 12 horas en este dispositivo.",
       "continue": "Continuar"
+    },
+    "launches": {
+      "note": "Ocultar o reintentar solo cambia las listas y los registros de OZRAN. Las operaciones, los fondos y las autoridades están en la blockchain y nadie puede cambiarlos aquí.",
+      "curves": "Lanzamientos con curva",
+      "tokens": "Tokens creados",
+      "filter": "Filtrar lanzamientos",
+      "all": "Todos los lanzamientos",
+      "attention": "Migración fallida",
+      "hidden": "Oculto",
+      "search": "Nombre, símbolo o dirección",
+      "waiting": "{n, plural, one {# curva necesita atención: su migración falló} other {# curvas necesitan atención: su migración falló}}",
+      "token": "Token",
+      "creator": "Creador",
+      "state": "Estado",
+      "standard": "Estándar",
+      "created": "Creado",
+      "actions": "Acciones",
+      "attempts": "Intentos automáticos: {n} de {max}",
+      "hide": "Ocultar",
+      "show": "Mostrar de nuevo",
+      "retry": "Reintentar migración",
+      "hideHint": "La curva sale de las listas y clasificaciones públicas en un minuto. Su página se sigue abriendo por dirección y se puede seguir negociando en la blockchain.",
+      "showHint": "La curva vuelve a las listas y clasificaciones públicas en un minuto.",
+      "retryHint": "El contador vuelve a cero y la próxima ejecución programada lo intenta de nuevo. Corrija antes la causa del último error.",
+      "reason": "Motivo, guardado en el registro de auditoría (al menos 10 caracteres)",
+      "done": "Cambio guardado"
     }
   },
   "analytics": {

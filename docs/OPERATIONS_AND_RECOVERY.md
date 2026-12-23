@@ -58,11 +58,8 @@ ACTIVE ──(threshold reached on chain)──► THRESHOLD_REACHED ──(cran
 
 3. To retry:
    - **Option a.** Press "Complete migration" on the curve page with any wallet. It is permissionless; the wallet pays only the network fee.
-   - **Option b.** Reset the automatic attempts. There is no admin screen for this yet, so it is a database update (keep a record in the admin audit note):
-
-     ```sql
-     UPDATE "BondingCurve" SET phase = 'MIGRATION_FAILED', "migrationAttempts" = 0, "nextMigrationAt" = NULL WHERE address = '<curve>';
-     ```
+   - **Option b.** Admin → Tokens and launches → "Retry migration" (`admin.launches.manage`, with a reason; audited). It sets the
+     attempts back to zero and the next scheduled run tries again. The job still checks the chain and the network gates.
 
 ### The indexer missed trades
 
@@ -72,7 +69,8 @@ ACTIVE ──(threshold reached on chain)──► THRESHOLD_REACHED ──(cran
 
 ### Hiding a curve (illegal content, impersonation)
 
-- Set `hidden = true` on its `BondingCurve` row. There is no admin screen for this yet.
+- Admin → Tokens and launches → "Hide" (`admin.launches.manage`, with a reason; audited). "Show again" undoes it.
+- The scheduled job stops collecting trades of a hidden curve and continues when it is shown again. Its migration still runs.
 - The curve stays reachable by direct address, because the chain is public.
 - Hiding does not affect funds.
 
@@ -106,7 +104,46 @@ ACTIVE ──(threshold reached on chain)──► THRESHOLD_REACHED ──(cran
 - **Mainnet:** the "Launchpad program (Mainnet)" workflow exists but **must not be run without owner approval**. It needs the owner's funded deployer and should hand the upgrade authority to the Squads 2-of-3 multisig.
 - **Account layout:** a program upgrade must keep the `Curve` and `TokenLock` layouts. The `layout` test fails if a field moves.
 
-## 6. Monitoring
+## 6. Administrator access and the site itself
+
+### An administrator lost the phone with the authenticator app
+
+1. They enter one of their eight recovery codes in place of the 6 digits, then turn the second factor off and set it up again.
+2. No recovery code left: a Super Admin opens Admin → Users → the person → "Remove it (lost phone)". First confirm in person
+   or by voice that it is really them.
+3. The only Super Admin lost both: delete the row in the production database. This needs the owner's approval and a record of it:
+
+   ```sql
+   DELETE FROM "AdminSecondFactor" WHERE "userId" = '<user id>';
+   ```
+
+### `SESSION_SECRET` is changed
+
+Stored authenticator secrets can no longer be read, so app codes stop working. **Recovery codes still work**: each administrator
+signs in with one, turns the second factor off and sets it up again. Before a planned change, turn it off first.
+Users stay signed in, because sessions are stored as hashes that do not depend on this secret. The scheduled jobs use a key
+derived from it, so set the new value for the Worker and the schedule together. Every developer webhook gets a new signing
+secret too (`DEVELOPER_API.md`).
+
+### A deployment fails or the new version is broken
+
+1. A failed deployment leaves the previous version live. Read the workflow log first.
+2. Broken but deployed: roll back the Worker to the previous version (owner approval, `DEPLOYMENT.md`). All migrations since
+   `03a8fbf` only add tables, so the older code keeps working.
+
+### A migration fails
+
+`prisma migrate deploy` stops and the Worker is not deployed. Take a backup, read the error, correct the cause, then mark the
+migration with `npx prisma migrate resolve`. Never edit a migration that has already run in production.
+
+### Data is damaged or deleted
+
+1. Stop writing: use the emergency switches.
+2. Within 6 hours: restore a Neon branch to a time before the damage and compare.
+3. Later: use the newest encrypted daily backup (`OPERATIONS.md` section 3). Everything after that backup is lost, except what the
+   indexer can read again from the chain.
+
+## 7. Monitoring
 
 - The existing monitor (`src/lib/ops/monitor.ts`) checks that the program account exists. The ops alert for MANUAL_INTERVENTION is described above.
 - The test treasury on Devnet must hold the rent minimum, or platform fees stay in the curve vault and go to the creator (`SECURITY_REVIEW.md` LP-3). On Mainnet, check the OZRAN fee treasury balance before enabling the launchpad.

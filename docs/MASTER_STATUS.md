@@ -24,6 +24,9 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
 7. Route check, feature decisions, technology and font evaluation, priority matrix, final report.
 8. Interface redesign (prompt sections 6, 11, 14, 23, 24, 37): trading terminal, dashboard, grouped navigation, settings,
    admin, roadmap, support, documentation, My tokens. See `MASTER_REPORT.md` section 12.
+9. The rest of the prompt, after a second section-by-section comparison: roadmap management, authenticator app for
+   administrators, token page settings, configuration view, abuse signals, project wallets, project news, chain facts on token
+   pages, three guides, offline notice, page trail, faster trade page. See `MASTER_REPORT.md` section 13.
 
 ## Current task
 
@@ -34,9 +37,10 @@ None. The work waits for the owner's decisions below.
 1. **Owner:** choose the database recovery (`DATABASE_SLEEP.md` section 4). In the Neon console, read the reset date and set
    the maximum compute size to 0.25 CU.
 2. **Owner:** approve the deploy of `claude/master-overhaul`. It includes the token picker fix (`691f9a8`).
-3. Deploy, only after both. The migration `20261223143408_announcements` runs by itself. The Cloudflare token needs
+3. Deploy, only after both. Two migrations run by themselves and only add tables: `20261223143408_announcements` and
+   `20261223182726_roadmap_changes_admin_second_factor`. The Cloudflare token needs
    permission to edit Workers KV; without it the site works and jobs keep to their 30-minute slots.
-4. After the deploy: run a backup by hand and check its restore test; check sign-in and `/ozran`; compare the database's
+4. After the deploy: run a backup by hand and check its restore test; check sign-in and `/ozran`; turn on the authenticator app for the owner (Admin → Admin sign-in) and keep the recovery codes on paper; compare the database's
    awake time in the Neon console after 24 hours; start the new 7-day count.
 5. Then the items in the priority matrix (`MASTER_REPORT.md` section 9).
 
@@ -49,9 +53,10 @@ None. The work waits for the owner's decisions below.
 
 | Decision | Reason |
 |---|---|
-| Roadmap statuses change only in reviewed commits, not in the admin page | A status needs evidence; one click could make a false claim |
+| Roadmap statuses can change in the admin page, with a public reason and link; the texts change only in commits | The prompt asks for it; the rules stop an unproven "completed" and anything that holds funds before the audit |
 | The token's address, checks and tokenomics cannot be edited by an admin | On-chain facts must come from the chain |
-| A sign-in within 12 h in place of a second factor | Admins sign in with a wallet signature; a hardware wallet is the stronger step |
+| The authenticator app is optional | Forcing it could lock out the only administrator; the owner decides |
+| Official wallets are named in code, not in the admin page | An address for money must pass review |
 | No WebSockets, no `web3.js` 3.x now | `TECHNOLOGY_EVALUATION.md` |
 
 ## Rules that stay in force

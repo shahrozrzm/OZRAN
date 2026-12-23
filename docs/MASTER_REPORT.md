@@ -24,7 +24,7 @@ Companion documents: `MASTER_STATUS.md` (current state and next actions), `OZRAN
 | Stack | Next.js 16 App Router, OpenNext on Cloudflare Workers, Prisma 7 with Postgres (Neon), two Anchor programs |
 | Recovery point | Production is `03a8fbf`; local tag `recovery/pre-overhaul-20261223`; rollback target `4b7be67` |
 | Baseline before work | Types and lint clean, 770 unit tests passed, 9 npm advisories (2 high) |
-| Database change | One new table, `Announcement`. Additive; the old code ignores it, so a rollback stays safe |
+| Database change | Four new tables: `Announcement`, `RoadmapChange`, `AdminSecondFactor`, `AdminSecondFactorPass`. Additive; the old code ignores it, so a rollback stays safe |
 | Program change | None. The Anchor programs are the same as in production |
 
 ## 3. Features and decisions
@@ -48,14 +48,14 @@ Readiness: **Devnet** = usable on the test network. Everything marked Devnet nee
 | Analytics | Works | KEEP | Display currency | - | Ready |
 | Trust Score | Works | KEEP | - | A description, not advice | Ready |
 | Launch Simulator | Works | KEEP | - | Estimates | Ready |
-| Admin | Works | REFACTOR | Content tab, support role, sign-in within 12 h for changes | No second factor (section 6) | Ready |
+| Admin | Works | REFACTOR | Content tab, support role, sign-in within 12 h for changes | Second factor added later (section 13) | Ready |
 | API | 173 route files | KEEP | 8 new routes; 503 with a clear code while the database is away | - | Ready |
 | Database | Never slept | FIX | BUG-022 | 6 h history on the free plan | **Down in production** |
 | Rate limiting | In place | KEEP | - | No Cloudflare WAF rules | Ready |
 | Background jobs | Every minute | REFACTOR | Short slots every 30 min, sooner when there is work | Alerts can be up to 30 min late | Ready |
 | Community | Links only | REBUILD | Own page, official links, announcements | Discussion group link missing | Ready |
 | Token page (`/ozrn`) | One simple page | REPLACE | Token Hub at `/ozran` | No token exists | Pre-launch mode |
-| Roadmap | 7 statuses | REFACTOR | Categories, history, releases | Status changes are code-reviewed | Ready |
+| Roadmap | 7 statuses | REFACTOR | Categories, history, releases; managed by administrators (section 13) | Texts change only in commits | Ready |
 | Languages | 6 | REFACTOR | French; notifications and e-mails follow the reader's language | No native-speaker review | Ready |
 | Notifications | Some raw English codes | FIX | All texts mapped and translated | E-mail needs a domain | Ready |
 | Support | Tickets | REFACTOR | Separate support role | - | Ready |
@@ -95,9 +95,8 @@ BUG-022 was called BUG-021 in the first commit; that number was already in use.
 
 - Fixed here: the 12 h rule for support staff. Two high npm advisories (`mysql2`) and the `terser` ones are gone.
 - Announcement links and community links accept only https and expected hosts. An admin cannot replace an official account.
-- **"Two-factor where supported":** not built. Admins sign in with a wallet signature, which is not a password that can be
-  leaked. Every admin change now needs a sign-in from the last 12 hours. A hardware wallet for the admin is the stronger
-  step and is the owner's action.
+- **Two-factor for administrators:** built later, see section 13. A hardware wallet for the admin is still the stronger step and is
+  the owner's action.
 - **Smart contracts:** not changed, so not reviewed again here. Last run: 92 Rust tests passed; Devnet evidence passed. Open:
   no independent audit (H-4), one upgrade key (H-3).
 - Still open: one admin browser wallet (H-2), inline scripts in the CSP (M-5), no WAF rate rules (M-6).
@@ -286,3 +285,56 @@ on a slow phone, because of the wallet libraries.
 - Trades and pools come from GeckoTerminal's free service, which limits the number of requests. When it refuses, the lists
   say so.
 - The new texts have no native-speaker review.
+
+## 13. The rest of the prompt
+
+A second comparison of all 38 sections with the code found the gaps below. **Implemented and tested on the branch. Not
+deployed, not independently verified.** Commits `c0250e0`, `94f97f1`, `4957eaf` and the one
+that adds Tokens and launches.
+
+| Prompt section | What was missing | What is there now | Limit |
+|---|---|---|---|
+| Admin, roadmap | Status changes only in code | Admin → Roadmap: a public reason, a link for finished work, no completion of fund code before the audit, no edit or delete. Status list now also has released, testing and delayed | Texts of items change only in commits; the short list on the home page follows with a release |
+| Admin security | No second factor | Authenticator app with recovery codes (`SECURITY.md` section 6) | Optional; off until each administrator turns it on |
+| Admin, Token Hub | No display settings | Development status and four optional sections | No figure or address can be edited |
+| Admin | No token and launch management | Admin → Tokens and launches: search, state of every curve, hide or show, retry a stuck migration, with a reason in the audit log; list of tokens created here | It changes only OZRAN's own records, never the chain |
+| Admin | No view of flags and services; no abuse signals | Two read-only pages | Signals are hints; a shared network address is normal for families and offices |
+| Treasury | No list of project wallets | One wallet per purpose, with balance and movements from the chain, on Transparency and in Admin → Revenue | None of the four exists or is set yet, so the page says "Not created yet". The live reading was not tested with a real OZRAN wallet |
+| Notifications | No project news | A published announcement or a roadmap change appears in the notification list of accounts active in the last 60 days that want project updates | In the app only; at most 5,000 accounts |
+| Token detail pages | No decimals, supply or metadata; source not named | Read from Solana, with the source named; if the chain cannot be read, only the provider's fields are shown, under its name | Mainnet tokens |
+| Documentation | No guide for Phantom, fees, managing a token | Three guides in seven languages | No native-speaker review |
+| Navigation | No way back on detail pages; nothing said when offline | Page trail; offline notice | - |
+| Trading | The order form appeared only after all scripts | The form is in the first HTML | It still needs the scripts before it reacts |
+| Curve buy (U-1) | Fee and first-buy deposits not counted | Counted before signing | The simulation still has the last word |
+
+**Checks on this code**
+
+| Check | Result |
+|---|---|
+| TypeScript, ESLint, production build | No errors |
+| Unit and integration tests | 850 passed, 1 skipped. New: RFC 6238 test vectors; a code used twice, by three requests at once, after 12 hours; recovery codes; every staff route behind the second factor; hiding a curve and retrying a migration |
+| End-to-end, Chromium, desktop and phone | 347 passed, 0 failed (before two display-only fixes on the launches page) |
+| Firefox and WebKit in CI, `4957eaf` | Firefox 303 passed, 6 skipped; WebKit 343 passed, 3 skipped; 0 failed ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51412356454)) |
+| Route check | 101 routes, 312 loads; no script error, no sideways scroll (`ROUTE_VERIFICATION.md`) |
+| 360 px width, 17 pages in 7 languages | 119 loads, nothing wider than the screen |
+| Translations | 4,952 keys in 7 languages, 0 problems |
+| Cloudflare runtime, local `wrangler dev` | Second factor, admin pages, token page: 4 tests passed; 34,287 KiB (7,297 KiB compressed) |
+| `npm audit` | 0 critical, 0 high, 5 moderate |
+
+One earlier run had two failures: an outdated number of guides in a test (corrected), and a fee test that broke because the unit
+and browser tests ran at the same time on one database. Both pass when run separately.
+
+**Speed**, measured as in section 8, one run:
+
+| Page | First paint, ms | Main content, ms |
+|---|---|---|
+| `/` | 1340 | 1340 |
+| `/fa` | 1532 | 1532 |
+| `/app` | 1268 | 1268 |
+| `/fa/app/trade` | 1256 | **5608 → 1256** |
+| `/ozran` | 1172 | 1172 |
+
+**Still not done, and why**
+
+- Not possible here: real wallets on real phones, an external audit, legal review, native-speaker review, deployment.
+- Needs the owner: final tokenomics, launch date, the four project wallets, the discussion group link, a domain and e-mail.

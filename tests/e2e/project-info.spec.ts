@@ -101,9 +101,9 @@ test("token page: an administrator hides an optional section and shows the progr
 
 test("administrator pages open, fit the screen and show no secret", async ({ page, context, baseURL }) => {
   const { address } = await signIn(page.request, context, baseURL!);
-  const { undo } = await administrator(address, "pages", ["admin.access", "admin.settings.manage", "admin.users.view", "admin.fees.view"]);
+  const { undo } = await administrator(address, "pages", ["admin.access", "admin.settings.manage", "admin.users.view", "admin.fees.view", "admin.projects.view"]);
   try {
-    for (const [tab, id] of [["tokenHub", "admin-token-hub"], ["config", "admin-config"], ["signals", "admin-signals"], ["roadmap", "admin-roadmap"], ["security", "admin-security"]]) {
+    for (const [tab, id] of [["tokenHub", "admin-token-hub"], ["config", "admin-config"], ["signals", "admin-signals"], ["launches", "admin-launches"], ["roadmap", "admin-roadmap"], ["security", "admin-security"]]) {
       await page.goto(`/app/admin?tab=${tab}`);
       await expect(page.getByTestId(id), tab).toBeVisible();
       expect(await overflow(page), tab).toBeLessThanOrEqual(1);
@@ -175,4 +175,27 @@ test("token page: chain facts are named as such, and a chain outage falls back t
   await expect(facts).toHaveAttribute("data-source", "provider");
   await expect(facts).toContainText("From Jupiter; Solana cannot be read now");
   await expect(facts).toContainText("Unavailable"); // supply and metadata are not guessed
+});
+
+test("administrator hides a curve launch with a reason; the button stays off without one", async ({ page, context, baseURL }) => {
+  const { address } = await signIn(page.request, context, baseURL!);
+  const { undo } = await administrator(address, "launch", ["admin.access", "admin.projects.view", "admin.launches.manage"]);
+  let hidden = false;
+  const sent: unknown[] = [];
+  const curve = () => ({ id: "c1", address: "So11111111111111111111111111111111111111112", mint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", network: "devnet", creator: "So11111111111111111111111111111111111111112", tokenName: "Test launch", tokenSymbol: "TST", phase: "MANUAL_INTERVENTION", hidden, migrationAttempts: 6, lastMigrationError: "timeout", createdAtChain: "2026-12-20T00:00:00.000Z" });
+  await page.route("**/api/admin/launches?**", (r) => r.fulfill({ json: { ok: true, data: { curves: [curve()], tokens: [], total: 1, attention: 1 } } }));
+  await page.route("**/api/admin/launches/c1", (r) => { sent.push(r.request().postDataJSON()); hidden = true; return r.fulfill({ json: { ok: true, data: { done: true } } }); });
+  try {
+    await page.goto("/app/admin?tab=launches");
+    const row = page.getByTestId("launch-row");
+    await expect(row).toContainText("Test launch");
+    await expect(row.getByTestId("launch-retry")).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(1);
+    await row.getByTestId("launch-visibility").click();
+    await expect(page.getByTestId("launch-confirm")).toBeDisabled();
+    await page.getByTestId("launch-reason").fill("Copies the name of another project");
+    await page.getByTestId("launch-confirm").click();
+    await expect(row).toContainText("Hidden");
+    expect(sent).toEqual([{ action: "hide", reason: "Copies the name of another project" }]);
+  } finally { await undo(); }
 });

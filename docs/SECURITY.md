@@ -75,6 +75,14 @@ This document describes OZRAN's threat model, the controls in the code, and what
   - Limits: at most 10 SOL, or 500 bps.
   - A treasury is required before a fee can be enabled.
   - Changes are logged as `critical`.
+- **Second factor (optional, per administrator).** Admin → Admin sign-in turns on an authenticator app (RFC 6238, 6 digits, 30 s).
+  - While it is on, every admin API and every staff view refuses a session until a code is given, and asks again after 12 hours.
+  - A code works once, also when two requests arrive together. Guesses are limited to 10 in 15 minutes and 40 a day per account.
+  - The secret is encrypted with a key derived from `SESSION_SECRET` and bound to the account. Eight recovery codes are shown once; only hashes are kept.
+  - A Super Admin can remove another administrator's second factor. The person is told, and the audit log marks it critical.
+  - It is not forced. It protects against a stolen session or a phished signature, not against a stolen phone and wallet together. A hardware wallet is still recommended (H-2).
+- **Roadmap changes** need `admin.settings.manage`. A finished status needs an https link; anything that holds funds cannot be finished before the external audit is. A change cannot be edited or deleted.
+- **Configuration and abuse signals** are for reading only. No secret value and no network address leaves the server, and nothing is blocked automatically.
 - **Audit trail.** Every admin action, permission denial and export is written to `AuditLog` with actor, target, IP and details. The log can be exported to CSV.
 - **Revenue.** Reports count only platform fees verified on-chain as paid to the treasury. User swap volume is labelled as activity, never revenue.
 
