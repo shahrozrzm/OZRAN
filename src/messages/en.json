@@ -649,7 +649,7 @@
       "tokenCreator": {
         "title": "Token Creator",
         "description": "Create SPL and Token-2022 tokens with metadata and authority controls.",
-        "done": "Creation, metadata, authority revocation, extra minting and a ledger checked on chain; proven on Devnet. If the page closes after signing, the token is still recorded automatically, usually within about 10 minutes.",
+        "done": "Creation, metadata, authority revocation, extra minting and a ledger checked on chain; proven on Devnet. If the page closes after signing, the token is still recorded automatically, usually within about 40 minutes.",
         "remaining": "Use on Mainnet waits for the Mainnet switch."
       },
       "curveProgram": {
@@ -3698,7 +3698,7 @@
       "leaderTrades": "{buys} buys · {sells} sells",
       "leaderSpent": "spent {sol} SOL",
       "exits": "Take-profit and stop-loss alerts",
-      "exitsNote": "OZRAN checks your positions every few minutes. When a position is up or down by this much against what it cost, you get a notification once. Leave a box empty to turn that level off.",
+      "exitsNote": "OZRAN checks your positions at least every 30 minutes. When a position is up or down by this much against what it cost, you get a notification once. Leave a box empty to turn that level off.",
       "tpLabel": "Take profit (+%)",
       "slLabel": "Stop loss (−%)",
       "off": "Off",
@@ -3730,7 +3730,7 @@
     "target": "Target price (USD)",
     "whenAbove": "Fires when the price rises {pct}% to this level.",
     "whenBelow": "Fires when the price falls {pct}% to this level.",
-    "note": "Alerts are checked every 5 minutes against live provider prices, and more often while OZRAN is open. Prices can move past a target between checks. An alert never trades for you.",
+    "note": "Alerts are checked at least every 30 minutes against live provider prices, and more often while OZRAN is in use. Prices can move past a target between checks. An alert never trades for you.",
     "create": "Create alert",
     "created": "Alert created",
     "title": "Price alerts",
@@ -3765,6 +3765,7 @@
       "internal": "Unexpected server error",
       "badResponse": "Unexpected response ({status})",
       "network": "Network error. Check your connection and try again.",
+      "database": "Accounts and saved data are temporarily unavailable. Market data and public pages still work.",
       "upstream": "{provider} is not answering right now. Try again in a moment.",
       "upstreamBusy": "{provider} is busy right now (too many requests). Try again in a few seconds.",
       "resources": {
@@ -4919,7 +4920,7 @@
         "MIGRATION_FAILED": "The last automatic attempt failed; it will be retried. Anyone can complete it now.",
         "MANUAL_INTERVENTION": "Automatic attempts stopped after several failures. Anyone can still complete the migration; operators have been alerted."
       },
-      "auto": "The OZRAN server tries this automatically every few minutes.",
+      "auto": "The OZRAN server tries this automatically, at least every 30 minutes.",
       "noAuto": "No automatic migration on this server: use the button below.",
       "nextAttempt": "Next automatic attempt {time} (attempts so far: {n})",
       "lastError": "Last error",

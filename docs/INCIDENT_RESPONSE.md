@@ -5,7 +5,7 @@ It also states plainly what **cannot** be done. Nothing here lets an operator mo
 
 ## 1. Monitoring (built in)
 
-The Cloudflare cron runs `runMonitor` (`src/lib/ops/monitor.ts`) every 5 minutes. You can also trigger it with `POST /api/cron/monitor`, which needs the cron key.
+The Cloudflare cron runs `runMonitor` (`src/lib/ops/monitor.ts`) at least every 30 minutes, and every 5 minutes while someone is changing data (`DATABASE_SLEEP.md`). You can also trigger it with `POST /api/cron/monitor`, which needs the cron key.
 
 | # | Check | Warning | Critical |
 |---|---|---|---|

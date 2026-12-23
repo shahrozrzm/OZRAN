@@ -43,7 +43,7 @@ const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
 
 describe.skipIf(!url)("token creation recovery (BUG-005)", async () => {
   const { db } = await import("@/lib/server/db");
-  const { reconcileCreations } = await import("@/lib/server/token-creations");
+  const { reconcileCreations, RECONCILE } = await import("@/lib/server/token-creations");
   const users: string[] = [];
   const mints: string[] = [];
   afterAll(async () => {
@@ -103,7 +103,7 @@ describe.skipIf(!url)("token creation recovery (BUG-005)", async () => {
   it("leaves alone a prepared creation with no transaction on chain, one too new, one too old, and one with no mint", async () => {
     const none = await creation({ status: "PREPARED", createdAt: minutesAgo(5) });
     const fresh = await creation({ status: "PREPARED", createdAt: minutesAgo(0.5) });
-    const old = await creation({ status: "PREPARED", createdAt: minutesAgo(45) });
+    const old = await creation({ status: "PREPARED", createdAt: minutesAgo(RECONCILE.preparedMaxAgeMs / 60_000 + 5) });
     const noMint = await creation({ status: "PREPARED", mint: null, createdAt: minutesAgo(5) });
     for (const c of [fresh, old]) {
       const s = sig();

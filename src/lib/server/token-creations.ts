@@ -107,7 +107,8 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
 
 /**
  * BUG-005: recovery for creations whose page was closed after the wallet sent the transaction. Runs with the monitor
- * job (every 5 minutes); each run handles at most `batch` creations, oldest first.
+ * job (every 5 minutes after a user's change, else every 30, see db-wake.ts); each run handles at most `batch`
+ * creations, oldest first. `preparedMaxAgeMs` covers two of the 30-minute slots, so one missed run loses nothing.
  *
  * - SUBMITTED: re-checked with `finalizeCreation` (confirmed, failed, or expired after 5 minutes not found).
  * - PREPARED with a mint (the mint is sent at prepare): the mint's transaction is looked up on chain. If one exists,
@@ -118,7 +119,7 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
  * Nothing is recorded without the same on-chain verification as the submit route. A failure of one creation is
  * logged and counted, and never stops the others.
  */
-export const RECONCILE = { minAgeMs: 2 * 60_000, preparedMaxAgeMs: 30 * 60_000, submittedMaxAgeMs: 24 * 3_600_000, batch: 5 } as const;
+export const RECONCILE = { minAgeMs: 2 * 60_000, preparedMaxAgeMs: 75 * 60_000, submittedMaxAgeMs: 24 * 3_600_000, batch: 5 } as const;
 
 export async function reconcileCreations(now = Date.now()) {
   const report = { checked: 0, claimed: 0, confirmed: 0, failed: 0, expired: 0, errors: 0 };

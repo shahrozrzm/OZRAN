@@ -89,6 +89,18 @@ jobs:
           grep -q "\"NEXT_PUBLIC_ENABLE_MAINNET\": \"$NEXT_PUBLIC_ENABLE_MAINNET\"" wrangler.jsonc
           echo "Mainnet enabled: $NEXT_PUBLIC_ENABLE_MAINNET · Launchpad Mainnet: $NEXT_PUBLIC_LAUNCHPAD_MAINNET"
           echo "### Network selection: Mainnet **$NEXT_PUBLIC_ENABLE_MAINNET**, Launchpad Mainnet **$NEXT_PUBLIC_LAUNCHPAD_MAINNET**" >> "$GITHUB_STEP_SUMMARY"
+          # DB_WAKE (Workers KV, free): remembers whether the scheduled jobs have a reason to wake the database
+          # (docs/DATABASE_SLEEP.md). Created once and reused. Without it the site still works; the jobs then keep to
+          # their 30-minute slots, so a token without KV permission is a warning, not a failed deploy.
+          kv_id() { npx wrangler kv namespace list 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s.slice(s.indexOf("["))).find(n=>n.title==="ozran-db-wake")?.id??"")}catch{console.log("")}})'; }
+          id="$(kv_id)"
+          if [ -z "$id" ]; then npx wrangler kv namespace create ozran-db-wake > /dev/null 2>&1 || true; id="$(kv_id)"; fi
+          if [[ "$id" =~ ^[a-f0-9]{32}$ ]]; then
+            sed -i -E "s#^  // DB_WAKE_BINDING.*#  \"kv_namespaces\": [{ \"binding\": \"DB_WAKE\", \"id\": \"$id\" }],#" wrangler.jsonc
+            grep -q '"binding": "DB_WAKE"' wrangler.jsonc && echo "DB_WAKE bound"
+          else
+            echo "::warning::No DB_WAKE namespace (the API token may lack Workers KV edit permission): scheduled jobs keep to their 30-minute slots, so copy automations miss most signals"
+          fi
           npx prisma migrate deploy
           npm run cf:deploy
       - name: Sync optional secrets to the Worker

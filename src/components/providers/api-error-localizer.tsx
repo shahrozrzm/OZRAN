@@ -44,6 +44,8 @@ export function ApiErrorLocalizer() {
           return t("invalid");
         case "INTERNAL":
           return t("internal");
+        case "DATABASE_UNAVAILABLE":
+          return t("database");
         case "BAD_RESPONSE":
           return t("badResponse", { status });
         case "NETWORK":

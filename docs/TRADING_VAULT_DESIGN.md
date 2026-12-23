@@ -358,7 +358,7 @@ buy plus 0.005 SOL rent. Sends are settled on the next run (confirmed, failed, o
 no SOL (the RPC faucet is closed; faucet.solana.com needs a person). Mainnet is not allowed by the code at all.
 
 **Limitations:**
-- Latency: the scheduled job runs every minute, so a copied buy can lag the leader by one to two minutes.
+- Latency: while an automation is on, the scheduled job runs every minute (up to 120 hours a month for the whole site, then every 30 minutes; see `DATABASE_SLEEP.md`), so a copied buy can lag the leader by one to two minutes.
 - Automated sells are not possible (Swig limits; see the evaluation). Sells: move tokens to your wallet, sell there. Automated sells are built separately in Phase 5b (OZRAN's own trading vault, devnet): see `AUTO_SELL_PLAN.md`.
 - A leaked executor key can spend up to each user's cap per window into a route of its choosing (no output check
   on-chain). The server checks do not help against a stolen key; the cap and revocation do.

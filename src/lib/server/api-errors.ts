@@ -17,6 +17,7 @@ export const Errors = {
   conflict: (msg: string) => new ApiError(409, "CONFLICT", msg),
   rateLimited: (retryAfter: number) => new ApiError(429, "RATE_LIMITED", `Too many requests. Retry in ${retryAfter}s`, { retryAfter }),
   unavailable: (msg: string) => new ApiError(503, "FEATURE_UNAVAILABLE", msg),
+  database: () => new ApiError(503, "DATABASE_UNAVAILABLE", "Accounts and saved data are temporarily unavailable. Market data and public pages still work."),
   upstream: (msg: string) => new ApiError(502, "UPSTREAM_ERROR", msg),
 };
 

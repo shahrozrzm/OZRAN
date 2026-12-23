@@ -649,7 +649,7 @@
       "tokenCreator": {
         "title": "Creador de tokens",
         "description": "Crea tokens SPL y Token-2022 con metadatos y control de autoridades.",
-        "done": "Creación, metadatos, revocación de autoridades, emisión adicional y un registro comprobado on-chain; probado en Devnet. Si la página se cierra después de firmar, el token se registra igualmente de forma automática, normalmente en unos 10 minutos.",
+        "done": "Creación, metadatos, revocación de autoridades, emisión adicional y un registro comprobado on-chain; probado en Devnet. Si la página se cierra después de firmar, el token se registra igualmente de forma automática, normalmente en unos 40 minutos.",
         "remaining": "El uso en Mainnet espera a que se active Mainnet."
       },
       "curveProgram": {
@@ -3698,7 +3698,7 @@
       "leaderTrades": "{buys} compras · {sells} ventas",
       "leaderSpent": "gastado {sol} SOL",
       "exits": "Alertas de toma de ganancias y stop loss",
-      "exitsNote": "OZRAN revisa tus posiciones cada pocos minutos. Cuando una posición sube o baja esta cantidad respecto a su coste, recibes una notificación una vez. Deja una casilla vacía para desactivar ese nivel.",
+      "exitsNote": "OZRAN revisa tus posiciones al menos cada 30 minutos. Cuando una posición sube o baja esta cantidad respecto a su coste, recibes una notificación una vez. Deja una casilla vacía para desactivar ese nivel.",
       "tpLabel": "Toma de ganancias (+%)",
       "slLabel": "Stop loss (−%)",
       "off": "Desactivado",
@@ -3730,7 +3730,7 @@
     "target": "Precio objetivo (USD)",
     "whenAbove": "Se activa cuando el precio sube un {pct}% hasta este nivel.",
     "whenBelow": "Se activa cuando el precio baja un {pct}% hasta este nivel.",
-    "note": "Las alertas se comprueban cada 5 minutos con precios en vivo de los proveedores, y con más frecuencia mientras OZRAN está abierto. El precio puede superar el objetivo entre comprobaciones. Una alerta nunca opera por ti.",
+    "note": "Las alertas se comprueban al menos cada 30 minutos con precios en vivo de los proveedores, y con más frecuencia mientras se usa OZRAN. El precio puede superar el objetivo entre comprobaciones. Una alerta nunca opera por ti.",
     "create": "Crear alerta",
     "created": "Alerta creada",
     "title": "Alertas de precio",
@@ -3765,6 +3765,7 @@
       "internal": "Error inesperado del servidor",
       "badResponse": "Respuesta inesperada ({status})",
       "network": "Error de red. Revisa tu conexión e inténtalo de nuevo.",
+      "database": "Las cuentas y los datos guardados no están disponibles temporalmente. Los datos de mercado y las páginas públicas siguen funcionando.",
       "upstream": "{provider} no responde en este momento. Inténtalo de nuevo en un momento.",
       "upstreamBusy": "{provider} está ocupado en este momento (demasiadas solicitudes). Inténtalo de nuevo en unos segundos.",
       "resources": {
@@ -4919,7 +4920,7 @@
         "MIGRATION_FAILED": "El último intento automático falló; se reintentará. Cualquiera puede completarla ahora.",
         "MANUAL_INTERVENTION": "Los intentos automáticos se detuvieron tras varios fallos. Cualquiera puede completar la migración; se ha avisado a los operadores."
       },
-      "auto": "El servidor de OZRAN lo intenta automáticamente cada pocos minutos.",
+      "auto": "El servidor de OZRAN lo intenta automáticamente, al menos cada 30 minutos.",
       "noAuto": "Sin migración automática en este servidor: usa el botón de abajo.",
       "nextAttempt": "Próximo intento automático {time} (intentos: {n})",
       "lastError": "Último error",

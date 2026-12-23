@@ -12,7 +12,7 @@ import { clearAlert, raiseAlert, sendOps, type AlertInput } from "./alerts";
 import { emergencyState, SWITCHES } from "./emergency";
 
 /**
- * Monitor run (every 5 minutes from the Worker's scheduled job). Each check either raises its alert or clears it.
+ * Monitor run (at least every 30 minutes, see db-wake.ts, from the Worker's scheduled job). Each check either raises its alert or clears it.
  * Read-only: it never sends a transaction or changes anything but the alert table and its own snapshot.
  *
  * Checks: database, RPC (both networks), copy-automation lease, copy-trade failures, error spikes, fee-treasury
@@ -97,8 +97,8 @@ export async function runMonitor(now = new Date()): Promise<CheckResult[]> {
     ? { check: "job-lease", ok: false, alert: { fingerprint: "check:job-lease", severity: "warning", category: "job", title: `Job lease stale: ${stale.map((s) => s.name).join(", ")}` } }
     : { check: "job-lease", ok: true });
 
-  // 5. Error spike: unresolved server errors seen ≥ 20 times, active in the last 15 minutes.
-  const spikes = await db.errorEvent.findMany({ where: { resolvedAt: null, source: "server", count: { gte: 20 }, lastSeen: { gte: new Date(now.getTime() - 15 * 60_000) } }, take: 3, orderBy: { count: "desc" } });
+  // 5. Error spike: unresolved server errors seen ≥ 20 times, active in the last 35 minutes (the longest gap between runs).
+  const spikes = await db.errorEvent.findMany({ where: { resolvedAt: null, source: "server", count: { gte: 20 }, lastSeen: { gte: new Date(now.getTime() - 35 * 60_000) } }, take: 3, orderBy: { count: "desc" } });
   await done(spikes.length
     ? { check: "errors", ok: false, alert: { fingerprint: "check:errors", severity: "warning", category: "errors", title: `${spikes.length} recurring server error(s)`, detail: spikes.map((s) => `${s.count}× ${s.message}`).join("\n") } }
     : { check: "errors", ok: true });

@@ -1,9 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { isIdle, onResume } from "./activity";
 import { scaleRefresh, usePrefsOptional } from "@/components/providers/preferences-provider";
 
-/** Minimal data hook with loading/error/refresh and optional polling. */
+/** Minimal data hook with loading/error/refresh and optional polling (paused while nobody uses the tab, see activity.ts). */
 export function useApi<T>(path: string | null, opts: { refreshMs?: number; /** Keep polling while the tab is hidden (used by the copy bot). */ background?: boolean } = {}) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -39,9 +40,10 @@ export function useApi<T>(path: string | null, opts: { refreshMs?: number; /** K
     void load();
     if (!every) return;
     const t = setInterval(() => {
-      if (opts.background || document.visibilityState === "visible") void load(true);
+      if (opts.background || (document.visibilityState === "visible" && !isIdle())) void load(true);
     }, every);
-    return () => clearInterval(t);
+    const off = opts.background ? undefined : onResume(() => void load(true));
+    return () => { clearInterval(t); off?.(); };
   }, [path, load, every, opts.background]);
 
   return { data, error, loading, refresh: () => load(), setData };

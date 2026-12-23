@@ -1,5 +1,6 @@
 import { ok, route, clientIp } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { databaseUnavailable } from "@/lib/server/db-unavailable";
 import { rpc } from "@/lib/server/rpc";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { cached } from "@/lib/market/cache";
@@ -18,7 +19,10 @@ async function probe(key: string, fn: () => Promise<unknown>, ok: (v: unknown) =
     const ms = Math.round(performance.now() - t0);
     return { key, state: ok(v) ? (ms > 3000 ? "degraded" : "operational") : "degraded", latencyMs: timed ? ms : null, detail: typeof v === "number" ? String(v) : undefined };
   } catch (e) {
-    return { key, state: "down", latencyMs: null, detail: (e as Error).message.slice(0, 120) };
+    // Database errors quote the failing call; the public answer only says which kind it is.
+    const db = databaseUnavailable(e);
+    const detail = db === "quota" ? "database allowance used up" : db ? "database unreachable" : /prisma/i.test((e as Error).message) ? "database error" : (e as Error).message.slice(0, 120);
+    return { key, state: "down", latencyMs: null, detail };
   }
 }
 

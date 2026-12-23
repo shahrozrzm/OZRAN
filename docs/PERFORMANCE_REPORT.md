@@ -41,10 +41,10 @@ The 1,214-request probe (`SECURITY_AUDIT_REPORT.md`) did not record per-request 
 
 | Area | Finding | Action |
 |---|---|---|
-| Client polling | All pollers are paused while the tab is hidden; intervals are 10 s (live trade/curve views) to 120 s (overview data) | None needed |
+| Client polling | All pollers are paused while the tab is hidden or unused for 15 minutes; intervals are 10 s (live trade/curve views) to 120 s (overview data) | None needed |
 | RPC use | Server reads go to fixed RPC endpoints with short-lived caches; the client fetches balances only for the connected wallet and the open token | None needed |
 | N+1 queries | Loops that query per item are bounded (page sizes ≤ 50, cron batches capped) | None needed |
-| Cron | `*/5` (price alerts, monitor, curves) and every minute (copy automation); each job returns early when nothing is due | None needed |
+| Cron | Every job runs each 30 minutes, and at `*/5` or every minute only while there is work (`DATABASE_SLEEP.md`) | None needed |
 | Async errors | API errors go through `fail()`; there are no unhandled promise rejections in the logs of the test runs | None needed |
 | Hyperdrive caching | Disabled on every deploy (M-1, done earlier) so security reads are fresh | Holds |
 

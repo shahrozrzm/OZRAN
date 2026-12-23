@@ -62,7 +62,7 @@ OZRAN caches provider responses for 20 s–5 min per instance, which keeps reque
 |---|---|---|
 | Telegram ops alerts | free | A Bot API bot plus a private group, created by the owner |
 | Email ops alerts (Resend) | free tier, then usage-based | Needs a verified domain |
-| Cloudflare cron (monitor every 5 minutes, copy automation every minute) | included in the Workers plan's cron limits | Check your plan's limit on CPU time per invocation |
+| Cloudflare cron (every 30 minutes, faster only while there is work; see `DATABASE_SLEEP.md`) | included in the Workers plan's cron limits | Check your plan's limit on CPU time per invocation |
 | Security scans (GitHub Actions) | free minutes on public repositories; billed minutes on private ones | The weekly run plus runs on dependency changes. `cargo install cargo-audit` takes a few minutes per run |
 | Fee reconciliation | RPC calls only | Up to 100 `getTransaction` calls per run, started manually from the admin API |
 | Production backups (logical dump) | storage for the dump (for example R2 has a free tier) | Owner action, see `docs/SUPPLY_CHAIN.md` §5 |

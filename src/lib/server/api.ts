@@ -4,6 +4,7 @@ import { ZodError, type ZodType } from "zod";
 import { serverEnv } from "@/lib/env";
 import { ApiError, Errors, apiErrorBody, retryAfterHeader } from "./api-errors";
 import { checkSameOrigin } from "./origin";
+import { databaseUnavailable } from "./db-unavailable";
 import { requestIdFor, REQUEST_ID_HEADER } from "@/lib/request-id";
 
 export { ApiError, Errors } from "./api-errors";
@@ -27,6 +28,12 @@ export function fail(err: unknown, path?: string, requestId?: string) {
       { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid input", details: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })) } },
       { status: 400 },
     );
+  }
+  const down = databaseUnavailable(err);
+  if (down) {
+    // Not recorded in the error table: that table is in the same database.
+    logEvent("error", "database unavailable", { requestId, path, reason: down });
+    return NextResponse.json(apiErrorBody(Errors.database()), { status: 503, headers: { "Retry-After": "60" } });
   }
   const e = err instanceof Error ? err : new Error(String(err));
   logEvent("error", "unhandled error", { requestId, path, error: e.message.slice(0, 500), stack: e.stack?.split("\n").slice(0, 6).join("\n") });
