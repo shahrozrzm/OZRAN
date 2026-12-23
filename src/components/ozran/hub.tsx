@@ -30,7 +30,7 @@ export function OzranHub({ mint }: { mint: string | null }) {
   const launch = useApi<OzrnState>(mint ? "/api/platform/ozrn" : null, { refreshMs: 60_000 });
   return (
     <div className="mx-auto max-w-7xl px-5 pb-24 pt-24 sm:px-8 sm:pt-28">
-      <HubHero mint={mint} />
+      <HubHero mint={mint} open={!!mint && !!launch.data?.tradingOpen} />
       <SectionNav />
       <div className="mt-8 grid grid-cols-1 gap-16">
         <HubSection id="trade" title={t("marketTitle")} intro={mint ? undefined : t("marketPre")}>

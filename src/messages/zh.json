@@ -4047,7 +4047,10 @@
       "utility": "用途",
       "updates": "动态",
       "links": "链接"
-    }
+    },
+    "statusPublished": "地址已公布，检查进行中",
+    "introLive": "$OZRN 是 OZRAN 生态的代币，旨在连接平台、社区与未来用途。本页显示其官方地址、已验证的链上数据与实时行情。交易前请务必核对地址。",
+    "metaDescriptionLive": "$OZRN 官方页面：官方铸币地址、已验证的链上信息、实时行情、公告与官方链接。"
   },
   "receipts": {
     "title": "收据",

@@ -4047,7 +4047,10 @@
       "utility": "Utility",
       "updates": "Updates",
       "links": "Links"
-    }
+    },
+    "statusPublished": "Address published, checks running",
+    "introLive": "$OZRN is the token of the OZRAN ecosystem, meant to connect the platform, its community and future uses. This page shows its official address, verified on-chain data and live market. Always compare the address before you trade.",
+    "metaDescriptionLive": "The official page of $OZRN: the official mint address, verified on-chain information, live market data, announcements and official links."
   },
   "receipts": {
     "title": "Receipts",

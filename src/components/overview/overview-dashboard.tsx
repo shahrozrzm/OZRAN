@@ -193,7 +193,7 @@ function ProjectCard() {
           <span className="flex justify-between gap-3"><span className="group-hover:text-accent">{tr("title")}</span><span className="text-fg-muted">{t("roadmapDone", { done, total: ROADMAP.length })}</span></span>
           <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span className="progress-grow block h-full origin-left rounded-full bg-metal rtl:origin-right" style={{ width: `${(done / ROADMAP.length) * 100}%` }} /></span>
         </Link>
-        <Link href="/ozran" className="group flex justify-between gap-3"><span className="group-hover:text-accent">{tn("ozrn")}</span><Badge tone={OZRN_MINT ? "positive" : "warning"}>{OZRN_MINT ? to("statusLive") : to("statusPre")}</Badge></Link>
+        <Link href="/ozran" className="group flex justify-between gap-3"><span className="group-hover:text-accent">{tn("ozrn")}</span><Badge tone="warning">{OZRN_MINT ? to("statusPublished") : to("statusPre")}</Badge></Link>
       </CardContent>
     </Card>
   );

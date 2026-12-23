@@ -4047,7 +4047,10 @@
       "utility": "Utilidad",
       "updates": "Novedades",
       "links": "Enlaces"
-    }
+    },
+    "statusPublished": "Dirección publicada, comprobaciones en curso",
+    "introLive": "$OZRN es el token del ecosistema OZRAN, pensado para conectar la plataforma, su comunidad y usos futuros. Esta página muestra su dirección oficial, datos verificados en la cadena y el mercado en vivo. Compara siempre la dirección antes de operar.",
+    "metaDescriptionLive": "La página oficial de $OZRN: dirección oficial, información verificada en la cadena, mercado en vivo, anuncios y enlaces oficiales."
   },
   "receipts": {
     "title": "Recibos",
