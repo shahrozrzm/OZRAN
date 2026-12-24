@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ok, parseJson, route, Errors, serialize } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { onceMore } from "@/lib/server/db-errors";
 import { requireActiveUser } from "@/lib/server/session";
 import { rpc } from "@/lib/server/rpc";
 import { audit } from "@/lib/server/audit";
@@ -46,7 +47,8 @@ export const POST = route(async (req) => {
   if (!viaJupiter && !viaPool) throw Errors.badRequest("Not a supported swap transaction");
 
   if (tx.meta?.err) {
-    await db.transaction.upsert({ where: { signature_network: { signature, network } }, update: {}, create: { userId: user.id, network, signature, kind: "swap", status: "FAILED", wallet: payer, feeLamports: BigInt(tx.meta.fee), error: "Transaction failed on-chain" } });
+    const feeLamports = BigInt(tx.meta.fee);
+    await onceMore(() => db.transaction.upsert({ where: { signature_network: { signature, network } }, update: {}, create: { userId: user.id, network, signature, kind: "swap", status: "FAILED", wallet: payer, feeLamports, error: "Transaction failed on-chain" } }));
     await notify(user.id, "TX_FAILED", { title: "notifications.txFailed.title", body: "notifications.txFailed.body", data: { kind: "swap" }, href: "/app/trade/history" });
     throw Errors.badRequest("The swap failed on-chain. No tokens were exchanged; only the network fee was charged.");
   }

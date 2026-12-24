@@ -196,7 +196,9 @@ things; simultaneous requests. No page of the live site failed, and no access to
   ever. Each now shows the error, with a button to try again where it is a list.
 - **BUG-033.** `%00` in an address reached PostgreSQL, which refuses it; the first "favourites" of a new account collided when
   asked for twice at once; a body of `null` to the automation route. Now 400, success and 400. Two equal new watchlists: one is
-  made, the other is told (409).
+  made, the other is told (409). Firefox in GitHub's test run then met the same collision in another
+  place: the first two visitors of a token's curve page, one of whom got the 409. A curve, a lock, a trade and the records
+  written after a transaction are now written once more instead ([run 51606512283](https://github.com/shahrozrzm/OZRAN/actions/runs/51606512283)).
 - **BUG-034.** The limit is counted before the row is written, so simultaneous requests are counted alike. Seen: 29 of 25
   followed wallets, 7 of 5 webhooks, 29 of 20 watchlists. Rate limits bound it. Not changed: a lock would add database time to
   every such request for no real gain.

@@ -9,6 +9,7 @@ import "server-only";
 import { PublicKey } from "@solana/web3.js";
 import bs58 from "bs58";
 import { db } from "./db";
+import { onceMore } from "./db-errors";
 import { rpc } from "./rpc";
 import { cached } from "@/lib/market/cache";
 import { decodeMetadata, metadataPda } from "@/lib/solana/metaplex";
@@ -75,7 +76,9 @@ function curveData(c: CurveState) {
 }
 
 /** Upserts the row for a decoded curve account. A project is linked only if its owner's token mint matches. */
-export async function upsertCurve(network: NetworkId, c: CurveState) {
+export const upsertCurve = (network: NetworkId, c: CurveState) => onceMore(() => writeCurve(network, c)); // two visitors may be the first together
+
+async function writeCurve(network: NetworkId, c: CurveState) {
   const address = c.address.toBase58();
   const mint = c.mint.toBase58();
   const prev = await db.bondingCurve.findUnique({ where: { address_network: { address, network } }, select: { id: true, phase: true } });
@@ -103,7 +106,7 @@ export async function upsertLock(network: NetworkId, l: TokenLockState) {
     tranches: l.tranches.length ? l.tranches.map((t) => ({ ts: t.ts, amount: s(t.amount) })) : undefined, indexedAt: new Date(),
   };
   const address = l.address.toBase58();
-  return db.tokenLockRecord.upsert({ where: { address_network: { address, network } }, create: { address, network, ...data }, update: data });
+  return onceMore(() => db.tokenLockRecord.upsert({ where: { address_network: { address, network } }, create: { address, network, ...data }, update: data }));
 }
 
 export async function refreshCurve(network: NetworkId, address: string) {
@@ -130,7 +133,7 @@ export async function ingestSignature(network: NetworkId, signature: string, opt
       let row = await db.bondingCurve.findUnique({ where: { address_network: { address: e.curve, network } }, select: { id: true } });
       if (!row) row = await refreshCurve(network, e.curve);
       if (!row) continue;
-      await db.curveTrade.upsert({
+      await onceMore(() => db.curveTrade.upsert({
         where: { signature_eventIndex: { signature, eventIndex: i } },
         update: {},
         create: {
@@ -138,7 +141,7 @@ export async function ingestSignature(network: NetworkId, signature: string, opt
           solAmount: s(e.solAmount), tokenAmount: s(e.tokenAmount), platformFee: s(e.platformFee), creatorFee: s(e.creatorFee),
           vs: s(e.vs), vt: s(e.vt), realSol: s(e.realSol), realToken: s(e.realToken), ts: date(e.ts),
         },
-      });
+      }));
       curves.add(e.curve);
     } else if (e.kind === "CurveMigrated") {
       const row = await refreshCurve(network, e.curve);

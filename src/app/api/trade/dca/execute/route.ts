@@ -6,6 +6,7 @@ import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { upstream } from "@/lib/server/upstream";
 import { getSession } from "@/lib/server/session";
 import { db } from "@/lib/server/db";
+import { onceMore } from "@/lib/server/db-errors";
 import { audit } from "@/lib/server/audit";
 import { publicEnv } from "@/lib/env";
 import { recurringExecute } from "@/lib/trade/jupiter";
@@ -31,10 +32,10 @@ export const POST = route(async (req) => {
   if (ctx && r.signature) {
     const owns = await db.wallet.findFirst({ where: { userId: ctx.user.id, address: payer } });
     if (owns) {
-      await db.transaction.upsert({
+      await onceMore(() => db.transaction.upsert({
         where: { signature_network: { signature: r.signature, network: "mainnet" } }, update: {},
         create: { userId: ctx.user.id, network: "mainnet", signature: r.signature, kind: "dca_order", status: r.status === "Success" ? "CONFIRMED" : "FAILED", wallet: payer!, error: r.status === "Success" ? null : r.error ?? "Failed", meta: { action: b.kind, order: b.order ?? null } },
-      });
+      }));
       await audit({ action: `trade.dca_${b.kind}`, category: "tx", actorId: ctx.user.id, meta: { signature: r.signature, status: r.status } });
     }
   }

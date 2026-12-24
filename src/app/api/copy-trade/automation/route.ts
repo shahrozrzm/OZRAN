@@ -9,6 +9,7 @@ import { z } from "zod";
 import { PublicKey } from "@solana/web3.js";
 import { ok, parseJson, parseQuery, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { onceMore } from "@/lib/server/db-errors";
 import { requireActiveUser, requireUser } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { zAddress, zNetwork } from "@/lib/server/validators";
@@ -78,10 +79,10 @@ async function enableVault(userId: string, b: { network: "devnet" | "mainnet"; o
     dailyCapLamports: check.dailyCapLamports, maxTradeLamports: check.maxBuyLamports, maxImpactBps: b.maxImpactBps,
     enabled: true, enabledAt: new Date(), verifiedAt: new Date(), expiresAt: new Date(until), lastError: null,
   };
-  const automation = await db.copyAutomation.upsert({
+  const automation = await onceMore(() => db.copyAutomation.upsert({
     where: { userId_network_kind: { userId, network: b.network, kind: "VAULT" } },
     update: data, create: { userId, network: b.network, kind: "VAULT", ...data },
-  });
+  }));
   await audit({ action: "copy.automation.enabled", category: "tx", actorId: userId, targetType: "CopyAutomation", targetId: automation.id, meta: { kind: "vault", network: b.network, vault: vaultAddr, dailyCap: check.dailyCapLamports.toString(), maxBuy: check.maxBuyLamports.toString(), sells: check.allowSells, days: b.days } });
   return automation;
 }
@@ -120,10 +121,10 @@ export const POST = route(async (req) => {
     executor: status.executor, dailyCapLamports: check.dailyCapLamports, maxTradeLamports: b.maxTradeLamports, maxImpactBps: b.maxImpactBps,
     enabled: true, enabledAt: new Date(), verifiedAt: new Date(), expiresAt: expiryFrom(Date.now(), b.days), lastError: null,
   };
-  const automation = await db.copyAutomation.upsert({
+  const automation = await onceMore(() => db.copyAutomation.upsert({
     where: { userId_network_kind: { userId: user.id, network: b.network, kind: "SWIG" } },
     update: data, create: { userId: user.id, network: b.network, kind: "SWIG", ...data },
-  });
+  }));
   await audit({ action: "copy.automation.enabled", category: "tx", actorId: user.id, targetType: "CopyAutomation", targetId: automation.id, meta: { network: b.network, swig: b.swigAddress, dailyCap: check.dailyCapLamports.toString(), maxTrade: b.maxTradeLamports.toString(), days: b.days } });
   return ok(serialize({ automation }), { status: 201 });
 });

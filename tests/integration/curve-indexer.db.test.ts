@@ -92,6 +92,13 @@ describe.skipIf(!url)("curve indexer and migration cranker (real database)", asy
     expect(await row()).toBeNull();
   });
 
+  it("the first visitors of a new curve may come together (BUG-033)", async () => {
+    const { refreshCurve } = await import("@/lib/server/curves");
+    const rows = await Promise.all(Array.from({ length: 6 }, () => refreshCurve("devnet", curveAddr)));
+    expect(new Set(rows.map((r) => r?.id)).size).toBe(1);
+    await cleanup();
+  });
+
   it("records a real trade once, creating the curve row from the chain", async () => {
     chain.txs.set(sig("trade"), { err: null, logs: ours(tradedB64) });
     await ingestSignature("devnet", sig("trade"));

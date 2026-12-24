@@ -2,6 +2,7 @@ import { ownTokenWhere } from "@/lib/server/token-ref";
 import { z } from "zod";
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { onceMore } from "@/lib/server/db-errors";
 import { requireActiveUser } from "@/lib/server/session";
 import { rpc } from "@/lib/server/rpc";
 import { audit } from "@/lib/server/audit";
@@ -51,12 +52,12 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   } else {
     ok_ = !tx.meta?.err && !!state && (action === "revoke_mint" ? state.mintAuthority === null : action === "revoke_freeze" ? state.freezeAuthority === null : !state.isMutable);
   }
-  await db.transaction.upsert({
+  await onceMore(() => db.transaction.upsert({
     where: { signature_network: { signature, network: token.network } },
     // Only reachable for a FAILED row of this user, token and action (checked above): record the new verdict.
     update: { status: ok_ ? "CONFIRMED" : "FAILED", error: ok_ ? null : "On-chain state does not reflect the action" },
     create: { userId: user.id, network: token.network, signature, kind: action === "make_immutable" ? "metadata_update" : action === "mint_more" ? "token_mint" : "authority_update", status: ok_ ? "CONFIRMED" : "FAILED", wallet: owned[0].address, feeLamports: BigInt(tx.meta?.fee ?? 0), meta: { mint: token.mint, action, ...(body.action === "mint_more" ? { amount: body.amount } : {}) }, error: ok_ ? null : "On-chain state does not reflect the action" },
-  });
+  }));
   await audit({ action: `token.${action}`, category: "tx", actorId: user.id, targetType: "Token", targetId: token.id, meta: { signature, verified: !!ok_, ...(body.action === "mint_more" ? { amount: body.amount } : {}) } });
   if (!ok_) throw Errors.badRequest("The transaction did not change the on-chain state as expected");
   return ok({ verified: true, state });
