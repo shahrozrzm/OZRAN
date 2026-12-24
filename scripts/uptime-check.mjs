@@ -73,7 +73,7 @@ export async function sendTelegram(text, token = process.env.TELEGRAM_BOT_TOKEN,
       body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
     });
     return r.ok ? "sent" : `refused (HTTP ${r.status})`;
-  } catch { return "failed"; }
+  } catch (e) { return `failed (${e.name}/${e.cause?.code ?? e.cause?.name ?? "-"})`; }
 }
 
 if (import.meta.url === `file://${process.argv[1]}` && process.env.TEST_MESSAGE === "true") {
