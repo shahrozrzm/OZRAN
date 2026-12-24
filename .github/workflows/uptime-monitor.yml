@@ -46,6 +46,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Test branch only
-          echo "== failure"; SITE_URL=http://127.0.0.1:9/TEST-ONLY-NOT-A-REAL-OUTAGE LAST_CONCLUSION=success node scripts/uptime-check.mjs && exit 1 || echo "exit 1 as expected"
-          echo "== recovery"; LAST_CONCLUSION=failure node scripts/uptime-check.mjs
-          echo "== recovery message lost"; TELEGRAM_BOT_TOKEN=1:wrong LAST_CONCLUSION=failure node scripts/uptime-check.mjs && exit 1 || echo "exit 1 as expected"
+          node scripts/tg-where.mjs
