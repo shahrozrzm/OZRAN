@@ -6,16 +6,18 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | ID | Severity | Area | Title | Status |
 |---|---|---|---|---|
 | BUG-001 | Critical | Server RPC | Every server-side Solana RPC call fails on Cloudflare Workers | **FIXED (deployed)** — owner-approved deploy of 1f0e296, 2026-12-16 ~22:30 UTC |
-| BUG-002 | P1 | Hosting | Requests fail with Cloudflare error 1102 (CPU limit) | Code fixes deployed; **the Free plan's limit remains**. Numbers: [RELEASE_CANDIDATE_REPORT.md](RELEASE_CANDIDATE_REPORT.md) section 2 |
+| BUG-002 | P1 | Hosting | Requests fail with Cloudflare error 1102 (CPU limit) | Code fixes deployed; **the Free plan's limit remains**. 0 stopped requests in the 10 h to 2026-12-24 09:21 UTC, at very low traffic ([FINAL_RELEASE_VERIFICATION.md](FINAL_RELEASE_VERIFICATION.md) section 5) |
 | BUG-003 | Low (test) | E2E | Wallet-picker test hard-coded `localhost` in the MetaMask link | FIXED on branch (test only) |
 | BUG-004 | Low (test) | E2E | Motion test failed in WebKit dev mode (Strict Mode left sections hidden) | FIXED and deployed (facfec4) |
 | BUG-005 to BUG-021 | - | - | Found in the audit of 2026-12-17 and after | `BUG_REGISTER.md` on the branch `claude/stability-validation`. Still open: BUG-019 (market data limit), BUG-020 (late GitHub schedules) |
-| BUG-022 | P0 | Database | Production database out of its monthly allowance, 12-22 to 12-23 | Recovered and fix deployed 2026-12-23; compute hours not measured ([DATABASE_SLEEP.md](DATABASE_SLEEP.md)) |
+| BUG-022 | P0, now P1 | Database | Production database out of its monthly allowance, 12-22 to 12-23 | Recovered and fix deployed 2026-12-23; size limited to 0.25 CU 2026-12-24; **compute hours not known** ([DATABASE_SLEEP.md](DATABASE_SLEEP.md)) |
 | BUG-023 | P1 | Interface | One late file that cannot be downloaded replaced the whole site with an error page | **FIXED (deployed)** cfd40fb, 2026-12-23 |
 | BUG-024 | P3 | Languages | An `/en/...` link opens in the visitor's earlier language while the service worker (`public/sw.js`) is active | **FIXED (deployed)** f81eb8e, 2026-12-24. Reproduced on the live site 2026-12-23; regression test in `tests/e2e/pwa.spec.ts` |
-| BUG-025 | P1 | Sign-in | Phantom on a real iPhone connects, then answers the sign-in signature with -32603 | **FIXED (deployed)** f81eb8e, 2026-12-24; confirmed on the owner's iPhone |
+| BUG-025 | P1 | Sign-in | Phantom on a real iPhone connects, then answers the sign-in signature with -32603 | **FIXED (deployed)** f81eb8e, 2026-12-24; one successful sign-in on the owner's iPhone. Android not tested |
 | BUG-026 | P2 | Interface | After a page's files fail to download once, "Try again" never recovers | FIXED on `claude/next-release`, not deployed |
 | BUG-027 | P3 | Hosting | Safari sends about 10 security reports per page, half of all requests of an iPhone visit | FIXED on `claude/next-release`, not deployed |
+| BUG-028 | P2 | Monitoring | A Telegram alert is lost when its single attempt meets a network error | FIXED on `claude/next-release`; the live monitor still has it |
+| BUG-029 | P2 | Pages | After a deploy, a returning Chrome visitor can get a page of the release before, without its files | FIXED on `claude/next-release`; the live site still has it |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -131,3 +133,30 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
   report-only one never blocked anything.
 - **Limit:** a problem that exists only in Safari would no longer be reported by this policy.
 - **Tests:** `tests/unit/report-only-header.test.ts`. To confirm after a deploy: an iPhone visit without these requests.
+
+## BUG-028 — a lost alert message
+- **Found:** 2026-12-24 09:15 UTC, in a real test of the failure message: "Telegram: failed", while the next message arrived
+  ([run 51553291653](https://github.com/shahrozrzm/OZRAN/actions/runs/51553291653)).
+- **Cause:** one network error, kind unknown (12 of 12 later attempts connected). The defect is ours: a single attempt, and a
+  green run when a recovery message is lost.
+- **Fix:** three attempts for network errors and busy servers. A message that is still not delivered fails the run, so the next
+  run tells the owner again. The error's name and code are shown, never its text (the address holds the token).
+- **Tests:** two in `tests/unit/uptime-check.test.ts` fail on the live version. Real failure and recovery messages were sent with
+  the fix ([run 51554392095](https://github.com/shahrozrzm/OZRAN/actions/runs/51554392095)).
+
+## BUG-019 — update 2026-12-24
+One real visitor met five 502 answers in three minutes on the live release (market list twice, chart once, trades twice; all
+after our own second try). Severity raised from P4 to P2. The cause is still the free services' request limits.
+
+## BUG-029 — a page of an earlier release after a deploy
+- **Found:** 2026-12-24 in the live logs: at 08:49 and 09:19 UTC a desktop Chrome asked for 16 and then 20 script, style and font
+  files that the live release does not have (404). The live pages themselves name only files that exist (30 of 30 checked).
+- **Cause, reproduced in Chromium:** pages were sent with `stale-while-revalidate` for 30 days, which OpenNext adds. The site's
+  service worker fetches pages with `fetch()`, and Chrome then answers from its own copy and asks the server only afterwards.
+  Without the service worker it does not happen.
+- **Effect:** the first page after a deploy can stay without style and buttons. Loading it again helps.
+- **Fix:** pages are sent with `max-age=0, must-revalidate`. The browser always asks the server first.
+- **Tests:** `tests/unit/page-cache.test.ts`; the headers of the built Worker, run locally; the same Chromium test with the new
+  header shows the new page at once.
+- **Limit:** copies made by the live release keep the old rule. The deploy that brings the fix can still show the fault once to
+  people who visited before.

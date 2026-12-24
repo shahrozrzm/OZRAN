@@ -2,11 +2,11 @@
 
 The official page of $OZRN. Route: `/ozran` (the old `/ozrn` redirects permanently), in all seven languages.
 
-| State | Answer (2026-12-23) |
+| State | Answer (2026-12-24) |
 |---|---|
-| Implemented | Yes, on `claude/master-overhaul` |
+| Implemented | Yes |
 | Tested | Yes: unit, database, e2e and accessibility tests, listed below |
-| Deployed | Yes, on 2026-12-23, in pre-launch mode |
+| Deployed | LIVE since 2026-12-23, in pre-launch mode. MAINNET DISABLED |
 | Independently verified | **No.** Nobody outside this project has checked it |
 
 $OZRN has no Mainnet token. The page is in its pre-launch mode: it shows no price, volume, holders or address, and Buy and
@@ -93,7 +93,7 @@ An admin cannot edit the mint, the checks, tokenomics, the official accounts, or
 
 | Part | Status |
 |---|---|
-| Wallet | Works on the page: connect, disconnect and account switch use the site's wallet layer. Tested with a simulated Phantom, **not with a real Phantom on a real phone** |
+| Wallet | Works on the page: connect, disconnect and account switch use the site's wallet layer. Tested with a simulated Phantom. A real Phantom on an iPhone signed in to the site on 2026-12-24; on this page itself it is NOT TESTED |
 | Chart | Before launch: a notice. After launch: the token page's chart, line or candles |
 | Buy and Sell | **Locked** |
 | Sharing | Title, description, canonical address, languages, picture and JSON-LD; no price in any of them |
@@ -111,7 +111,7 @@ An admin cannot edit the mint, the checks, tokenomics, the official accounts, or
 | 7 | No invented statistics | Pass: e2e, no figure and no market request before launch |
 | 8 | No unverified address shown as official | Pass: e2e |
 | 9 | Buy and Sell locked | Pass: e2e, and unit tests for each check |
-| 10 | Wallet | Pass with a simulated wallet; real device open |
+| 10 | Wallet | Pass with a simulated wallet; a real iPhone signed in to the site, not on this page |
 | 11 | Chart | Pass for the shared chart (`chart.spec.ts`); $OZRN itself has no data |
 | 12 | Phone and desktop | Pass: e2e, no sideways scroll |
 | 13 | Error and loading states | Pass: unit test with every provider down |

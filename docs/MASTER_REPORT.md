@@ -2,7 +2,9 @@
 
 Date: 2026-12-23. Branch: `claude/master-overhaul`, compared with production `03a8fbf`.
 
-**Deployed on 2026-12-23** (`50440c6`, then `cfd40fb`); see section 15 and `RELEASE_CANDIDATE_REPORT.md`. "Tested" means automated tests on a local production build with a local database.
+**Deployed on 2026-12-23** (`50440c6`, then `cfd40fb`). LIVE today: `f81eb8e`, since 2026-12-24 04:57 UTC. This report
+describes 2026-12-23. The current state is in `FINAL_RELEASE_VERIFICATION.md`; the release decisions are in `PRODUCTION_READINESS.md`.
+ "Tested" means automated tests on a local production build with a local database.
 "Independently verified" is claimed nowhere: no outside party has checked this work.
 
 Companion documents: `MASTER_STATUS.md` (current state and next actions), `OZRAN_TOKEN_HUB.md`, `ROUTE_VERIFICATION.md`,
@@ -43,8 +45,8 @@ Readiness: **Devnet** = usable on the test network. Everything marked Devnet nee
 | Jupiter | Works; the free tier sometimes refuses | FIX | Token picker shows the provider's error | Rate limit is external | Ready, waits for Mainnet |
 | Trading Vault | Program and executor tested on Devnet | KEEP | - | No audit | Devnet, inactive |
 | Copy trading | Works | FIX | Stop reasons are translated; its jobs no longer keep the database awake | Signals can take up to 30 min after the monthly limit | Devnet |
-| Wallets and Phantom | Works | KEEP | - | Not checked on a real phone | Ready |
-| Sign-in | Works | FIX | Fits small phones in Russian, French and Spanish; logo visible on phones | Needs the database | Database restored 2026-12-23; a live sign-in has not been tried since |
+| Wallets and Phantom | Works | KEEP | - | iPhone with Phantom confirmed 2026-12-24; Android and Solflare not | Ready |
+| Sign-in | Works | FIX | Fits small phones in Russian, French and Spanish; logo visible on phones | Needs the database | LIVE; a real sign-in worked on 2026-12-24 |
 | Dashboard | Works | REFACTOR | Project card, announcements, market settings | - | Ready |
 | Analytics | Works | KEEP | Display currency | - | Ready |
 | Trust Score | Works | KEEP | - | A description, not advice | Ready |
@@ -410,4 +412,5 @@ Cloudflare's log: 77 of 483 invocations of this version were stopped up to 21:47
   section), and deployed at 23:07 UTC as `cfd40fb`
   ([run 51458730390](https://github.com/shahrozrzm/OZRAN/actions/runs/51458730390)). Results: `RELEASE_CANDIDATE_REPORT.md`.
 
-**Not checked:** a sign-in with a real wallet on the live site; the real compute hours of the new database.
+**Not checked then:** a sign-in with a real wallet (done 2026-12-24, iPhone); the real compute hours of the new database (still
+not known).

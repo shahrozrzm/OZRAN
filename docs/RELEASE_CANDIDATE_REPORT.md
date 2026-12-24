@@ -3,7 +3,8 @@
 Measured on 2026-12-23, 23:00 to 23:20 UTC. Release: commit `cfd40fb`, live since 23:07 UTC. Solana Devnet only; Mainnet is off.
 
 **Update, 2026-12-24:** the live release is now `f81eb8e`, since 04:57 UTC (BUG-024 and BUG-025, approved by the owner).
-The measurements below are from `cfd40fb` unless a line says otherwise.
+The measurements below are from `cfd40fb` unless a line says otherwise. **Newer: `FINAL_RELEASE_VERIFICATION.md` and
+`PRODUCTION_READINESS.md`.**
 
 It covers six topics only: the live version, error 1102, the database, phone testing, security, and documents that disagree
 with reality. Where an older document says something else about these topics, this one is current.
@@ -66,7 +67,7 @@ Sources: runs [51460396575](https://github.com/shahrozrzm/OZRAN/actions/runs/514
 | Works | Yes, in the new Neon project since 2026-12-23 about 21:18 UTC | Status page |
 | Migrations | All applied, including the three from 2026-12-23 | [run 51460253336](https://github.com/shahrozrzm/OZRAN/actions/runs/51460253336) |
 | Last backup | 68 tables and 753 rows, restored and equal to the source | [run 51443428998](https://github.com/shahrozrzm/OZRAN/actions/runs/51443428998) |
-| Nightly backup on the new database | **Not seen yet.** The last scheduled run failed at 08:46 UTC, during the outage. [Issue 1](https://github.com/shahrozrzm/OZRAN/issues/1) is still open | Next one is due 02:17 UTC and usually starts hours late |
+| Nightly backup on the new database | **Succeeded 2026-12-24 08:50 UTC** ([run 51549284651](https://github.com/shahrozrzm/OZRAN/actions/runs/51549284651)). The run before it failed on 12-23 at 08:46 UTC, during the outage. [Issue 1](https://github.com/shahrozrzm/OZRAN/issues/1) is still open and can be closed | It usually starts hours after 02:17 UTC |
 | Fix that lets the database sleep | Live. Most minute jobs now end almost at once. **The compute hours are not measured** | Only the Neon console shows them |
 | Data from 12-21 08:51 to 12-22 about 02:45 UTC | Only in the old Neon project. **Do not delete it** | `DATABASE_SLEEP.md` section 5 |
 
@@ -103,7 +104,7 @@ these. The steps are V1 to V5, V10 and V13 in `MANUAL_VERIFICATION.md`.
 
 | Item | Needed before |
 |---|---|
-| **No alert channel is set.** Telegram, e-mail and administrator addresses are all empty in the deploy. Only GitHub's own messages remain, and its monitor runs a few times a day instead of every 15 minutes | Public launch |
+| Alerts. **Update 12-24:** the GitHub monitor sends Telegram messages (weakness: BUG-028); the site itself after the next deploy. On 12-23: Telegram and the administrator e-mail addresses were empty in the deploy. Only GitHub's own messages remain, and its monitor runs a few times a day instead of every 15 minutes | Public launch |
 | Authenticator app for administrators: built and live, no proof that it is switched on | Test group |
 | The production branch is not protected on GitHub: any push to it deploys | Public launch |
 | No Cloudflare rate rules (M-6) | Public launch |
@@ -138,15 +139,15 @@ Still open:
 | # | Task | Who | Effort |
 |---|---|---|---|
 | 1 | ~~Sign in on the live site from a real phone with a real wallet~~ Done 2026-12-24 (iPhone, Phantom) | Owner | Done |
-| 2 | Limit Neon to 0.25 CU; read the compute hours after 24 hours | Owner | Minutes |
+| 2 | ~~Limit Neon to 0.25 CU~~ Done 2026-12-24; read the compute hours after 24 hours | Owner | Minutes |
 | 3 | Switch on the authenticator app and store the recovery codes | Owner | Minutes |
-| 4 | See the first nightly backup succeed | Automatic, checked daily | 1 night |
+| 4 | ~~See the first nightly backup succeed~~ Done 2026-12-24 08:50 UTC | Automatic | Done |
 | 5 | 7 days without a deploy or a fault, until 2026-12-31 04:57 UTC | Automatic, checked daily | 7 days |
 
 **Before a public launch**
 
 1. Decide on the hosting plan (error 1102) and the database plan.
-2. Set one alert channel. Telegram is free.
+2. Alerts: deploy the site with the Telegram secrets and the corrected monitor.
 3. Solve the market data limit, with a Jupiter key that allows more requests or another source.
 4. Protect the production branch and add Cloudflare rate rules.
 5. Own domain, legal review, native-speaker review of the languages, final tokenomics and a launch date.

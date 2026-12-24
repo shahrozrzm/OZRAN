@@ -4,6 +4,8 @@ The reports in the last group describe the project on their date. Where they dif
 
 ## Start here
 
+- [Final stability and release verification](FINAL_RELEASE_VERIFICATION.md)
+- [Release gate](PRODUCTION_READINESS.md)
 - [Release candidate report](RELEASE_CANDIDATE_REPORT.md)
 - [Master overhaul: project status](MASTER_STATUS.md)
 - [Master overhaul: final engineering report](MASTER_REPORT.md)

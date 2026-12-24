@@ -1,0 +1,138 @@
+# Final stability and release verification
+
+Measured on 2026-12-24, 09:11 to 09:36 UTC. Nothing was deployed and no production setting, key or data was changed.
+The three release decisions are in [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+
+**Labels:** LIVE = in the running release. TESTED = checked by us, with the evidence named. NOT TESTED = no evidence.
+IN DEVELOPMENT = on a branch, not live. BLOCKED = waits for a decision or a third party. MAINNET DISABLED = switched off.
+Nobody outside the project has verified anything.
+
+## 1. Version
+
+| | |
+|---|---|
+| Live build | `f81eb8ec4dff`, Cloudflare version `3c20c8d3`, since 2026-12-24 04:57 UTC |
+| Newest commit on the live branch `claude/ozran-build` | `6d15297`. It changes only the uptime monitor that runs on GitHub; no deploy started |
+| Next release, not live | `claude/next-release` |
+| Mainnet | MAINNET DISABLED (`/api/health`, deploy log) |
+| 7-day observation | Running, not reset. Earliest finish **2026-12-31 04:57 UTC** |
+
+## 2. Deployed and not deployed
+
+| Change | Commit | State |
+|---|---|---|
+| Phantom sign-in on iPhone (BUG-025), English links behind the service worker (BUG-024) | `22f6c85` | LIVE, TESTED on the owner's iPhone |
+| Order of the error code in Persian and Arabic; WebKit test | `9f00fcb`, `f81eb8e` | LIVE, TESTED |
+| Telegram messages from the uptime monitor | `6d15297` | LIVE on GitHub. One weakness found: BUG-028 |
+| Telegram secrets for the site's own alerts | - | Set in GitHub after the last deploy. The live site does not have them until the next deploy |
+| Recovery when a page's files fail to download (BUG-026) | `f5cba95` | IN DEVELOPMENT, TESTED in three browsers |
+| Report-only security header for Chromium only (BUG-027) | `f5cba95` | IN DEVELOPMENT, TESTED locally. Its effect on a real iPhone is NOT TESTED |
+| Pages of an earlier release are no longer shown after a deploy (BUG-029) | on the branch | IN DEVELOPMENT, TESTED locally |
+| Alert message is tried again (BUG-028) | `9a213e6` | IN DEVELOPMENT, TESTED with real messages |
+
+## 3. Telegram
+
+| Question | Result | Evidence |
+|---|---|---|
+| Secrets set | Yes, both; their values were not seen | Masked in the logs |
+| Test message | Telegram accepted it. **The owner has not yet confirmed seeing it**, so alerts are not called operational | [run 51551246042](https://github.com/shahrozrzm/OZRAN/actions/runs/51551246042) |
+| Failure message, live version | **1 of 2 was lost.** The connection failed once and the script does not try again | [run 51553291653](https://github.com/shahrozrzm/OZRAN/actions/runs/51553291653), [run 51553865388](https://github.com/shahrozrzm/OZRAN/actions/runs/51553865388) |
+| Failure message, corrected version | Sent (one run) | [run 51554392095](https://github.com/shahrozrzm/OZRAN/actions/runs/51554392095) |
+| Recovery message | Sent in both runs that tried it | The first and last run above |
+| No message while all is well | Correct | First run above |
+| Token in logs | Not shown. The script never prints an error's text, because the address holds the token | The logs; unit tests |
+| Failures that go unnoticed | Live: a lost message leaves only a failed GitHub run, and a lost recovery message leaves nothing. Corrected: three attempts, then the run fails | `scripts/uptime-check.mjs` |
+
+The failures were simulated from the temporary branch `claude/telegram-alert-test` (never merge it; it can be deleted), with an address where nothing answers; the site was
+not touched. The cause of the lost message is a network error of unknown kind: 12 of 12 later attempts connected.
+
+**Limits that remain**
+
+- GitHub starts the monitor 3 to 4 times a day, not every 15 minutes (BUG-020). A message can be hours late.
+- A failed nightly backup opens a GitHub issue. It sends no Telegram message.
+- If GitHub stops the schedule itself, nobody is told.
+
+## 4. Phantom and phones (BUG-025)
+
+| Check | Result |
+|---|---|
+| iPhone Safari: connect, switch to the app and back | TESTED on a real iPhone, 05:52:01 UTC |
+| Message signature | TESTED: 05:52:08 Phantom answered without an error code; 05:52:10 the server accepted it (200) |
+| The same steps on the release before | Failed twice with -32603 (03:35 and 03:36 UTC). This supports the fix |
+| Session after sign-in | TESTED for the next pages of the same visit. **NOT TESTED** after closing Safari or restarting the phone |
+| Refusal in Phantom, expired link, second way in, "open inside Phantom" | TESTED only with a simulated Phantom |
+| Desktop | One real desktop Chrome signed in on this release at 09:10 UTC (signature accepted). The log does not say which wallet it was. Phantom on desktop is TESTED only with a simulated wallet |
+| Android, Solflare, hardware wallets | NOT TESTED |
+
+**Status: fixed for one iPhone and one successful sign-in.** That is good evidence for the cause, not proof for every phone.
+The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phantom, step by step".
+
+## 5. Infrastructure
+
+| Topic | Measured | Meaning |
+|---|---|---|
+| Error 1102 (BUG-002), last 10 h | 523 browser requests, 70 from tools, 960 scheduled jobs: **0 stopped** ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51554468841)) | Good at very low traffic: 3 visitors |
+| Error 1102, last 24 h | Browsers 0 of 1,181; our own tools 77 of 820, all from one two-browser check on an earlier release; jobs 43 of 2,304, on earlier releases ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51552784875)) | **Not solved.** The Free plan's limit is unchanged |
+| Worker CPU | In a live sample of 51 events: middle value 16 ms, highest 361 ms; 33 were above the plan's 10 ms and none was stopped ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51554704187)) | The site depends on Cloudflare's tolerance for short peaks |
+| Database (BUG-022) | Works since 2026-12-23 about 21:18 UTC. Compute size 0.25 CU (owner's console). The site uses that same project (host checked) | **Hours used: not known.** Only the Neon console shows them |
+| Connection | 0 server errors on any API route other than market data between 00:43 and 09:25 UTC; the readiness check answered in 33 ms | Good; a short period |
+| Migrations | 30 in the code. The newest five checked in production: all applied | TESTED, read only |
+| Backup | First scheduled run on the new database: 68 tables, 750 rows, restored in a scratch database and equal to the source ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51549284651)) | TESTED |
+| Market data (BUG-019) | Since 04:41 UTC, 5 of 47 market requests answered 502, all from browsers between 09:21 and 09:23 UTC: list 2 of 30, chart 1 of 3, trades 2 of 2 ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51555439201)) | **Worse than recorded before.** The free market data services refuse quick repeated requests. BLOCKED: needs a bigger allowance or another source |
+
+## 6. Security
+
+| Topic | Result |
+|---|---|
+| Administrator routes | All routes in the code check the permission. Live, 16 without a sign-in: 15 answered 401, one that does not accept reads 405 |
+| Request from a foreign site | Refused (403), live |
+| Protective headers | Present, live |
+| **Administrator access of the owner** | **Not proven.** `/app/admin` was opened from one desktop browser on 12-24 at 08:53, 09:09, 09:10 and 09:19 UTC, and the server received no administrator request. A signed-in administrator's browser always sends one. The likely cause is a wallet other than the one in `ADMIN_WALLETS`; that is a conclusion, not proof |
+| Authenticator app | LIVE, TESTED automatically. **Not switched on, as far as the logs show** |
+| Protection of the live branch | **None.** Any push to it deploys, unless the commit says `[skip ci]` |
+| Rate limits | In the code for sign-in, uploads, RPC, market data and other costly routes. Many routes for a signed-in user's own data have no limit of their own, and there are no Cloudflare rules (M-6). No load test was run on the live site |
+| Secrets | Scan of the tracked files passed; no key files are tracked ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51553299979)) |
+| Packages | 0 critical, 0 high, 5 moderate. Rust advisories: none that is not reviewed |
+| Upgrade authority | Both Devnet programs: one single key (read from the chain). Neither program exists on Mainnet |
+| External audit | None. The package for an auditor is ready ([AUDIT_PACKAGE.md](AUDIT_PACKAGE.md)). BLOCKED |
+
+## 7. Tests run on 2026-12-24
+
+| Test | Result | Code |
+|---|---|---|
+| Unit and database tests | 875 passed, 1 skipped, 0 failed | Next release with every fix above |
+| Page cache rule (BUG-029) | 63 of 63 service worker and phone layout tests passed; page headers correct | The real Cloudflare Worker build, run locally |
+| Chromium, 367 browser tests | 367 passed | Next release before BUG-028 and BUG-029, production build |
+| Firefox | 324 passed, 6 skipped | `0056471` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51530771119)); since then only the monitor, documents and the Worker's page header (BUG-029) changed |
+| WebKit | 355 passed, 12 skipped | The same run |
+| The live commit | Firefox 322 passed, WebKit 353 passed, Chromium 365 passed | `f81eb8e` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51512186929)) |
+| Types, lint, 4,956 texts in 7 languages | Clean | Next release |
+
+- One full unit run failed first: 84 tests, because the test computer's own database was off. With it on, all passed.
+- An earlier WebKit run failed one new test. The test expected one of two correct error pages; it was corrected.
+- One WebKit test (the number on the notification bell) passed only on its second try in that earlier run. Cause not known.
+- The Rust program tests were not run again: the programs have not changed since 2026-12-16.
+
+## 8. Open problems
+
+| ID | Severity | Problem | State |
+|---|---|---|---|
+| BUG-002 | P1 for a public launch | Hosting limit, error 1102 | Free plan with a daily check. BLOCKED: owner's decision |
+| BUG-022 | P1 until measured | The free database allowance can run out again | Fix LIVE; the hours used are not known |
+| BUG-019 | P2 | Market data refused at times | BLOCKED: provider's limit |
+| BUG-028 | P2 | An alert message can be lost | IN DEVELOPMENT |
+| BUG-029 | P2 | After a deploy, the first page a returning Chrome visitor opens can come from the release before and stay without style and buttons; loading it again helps | Found today in the live logs. IN DEVELOPMENT |
+| BUG-026 | P2 | "Try again" does not recover on a weak connection | IN DEVELOPMENT |
+| BUG-020 | P3 | GitHub starts scheduled jobs late | External |
+| BUG-027 | P3 | Safari sends many security reports | IN DEVELOPMENT |
+| H-2, H-3, H-4 | Mainnet blockers | One hot administrator wallet; one upgrade key; no audit | BLOCKED |
+
+No open P0. No P1 that calls for an emergency deploy during the 7 days.
+
+## 9. What only the owner can do
+
+1. Confirm that the Telegram messages arrived.
+2. Sign in with the administrator wallet, open Admin, and switch on the authenticator app.
+3. Read the number at Neon → project → Overview → Usage → Compute, today and again after 24 hours.
+4. Follow "Phantom, step by step" in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md).
+5. Decide on branch protection, the hosting plan and the market data source.

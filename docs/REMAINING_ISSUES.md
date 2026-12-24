@@ -1,4 +1,7 @@
-# Remaining issues — 2026-12-12
+# Remaining issues — 2026-12-12, corrected 2026-12-24
+
+The current state is in `FINAL_RELEASE_VERIFICATION.md`; the release decisions are in `PRODUCTION_READINESS.md`.
+Bugs are in `BUG_TRACKER.md`.
 
 Open after the QA task. Each item either needs the owner (a decision, an account or a payment), needs an external party, or is a low-priority improvement. Nothing here was hidden or disabled to make the project look healthy.
 
@@ -20,10 +23,11 @@ Open after the QA task. Each item either needs the owner (a decision, an account
 | M-5 / S-4 | Medium | CSP allows `'unsafe-inline'` scripts | Decide enforcement after the Trusted Types report period (`CSP_PLAN.md`) |
 | M-6 | Medium | No Cloudflare WAF rate-limit rules | Add rules for `/api/*` in the Cloudflare dashboard |
 | M-7 | Medium | **Restore rehearsed 2026-12-12: works** (`EVIDENCE.md`). But retention is **6 hours (Free plan)** — a problem noticed later cannot be undone in Neon | **Daily encrypted off-site copy added** (`db-backup.yml`, 30 days, restore-tested on every run). The secret is set and backups work since 2026-12-17 |
-| M-2 | Medium (partly done) | No email alerting for server errors | Needs a domain for Resend |
+| M-2 | Medium (partly done) | Alerts: the uptime monitor on GitHub sends Telegram messages since 2026-12-24 (weakness: BUG-028). The site's own alerts get the channel with the next deploy. No e-mail | Next deploy; a domain for e-mail |
+| — | Medium | The live branch is not protected on GitHub | Owner: branch rule |
 | L-4 | Low | No own domain (`*.workers.dev`) | Buy a domain |
 | L-3 | Low | S3 driver never run against a real bucket | Only if S3 is chosen |
-| — | — | Real phone wallets (Phantom/Solflare apps), hardware wallets, screen readers | Manual check on real devices (`MANUAL_VERIFICATION.md`) |
+| — | — | Real phone wallets: iPhone with Phantom works (2026-12-24). Open: Android, Solflare, hardware wallets, screen readers | Manual check on real devices (`MANUAL_VERIFICATION.md`) |
 | — | — | LP release after a real one-day lock on Devnet | Rust test covers it; a Devnet run needs a one-day wait |
 
 ## Low-priority improvements (no fund risk)

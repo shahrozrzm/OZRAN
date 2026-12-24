@@ -1,17 +1,18 @@
 # Master overhaul: project status
 
-Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when continuing the work, then `RELEASE_CANDIDATE_REPORT.md`.
+Updated 2026-12-24. Read this first when continuing the work, then `FINAL_RELEASE_VERIFICATION.md` and
+`PRODUCTION_READINESS.md`.
 
 ## State
 
 | | |
 |---|---|
-| Implemented | Yes, on the branch |
+| Implemented | Yes |
 | Tested | Yes, locally and in CI browsers; results in `MASTER_REPORT.md` section 7 |
-| Deployed | **Yes**, commit `cfd40fb` on 2026-12-23 at 23:07 UTC, approved by the owner. Mainnet off |
+| Deployed | **LIVE**: `f81eb8e` since 2026-12-24 04:57 UTC, approved by the owner. IN DEVELOPMENT: `claude/next-release` |
 | Independently verified | **No** |
 | Production database | Works since 2026-12-23 about 21:18 UTC, in a new Neon project (BUG-022, `DATABASE_SLEEP.md` section 5) |
-| Mainnet | Off |
+| Mainnet | MAINNET DISABLED |
 
 ## Completed
 
@@ -33,18 +34,20 @@ Updated 2026-12-23. Branch `claude/master-overhaul`. Read this first when contin
 
 ## Current task
 
-Watching the new release (`MASTER_REPORT.md` section 15). The 7-day count started on 2026-12-23 at 23:07 UTC.
+Watching the live release. The 7-day count started again on 2026-12-24 at 04:57 UTC; earliest finish 2026-12-31 04:57 UTC.
+No deploy before that, except an approved P0 or P1 fix.
 
 ## Next exact actions
 
-1. **Owner:** in the new Neon project, set the maximum compute size to 0.25 CU. Keep the old project: it holds the changes
-   made between the backup and the outage.
-2. **Owner:** sign in once on the live site with a real wallet and open `/ozran`; turn on the authenticator app (Admin →
-   Admin sign-in) and keep the recovery codes on paper.
+1. Done 2026-12-24: the new Neon project has 0.25 CU. **Owner:** keep the old project: it holds the changes made between the
+   backup and the outage.
+2. Done 2026-12-24: sign-in with a real wallet (iPhone, Phantom). **Owner:** sign in with the administrator wallet, turn on
+   the authenticator app (Admin → Admin sign-in) and keep the recovery codes on paper.
 3. **Owner:** after 24 hours, read the compute hours used in the new Neon project. This is the first real proof of the sleep fix.
 4. Daily check: error 1102 in real browsers on the new release. Its limit is 1 %.
-5. **Owner, optional:** create staging (`STAGING.md`).
-6. Then the items in the priority matrix (`MASTER_REPORT.md` section 9).
+5. **Owner:** confirm the Telegram test messages, and approve the corrected monitor (BUG-028).
+6. **Owner, optional:** create staging (`STAGING.md`).
+7. Then the items in the priority matrix (`MASTER_REPORT.md` section 9).
 
 ## Known issues
 

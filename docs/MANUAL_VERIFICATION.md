@@ -24,3 +24,28 @@ Fill in the "Real" column only with a date, the device and a link or screenshot.
 | V11 | Mainnet smoke tests M1–M7 (small amounts) | n/a | ⬜ | `docs/MAINNET_DEPLOYMENT.md` §0 and §6. **Owner's own wallet only** |
 | V12 | Admin panel on a phone | Yes: permission matrix 48/48 | ⬜ | Open `/fa/app/admin`; change nothing; check that pages load |
 | V13 | Right-to-left layout (fa, ar) on a phone | Partly: page crawl screenshots | ⬜ | Browse the main pages in Persian on a phone |
+
+## Phantom, step by step
+
+For BUG-025. Write down the phone model, system version, Phantom version, time and result of each step. No recovery phrase is
+ever needed; stop if anything asks for one.
+
+**iPhone, Safari**
+
+1. Safari → Settings → Clear history and website data (or a private tab). Open the site; do not sign in yet.
+2. Tap Connect → Phantom. Expected: the Phantom app opens and names the site.
+3. Approve. Expected: Safari comes back with "connected" and your short address.
+4. Tap the sign button. Expected: Phantom shows a readable text with the site's name, and no transaction or fee.
+5. Approve. Expected: back in Safari, signed in. ✅ Done once on 2026-12-24 05:52 UTC.
+6. Reload the page, then close Safari completely, wait a minute and open the site again. Expected: still signed in.
+7. Sign out. Repeat steps 2 to 4 and **refuse** the signature. Expected: a clear message, not signed in, and a way to try again.
+8. Repeat steps 2 and 3, wait more than 15 minutes, then sign. Expected: a message that the link expired, and a new start works.
+9. In Phantom's own browser, open the site and sign in. Expected: no switching between apps.
+10. If Phantom shows an error, note its code and try both offered buttons.
+
+**Desktop, Chrome with the Phantom extension**
+
+11. Connect and sign in; refuse once first. Expected: the same results as in steps 5 and 7.
+12. Change the account in Phantom. Expected: the site does not silently act for the old account.
+
+**Android, Chrome:** steps 1 to 9.
