@@ -105,7 +105,7 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 | Chromium, 367 browser tests | 367 passed | Next release before BUG-028 and BUG-029, production build |
 | Firefox | 324 passed, 6 skipped | `0056471` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51530771119)); since then only the monitor, documents and the Worker's page header (BUG-029) changed |
 | WebKit | 355 passed, 12 skipped | The same run |
-| The live commit | Firefox 322 passed, WebKit 353 passed, Chromium 365 passed | `f81eb8e` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51512186929)) |
+| The live commit | Firefox 322 passed, WebKit 353 passed. Chromium: 365 passed on our own computer at 04:15 UTC, before the last test-only change | `f81eb8e` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51512186929)) |
 | Types, lint, 4,956 texts in 7 languages | Clean | Next release |
 
 - One full unit run failed first: 84 tests, because the test computer's own database was off. With it on, all passed.
