@@ -1,17 +1,25 @@
 name: Uptime monitor
 
-# Read-only health check of production every 15 minutes (GET requests only, no secrets).
+# Read-only health check of production every 15 minutes (GET requests only).
 # A failed run means the site, the database, storage or RPC is down, or the live fee treasury differs from
-# PLATFORM_FEE_TREASURY. GitHub emails failed scheduled runs to the account that last changed this schedule; check
-# GitHub → Settings → Notifications → Actions ("Send notifications for failed workflows only").
+# PLATFORM_FEE_TREASURY. The owner is told on Telegram (secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID), once per failed
+# run and once when the site works again. This does not depend on the site or its database.
+# GitHub's own email (repository owner's account, if its Actions notifications are on) is easy to miss: the outage of
+# 2026-12-22 failed 8 runs here before it was fixed. GitHub starts far fewer runs than the schedule asks for (3 to 4 a day in December 2026).
 # Note: GitHub pauses scheduled workflows after 60 days without repository activity.
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      test_message:
+        description: "Only send a Telegram test message"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read # the result of the run before this one
 
 concurrency:
   group: uptime-monitor
@@ -32,4 +40,11 @@ jobs:
       - name: Check production
         env:
           PLATFORM_FEE_TREASURY: ${{ vars.PLATFORM_FEE_TREASURY }}
-        run: node scripts/uptime-check.mjs
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_MESSAGE: ${{ inputs.test_message || false }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST_CONCLUSION=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/uptime-monitor.yml/runs?status=completed&event=schedule&per_page=1" --jq '.workflow_runs[0].conclusion // ""' || true)
+          export LAST_CONCLUSION
+          node scripts/uptime-check.mjs

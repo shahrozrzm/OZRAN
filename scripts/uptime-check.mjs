@@ -1,6 +1,7 @@
 // Production health check for the scheduled "Uptime monitor" workflow. Read-only: it only sends GET requests.
 // Exits 1 (GitHub then emails the repository owner about the failed run) when the site or a critical dependency is down,
-// or when the live fee treasury differs from PLATFORM_FEE_TREASURY. Prints no secrets: it uses none.
+// or when the live fee treasury differs from PLATFORM_FEE_TREASURY. Tells the owner on Telegram when the two TELEGRAM_*
+// secrets are set. Prints no secrets.
 const BASE = (process.env.SITE_URL || "https://ozran.nova-eb45ca.workers.dev").replace(/\/$/, "");
 const TREASURY = process.env.PLATFORM_FEE_TREASURY || "";
 const MAINNET_RPC = "https://api.mainnet-beta.solana.com";
@@ -56,7 +57,30 @@ export async function runChecks() {
   return { problems, warnings, lines };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+/** The Telegram text for this run, or null when there is nothing to tell. `before` is the conclusion of the last run. */
+export function telegramText({ problems }, before, at = new Date()) {
+  const time = `at: ${at.toISOString().slice(0, 16)}Z\n${BASE}`;
+  if (problems.length) return `🔴 OZRAN: ${problems.length} problem(s)\n${problems.slice(0, 8).map((p) => `- ${p.slice(0, 200)}`).join("\n")}\n${time}`;
+  return before === "failure" ? `🟢 OZRAN works again\n${time}` : null;
+}
+
+/** Sends to the owner's chat. Never throws and never prints the reason: the address contains the bot's token. */
+export async function sendTelegram(text, token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID) {
+  if (!token || !chat) return "not set";
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(15_000),
+      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
+    });
+    return r.ok ? "sent" : `refused (HTTP ${r.status})`;
+  } catch { return "failed"; }
+}
+
+if (import.meta.url === `file://${process.argv[1]}` && process.env.TEST_MESSAGE === "true") {
+  const state = await sendTelegram("🔵 OZRAN: test message. Alerts reach this chat.");
+  console.log(`Telegram: ${state}`);
+  process.exit(state === "sent" ? 0 : 1);
+} else if (import.meta.url === `file://${process.argv[1]}`) {
   let result = await runChecks();
   if (result.problems.length) {
     console.log("Problems found; checking again in 60 s to rule out a blip:", result.problems);
@@ -66,5 +90,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const l of result.lines) console.log(l);
   for (const w of result.warnings) console.log(`::warning::${w}`);
   for (const p of result.problems) console.log(`::error::${p}`);
+  const text = telegramText(result, process.env.LAST_CONCLUSION);
+  if (text) console.log(`Telegram: ${await sendTelegram(text)}`);
   process.exit(result.problems.length ? 1 : 0);
 }
