@@ -37,7 +37,7 @@ Nobody outside the project has verified anything.
 | Question | Result | Evidence |
 |---|---|---|
 | Secrets set | Yes, both; their values were not seen | Masked in the logs |
-| Test message | Telegram accepted it, but **the owner says that no message arrived** (2026-12-24). The bot works and the saved chat is a private chat that exists; nobody wrote to the bot in the last 24 hours, so it is not proven that this chat is the owner's. **Alerts are not operational** | [run 51551246042](https://github.com/shahrozrzm/OZRAN/actions/runs/51551246042), [run 51558965326](https://github.com/shahrozrzm/OZRAN/actions/runs/51558965326) |
+| Test message | **Received: confirmed by the owner on 2026-12-24.** The owner saw the bot's message "half an hour ago" at 09:52 UTC; the last messages were sent at 09:21:59 and 09:22:03. A few minutes earlier the owner had not noticed them. Alerts of the GitHub monitor are operational, within the limits below | [run 51554392095](https://github.com/shahrozrzm/OZRAN/actions/runs/51554392095) |
 | Failure message, first version (`6d15297`) | **1 of 2 was lost.** The connection failed once and the script does not try again | [run 51553291653](https://github.com/shahrozrzm/OZRAN/actions/runs/51553291653), [run 51553865388](https://github.com/shahrozrzm/OZRAN/actions/runs/51553865388) |
 | Failure message, corrected version | Sent (one run) | [run 51554392095](https://github.com/shahrozrzm/OZRAN/actions/runs/51554392095) |
 | Recovery message | Sent in both runs that tried it | The first and last run above |
@@ -132,7 +132,7 @@ No open P0. No P1 that calls for an emergency deploy during the 7 days.
 
 ## 9. What only the owner can do
 
-1. Send `/start` to the bot, so that we can compare its chat with the saved one.
+1. Done 2026-12-24: Telegram messages seen.
 2. Done 2026-12-24: administrator sign-in and authenticator app. Keep the recovery codes on paper.
 3. Read the number at Neon → project → Overview → Usage → Compute, today and again after 24 hours.
 4. Follow "Phantom, step by step" in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md).

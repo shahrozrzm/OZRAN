@@ -83,3 +83,7 @@ The recovery changed no application code. The sleep fix was deployed the same da
 
 **Open:** changes made between 12-21 08:51 and 12-22 about 02:45 UTC exist only in the old project. When it wakes in its next
 billing period they can be compared and, with the owner's approval, copied over. Do not delete the old project before that.
+
+**2026-12-24, the owner's console:** 0.25 CU, active. "Started a few seconds ago" at 08:52 UTC (the nightly backup ran at 08:50)
+and "an hour ago" at 09:50 UTC, while the owner was using the site. This does not show yet whether the database sleeps when
+nobody is there: that needs the state IDLE between two slots, or the compute hours of a full day.
