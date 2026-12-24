@@ -47,6 +47,7 @@ test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
   }
 
   test("the notification bell's name contains the count its badge shows, in the page's own digits", async ({ page, request, context, baseURL }) => {
+    test.setTimeout(150_000);
     const { address } = await signIn(request, context, baseURL!);
     const bell = page.getByTestId("bell-badge").locator("xpath=..");
     // Sign-in leaves 1 unread notification; adding 2, 9 and 100 gives 3, 12 and 112 (shown as 99+). English comes first, from
@@ -57,7 +58,8 @@ test.describe("accessibility (axe, WCAG 2.2 AA rules)", () => {
         FROM "Wallet" w, generate_series(1, $2::int) WHERE w.address = $1`, [address, extra]);
       await page.goto(path, { waitUntil: "domcontentloaded" });
       const badge = page.getByTestId("bell-badge");
-      await expect(badge).toHaveText(shown);
+      // The development server (WebKit in CI) is slow while other tests run: this test took up to 36 s for its three pages.
+      await expect(badge).toHaveText(shown, { timeout: 40_000 });
       expect(await bell.getAttribute("aria-label")).toContain(await badge.innerText());
       await page.addScriptTag({ content: axeSource });
       const found = await bell.evaluate(async (el) => {

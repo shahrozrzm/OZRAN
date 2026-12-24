@@ -18,6 +18,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-027 | P3 | Hosting | Safari sends about 10 security reports per page, half of all requests of an iPhone visit | FIXED on `claude/next-release`, not deployed |
 | BUG-028 | P2 | Monitoring | A Telegram alert is lost when its single attempt meets a network error | **FIXED (live on GitHub)** 97fe699, 2026-12-24 09:43 UTC; no site deploy |
 | BUG-029 | P2 | Pages | After a deploy, a returning Chrome visitor can get a page of the release before, without its files | FIXED on `claude/next-release`; the live site still has it |
+| BUG-030 | P2 | Sign-in | One lost request makes a signed-in person look signed out until the page is loaded again | FIXED on `claude/next-release`; the live site still has it |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -160,3 +161,15 @@ after our own second try). Severity raised from P4 to P2. The cause is still the
   header shows the new page at once.
 - **Limit:** copies made by the live release keep the old rule. The deploy that brings the fix can still show the fault once to
   people who visited before.
+
+## BUG-030 — signed in, but the page asks to sign in
+- **Found:** 2026-12-24, while looking for the reason why the notification bell's test passed only on its second try in WebKit
+  ([run 51525273742](https://github.com/shahrozrzm/OZRAN/actions/runs/51525273742)).
+- **Cause:** the page asks the server once who is signed in. Any failure, also a lost connection, counted as "signed out", and
+  nothing asked again. The session itself was never lost: loading the page again helped.
+- **Fix:** two more tries (after 0.5 and 2 seconds). Only an answer from the server signs the page out; if no answer comes, a
+  person who was signed in stays so on screen, and a fresh page asks to sign in. The server still checks every request itself.
+- **Tests:** two in `tests/e2e/weak-connection.spec.ts`. The first fails on the code before the fix.
+- **The bell's test:** the reason of its one failure is **not proven**. It passed 45 of 45 times when repeated in WebKit
+  ([run 51589111407](https://github.com/shahrozrzm/OZRAN/actions/runs/51589111407)), taking up to 36 seconds on the slow
+  development server. A lost request (this bug) or that slowness fit the failure. The test now waits up to 40 seconds.

@@ -104,15 +104,16 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 |---|---|---|
 | Unit and database tests | 875 passed, 1 skipped, 0 failed | Next release with every fix above |
 | Page cache rule (BUG-029) | 63 of 63 service worker and phone layout tests passed; page headers correct | The real Cloudflare Worker build, run locally |
-| Chromium, 367 browser tests | 367 passed | Next release before BUG-028 and BUG-029, production build |
-| Firefox | 324 passed, 6 skipped | `0056471` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51530771119)); since then only the monitor, documents and the Worker's page header (BUG-029) changed |
-| WebKit | 355 passed, 12 skipped | The same run |
+| Chromium, 369 browser tests | 369 passed (13:20 UTC) | Next release with every fix above, production build |
+| Firefox | 324 passed, 6 skipped | `f41fbbf` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51588821666)), before BUG-030 |
+| WebKit | 355 passed, 12 skipped, none on a second try | The same run |
 | The live commit | Firefox 322 passed, WebKit 353 passed. Chromium: 365 passed on our own computer at 04:15 UTC, before the last test-only change | `f81eb8e` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51512186929)) |
 | Types, lint, 4,956 texts in 7 languages | Clean | Next release |
 
 - One full unit run failed first: 84 tests, because the test computer's own database was off. With it on, all passed.
 - An earlier WebKit run failed one new test. The test expected one of two correct error pages; it was corrected.
-- One WebKit test (the number on the notification bell) passed only on its second try in that earlier run. Cause not known.
+- One WebKit test (the number on the notification bell) passed only on its second try in that earlier run. Cause not proven; it passed 45 of 45
+  times when repeated, and the search found BUG-030.
 - The Rust program tests were not run again: the programs have not changed since 2026-12-16.
 
 ## 8. Open problems
@@ -123,6 +124,7 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 | BUG-022 | P1 until measured | The free database allowance can run out again | Fix LIVE; the hours used are not known |
 | BUG-019 | P2 | Market data refused at times | BLOCKED: provider's limit |
 | BUG-029 | P2 | After a deploy, the first page a returning Chrome visitor opens can come from the release before and stay without style and buttons; loading it again helps | Found today in the live logs. IN DEVELOPMENT |
+| BUG-030 | P2 | One lost request makes a signed-in person look signed out until the page is loaded again | Found later on 2026-12-24. IN DEVELOPMENT |
 | BUG-026 | P2 | "Try again" does not recover on a weak connection | IN DEVELOPMENT |
 | BUG-020 | P3 | GitHub starts scheduled jobs late | External |
 | BUG-027 | P3 | Safari sends many security reports | IN DEVELOPMENT |

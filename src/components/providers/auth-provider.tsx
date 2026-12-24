@@ -31,6 +31,7 @@ type Ctx = {
   logout: () => Promise<void>;
 };
 const AuthContext = createContext<Ctx | null>(null);
+const SESSION_RETRY_MS = [500, 2000];
 
 /** Phantom's internal error (-32603 "Unexpected error"), as opposed to the user saying no. */
 function walletFailed(e: unknown) {
@@ -45,14 +46,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { network } = useNetwork();
 
   const refresh = useCallback(async () => {
-    try {
-      const d = await api<{ user: SessionUser | null }>("/api/auth/session", { cache: "no-store" });
-      setUser(d.user);
-    } catch {
-      setUser(null);
-    } finally {
-      setLoading(false);
+    // Only the server's answer says that someone is signed out. A lost request does not (BUG-030): try again, and if the
+    // server stays out of reach, keep what is known.
+    for (let tries = 0; ; tries++) {
+      try {
+        const d = await api<{ user: SessionUser | null }>("/api/auth/session", { cache: "no-store" });
+        setUser(d.user);
+        break;
+      } catch {
+        if (tries === SESSION_RETRY_MS.length) break;
+        await new Promise((r) => setTimeout(r, SESSION_RETRY_MS[tries]));
+      }
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {

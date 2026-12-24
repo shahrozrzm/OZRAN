@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 
 test.use({ serviceWorkers: "block" }); // requests the service worker makes would pass the block below
 
@@ -78,4 +79,20 @@ test("when the files stay missing, the error page stays and its button works lat
   files.restore();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Trade" })).toBeVisible({ timeout: 15_000 });
+});
+
+test("a lost request does not make a signed-in person look signed out (BUG-030)", async ({ page, request, context, baseURL }) => {
+  await signIn(request, context, baseURL!);
+  let asked = 0;
+  await page.route("**/api/auth/session", (r) => (++asked === 1 ? r.abort() : r.continue()));
+  await page.goto("/en/app/notifications");
+  await expect(page.getByTestId("bell-badge")).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByTestId("auth-gate")).toHaveCount(0);
+  expect(asked).toBeGreaterThan(1);
+});
+
+test("without any answer the page asks to sign in instead of loading forever (BUG-030)", async ({ page }) => {
+  await page.route("**/api/auth/session", (r) => r.abort());
+  await page.goto("/en/app/notifications");
+  await expect(page.getByTestId("auth-gate")).toBeVisible({ timeout: 40_000 });
 });
