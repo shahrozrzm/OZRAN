@@ -596,5 +596,12 @@ Earliest finish: 2026-12-30 23:07 UTC. Any deploy restarts the count.
 |---|---|---|---|---|
 | 0 | 2026-12-24 04:41 | **Yes for this release**: 0 kills of any kind since the deploy (5.5 h). The 24 h window crosses the threshold because of the outage before it (run 51511212700) | **Not yet.** The scheduled run had not started at 04:41; the last manual run (51443428998) passed | **Yes.** Production branch and live build still `cfd40fb` (`cfd40fba4301`) |
 
-**BUG-025 (P1), found 2026-12-24:** sign-in with the Phantom app fails on a real iPhone. The fix is on `claude/phantom-fix`
-and waits for the owner's approval. Deploying it restarts this count.
+**BUG-025 (P1), found 2026-12-24:** sign-in with the Phantom app fails on a real iPhone. The fix was
+approved and deployed as `f81eb8e` on 2026-12-24 04:57 UTC. This count ended there, after 5.8 hours.
+
+### Finish countdown (from the `f81eb8e` deploy, 2026-12-24 04:57 UTC)
+
+Earliest finish: 2026-12-31 04:57 UTC. Any deploy restarts the count. The first row comes from the check of 2026-12-25.
+
+| Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
+|---|---|---|---|---|
