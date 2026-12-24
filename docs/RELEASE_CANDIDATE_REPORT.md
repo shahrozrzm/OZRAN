@@ -83,9 +83,8 @@ proof either way.
 site worked; Phantom failed at the signature ([BUG-025](BUG_TRACKER.md)). A fix is on `claude/phantom-fix`, not deployed and
 not confirmed on a real phone.
 
-**Not tested on a real phone:** Solflare, a purchase on
-Devnet, notifications, speed, and real Safari. A simulated phone cannot replace these. The steps are V1 to V5, V10 and V13 in
-`MANUAL_VERIFICATION.md`.
+**Not tested on a real phone:** Solflare, a purchase on Devnet, notifications and speed. A simulated phone cannot replace
+these. The steps are V1 to V5, V10 and V13 in `MANUAL_VERIFICATION.md`.
 
 ## 5. Security
 

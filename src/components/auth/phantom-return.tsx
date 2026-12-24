@@ -138,7 +138,7 @@ export function PhantomReturn() {
         {state.s === "wallet" && (
           <div className="space-y-4">
             <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-warning/15 text-warning"><TriangleAlert /></span>
-            <h1 className="text-sm" data-testid="phantom-wallet-error">{t("wallet", { code: state.code })}</h1>
+            <h1 className="text-sm" data-testid="phantom-wallet-error">{t("wallet", { code: `\u2066${state.code}\u2069` /* keeps "-32603" in order in Persian and Arabic */ })}</h1>
             {state.other && (
               <Button variant="metal" size="lg" className="w-full" asChild>
                 <a href={state.other.href} onClick={() => rememberConnect(state.other!, state.next, state.address ?? undefined)} data-testid="phantom-signin"><ShieldCheck /> {t("tryOther")}</a>
