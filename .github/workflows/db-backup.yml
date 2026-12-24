@@ -71,8 +71,19 @@ jobs:
           echo "/usr/lib/postgresql/$major/bin" >> "$GITHUB_PATH"
 
       - name: Scratch database for the restore test
+        env:
+          MAJOR: ${{ steps.pg.outputs.major }}
         run: |
-          docker run -d --name restore-test -e POSTGRES_PASSWORD=restore-test -p 127.0.0.1:5499:5432 "postgres:${{ steps.pg.outputs.major }}" > /dev/null
+          # Two sources and three tries: registries refuse shared runners at times ("Data limit exceeded", BUG-037).
+          image=""
+          for try in 1 2 3; do
+            for from in "public.ecr.aws/docker/library/postgres" "postgres"; do
+              if docker pull -q "$from:$MAJOR" > /dev/null; then image="$from:$MAJOR"; break 2; fi
+            done
+            sleep $((try * 20))
+          done
+          if [ -z "$image" ]; then echo "::error::Could not download the Postgres image for the restore test"; exit 1; fi
+          docker run -d --name restore-test -e POSTGRES_PASSWORD=restore-test -p 127.0.0.1:5499:5432 "$image" > /dev/null
           for i in $(seq 1 30); do pg_isready -q -h 127.0.0.1 -p 5499 && break; sleep 2; done
           pg_isready -h 127.0.0.1 -p 5499
 

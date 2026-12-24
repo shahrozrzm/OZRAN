@@ -31,3 +31,16 @@ describe("Launchpad Devnet workflow triggers", () => {
     expect(deploy.indexOf("SKIP_DEPLOY=1")).toBeLessThan(deploy.indexOf("solana program extend"));
   });
 });
+
+/**
+ * BUG-037: image registries refuse GitHub's shared runners at times ("Data limit exceeded", seen three times on
+ * 2026-12-24 in the browser tests). The nightly backup must not be lost to that: it needs a second source and new tries.
+ */
+describe("the backup's restore test", () => {
+  const text = readFileSync(".github/workflows/db-backup.yml", "utf8");
+  it("downloads its scratch database from two sources, with several tries", () => {
+    expect(text).toMatch(/for try in 1 2 3/);
+    expect(text).toMatch(/for from in "public\.ecr\.aws\/docker\/library\/postgres" "postgres"/);
+    expect(text).not.toMatch(/docker run[^\n]*"postgres:/); // no download hidden in a run without a retry
+  });
+});
