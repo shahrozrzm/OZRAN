@@ -88,8 +88,8 @@ async function enableVault(userId: string, b: { network: "devnet" | "mainnet"; o
 
 export const POST = route(async (req) => {
   const { user } = await requireActiveUser(); // a restricted account cannot turn automation on
-  const raw = (await req.clone().json().catch(() => ({}))) as { kind?: unknown };
-  if (raw.kind === "vault") {
+  const raw = (await req.clone().json().catch(() => null)) as { kind?: unknown } | null;
+  if (raw?.kind === "vault") {
     const v = await parseJson(req, z.object({ kind: z.literal("vault"), network: zNetwork, ownerWallet: zAddress, maxImpactBps: z.number().int().min(10).max(1_000).default(300), days: zDays }));
     const owned = await db.wallet.findFirst({ where: { userId: user.id, address: v.ownerWallet } });
     if (!owned) throw Errors.forbidden("Connect and verify this wallet first");

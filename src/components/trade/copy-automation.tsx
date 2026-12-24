@@ -18,7 +18,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select } from "@/components/ui/input";
-import { Notice } from "@/components/ui/misc";
+import { ErrorState, Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
@@ -128,7 +128,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
       </div>
       <Notice tone="signal" icon={<ShieldCheck className="size-4" />} className="mb-3">{t("explain")}</Notice>
 
-      {!res.data ? <Loader2 className="size-4 animate-spin" /> : !st?.available ? (
+      {res.error ? <ErrorState message={res.error.message} onRetry={res.refresh} /> : !res.data ? <Loader2 className="size-4 animate-spin" /> : !st?.available ? (
         <Notice tone="warning">{network === "mainnet" ? t("mainnetOff") : t("unavailable")}</Notice>
       ) : !owner ? <WalletButton /> : swig === undefined ? <Loader2 className="size-4 animate-spin" /> : swig === null ? (
         <Button disabled={!!busy} onClick={() => run("create", async () => (await buildCreateWallet(owner, await automationSwigId(owner))).ixs)}>

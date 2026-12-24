@@ -18,6 +18,7 @@ import { AllocationDonut, BarSeries } from "@/components/charts/simple-charts";
 import { ScanInput } from "./scan-input";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
+import { attempt } from "@/lib/client/attempt";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { explorerUrl } from "@/lib/solana/constants";
@@ -90,7 +91,7 @@ function TrackButton({ address }: { address: string }) {
   const [label, setLabel] = useState("");
   const existing = data?.wallets.find((w) => w.address === address);
   if (existing) {
-    return <Button variant="secondary" size="sm" onClick={async () => { await api(`/api/watched-wallets/${existing.id}`, { method: "DELETE" }); void refresh(); }}><EyeOff /> {t("tracked")}: {existing.label}</Button>;
+    return <Button variant="secondary" size="sm" onClick={() => attempt(async () => { await api(`/api/watched-wallets/${existing.id}`, { method: "DELETE" }); void refresh(); })}><EyeOff /> {t("tracked")}: {existing.label}</Button>;
   }
   return (
     <>

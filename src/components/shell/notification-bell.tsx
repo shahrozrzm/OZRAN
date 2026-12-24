@@ -8,6 +8,7 @@ import { Dropdown, DropdownContent, DropdownTrigger } from "@/components/ui/drop
 import { useAuth } from "@/components/providers/auth-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
+import { attempt } from "@/lib/client/attempt";
 import { NotificationText, type NotificationRow } from "@/components/notifications/notification-text";
 import { timeAgo } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ export function NotificationBell() {
   const t = useTranslations("notifications");
   const locale = useLocale();
   const { user } = useAuth();
-  const { data, refresh } = useApi<{ items: NotificationRow[]; unread: number }>(user ? "/api/notifications?limit=8" : null, { refreshMs: 30_000 });
+  const { data, error, refresh } = useApi<{ items: NotificationRow[]; unread: number }>(user ? "/api/notifications?limit=8" : null, { refreshMs: 30_000 });
   const unread = data?.unread ?? 0;
   const format = useFormatter();
   // The badge and the button's name show the same text, in the same digits, so the visible count is part of the name (WCAG 2.5.3).
@@ -39,13 +40,13 @@ export function NotificationBell() {
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <p className="font-medium">{t("title")}</p>
           {unread > 0 && (
-            <button className="text-xs text-accent hover:underline" onClick={async () => { await api("/api/notifications", { method: "PATCH", json: { all: true } }); void refresh(); }}>
+            <button className="text-xs text-accent hover:underline" onClick={() => attempt(async () => { await api("/api/notifications", { method: "PATCH", json: { all: true } }); void refresh(); })}>
               {t("markAllRead")}
             </button>
           )}
         </div>
         <div className="max-h-96 overflow-y-auto scrollbar-thin">
-          {!user || !data?.items.length ? (
+          {error ? <p role="alert" className="px-4 py-10 text-center text-sm text-fg-muted">{error.message}</p> : !user || !data?.items.length ? (
             <div className="px-4 py-10 text-center">
               <p className="text-sm font-medium">{t("empty")}</p>
               <p className="mt-1 text-xs text-fg-muted">{t("emptyDesc")}</p>

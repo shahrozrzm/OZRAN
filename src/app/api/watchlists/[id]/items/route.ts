@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { onceMore } from "@/lib/server/db-errors";
 import { requireUser } from "@/lib/server/session";
 import { zAssetId } from "@/lib/server/validators";
 
 async function ownList(userId: string, id: string) {
   const list = id === "favorites"
-    ? await db.watchlist.upsert({ where: { userId_name: { userId, name: "Favorites" } }, update: {}, create: { userId, name: "Favorites" } })
+    ? await onceMore(() => db.watchlist.upsert({ where: { userId_name: { userId, name: "Favorites" } }, update: {}, create: { userId, name: "Favorites" } }))
     : await db.watchlist.findFirst({ where: { id, userId } });
   if (!list) throw Errors.notFound("Watchlist");
   return list;
@@ -17,7 +18,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const list = await ownList(user.id, (await params).id);
   const { assetId } = await parseJson(req, z.object({ assetId: zAssetId }));
   if ((await db.watchlistItem.count({ where: { watchlistId: list.id } })) >= 200) throw Errors.badRequest("Watchlist is full (200)");
-  await db.watchlistItem.upsert({ where: { watchlistId_assetId: { watchlistId: list.id, assetId } }, update: {}, create: { watchlistId: list.id, assetId } });
+  await db.watchlistItem.createMany({ data: [{ watchlistId: list.id, assetId }], skipDuplicates: true });
   return ok({ added: true });
 });
 

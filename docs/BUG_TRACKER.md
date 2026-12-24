@@ -19,6 +19,11 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-028 | P2 | Monitoring | A Telegram alert is lost when its single attempt meets a network error | **FIXED (live on GitHub)** 97fe699, 2026-12-24 09:43 UTC; no site deploy |
 | BUG-029 | P2 | Pages | After a deploy, a returning Chrome visitor can get a page of the release before, without its files | FIXED on `claude/next-release`; the live site still has it |
 | BUG-030 | P2 | Sign-in | One lost request makes a signed-in person look signed out until the page is loaded again | FIXED on `claude/next-release`; the live site still has it |
+| BUG-031 | P2 | All live pages | One failed background refresh replaces a working page (a half-filled trade form too) with an error box | FIXED on `claude/next-release`; the live site still has it |
+| BUG-032 | P2 | Settings, security, copy trading | Some buttons fail without a word; some lists say "none" or load for ever when their data did not arrive | FIXED on `claude/next-release`; the live site still has it |
+| BUG-033 | P3 | API | Unreadable characters in an address, or two equal first requests at once, answer "server error" (500) | FIXED on `claude/next-release`; the live site still has it |
+| BUG-034 | P4 | API | Many requests at the same moment can pass a "how many" limit by a few (29 followed wallets instead of 25) | OPEN; no harm to data or funds |
+| BUG-035 | P4 | Languages | "Default" and "Wallet" were English in every language on the settings and profile pages | FIXED on `claude/next-release`; the live site still has it |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -173,3 +178,29 @@ after our own second try). Severity raised from P4 to P2. The cause is still the
 - **The bell's test:** the reason of its one failure is **not proven**. It passed 45 of 45 times when repeated in WebKit
   ([run 51589111407](https://github.com/shahrozrzm/OZRAN/actions/runs/51589111407)), taking up to 36 seconds on the slow
   development server. A lost request (this bug) or that slowness fit the failure. The test now waits up to 40 seconds.
+
+## BUG-031 to BUG-035 — bug hunt over the whole project, 2026-12-24
+What was tried: 6,510 broken requests to every API route that does not call a market provider (local server); 56 pages signed
+in (English, Arabic) and signed out (French) on the local server, and signed out in Persian on a phone screen (**live site, one page at a time,
+only looking**); 46 pages with every data request broken in five ways; two users, one of whom tried 14 ways into the other's
+things; simultaneous requests. No page of the live site failed, and no access to another person's data was found.
+
+- **BUG-031.** The shared data loader (`src/lib/client/use-fetch.ts`) reported a failed refresh like a failed first load, and
+  most pages then draw only the error. The curve page refreshes every 10 seconds, so one lost request took its trade form
+  away. Now the data stays, a refresh the person asked for says that it failed, and the status page, which must not show old
+  checks as the present, still turns to the error. The loader also kept the data of the previous network, token or wallet on
+  screen until the new data came; now it shows it as loading (`src/lib/client/fetch-scope.ts`).
+- **BUG-032.** Ending a session, making a wallet the default, pausing a followed wallet, untracking a wallet and "mark all as
+  read" showed nothing when they failed; a setting that was not saved kept its new position. Token locks, curve trades,
+  followed wallets, the profile's lists and the bell said "none", and automation, notification and trading settings loaded for
+  ever. Each now shows the error, with a button to try again where it is a list.
+- **BUG-033.** `%00` in an address reached PostgreSQL, which refuses it; the first "favourites" of a new account collided when
+  asked for twice at once; a body of `null` to the automation route. Now 400, success and 400. Two equal new watchlists: one is
+  made, the other is told (409).
+- **BUG-034.** The limit is counted before the row is written, so simultaneous requests are counted alike. Seen: 29 of 25
+  followed wallets, 7 of 5 webhooks, 29 of 20 watchlists. Rate limits bound it. Not changed: a lock would add database time to
+  every such request for no real gain.
+- **Tests:** `tests/e2e/failed-requests.spec.ts`, `tests/unit/fetch-scope.test.ts`,
+  `tests/integration/request-refusals.db.test.ts`. On the code before the fixes, four of the five browser tests fail, and so
+  does the database test; the fifth (status page) guards what was already right.
+- **Not covered:** the wallet apps themselves, real iPhones and Android phones, signed-in use of the live site, and load.

@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select } from "@/components/ui/input";
-import { Address, Notice, Progress, Skeleton } from "@/components/ui/misc";
+import { Address, ErrorState, Notice, Progress, Skeleton } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useTokenBalance } from "@/components/trade/use-balance";
@@ -52,7 +52,7 @@ export function LockManager() {
       <div className="grid content-start gap-5">
         <Notice tone="signal" icon={<ShieldCheck className="size-4" />}>{t("intro")}</Notice>
         <Field label={t("lookup")} htmlFor="lk-find"><Input id="lk-find" dir="ltr" value={mint} onChange={(e) => setMint(e.target.value.trim())} placeholder={t("lookupPh")} /></Field>
-        {!query ? <Notice>{t("connectOrMint")}</Notice> : list.loading && !list.data ? <Skeleton className="h-40" /> : !list.data?.items.length ? <p className="text-sm text-fg-muted">{t("none")}</p> : (
+        {!query ? <Notice>{t("connectOrMint")}</Notice> : list.error ? <ErrorState message={list.error.message} onRetry={list.refresh} /> : list.loading && !list.data ? <Skeleton className="h-40" /> : !list.data?.items.length ? <p className="text-sm text-fg-muted">{t("none")}</p> : (
           <div className="grid gap-3">{list.data.items.map((l) => <LockRow key={l.address} l={l} me={me} onChanged={list.refresh} />)}</div>
         )}
       </div>

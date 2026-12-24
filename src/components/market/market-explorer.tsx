@@ -250,7 +250,7 @@ export function MarketExplorer() {
   if (minVol !== "0") qs.set("minVolume", minVol);
   if (change) qs.set("change", change);
   if (sort) { qs.set("sort", sort.key); qs.set("dir", sort.dir); }
-  const { data, error, loading, refresh } = useApi<Res>(category === "favorites" ? null : `/api/market/tokens?${qs}`, { refreshMs: 30_000 });
+  const { data, error, stale, loading, refresh } = useApi<Res>(category === "favorites" ? null : `/api/market/tokens?${qs}`, { refreshMs: 30_000 });
 
   const setCategory = (c: string) => router.replace(`${pathname}?category=${c}`);
   const onSort = (key: string) => setSort((s) => (s?.key === key ? { key, dir: s.dir === "desc" ? "asc" : "desc" } : { key, dir: "desc" }));
@@ -339,7 +339,7 @@ export function MarketExplorer() {
               </Select>
             </div>
             <div className="flex items-center gap-1 text-xs text-fg-muted">
-              <span className="me-1 flex items-center gap-1.5"><span className={cn("size-1.5 rounded-full", error ? "bg-negative" : "bg-positive pulse-glow")} /><Ago at={data?.fetchedAt} /></span>
+              <span className="me-1 flex items-center gap-1.5"><span className={cn("size-1.5 rounded-full", error || stale ? "bg-negative" : "bg-positive pulse-glow")} /><Ago at={data?.fetchedAt} /></span>
               <Button variant="ghost" size="icon" onClick={() => refresh()} aria-label={t("refresh")} title={t("refresh")}><RefreshCw className={cn(loading && "animate-spin")} /></Button>
               {opts.view === "table" && (
                 <Dropdown>

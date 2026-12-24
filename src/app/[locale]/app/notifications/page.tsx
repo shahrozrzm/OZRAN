@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, Skeleton, Tabs, TabsList, TabsTrigger } from "@
 import { NotificationText, type NotificationRow } from "@/components/notifications/notification-text";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
+import { attempt } from "@/lib/client/attempt";
 import { timeAgo } from "@/lib/utils";
 
 function List() {
@@ -25,7 +26,7 @@ function List() {
         <Tabs value={filter} onValueChange={setFilter}>
           <TabsList><TabsTrigger value="all">{t("filterAll")}</TabsTrigger><TabsTrigger value="unread">{t("filterUnread")}{data?.unread ? ` · ${data.unread}` : ""}</TabsTrigger></TabsList>
         </Tabs>
-        <Button variant="secondary" size="sm" disabled={!data?.unread} onClick={async () => { await api("/api/notifications", { method: "PATCH", json: { all: true } }); void refresh(); }}>
+        <Button variant="secondary" size="sm" disabled={!data?.unread} onClick={() => attempt(async () => { await api("/api/notifications", { method: "PATCH", json: { all: true } }); void refresh(); })}>
           <CheckCheck /> {t("markAllRead")}
         </Button>
       </div>

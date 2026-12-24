@@ -30,7 +30,7 @@ export function MarketPulse() {
     <Card className="lp-hero overflow-hidden" data-testid="market-pulse">
       <CardContent className="grid gap-6 pt-6 md:grid-cols-[auto_1fr] md:items-center">
         <div className="grid place-items-center">
-          {p ? <PulseGauge value={p.index} label={t(`zone.${p.zone}`)} sub={t("gaugeSub")} /> : <Skeleton className="h-32 w-56" />}
+          {p ? <PulseGauge value={p.index} label={t(`zone.${p.zone}`)} sub={t("gaugeSub")} /> : top.error ? <p role="alert" className="max-w-56 text-center text-sm text-fg-muted">{top.error.message}</p> : <Skeleton className="h-32 w-56" />}
         </div>
         <div className="grid gap-4">
           <div>

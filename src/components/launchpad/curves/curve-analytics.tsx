@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { BarChart3 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Address, Skeleton, Stat } from "@/components/ui/misc";
+import { Address, ErrorState, Skeleton, Stat } from "@/components/ui/misc";
 import { BarSeries, MultiLine } from "@/components/charts/simple-charts";
 import { useApi } from "@/lib/client/use-fetch";
 import { cn, formatNumber } from "@/lib/utils";
@@ -23,7 +23,7 @@ export function CurveAnalytics({ address, network, special }: { address: string;
   const t = useTranslations("curves.analytics");
   const locale = useLocale();
   const [w, setW] = useState<(typeof WINDOWS)[number]>("24h");
-  const { data, loading } = useApi<AnalyticsRes>(`/api/launchpad/curves/${address}/analytics?network=${network}&window=${w}`, { refreshMs: 30_000 });
+  const { data, error, loading, refresh } = useApi<AnalyticsRes>(`/api/launchpad/curves/${address}/analytics?network=${network}&window=${w}`, { refreshMs: 30_000 });
   const fmtTime = (ts: number) => new Date(ts * 1000).toLocaleString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const s = data?.summary;
   return (
@@ -41,7 +41,7 @@ export function CurveAnalytics({ address, network, special }: { address: string;
         </div>
       </CardHeader>
       <CardContent className="grid gap-5">
-        {loading && !data ? <Skeleton className="h-48" /> : !s ? null : (
+        {error ? <ErrorState message={error.message} onRetry={refresh} /> : loading && !data ? <Skeleton className="h-48" /> : !s ? null : (
           <>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Stat label={t("volume")} value={`${formatNumber(s.volumeSol, locale, { maxFrac: 3 })} SOL`} />

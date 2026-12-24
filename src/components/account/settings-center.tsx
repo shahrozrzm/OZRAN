@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { Address, Notice, Skeleton, Switch, TabsContent } from "@/components/ui/misc";
+import { Address, ErrorState, Notice, Skeleton, Switch, TabsContent } from "@/components/ui/misc";
 import { SideTabs } from "@/components/ui/side-tabs";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -26,6 +26,7 @@ import { useWalletSignIn } from "@/components/shell/wallet-button";
 import { LANGUAGE_NAMES, useChangeLocale } from "@/components/shell/controls";
 import { locales } from "@/i18n/routing";
 import { api } from "@/lib/client/api";
+import { attempt } from "@/lib/client/attempt";
 import { useApi } from "@/lib/client/use-fetch";
 import { timeAgo, cn } from "@/lib/utils";
 
@@ -33,19 +34,21 @@ type Settings = Record<string, string | number | boolean>;
 
 function useServerSettings() {
   const { user } = useAuth();
-  const { data, setData } = useApi<{ settings: Settings }>(user ? "/api/me/settings" : null);
+  const { data, error, refresh, setData } = useApi<{ settings: Settings }>(user ? "/api/me/settings" : null);
   const t = useTranslations("settings");
   const save = async (patch: Settings) => {
     if (!user) return;
+    const before = Object.fromEntries(Object.keys(patch).map((k) => [k, data?.settings[k as keyof Settings]])) as Settings;
     setData((d) => (d ? { settings: { ...d.settings, ...patch } } : d));
     try {
       await api("/api/me/settings", { method: "PATCH", json: patch });
       toast.success(t("saved"));
     } catch (e) {
+      setData((d) => (d ? { settings: { ...d.settings, ...before } } : d)); // the switch shows what is saved
       toast.error((e as Error).message);
     }
   };
-  return { settings: data?.settings ?? null, save, signedIn: !!user };
+  return { settings: data?.settings ?? null, error, refresh, save, signedIn: !!user };
 }
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -136,6 +139,7 @@ function AccountTab() {
 
 function WalletTab({ settings, save }: { settings: Settings | null; save: (p: Settings) => void }) {
   const t = useTranslations("settings.wallet");
+  const tp = useTranslations("profile");
   const tc = useTranslations("common");
   const { user, refresh } = useAuth();
   const { publicKey } = useWallet();
@@ -159,12 +163,12 @@ function WalletTab({ settings, save }: { settings: Settings | null; save: (p: Se
             <div key={w.id} className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <input defaultValue={w.label ?? ""} placeholder={t("label")} maxLength={48} className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-fg-subtle"
-                  onBlur={async (e) => { if (e.target.value !== (w.label ?? "")) { await api(`/api/me/wallets/${w.id}`, { method: "PATCH", json: { label: e.target.value } }); toast.success(tc("saved")); void refresh(); } }} />
+                  onBlur={async (e) => { if (e.target.value !== (w.label ?? "")) await attempt(async () => { await api(`/api/me/wallets/${w.id}`, { method: "PATCH", json: { label: e.target.value } }); toast.success(tc("saved")); void refresh(); }); }} />
                 <Address value={w.address} head={6} tail={6} />
               </div>
               <div className="flex gap-2">
-                {w.isDefault ? <Badge tone="accent"><Star /> Default</Badge> : (
-                  <Button size="sm" variant="ghost" onClick={async () => { await api(`/api/me/wallets/${w.id}`, { method: "PATCH", json: { isDefault: true } }); void refresh(); }}>{t("makeDefault")}</Button>
+                {w.isDefault ? <Badge tone="accent"><Star /> {tp("default")}</Badge> : (
+                  <Button size="sm" variant="ghost" onClick={() => attempt(async () => { await api(`/api/me/wallets/${w.id}`, { method: "PATCH", json: { isDefault: true } }); void refresh(); })}>{t("makeDefault")}</Button>
                 )}
                 <Button size="sm" variant="ghost" className="text-negative" onClick={async () => {
                   try { await api(`/api/me/wallets/${w.id}`, { method: "DELETE" }); void refresh(); } catch (e) { toast.error((e as Error).message); }
@@ -201,10 +205,10 @@ function SecurityTab() {
       <Notice tone="signal" icon={<KeyRound />}>{t("keys")}</Notice>
       <Card>
         <CardHeader><CardTitle>{t("sessions")}</CardTitle>
-          <Button size="sm" variant="secondary" onClick={async () => { await api("/api/me/sessions", { method: "DELETE" }); void sessions.refresh(); }}><LogOut /> {t("endOthers")}</Button>
+          <Button size="sm" variant="secondary" onClick={() => attempt(async () => { await api("/api/me/sessions", { method: "DELETE" }); void sessions.refresh(); })}><LogOut /> {t("endOthers")}</Button>
         </CardHeader>
         <CardContent className="space-y-2">
-          {sessions.loading && <Skeleton className="h-16" />}
+          {sessions.error ? <ErrorState message={sessions.error.message} onRetry={sessions.refresh} /> : !sessions.data && <Skeleton className="h-16" />}
           {sessions.data?.sessions.map((s) => (
             <div key={s.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
               <Monitor className="size-5 text-fg-muted" />
@@ -212,7 +216,7 @@ function SecurityTab() {
                 <p className="flex items-center gap-2 text-sm font-medium">{ua(s.userAgent)} {s.current && <Badge tone="positive">{t("current")}</Badge>}</p>
                 <p className="text-xs text-fg-muted">{t("method", { method: s.method })} · {s.ipAddress ?? "—"} · {t("lastSeen", { time: timeAgo(s.lastSeenAt, locale) })}</p>
               </div>
-              <Button size="sm" variant="ghost" onClick={async () => { const r = await api<{ current: boolean }>(`/api/me/sessions/${s.id}`, { method: "DELETE" }); if (r.current) void refreshAuth(); else void sessions.refresh(); }}>{t("endSession")}</Button>
+              <Button size="sm" variant="ghost" onClick={() => attempt(async () => { const r = await api<{ current: boolean }>(`/api/me/sessions/${s.id}`, { method: "DELETE" }); if (r.current) void refreshAuth(); else void sessions.refresh(); })}>{t("endSession")}</Button>
             </div>
           ))}
         </CardContent>
@@ -220,6 +224,7 @@ function SecurityTab() {
       <Card>
         <CardHeader><div><CardTitle>{t("history")}</CardTitle><CardDescription className="mt-1">{t("alertsBody")}</CardDescription></div></CardHeader>
         <CardContent className="overflow-x-auto">
+          {history.error ? <ErrorState message={history.error.message} onRetry={history.refresh} /> : !history.data && <Skeleton className="h-16" />}
           <table className="w-full min-w-[520px] text-sm">
             <tbody>
               {history.data?.events.map((e) => (
@@ -629,7 +634,8 @@ export function SettingsCenter() {
     // A click reports the new section twice (press, then focus) before the address change is rendered: add one step to the history, not two.
     if (new URLSearchParams(window.location.search).get("tab") !== v) window.history.pushState(null, "", `?tab=${v}`);
   };
-  const { settings, save, signedIn } = useServerSettings();
+  const { settings, error, refresh, save, signedIn } = useServerSettings();
+  const unread = error && <ErrorState message={error.message} onRetry={refresh} />;
   const { loading } = useAuth();
 
   const needsAuth = !PUBLIC_TABS.has(tab) && !signedIn && !loading;
@@ -645,8 +651,8 @@ export function SettingsCenter() {
           <TabsContent value="appearance"><AppearanceTab save={save} /></TabsContent>
           <TabsContent value="privacy"><PrivacyTab /></TabsContent>
           <TabsContent value="language"><LanguageTab save={save} /></TabsContent>
-          <TabsContent value="notifications"><NotificationsTab settings={settings} save={save} /></TabsContent>
-          <TabsContent value="trading"><TradingTab settings={settings} save={save} /></TabsContent>
+          <TabsContent value="notifications">{unread || <NotificationsTab settings={settings} save={save} />}</TabsContent>
+          <TabsContent value="trading">{unread || <TradingTab settings={settings} save={save} />}</TabsContent>
         </>
       )}
     </SideTabs>

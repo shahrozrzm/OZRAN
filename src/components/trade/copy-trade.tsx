@@ -14,6 +14,7 @@ import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
+import { attempt } from "@/lib/client/attempt";
 import { executeCopy, previewCopy, type CopyPlan, type CopyPreview } from "@/lib/client/copy-exec";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { parseAmount } from "@/lib/solana/token-builder";
@@ -86,13 +87,13 @@ export function CopyTrade() {
             <h2 className="flex items-center gap-2 font-medium"><Users className="size-4" /> {t("following")}</h2>
             <Button size="sm" variant="metal" onClick={() => setEditing("new")} data-testid="copy-follow"><Plus /> {t("follow")}</Button>
           </div>
-          {follows.loading && !follows.data ? <Skeleton className="h-24" /> : !mine.length ? <p className="py-6 text-center text-sm text-fg-muted">{t("nobody", { network })}</p> : (
+          {follows.error ? <ErrorState message={follows.error.message} onRetry={follows.refresh} /> : follows.loading && !follows.data ? <Skeleton className="h-24" /> : !mine.length ? <p className="py-6 text-center text-sm text-fg-muted">{t("nobody", { network })}</p> : (
             <ul className="space-y-2">
               {mine.map((f) => (
                 <li key={f.id} className={cn("rounded-xl border border-border p-3 transition-opacity", !f.enabled && "opacity-60")}>
                   <div className="flex items-center gap-2">
                     <div className="min-w-0 flex-1"><p className="truncate font-medium">{f.label}</p><p className="font-mono text-[11px] text-fg-subtle" dir="ltr">{shortAddress(f.address, 6, 6)}</p></div>
-                    <Button size="icon" variant="ghost" aria-label={f.enabled ? t("pause") : t("resume")} onClick={async () => { await api(`/api/copy-trade/follows/${f.id}`, { method: "PATCH", json: { enabled: !f.enabled } }); follows.refresh(); signals.refresh(); }}>{f.enabled ? <Pause /> : <Play />}</Button>
+                    <Button size="icon" variant="ghost" aria-label={f.enabled ? t("pause") : t("resume")} onClick={() => attempt(async () => { await api(`/api/copy-trade/follows/${f.id}`, { method: "PATCH", json: { enabled: !f.enabled } }); void follows.refresh(); void signals.refresh(); })}>{f.enabled ? <Pause /> : <Play />}</Button>
                     <Button size="icon" variant="ghost" aria-label={t("stats.open")} onClick={() => setStatsFor(f)} data-testid="copy-stats-open"><BarChart3 /></Button>
                     <Button size="icon" variant="ghost" aria-label={t("edit")} onClick={() => setEditing(f)}><Settings2 /></Button>
                   </div>

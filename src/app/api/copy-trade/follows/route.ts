@@ -1,5 +1,6 @@
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { onceMore } from "@/lib/server/db-errors";
 import { requireActiveUser, requireUser } from "@/lib/server/session";
 import { zAddress, zNetwork } from "@/lib/server/validators";
 import { serializeFollow, zFollowSettings } from "@/lib/copy-trade/follow";
@@ -18,10 +19,10 @@ export const POST = route(async (req) => {
   if (await db.wallet.findFirst({ where: { userId: user.id, address: b.address } })) throw Errors.badRequest("You cannot follow your own wallet");
   if ((await db.copyFollow.count({ where: { userId: user.id } })) >= 25) throw Errors.badRequest("You can follow up to 25 wallets");
   const { address, network, ...settings } = b;
-  const f = await db.copyFollow.upsert({
+  const f = await onceMore(() => db.copyFollow.upsert({
     where: { userId_address_network: { userId: user.id, address, network } },
     update: settings,
     create: { userId: user.id, address, network, ...settings },
-  });
+  }));
   return ok({ follow: serializeFollow(f) }, { status: 201 });
 });

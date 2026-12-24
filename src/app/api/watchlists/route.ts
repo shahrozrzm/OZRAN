@@ -8,7 +8,7 @@ export const GET = route(async () => {
   const { user } = await requireUser();
   let lists = await db.watchlist.findMany({ where: { userId: user.id }, include: { items: { orderBy: { createdAt: "desc" } } }, orderBy: { createdAt: "asc" } });
   if (!lists.some((l) => l.name === "Favorites")) {
-    await db.watchlist.create({ data: { userId: user.id, name: "Favorites" } });
+    await db.watchlist.createMany({ data: [{ userId: user.id, name: "Favorites" }], skipDuplicates: true });
     lists = await db.watchlist.findMany({ where: { userId: user.id }, include: { items: true }, orderBy: { createdAt: "asc" } });
   }
   return ok({ lists });

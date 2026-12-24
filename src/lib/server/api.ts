@@ -5,6 +5,7 @@ import { serverEnv } from "@/lib/env";
 import { ApiError, Errors, apiErrorBody, retryAfterHeader } from "./api-errors";
 import { checkSameOrigin } from "./origin";
 import { databaseUnavailable } from "./db-unavailable";
+import { databaseRefusal } from "./db-errors";
 import { requestIdFor, REQUEST_ID_HEADER } from "@/lib/request-id";
 
 export { ApiError, Errors } from "./api-errors";
@@ -34,6 +35,11 @@ export function fail(err: unknown, path?: string, requestId?: string) {
     // Not recorded in the error table: that table is in the same database.
     logEvent("error", "database unavailable", { requestId, path, reason: down });
     return NextResponse.json(apiErrorBody(Errors.database()), { status: 503, headers: { "Retry-After": "60" } });
+  }
+  const refused = databaseRefusal(err);
+  if (refused) {
+    logEvent("warn", "database refused the request", { requestId, path, code: refused.code });
+    return NextResponse.json(apiErrorBody(refused), { status: refused.status });
   }
   const e = err instanceof Error ? err : new Error(String(err));
   logEvent("error", "unhandled error", { requestId, path, error: e.message.slice(0, 500), stack: e.stack?.split("\n").slice(0, 6).join("\n") });

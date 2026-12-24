@@ -13,8 +13,10 @@ const COLOR = { operational: "text-positive", degraded: "text-warning", down: "t
 export function StatusBoard() {
   const t = useTranslations("site.status");
   const locale = useLocale();
-  const { data, error, loading, refresh } = useApi<{ checks: Check[]; checkedAt: string }>("/api/status", { refreshMs: 30_000 });
-  if (error) return <div className="mt-10"><ErrorState message={error.message} onRetry={refresh} /></div>;
+  const { data, error, stale, loading, refresh } = useApi<{ checks: Check[]; checkedAt: string }>("/api/status", { refreshMs: 30_000 });
+  // Old checks must not stand here as the present state.
+  const down = error ?? stale;
+  if (down) return <div className="mt-10"><ErrorState message={down.message} onRetry={refresh} /></div>;
   return (
     <div className="mt-10">
       <div className="mb-3 flex items-center justify-between text-xs text-fg-subtle">

@@ -344,12 +344,12 @@ type TradesRes = { items: { signature: string; trader: string; isBuy: boolean; s
 function TradesCard({ address, network, decimals }: { address: string; network: string; decimals: number }) {
   const t = useTranslations("curves.tradesTable");
   const locale = useLocale();
-  const { data } = useApi<TradesRes>(`/api/launchpad/curves/${address}/trades?network=${network}&limit=30`, { refreshMs: 15_000 });
+  const { data, error, refresh } = useApi<TradesRes>(`/api/launchpad/curves/${address}/trades?network=${network}&limit=30`, { refreshMs: 15_000 });
   return (
     <Card data-testid="curve-trades">
       <CardHeader className="flex-col gap-1"><CardTitle className="text-base">{t("title")}</CardTitle></CardHeader>
       <CardContent className="overflow-x-auto">
-        {!data?.items.length ? <p className="text-sm text-fg-muted">{t("none")}</p> : (
+        {error ? <ErrorState message={error.message} onRetry={refresh} /> : !data ? <Skeleton className="h-20" /> : !data.items.length ? <p className="text-sm text-fg-muted">{t("none")}</p> : (
           <table className="w-full text-xs">
             <thead><tr className="text-fg-subtle"><th className="py-1 text-start">{t("time")}</th><th className="text-start">{t("side")}</th><th className="text-end">SOL</th><th className="text-end">{t("tokens")}</th><th className="text-end">{t("trader")}</th><th /></tr></thead>
             <tbody>

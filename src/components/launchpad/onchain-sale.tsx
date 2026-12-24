@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/input";
-import { Address, Notice, Skeleton, Stat } from "@/components/ui/misc";
+import { Address, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
@@ -64,8 +64,9 @@ function errKey(m: string) {
 
 export function OnchainSale({ project, isOwner, tokenDecimals }: { project: ProjectView; isOwner: boolean; tokenDecimals: number | null }) {
   const t = useTranslations("launchpad.sale");
-  const { data, loading, refresh } = useApi<SaleRes>(`/api/projects/${project.id}/sale`, { refreshMs: 20_000 });
+  const { data, error, loading, refresh } = useApi<SaleRes>(`/api/projects/${project.id}/sale`, { refreshMs: 20_000 });
   if (loading && !data) return <Skeleton className="h-56" />;
+  if (error) return <ErrorState message={error.message} onRetry={refresh} />;
   if (!data) return null;
   if (!data.enabled) return <Notice tone="warning" icon={<ShieldAlert />} title={t("mainnetOffTitle")}>{t("mainnetOff")}</Notice>;
   const risk = <Notice tone="warning" icon={<ShieldAlert />} title={t("riskTitle")}>{t("risk", { network: data.network })}</Notice>;

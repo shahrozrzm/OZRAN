@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ok, parseJson, route, clientIp, Errors } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { db } from "@/lib/server/db";
+import { onceMore } from "@/lib/server/db-errors";
 import { requireUser } from "@/lib/server/session";
 import { isAllowedPushEndpoint } from "@/lib/push/vapid";
 
@@ -15,11 +16,11 @@ export const POST = route(async (req) => {
   await enforceRateLimit(`push-sub:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({ endpoint: zEndpoint, keys: z.object({ p256dh: zKey, auth: zKey }) }));
   const ua = (req.headers.get("user-agent") ?? "").slice(0, 200) || null;
-  await db.pushSubscription.upsert({
+  await onceMore(() => db.pushSubscription.upsert({
     where: { endpoint: b.endpoint },
     update: { userId: user.id, p256dh: b.keys.p256dh, auth: b.keys.auth, userAgent: ua },
     create: { userId: user.id, endpoint: b.endpoint, p256dh: b.keys.p256dh, auth: b.keys.auth, userAgent: ua },
-  });
+  }));
   const extra = await db.pushSubscription.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, skip: MAX_DEVICES, select: { id: true } });
   if (extra.length) await db.pushSubscription.deleteMany({ where: { id: { in: extra.map((e) => e.id) } } });
   return ok({ subscribed: true, devices: await db.pushSubscription.count({ where: { userId: user.id } }) }, { status: 201 });
