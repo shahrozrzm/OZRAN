@@ -30,6 +30,6 @@ export async function run({ pageEvents, now, H, HOURS }) {
   rows.sort((a, b) => a.t - b.t);
   console.log(`== real visitors: ${rows.length} requests, last ${HOURS} h`);
   const by = {}; for (const r of rows) by[r.d] = (by[r.d] ?? 0) + 1; console.log("devices", JSON.stringify(by));
-  const pick = rows.filter((r) => /auth|csp-report|client-error|errors/.test(r.p) || !r.p.startsWith("/api/") || Number(r.s) >= 400 || r.o !== "ok");
+  const pick = rows.filter((r) => /auth|second-factor|csp-report|client-error|errors/.test(r.p) || !r.p.startsWith("/api/") || Number(r.s) >= 400 || r.o !== "ok");
   for (const r of pick.slice(-160)) console.log(new Date(r.t).toISOString().slice(5, 19), r.d.padEnd(18), r.m, r.p, r.s, r.o === "ok" ? "" : r.o, r.names && `[${r.names}]`, r.code && `errorCode=${r.code} "${r.msg}"`, r.v);
 }
