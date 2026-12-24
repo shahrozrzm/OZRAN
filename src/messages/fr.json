@@ -231,7 +231,11 @@
       "rejected": "Vous avez refusé la demande dans Phantom.",
       "invalid": "La réponse de Phantom n’a pas pu être lue. Veuillez recommencer.",
       "server": "La connexion n’a pas pu aboutir. Veuillez recommencer.",
-      "restart": "Recommencer"
+      "restart": "Recommencer",
+      "wallet": "Phantom n’a pas pu terminer la connexion (erreur Phantom {code}). Votre portefeuille va bien et rien n’a été signé.",
+      "tryOther": "Se connecter autrement",
+      "openInside": "Ouvrir OZRAN dans Phantom",
+      "insideHint": "Si cela ne fonctionne pas non plus, ouvrez OZRAN dans Phantom et connectez-vous là. Il n’est pas nécessaire de changer d’application."
     }
   },
   "auth": {

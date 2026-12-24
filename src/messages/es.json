@@ -231,7 +231,11 @@
       "rejected": "Rechazaste la solicitud en Phantom.",
       "invalid": "No se pudo leer la respuesta de Phantom. Empieza de nuevo.",
       "server": "No se pudo completar el inicio de sesión. Empieza de nuevo.",
-      "restart": "Empezar de nuevo"
+      "restart": "Empezar de nuevo",
+      "wallet": "Phantom no pudo completar el inicio de sesión (error {code} de Phantom). Tu billetera está bien y no se firmó nada.",
+      "tryOther": "Iniciar sesión de otra forma",
+      "openInside": "Abrir OZRAN dentro de Phantom",
+      "insideHint": "Si tampoco funciona, abre OZRAN dentro de Phantom y conéctate allí. No hace falta cambiar de aplicación."
     }
   },
   "auth": {

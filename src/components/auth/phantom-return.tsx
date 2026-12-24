@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Loader2, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Check, Loader2, ShieldCheck, Smartphone, TriangleAlert } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
 import { sanitizeNext } from "@/lib/auth/redirect";
-import { clearPhantomLink, connectedAddress, readReturn, signMessageHref } from "@/lib/client/phantom-deeplink";
+import { clearPhantomLink, connectedAddress, newSignInRequest, openInPhantomHref, readReturn, rememberConnect, signMessageHref } from "@/lib/client/phantom-deeplink";
 import { shortAddress } from "@/lib/utils";
 
 const CHALLENGE_KEY = "ozran.phantomChallenge";
@@ -18,6 +18,8 @@ type State =
   | { s: "reading" }
   | { s: "connected"; address: string; href: string | null }
   | { s: "verifying" }
+  /** Phantom could not do what was asked: `other` is its own sign-in request, if that was not what failed. */
+  | { s: "wallet"; code: string; address: string | null; next: string; other: ReturnType<typeof newSignInRequest> }
   | { s: "done" }
   | { s: "error"; reason: "expired" | "rejected" | "invalid" | "server"; message?: string };
 
@@ -30,19 +32,29 @@ export function PhantomReturn() {
   const [state, setState] = useState<State>({ s: "reading" });
   const started = useRef(false);
 
-  // Builds the sign link from a fresh challenge (challenges expire after 5 minutes, so it is renewed every 4).
-  const prepareSign = async (address: string) => {
+  const newChallenge = async (address: string) => {
     const purpose = user && !user.wallets.some((w) => w.address === address) ? "link" : "login";
     const c = await api<{ nonce: string; message: string }>("/api/auth/wallet/challenge", { method: "POST", json: { address, purpose } });
     localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ ...c, address, at: Date.now() } satisfies Challenge));
+    return c;
+  };
+  // Builds the sign link from a fresh challenge (challenges expire after 5 minutes, so it is renewed every 4).
+  const prepareSign = async (address: string) => {
+    const c = await newChallenge(address);
     setState({ s: "connected", address, href: signMessageHref(locale, c.message) });
+  };
+
+  const prepareOther = async (code: string, address: string, next: string) => {
+    const c = await newChallenge(address);
+    setState({ s: "wallet", code, address, next, other: newSignInRequest(locale, c.message) });
   };
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     const params = new URLSearchParams(window.location.search);
-    const step = params.get("step") === "sign" ? "sign" : "connect";
+    const asked = params.get("step");
+    const step = asked === "sign" || asked === "signin" ? asked : "connect";
     const hasAnswer = params.has("data") || params.has("errorCode");
     // Drop Phantom's parameters from the address bar so a reload does not replay them.
     window.history.replaceState(null, "", window.location.pathname);
@@ -55,6 +67,10 @@ export function PhantomReturn() {
         return setState({ s: "error", reason: "expired" });
       }
       const r = readReturn(params, step);
+      if (!r.ok && r.reason === "wallet") {
+        const plain: State = { s: "wallet", code: r.code, address: r.address, next: r.next, other: null };
+        return step === "sign" && r.address ? prepareOther(r.code, r.address, r.next).catch(() => setState(plain)) : setState(plain);
+      }
       if (!r.ok) return setState({ s: "error", reason: r.reason, message: r.message });
       if (step === "connect") return prepareSign(r.address).catch(() => setState({ s: "error", reason: "server" }));
       setState({ s: "verifying" });
@@ -76,11 +92,19 @@ export function PhantomReturn() {
   }, []);
 
   useEffect(() => {
-    if (state.s !== "connected") return;
-    const id = setInterval(() => void prepareSign(state.address).catch(() => {}), 4 * 60 * 1000);
+    const renew = state.s === "connected" ? () => prepareSign(state.address)
+      : state.s === "wallet" && state.other && state.address ? () => prepareOther(state.code, state.address!, state.next) : null;
+    if (!renew) return;
+    const id = setInterval(() => void renew().catch(() => {}), 4 * 60 * 1000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.s === "connected" ? state.address : null]);
+  }, [state.s, state.s === "connected" || state.s === "wallet" ? state.address : null]);
+
+  const inside = (next: string, variant: "metal" | "secondary") => (
+    <Button variant={variant} size="lg" className="w-full" asChild>
+      <a href={openInPhantomHref(`${locale === "en" ? "" : `/${locale}`}/auth?next=${encodeURIComponent(sanitizeNext(next))}`)} data-testid="phantom-inside"><Smartphone /> {t("openInside")}</a>
+    </Button>
+  );
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-8 px-5 py-10">
@@ -111,11 +135,26 @@ export function PhantomReturn() {
             <h1 className="font-display text-xl font-semibold" data-testid="phantom-done">{t("done")}</h1>
           </div>
         )}
+        {state.s === "wallet" && (
+          <div className="space-y-4">
+            <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-warning/15 text-warning"><TriangleAlert /></span>
+            <h1 className="text-sm" data-testid="phantom-wallet-error">{t("wallet", { code: state.code })}</h1>
+            {state.other && (
+              <Button variant="metal" size="lg" className="w-full" asChild>
+                <a href={state.other.href} onClick={() => rememberConnect(state.other!, state.next, state.address ?? undefined)} data-testid="phantom-signin"><ShieldCheck /> {t("tryOther")}</a>
+              </Button>
+            )}
+            {inside(state.next, state.other ? "secondary" : "metal")}
+            <p className="text-xs text-fg-muted">{t("insideHint")}</p>
+            <Link href="/auth" className="inline-block text-xs text-fg-subtle underline hover:text-fg">{t("restart")}</Link>
+          </div>
+        )}
         {state.s === "error" && (
           <div className="space-y-4">
             <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-negative/15 text-negative"><TriangleAlert /></span>
             <h1 className="text-sm" data-testid="phantom-error">{t(state.reason)}</h1>
-            <Button variant="secondary" className="w-full" asChild><Link href="/auth">{t("restart")}</Link></Button>
+            <Button variant="secondary" size="lg" className="w-full" asChild><Link href="/auth">{t("restart")}</Link></Button>
+            {state.reason !== "rejected" && <>{inside("/app", "secondary")}<p className="text-xs text-fg-muted">{t("insideHint")}</p></>}
           </div>
         )}
       </div>

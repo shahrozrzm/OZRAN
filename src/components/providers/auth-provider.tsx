@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { useWallet } from "@solana/wallet-adapter-react";
 import bs58 from "bs58";
 import { api } from "@/lib/client/api";
+import { signInInput } from "@/lib/auth/siws";
 import { useNetwork } from "./network-provider";
 
 export type SessionUser = {
@@ -31,10 +32,16 @@ type Ctx = {
 };
 const AuthContext = createContext<Ctx | null>(null);
 
+/** Phantom's internal error (-32603 "Unexpected error"), as opposed to the user saying no. */
+function walletFailed(e: unknown) {
+  const x = e as { message?: string; error?: { code?: number; message?: string } };
+  return x?.error?.code === -32603 || /unexpected error/i.test(`${x?.message ?? ""} ${x?.error?.message ?? ""}`);
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const { publicKey, signMessage } = useWallet();
+  const { publicKey, signMessage, signIn } = useWallet();
   const { network } = useNetwork();
 
   const refresh = useCallback(async () => {
@@ -62,11 +69,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: "POST",
         json: { address, purpose, network },
       });
-      const sig = await signMessage(new TextEncoder().encode(challenge.message));
+      const text = new TextEncoder().encode(challenge.message);
+      const sig = await signMessage(text).catch(async (e: unknown) => {
+        // The wallet failed inside itself (not a refusal): try its own sign-in request. Its answer counts only if it
+        // signed exactly the server's text with the same account; the server checks the signature either way.
+        const input = signIn && walletFailed(e) ? signInInput(challenge.message) : null;
+        if (!input || !signIn) throw e;
+        const out = await signIn(input);
+        const same = out.account.address === address && out.signedMessage.length === text.length && out.signedMessage.every((b, i) => b === text[i]);
+        if (!same) throw e;
+        return out.signature;
+      });
       await api("/api/auth/wallet/verify", { method: "POST", json: { address, nonce: challenge.nonce, signature: bs58.encode(sig) } });
       await refresh();
     },
-    [publicKey, signMessage, network, refresh],
+    [publicKey, signMessage, signIn, network, refresh],
   );
 
   const logout = useCallback(async () => {

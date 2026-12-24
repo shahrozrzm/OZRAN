@@ -29,6 +29,10 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
+  // "/en/..." only sets the language and redirects. Answered through here, the browser follows the redirect before the
+  // new language is stored, and the page opens in the visitor's earlier language (BUG-024). The browser does it itself.
+  if (req.mode === "navigate" && /^\/en(\/|$)/.test(url.pathname)) return;
+
   // Page navigations: always from the network; the offline page only when the network is unreachable.
   if (req.mode === "navigate") {
     event.respondWith(fetch(req).catch(() => caches.match("/offline.html").then((r) => r || Response.error())));

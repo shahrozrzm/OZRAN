@@ -54,15 +54,15 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
  * injects itself, so the real connect → sign-in flow can be tested. Signing happens in the test process with a
  * fresh keypair; no funds and no real wallet are involved. `connectDelayMs` mimics the approval sheet.
  */
-export async function installFakePhantom(context: BrowserContext, opts: { connectDelayMs?: number; signDelayMs?: number } = {}) {
+export async function installFakePhantom(context: BrowserContext, opts: { connectDelayMs?: number; signDelayMs?: number; signMessageFails?: boolean } = {}) {
   const kp = nacl.sign.keyPair();
   const address = bs58.encode(kp.publicKey);
   await context.exposeBinding("__fakeWalletSign", (_src, bytes: number[]) => Array.from(nacl.sign.detached(Uint8Array.from(bytes), kp.secretKey)));
-  await context.addInitScript(({ address, pk, connectDelayMs, signDelayMs }) => {
+  await context.addInitScript(({ address, pk, connectDelayMs, signDelayMs, signMessageFails }) => {
     const publicKey = Uint8Array.from(pk);
     const listeners: Record<string, ((p: unknown) => void)[]> = {};
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const account = { address, publicKey, chains: ["solana:mainnet", "solana:devnet"], features: ["solana:signMessage", "solana:signTransaction"], label: "Fake" };
+    const account = { address, publicKey, chains: ["solana:mainnet", "solana:devnet"], features: ["solana:signMessage", "solana:signTransaction", ...(signMessageFails ? ["solana:signIn"] : [])], label: "Fake" };
     let accounts: (typeof account)[] = [];
     const icon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiLz4=";
     const wallet = {
@@ -74,6 +74,7 @@ export async function installFakePhantom(context: BrowserContext, opts: { connec
         "standard:events": { version: "1.0.0", on: (e: string, l: (p: unknown) => void) => { (listeners[e] ??= []).push(l); return () => { listeners[e] = listeners[e].filter((x) => x !== l); }; } },
         "solana:signMessage": { version: "1.0.0", signMessage: async (...inputs: { message: Uint8Array }[]) => {
           await sleep(signDelayMs);
+          if (signMessageFails) throw Object.assign(new Error("Unexpected error"), { code: -32603 });
           const out = [];
           for (const i of inputs) {
             const sig = await (window as unknown as { __fakeWalletSign: (b: number[]) => Promise<number[]> }).__fakeWalletSign(Array.from(i.message));
@@ -81,13 +82,25 @@ export async function installFakePhantom(context: BrowserContext, opts: { connec
           }
           return out;
         } },
+        // The wallet's own sign-in request: it writes the text itself, in the standard's order.
+        ...(signMessageFails ? { "solana:signIn": { version: "1.0.0", signIn: async (...inputs: Record<string, string>[]) => {
+          await sleep(signDelayMs);
+          const out = [];
+          for (const i of inputs) {
+            const text = `${i.domain} wants you to sign in with your Solana account:\n${i.address}\n\n${i.statement}\n\nURI: ${i.uri}\nVersion: ${i.version}\nNonce: ${i.nonce}\nIssued At: ${i.issuedAt}\nExpiration Time: ${i.expirationTime}`;
+            const signedMessage = new TextEncoder().encode(text);
+            const sig = await (window as unknown as { __fakeWalletSign: (b: number[]) => Promise<number[]> }).__fakeWalletSign(Array.from(signedMessage));
+            out.push({ account, signedMessage, signature: Uint8Array.from(sig) });
+          }
+          return out;
+        } } } : {}),
         "solana:signTransaction": { version: "1.0.0", supportedTransactionVersions: ["legacy", 0], signTransaction: async () => { throw new Error("not supported in tests"); } },
       },
     };
     const register = ({ register }: { register: (w: unknown) => void }) => register(wallet);
     window.addEventListener("wallet-standard:app-ready", (e) => register((e as CustomEvent).detail));
     try { window.dispatchEvent(new CustomEvent("wallet-standard:register-wallet", { detail: register })); } catch { /* ignore */ }
-  }, { address, pk: Array.from(kp.publicKey), connectDelayMs: opts.connectDelayMs ?? 400, signDelayMs: opts.signDelayMs ?? 200 });
+  }, { address, pk: Array.from(kp.publicKey), connectDelayMs: opts.connectDelayMs ?? 400, signDelayMs: opts.signDelayMs ?? 200, signMessageFails: !!opts.signMessageFails });
   return { address };
 }
 
@@ -95,12 +108,17 @@ export async function installFakePhantom(context: BrowserContext, opts: { connec
  * Plays the Phantom app for the phone-browser deeplink flow: requests to phantom.app/ul/v1/{connect,signMessage}
  * are answered the way Phantom answers them, by redirecting back to redirect_link with an encrypted result.
  * A fresh throwaway keypair signs; nothing real is involved. `decline` answers with Phantom's 4001 error.
+ * Like the real app on the owner's iPhone (BUG-025), it accepts a Devnet connection but then answers the signature with
+ * -32603; `fail` makes it answer so to every request of that kind.
  */
-export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: { decline?: "connect" | "sign" } = {}) {
+export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: { decline?: "connect" | "sign"; fail?: ("signMessage" | "signIn")[]; changesText?: boolean } = {}) {
   const wallet = nacl.sign.keyPair();
   const phantomBox = nacl.box.keyPair();
   const session = bs58.encode(nacl.randomBytes(32));
   const address = bs58.encode(wallet.publicKey);
+  let cluster: string | null = null;
+  const seen: string[] = [];
+  const broken = { errorCode: "-32603", errorMessage: "Unexpected error" };
   const back = (redirect: string, params: Record<string, string>) => {
     const u = new URL(redirect);
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
@@ -117,7 +135,15 @@ export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: {
       return { nonce: bs58.encode(nonce), data: bs58.encode(nacl.box.after(new TextEncoder().encode(JSON.stringify(obj)), nonce, shared)) };
     };
     let location: string;
-    if (url.pathname.endsWith("/connect")) {
+    const method = url.pathname.split("/").pop()!;
+    seen.push(method);
+    if (method === "signIn") {
+      const i = JSON.parse(new TextDecoder().decode(bs58.decode(q.get("payload")!))) as Record<string, string>;
+      const message = `${i.domain} wants you to sign in with your Solana account:\n${i.address}\n\n${i.statement}\n\nURI: ${i.uri}\nVersion: ${i.version}\nNonce: ${i.nonce}\nIssued At: ${i.issuedAt}\nExpiration Time: ${i.expirationTime}`;
+      const signature = bs58.encode(nacl.sign.detached(new TextEncoder().encode(opts.changesText ? message + " " : message), wallet.secretKey));
+      location = back(redirect, opts.fail?.includes("signIn") ? broken : { phantom_encryption_public_key: bs58.encode(phantomBox.publicKey), ...seal({ address, session, signature }) });
+    } else if (method === "connect") {
+      cluster = q.get("cluster");
       location = opts.decline === "connect"
         ? back(redirect, { errorCode: "4001", errorMessage: "User rejected the request." })
         : back(redirect, { phantom_encryption_public_key: bs58.encode(phantomBox.publicKey), ...seal({ public_key: address, session }) });
@@ -126,12 +152,12 @@ export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: {
       const payload = JSON.parse(new TextDecoder().decode(opened!)) as { message: string; session: string };
       if (payload.session !== session) throw new Error("wrong session");
       const signature = bs58.encode(nacl.sign.detached(bs58.decode(payload.message), wallet.secretKey));
-      location = opts.decline === "sign"
+      location = cluster === "devnet" || opts.fail?.includes("signMessage") ? back(redirect, broken) : opts.decline === "sign"
         ? back(redirect, { errorCode: "4001", errorMessage: "User rejected the request." })
         : back(redirect, seal({ signature }));
     }
     // An HTML page that sends the browser back, rather than an HTTP 302: WebKit cannot fulfil a route with a redirect.
     await route.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><script>location.replace(${JSON.stringify(location)})</script>` });
   });
-  return { address };
+  return { address, seen };
 }

@@ -26,6 +26,8 @@ export function SolanaWalletProvider({ children }: { children: React.ReactNode }
         onError={(e: WalletError) => {
           if (e.name === "WalletNotReadyError") return;
           if (/reject/i.test(e.message)) return;
+          // Sign-in reports these itself, after it has tried the wallet's other way of signing in.
+          if (e.name === "WalletSignMessageError" || e.name === "WalletSignInError") return;
           toast.error(e.message || e.name);
         }}
       >

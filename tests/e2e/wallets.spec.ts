@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+// The server allows 20 sign-in requests a minute per address, and the whole suite runs from one: each test here signs
+// in as a visitor of its own (as page-weight.spec.ts does).
+test.beforeEach(async ({ page }, info) => {
+  const ip = `198.51.100.${20 + (info.line % 200)}`;
+  await page.route("**/api/auth/wallet/**", (r) => r.continue({ headers: { ...r.request().headers(), "x-real-ip": ip } }));
+});
+
 test.describe("wallet picker", () => {
   test("desktop: lists popular Solana wallets with install links, more behind a toggle", async ({ page }) => {
     await page.goto("/en/app/market");
@@ -48,6 +55,20 @@ test.describe("inside a wallet's in-app browser on a phone", () => {
   });
 });
 
+test.describe("a wallet that fails inside itself", () => {
+  test("signs in with the wallet's own sign-in request (BUG-025)", async ({ page, context }) => {
+    const { installFakePhantom } = await import("./helpers");
+    const { address } = await installFakePhantom(context, { signMessageFails: true });
+    await page.goto("/en/auth");
+    await page.getByTestId("auth-connect-wallet").click();
+    await page.getByTestId("wallet-picker").getByRole("button", { name: /phantom/i }).click();
+    await expect(page.getByText(/signed in/i).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Unexpected error")).toHaveCount(0);
+    const session = await (await page.request.get("/api/auth/session")).json();
+    expect(session.data.user.wallets.map((w: { address: string }) => w.address)).toContain(address);
+  });
+});
+
 test.describe("wallet picker on an Android phone", () => {
   test.use({ viewport: { width: 412, height: 915 }, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36", hasTouch: true, isMobile: true });
   test("still offers to open OZRAN in Phantom when the phone wallet adapter is available", async ({ page }) => {
@@ -74,6 +95,49 @@ test.describe("phone browser → Phantom app → back to OZRAN", () => {
     await expect(page).toHaveURL(/\/fa\/app\/portfolio/);
     const session = await (await page.request.get("/api/auth/session")).json();
     expect(session.data.user.wallets.map((w: { address: string }) => w.address)).toContain(address);
+  });
+
+  test("when Phantom cannot sign, its own sign-in request is offered and works (BUG-025)", async ({ page, context }) => {
+    const { routeFakePhantomDeeplinks } = await import("./helpers");
+    const { address, seen } = await routeFakePhantomDeeplinks(context, { fail: ["signMessage"] });
+    await page.goto("/fa/auth?next=/app/portfolio");
+    await page.getByTestId("auth-connect-wallet").click();
+    await page.getByTestId("phantom-connect").click();
+    await page.getByTestId("phantom-sign").click();
+    await expect(page.getByTestId("phantom-wallet-error")).toContainText("-32603");
+    await expect(page.getByTestId("phantom-inside")).toHaveAttribute("href", /^https:\/\/phantom\.app\/ul\/browse\/.+%2Ffa%2Fauth%3Fnext%3D%252Fapp%252Fportfolio\?ref=/);
+    await page.getByTestId("phantom-signin").click();
+    await expect(page).toHaveURL(/\/fa\/app\/portfolio/);
+    expect(seen).toEqual(["connect", "signMessage", "signIn"]);
+    const session = await (await page.request.get("/api/auth/session")).json();
+    expect(session.data.user.wallets.map((w: { address: string }) => w.address)).toContain(address);
+  });
+
+  test("when both ways fail, only opening OZRAN inside Phantom is left, and nobody is signed in", async ({ page, context }) => {
+    const { routeFakePhantomDeeplinks } = await import("./helpers");
+    await routeFakePhantomDeeplinks(context, { fail: ["signMessage", "signIn"] });
+    await page.goto("/en/auth");
+    await page.getByTestId("auth-connect-wallet").click();
+    await page.getByTestId("phantom-connect").click();
+    await page.getByTestId("phantom-sign").click();
+    await page.getByTestId("phantom-signin").click();
+    await expect(page).toHaveURL(/\/auth\/phantom$/);
+    await expect(page.getByTestId("phantom-inside")).toBeVisible();
+    await expect(page.getByTestId("phantom-signin")).toHaveCount(0);
+    expect((await (await page.request.get("/api/auth/session")).json()).data.user).toBeNull();
+  });
+
+  test("a signature on a different text is refused, and the other way in stays open", async ({ page, context }) => {
+    const { routeFakePhantomDeeplinks } = await import("./helpers");
+    await routeFakePhantomDeeplinks(context, { fail: ["signMessage"], changesText: true });
+    await page.goto("/en/auth");
+    await page.getByTestId("auth-connect-wallet").click();
+    await page.getByTestId("phantom-connect").click();
+    await page.getByTestId("phantom-sign").click();
+    await page.getByTestId("phantom-signin").click();
+    await expect(page.getByTestId("phantom-error")).toBeVisible();
+    await expect(page.getByTestId("phantom-inside")).toBeVisible();
+    expect((await (await page.request.get("/api/auth/session")).json()).data.user).toBeNull();
   });
 
   test("declining in Phantom shows a clear message", async ({ page, context }) => {

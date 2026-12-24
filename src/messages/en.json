@@ -231,7 +231,11 @@
       "rejected": "You declined the request in Phantom.",
       "invalid": "Phantom's answer could not be read. Please start again.",
       "server": "Sign-in could not be completed. Please start again.",
-      "restart": "Start again"
+      "restart": "Start again",
+      "wallet": "Phantom could not finish the sign-in (Phantom error {code}). Your wallet is fine and nothing was signed.",
+      "tryOther": "Sign in another way",
+      "openInside": "Open OZRAN inside Phantom",
+      "insideHint": "If that does not work either, open OZRAN inside Phantom and connect there. No switching between apps is needed."
     }
   },
   "auth": {

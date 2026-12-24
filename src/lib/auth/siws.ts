@@ -33,6 +33,19 @@ export function buildSiwsMessage(f: SiwsFields) {
   ].join("\n");
 }
 
+const SIWS_TEXT = /^(?<domain>[^\n]+) wants you to sign in with your Solana account:\n(?<address>[^\n]+)\n\n(?<statement>[^\n]+)\n\nURI: (?<uri>[^\n]+)\nVersion: (?<version>[^\n]+)\nNonce: (?<nonce>[^\n]+)\nIssued At: (?<issuedAt>[^\n]+)\nExpiration Time: (?<expirationTime>[^\n]+)$/;
+
+export type SignInInput = { domain: string; address: string; statement: string; uri: string; version: string; nonce: string; issuedAt: string; expirationTime: string };
+
+/**
+ * The fields of a message made by `buildSiwsMessage`, for a wallet's own "sign in" request. The wallet writes the text
+ * itself from these fields, in the standard's order, so the text it signs is the one the server stored.
+ */
+export function signInInput(message: string): SignInInput | null {
+  const g = SIWS_TEXT.exec(message)?.groups;
+  return g ? ({ ...g } as SignInInput) : null;
+}
+
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]+$/;
 
 /** Validates that a string is a 32-byte base58 public key (any Solana address, on or off curve). */

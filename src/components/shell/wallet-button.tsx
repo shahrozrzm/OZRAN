@@ -103,8 +103,8 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
   const pathname = usePathname();
   // Phone browser: Phantom opens to approve and then sends the user back here (see /auth/phantom).
   const phantomConnect = useMemo(
-    () => (open && offerOpenIn && typeof window !== "undefined" ? newConnectRequest(locale, network) : null),
-    [open, offerOpenIn, locale, network],
+    () => (open && offerOpenIn && typeof window !== "undefined" ? newConnectRequest(locale) : null),
+    [open, offerOpenIn, locale],
   );
   const returnTo = () => {
     if (pathname === "/auth") return new URLSearchParams(window.location.search).get("next") ?? "/app";

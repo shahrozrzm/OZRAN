@@ -155,3 +155,13 @@ for (const [label, use] of [
     });
   });
 }
+
+test("an English link opens in English for a visitor who uses another language (BUG-024)", async ({ page }) => {
+  await page.goto("/fa/about");
+  // The service worker answers page loads from now on.
+  await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
+  await page.goto("/en/about");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.goto("/fa/about");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fa");
+});
