@@ -33,6 +33,11 @@ test("the trade page stays when the chart cannot be downloaded, and says so", as
 
 /** From here on, files the page has not loaded yet cannot be downloaded. Returns the switch that ends it. */
 async function loseNewFiles(page: Page) {
+  // The development server (WebKit in CI) builds a page on its first visit and lays its own error window over ours.
+  await page.request.get("/en/app/trade");
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => {
+    document.head.append(Object.assign(document.createElement("style"), { textContent: "nextjs-portal { display: none !important }" }));
+  }));
   const loaded = new Set<string>();
   let lost = false;
   await page.route("**/_next/static/**", (r) => {
@@ -65,7 +70,9 @@ test("when the files stay missing, the error page stays and its button works lat
   page.on("request", (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) loads++; });
   files.lose();
   await openTrade(page);
-  await expect(page.getByRole("heading", { level: 1, name: "Something went wrong" })).toBeVisible();
+  // The page's own error page, or the site's last one (global-error.tsx) if a file of the frame around it is missing,
+  // as on the development server, which cuts the files differently. Both must recover.
+  await expect(page.getByRole("heading", { level: 1, name: /something went wrong|temporarily unavailable/i })).toBeVisible();
   await page.waitForTimeout(1500);
   expect(loads).toBe(0);
   files.restore();
