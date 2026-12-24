@@ -612,3 +612,6 @@ so the count goes on.
 
 **Criterion 2, first scheduled backup on the new database:** run 51549284651, 2026-12-24 08:50 UTC, success, with the restore
 test. Neon: the owner's console shows 0.25 CU (2026-12-24).
+
+**Not a deploy:** commit `97fe699` on `claude/ozran-build` (2026-12-24 09:43 UTC, approved by the owner, `[skip ci]`) makes the
+uptime monitor try a lost Telegram message again (BUG-028). No deploy started; the live build stayed `f81eb8ec4dff`.
