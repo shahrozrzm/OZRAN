@@ -2,6 +2,9 @@
 
 Measured on 2026-12-23, 23:00 to 23:20 UTC. Release: commit `cfd40fb`, live since 23:07 UTC. Solana Devnet only; Mainnet is off.
 
+**Update, 2026-12-24:** the live release is now `f81eb8e`, since 04:57 UTC (BUG-024 and BUG-025, approved by the owner).
+The measurements below are from `cfd40fb` unless a line says otherwise.
+
 It covers six topics only: the live version, error 1102, the database, phone testing, security, and documents that disagree
 with reality. Where an older document says something else about these topics, this one is current.
 
@@ -14,7 +17,7 @@ with reality. Where an older document says something else about these topics, th
 | Mainnet | **No** | No external audit; one key controls program upgrades; no final tokenomics |
 
 **Owner decision, 2026-12-24:** this release is for the invited Devnet test group only. Nothing is deployed until the 7-day
-count ends (2026-12-30 23:07 UTC). An urgent fix (P0 or P1) still needs its own approval and restarts the count.
+count ends (now 2026-12-31 04:57 UTC, restarted by the `f81eb8e` deploy). An urgent fix (P0 or P1) still needs its own approval and restarts the count.
 
 "Tested" below means by us. Nobody outside the project has verified anything.
 
@@ -34,7 +37,7 @@ count ends (2026-12-30 23:07 UTC). An urgent fix (P0 or P1) still needs its own 
 | ID | Severity | Problem | State |
 |---|---|---|---|
 | BUG-019 | P2 for a public launch | The market list sometimes answers 502. In about two hours, 6 of 97 market requests did, 1 of 44 from browsers. Every one had already been retried. The known cause is the request limit of Jupiter's free access | Known. Not fixable in our code alone |
-| BUG-024 (new) | P3 | An English link (`/en/...`) opens in the visitor's earlier language if they used the site in another language before. It happens only while the site's service worker is active; with it blocked, the link works. The language menu was not tested here | Reproduced. **Not fixed**; it needs a deploy |
+| BUG-024 (new) | P3 | An English link (`/en/...`) opens in the visitor's earlier language if they used the site in another language before. It happens only while the site's service worker is active; with it blocked, the link works. The language menu was not tested here | Reproduced. **Fixed** and deployed in `f81eb8e` |
 
 ## 2. Error 1102
 
@@ -138,7 +141,7 @@ Still open:
 | 2 | Limit Neon to 0.25 CU; read the compute hours after 24 hours | Owner | Minutes |
 | 3 | Switch on the authenticator app and store the recovery codes | Owner | Minutes |
 | 4 | See the first nightly backup succeed | Automatic, checked daily | 1 night |
-| 5 | 7 days without a deploy or a fault, until 2026-12-30 23:07 UTC | Automatic, checked daily | 7 days |
+| 5 | 7 days without a deploy or a fault, until 2026-12-31 04:57 UTC | Automatic, checked daily | 7 days |
 
 **Before a public launch**
 
@@ -150,4 +153,4 @@ Still open:
 
 **Before Mainnet:** external audit, Squads multisig, hardware wallet, small real-money tests after separate approval.
 
-**Can wait:** BUG-024, the stricter content policy, the five moderate advisories.
+**Can wait:** BUG-026 and BUG-027 (fixed on `claude/next-release`, not deployed), the stricter content policy, the five moderate advisories.

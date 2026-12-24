@@ -101,6 +101,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 ## Trusted Types, report-only (2026-12-10)
 
 - **What is sent:** in production, every page sends `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'`, plus a reporting endpoint.
+  On `claude/next-release` (not deployed) only Chromium browsers get it (BUG-027).
 - **Effect:** nothing is blocked yet. Supporting browsers (Chrome, Edge) report DOM sinks that turn strings into HTML or script.
 - **Endpoint:** `POST /api/csp-report`.
   - It needs no session and deliberately skips the origin check, because browsers send reports without one.
