@@ -45,6 +45,8 @@ jobs:
           TEST_MESSAGE: ${{ inputs.test_message || false }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          LAST_CONCLUSION=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/uptime-monitor.yml/runs?status=completed&event=schedule&per_page=1" --jq '.workflow_runs[0].conclusion // ""' || true)
-          export LAST_CONCLUSION
-          node scripts/uptime-check.mjs
+          # Test branch only: a real failure (an address where nothing answers), then a real recovery on the live site.
+          echo "== failure"; SITE_URL=http://127.0.0.1:9/TEST-ONLY-NOT-A-REAL-OUTAGE LAST_CONCLUSION=success node scripts/uptime-check.mjs && exit 1 || echo "exit 1 as expected"
+          echo "== recovery"; LAST_CONCLUSION=failure node scripts/uptime-check.mjs
+          echo "== all well"; LAST_CONCLUSION=success node scripts/uptime-check.mjs
+          echo "== channel broken"; TELEGRAM_BOT_TOKEN=1:wrong SITE_URL=http://127.0.0.1:9 LAST_CONCLUSION=success node scripts/uptime-check.mjs && exit 1 || echo "exit 1 as expected"
