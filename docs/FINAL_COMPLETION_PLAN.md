@@ -587,3 +587,14 @@ database is back. There are now two release blockers: BUG-022 (P0) and BUG-002.
 **F-4 result (daily check, 2026-12-19):** 0 killed runs on every trigger in 24 h (five-minute family 0 of 864, every
 minute 0 of 1,440), against 1 of 288 before the test period. Recommendation: keep `CRON_SPLIT` on. That needs no deploy,
 so the count is not affected. Details: BUG002_FINAL_REPORT §7, "24-hour result".
+
+### Finish countdown (from the `cfd40fb` release deploy, 2026-12-23 23:07 UTC)
+
+Earliest finish: 2026-12-30 23:07 UTC. Any deploy restarts the count.
+
+| Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
+|---|---|---|---|---|
+| 0 | 2026-12-24 04:41 | **Yes for this release**: 0 kills of any kind since the deploy (5.5 h). The 24 h window crosses the threshold because of the outage before it (run 51511212700) | **Not yet.** The scheduled run had not started at 04:41; the last manual run (51443428998) passed | **Yes.** Production branch and live build still `cfd40fb` (`cfd40fba4301`) |
+
+**BUG-025 (P1), found 2026-12-24:** sign-in with the Phantom app fails on a real iPhone. The fix is on `claude/phantom-fix`
+and waits for the owner's approval. Deploying it restarts this count.
