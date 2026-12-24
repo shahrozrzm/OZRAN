@@ -605,3 +605,10 @@ Earliest finish: 2026-12-31 04:57 UTC. Any deploy restarts the count. The first 
 
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
+
+**Not a deploy:** commit `6d15297` on `claude/ozran-build` (2026-12-24 09:06 UTC, approved by the owner) changed only the
+uptime monitor's workflow, script and test, with `[skip ci]`. No workflow started and the live build stayed `f81eb8ec4dff`,
+so the count goes on.
+
+**Criterion 2, first scheduled backup on the new database:** run 51549284651, 2026-12-24 08:50 UTC, success, with the restore
+test. Neon: the owner's console shows 0.25 CU (2026-12-24).
