@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { PrismaClient } from "@/generated/prisma/client";
 import { requestScopedAdapterFactory } from "./db-adapter";
+import { scopeQueues } from "./request-loader";
 
 /**
  * Database client.
@@ -31,14 +32,17 @@ function createClient() {
 
 let workerClient: PrismaClient | undefined;
 function cloudflareClient(): PrismaClient {
-  workerClient ??= new PrismaClient({
+  if (workerClient) return workerClient;
+  const scope = () => getCloudflareContext().ctx;
+  workerClient = new PrismaClient({
     adapter: requestScopedAdapterFactory({
       provider: "postgres",
       adapterName: "@prisma/adapter-pg",
-      scope: () => getCloudflareContext().ctx,
+      scope,
       open: () => new PrismaPg({ connectionString: connectionString() }).connect(),
     }) as unknown as PrismaPg,
   });
+  scopeQueues(workerClient, scope);
   return workerClient;
 }
 
