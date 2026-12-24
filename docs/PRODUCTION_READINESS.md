@@ -21,7 +21,8 @@ file name, stays on the branch `claude/stability-validation`.
 | 7 days without a deploy or a fault | **Open**, until 2026-12-31 04:57 UTC |
 | Compute hours read after 24 hours, low enough for the whole month | **Open**, owner |
 | Administrator can open Admin; authenticator app on | **Open**, owner |
-| Owner confirms that Telegram messages arrive; the corrected monitor is in use (BUG-028) | **Open**, owner's confirmation and approval |
+| The corrected monitor is in use (BUG-028) | Met, 2026-12-24 |
+| Owner confirms that Telegram messages arrive | **Open**, owner |
 | Testers are told: Devnet only, market data can be missing for a moment, reload once if a page looks broken after an update (BUG-029) | **Open**; the owner sends the message |
 
 Not required, but useful before inviting: Android and Solflare, one purchase on Devnet, `claude/next-release` deployed after

@@ -1,6 +1,8 @@
 # Final stability and release verification
 
 Measured on 2026-12-24, 09:11 to 09:36 UTC. Nothing was deployed and no production setting, key or data was changed.
+**Later the same day, 09:43 UTC:** the owner approved the corrected monitor (BUG-028); it is on the live branch as `97fe699`.
+No deploy started, the site stayed `f81eb8e`, and the first run passed ([run 51558322563](https://github.com/shahrozrzm/OZRAN/actions/runs/51558322563)).
 The three release decisions are in [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
 
 **Labels:** LIVE = in the running release. TESTED = checked by us, with the evidence named. NOT TESTED = no evidence.
@@ -12,7 +14,7 @@ Nobody outside the project has verified anything.
 | | |
 |---|---|
 | Live build | `f81eb8ec4dff`, Cloudflare version `3c20c8d3`, since 2026-12-24 04:57 UTC |
-| Newest commit on the live branch `claude/ozran-build` | `6d15297`. It changes only the uptime monitor that runs on GitHub; no deploy started |
+| Newest commit on the live branch `claude/ozran-build` | `97fe699`. It and `6d15297` change only the uptime monitor that runs on GitHub; no deploy started |
 | Next release, not live | `claude/next-release` |
 | Mainnet | MAINNET DISABLED (`/api/health`, deploy log) |
 | 7-day observation | Running, not reset. Earliest finish **2026-12-31 04:57 UTC** |
@@ -23,12 +25,12 @@ Nobody outside the project has verified anything.
 |---|---|---|
 | Phantom sign-in on iPhone (BUG-025), English links behind the service worker (BUG-024) | `22f6c85` | LIVE, TESTED on the owner's iPhone |
 | Order of the error code in Persian and Arabic; WebKit test | `9f00fcb`, `f81eb8e` | LIVE, TESTED |
-| Telegram messages from the uptime monitor | `6d15297` | LIVE on GitHub. One weakness found: BUG-028 |
+| Telegram messages from the uptime monitor | `6d15297` | LIVE on GitHub. One weakness found and corrected: BUG-028 |
 | Telegram secrets for the site's own alerts | - | Set in GitHub after the last deploy. The live site does not have them until the next deploy |
 | Recovery when a page's files fail to download (BUG-026) | `f5cba95` | IN DEVELOPMENT, TESTED in three browsers |
 | Report-only security header for Chromium only (BUG-027) | `f5cba95` | IN DEVELOPMENT, TESTED locally. Its effect on a real iPhone is NOT TESTED |
 | Pages of an earlier release are no longer shown after a deploy (BUG-029) | on the branch | IN DEVELOPMENT, TESTED locally |
-| Alert message is tried again (BUG-028) | `9a213e6` | IN DEVELOPMENT, TESTED with real messages |
+| Alert message is tried again (BUG-028) | `97fe699` | LIVE on GitHub, TESTED with real messages |
 
 ## 3. Telegram
 
@@ -36,12 +38,12 @@ Nobody outside the project has verified anything.
 |---|---|---|
 | Secrets set | Yes, both; their values were not seen | Masked in the logs |
 | Test message | Telegram accepted it. **The owner has not yet confirmed seeing it**, so alerts are not called operational | [run 51551246042](https://github.com/shahrozrzm/OZRAN/actions/runs/51551246042) |
-| Failure message, live version | **1 of 2 was lost.** The connection failed once and the script does not try again | [run 51553291653](https://github.com/shahrozrzm/OZRAN/actions/runs/51553291653), [run 51553865388](https://github.com/shahrozrzm/OZRAN/actions/runs/51553865388) |
+| Failure message, first version (`6d15297`) | **1 of 2 was lost.** The connection failed once and the script does not try again | [run 51553291653](https://github.com/shahrozrzm/OZRAN/actions/runs/51553291653), [run 51553865388](https://github.com/shahrozrzm/OZRAN/actions/runs/51553865388) |
 | Failure message, corrected version | Sent (one run) | [run 51554392095](https://github.com/shahrozrzm/OZRAN/actions/runs/51554392095) |
 | Recovery message | Sent in both runs that tried it | The first and last run above |
 | No message while all is well | Correct | First run above |
 | Token in logs | Not shown. The script never prints an error's text, because the address holds the token | The logs; unit tests |
-| Failures that go unnoticed | Live: a lost message leaves only a failed GitHub run, and a lost recovery message leaves nothing. Corrected: three attempts, then the run fails | `scripts/uptime-check.mjs` |
+| Failures that go unnoticed | First version: a lost message left only a failed GitHub run, and a lost recovery message left nothing. LIVE now: three attempts, then the run fails | `scripts/uptime-check.mjs` |
 
 The failures were simulated from the temporary branch `claude/telegram-alert-test` (never merge it; it can be deleted), with an address where nothing answers; the site was
 not touched. The cause of the lost message is a network error of unknown kind: 12 of 12 later attempts connected.
@@ -120,7 +122,6 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 | BUG-002 | P1 for a public launch | Hosting limit, error 1102 | Free plan with a daily check. BLOCKED: owner's decision |
 | BUG-022 | P1 until measured | The free database allowance can run out again | Fix LIVE; the hours used are not known |
 | BUG-019 | P2 | Market data refused at times | BLOCKED: provider's limit |
-| BUG-028 | P2 | An alert message can be lost | IN DEVELOPMENT |
 | BUG-029 | P2 | After a deploy, the first page a returning Chrome visitor opens can come from the release before and stay without style and buttons; loading it again helps | Found today in the live logs. IN DEVELOPMENT |
 | BUG-026 | P2 | "Try again" does not recover on a weak connection | IN DEVELOPMENT |
 | BUG-020 | P3 | GitHub starts scheduled jobs late | External |

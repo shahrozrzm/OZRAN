@@ -16,7 +16,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-025 | P1 | Sign-in | Phantom on a real iPhone connects, then answers the sign-in signature with -32603 | **FIXED (deployed)** f81eb8e, 2026-12-24; one successful sign-in on the owner's iPhone. Android not tested |
 | BUG-026 | P2 | Interface | After a page's files fail to download once, "Try again" never recovers | FIXED on `claude/next-release`, not deployed |
 | BUG-027 | P3 | Hosting | Safari sends about 10 security reports per page, half of all requests of an iPhone visit | FIXED on `claude/next-release`, not deployed |
-| BUG-028 | P2 | Monitoring | A Telegram alert is lost when its single attempt meets a network error | FIXED on `claude/next-release`; the live monitor still has it |
+| BUG-028 | P2 | Monitoring | A Telegram alert is lost when its single attempt meets a network error | **FIXED (live on GitHub)** 97fe699, 2026-12-24 09:43 UTC; no site deploy |
 | BUG-029 | P2 | Pages | After a deploy, a returning Chrome visitor can get a page of the release before, without its files | FIXED on `claude/next-release`; the live site still has it |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)

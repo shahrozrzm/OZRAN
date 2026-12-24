@@ -104,7 +104,7 @@ these. The steps are V1 to V5, V10 and V13 in `MANUAL_VERIFICATION.md`.
 
 | Item | Needed before |
 |---|---|
-| Alerts. **Update 12-24:** the GitHub monitor sends Telegram messages (weakness: BUG-028); the site itself after the next deploy. On 12-23: Telegram and the administrator e-mail addresses were empty in the deploy. Only GitHub's own messages remain, and its monitor runs a few times a day instead of every 15 minutes | Public launch |
+| Alerts. **Update 12-24:** the GitHub monitor sends Telegram messages (BUG-028 corrected the same day); the site itself after the next deploy. On 12-23: Telegram and the administrator e-mail addresses were empty in the deploy. Only GitHub's own messages remain, and its monitor runs a few times a day instead of every 15 minutes | Public launch |
 | Authenticator app for administrators: built and live, no proof that it is switched on | Test group |
 | The production branch is not protected on GitHub: any push to it deploys | Public launch |
 | No Cloudflare rate rules (M-6) | Public launch |
@@ -147,7 +147,7 @@ Still open:
 **Before a public launch**
 
 1. Decide on the hosting plan (error 1102) and the database plan.
-2. Alerts: deploy the site with the Telegram secrets and the corrected monitor.
+2. Alerts: deploy the site with the Telegram secrets. The corrected monitor is live.
 3. Solve the market data limit, with a Jupiter key that allows more requests or another source.
 4. Protect the production branch and add Cloudflare rate rules.
 5. Own domain, legal review, native-speaker review of the languages, final tokenomics and a launch date.

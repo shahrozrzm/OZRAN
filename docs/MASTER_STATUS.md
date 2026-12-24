@@ -45,7 +45,7 @@ No deploy before that, except an approved P0 or P1 fix.
    the authenticator app (Admin → Admin sign-in) and keep the recovery codes on paper.
 3. **Owner:** after 24 hours, read the compute hours used in the new Neon project. This is the first real proof of the sleep fix.
 4. Daily check: error 1102 in real browsers on the new release. Its limit is 1 %.
-5. **Owner:** confirm the Telegram test messages, and approve the corrected monitor (BUG-028).
+5. **Owner:** confirm the Telegram test messages (the corrected monitor is live, BUG-028).
 6. **Owner, optional:** create staging (`STAGING.md`).
 7. Then the items in the priority matrix (`MASTER_REPORT.md` section 9).
 
