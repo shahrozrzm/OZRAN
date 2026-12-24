@@ -19,7 +19,10 @@ The Cloudflare cron runs `runMonitor` (`src/lib/ops/monitor.ts`) at least every 
 | 8 | Emergency switches left on | info only | — |
 | 9 | Audit-log hash chain (hourly) | — | broken |
 
-The external uptime workflow (`.github/workflows/uptime-monitor.yml`) still runs every 15 minutes, independently.
+The external uptime workflow (`.github/workflows/uptime-monitor.yml`) is independent of the site and its database. It asks
+for a run every 15 minutes, but GitHub starts only 3 to 4 a day (measured 2026-12-21 to 12-24), so it can be hours late.
+On `claude/next-release` (not live yet) it also sends Telegram messages: one per failed run and one when the site works
+again. To test the channel, start the workflow with "Only send a Telegram test message".
 
 ### Alerts: dedupe, severity, history
 

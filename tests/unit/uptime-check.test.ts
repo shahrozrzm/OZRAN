@@ -61,3 +61,35 @@ describe("uptime monitor", () => {
     expect(r.warnings.join()).not.toContain("copyExecutor");
   });
 });
+
+describe("uptime monitor: Telegram", () => {
+  type Mod = { telegramText: (r: { problems: string[] }, before?: string, at?: Date) => string | null; sendTelegram: (t: string, token?: string, chat?: string) => Promise<string> };
+  const load = () => import("../../scripts/uptime-check.mjs" as string) as Promise<Mod>;
+  const TOKEN = "123:not-a-real-token";
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("tells about every failed run, once about the recovery, and nothing while all is well", async () => {
+    const { telegramText } = await load();
+    expect(telegramText({ problems: ["database is down: timeout"] }, "failure")).toMatch(/^🔴 OZRAN: 1 problem\(s\)\n- database is down: timeout\n/);
+    expect(telegramText({ problems: [] }, "failure")).toMatch(/^🟢 OZRAN works again/);
+    expect(telegramText({ problems: [] }, "success")).toBeNull();
+    expect(telegramText({ problems: [] }, "")).toBeNull();
+  });
+
+  it("sends nothing without both secrets, and a failure neither throws nor names the token", async () => {
+    const { sendTelegram } = await load();
+    const fetch = vi.fn(async (): Promise<Response> => new Response("{}"));
+    vi.stubGlobal("fetch", fetch);
+    expect(await sendTelegram("x", TOKEN, "")).toBe("not set");
+    expect(await sendTelegram("x", "", "42")).toBe("not set");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await sendTelegram("hello", TOKEN, "42")).toBe("sent");
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(`https://api.telegram.org/bot${TOKEN}/sendMessage`);
+    expect(JSON.parse(String(init.body))).toMatchObject({ chat_id: "42", text: "hello" });
+    fetch.mockResolvedValueOnce(new Response("{}", { status: 401 }));
+    expect(await sendTelegram("x", TOKEN, "42")).toBe("refused (HTTP 401)");
+    fetch.mockRejectedValueOnce(new Error(`cannot reach https://api.telegram.org/bot${TOKEN}`));
+    expect(await sendTelegram("x", TOKEN, "42")).toBe("failed");
+  });
+});
