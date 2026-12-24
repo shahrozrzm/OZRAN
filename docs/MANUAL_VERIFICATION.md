@@ -49,3 +49,24 @@ ever needed; stop if anything asks for one.
 12. Change the account in Phantom. Expected: the site does not silently act for the old account.
 
 **Android, Chrome:** steps 1 to 9.
+
+## Transactions with a real phone wallet (PH-1)
+
+Devnet only: the network name on the page must be **Devnet**, and in the wallet too (Phantom → Settings → Developer Settings →
+Testnet Mode → Solana Devnet). Use a wallet with test SOL only. Stop if the wallet names Mainnet or an amount you did not enter.
+
+1. iPhone, Phantom's own browser: open the site, sign in, go to Trade, choose Devnet and a Devnet pool or curve.
+2. Enter a small amount (0.05 test SOL) and tap buy. Expected: Phantom shows the same amount and network.
+3. **Refuse.** Expected: the site says it was refused; nothing is recorded; you can try again.
+4. Repeat and approve. Expected: "confirmed", a link to the explorer (Devnet), and one new row in the Transaction Center.
+5. Repeat, and close the page right after approving. Open the site again after 2 minutes. Expected: the row is there, once.
+6. The same from Safari instead of Phantom's browser. Expected: works, or a clear message to open the page in Phantom.
+
+## Solflare (SF-1)
+
+7. iPhone or Android: tap Connect → Solflare. Expected: the Solflare app opens this site in its own browser.
+8. Connect, sign the text, reload the page. Expected: still signed in with the same address. Sign out works.
+9. Steps 2 to 4 above with Solflare set to Devnet.
+10. Desktop with the Solflare extension: connect, refuse once, then sign.
+
+Write down for each step: phone, system version, wallet version, time (UTC), result. The time lets the server logs be checked.

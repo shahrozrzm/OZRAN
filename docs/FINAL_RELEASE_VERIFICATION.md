@@ -1,5 +1,7 @@
 # Final stability and release verification
 
+**Newer: [FINAL_STABILIZATION_REPORT.md](FINAL_STABILIZATION_REPORT.md).** This page shows the state on the evening of 2026-12-24, before that work.
+
 Measured on 2026-12-24, 09:11 to 09:36 UTC. Nothing was deployed and no production setting, key or data was changed.
 **Later the same day, 09:43 UTC:** the owner approved the corrected monitor (BUG-028); it is on the live branch as `97fe699`.
 No deploy started, the site stayed `f81eb8e`, and the first run passed ([run 51558322563](https://github.com/shahrozrzm/OZRAN/actions/runs/51558322563)).
@@ -14,7 +16,7 @@ Nobody outside the project has verified anything.
 | | |
 |---|---|
 | Live build | `d277ac31cdc4`, Cloudflare version `32648f09`, since 2026-12-24 17:32 UTC ([deploy run 51634082540](https://github.com/shahrozrzm/OZRAN/actions/runs/51634082540), approved by the owner; no database migration) |
-| Newest commit on the live branch `claude/ozran-build` | `97fe699`. It and `6d15297` change only the uptime monitor that runs on GitHub; no deploy started |
+| Newest commit on the live branch `claude/ozran-build` | `d277ac3`, deployed 2026-12-24 17:32 UTC |
 | Branch of the live release | `claude/next-release`, `d277ac3`. Later commits on it are documents only |
 | Mainnet | MAINNET DISABLED (`/api/health`, deploy log) |
 | 7-day observation | Started again with this deploy. Earliest finish **2026-12-31 17:32 UTC** |
@@ -26,7 +28,7 @@ Nobody outside the project has verified anything.
 | Phantom sign-in on iPhone (BUG-025), English links behind the service worker (BUG-024) | `22f6c85` | LIVE, TESTED on the owner's iPhone |
 | Order of the error code in Persian and Arabic; WebKit test | `9f00fcb`, `f81eb8e` | LIVE, TESTED |
 | Telegram messages from the uptime monitor | `6d15297` | LIVE on GitHub. One weakness found and corrected: BUG-028 |
-| Telegram secrets for the site's own alerts | - | Set in GitHub after the last deploy. The live site does not have them until the next deploy |
+| Telegram secrets for the site's own alerts | - | Set on the Worker by the deploy of 2026-12-24 17:32 UTC. A message from the site itself is NOT TESTED |
 | Recovery when a page's files fail to download (BUG-026) | `f5cba95` | DEPLOYED 2026-12-24 17:32 UTC, TESTED in three browsers |
 | Report-only security header for Chromium only (BUG-027) | `f5cba95` | DEPLOYED 2026-12-24 17:32 UTC, TESTED locally. Its effect on a real iPhone is NOT TESTED |
 | Pages of an earlier release are no longer shown after a deploy (BUG-029) | on the branch | DEPLOYED 2026-12-24 17:32 UTC, TESTED locally |

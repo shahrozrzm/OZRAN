@@ -1,7 +1,7 @@
 # Release gate
 
 Updated 2026-12-24. Live build `d277ac31cdc4`. Evidence: [FINAL_RELEASE_VERIFICATION.md](FINAL_RELEASE_VERIFICATION.md).
-Three separate decisions: a GO for one says nothing about the others. The engineering audit of 2026-12-17, which had this
+**The current matrix is [RELEASE_READINESS_MATRIX.md](RELEASE_READINESS_MATRIX.md).** Three separate decisions: a GO for one says nothing about the others. The engineering audit of 2026-12-17, which had this
 file name, stays on the branch `claude/stability-validation`.
 
 | Stage | Recommendation today |

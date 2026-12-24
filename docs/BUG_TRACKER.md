@@ -1,5 +1,7 @@
 # Bug tracker (live Devnet QA)
 
+**Current status of every issue: [OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md).** This page keeps the history.
+
 Started 2026-12-16. Each entry: reproduction, root cause, fix, regression test, status. Statuses: OPEN, FIXED (branch),
 FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker reports the fixing commit.
 
@@ -14,8 +16,8 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-023 | P1 | Interface | One late file that cannot be downloaded replaced the whole site with an error page | **FIXED (deployed)** cfd40fb, 2026-12-23 |
 | BUG-024 | P3 | Languages | An `/en/...` link opens in the visitor's earlier language while the service worker (`public/sw.js`) is active | **FIXED (deployed)** f81eb8e, 2026-12-24. Reproduced on the live site 2026-12-23; regression test in `tests/e2e/pwa.spec.ts` |
 | BUG-025 | P1 | Sign-in | Phantom on a real iPhone connects, then answers the sign-in signature with -32603 | **FIXED (deployed)** f81eb8e, 2026-12-24; one successful sign-in on the owner's iPhone. Android not tested |
-| BUG-026 | P2 | Interface | After a page's files fail to download once, "Try again" never recovers | FIXED on `claude/next-release`, not deployed |
-| BUG-027 | P3 | Hosting | Safari sends about 10 security reports per page, half of all requests of an iPhone visit | FIXED on `claude/next-release`, not deployed |
+| BUG-026 | P2 | Interface | After a page's files fail to download once, "Try again" never recovers | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
+| BUG-027 | P3 | Hosting | Safari sends about 10 security reports per page, half of all requests of an iPhone visit | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-028 | P2 | Monitoring | A Telegram alert is lost when its single attempt meets a network error | **FIXED (live on GitHub)** 97fe699, 2026-12-24 09:43 UTC; no site deploy |
 | BUG-029 | P2 | Pages | After a deploy, a returning Chrome visitor can get a page of the release before, without its files | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-030 | P2 | Sign-in | One lost request makes a signed-in person look signed out until the page is loaded again | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
@@ -24,7 +26,9 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-033 | P3 | API | Unreadable characters in an address, or two equal first requests at once, answer "server error" (500) | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-034 | P4 | API | Many requests at the same moment can pass a "how many" limit by a few (29 followed wallets instead of 25) | OPEN; no harm to data or funds |
 | BUG-035 | P4 | Languages | "Default" and "Wallet" were English in every language on the settings and profile pages | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
-| BUG-036 | P3 | API on Cloudflare | Right after a Worker starts, several first requests of a signed-in page at the same moment can answer 500 once | OPEN; older than this release; seen only on the local Worker |
+| BUG-036 | P2 | API on Cloudflare | Several requests of a signed-in page at the same moment answer 500 | **Confirmed on the live site.** FIXED on `claude/final-stabilization` (`f2d7705`), **not deployed** |
+| BUG-037 | P2 | Backups | One refused image download could lose the nightly backup | FIXED on `claude/final-stabilization` (`4983d80`), real run passed; not on the live branch |
+| BUG-038 | P3 | Phones | Home, OZRN and community pages wider than a 320 px screen | FIXED on `claude/final-stabilization` (`d5ddb16`), not deployed |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -208,10 +212,28 @@ things; simultaneous requests. No page of the live site failed, and no access to
   does the database test; the fifth (status page) guards what was already right.
 - **Not covered:** the wallet apps themselves, real iPhones and Android phones, signed-in use of the live site, and load.
 
-## BUG-036 — first simultaneous requests on a fresh Worker
-Seen on 2026-12-24 while checking the release on the local Cloudflare Worker: right after its start, `/api/me/sessions`,
-`/api/me/login-history`, `/api/me/settings` or `/api/notifications` sometimes answered 500 with "your Worker's code had hung".
-The version live before (`f81eb8e`), built and run the same way, did it too, on two of the same routes. The likely cause (not
-proven): requests that arrive together share the start of one database client. How often it happens on the live site has not been measured.
-With BUG-031 and BUG-032 fixed, a page keeps its data or shows the error with a button to try again.
-Next step: count such answers in the live logs, then prove the cause with a test before changing the database client.
+## BUG-036 — simultaneous signed-in requests answer 500
+- **Found:** 2026-12-24 on the local Cloudflare Worker, then in the live logs of the same day: `/api/me/summary` 2 of 10 and
+  `/api/notifications` 1 of 36 answered 500; one was inside the Phantom app on the owner's iPhone at 10:11 UTC.
+- **Reproduce:** the built Worker, 6 simultaneous signed-in requests: 101 of 150 failed on a warm Worker, and all of 10 fresh
+  starts. The build of `f81eb8e` does the same: the fault is older than the present release.
+- **Cause, proven:** one Prisma client serves every request of a Worker instance. Prisma collects equal reads (`findUnique`, and
+  arrays of queries) of one moment in a single queue and sends them together, over the connection of whichever request came
+  first. Workers does not let one request wait for another's connection: it reports "your Worker's code had hung".
+  A first idea, that requests share the start of the client, was tested and was wrong (35 of 60 still failed).
+- **Fix:** one queue per request (`src/lib/server/request-loader.ts`). Reads of one request are still joined.
+- **After:** 0 of 150 warm, 0 of 180 on fresh starts; 240 of 240 with 4 users at once, none got another user's data.
+- **Tests:** `tests/integration/request-loader.db.test.ts`; 2 of its 4 tests fail on the old code. One test fails if a new Prisma
+  version moves the private field this depends on.
+- **Not yet known:** the effect on the live site, until it is deployed.
+
+## BUG-037 — a refused image download could lose a backup
+- **Found:** 2026-12-24. The registry refused GitHub's machines with "Data limit exceeded" in browser tests. The backup downloads
+  its scratch database the same way, once, from one registry. No backup was lost to it so far.
+- **Fix:** two registries, three rounds of tries. **Tests:** `tests/unit/workflow-guards.test.ts`; the script with 0, 3 and 9 refusals;
+  real run 51679947747 (68 tables, 778 of 778 rows, decryption checked).
+
+## BUG-038 — pages wider than a small phone
+- **Found:** 2026-12-24, 18 pages at six widths. At 320 px, home, OZRN and community were 4 to 39 px too wide in all seven languages.
+- **Cause:** a grid without a column limit grows with its longest text. **Fix:** `grid-cols-1` on the two grids.
+- **Test:** `tests/e2e/redesign.spec.ts`, 35 pages; names 20 pages on the old build, none on the new one.
