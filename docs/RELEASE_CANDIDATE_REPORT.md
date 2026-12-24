@@ -79,9 +79,8 @@ proof either way.
 | 17 pages in 7 languages at 360 px, local, on the previous release | 119 loads, nothing wider than the screen |
 | Animations on the owner's phone | The owner called them smooth, on an earlier release |
 
-**Failed on a real phone (2026-12-24):** signing in with the Phantom app from iPhone Safari. Connecting and returning to the
-site worked; Phantom failed at the signature ([BUG-025](BUG_TRACKER.md)). A fix is on `claude/phantom-fix`, not deployed and
-not confirmed on a real phone.
+**Passed on a real phone (2026-12-24 05:52 UTC):** the owner signed in with the Phantom app from iPhone Safari, on release
+`f81eb8e`. Two attempts on the release before failed at the signature ([BUG-025](BUG_TRACKER.md), fixed).
 
 **Not tested on a real phone:** Solflare, a purchase on Devnet, notifications and speed. A simulated phone cannot replace
 these. The steps are V1 to V5, V10 and V13 in `MANUAL_VERIFICATION.md`.
@@ -135,7 +134,7 @@ Still open:
 
 | # | Task | Who | Effort |
 |---|---|---|---|
-| 1 | Deploy the BUG-025 fix, then sign in on the live site from a real phone with a real wallet | Owner | Minutes |
+| 1 | ~~Sign in on the live site from a real phone with a real wallet~~ Done 2026-12-24 (iPhone, Phantom) | Owner | Done |
 | 2 | Limit Neon to 0.25 CU; read the compute hours after 24 hours | Owner | Minutes |
 | 3 | Switch on the authenticator app and store the recovery codes | Owner | Minutes |
 | 4 | See the first nightly backup succeed | Automatic, checked daily | 1 night |

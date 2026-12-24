@@ -12,8 +12,8 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-005 to BUG-021 | - | - | Found in the audit of 2026-12-17 and after | `BUG_REGISTER.md` on the branch `claude/stability-validation`. Still open: BUG-019 (market data limit), BUG-020 (late GitHub schedules) |
 | BUG-022 | P0 | Database | Production database out of its monthly allowance, 12-22 to 12-23 | Recovered and fix deployed 2026-12-23; compute hours not measured ([DATABASE_SLEEP.md](DATABASE_SLEEP.md)) |
 | BUG-023 | P1 | Interface | One late file that cannot be downloaded replaced the whole site with an error page | **FIXED (deployed)** cfd40fb, 2026-12-23 |
-| BUG-024 | P3 | Languages | An `/en/...` link opens in the visitor's earlier language while the service worker (`public/sw.js`) is active | **FIXED on `claude/phantom-fix`, not deployed.** Reproduced on the live site 2026-12-23; regression test in `tests/e2e/pwa.spec.ts` |
-| BUG-025 | P1 | Sign-in | Phantom on a real iPhone connects, then answers the sign-in signature with -32603 | **Fix on `claude/phantom-fix`, not deployed, not confirmed on a real phone** |
+| BUG-024 | P3 | Languages | An `/en/...` link opens in the visitor's earlier language while the service worker (`public/sw.js`) is active | **FIXED (deployed)** f81eb8e, 2026-12-24. Reproduced on the live site 2026-12-23; regression test in `tests/e2e/pwa.spec.ts` |
+| BUG-025 | P1 | Sign-in | Phantom on a real iPhone connects, then answers the sign-in signature with -32603 | **FIXED (deployed)** f81eb8e, 2026-12-24; confirmed on the owner's iPhone |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -88,7 +88,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
   ([run 51502591500](https://github.com/shahrozrzm/OZRAN/actions/runs/51502591500)): both times Phantom accepted the
   connection, the server created the challenge (200), and Phantom answered `signMessage` with
   `errorCode=-32603 "Unexpected error"` after 3 to 5 seconds. The page then offered only "Start again".
-- **Cause: likely, not proven.** Phantom documents -32603 as a failure inside Phantom and gives no detail. Two things in our
+- **Cause: very likely the Devnet request** (see "Confirmed" below); Phantom's own reason is not visible. Phantom documents -32603 as a failure inside Phantom and gives no detail. Two things in our
   request are suspects: the connection asked for `cluster=devnet`, and the message is a Sign-In-With-Solana text sent as a
   plain message. No Phantom app can run in the test environment.
 - **Change:**
@@ -101,4 +101,9 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
   text Phantom can warn when another site asks for the signature.
 - **Tests:** the simulated Phantom now fails as the real one did. `tests/unit/phantom-signin.test.ts` and four browser
   tests in `tests/e2e/wallets.spec.ts`. The browser tests for BUG-024 and BUG-025 fail on the live version (cfd40fb).
-- **To close:** the owner signs in once on the phone after a deploy, and the logs show the sign step without an error code.
+- **Deployed:** 2026-12-24 04:57 UTC with the owner's approval ([run 51512186978](https://github.com/shahrozrzm/OZRAN/actions/runs/51512186978)).
+- **Confirmed:** 2026-12-24 05:52 UTC. The owner signed in from the same kind of browser (iPhone Safari). Logs
+  ([run 51521485293](https://github.com/shahrozrzm/OZRAN/actions/runs/51521485293)): connect, challenge 200, signature without an error code, verify 200. The first way
+  worked, so the message text was not the cause. That request changed in two ways: no Devnet, and `app_url` on the signature
+  request. Which of the two mattered was not tested separately.
+- **Not seen on a real phone:** the fallback buttons (not needed), Android, and other wallets.
