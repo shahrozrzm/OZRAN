@@ -105,8 +105,8 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 | Unit and database tests | 875 passed, 1 skipped, 0 failed | Next release with every fix above |
 | Page cache rule (BUG-029) | 63 of 63 service worker and phone layout tests passed; page headers correct | The real Cloudflare Worker build, run locally |
 | Chromium, 369 browser tests | 369 passed (13:20 UTC) | Next release with every fix above, production build |
-| Firefox | 324 passed, 6 skipped | `f41fbbf` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51588821666)), before BUG-030 |
-| WebKit | 355 passed, 12 skipped, none on a second try | The same run |
+| Firefox | 326 passed, 6 skipped | `99ed496`, with every fix above ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51594895119)) |
+| WebKit | 357 passed, 12 skipped, none on a second try | The same run |
 | The live commit | Firefox 322 passed, WebKit 353 passed. Chromium: 365 passed on our own computer at 04:15 UTC, before the last test-only change | `f81eb8e` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51512186929)) |
 | Types, lint, 4,956 texts in 7 languages | Clean | Next release |
 
