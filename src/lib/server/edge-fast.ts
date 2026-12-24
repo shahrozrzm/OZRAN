@@ -127,8 +127,25 @@ const LOCALES = ["en", "zh", "es", "ar", "fa", "ru", "fr"];
 const DEFAULT_LOCALE = "en";
 const LOCALE_COOKIE = "NEXT_LOCALE";
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-/** What OpenNext's cache interceptor sends for an SSG page (never revalidated). */
-const SSG_CACHE_CONTROL = "s-maxage=31536000, stale-while-revalidate=2592000";
+/**
+ * What browsers get for pages. OpenNext's own value ("stale-while-revalidate" for 30 days) lets Chrome's service worker
+ * answer with the page of an earlier release, whose script and style files no longer exist (BUG-029).
+ */
+export const PAGE_CACHE_CONTROL = "public, max-age=0, must-revalidate";
+
+/** Gives a page answered by the app the same rule. Other answers stay as they are. */
+export function freshPage(res: Response): Response {
+  if (!res.headers.get("cache-control")?.includes("stale-while-revalidate")) return res;
+  try {
+    res.headers.set("cache-control", PAGE_CACHE_CONTROL);
+    return res;
+  } catch {
+    // Immutable headers: copy the response (the body is streamed, not read).
+    const copy = new Response(res.body, res);
+    copy.headers.set("cache-control", PAGE_CACHE_CONTROL);
+    return copy;
+  }
+}
 const VARY = "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url";
 /** Headers of client-side navigations and prefetches: those want the RSC payload, not the HTML document. */
 const NEXT_ROUTER_HEADERS = ["rsc", "next-router-prefetch", "next-router-state-tree", "next-router-segment-prefetch", "next-url"];
@@ -169,7 +186,7 @@ export async function fastPage(request: Request, url: URL, pages: Record<string,
   if (!asset.ok || !asset.body) return null;
   const headers = new Headers({
     "content-type": "text/html; charset=utf-8",
-    "cache-control": SSG_CACHE_CONTROL,
+    "cache-control": PAGE_CACHE_CONTROL,
     etag: `"${page.e}"`,
     link: alternateLinks(url.origin, page.r),
     vary: VARY,
