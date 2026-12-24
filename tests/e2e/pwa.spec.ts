@@ -158,8 +158,11 @@ for (const [label, use] of [
 
 test("an English link opens in English for a visitor who uses another language (BUG-024)", async ({ page }) => {
   await page.goto("/fa/about");
-  // The service worker answers page loads from now on.
-  await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
+  // The service worker answers page loads from now on. The development server (WebKit in CI) removes it when a page
+  // starts, so the test registers it itself; on a production build that changes nothing.
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(() => undefined));
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 15_000 });
   await page.goto("/en/about");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.goto("/fa/about");
