@@ -30,3 +30,45 @@ test("the trade page stays when the chart cannot be downloaded, and says so", as
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByText(/temporarily unavailable/i)).toHaveCount(0);
 });
+
+/** From here on, files the page has not loaded yet cannot be downloaded. Returns the switch that ends it. */
+async function loseNewFiles(page: Page) {
+  const loaded = new Set<string>();
+  let lost = false;
+  await page.route("**/_next/static/**", (r) => {
+    const url = r.request().url();
+    if (!lost) loaded.add(url);
+    return !lost || loaded.has(url) ? r.continue() : r.fulfill({ status: 404, body: "Not Found" });
+  });
+  return { lose: () => { lost = true; }, restore: () => { lost = false; } };
+}
+const openTrade = (page: Page) => page.evaluate(() => [...document.querySelectorAll("a")].find((a) => a.pathname.endsWith("/app/trade"))!.click());
+
+test("a page whose files failed once loads itself again (BUG-026)", async ({ page }) => {
+  const files = await loseNewFiles(page);
+  await page.goto("/en/app");
+  await page.waitForLoadState("networkidle");
+  files.lose();
+  // The connection is back by the time the page is asked for again.
+  page.on("request", (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) files.restore(); });
+  await openTrade(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Trade" })).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/app\/trade$/);
+});
+
+test("when the files stay missing, the error page stays and its button works later (BUG-026)", async ({ page }) => {
+  const files = await loseNewFiles(page);
+  await page.goto("/en/app");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => sessionStorage.setItem("ozran.reloadedAt", String(Date.now()))); // already tried once
+  let loads = 0;
+  page.on("request", (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) loads++; });
+  files.lose();
+  await openTrade(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Something went wrong" })).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(loads).toBe(0);
+  files.restore();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Trade" })).toBeVisible({ timeout: 15_000 });
+});

@@ -7,6 +7,10 @@ Status: **option A chosen by the owner on 2026-12-10. Steps 1–2 are live:**
 
 **Observation period:** until about 2026-12-24. Then decide step 4 (enforce, or add a narrow policy).
 
+**State on 2026-12-24:** not enforced, and it should not be yet. Next.js still loads its own files through the sink this
+policy blocks, so enforcing it would stop pages from loading. Recommendation: stay report-only. On `claude/next-release`
+(not deployed) only Chromium browsers get the report-only header (BUG-027).
+
 ## First results (2026-12-10, Chromium, 12 main pages)
 
 **Before the fixes, every page reported many times:**

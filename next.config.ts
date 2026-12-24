@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { locales } from "./src/i18n/routing";
-import { securityHeaders as securityHeadersFor } from "./src/lib/security-headers";
+import { REPORT_ONLY_FOR, REPORT_ONLY_HEADERS, securityHeaders as securityHeadersFor } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -43,6 +43,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
+      ...(process.env.NODE_ENV === "production" ? [{ source: "/(.*)", has: REPORT_ONLY_FOR, headers: REPORT_ONLY_HEADERS }] : []),
       // Service worker must be re-checked on every visit so installed apps pick up new versions.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       // User-uploaded images: nothing in them may load or run anything. Listed last so it overrides the site-wide CSP.

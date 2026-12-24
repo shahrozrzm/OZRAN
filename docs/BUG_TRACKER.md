@@ -14,6 +14,8 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-023 | P1 | Interface | One late file that cannot be downloaded replaced the whole site with an error page | **FIXED (deployed)** cfd40fb, 2026-12-23 |
 | BUG-024 | P3 | Languages | An `/en/...` link opens in the visitor's earlier language while the service worker (`public/sw.js`) is active | **FIXED (deployed)** f81eb8e, 2026-12-24. Reproduced on the live site 2026-12-23; regression test in `tests/e2e/pwa.spec.ts` |
 | BUG-025 | P1 | Sign-in | Phantom on a real iPhone connects, then answers the sign-in signature with -32603 | **FIXED (deployed)** f81eb8e, 2026-12-24; confirmed on the owner's iPhone |
+| BUG-026 | P2 | Interface | After a page's files fail to download once, "Try again" never recovers | FIXED on `claude/next-release`, not deployed |
+| BUG-027 | P3 | Hosting | Safari sends about 10 security reports per page, half of all requests of an iPhone visit | FIXED on `claude/next-release`, not deployed |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -107,3 +109,25 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
   worked, so the message text was not the cause. That request changed in two ways: no Devnet, and `app_url` on the signature
   request. Which of the two mattered was not tested separately.
 - **Not seen on a real phone:** the fallback buttons (not needed), Android, and other wallets.
+
+## BUG-026 — "Try again" does not recover from a file that failed to download
+- **Found:** 2026-12-24, by checking what an open tab does after a release.
+- **Reproduce:** open `/en/app`, make files that are not loaded yet answer 404, open Trade: "Something went wrong". Restore
+  the files and press "Try again": the same page again. The browser remembers the failed file until a full page load.
+- **Who meets it:** a visitor on a weak connection. **Not** the ordinary open tab after a release: the previous and the
+  current release were run behind one address and switched while pages were open. Eight menu links loaded the new version by
+  themselves, 0 missing files.
+- **Fix:** for this kind of error the page loads itself again once (at most once a minute, not offline), and the button does a
+  full load. The text says it is a network error. Other errors are unchanged.
+- **Tests:** two in `tests/e2e/weak-connection.spec.ts`; both fail on f81eb8e.
+
+## BUG-027 — security reports from Safari use up requests
+- **Evidence:** the owner's iPhone visit of 2026-12-24 05:51 UTC: 28 of 54 requests were `/api/csp-report`, 8 of them
+  refused by our own limit ([run 51521485293](https://github.com/shahrozrzm/OZRAN/actions/runs/51521485293)). The Free plan
+  allows a limited number of requests a day.
+- **Cause:** the report-only policy (`CSP_PLAN.md`, option A). Next.js loads its own files in a way that policy reports, and
+  Safari sends each report as its own request.
+- **Fix:** only Chromium browsers get the report-only header. **The enforced policy is unchanged for everyone**; the
+  report-only one never blocked anything.
+- **Limit:** a problem that exists only in Safari would no longer be reported by this policy.
+- **Tests:** `tests/unit/report-only-header.test.ts`. To confirm after a deploy: an iPhone visit without these requests.

@@ -13,11 +13,17 @@ export function securityHeaders(production: boolean): { key: string; value: stri
     // policy would force every page to render dynamically (see docs/SECURITY.md). Dev needs eval for React's tooling.
     { key: "Content-Security-Policy", value: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${production ? "" : " 'unsafe-eval'"}` },
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-    // Trusted Types in report-only mode (docs/CSP_PLAN.md, option A): nothing is blocked yet; browsers that support it
-    // report string-to-HTML/script DOM sinks to /api/csp-report, shown in Admin → Errors. Production only (dev tooling uses eval).
-    ...(production ? [
-      { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
-      { key: "Content-Security-Policy-Report-Only", value: "require-trusted-types-for 'script'; report-uri /api/csp-report; report-to csp" },
-    ] : []),
   ];
 }
+
+/**
+ * Trusted Types in report-only mode (docs/CSP_PLAN.md, option A): nothing is blocked; the browser reports
+ * string-to-HTML/script DOM sinks to /api/csp-report, shown in Admin → Errors. Production only (dev tooling uses eval).
+ * Only for Chromium browsers: Safari sends every report as a request of its own, and on an iPhone those were half of all
+ * requests of a visit (28 of 54, 2026-12-24). Both run the same code, so Chromium's reports cover it.
+ */
+export const REPORT_ONLY_HEADERS = [
+  { key: "Reporting-Endpoints", value: 'csp="/api/csp-report"' },
+  { key: "Content-Security-Policy-Report-Only", value: "require-trusted-types-for 'script'; report-uri /api/csp-report; report-to csp" },
+];
+export const REPORT_ONLY_FOR = [{ type: "header" as const, key: "user-agent", value: ".*(?:Chrome|Chromium)/.*" }];
