@@ -13,6 +13,9 @@ with reality. Where an older document says something else about these topics, th
 | Public launch | **Not ready** | Free hosting fails under a small burst; no alert reaches a person; market data is refused at times |
 | Mainnet | **No** | No external audit; one key controls program upgrades; no final tokenomics |
 
+**Owner decision, 2026-12-24:** this release is for the invited Devnet test group only. Nothing is deployed until the 7-day
+count ends (2026-12-30 23:07 UTC). An urgent fix (P0 or P1) still needs its own approval and restarts the count.
+
 "Tested" below means by us. Nobody outside the project has verified anything.
 
 ## 1. The live version
