@@ -11,6 +11,7 @@ async function visit(page: Page, path: string) {
   page.on("response", (r) => { if (r.request().resourceType() === "script" && r.ok()) bodies.push(r.text().catch(() => "")); });
   page.on("request", (r) => { if (r.url().includes("/api/auth/session")) session = true; });
   await page.goto(path, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500); // scripts still starting may ask for more after the first quiet moment
   const text = await Promise.all(bodies);
   return { kb: Math.round(text.reduce((n, s) => n + s.length, 0) / 1024), web3: text.some((s) => s.includes("TransactionExpiredBlockheightExceededError")), session };
 }
@@ -32,9 +33,11 @@ test.describe("page weight", () => {
   }
 
   test("the app does load it (the check above can fail)", async ({ page }) => {
+    // Waited for, not read once: on a busy computer the network is quiet for half a second while the page's scripts start.
+    const asked = page.waitForRequest((r) => r.url().includes("/api/auth/session"), { timeout: 20_000 });
     const r = await visit(page, "/en/app");
     expect(r.web3).toBe(true);
-    expect(r.session).toBe(true);
+    await asked;
   });
 });
 
