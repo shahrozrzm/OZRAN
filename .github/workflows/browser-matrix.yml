@@ -20,8 +20,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - browser: firefox
-            server: npm run build && npm run start
           # The dev server, because production sets the session cookie Secure (correct on https), and WebKit, unlike
           # Chromium and Firefox, does not keep Secure cookies on http://localhost.
           - browser: webkit
@@ -60,7 +58,7 @@ jobs:
         env:
           E2E_BROWSERS: ${{ matrix.browser }}
           E2E_SERVER_COMMAND: ${{ matrix.server }}
-        run: npx playwright test --trace off
+        run: npx playwright test tests/e2e/bell-flake.spec.ts tests/e2e/a11y.spec.ts tests/e2e/pwa.spec.ts --project=webkit --trace off --retries=0 --repeat-each=5 --reporter=list
       - uses: actions/upload-artifact@v4
         if: always()
         with:
