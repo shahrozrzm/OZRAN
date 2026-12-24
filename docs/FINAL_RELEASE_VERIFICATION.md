@@ -37,7 +37,7 @@ Nobody outside the project has verified anything.
 | Question | Result | Evidence |
 |---|---|---|
 | Secrets set | Yes, both; their values were not seen | Masked in the logs |
-| Test message | Telegram accepted it. **The owner has not yet confirmed seeing it**, so alerts are not called operational | [run 51551246042](https://github.com/shahrozrzm/OZRAN/actions/runs/51551246042) |
+| Test message | Telegram accepted it, but **the owner says that no message arrived** (2026-12-24). The bot works and the saved chat is a private chat that exists; nobody wrote to the bot in the last 24 hours, so it is not proven that this chat is the owner's. **Alerts are not operational** | [run 51551246042](https://github.com/shahrozrzm/OZRAN/actions/runs/51551246042), [run 51558965326](https://github.com/shahrozrzm/OZRAN/actions/runs/51558965326) |
 | Failure message, first version (`6d15297`) | **1 of 2 was lost.** The connection failed once and the script does not try again | [run 51553291653](https://github.com/shahrozrzm/OZRAN/actions/runs/51553291653), [run 51553865388](https://github.com/shahrozrzm/OZRAN/actions/runs/51553865388) |
 | Failure message, corrected version | Sent (one run) | [run 51554392095](https://github.com/shahrozrzm/OZRAN/actions/runs/51554392095) |
 | Recovery message | Sent in both runs that tried it | The first and last run above |
@@ -89,8 +89,8 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 | Administrator routes | All routes in the code check the permission. Live, 16 without a sign-in: 15 answered 401, one that does not accept reads 405 |
 | Request from a foreign site | Refused (403), live |
 | Protective headers | Present, live |
-| **Administrator access of the owner** | **Not proven.** `/app/admin` was opened from one desktop browser on 12-24 at 08:53, 09:09, 09:10 and 09:19 UTC, and the server received no administrator request. A signed-in administrator's browser always sends one. The likely cause is a wallet other than the one in `ADMIN_WALLETS`; that is a conclusion, not proof |
-| Authenticator app | LIVE, TESTED automatically. **Not switched on, as far as the logs show** |
+| Administrator access of the owner | LIVE, confirmed 2026-12-24 09:40 UTC: the site recognised the administrator ([run 51558858067](https://github.com/shahrozrzm/OZRAN/actions/runs/51558858067)). Four earlier visits that day were not recognised, probably another wallet |
+| Authenticator app | **Switched on 2026-12-24 09:42:08 UTC**: the code was accepted (200), and the owner confirms it. Whether the recovery codes are kept on paper is not known |
 | Protection of the live branch | **None.** Any push to it deploys, unless the commit says `[skip ci]` |
 | Rate limits | In the code for sign-in, uploads, RPC, market data and other costly routes. Many routes for a signed-in user's own data have no limit of their own, and there are no Cloudflare rules (M-6). No load test was run on the live site |
 | Secrets | Scan of the tracked files passed; no key files are tracked ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51553299979)) |
@@ -132,8 +132,8 @@ No open P0. No P1 that calls for an emergency deploy during the 7 days.
 
 ## 9. What only the owner can do
 
-1. Confirm that the Telegram messages arrived.
-2. Sign in with the administrator wallet, open Admin, and switch on the authenticator app.
+1. Send `/start` to the bot, so that we can compare its chat with the saved one.
+2. Done 2026-12-24: administrator sign-in and authenticator app. Keep the recovery codes on paper.
 3. Read the number at Neon → project → Overview → Usage → Compute, today and again after 24 hours.
 4. Follow "Phantom, step by step" in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md).
 5. Decide on branch protection, the hosting plan and the market data source.
