@@ -64,16 +64,26 @@ export function telegramText({ problems }, before, at = new Date()) {
   return before === "failure" ? `🟢 OZRAN works again\n${time}` : null;
 }
 
-/** Sends to the owner's chat. Never throws and never prints the reason: the address contains the bot's token. */
-export async function sendTelegram(text, token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID) {
+/**
+ * Sends to the owner's chat, in up to three attempts: a single one was lost to a network error on 2026-12-24. Never throws
+ * and never prints an error's message: the address contains the bot's token. Only its name and code are told.
+ */
+export async function sendTelegram(text, token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID, waitMs = 5_000) {
   if (!token || !chat) return "not set";
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(15_000),
-      body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
-    });
-    return r.ok ? "sent" : `refused (HTTP ${r.status})`;
-  } catch (e) { return `failed (${e.name}/${e.cause?.code ?? e.cause?.name ?? "-"})`; }
+  let state = "";
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise((r) => setTimeout(r, waitMs));
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
+      });
+      if (r.ok) return "sent";
+      state = `refused (HTTP ${r.status})`;
+      if (r.status < 500 && r.status !== 429) return state; // wrong token or chat: trying again changes nothing
+    } catch (e) { state = `failed (${e.name}, ${e.cause?.code ?? e.cause?.name ?? "no code"})`; }
+  }
+  return state;
 }
 
 if (import.meta.url === `file://${process.argv[1]}` && process.env.TEST_MESSAGE === "true") {
@@ -91,6 +101,12 @@ if (import.meta.url === `file://${process.argv[1]}` && process.env.TEST_MESSAGE 
   for (const w of result.warnings) console.log(`::warning::${w}`);
   for (const p of result.problems) console.log(`::error::${p}`);
   const text = telegramText(result, process.env.LAST_CONCLUSION);
-  if (text) console.log(`Telegram: ${await sendTelegram(text)}`);
-  process.exit(result.problems.length ? 1 : 0);
+  // A message that did not arrive fails the run too: it shows in GitHub, and the next run tells the owner again.
+  let lost = false;
+  if (text) {
+    const state = await sendTelegram(text);
+    lost = state !== "sent" && state !== "not set";
+    console.log(lost ? `::error::Telegram message not delivered: ${state}` : `Telegram: ${state}`);
+  }
+  process.exit(result.problems.length || lost ? 1 : 0);
 }

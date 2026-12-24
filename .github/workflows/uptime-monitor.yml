@@ -45,9 +45,7 @@ jobs:
           TEST_MESSAGE: ${{ inputs.test_message || false }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Test branch only: how often does a single attempt reach Telegram, and why not? getMe sends no message.
-          node -e '
-          const u=`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/getMe`;
-          (async()=>{ for(let i=1;i<=12;i++){ const t=Date.now(); let r; try{ const x=await fetch(u,{signal:AbortSignal.timeout(15000)}); await x.text(); r="HTTP "+x.status }catch(e){ r=`${e.name}/${e.cause?.code??e.cause?.name??"-"}` } console.log(`try ${i}: ${r} ${Date.now()-t} ms`); await new Promise(z=>setTimeout(z,i%4?500:6000)); } })()'
-          for i in 4 6; do curl -s -o /dev/null -m 10 -$i -w "curl ipv$i: %{http_code} %{time_total}s\n" https://api.telegram.org/ || true; done
+          # Test branch only
           echo "== failure"; SITE_URL=http://127.0.0.1:9/TEST-ONLY-NOT-A-REAL-OUTAGE LAST_CONCLUSION=success node scripts/uptime-check.mjs && exit 1 || echo "exit 1 as expected"
+          echo "== recovery"; LAST_CONCLUSION=failure node scripts/uptime-check.mjs
+          echo "== recovery message lost"; TELEGRAM_BOT_TOKEN=1:wrong LAST_CONCLUSION=failure node scripts/uptime-check.mjs && exit 1 || echo "exit 1 as expected"
