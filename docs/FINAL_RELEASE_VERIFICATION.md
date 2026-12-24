@@ -102,11 +102,11 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 
 | Test | Result | Code |
 |---|---|---|
-| Unit and database tests | 875 passed, 1 skipped, 0 failed | Next release with every fix above |
+| Unit and database tests | 882 passed, 1 skipped, 0 failed | Next release with every fix above and BUG-031 to BUG-035 |
 | Page cache rule (BUG-029) | 63 of 63 service worker and phone layout tests passed; page headers correct | The real Cloudflare Worker build, run locally |
-| Chromium, 369 browser tests | 369 passed (13:20 UTC) | Next release with every fix above, production build |
-| Firefox | 326 passed, 6 skipped | `99ed496`, with every fix above ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51594895119)) |
-| WebKit | 357 passed, 12 skipped, none on a second try | The same run |
+| Chromium, 374 browser tests | 373 passed; 1 failed because the test looked too early (`page-weight.spec.ts`), corrected, then passed 8 of 8 times | The same code, production build |
+| Firefox | 331 passed, 6 skipped, none on a second try | `6257d2e` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51616951811), second attempt: the first could not download its test database) |
+| WebKit | 362 passed, 12 skipped, none on a second try | The same run |
 | The live commit | Firefox 322 passed, WebKit 353 passed. Chromium: 365 passed on our own computer at 04:15 UTC, before the last test-only change | `f81eb8e` ([run](https://github.com/shahrozrzm/OZRAN/actions/runs/51512186929)) |
 | Types, lint, 4,956 texts in 7 languages | Clean | Next release |
 
@@ -124,6 +124,9 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 | BUG-022 | P1 until measured | The free database allowance can run out again | Fix LIVE; the hours used are not known |
 | BUG-019 | P2 | Market data refused at times | BLOCKED: provider's limit |
 | BUG-029 | P2 | After a deploy, the first page a returning Chrome visitor opens can come from the release before and stay without style and buttons; loading it again helps | Found today in the live logs. IN DEVELOPMENT |
+| BUG-031, 032 | P2 | A failed refresh took a working page away; some buttons failed without a word | Bug hunt of 2026-12-24, see BUG_TRACKER.md. IN DEVELOPMENT |
+| BUG-033, 035 | P3, P4 | 500 for unreadable or simultaneous requests; two English words in every language | The same |
+| BUG-034 | P4 | Simultaneous requests can pass a count limit by a few | OPEN, harmless |
 | BUG-030 | P2 | One lost request makes a signed-in person look signed out until the page is loaded again | Found later on 2026-12-24. IN DEVELOPMENT |
 | BUG-026 | P2 | "Try again" does not recover on a weak connection | IN DEVELOPMENT |
 | BUG-020 | P3 | GitHub starts scheduled jobs late | External |
