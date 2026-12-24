@@ -615,3 +615,11 @@ test. Neon: the owner's console shows 0.25 CU (2026-12-24).
 
 **Not a deploy:** commit `97fe699` on `claude/ozran-build` (2026-12-24 09:43 UTC, approved by the owner, `[skip ci]`) makes the
 uptime monitor try a lost Telegram message again (BUG-028). No deploy started; the live build stayed `f81eb8ec4dff`.
+
+### Finish countdown (from the `d277ac3` deploy, 2026-12-24 17:32 UTC)
+
+The owner approved the deploy of `claude/next-release` (BUG-026, 027, 029 to 033, 035). The count from `f81eb8e` ended there,
+after 12.6 hours. Earliest finish: 2026-12-31 17:32 UTC. Any deploy restarts the count. The first row comes from the check of 2026-12-25.
+
+| Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
+|---|---|---|---|---|
