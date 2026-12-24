@@ -9,7 +9,7 @@ Updated 2026-12-24. Read this first when continuing the work, then `FINAL_RELEAS
 |---|---|
 | Implemented | Yes |
 | Tested | Yes, locally and in CI browsers; results in `MASTER_REPORT.md` section 7 |
-| Deployed | **LIVE**: `f81eb8e` since 2026-12-24 04:57 UTC, approved by the owner. IN DEVELOPMENT: `claude/next-release` |
+| Deployed | **LIVE**: `d277ac3` since 2026-12-24 17:32 UTC, approved by the owner |
 | Independently verified | **No** |
 | Production database | Works since 2026-12-23 about 21:18 UTC, in a new Neon project (BUG-022, `DATABASE_SLEEP.md` section 5) |
 | Mainnet | MAINNET DISABLED |
@@ -34,7 +34,7 @@ Updated 2026-12-24. Read this first when continuing the work, then `FINAL_RELEAS
 
 ## Current task
 
-Watching the live release. The 7-day count started again on 2026-12-24 at 04:57 UTC; earliest finish 2026-12-31 04:57 UTC.
+Watching the live release. The 7-day count started again on 2026-12-24 at 17:32 UTC; earliest finish 2026-12-31 17:32 UTC.
 No deploy before that, except an approved P0 or P1 fix.
 
 ## Next exact actions

@@ -17,13 +17,14 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-026 | P2 | Interface | After a page's files fail to download once, "Try again" never recovers | FIXED on `claude/next-release`, not deployed |
 | BUG-027 | P3 | Hosting | Safari sends about 10 security reports per page, half of all requests of an iPhone visit | FIXED on `claude/next-release`, not deployed |
 | BUG-028 | P2 | Monitoring | A Telegram alert is lost when its single attempt meets a network error | **FIXED (live on GitHub)** 97fe699, 2026-12-24 09:43 UTC; no site deploy |
-| BUG-029 | P2 | Pages | After a deploy, a returning Chrome visitor can get a page of the release before, without its files | FIXED on `claude/next-release`; the live site still has it |
-| BUG-030 | P2 | Sign-in | One lost request makes a signed-in person look signed out until the page is loaded again | FIXED on `claude/next-release`; the live site still has it |
-| BUG-031 | P2 | All live pages | One failed background refresh replaces a working page (a half-filled trade form too) with an error box | FIXED on `claude/next-release`; the live site still has it |
-| BUG-032 | P2 | Settings, security, copy trading | Some buttons fail without a word; some lists say "none" or load for ever when their data did not arrive | FIXED on `claude/next-release`; the live site still has it |
-| BUG-033 | P3 | API | Unreadable characters in an address, or two equal first requests at once, answer "server error" (500) | FIXED on `claude/next-release`; the live site still has it |
+| BUG-029 | P2 | Pages | After a deploy, a returning Chrome visitor can get a page of the release before, without its files | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
+| BUG-030 | P2 | Sign-in | One lost request makes a signed-in person look signed out until the page is loaded again | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
+| BUG-031 | P2 | All live pages | One failed background refresh replaces a working page (a half-filled trade form too) with an error box | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
+| BUG-032 | P2 | Settings, security, copy trading | Some buttons fail without a word; some lists say "none" or load for ever when their data did not arrive | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
+| BUG-033 | P3 | API | Unreadable characters in an address, or two equal first requests at once, answer "server error" (500) | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-034 | P4 | API | Many requests at the same moment can pass a "how many" limit by a few (29 followed wallets instead of 25) | OPEN; no harm to data or funds |
-| BUG-035 | P4 | Languages | "Default" and "Wallet" were English in every language on the settings and profile pages | FIXED on `claude/next-release`; the live site still has it |
+| BUG-035 | P4 | Languages | "Default" and "Wallet" were English in every language on the settings and profile pages | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
+| BUG-036 | P3 | API on Cloudflare | Right after a Worker starts, several first requests of a signed-in page at the same moment can answer 500 once | OPEN; older than this release; seen only on the local Worker |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -206,3 +207,11 @@ things; simultaneous requests. No page of the live site failed, and no access to
   `tests/integration/request-refusals.db.test.ts`. On the code before the fixes, four of the five browser tests fail, and so
   does the database test; the fifth (status page) guards what was already right.
 - **Not covered:** the wallet apps themselves, real iPhones and Android phones, signed-in use of the live site, and load.
+
+## BUG-036 — first simultaneous requests on a fresh Worker
+Seen on 2026-12-24 while checking the release on the local Cloudflare Worker: right after its start, `/api/me/sessions`,
+`/api/me/login-history`, `/api/me/settings` or `/api/notifications` sometimes answered 500 with "your Worker's code had hung".
+The version live before (`f81eb8e`), built and run the same way, did it too, on two of the same routes. The likely cause (not
+proven): requests that arrive together share the start of one database client. How often it happens on the live site has not been measured.
+With BUG-031 and BUG-032 fixed, a page keeps its data or shows the error with a button to try again.
+Next step: count such answers in the live logs, then prove the cause with a test before changing the database client.

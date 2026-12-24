@@ -13,11 +13,11 @@ Nobody outside the project has verified anything.
 
 | | |
 |---|---|
-| Live build | `f81eb8ec4dff`, Cloudflare version `3c20c8d3`, since 2026-12-24 04:57 UTC |
+| Live build | `d277ac31cdc4`, Cloudflare version `32648f09`, since 2026-12-24 17:32 UTC ([deploy run 51634082540](https://github.com/shahrozrzm/OZRAN/actions/runs/51634082540), approved by the owner; no database migration) |
 | Newest commit on the live branch `claude/ozran-build` | `97fe699`. It and `6d15297` change only the uptime monitor that runs on GitHub; no deploy started |
-| Next release, not live | `claude/next-release` |
+| Branch of the live release | `claude/next-release`, `d277ac3`. Later commits on it are documents only |
 | Mainnet | MAINNET DISABLED (`/api/health`, deploy log) |
-| 7-day observation | Running, not reset. Earliest finish **2026-12-31 04:57 UTC** |
+| 7-day observation | Started again with this deploy. Earliest finish **2026-12-31 17:32 UTC** |
 
 ## 2. Deployed and not deployed
 
@@ -27,9 +27,9 @@ Nobody outside the project has verified anything.
 | Order of the error code in Persian and Arabic; WebKit test | `9f00fcb`, `f81eb8e` | LIVE, TESTED |
 | Telegram messages from the uptime monitor | `6d15297` | LIVE on GitHub. One weakness found and corrected: BUG-028 |
 | Telegram secrets for the site's own alerts | - | Set in GitHub after the last deploy. The live site does not have them until the next deploy |
-| Recovery when a page's files fail to download (BUG-026) | `f5cba95` | IN DEVELOPMENT, TESTED in three browsers |
-| Report-only security header for Chromium only (BUG-027) | `f5cba95` | IN DEVELOPMENT, TESTED locally. Its effect on a real iPhone is NOT TESTED |
-| Pages of an earlier release are no longer shown after a deploy (BUG-029) | on the branch | IN DEVELOPMENT, TESTED locally |
+| Recovery when a page's files fail to download (BUG-026) | `f5cba95` | DEPLOYED 2026-12-24 17:32 UTC, TESTED in three browsers |
+| Report-only security header for Chromium only (BUG-027) | `f5cba95` | DEPLOYED 2026-12-24 17:32 UTC, TESTED locally. Its effect on a real iPhone is NOT TESTED |
+| Pages of an earlier release are no longer shown after a deploy (BUG-029) | on the branch | DEPLOYED 2026-12-24 17:32 UTC, TESTED locally |
 | Alert message is tried again (BUG-028) | `97fe699` | LIVE on GitHub, TESTED with real messages |
 
 ## 3. Telegram
@@ -123,14 +123,14 @@ The manual steps are in [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), "Phant
 | BUG-002 | P1 for a public launch | Hosting limit, error 1102 | Free plan with a daily check. BLOCKED: owner's decision |
 | BUG-022 | P1 until measured | The free database allowance can run out again | Fix LIVE; the hours used are not known |
 | BUG-019 | P2 | Market data refused at times | BLOCKED: provider's limit |
-| BUG-029 | P2 | After a deploy, the first page a returning Chrome visitor opens can come from the release before and stay without style and buttons; loading it again helps | Found today in the live logs. IN DEVELOPMENT |
-| BUG-031, 032 | P2 | A failed refresh took a working page away; some buttons failed without a word | Bug hunt of 2026-12-24, see BUG_TRACKER.md. IN DEVELOPMENT |
+| BUG-029 | P2 | After a deploy, the first page a returning Chrome visitor opens can come from the release before and stay without style and buttons; loading it again helps | Found today in the live logs. DEPLOYED 2026-12-24 17:32 UTC |
+| BUG-031, 032 | P2 | A failed refresh took a working page away; some buttons failed without a word | Bug hunt of 2026-12-24, see BUG_TRACKER.md. DEPLOYED 2026-12-24 17:32 UTC |
 | BUG-033, 035 | P3, P4 | 500 for unreadable or simultaneous requests; two English words in every language | The same |
 | BUG-034 | P4 | Simultaneous requests can pass a count limit by a few | OPEN, harmless |
-| BUG-030 | P2 | One lost request makes a signed-in person look signed out until the page is loaded again | Found later on 2026-12-24. IN DEVELOPMENT |
-| BUG-026 | P2 | "Try again" does not recover on a weak connection | IN DEVELOPMENT |
+| BUG-030 | P2 | One lost request makes a signed-in person look signed out until the page is loaded again | Found later on 2026-12-24. DEPLOYED 2026-12-24 17:32 UTC |
+| BUG-026 | P2 | "Try again" does not recover on a weak connection | DEPLOYED 2026-12-24 17:32 UTC |
 | BUG-020 | P3 | GitHub starts scheduled jobs late | External |
-| BUG-027 | P3 | Safari sends many security reports | IN DEVELOPMENT |
+| BUG-027 | P3 | Safari sends many security reports | DEPLOYED 2026-12-24 17:32 UTC |
 | H-2, H-3, H-4 | Mainnet blockers | One hot administrator wallet; one upgrade key; no audit | BLOCKED |
 
 No open P0. No P1 that calls for an emergency deploy during the 7 days.
