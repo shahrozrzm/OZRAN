@@ -185,3 +185,22 @@ test("documentation: words typed before the page's scripts arrive are still sear
   await expect(page.getByTestId("help-results").getByRole("link").first()).toBeVisible();
   await expect(box).toHaveValue("slippage");
 });
+
+// BUG-038: grid columns without a limit grew with their longest text, so a small phone (320 px) could be pushed sideways.
+test("public pages fit a 320 px phone in every language", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const wide: string[] = [];
+  await Promise.all(["en", "zh", "es", "ar", "fa", "ru", "fr"].map(async (l) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 }, baseURL });
+    const page = await context.newPage();
+    for (const path of ["", "/ozran", "/community", "/roadmap", "/status"]) {
+      await page.goto(`/${l}${path}`);
+      await expect(page.locator("main").first()).toBeVisible();
+      await page.waitForTimeout(400);
+      const by = await overflow(page);
+      if (by > 1) wide.push(`/${l}${path} by ${by}px`);
+    }
+    await context.close();
+  }));
+  expect(wide).toEqual([]);
+});

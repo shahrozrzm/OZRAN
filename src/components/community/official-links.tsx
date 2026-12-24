@@ -27,7 +27,7 @@ export function OfficialLinks() {
     </li>
   );
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="official-links">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="official-links">
       {MAIN.map((l) => row(l.key, OFFICIAL_LINKS[l.key], l.icon, l.handle))}
       {extra.map((l) => row(l.key, l.url, l.key === "telegramGroup" ? TelegramIcon : l.key === "discord" ? MessagesSquare : Link2, new URL(l.url).hostname + new URL(l.url).pathname))}
     </ul>

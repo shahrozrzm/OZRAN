@@ -247,7 +247,7 @@ export function Showcases() {
     <section className="border-t border-border py-12">
       <div className="mx-auto max-w-7xl space-y-24 px-5 py-12 sm:px-8">
         {items.map((it, i) => (
-          <div key={it.k} className={cn("grid items-center gap-10 lg:grid-cols-2 lg:gap-20", i % 2 && "lg:[&>*:first-child]:order-2")}>
+          <div key={it.k} className={cn("grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-20", i % 2 && "lg:[&>*:first-child]:order-2")}>
             <Reveal>
               <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-accent">{t(`showcase.${it.k}.eyebrow`)}</p>
               <h3 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t(`showcase.${it.k}.title`)}</h3>
