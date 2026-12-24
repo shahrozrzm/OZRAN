@@ -69,6 +69,43 @@ test.describe("a wallet that fails inside itself", () => {
   });
 });
 
+// Solflare as the Wallet Standard shows it. This proves OZRAN's side only; the real app needs docs/MANUAL_VERIFICATION.md.
+test.describe("Solflare", () => {
+  for (const [where, use] of [["desktop", {}], ["its own browser on a phone", { viewport: { width: 390, height: 844 }, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Solflare" }]] as const) {
+    test.describe(where, () => {
+      test.use(use);
+      test("connects, signs in, stays signed in after a reload and signs out", async ({ page, context }) => {
+        const { installFakePhantom } = await import("./helpers");
+        const { address } = await installFakePhantom(context, { name: "Solflare" });
+        await page.goto("/en/auth");
+        await page.getByTestId("auth-connect-wallet").click();
+        const picker = page.getByTestId("wallet-picker");
+        if (where !== "desktop") await expect(picker.getByTestId("open-in-wallet-primary")).toHaveCount(0);
+        await picker.getByRole("button", { name: /solflare/i }).click();
+        await expect(page.getByText(/signed in/i).first()).toBeVisible({ timeout: 15_000 });
+        const wallets = async () => (await (await page.request.get("/api/auth/session")).json()).data.user?.wallets.map((w: { address: string }) => w.address) ?? null;
+        expect(await wallets()).toEqual([address]);
+        await page.reload();
+        expect(await wallets()).toEqual([address]);
+        const out = await page.request.post("/api/auth/logout", { data: {}, headers: { Origin: new URL(page.url()).origin } });
+        expect(out.ok()).toBe(true);
+        expect(await wallets()).toBeNull();
+      });
+    });
+  }
+  test.describe("a phone browser", () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
+    test("is sent into the Solflare app with this page's address", async ({ page, baseURL }) => {
+      await page.goto("/en/auth");
+      await page.getByTestId("auth-connect-wallet").click();
+      const href = (await page.getByTestId("wallet-picker").locator('a[href^="https://solflare.com/ul/v1/browse/"]').first().getAttribute("href"))!;
+      const u = new URL(href);
+      expect(decodeURIComponent(u.pathname.replace("/ul/v1/browse/", ""))).toMatch(new RegExp(`^${baseURL}/`));
+      expect(u.searchParams.get("ref")).toBe(baseURL);
+    });
+  });
+});
+
 test.describe("wallet picker on an Android phone", () => {
   test.use({ viewport: { width: 412, height: 915 }, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36", hasTouch: true, isMobile: true });
   test("still offers to open OZRAN in Phantom when the phone wallet adapter is available", async ({ page }) => {

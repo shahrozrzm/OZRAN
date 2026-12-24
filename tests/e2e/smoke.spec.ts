@@ -107,7 +107,7 @@ test.describe("public site", () => {
     const net = page.getByTestId("live-network");
     await net.scrollIntoViewIfNeeded();
     // Read from mainnet through OZRAN's API; if the RPC is unreachable the card says so instead of inventing numbers.
-    await expect(net.getByTestId("network-read-at").or(net.getByText(/Unreachable/))).toBeVisible({ timeout: 30_000 });
+    await expect(net.getByTestId("network-read-at").or(net.getByText(/Unreachable/)).first()).toBeVisible({ timeout: 30_000 });
   });
 
   test("unknown docs page is a 404", async ({ page }) => {

@@ -54,11 +54,11 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
  * injects itself, so the real connect → sign-in flow can be tested. Signing happens in the test process with a
  * fresh keypair; no funds and no real wallet are involved. `connectDelayMs` mimics the approval sheet.
  */
-export async function installFakePhantom(context: BrowserContext, opts: { connectDelayMs?: number; signDelayMs?: number; signMessageFails?: boolean } = {}) {
+export async function installFakePhantom(context: BrowserContext, opts: { name?: string; connectDelayMs?: number; signDelayMs?: number; signMessageFails?: boolean } = {}) {
   const kp = nacl.sign.keyPair();
   const address = bs58.encode(kp.publicKey);
   await context.exposeBinding("__fakeWalletSign", (_src, bytes: number[]) => Array.from(nacl.sign.detached(Uint8Array.from(bytes), kp.secretKey)));
-  await context.addInitScript(({ address, pk, connectDelayMs, signDelayMs, signMessageFails }) => {
+  await context.addInitScript(({ name, address, pk, connectDelayMs, signDelayMs, signMessageFails }) => {
     const publicKey = Uint8Array.from(pk);
     const listeners: Record<string, ((p: unknown) => void)[]> = {};
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +66,7 @@ export async function installFakePhantom(context: BrowserContext, opts: { connec
     let accounts: (typeof account)[] = [];
     const icon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiLz4=";
     const wallet = {
-      version: "1.0.0", name: "Phantom", icon, chains: ["solana:mainnet", "solana:devnet"],
+      version: "1.0.0", name, icon, chains: ["solana:mainnet", "solana:devnet"],
       get accounts() { return accounts; },
       features: {
         "standard:connect": { version: "1.0.0", connect: async () => { await sleep(connectDelayMs); accounts = [account]; (listeners.change ?? []).forEach((l) => l({ accounts })); return { accounts }; } },
@@ -100,7 +100,7 @@ export async function installFakePhantom(context: BrowserContext, opts: { connec
     const register = ({ register }: { register: (w: unknown) => void }) => register(wallet);
     window.addEventListener("wallet-standard:app-ready", (e) => register((e as CustomEvent).detail));
     try { window.dispatchEvent(new CustomEvent("wallet-standard:register-wallet", { detail: register })); } catch { /* ignore */ }
-  }, { address, pk: Array.from(kp.publicKey), connectDelayMs: opts.connectDelayMs ?? 400, signDelayMs: opts.signDelayMs ?? 200, signMessageFails: !!opts.signMessageFails });
+  }, { name: opts.name ?? "Phantom", address, pk: Array.from(kp.publicKey), connectDelayMs: opts.connectDelayMs ?? 400, signDelayMs: opts.signDelayMs ?? 200, signMessageFails: !!opts.signMessageFails });
   return { address };
 }
 
