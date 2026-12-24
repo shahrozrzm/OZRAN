@@ -63,7 +63,7 @@ describe("uptime monitor", () => {
 });
 
 describe("uptime monitor: Telegram", () => {
-  type Mod = { telegramText: (r: { problems: string[] }, before?: string, at?: Date) => string | null; sendTelegram: (t: string, token?: string, chat?: string) => Promise<string> };
+  type Mod = { telegramText: (r: { problems: string[] }, before?: string, at?: Date) => string | null; sendTelegram: (t: string, token?: string, chat?: string, waitMs?: number) => Promise<string> };
   const load = () => import("../../scripts/uptime-check.mjs" as string) as Promise<Mod>;
   const TOKEN = "123:not-a-real-token";
   afterEach(() => vi.unstubAllGlobals());
@@ -89,7 +89,17 @@ describe("uptime monitor: Telegram", () => {
     expect(JSON.parse(String(init.body))).toMatchObject({ chat_id: "42", text: "hello" });
     fetch.mockResolvedValueOnce(new Response("{}", { status: 401 }));
     expect(await sendTelegram("x", TOKEN, "42")).toBe("refused (HTTP 401)");
-    fetch.mockRejectedValueOnce(new Error(`cannot reach https://api.telegram.org/bot${TOKEN}`));
-    expect(await sendTelegram("x", TOKEN, "42")).toBe("failed");
+    expect(fetch).toHaveBeenCalledTimes(2); // a refusal is not repeated
+    fetch.mockRejectedValue(Object.assign(new TypeError(`fetch failed: https://api.telegram.org/bot${TOKEN}`), { cause: { code: "ETIMEDOUT" } }));
+    expect(await sendTelegram("x", TOKEN, "42", 0)).toBe("failed (TypeError, ETIMEDOUT)");
+  });
+
+  it("tries again after a network error or a busy server", async () => {
+    const { sendTelegram } = await load();
+    const fetch = vi.fn(async (): Promise<Response> => new Response("{}"));
+    fetch.mockRejectedValueOnce(new TypeError("fetch failed")).mockResolvedValueOnce(new Response("{}", { status: 502 }));
+    vi.stubGlobal("fetch", fetch);
+    expect(await sendTelegram("site is down", TOKEN, "42", 0)).toBe("sent");
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 });
