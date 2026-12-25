@@ -20,7 +20,10 @@ test("verify page opens the live room and Integrity Passport of an on-chain sale
   await expect(page.getByTestId("all-sales")).toBeVisible();
   // The first answer can take over 10 s on a development server (it builds the route, then reads the chain), so it is asked
   // for here and not within the time the page gets (TEST-3).
-  const first = await page.request.get(`/api/launchpad/passport?network=devnet&sale=${sales[0].sale}`, { timeout: 40_000 });
+  // The public Devnet service may refuse GitHub's shared addresses for a while: only that answer is asked for again.
+  const ask = () => page.request.get(`/api/launchpad/passport?network=devnet&sale=${sales[0].sale}`, { timeout: 40_000 });
+  let first = await ask();
+  for (let i = 0; i < 3 && first.status() === 502 && (await first.text()).includes("RPC_RATE_LIMITED"); i++) { await page.waitForTimeout(10_000); first = await ask(); }
   expect(first.status(), await first.text()).toBe(200);
   await page.getByTestId("verify-input").fill(sales[0].sale);
   await page.getByTestId("verify-submit").click();
