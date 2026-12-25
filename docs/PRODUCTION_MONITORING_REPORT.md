@@ -37,6 +37,7 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 | 2026-12-25 08:59 | Scheduled backup, the first one with the script of BUG-037 (run 51759232628): 68 tables, 795 rows, restored and decrypted as a test | None: as planned |
 | 2026-12-25 10:26 | The release run stopped before it did anything: a registry refused the test database's image ("Data limit exceeded", the same refusal as in BUG-037). The live site stayed on `6e5b1c3`, without a break. The same run, started again, passed | None |
 | 2026-12-25 10:36 | Deploy of `43bb656` (run 51770311118, second attempt; Cloudflare version 13f8cbb5), on the owner's instruction to deploy when the audit is done. Below P1: the owner's exception to the P0/P1 rule. No migration, no setting changed. Live check: build, database, all services, 5 pages, 4 closed addresses, sign-in window, 0 script errors | **The count on `6e5b1c3` ends at 2.2 h, without a failed criterion. A new one starts, day 1** |
+| 2026-12-25 11:02 | Browser tests of the release complete (run 51770311153): Firefox engine 339 passed, Safari engine 371 passed, 0 failed. The first Safari run had been cut off by its own test server (TEST-2), so it was repeated | None: tests only, the live site was not touched |
 
 ## How each point is measured
 
