@@ -5,6 +5,8 @@ import { Layers, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/misc";
 import { useNetwork } from "@/components/providers/network-provider";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
+import { isServiceOpen } from "@/lib/mainnet-services";
 import { cn } from "@/lib/utils";
 import { DevnetTrade, PoolTrade } from "./devnet-trade";
 import { SwapForm } from "./swap-form";
@@ -32,10 +34,13 @@ export function SwapPanel({ link: params, onPair }: { link: URLSearchParams; onP
       <div className="space-y-4">
         {params.get("output") && <Notice tone="warning" title={t("mainnetOnlyTitle")} className="mx-auto max-w-lg">{t("mainnetOnly")}</Notice>}
         <DevnetTrade initialMint={linkedMint} />
-        {mainnetEnabled && <Button className="mx-auto flex w-full max-w-lg" variant="ghost" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
+        {isServiceOpen("swaps") && <Button className="mx-auto flex w-full max-w-lg" variant="ghost" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
       </div>
     );
   }
+
+  // Trades and new pools directly on Raydium are built in this browser, so the closed service is stopped here too.
+  if (!isServiceOpen("swaps")) return <MainnetClosed className="mx-auto w-full max-w-lg" />;
 
   // Mainnet: Jupiter routes established tokens; new tokens (e.g. just created on OZRAN) trade, or get
   // their first pool, directly on Raydium CPMM until aggregators index them.

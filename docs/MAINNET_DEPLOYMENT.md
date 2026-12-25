@@ -11,7 +11,10 @@ Scope:
 The trading vault (copy-trading automation) has its own gate in `docs/TRADING_VAULT_DESIGN.md` §10 and is **not**
 covered here.
 
-## 0. What is already live
+## 0. What is ready to be opened
+
+*Update 2026-12-25:* nothing is open on Mainnet. `ENABLE_MAINNET` is not set, and once it is, each service still opens on its
+own through `MAINNET_SERVICES` (`ENVIRONMENT.md`). "Enabled" below means: built, and opened by naming the service.
 
 | Feature | Mainnet status today | Evidence still missing |
 |---|---|---|

@@ -20,6 +20,7 @@ Copy `.env.example` and set at least:
 | `SESSION_SECRET` | 32+ random bytes (`openssl rand -hex 32`) |
 | `SOLANA_RPC_MAINNET` / `SOLANA_RPC_DEVNET` or `HELIUS_API_KEY` | Production RPC |
 | `NEXT_PUBLIC_ENABLE_MAINNET` | `true` to allow mainnet features. In CI it comes from the variable `ENABLE_MAINNET`; missing = off |
+| `NEXT_PUBLIC_MAINNET_SERVICES` | Which services are open on Mainnet, by name; empty = none, even with Mainnet on. In CI it comes from the variable `MAINNET_SERVICES` (see `ENVIRONMENT.md`) |
 | `ADMIN_WALLETS` | Your admin wallet address(es). Super Admin is granted at sign-in. |
 
 Optional settings:
@@ -131,7 +132,7 @@ Create an R2 API token (Dashboard → R2 → Manage API tokens) with Object Read
 for k in SESSION_SECRET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY HELIUS_API_KEY SOLANA_RPC_MAINNET SOLANA_RPC_DEVNET; do npx wrangler secret put $k; done
 ```
 
-The remaining non-secret variables are `APP_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_DEFAULT_NETWORK`, `NEXT_PUBLIC_ENABLE_MAINNET`, `ADMIN_WALLETS`, `ADMIN_EMAILS`, `PLATFORM_FEE_TREASURY`, `S3_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, `S3_REGION=auto`, `S3_BUCKET=ozran-uploads` and `S3_PREFIX=uploads/`.
+The remaining non-secret variables are `APP_URL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_DEFAULT_NETWORK`, `NEXT_PUBLIC_ENABLE_MAINNET`, `NEXT_PUBLIC_MAINNET_SERVICES`, `ADMIN_WALLETS`, `ADMIN_EMAILS`, `PLATFORM_FEE_TREASURY`, `S3_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, `S3_REGION=auto`, `S3_BUCKET=ozran-uploads` and `S3_PREFIX=uploads/`.
 - Add them to `vars` in `wrangler.jsonc`.
 - `NEXT_PUBLIC_*` values are inlined at build time, so also put them in `.env` before building.
 

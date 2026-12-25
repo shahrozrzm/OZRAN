@@ -128,7 +128,8 @@ Input is validated with Zod on the server. The full contract is in `/api/openapi
 8. **RPC proxy** allows only read methods plus `sendTransaction`/`simulateTransaction`.
    It never signs.
 9. **Mainnet guard:** mainnet must be enabled by env (`NEXT_PUBLIC_ENABLE_MAINNET=true`),
-   and switching to it shows a confirmation dialog.
+   each service on it is opened by name (`NEXT_PUBLIC_MAINNET_SERVICES`), and switching to it
+   shows a confirmation dialog.
 
 ## 7. Third-party integrations
 

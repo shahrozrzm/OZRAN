@@ -56,6 +56,8 @@ export function ApiErrorLocalizer() {
           return t("badResponse", { status });
         case "NETWORK":
           return t("network");
+        case "SERVICE_CLOSED":
+          return t("serviceClosed");
         case "UPSTREAM_ERROR": {
           // "<provider> is unavailable (rate limited)" when the provider answered 429 (BUG-019), else "(HTTP 5xx)" etc.
           const provider = typeof d.provider === "string" ? PROVIDERS[d.provider] : undefined;

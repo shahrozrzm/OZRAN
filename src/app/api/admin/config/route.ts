@@ -3,6 +3,7 @@ import { requirePermission } from "@/lib/server/session";
 import { publicEnv, serverEnv } from "@/lib/env";
 import { emergencyState, SWITCHES } from "@/lib/ops/emergency";
 import { LAUNCHPAD_MAINNET_ENABLED } from "@/lib/launchpad/program";
+import { isServiceOpen, MAINNET_SERVICES } from "@/lib/mainnet-services";
 import { OZRN_MINT } from "@/lib/ozrn";
 
 /**
@@ -15,6 +16,7 @@ export const GET = route(async () => {
   const em = await emergencyState();
   return ok({
     environment: { app: process.env.NODE_ENV === "production" ? "production" : "development", network: publicEnv.defaultNetwork, build: process.env.NEXT_PUBLIC_BUILD_SHA ?? null },
+    mainnetServices: Object.fromEntries(MAINNET_SERVICES.map((s) => [s, isServiceOpen(s)])),
     flags: {
       mainnet: publicEnv.mainnetEnabled, launchpadMainnet: LAUNCHPAD_MAINNET_ENABLED, ozrnMint: !!OZRN_MINT, ozrnTrading: process.env.OZRN_TRADING_ENABLED === "true",
       googleSignIn: publicEnv.googleEnabled, cronSplit: process.env.CRON_SPLIT === "on",

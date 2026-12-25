@@ -2,6 +2,7 @@ import { ok, route, clientIp } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { cached } from "@/lib/market/cache";
 import { publicEnv } from "@/lib/env";
+import { openMainnetServices } from "@/lib/mainnet-services";
 import { programInfo } from "@/lib/ops/monitor";
 import { verifyAuditChain } from "@/lib/server/audit-chain";
 import { emergencyState, SWITCHES } from "@/lib/ops/emergency";
@@ -39,5 +40,5 @@ export const GET = route(async (req) => {
     }),
     emergencyState().then((s) => Object.fromEntries(SWITCHES.map((k) => [k, s[k].paused]))),
   ]);
-  return ok({ programs, auditChain, emergency, mainnetEnabled: publicEnv.mainnetEnabled, externalAudit: false, checkedAt: new Date().toISOString() });
+  return ok({ programs, auditChain, emergency, mainnetEnabled: publicEnv.mainnetEnabled, mainnetServices: openMainnetServices(), externalAudit: false, checkedAt: new Date().toISOString() });
 });

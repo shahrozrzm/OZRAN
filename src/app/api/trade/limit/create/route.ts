@@ -5,13 +5,13 @@ import { upstream } from "@/lib/server/upstream";
 import { triggerCreate } from "@/lib/trade/jupiter";
 import { zAddress } from "@/lib/server/validators";
 import { zBaseAmount } from "@/lib/trade/validate";
-import { publicEnv } from "@/lib/env";
+import { assertServiceOpen } from "@/lib/server/mainnet-gate";
 import { assertNotPaused } from "@/lib/ops/emergency";
 
 /** Returns an UNSIGNED Jupiter Trigger order transaction for the maker's wallet to sign. */
 export const POST = route(async (req) => {
   await assertNotPaused("trading");
-  if (!publicEnv.mainnetEnabled) throw Errors.unavailable("Limit orders require Mainnet");
+  assertServiceOpen("limit-orders");
   await enforceRateLimit(`limit:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({
     wallet: zAddress, inputMint: zAddress, outputMint: zAddress, makingAmount: zBaseAmount, takingAmount: zBaseAmount,

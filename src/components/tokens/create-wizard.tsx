@@ -19,6 +19,8 @@ import { LookalikeCheck } from "./lookalike-check";
 import { WalletButton, useWalletSignIn } from "@/components/shell/wallet-button";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
+import { isServiceOpen } from "@/lib/mainnet-services";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
@@ -69,7 +71,8 @@ export function CreateWizard() {
   const wallet = useWallet();
   const { ensureLinked } = useLinkedWallet();
   const { connection } = useConnection();
-  const { network, mainnetEnabled } = useNetwork();
+  const { network } = useNetwork();
+  const open = isServiceOpen("token-creation", network);
   const link = useWalletSignIn();
 
   const [form, setForm] = useState<Form>(EMPTY);
@@ -222,6 +225,7 @@ export function CreateWizard() {
       </nav>
 
       <Card className="p-5 sm:p-7">
+        {!open && <MainnetClosed className="mb-6" />}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={step} {...motionProps}>
             <h2 className="font-display text-xl font-semibold">{t(`steps.${STEPS[step]}`)}</h2>
@@ -321,7 +325,7 @@ export function CreateWizard() {
                   <div><p className="text-sm text-fg-muted">{tc("network")}</p><p className="mt-0.5 font-medium">{network === "mainnet" ? tc("mainnet") : tc("devnet")}</p></div>
                   <Badge tone={network === "mainnet" ? "warning" : "neutral"}>{network === "mainnet" ? t("realFunds") : t("testOnly")}</Badge>
                 </div>
-                <p className="text-sm text-fg-muted">{t("switchHint")}{!mainnetEnabled && ` ${t("mainnetDisabled")}`}</p>
+                <p className="text-sm text-fg-muted">{t("switchHint")}{!isServiceOpen("token-creation") && ` ${t("mainnetDisabled")}`}</p>
                 {costs}
                 {network === "mainnet" && (
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm">
@@ -371,7 +375,7 @@ export function CreateWizard() {
           {step < STEPS.length - 1 ? (
             <Button onClick={next} disabled={step === 4 && network === "mainnet" && !ack}>{tc("continue")}</Button>
           ) : (
-            <Button variant="metal" size="lg" loading={busy} disabled={!linked || !baseSupply || (network === "mainnet" && !ack) || !feeOk} onClick={create}>{phase === "error" ? tc("retry") : t("create")}</Button>
+            <Button variant="metal" size="lg" loading={busy} disabled={!open || !linked || !baseSupply || (network === "mainnet" && !ack) || !feeOk} onClick={create}>{phase === "error" ? tc("retry") : t("create")}</Button>
           )}
         </div>
       </Card>

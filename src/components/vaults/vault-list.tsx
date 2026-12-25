@@ -15,6 +15,8 @@ import { EmptyState, ErrorState, Notice, Skeleton, Tabs, TabsContent, TabsList, 
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useNetwork } from "@/components/providers/network-provider";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
+import { isServiceOpen } from "@/lib/mainnet-services";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { sendSerializedWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
@@ -129,7 +131,7 @@ function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenC
       <DialogContent title={t("add")} description={t("addDesc", { network })} className="max-w-xl">
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="mb-5"><TabsTrigger value="create">{t("tabCreate")}</TabsTrigger><TabsTrigger value="import">{t("tabImport")}</TabsTrigger><TabsTrigger value="watch">{t("tabWatch")}</TabsTrigger></TabsList>
-          <TabsContent value="create" className="grid gap-4">
+          {!isServiceOpen("vaults", network) ? <TabsContent value="create"><MainnetClosed /></TabsContent> : <TabsContent value="create" className="grid gap-4">
             {common}
             <div>
               <p className="mb-2 text-sm font-medium">{t("members")}</p>
@@ -151,7 +153,7 @@ function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenC
             <Notice tone="neutral">{t("createNote")}</Notice>
             {me && !linked && <Notice tone="signal">{t("linkNote")}</Notice>}
             <Button variant="metal" loading={busy} disabled={!me || !name.trim() || invalid || threshold > allMembers.length} onClick={create}>{t("createVault")}</Button>
-          </TabsContent>
+          </TabsContent>}
           <TabsContent value="import" className="grid gap-4">
             {common}
             <Field label={t("multisigAddress")} htmlFor="v-ms" hint={t("importHint")}><Input id="v-ms" value={addr} onChange={(e) => setAddr(e.target.value)} className="font-mono text-xs" /></Field>

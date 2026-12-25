@@ -86,7 +86,11 @@
     },
     "txFailed": "La transaction a échoué on-chain. Seuls les frais de réseau ont été débités.",
     "txExpired": "La transaction a expiré avant d’être confirmée. Rien n’a changé.",
-    "txUnconfirmed": "Envoyée, mais pas encore confirmée. Elle peut encore aboutir ou expirer : vérifiez dans l’explorateur avant de réessayer."
+    "txUnconfirmed": "Envoyée, mais pas encore confirmée. Elle peut encore aboutir ou expirer : vérifiez dans l’explorateur avant de réessayer.",
+    "serviceClosed": {
+      "title": "Pas encore ouvert sur Mainnet",
+      "text": "OZRAN ouvre ses services Mainnet un par un, chacun après ses propres tests. Celui-ci est encore fermé. Les ordres existants peuvent toujours être annulés et les coffres existants restent utilisables."
+    }
   },
   "nav": {
     "overview": "Vue d’ensemble",
@@ -1699,7 +1703,7 @@
     "realFunds": "Fonds réels",
     "testOnly": "Réseau de test",
     "switchHint": "Changez de réseau avec le sélecteur de la barre supérieure.",
-    "mainnetDisabled": "Mainnet est désactivé sur ce déploiement.",
+    "mainnetDisabled": "La création de jetons sur Mainnet n’est pas encore ouverte.",
     "mainnetAck": "Je comprends que cela crée un vrai jeton sur Solana Mainnet, coûte de vrais SOL, et que l’existence d’un jeton ne dit rien de sa valeur ni de sa légitimité.",
     "cost": {
       "title": "Coût estimé",
@@ -3106,6 +3110,18 @@
         "coingecko": "Clé CoinGecko",
         "jupiter": "Clé Jupiter",
         "birdeye": "Clé Birdeye"
+      },
+      "mainnetServices": "Services sur Mainnet",
+      "mainnetServicesNote": "Ouverts un par un : indiquez leurs noms dans la variable de dépôt MAINNET_SERVICES, puis déployez. Sans elle, tous sont fermés, même si Mainnet est activé.",
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "mainnetService": {
+        "token-creation": "Création de jetons",
+        "swaps": "Échanges et pools",
+        "limit-orders": "Ordres à cours limité",
+        "recurring-buys": "Achats récurrents",
+        "vaults": "Nouveaux coffres",
+        "copy-following": "Copy trading"
       }
     },
     "signals": {
@@ -4327,7 +4343,8 @@
       "paused": "Suspendu temporairement par les opérateurs d’OZRAN. Les retraits et remboursements ne sont pas concernés.",
       "signInAgain": "Par sécurité, les modifications administratives exigent une connexion de moins de 12 heures. Déconnectez-vous, reconnectez-vous et réessayez.",
       "secondFactor": "Saisissez le code de votre application d’authentification pour utiliser l’administration. Rechargez la page pour voir le formulaire.",
-      "wrongCode": "Ce code est faux ou déjà utilisé. Attendez le suivant et réessayez."
+      "wrongCode": "Ce code est faux ou déjà utilisé. Attendez le suivant et réessayez.",
+      "serviceClosed": "Ce service n’est pas encore ouvert sur Mainnet."
     }
   },
   "ozrn": {
@@ -6095,7 +6112,7 @@
     "auditNone": "Pas encore audité",
     "auditNoneNote": "Aucun cabinet indépendant n’a audité les programmes d’OZRAN. Les revues et tests internes ne le remplacent pas.",
     "mainnet": "Mainnet",
-    "mainnetOn": "Activé",
+    "mainnetOn": "Activé · services ouverts : {n}",
     "mainnetOff": "Désactivé",
     "mainnetNote": "Les programmes propres à OZRAN ne fonctionnent que sur Devnet.",
     "auditLog": "Journal d’audit administratif",

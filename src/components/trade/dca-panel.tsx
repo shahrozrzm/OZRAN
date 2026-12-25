@@ -11,6 +11,8 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Progress, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
+import { isServiceOpen } from "@/lib/mainnet-services";
 import { TokenSelect, type TradeToken } from "./token-select";
 import { SOL, USDC } from "./swap-form";
 import { verifyCancelTx, verifyOrderTx } from "@/lib/client/verify-server-tx";
@@ -33,7 +35,8 @@ export function DcaPanel() {
   const tt = useTranslations("trade");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const { network, setNetwork, mainnetEnabled } = useNetwork();
+  const { network, setNetwork } = useNetwork();
+  const open = isServiceOpen("recurring-buys");
   const wallet = useWallet();
   const { connection } = useConnection();
   const [sell, setSell] = useState<TradeToken>(USDC);
@@ -109,7 +112,7 @@ export function DcaPanel() {
     return (
       <Card className="mx-auto max-w-lg p-6">
         <Notice tone="signal" title={tt("mainnetOnlyTitle")}>{t("mainnetOnly")}</Notice>
-        {mainnetEnabled && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{tt("switchMainnet")}</Button>}
+        {open && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{tt("switchMainnet")}</Button>}
       </Card>
     );
   }
@@ -119,7 +122,8 @@ export function DcaPanel() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[420px_1fr] [&>*]:min-w-0" data-testid="dca-panel">
-      <Card className="p-5">
+      {/* Closed: nothing new, but the plans already running stay listed and can be cancelled. */}
+      {!open ? <MainnetClosed /> : <Card className="p-5">
         <h2 className="mb-4 font-display text-lg font-semibold">{t("new")}</h2>
         <div className="grid gap-4">
           <div className="flex items-end gap-2">
@@ -147,7 +151,7 @@ export function DcaPanel() {
           {!owner ? <WalletButton fullWidth /> : <Button variant="metal" size="lg" disabled={!valid} loading={busy} onClick={create} data-testid="dca-create">{insufficient ? tt("insufficient", { symbol: sell.symbol }) : t("start")}</Button>}
           <p className="text-[11px] leading-relaxed text-fg-subtle">{t("note")}</p>
         </div>
-      </Card>
+      </Card>}
 
       <Card>
         <CardHeader>

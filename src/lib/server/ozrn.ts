@@ -1,5 +1,5 @@
 import "server-only";
-import { publicEnv } from "@/lib/env";
+import { isServiceOpen } from "@/lib/mainnet-services";
 import { getPairs } from "@/lib/market";
 import { ProviderError } from "@/lib/market/http";
 import { jupQuote } from "@/lib/trade/jupiter";
@@ -41,7 +41,7 @@ const orUndefined = <T,>(p: Promise<T>) => p.catch(() => undefined);
 
 export async function ozrnState(mint: string | null = OZRN_MINT): Promise<OzrnState> {
   const authorized = process.env.OZRN_TRADING_ENABLED === "true";
-  const config = { mint, mainnet: publicEnv.mainnetEnabled, authorized };
+  const config = { mint, mainnet: isServiceOpen("swaps"), authorized };
   const checkedAt = new Date().toISOString();
   if (!mint) {
     const checks = evaluateOzrn({ ...config, onChain: null, poolLiquidityUsd: null, route: false });

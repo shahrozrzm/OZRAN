@@ -7,7 +7,7 @@ import { db } from "@/lib/server/db";
 import { jupQuote, jupSwapTransaction } from "@/lib/trade/jupiter";
 import { zAddress } from "@/lib/server/validators";
 import { zBaseAmount, zSlippage } from "@/lib/trade/validate";
-import { publicEnv } from "@/lib/env";
+import { assertServiceOpen } from "@/lib/server/mainnet-gate";
 import { getFee } from "@/lib/server/fees";
 import { swapFeeLamports } from "@/lib/trade/swap-fee";
 import { addFeeTransfer, canReceiveLamports } from "@/lib/trade/inject-fee";
@@ -21,7 +21,7 @@ import { assertNotPaused } from "@/lib/ops/emergency";
  */
 export const POST = route(async (req) => {
   await assertNotPaused("trading");
-  if (!publicEnv.mainnetEnabled) throw Errors.unavailable("Swaps require Mainnet, which is disabled on this deployment");
+  assertServiceOpen("swaps");
   await enforceRateLimit(`swap:${clientIp(req)}`, 30, 60_000);
   const b = await parseJson(req, z.object({ inputMint: zAddress, outputMint: zAddress, amount: zBaseAmount, slippageBps: zSlippage, wallet: zAddress }));
   if (b.inputMint === b.outputMint) throw Errors.badRequest("Input and output must differ");

@@ -86,7 +86,11 @@
     },
     "txFailed": "The transaction failed on-chain. Only the network fee was charged.",
     "txExpired": "The transaction expired before it was confirmed. Nothing changed.",
-    "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again."
+    "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again.",
+    "serviceClosed": {
+      "title": "Not open on Mainnet yet",
+      "text": "OZRAN opens its Mainnet services one at a time, each after its own tests. This one is still closed. Existing orders can still be cancelled and existing vaults can still be used."
+    }
   },
   "nav": {
     "overview": "Overview",
@@ -1699,7 +1703,7 @@
     "realFunds": "Real funds",
     "testOnly": "Test network",
     "switchHint": "Change the network from the selector in the top bar.",
-    "mainnetDisabled": "Mainnet is disabled on this deployment.",
+    "mainnetDisabled": "Creating tokens on Mainnet is not open yet.",
     "mainnetAck": "I understand this creates a real token on Solana Mainnet, costs real SOL, and that a token's existence implies nothing about its value or legitimacy.",
     "cost": {
       "title": "Estimated cost",
@@ -3106,6 +3110,18 @@
         "coingecko": "CoinGecko key",
         "jupiter": "Jupiter key",
         "birdeye": "Birdeye key"
+      },
+      "mainnetServices": "Services on Mainnet",
+      "mainnetServicesNote": "Opened one by one: name them in the repository variable MAINNET_SERVICES and deploy. Without it all are closed, even when Mainnet is on.",
+      "open": "Open",
+      "closed": "Closed",
+      "mainnetService": {
+        "token-creation": "Token creation",
+        "swaps": "Swaps and pools",
+        "limit-orders": "Limit orders",
+        "recurring-buys": "Recurring buys",
+        "vaults": "New vaults",
+        "copy-following": "Copy trading"
       }
     },
     "signals": {
@@ -4327,7 +4343,8 @@
       "paused": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected.",
       "signInAgain": "For safety, administrative changes need a sign-in from the last 12 hours. Sign out, sign in again and retry.",
       "secondFactor": "Enter the code from your authenticator app to use the admin area. Reload the page to see the form.",
-      "wrongCode": "This code is wrong or was already used. Wait for the next one and try again."
+      "wrongCode": "This code is wrong or was already used. Wait for the next one and try again.",
+      "serviceClosed": "This service is not open on Mainnet yet."
     }
   },
   "ozrn": {
@@ -6095,7 +6112,7 @@
     "auditNone": "Not audited yet",
     "auditNoneNote": "No independent firm has audited OZRAN's programs. Internal reviews and tests are not a substitute.",
     "mainnet": "Mainnet",
-    "mainnetOn": "Switched on",
+    "mainnetOn": "Switched on · services open: {n}",
     "mainnetOff": "Switched off",
     "mainnetNote": "OZRAN's own programs run on Devnet only.",
     "auditLog": "Admin audit log",

@@ -26,7 +26,9 @@ import { verifySwapTx } from "@/lib/client/verify-server-tx";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
 import { fromBaseUnits, cn } from "@/lib/utils";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
 import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
+import { isServiceOpen } from "@/lib/mainnet-services";
 
 type Quote = { inAmount: string; outAmount: string; otherAmountThreshold: string; priceImpactPct: string; slippageBps: number; routePlan: { swapInfo: { label: string }; percent: number }[] };
 
@@ -58,7 +60,8 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
   const t = useTranslations("trade");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const { network, setNetwork, mainnetEnabled } = useNetwork();
+  const { network, setNetwork } = useNetwork();
+  const open = isServiceOpen("swaps");
   const { user } = useAuth();
   const wallet = useWallet();
   const { connection } = useConnection();
@@ -159,10 +162,11 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
     return (
       <Card className="p-5 text-sm">
         <Notice tone="warning" title={t("mainnetOnlyTitle")}>{t("mainnetOnly")}</Notice>
-        {mainnetEnabled && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
+        {open && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
       </Card>
     );
   }
+  if (!open) return <MainnetClosed className="mx-auto w-full max-w-lg" />;
   const cta = !wallet.publicKey ? null : !validAmount ? t("enterAmount") : insufficient ? t("insufficient", { symbol: from.symbol }) : !quote ? (quoting ? t("fetchingQuote") : t("noQuote")) : t("review");
   const ctaDisabled = !validAmount || insufficient || !quote || !!busy || tradingPaused;
 

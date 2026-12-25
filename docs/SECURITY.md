@@ -47,7 +47,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Vaults.**
   - The server builds unsigned Squads instructions only for a linked wallet that is a member with the required permission.
   - Registering a vault requires on-chain proof of membership. Watch-only entries are labelled and are never treated as vaults.
-- **Mainnet.** Mainnet must be enabled by the operator (`NEXT_PUBLIC_ENABLE_MAINNET`) and chosen explicitly by the user, with a confirmation step.
+- **Mainnet.** Mainnet must be enabled by the operator (`NEXT_PUBLIC_ENABLE_MAINNET`), each service on it must be opened by name (`NEXT_PUBLIC_MAINNET_SERVICES`, checked on the server), and the user must choose Mainnet explicitly, with a confirmation step.
 
 ## 5. Data and privacy
 

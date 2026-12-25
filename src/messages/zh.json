@@ -86,7 +86,11 @@
     },
     "txFailed": "交易在链上失败。仅收取了网络费用。",
     "txExpired": "交易在确认前已过期，没有任何更改。",
-    "txUnconfirmed": "已发送，但尚未确认。它可能仍会成功或过期——重试前请先在浏览器中查看。"
+    "txUnconfirmed": "已发送，但尚未确认。它可能仍会成功或过期——重试前请先在浏览器中查看。",
+    "serviceClosed": {
+      "title": "尚未在主网开放",
+      "text": "OZRAN 会在各项服务分别通过测试后，逐一在主网开放。此服务目前仍未开放。已有订单仍可取消，已有金库仍可使用。"
+    }
   },
   "nav": {
     "overview": "概览",
@@ -1699,7 +1703,7 @@
     "realFunds": "真实资金",
     "testOnly": "测试网络",
     "switchHint": "通过顶部栏的选择器切换网络。",
-    "mainnetDisabled": "此部署未启用 Mainnet。",
+    "mainnetDisabled": "主网代币创建尚未开放。",
     "mainnetAck": "我理解这将在 Solana Mainnet 上创建真实代币并花费真实的 SOL，并且代币的存在并不代表其价值或合法性。",
     "cost": {
       "title": "预估费用",
@@ -3106,6 +3110,18 @@
         "coingecko": "CoinGecko 密钥",
         "jupiter": "Jupiter 密钥",
         "birdeye": "Birdeye 密钥"
+      },
+      "mainnetServices": "主网服务",
+      "mainnetServicesNote": "逐一开放：在仓库变量 MAINNET_SERVICES 中写入名称并部署。未设置时全部关闭，即使主网已开启。",
+      "open": "开放",
+      "closed": "关闭",
+      "mainnetService": {
+        "token-creation": "代币创建",
+        "swaps": "兑换与资金池",
+        "limit-orders": "限价单",
+        "recurring-buys": "定投",
+        "vaults": "新建金库",
+        "copy-following": "跟单交易"
       }
     },
     "signals": {
@@ -4327,7 +4343,8 @@
       "paused": "已被 OZRAN 运营人员临时暂停。提现和退款不受影响。",
       "signInAgain": "为安全起见，管理操作需要在过去 12 小时内登录过。请退出后重新登录再试。",
       "secondFactor": "请输入身份验证器应用中的验证码以使用管理区。重新加载页面即可看到表单。",
-      "wrongCode": "验证码错误或已被使用。请等待下一个验证码后重试。"
+      "wrongCode": "验证码错误或已被使用。请等待下一个验证码后重试。",
+      "serviceClosed": "此服务尚未在主网开放。"
     }
   },
   "ozrn": {
@@ -6095,7 +6112,7 @@
     "auditNone": "尚未审计",
     "auditNoneNote": "尚无独立机构审计 OZRAN 的程序。内部审查和测试不能替代审计。",
     "mainnet": "Mainnet",
-    "mainnetOn": "已开启",
+    "mainnetOn": "已开启 · 已开放服务：{n}",
     "mainnetOff": "已关闭",
     "mainnetNote": "OZRAN 自己的程序仅在 Devnet 上运行。",
     "auditLog": "管理员审计日志",

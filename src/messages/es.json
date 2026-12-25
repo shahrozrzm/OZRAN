@@ -86,7 +86,11 @@
     },
     "txFailed": "La transacción falló on-chain. Solo se cobró la comisión de red.",
     "txExpired": "La transacción caducó antes de confirmarse. No cambió nada.",
-    "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo."
+    "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo.",
+    "serviceClosed": {
+      "title": "Aún no está abierto en Mainnet",
+      "text": "OZRAN abre sus servicios en Mainnet de uno en uno, cada uno después de sus propias pruebas. Este sigue cerrado. Las órdenes existentes se pueden cancelar y las bóvedas existentes se pueden seguir usando."
+    }
   },
   "nav": {
     "overview": "Resumen",
@@ -1699,7 +1703,7 @@
     "realFunds": "Fondos reales",
     "testOnly": "Red de pruebas",
     "switchHint": "Cambia la red desde el selector de la barra superior.",
-    "mainnetDisabled": "Mainnet está desactivada en este despliegue.",
+    "mainnetDisabled": "La creación de tokens en Mainnet aún no está abierta.",
     "mainnetAck": "Entiendo que esto crea un token real en Solana Mainnet, cuesta SOL real y que la existencia de un token no implica nada sobre su valor o legitimidad.",
     "cost": {
       "title": "Coste estimado",
@@ -3106,6 +3110,18 @@
         "coingecko": "Clave de CoinGecko",
         "jupiter": "Clave de Jupiter",
         "birdeye": "Clave de Birdeye"
+      },
+      "mainnetServices": "Servicios en Mainnet",
+      "mainnetServicesNote": "Se abren de uno en uno: escriba sus nombres en la variable del repositorio MAINNET_SERVICES y despliegue. Sin ella, todos están cerrados, aunque Mainnet esté activada.",
+      "open": "Abierto",
+      "closed": "Cerrado",
+      "mainnetService": {
+        "token-creation": "Creación de tokens",
+        "swaps": "Intercambios y pools",
+        "limit-orders": "Órdenes límite",
+        "recurring-buys": "Compras recurrentes",
+        "vaults": "Bóvedas nuevas",
+        "copy-following": "Copy trading"
       }
     },
     "signals": {
@@ -4327,7 +4343,8 @@
       "paused": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados.",
       "signInAgain": "Por seguridad, los cambios administrativos requieren un inicio de sesión de las últimas 12 horas. Cierra sesión, vuelve a entrar e inténtalo de nuevo.",
       "secondFactor": "Introduce el código de tu app de autenticación para usar el área de administración. Recarga la página para ver el formulario.",
-      "wrongCode": "El código es incorrecto o ya se usó. Espera al siguiente e inténtalo de nuevo."
+      "wrongCode": "El código es incorrecto o ya se usó. Espera al siguiente e inténtalo de nuevo.",
+      "serviceClosed": "Este servicio aún no está abierto en Mainnet."
     }
   },
   "ozrn": {
@@ -6095,7 +6112,7 @@
     "auditNone": "Aún sin auditar",
     "auditNoneNote": "Ninguna firma independiente ha auditado los programas de OZRAN. Las revisiones y pruebas internas no la sustituyen.",
     "mainnet": "Mainnet",
-    "mainnetOn": "Activada",
+    "mainnetOn": "Activada · servicios abiertos: {n}",
     "mainnetOff": "Desactivada",
     "mainnetNote": "Los programas propios de OZRAN funcionan solo en Devnet.",
     "auditLog": "Registro de auditoría de administradores",
