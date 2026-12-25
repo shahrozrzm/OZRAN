@@ -3,6 +3,9 @@
 2026-12-25. What a business that takes money needs and OZRAN does not have yet. Found in the [commercial readiness audit](COMMERCIAL_READINESS_AUDIT.md); the numbers CR-01 to CR-24 refer to it.
 This is a list, not an order to build: each item needs the owner's yes.
 
+**Built since (release of 2026-12-25):** MB-06, MB-07, MB-12, MB-13, MB-15, MB-16, MB-18, MB-19, MB-20, MB-21. **Code part built:** MB-09 (record of refunds; the rule is open),
+MB-10 (message to staff, receipt number, link; the answer time is open), MB-17 (credit; the keys are open). The tables below show the state before. Details: [audit, section 12](COMMERCIAL_READINESS_AUDIT.md#12-what-was-corrected-afterwards).
+
 **Size:** S = a few files, no database change. M = database change or several pages. L = a new part of the system.
 **Who:** Owner = decision, account or setting. Code = programming. Lawyer = text or answer from a lawyer. Cost = needs money.
 

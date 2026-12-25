@@ -108,18 +108,20 @@ describe.skipIf(!url)("developer API, webhooks and referrals", async () => {
 
     it("queues an event once, signs deliveries, retries with backoff and switches off a failing endpoint", async () => {
       const r = await hooks.POST(json("/api/me/webhooks", "POST", { url: "https://hooks.example.org/b", events: ["token.created", "curve.migrated"] }), P);
-      const { endpoint, secret } = ((await r.json()) as { data: { endpoint: { id: string }; secret: string } }).data;
+      const { endpoint, secret } = ((await r.json()) as { data: { endpoint: { id: string; url: string }; secret: string } }).data;
       await db.webhookEndpoint.updateMany({ where: { userId: alice.id, id: { not: endpoint.id } }, data: { active: false } });
 
       expect(await wh.emitEvent(alice.id, "token.created", "token.created:devnet:MINT1", { mint: "MINT1" })).toBe(1);
       expect(await wh.emitEvent(alice.id, "token.created", "token.created:devnet:MINT1", { mint: "MINT1" })).toBe(0); // dedupe
       expect(await wh.emitEvent(bob.id, "token.created", "token.created:devnet:MINT2", {})).toBe(0); // bob has no endpoint
 
+      // Only this test's own receiver: other test files share the database and may have deliveries of their own.
       const calls: { url: string; init: RequestInit }[] = [];
       let reply = 200;
-      vi.stubGlobal("fetch", vi.fn(async (u: string, init: RequestInit) => { calls.push({ url: u, init }); return new Response("ignored", { status: reply }); }));
+      vi.stubGlobal("fetch", vi.fn(async (u: string, init: RequestInit) => { if (u === endpoint.url) calls.push({ url: u, init }); return new Response("ignored", { status: reply }); }));
       try {
-        expect(await wh.deliverDue()).toMatchObject({ sent: 1, failed: 0 });
+        expect((await wh.deliverDue()).sent).toBeGreaterThanOrEqual(1);
+        expect(calls).toHaveLength(1);
         const { init } = calls[0];
         expect(init.redirect).toBe("manual");
         const h = init.headers as Record<string, string>;
@@ -127,7 +129,8 @@ describe.skipIf(!url)("developer API, webhooks and referrals", async () => {
         const [, t, v1] = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(h["ozran-signature"])!;
         expect(v1).toBe(createHmac("sha256", secret).update(`${t}.${init.body as string}`).digest("hex"));
         expect(JSON.parse(init.body as string)).toMatchObject({ id: "token.created:devnet:MINT1", type: "token.created", data: { mint: "MINT1" } });
-        expect(await wh.deliverDue()).toMatchObject({ due: 0 }); // delivered → not sent again
+        await wh.deliverDue();
+        expect(calls).toHaveLength(1); // delivered → not sent again
 
         // A failing receiver: 6 attempts with backoff, then failed; a redirect counts as a failure.
         reply = 302;

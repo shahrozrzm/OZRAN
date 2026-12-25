@@ -17,18 +17,23 @@ import type { MarketToken } from "@/lib/market/types";
 import { useTokenBalance } from "./use-balance";
 import { AmountPresets } from "./amount-presets";
 import { api } from "@/lib/client/api";
+import { useApi } from "@/lib/client/use-fetch";
+import { FeeNote } from "./fee-note";
+import { presetAmount } from "@/lib/trade/amount-presets";
+import { reserveFeeBps, swapFeeLamports, type SwapFeeConfig } from "@/lib/trade/swap-fee";
 import { waitForConfirmation } from "@/lib/client/send-tx";
 import { verifySwapTx } from "@/lib/client/verify-server-tx";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
 import { fromBaseUnits, cn } from "@/lib/utils";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
 import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
+import { isServiceOpen } from "@/lib/mainnet-services";
 
 type Quote = { inAmount: string; outAmount: string; otherAmountThreshold: string; priceImpactPct: string; slippageBps: number; routePlan: { swapInfo: { label: string }; percent: number }[] };
 
 export const SOL: TradeToken = { mint: NATIVE_MINT, symbol: "SOL", name: "Solana", decimals: 9, icon: "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/So11111111111111111111111111111111111111112/logo.png", verified: true };
 export const USDC: TradeToken = { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", symbol: "USDC", name: "USD Coin", decimals: 6, icon: "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png", verified: true };
-const FEE_RESERVE = 10_000_000n; // keep 0.01 SOL for fees and rent when using "Max"
 
 const fmt = (base: string | bigint, decimals: number, locale: string, max = 6) => {
   const s = fromBaseUnits(base, decimals);
@@ -55,7 +60,8 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
   const t = useTranslations("trade");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const { network, setNetwork, mainnetEnabled } = useNetwork();
+  const { network, setNetwork } = useNetwork();
+  const open = isServiceOpen("swaps");
   const { user } = useAuth();
   const wallet = useWallet();
   const { connection } = useConnection();
@@ -75,6 +81,10 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
   const [lastSig, setLastSig] = useState<string | null>(null);
   const [confirmPref, setConfirmPref] = useState(true);
   const bal = useTokenBalance(from.mint);
+  // The OZRAN fee is paid on top of the SOL spent, so the amount buttons leave room for it.
+  const { data: feeCfg } = useApi<SwapFeeConfig>(network === "mainnet" ? "/api/trade/fee?network=mainnet" : null);
+  const paysSol = from.mint === NATIVE_MINT;
+  const extraBps = paysSol ? reserveFeeBps(feeCfg) : 0;
   // "Trade" on a token page links here with ?output=<mint> (`output`). The token is looked up, so its decimals are the real ones.
   const output = (!fixed && linked) || null;
   const [outputErr, setOutputErr] = useState<string | null>(null);
@@ -96,7 +106,8 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
 
   const base = parseAmount(amount || "0", from.decimals);
   const validAmount = base != null && base > 0n;
-  const insufficient = validAmount && bal.balance != null && base! > bal.balance;
+  const feeOnTop = validAmount && paysSol && feeCfg?.fee ? swapFeeLamports({ inputMint: from.mint, outputMint: to.mint, inAmount: base!.toString(), outAmount: "0" }, feeCfg.fee.bps) : 0n;
+  const insufficient = validAmount && bal.balance != null && base! + feeOnTop > bal.balance;
 
   const fetchQuote = useMemo(() => async () => {
     if (!validAmount || network !== "mainnet") { setQuote(null); setQuoteErr(null); return; }
@@ -136,7 +147,9 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
       setBusy("confirming");
       const confirmed = await waitForConfirmation(connection, sig, r.lastValidBlockHeight).catch((e: Error) => { throw e; });
       if (!confirmed) throw new Error(t("notConfirmedYet"));
-      if (user) { setBusy("recording"); await api("/api/trade/record", { method: "POST", json: { signature: sig } }).catch(() => {}); }
+      // The fee receipt is written for everybody, the trade history for signed-in people; also when this page is closed now.
+      const record = api("/api/trade/record", { method: "POST", json: { signature: sig }, keepalive: true }).catch(() => {});
+      if (user) { setBusy("recording"); await record; }
       toast.success(t("swapDone"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", sig, "mainnet"), "_blank") } });
       setAmount(""); setConfirming(false); void bal.refresh();
     } catch (e) {
@@ -149,10 +162,11 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
     return (
       <Card className="p-5 text-sm">
         <Notice tone="warning" title={t("mainnetOnlyTitle")}>{t("mainnetOnly")}</Notice>
-        {mainnetEnabled && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
+        {open && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
       </Card>
     );
   }
+  if (!open) return <MainnetClosed className="mx-auto w-full max-w-lg" />;
   const cta = !wallet.publicKey ? null : !validAmount ? t("enterAmount") : insufficient ? t("insufficient", { symbol: from.symbol }) : !quote ? (quoting ? t("fetchingQuote") : t("noQuote")) : t("review");
   const ctaDisabled = !validAmount || insufficient || !quote || !!busy || tradingPaused;
 
@@ -179,7 +193,7 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
           <span>{t("youPay")}</span>
           {bal.balance != null && (
             <span className="flex items-center gap-2">{t("balance")}: {fmt(bal.balance, from.decimals, locale)}
-              <button type="button" className="rounded-md px-1.5 py-0.5 text-accent hover:bg-surface-3" onClick={() => { const m = from.mint === NATIVE_MINT ? (bal.balance! > FEE_RESERVE ? bal.balance! - FEE_RESERVE : 0n) : bal.balance!; setAmount(fromBaseUnits(m, from.decimals)); }}>{t("max")}</button>
+              <button type="button" className="rounded-md px-1.5 py-0.5 text-accent hover:bg-surface-3" onClick={() => setAmount(fromBaseUnits(presetAmount(bal.balance!, 10_000, { isSol: paysSol, extraBps }), from.decimals))} data-testid="swap-max">{t("max")}</button>
             </span>
           )}
         </div>
@@ -187,7 +201,7 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
           <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} placeholder="0" aria-label={t("youPay")} className="h-auto border-0 bg-transparent p-0 text-3xl font-medium tabular shadow-none focus-visible:ring-0" />
           {fixed ? <FixedToken token={from} /> : <TokenSelect value={from} exclude={to.mint} onChange={(tk) => { setFrom(tk); setQuote(null); }} />}
         </div>
-        {wallet.publicKey && <AmountPresets balance={bal.balance} decimals={from.decimals} isSol={from.mint === NATIVE_MINT} onPick={setAmount} testId="swap-presets" />}
+        {wallet.publicKey && <AmountPresets balance={bal.balance} decimals={from.decimals} isSol={paysSol} extraBps={extraBps} onPick={setAmount} testId="swap-presets" />}
       </div>
 
       <div className="relative z-10 -my-3 flex justify-center">
@@ -210,8 +224,7 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
           <div className="flex justify-between"><dt className="text-fg-muted">{t("minReceived")}</dt><dd className="tabular">{fmt(quote.otherAmountThreshold, to.decimals, locale)} {to.symbol}</dd></div>
           <div className="flex justify-between"><dt className="text-fg-muted">{t("priceImpact")}</dt><dd className={cn("tabular", impact > 5 ? "text-negative" : impact > 1 ? "text-warning" : "")}>{impact < 0.01 ? "< 0.01" : impact.toFixed(2)}%</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-fg-muted">{t("route")}</dt><dd className="truncate text-end">{quote.routePlan.map((r) => r.swapInfo.label).join(" → ")}</dd></div>
-          {platformFee && <div className="flex justify-between gap-4" data-testid="swap-ozran-fee"><dt className="text-fg-muted">{t("ozranFee", { pct: platformFee.bps / 100 })}</dt><dd className="tabular">{fmt(platformFee.lamports, 9, locale)} SOL</dd></div>}
-          <div className="flex justify-between"><dt className="text-fg-muted">{t("platformFee")}</dt><dd>{tc("none")}</dd></div>
+          <div className="flex justify-between gap-4" data-testid="swap-ozran-fee"><dt className="text-fg-muted">{platformFee ? t("ozranFee", { pct: platformFee.bps / 100 }) : t("platformFee")}</dt><dd className="tabular">{platformFee ? `${fmt(platformFee.lamports, 9, locale)} SOL` : tc("none")}</dd></div>
           <div className="flex justify-between gap-4" data-testid="swap-network-fee"><dt className="text-fg-muted">{t("networkFee")}</dt><dd className="text-end tabular">{t("networkFeeValue")}</dd></div>
           {quoteAt && <p className="pt-1 text-xs text-fg-subtle">{t("quoteSource")}</p>}
         </dl>
@@ -246,7 +259,7 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
               <div className="flex justify-between"><dt className="text-fg-muted">{t("slippage")}</dt><dd>{slippage / 100}%</dd></div>
               <div className="flex justify-between"><dt className="text-fg-muted">{t("priceImpact")}</dt><dd className={cn(highImpact && "text-negative")}>{impact.toFixed(2)}%</dd></div>
               {platformFee && <div className="flex justify-between gap-4" data-testid="swap-ozran-fee"><dt className="text-fg-muted">{t("ozranFee", { pct: platformFee.bps / 100 })}</dt><dd className="tabular">{fmt(platformFee.lamports, 9, locale)} SOL</dd></div>}
-              {platformFee && <p className="text-[11px] text-fg-subtle">{t("feeNote")}</p>}
+              {platformFee && <FeeNote />}
               <div className="flex justify-between gap-6"><dt className="text-fg-muted">{t("outputMint")}</dt><dd className="truncate font-mono text-xs">{to.mint}</dd></div>
             </dl>
           )}

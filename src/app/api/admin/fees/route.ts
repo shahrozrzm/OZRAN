@@ -5,21 +5,25 @@ import { requirePermission } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { serverEnv } from "@/lib/env";
 import { zAddress } from "@/lib/server/validators";
-import { allowedTreasuries } from "@/lib/server/fees";
+import { allowedTreasuries, type FeeKey } from "@/lib/server/fees";
+import { MAX_FEE_BPS } from "@/lib/launchpad/curve";
+import { MAX_SWAP_FEE_BPS } from "@/lib/trade/swap-fee";
 
 /**
  * Fee schedule. A row key is either "<fee>" (all networks) or "<fee>:<network>" (overrides).
  * Only fees that are wired into a flow are editable; the rest are listed as not implemented so admins
  * never configure a fee that silently does nothing.
  */
-const FEES: Record<"token_creation" | "trading_bps" | "launchpad_listing" | "launchpad_raise_bps" | "treasury_service_bps", { unit: "lamports" | "bps"; implemented: boolean }> = {
+const FEES: Record<FeeKey, { unit: "lamports" | "bps"; implemented: boolean }> = {
   token_creation: { unit: "lamports", implemented: true },
   trading_bps: { unit: "bps", implemented: true },
+  // Written into a launch curve when it is created; later changes reach new launches only (/api/launchpad/curve-config).
+  curve_trade_bps: { unit: "bps", implemented: true },
   launchpad_listing: { unit: "lamports", implemented: false },
   launchpad_raise_bps: { unit: "bps", implemented: false },
   treasury_service_bps: { unit: "bps", implemented: false },
 };
-type FeeName = keyof typeof FEES;
+type FeeName = FeeKey;
 const MAX_LAMPORTS = 10n * 1_000_000_000n; // 10 SOL guard rail
 const MAX_BPS = 500; // 5%
 
@@ -43,7 +47,8 @@ export const PUT = route(async (req) => {
   const amount = BigInt(b.amount);
   if (spec.unit === "lamports" && amount > MAX_LAMPORTS) throw Errors.badRequest("Fee exceeds the 10 SOL safety limit");
   if (spec.unit === "bps" && amount > BigInt(MAX_BPS)) throw Errors.badRequest("Fee exceeds the 5% safety limit");
-  if (b.fee === "trading_bps" && amount > 100n) throw Errors.badRequest("Swap fee exceeds the 1% safety limit");
+  if (b.fee === "trading_bps" && amount > BigInt(MAX_SWAP_FEE_BPS)) throw Errors.badRequest("Swap fee exceeds the 1% safety limit");
+  if (b.fee === "curve_trade_bps" && amount > BigInt(MAX_FEE_BPS)) throw Errors.badRequest("Launch curve fee exceeds the 1% the launch program allows");
   if (b.enabled && amount > 0n && !b.treasury && !serverEnv().feeTreasury) throw Errors.badRequest("Set a treasury address (or PLATFORM_FEE_TREASURY) before enabling a fee");
   const allowed = allowedTreasuries();
   if (b.treasury && allowed.length > 0 && !allowed.includes(b.treasury)) throw Errors.badRequest("Treasury is locked: use PLATFORM_FEE_TREASURY or an address in FEE_TREASURY_ALLOWLIST (set in GitHub)");

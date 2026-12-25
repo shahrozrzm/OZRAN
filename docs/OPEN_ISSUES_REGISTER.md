@@ -1,6 +1,6 @@
 # Issue register
 
-As of 2026-12-25, 10:45 UTC. Live build: `43bb656243a0` (commit `43bb656`, since 10:36 UTC), deployed with the owner's approval. This register checks every earlier claim again; it replaces the status columns
+As of 2026-12-25, 16:00 UTC. Live build: `9a9315537d56` (commit `9a93155`, since 15:54 UTC), deployed with the owner's approval. This register checks every earlier claim again; it replaces the status columns
 of [BUG_TRACKER.md](BUG_TRACKER.md) and of `BUG_REGISTER.md` (branch `claude/stability-validation`), which keep the long history.
 
 **Words used**
@@ -42,10 +42,12 @@ Severity: P0 site or data down, P1 a main function fails for real users, P2 a fu
 | GH-2 update alerts for dependencies off | P3 | OWNER | Dependabot updates disabled; the weekly scan covers it in part | Setting | Settings → Advanced Security → Dependabot alerts | Same page |
 | M-5 page security header allows inline scripts | P3 | OPEN | Live header has `script-src 'unsafe-inline'` | Next.js start scripts in prerendered pages | Enforce Trusted Types after reading the reports ([CSP_PLAN.md](CSP_PLAN.md)) | Header check and e2e |
 | M-6 no request limits at Cloudflare's edge | P2 | OWNER | Not configured; limits exist inside the app only | Dashboard setting | A rate rule for `/api/*` | A test on staging |
+| UX-1 text typed into the token form in its first moment is lost | P4 | OPEN | Reproduced on 2026-12-25 in Chromium: filled before the page's scripts ran, name and symbol are empty afterwards; filled later, they stay (4 of 4 runs). Same code in the live version before this release. Nothing can be signed with an empty name | The form starts empty when its scripts start | Take over what is already in the fields | A test with slowed scripts |
+| TEST-3 a Safari-engine test needs a second try | P4 | OPEN | `sale-room.spec.ts:13` failed once and then passed, in both runs of 2026-12-25 (51803415391, 51807320595): the sale's page had not appeared after 15 s | Not investigated. It reads a real sale from Devnet on the slow test server | Find out if the network's answer or the page is late | Passes at the first try |
 | S-5 5 moderate npm notices | P4 | OPEN | Scan 51673964971: 0 critical, 0 high, 5 moderate | `@solana/web3.js` 1.x → `jayson` → `stream-json`; that code is not called | Move to the new web3 library, after the release | Weekly scan |
 | L-1 Rust notices | P4 | OPEN | 18 notices (12 unmaintained, 6 unsound) and 3 withdrawn versions; no known vulnerability outside the 13 reviewed ones | Solana and test tooling | Update with Anchor/Solana, before the external audit | Weekly scan |
 | L-4 no own domain | P3 | OWNER | Bought on 2026-12-25, waiting for the registry; the release for it is prepared, not live | - | Steps in `DOMAIN.md` on the branch `claude/domain-ozran-ir` | The site opens there |
-| CR-01 to CR-24 taking payments | see there | OPEN, needs decisions | [COMMERCIAL_READINESS_AUDIT.md](COMMERCIAL_READINESS_AUDIT.md), section 6. They concern selling services; some can be met by visitors already today: CR-08 to CR-12 and CR-14, first of all CR-10 (a deleted account leaves data behind) | - | Section 11 there | A test for each correction |
+| CR-01 to 04, 16, 17, 19, 20, 24 taking payments | see there | OWNER, lawyer | [COMMERCIAL_READINESS_AUDIT.md](COMMERCIAL_READINESS_AUDIT.md), section 12: the corrections in the code are made (CR-05 to 15, 18, 21, 22, 23). These points are left | - | Section 11 there, steps 1, 2 and 4 | One real payment, approved separately |
 
 ## 2. Before Mainnet only
 

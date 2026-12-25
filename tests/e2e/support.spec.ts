@@ -71,3 +71,58 @@ test("support staff: queue, reply notifies the user", async ({ browser, baseURL 
     await userCtx.close(); await staffCtx.close();
   }
 });
+
+test("a payment: the customer asks about it from the receipt, staff record a refund, the receipt shows it (CR-12)", async ({ browser, baseURL }) => {
+  const [userCtx, staffCtx] = [await browser.newContext({ baseURL }), await browser.newContext({ baseURL })];
+  const u = await signIn(userCtx.request, userCtx, baseURL!);
+  const s = await signIn(staffCtx.request, staffCtx, baseURL!);
+  const idOf = async (address: string) => (await sql<{ id: string }>(`SELECT "userId" AS id FROM "Wallet" WHERE address = $1`, [address]))[0].id;
+  const [userId, staffId, stamp] = [await idOf(u.address), await idOf(s.address), Date.now()];
+  const receiptId = `e2e_rf_${stamp}`, roleId = `e2e_fin_${stamp}`, treasury = "DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5";
+  const [{ number }] = await sql<{ number: number }>(`INSERT INTO "FeeReceipt" (id, "feeKey", network, "payerWallet", treasury, lamports, signature, "paidAt", description) VALUES ($1, 'token_creation', 'devnet', $2, $3, 50000000, $4, now() - interval '1 hour', 'Token creation') RETURNING number`, [receiptId, u.address, treasury, `sig-${stamp}`]);
+  const no = `TEST-${String(number).padStart(6, "0")}`;
+  await sql(`INSERT INTO "AdminRole" (id, name, description) VALUES ($1, $1, 'test')`, [roleId]);
+  await sql(`INSERT INTO "AdminPermission" (id, "roleId", permission) SELECT $1 || p, $1, p FROM unnest(ARRAY['admin.access','admin.users.view','admin.support.manage','admin.fees.view','admin.fees.manage']) p`, [roleId]);
+  await sql(`UPDATE "User" SET "adminRoleId" = $2 WHERE id = $1`, [staffId, roleId]);
+  try {
+    // The contact page leads to the tickets; the receipt leads to a ticket about itself.
+    const page = await userCtx.newPage();
+    await page.goto("/contact");
+    await expect(page.getByTestId("contact-ticket")).toHaveAttribute("href", "/app/support");
+    await page.goto(`/app/receipts/${receiptId}`);
+    await page.getByTestId("receipt-ask").click();
+    await expect(page.getByTestId("support-receipt")).toHaveValue(receiptId);
+    await expect(page.getByTestId("support-category")).toHaveValue("fees");
+    await page.getByTestId("support-subject").fill("Charged twice");
+    await page.getByTestId("support-body").fill("I paid two times for one token.");
+    await page.getByTestId("support-submit").click();
+    await expect(page.getByTestId("support-payment")).toContainText(no);
+    const [{ id: ticketId }] = await sql<{ id: string }>(`SELECT id FROM "SupportTicket" WHERE "userId" = $1`, [userId]);
+
+    const staff = await staffCtx.newPage();
+    await staff.goto(`/app/admin?tab=support&ticket=${ticketId}`);
+    await staff.getByTestId("refund-open").click();
+    await expect(staff.getByRole("dialog")).toContainText(u.address);
+    // The transaction itself is read from the network by the server (tests/integration/support-refunds.db.test.ts); here the answer is given.
+    let sent: unknown;
+    await staff.route("**/api/admin/refunds", async (r) => {
+      sent = r.request().postDataJSON();
+      await sql(`INSERT INTO "FeeRefund" (id, "receiptId", "ticketId", signature, "fromWallet", "toWallet", lamports, reason, "refundedAt") VALUES ($1, $1, $2, $3, $4, $5, 20000000, 'Second payment returned', now())`, [receiptId, ticketId, `ref-${stamp}`, treasury, u.address]);
+      await r.fulfill({ json: { ok: true, data: { refund: { id: receiptId, lamports: "20000000" } } } });
+    });
+    await staff.getByTestId("refund-signature").fill("5".repeat(88));
+    await staff.getByTestId("refund-reason").fill("Second payment returned");
+    await staff.getByTestId("refund-save").click();
+    await expect(staff.getByTestId("support-payment").getByTestId("refund-lines")).toContainText("0.02 SOL");
+    expect(sent).toEqual({ receiptId, ticketId, signature: "5".repeat(88), reason: "Second payment returned" });
+
+    await page.goto(`/app/receipts/${receiptId}`);
+    await expect(page.getByTestId("refund-lines")).toContainText("Second payment returned");
+  } finally {
+    await sql(`UPDATE "User" SET "adminRoleId" = NULL WHERE id = $1`, [staffId]);
+    await sql(`DELETE FROM "AdminRole" WHERE id = $1`, [roleId]);
+    await sql(`DELETE FROM "FeeRefund" WHERE "receiptId" = $1`, [receiptId]);
+    await sql(`DELETE FROM "FeeReceipt" WHERE id = $1`, [receiptId]);
+    await userCtx.close(); await staffCtx.close();
+  }
+});

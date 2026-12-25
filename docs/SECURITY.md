@@ -17,7 +17,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Google sign-in.** OAuth 2.0 authorisation code flow with `state` and PKCE. Google accounts can be linked to the same user.
 - **Session storage.** Sessions are random tokens. Only a hash is stored (`Session.tokenHash`), and the cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
 - **Session lifetime.** 30-day sliding expiry. Users can revoke individual sessions or all others in Settings. Suspending a user revokes all of their sessions.
-- **Login monitoring.** Successful and failed sign-ins are recorded (`LoginEvent`). Sign-ins from a new device notify the user (`SECURITY_ALERT`).
+- **Login monitoring.** Successful and failed sign-ins are recorded (`LoginEvent`) and deleted after 90 days. Sign-ins from a new device notify the user (`SECURITY_ALERT`).
 
 ## 3. Request protection
 
@@ -47,7 +47,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Vaults.**
   - The server builds unsigned Squads instructions only for a linked wallet that is a member with the required permission.
   - Registering a vault requires on-chain proof of membership. Watch-only entries are labelled and are never treated as vaults.
-- **Mainnet.** Mainnet must be enabled by the operator (`NEXT_PUBLIC_ENABLE_MAINNET`) and chosen explicitly by the user, with a confirmation step.
+- **Mainnet.** Mainnet must be enabled by the operator (`NEXT_PUBLIC_ENABLE_MAINNET`), each service on it must be opened by name (`NEXT_PUBLIC_MAINNET_SERVICES`, checked on the server), and the user must choose Mainnet explicitly, with a confirmation step.
 
 ## 5. Data and privacy
 

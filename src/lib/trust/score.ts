@@ -52,6 +52,8 @@ export interface TrustInput {
 }
 
 export interface OzranFacts {
+  /** Made with OZRAN's token creator, so OZRAN hosts its picture and texts. Not part of the score. */
+  made?: boolean;
   /** The token's OZRAN bonding curve (read from the indexed program account and, once migrated, the pool's LP state). */
   curve: {
     phase: string; lpMode: "burn" | "lock"; lpWithdrawn: boolean; lpUnlockAt: number | null;

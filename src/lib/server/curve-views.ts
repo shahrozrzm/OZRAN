@@ -6,7 +6,7 @@ import "server-only";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { db } from "./db";
 import { rpc } from "./rpc";
-import { allowedTreasuries } from "./fees";
+import { allowedTreasuries, isFeeTreasury } from "./fees";
 import { cached } from "@/lib/market/cache";
 import { rpcUrlFor, type NetworkId } from "@/lib/env";
 import { CPMM, findSolPools, lpStatus } from "@/lib/solana/cpmm";
@@ -31,7 +31,7 @@ export function isOzranTreasury(address: string) {
  * promote it (owner decision on LP-2, 2026-12-12). With no treasury configured (local development) nothing is hidden.
  */
 export function isListable(platformTreasury: string, list: string[] = allowedTreasuries()) {
-  return list.length === 0 || list.includes(platformTreasury);
+  return isFeeTreasury(platformTreasury, list);
 }
 
 export function curveJson(r: CurveRow) {
@@ -47,7 +47,7 @@ export function curveJson(r: CurveRow) {
     migratedAt: r.migratedAt?.toISOString() ?? null, pool: r.pool, lpMint: r.lpMint, lpAmount: big(r.lpAmount), lpUnlockAt: r.lpUnlockAt?.toISOString() ?? null,
     lpWithdrawn: r.lpWithdrawn, poolSol: big(r.poolSol), poolTokens: big(r.poolTokens), burnedTokens: big(r.burnedTokens),
     migrationAttempts: r.migrationAttempts, nextMigrationAt: r.nextMigrationAt?.toISOString() ?? null, lastMigrationError: r.lastMigrationError,
-    progressBps: graduationProgressBps(BigInt(r.realSol.toString()), BigInt(r.graduationSol.toString())), indexedAt: r.indexedAt.toISOString(),
+    progressBps: graduationProgressBps(BigInt(r.realSol.toString()), BigInt(r.graduationSol.toString())), indexedAt: r.indexedAt.toISOString(), hidden: r.hidden,
   };
 }
 export type CurveView = ReturnType<typeof curveJson>;

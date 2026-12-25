@@ -86,7 +86,11 @@
     },
     "txFailed": "La transacción falló on-chain. Solo se cobró la comisión de red.",
     "txExpired": "La transacción caducó antes de confirmarse. No cambió nada.",
-    "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo."
+    "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo.",
+    "serviceClosed": {
+      "title": "Aún no está abierto en Mainnet",
+      "text": "OZRAN abre sus servicios en Mainnet de uno en uno, cada uno después de sus propias pruebas. Este sigue cerrado. Las órdenes existentes se pueden cancelar y las bóvedas existentes se pueden seguir usando."
+    }
   },
   "nav": {
     "overview": "Resumen",
@@ -444,6 +448,30 @@
     "secondFactorRemoved": {
       "title": "Segundo factor eliminado",
       "body": "Un Super Admin quitó la app de autenticación de tu cuenta. Si no lo pediste, avisa al equipo de inmediato y vuelve a configurarla."
+    },
+    "feeRefund": {
+      "title": "Se devolvió una tarifa",
+      "body": "{amount} SOL del recibo {receipt} fueron a la billetera que pagó."
+    },
+    "contentRemoved": {
+      "title": "Contenido retirado",
+      "body": "OZRAN retiró la descripción, los enlaces y las imágenes de {name}. Si crees que es un error, pregunta en Soporte. Motivo: {reason}"
+    },
+    "contentRestored": {
+      "title": "El contenido ha vuelto",
+      "body": "OZRAN restableció lo que había retirado de {name}."
+    },
+    "projectReinstated": {
+      "title": "El proyecto ya no está suspendido",
+      "body": "{name} vuelve a estar en revisión y se mostrará de nuevo cuando se apruebe."
+    },
+    "reportRemoved": {
+      "title": "Tu denuncia",
+      "body": "Revisamos tu denuncia sobre {name} y retiramos el contenido. Gracias."
+    },
+    "reportRejected": {
+      "title": "Tu denuncia",
+      "body": "Revisamos tu denuncia sobre {name} y no encontramos ningún incumplimiento de las normas."
     }
   },
   "search": {
@@ -1199,7 +1227,7 @@
       "recovery": "Recuperación de la cuenta",
       "recoveryBody": "Vincula una cuenta de Google o una segunda wallet para poder seguir iniciando sesión si pierdes el acceso a uno de los métodos.",
       "danger": "Eliminar la cuenta",
-      "dangerBody": "Elimina tu perfil, sesiones, vínculos de wallets, listas de seguimiento y notificaciones. Los registros públicos on-chain no se pueden eliminar.",
+      "dangerBody": "Elimina tu perfil, métodos de acceso, vínculos de wallets, ajustes, listas de seguimiento, alertas, notificaciones, tickets de soporte y proyectos no publicados, y detiene el copy trading. Los tokens, bóvedas y transacciones en la blockchain siguen siendo tuyos y no se pueden eliminar. Los recibos de tarifas se conservan sin tu cuenta.",
       "deleteAccount": "Eliminar mi cuenta",
       "deleteConfirm": "Escribe DELETE para eliminar tu cuenta de forma permanente."
     },
@@ -1699,16 +1727,18 @@
     "realFunds": "Fondos reales",
     "testOnly": "Red de pruebas",
     "switchHint": "Cambia la red desde el selector de la barra superior.",
-    "mainnetDisabled": "Mainnet está desactivada en este despliegue.",
+    "mainnetDisabled": "La creación de tokens en Mainnet aún no está abierta.",
     "mainnetAck": "Entiendo que esto crea un token real en Solana Mainnet, cuesta SOL real y que la existencia de un token no implica nada sobre su valor o legitimidad.",
     "cost": {
       "title": "Coste estimado",
-      "rent": "Renta de cuentas (solo se recupera si se cierran las cuentas)",
-      "network": "Comisión de red",
+      "rent": "Depósito por las cuentas del token (renta, la guarda la red)",
+      "network": "Comisión de red (dos firmas)",
       "platform": "Comisión de la plataforma OZRAN",
       "none": "Ninguna",
-      "metaplex": "Metaplex puede cobrar su propia comisión de protocolo por crear metadatos; tu wallet muestra el total final.",
-      "note": "Son estimaciones. Tu wallet muestra el importe exacto antes de que lo apruebes."
+      "metaplex": "Comisión de Metaplex por guardar los datos del token",
+      "note": "Tu wallet muestra el importe exacto antes de que lo apruebes y puede añadir su propia comisión de prioridad.",
+      "total": "Total",
+      "testSol": "El SOL de Devnet es dinero de prueba gratuito, sin ningún valor."
     },
     "revoked": "Revocada",
     "kept": "Conservada",
@@ -1760,7 +1790,7 @@
     "another": "Crear otro",
     "descriptionLabel": "Descripción",
     "fee": {
-      "consent": "Acepto pagar la tarifa de servicio de OZRAN de {amount} SOL por crear este token. Es una transferencia aparte dentro de la misma transacción, así que si la transacción falla no se cobra nada. Una vez creado el token, la tarifa no es reembolsable.",
+      "consent": "Acepto pagar la tarifa de servicio de OZRAN de {amount} SOL por crear este token. Es una transferencia aparte dentro de la misma transacción, así que si la transacción falla no se cobra esta tarifa; solo puede cobrarse la comisión de red. Una vez creado el token, la tarifa no es reembolsable.",
       "terms": "Términos, sección 7",
       "changed": "La tarifa de la plataforma cambió mientras revisabas. Revisa el nuevo importe y acéptalo de nuevo. No se firmó ni se envió nada.",
       "receipt": "Ver recibo"
@@ -1886,7 +1916,9 @@
         "body": "Pruebe precios y liquidez con números antes de decidir."
       }
     },
-    "noHistory": "Aún no hay registros de este token."
+    "noHistory": "Aún no hay registros de este token.",
+    "removedTitle": "OZRAN retiró la descripción, los enlaces y las imágenes de este token",
+    "removedBody": "El token en sí no ha cambiado. El motivo está en tus notificaciones. Si crees que es un error, <a>pregunta en Soporte</a>."
   },
   "trade": {
     "swapTitle": "Intercambio",
@@ -2053,7 +2085,8 @@
       "details": "Detalles",
       "scan": "Analizar",
       "devnetNote": "Este mercado muestra datos reales de Mainnet, como referencia. El formulario de orden opera con tokens de prueba en Devnet, que no tienen valor."
-    }
+    },
+    "feeTerms": "Al confirmar aceptas las <link>condiciones de las comisiones</link>."
   },
   "portfolio": {
     "title": "Portafolio",
@@ -2612,7 +2645,8 @@
       "signals": "Señales de abuso",
       "security": "Acceso de administrador",
       "config": "Configuración",
-      "launches": "Tokens y lanzamientos"
+      "launches": "Tokens y lanzamientos",
+      "reported": "Contenido denunciado"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -2644,7 +2678,8 @@
       "todoItems": {
         "projects": "Proyectos por revisar",
         "tickets": "Tickets de soporte abiertos",
-        "alerts": "Alertas del sistema abiertas"
+        "alerts": "Alertas del sistema abiertas",
+        "reported": "Contenido denunciado"
       }
     },
     "userStatus": {
@@ -2680,7 +2715,13 @@
       "newDevice": "dispositivo nuevo",
       "secondFactorOn": "Este administrador entra con una app de autenticación.",
       "removeSecondFactor": "Quitarla (teléfono perdido)",
-      "confirmSecondFactor": "¿Confirmaste en persona o por voz que de verdad es quien dice ser? Sin el segundo factor es más fácil robar la cuenta."
+      "confirmSecondFactor": "¿Confirmaste en persona o por voz que de verdad es quien dice ser? Sin el segundo factor es más fácil robar la cuenta.",
+      "payments": "Comisiones pagadas a la plataforma",
+      "noPayments": "Ninguna todavía",
+      "paid": {
+        "mainnet": "{amount} (pagos: {n})",
+        "devnet": "{amount} en la red de prueba (pagos: {n})"
+      }
     },
     "roles": {
       "create": "Crear rol",
@@ -2723,7 +2764,8 @@
         "trading_bps": "Comisión de trading (swap)",
         "launchpad_listing": "Listado en el Launchpad",
         "launchpad_raise_bps": "Comisión de recaudación del Launchpad",
-        "treasury_service_bps": "Comisión de servicio de tesorería"
+        "treasury_service_bps": "Comisión de servicio de tesorería",
+        "curve_trade_bps": "Comisión de operaciones en curvas de lanzamiento"
       },
       "implemented": "Activa en el producto",
       "notImplemented": "No implementada",
@@ -2742,7 +2784,7 @@
       "dialogDesc": "Una fila específica de red tiene prioridad sobre la fila de todas las redes.",
       "percent": "Comisión (%)",
       "sol": "Comisión (SOL)",
-      "maxPct": "Máximo 5%",
+      "maxPct": "Máximo 1%",
       "maxSol": "Máximo 10 SOL",
       "treasuryHint": "Déjalo vacío para usar el valor de entorno PLATFORM_FEE_TREASURY.",
       "enabled": "Activada",
@@ -2786,7 +2828,7 @@
         "transactions": "Todas las transacciones registradas tras la verificación on-chain.",
         "trades": "Actividad de swaps de usuarios registrada a través de OZRAN. Es volumen de usuarios, no ingresos.",
         "projects": "Proyectos creados.",
-        "fees": "Comisiones de plataforma verificadas on-chain como pagadas a la tesorería."
+        "fees": "Todas las comisiones de plataforma pagadas en esta red, el día en que se pagaron y antes de devoluciones."
       }
     },
     "audit": {
@@ -2808,7 +2850,7 @@
       "noteMainnet": "Solo las tarifas de plataforma que la blockchain muestra llegando a la tesorería de OZRAN, en la misma transacción que prestó el servicio. Los fondos de los usuarios (swaps, aportes a ventas, bóvedas) nunca se cuentan.",
       "noteDevnet": "El SOL de Devnet no tiene valor. Estas filas solo sirven para probar el flujo y no son ingresos.",
       "total": "Total recibido",
-      "receipts": "{n} recibos",
+      "receipts": "Recibos: {n}",
       "currentFee": "Tarifa actual por crear un token",
       "perToken": "por token, se muestra antes de firmar",
       "notCharged": "No se cobra",
@@ -2824,9 +2866,6 @@
       "amount": "Importe",
       "ledger": "Libro de ingresos",
       "empty": "Aún no se han recibido tarifas.",
-      "date": "Fecha",
-      "service": "Servicio",
-      "payer": "Pagador",
       "tx": "Transacción",
       "period": "Periodo",
       "periods": {
@@ -2835,7 +2874,13 @@
         "quarter": "Trimestre",
         "year": "Año",
         "all": "Todo"
-      }
+      },
+      "search": "Número de recibo, wallet o transacción",
+      "searchHint": "Escribe el número de recibo completo (por ejemplo, OZR-000012), la dirección de la wallet o la firma de la transacción.",
+      "notFound": "No se encontró ningún pago. Si buscas una wallet, mira también en la otra red.",
+      "usdTotal": "valor al pagar: {usd}",
+      "usdMissing": "{n} sin precio conocido",
+      "refunded": "{amount} devueltos"
     },
     "errors": {
       "open": "Abiertos",
@@ -2932,7 +2977,7 @@
       "expensesSol": "Gastos (SOL)",
       "netSol": "Resultado neto (SOL)",
       "entries": "{n} registros",
-      "netNote": "Ingresos por comisiones en SOL menos gastos pagados en SOL. Los gastos en USD no se convierten.",
+      "netNote": "Comisiones en SOL menos devoluciones y gastos pagados en SOL. Los gastos en USD no se convierten.",
       "netDevnet": "Las comisiones de Devnet son SOL de prueba, así que no se muestra resultado neto.",
       "bySource": "Ingresos por fuente",
       "bySourceDesc": "Comisiones recibidas on-chain en este periodo, por servicio.",
@@ -2943,7 +2988,8 @@
       "share": "Proporción",
       "sources": {
         "token_creation": "Comisión de creación de token",
-        "trading_bps": "Comisión del servicio de swap"
+        "trading_bps": "Comisión del servicio de swap",
+        "curve_trade_bps": "Comisión de trading en curva de lanzamiento"
       },
       "expenses": "Gastos",
       "expensesDesc": "Los registran los administradores. Las filas nunca se borran: un registro erróneo se anula con un motivo. Cada cambio queda en el log de auditoría.",
@@ -3102,6 +3148,18 @@
         "coingecko": "Clave de CoinGecko",
         "jupiter": "Clave de Jupiter",
         "birdeye": "Clave de Birdeye"
+      },
+      "mainnetServices": "Servicios en Mainnet",
+      "mainnetServicesNote": "Se abren de uno en uno: escriba sus nombres en la variable del repositorio MAINNET_SERVICES y despliegue. Sin ella, todos están cerrados, aunque Mainnet esté activada.",
+      "open": "Abierto",
+      "closed": "Cerrado",
+      "mainnetService": {
+        "token-creation": "Creación de tokens",
+        "swaps": "Intercambios y pools",
+        "limit-orders": "Órdenes límite",
+        "recurring-buys": "Compras recurrentes",
+        "vaults": "Bóvedas nuevas",
+        "copy-following": "Copy trading"
       }
     },
     "signals": {
@@ -3167,6 +3225,37 @@
       "retryHint": "El contador vuelve a cero y la próxima ejecución programada lo intenta de nuevo. Corrija antes la causa del último error.",
       "reason": "Motivo, guardado en el registro de auditoría (al menos 10 caracteres)",
       "done": "Cambio guardado"
+    },
+    "reported": {
+      "note": "Retirar quita lo que OZRAN muestra y aloja: textos, enlaces, imágenes y el lugar en las listas. El token, su nombre y su símbolo siguen en la blockchain. Las wallets y otros sitios pueden conservar su propia copia de una imagen durante un tiempo.",
+      "status": {
+        "open": "Por revisar",
+        "removed": "Retirado",
+        "rejected": "Sin incumplimiento"
+      },
+      "type": {
+        "project": "Proyecto",
+        "curve": "Lanzamiento",
+        "token": "Token"
+      },
+      "by": "Denunciado por {name}, {time}",
+      "visitor": "un visitante",
+      "gone": "Ya no existe.",
+      "off": "No se muestra ahora",
+      "decision": "Decisión: {text}",
+      "undoUntil": "Se puede restablecer hasta el {date}",
+      "remove": "Retirar contenido",
+      "reject": "Sin incumplimiento",
+      "restore": "Restablecer",
+      "hint": {
+        "project": "El proyecto sale del sitio: solo su propietario y el equipo pueden abrirlo. Sus imágenes dejan de estar en línea. El propietario ve tu motivo.",
+        "token": "La descripción, los enlaces y las imágenes dejan de estar en línea, y un lanzamiento de este token sale de las listas. El propietario ve tu motivo.",
+        "curve": "El lanzamiento sale de las listas, y los textos e imágenes de su token dejan de estar en línea. Quienes tienen el token pueden seguir vendiéndolo. El propietario ve tu motivo.",
+        "reject": "Nada cambia en el sitio. Se cierran todas las denuncias abiertas sobre ello.",
+        "restore": "Vuelven los textos, los enlaces y las imágenes. Un proyecto pasa de nuevo por revisión antes de mostrarse."
+      },
+      "reason": "Motivo, queda en el registro de auditoría (al menos 10 caracteres)",
+      "done": "Guardado"
     }
   },
   "analytics": {
@@ -3241,13 +3330,16 @@
       "x": "Sigue a @THEOZRAN en X",
       "telegram": "Únete a la comunidad de Telegram",
       "support": "Soporte",
-      "supportBody": "Para problemas con tu cuenta, escribe en la comunidad de Telegram o envía un correo a la dirección de soporte de abajo. Nunca compartas tu frase semilla ni tu clave privada: nadie de OZRAN te la pedirá jamás.",
+      "supportBody": "Abre un ticket en la página de Soporte. La respuesta llega a tu cuenta de OZRAN. Si preguntas por un pago, elige su recibo en el formulario. Si no puedes iniciar sesión, escribe en la comunidad de Telegram. Nunca compartas tu frase semilla ni tu clave privada: nadie de OZRAN te la pedirá jamás.",
       "email": "Correo electrónico",
-      "noEmail": "Aún no se ha publicado una dirección de correo de soporte. Usa los canales de la comunidad indicados arriba.",
       "security": "Divulgación de seguridad",
-      "securityBody": "¿Encontraste una vulnerabilidad? Repórtala en privado a la dirección de seguridad. No hagas pruebas contra cuentas o fondos de otros usuarios.",
+      "securityBody": "¿Encontraste una vulnerabilidad? Repórtala en privado: abre un ticket de soporte con la categoría Seguridad. No hagas pruebas contra cuentas o fondos de otros usuarios.",
       "scam": "Aviso sobre estafas",
-      "scamBody": "OZRAN nunca te escribirá primero por mensaje directo, ni ofrecerá airdrops por mensajes privados, ni te pedirá que \"valides\" o \"sincronices\" tu wallet. Considera estafa cualquier mensaje así."
+      "scamBody": "OZRAN nunca te escribirá primero por mensaje directo, ni ofrecerá airdrops por mensajes privados, ni te pedirá que \"valides\" o \"sincronices\" tu wallet. Considera estafa cualquier mensaje así.",
+      "openTicket": "Abrir un ticket de soporte",
+      "operator": "Operador de este sitio",
+      "report": "Denunciar contenido",
+      "reportBody": "Para denunciar un proyecto, un lanzamiento o un token, usa el botón Denunciar de su página. No necesitas una cuenta. Si usa tu nombre o tu obra sin permiso, di qué es tuyo y dónde podemos comprobarlo."
     },
     "fees": {
       "title": "Comisiones de la plataforma",
@@ -3263,14 +3355,16 @@
         "trading_bps": "Swaps (pares con SOL)",
         "launchpad_listing": "Listado en el Launchpad",
         "launchpad_raise_bps": "Recaudación en el Launchpad",
-        "treasury_service_bps": "Servicio de bóvedas (tesorería)"
+        "treasury_service_bps": "Servicio de bóvedas (tesorería)",
+        "curve_trade_bps": "Operaciones en una curva de lanzamiento"
       },
       "notes": {
         "token_creation": "Un importe fijo en SOL que se añade como instrucción de transferencia independiente a la transacción de creación. Se muestra antes de firmar.",
         "trading_bps": "Si está activa, un porcentaje del lado en SOL del swap (el SOL que gastas al comprar o el SOL cotizado al vender) se añade como transferencia aparte a la tesorería y se muestra antes de firmar. Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen comisión de OZRAN. Siguen aplicándose las comisiones de Jupiter y de los pools.",
         "launchpad_listing": "Enviar un proyecto es gratis.",
         "launchpad_raise_bps": "El programa de venta no cobra comisión. OZRAN no toma nada de los fondos recaudados.",
-        "treasury_service_bps": "Las bóvedas multifirma de Squads no tienen comisión de OZRAN. El programa de Squads puede cobrar su propia comisión de creación, que se muestra antes de firmar."
+        "treasury_service_bps": "Las bóvedas multifirma de Squads no tienen comisión de OZRAN. El programa de Squads puede cobrar su propia comisión de creación, que se muestra antes de firmar.",
+        "curve_trade_bps": "Si está activa, un porcentaje del SOL de cada compra y venta mientras un token se vende en su curva de lanzamiento. Queda fijada al crear el lanzamiento, se muestra antes de cada operación y el programa de lanzamiento la paga a la tesorería. El creador del lanzamiento puede añadir su propia comisión, que va para él."
       },
       "rentNote": "Crear cuentas en Solana requiere un depósito de renta, reembolsable o no según la cuenta. La renta se paga a la cuenta, no a OZRAN.",
       "lastChanged": "Última modificación de la tarifa: {date}.",
@@ -3280,10 +3374,18 @@
       "how": {
         "shown": "La tarifa exacta se muestra antes de firmar, aquí y en el creador.",
         "consent": "Aceptas el importe exacto antes de que se construya la transacción. Si la tarifa cambia mientras tanto, se te vuelve a preguntar.",
-        "atomic": "La tarifa es una transferencia aparte y visible dentro de la misma transacción que el servicio. Si la transacción falla, no se cobra nada.",
+        "atomic": "La tarifa es una transferencia aparte y visible dentro de la misma transacción que el servicio. Si la transacción falla, no se cobra esta tarifa; solo puede cobrarse la pequeña comisión de red.",
         "verified": "El servidor de OZRAN comprueba en la blockchain que el servicio se prestó y la tarifa llegó. No se confía en nada de lo que informa el navegador.",
-        "receipt": "Recibes un recibo numerado por cada tarifa que pagas, en Creador de tokens → Recibos.",
+        "receipt": "Recibes un recibo numerado por cada comisión que pagas, en Recibos. ¿Pagaste sin iniciar sesión? Inicia sesión con la misma wallet para verlo.",
         "noRetro": "Los cambios de tarifa solo se aplican a transacciones nuevas. Se registran y se fechan en esta página."
+      },
+      "tokenCost": {
+        "title": "Cuánto cuesta un token nuevo en total",
+        "ozran": "La tarifa de OZRAN de la tabla anterior.",
+        "metaplex": "{amount} SOL para el programa Metaplex, que guarda el nombre, el símbolo y la dirección de la imagen de un token estándar (SPL). Un token Token-2022 los guarda él mismo y no tiene esta comisión.",
+        "rent": "El depósito (renta) por las cuentas del token, con la tasa actual de la red unos {amount} SOL. La red lo guarda mientras existan las cuentas.",
+        "network": "La comisión de red, {amount} SOL por dos firmas. Tu wallet puede añadir una comisión de prioridad.",
+        "shown": "Todo se paga en una sola transacción. El creador muestra la suma antes de firmar, en Mainnet también en dólares."
       }
     },
     "status": {
@@ -3343,7 +3445,7 @@
           },
           "fees": {
             "h": "7. Comisiones",
-            "body": "OZRAN puede cobrar una tarifa por algunos servicios: un importe fijo por la creación de tokens y un porcentaje del lado en SOL de los swaps hechos a través de OZRAN (el SOL que gastas al comprar o el SOL que se te cotiza al vender). Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen tarifa de OZRAN. Los importes actuales figuran en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad y los depósitos de rent son aparte. Van a la red o a las cuentas creadas, no a OZRAN.\n\nEres responsable de los impuestos que te correspondan."
+            "body": "OZRAN puede cobrar una tarifa por algunos servicios: un importe fijo por la creación de tokens, un porcentaje del lado en SOL de los swaps hechos a través de OZRAN (el SOL que gastas al comprar o el SOL que se te cotiza al vender) y un porcentaje del SOL de las operaciones en curvas de lanzamiento creadas en OZRAN. Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen tarifa de OZRAN. Los importes actuales figuran en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa de OZRAN.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa. Para preguntar por un pago o un reembolso, abre un ticket en la página de Soporte y elige el recibo. Un reembolso se envía a la billetera que pagó y se muestra en el recibo.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad, los depósitos de renta y las comisiones de otros programas de la transacción (por ejemplo Metaplex, Jupiter o un pool) son aparte y no van a OZRAN. La comisión de red puede cobrarse aunque la transacción falle.\n\nEres responsable de los impuestos que te correspondan."
           },
           "disclaimer": {
             "h": "8. Exenciones de responsabilidad",
@@ -3369,7 +3471,7 @@
           },
           "collect": {
             "h": "Lo que recopilamos",
-            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles.\n\nInformes técnicos de errores: cuando algo falla, guardamos el mensaje de error, la ruta de la página y la traza para poder corregirlo. Antes se eliminan direcciones de wallet, firmas, correos, claves y parámetros de URL, y no se guarda ninguna IP con el informe."
+            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes, los mensajes, denuncias, imágenes y datos de proyectos que nos envías, y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles.\n\nInformes técnicos de errores: cuando algo falla, guardamos el mensaje de error, la ruta de la página y la traza para poder corregirlo. Antes se eliminan direcciones de wallet, firmas, correos, claves y parámetros de URL, y no se guarda ninguna IP con el informe."
           },
           "use": {
             "h": "Cómo lo usamos",
@@ -3385,7 +3487,7 @@
           },
           "retention": {
             "h": "Conservación y eliminación",
-            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes. Eliminar tu cuenta borra tu perfil y tus ajustes; los registros de seguridad y auditoría se conservan durante un período limitado cuando es necesario. Cuando pagas una tarifa de plataforma, conservamos su recibo (wallet pagadora, importe, transacción y fecha) para registros contables y legales, incluso si eliminas tu cuenta. El pago en sí es público en Solana."
+            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes.\n\nEliminar tu cuenta borra tu perfil, métodos de acceso, vínculos de wallets, ajustes, listas de seguimiento, alertas, notificaciones, historial de trading, ajustes de copia, claves API, invitaciones, tickets de soporte, proyectos no publicados y las bóvedas que solo tú usas aquí. Los tokens que creaste, los proyectos publicados, las ventas, los votos en encuestas y las bóvedas compartidas con otros permanecen, sin vínculo con tu perfil, porque otras personas dependen de ellos.\n\nLos registros de inicio de sesión se eliminan a los 90 días. Las direcciones IP de nuestro registro de seguridad se borran a los 90 días; el registro en sí, que dice qué se hizo y cuándo, se conserva. Las copias de seguridad diarias cifradas se eliminan a los 30 días.\n\nCuando retiramos contenido porque incumple las normas, lo conservamos 30 días para poder corregir un error y después lo eliminamos. Una denuncia de contenido se conserva junto con nuestra decisión y deja de apuntar a ti cuando se elimina tu cuenta.\n\nCuando pagas una tarifa de plataforma, conservamos su recibo (wallet pagadora, importe, transacción y fecha) para registros contables y legales, incluso si eliminas tu cuenta. El pago en sí es público en Solana."
           },
           "device": {
             "h": "Almacenamiento en el dispositivo",
@@ -3531,11 +3633,11 @@
           },
           "enforcement": {
             "h": "Aplicación",
-            "body": "Podemos retirar contenido, suspender proyectos, restringir o cerrar cuentas y denunciar actividades ilegales a las autoridades. Las acciones quedan registradas en el registro de auditoría. OZRAN no puede congelar ni incautar activos en la cadena."
+            "body": "Podemos retirar contenido, suspender proyectos, restringir o cerrar cuentas y denunciar actividades ilegales a las autoridades. Cuando retiramos contenido, su propietario recibe una notificación con el motivo y puede pedirnos en Soporte que lo revisemos de nuevo. Las acciones quedan registradas en el registro de auditoría. OZRAN no puede congelar ni incautar activos en la cadena."
           },
           "report": {
             "h": "Denuncias",
-            "body": "Usa el botón de denuncia de un proyecto o la página de Contacto para informar de un incumplimiento. Incluye enlaces o firmas de transacciones siempre que puedas."
+            "body": "Para informar de un incumplimiento, usa el botón Denunciar de la página de un proyecto, un lanzamiento o un token; no necesitas una cuenta. Para lo demás, usa la página de Contacto. Incluye enlaces o firmas de transacciones siempre que puedas. Si se usa tu nombre o tu obra sin permiso, di qué es tuyo y dónde podemos comprobarlo."
           }
         }
       },
@@ -4307,13 +4409,17 @@
         "network": "red",
         "mintAccount": "cuenta mint",
         "asset": "activo",
-        "alert": "alerta"
+        "alert": "alerta",
+        "ticket": "Ticket de soporte",
+        "refund": "Reembolso",
+        "report": "Denuncia"
       },
       "secretDetected": "Este mensaje parece contener una frase semilla o una clave privada, así que no se envió ni se guardó. El equipo de OZRAN nunca las pedirá. Si las compartiste en algún sitio, mueve tus fondos a una billetera nueva ahora.",
       "paused": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados.",
       "signInAgain": "Por seguridad, los cambios administrativos requieren un inicio de sesión de las últimas 12 horas. Cierra sesión, vuelve a entrar e inténtalo de nuevo.",
       "secondFactor": "Introduce el código de tu app de autenticación para usar el área de administración. Recarga la página para ver el formulario.",
-      "wrongCode": "El código es incorrecto o ya se usó. Espera al siguiente e inténtalo de nuevo."
+      "wrongCode": "El código es incorrecto o ya se usó. Espera al siguiente e inténtalo de nuevo.",
+      "serviceClosed": "Este servicio aún no está abierto en Mainnet."
     }
   },
   "ozrn": {
@@ -4506,10 +4612,31 @@
     "recipient": "Pagado a (tesorería de OZRAN)",
     "tx": "Transacción",
     "verified": "El servidor de OZRAN confirmó este pago en la blockchain de Solana antes de emitir este recibo.",
-    "nature": "Es una tarifa por un servicio de software (preparar y verificar tu transacción de creación de token). No es una inversión, un depósito ni la compra de ningún token.",
-    "refund": "Las tarifas no son reembolsables una vez prestado el servicio. Si una transacción falla, no se cobra la tarifa, porque la tarifa y el servicio van en la misma transacción.",
+    "nature": "Es una tarifa por un servicio de software de OZRAN. No es una inversión, un depósito ni la compra de ningún token.",
+    "refund": "Las tarifas no son reembolsables una vez prestado el servicio, salvo que la ley lo exija. Si una transacción falla, no se cobra la tarifa, porque la tarifa y el servicio van en la misma transacción. Si hay un problema con este pago, abre un ticket de soporte y elige este recibo. Un reembolso va a la billetera que pagó y se muestra aquí.",
     "noIssuer": "Este recibo registra un pago on-chain. No es una factura fiscal; los datos legales del operador se añadirán cuando se publiquen.",
-    "issuedBy": "Generado por OZRAN el {date}"
+    "issuedBy": "Generado por OZRAN el {date}",
+    "value": "Valor al pagar",
+    "valueAt": "≈ {usd} (1 SOL = {price})",
+    "terms": "Términos vigentes",
+    "termsVersion": "Términos del servicio, versión {version}",
+    "ask": "Preguntar por este pago",
+    "paidBack": "Devuelto",
+    "staff": {
+      "open": "Registrar reembolso",
+      "title": "Reembolso de {receipt}",
+      "intro": "OZRAN no guarda claves, así que tú envías el SOL. Este registro mantiene las cuentas correctas.",
+      "step1": "En tu propia billetera, envía hasta {amount} SOL desde la billetera de tarifas de OZRAN a la billetera que pagó:",
+      "step2": "Espera cerca de un minuto hasta que sea definitiva e introduce la transacción. OZRAN lee el importe en la red y avisa al cliente.",
+      "signature": "Firma de la transacción",
+      "reason": "Motivo (el cliente lo ve)",
+      "save": "Guardar reembolso",
+      "saved": "Reembolso de {amount} SOL guardado",
+      "done": "Ya devuelto",
+      "remove": "Eliminar este registro",
+      "confirmRemove": "¿Eliminar este registro? El registro de auditoría lo conserva. El SOL se queda con el cliente.",
+      "removed": "Registro eliminado"
+    }
   },
   "transparency": {
     "eyebrow": "Cuentas abiertas",
@@ -4530,7 +4657,7 @@
     "recentNote": "Cada creación enlaza a la transacción que la hizo. Aparecer aquí no es un respaldo.",
     "recentEmpty": "Aún no se han creado tokens",
     "feesTitle": "Comisiones de la plataforma",
-    "feesNote": "Hoy el único ingreso de OZRAN es la comisión por crear tokens. Cada pago es un recibo verificado en la cadena. Los fondos de los usuarios nunca pasan por OZRAN.",
+    "feesNote": "Los ingresos de OZRAN son las comisiones que figuran en Comisiones de la plataforma. Cada pago es un recibo verificado en la cadena. Los fondos de los usuarios nunca pasan por OZRAN.",
     "last30": "Últimos 30 días",
     "treasury": "Receptor de comisiones",
     "noTreasury": "Sin configurar: no se cobra comisión",
@@ -4564,7 +4691,8 @@
         "liquidity": "Financiaría los pools del token OZRAN tras su lanzamiento.",
         "development": "Pagaría la construcción y el funcionamiento de la plataforma."
       }
-    }
+    },
+    "feesRefunded": "Devuelto a clientes: {amount}."
   },
   "trustScore": {
     "title": "Índice de confianza OZRAN",
@@ -5073,7 +5201,10 @@
       "fees": "Comisiones y recibos",
       "security": "Seguridad",
       "other": "Otro"
-    }
+    },
+    "payment": "Pago (opcional)",
+    "noPayment": "No se trata de un pago",
+    "seeReceipt": "Ver recibo"
   },
   "unlocks": {
     "eyebrow": "Launchpad",
@@ -5942,7 +6073,8 @@
       "viewCurve": "Abrir la página de la curva",
       "lockRetained": "Bloquear los {amount} tokens que te quedaste",
       "createAnother": "Crear otra"
-    }
+    },
+    "hiddenNote": "OZRAN no muestra este lanzamiento en sus listas. Sigue en la blockchain, así que quienes tienen el token pueden venderlo."
   },
   "creatorStudio": {
     "title": "Estudio del creador",
@@ -5959,7 +6091,8 @@
       "feesDevnet": "Comisiones de creador (Devnet)",
       "feesMainnet": "Comisiones de creador (Mainnet)",
       "locks": "Bloqueos",
-      "platformPaid": "Comisiones pagadas a la plataforma"
+      "platformPaid": "Comisiones pagadas a la plataforma (Mainnet)",
+      "platformPaidTest": "más {amount} SOL de prueba (Devnet)"
     },
     "feesNote": "Las comisiones de creador se suman desde las operaciones indexadas de la curva. El programa las paga a tu billetera en cada operación; OZRAN nunca las custodia.",
     "emptyTitle": "Aún no has lanzado nada",
@@ -6077,7 +6210,7 @@
     "auditNone": "Aún sin auditar",
     "auditNoneNote": "Ninguna firma independiente ha auditado los programas de OZRAN. Las revisiones y pruebas internas no la sustituyen.",
     "mainnet": "Mainnet",
-    "mainnetOn": "Activada",
+    "mainnetOn": "Activada · servicios abiertos: {n}",
     "mainnetOff": "Desactivada",
     "mainnetNote": "Los programas propios de OZRAN funcionan solo en Devnet.",
     "auditLog": "Registro de auditoría de administradores",
@@ -6290,5 +6423,26 @@
         "body": "Solo canales oficiales. Compruebe aquí un enlace antes de confiar en él."
       }
     }
+  },
+  "report": {
+    "button": "Denunciar",
+    "title": "Denunciar {name}",
+    "description": "Cuéntale al equipo de OZRAN qué incumple las normas. No necesitas una cuenta.",
+    "reason": "¿Qué ocurre?",
+    "choose": "Elige un motivo",
+    "reasons": {
+      "scam": "Estafa o proyecto falso",
+      "impersonation": "Se hace pasar por otra persona o proyecto",
+      "copyright": "Usa un nombre, logotipo u obra sin permiso",
+      "illegal": "Contenido o actividad ilegal",
+      "offensive": "Ofensivo o de odio",
+      "other": "Otra cosa"
+    },
+    "details": "Detalles (opcional)",
+    "detailsHint": "Los enlaces o las firmas de transacciones ayudan. Si es tu nombre o tu obra, di qué es tuyo y dónde podemos comprobarlo. Nunca escribas una frase semilla ni una clave privada.",
+    "limits": "OZRAN puede retirar lo que muestra y aloja. Nadie puede retirar un token de la blockchain. <rules>Qué no está permitido</rules>",
+    "send": "Enviar denuncia",
+    "sentTitle": "Gracias",
+    "sent": "El equipo de OZRAN lo revisará. Si has iniciado sesión, recibirás una notificación con el resultado."
   }
 }

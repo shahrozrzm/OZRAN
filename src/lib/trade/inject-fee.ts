@@ -2,6 +2,7 @@ import "server-only";
 import { AddressLookupTableAccount, ComputeBudgetProgram, PublicKey, SystemProgram, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
 import { rpc } from "@/lib/server/rpc";
 import { cached } from "@/lib/market/cache";
+import { RENT_MIN_FALLBACK } from "./swap-fee";
 
 const PACKET_LIMIT = 1232;
 const COMPUTE_BUDGET = ComputeBudgetProgram.programId.toBase58();
@@ -39,15 +40,14 @@ export async function addFeeTransfer(b64: string, payer: string, treasury: strin
   }
 }
 
-/** Rent-exempt minimum for a plain (0-byte) system account. */
-export const RENT_EXEMPT_MIN = 890_880n;
-
 /**
- * Solana rejects a transfer that would leave an account below the rent-exempt minimum. An empty treasury therefore
+ * Solana rejects a transfer that would leave an account below the network's minimum balance. An empty treasury therefore
  * cannot receive small fees; skip the fee rather than make the user's swap fail. Funded once, this is always true.
  */
 export async function canReceiveLamports(account: string, lamports: bigint) {
-  if (lamports >= RENT_EXEMPT_MIN) return true;
+  if (lamports >= RENT_MIN_FALLBACK) return true;
   const balance = await cached(`balance:${account}`, 5 * 60_000, async () => BigInt((await rpc<{ value: number }>("mainnet", "getBalance", [account, { commitment: "confirmed" }])).value)).catch(() => 0n);
-  return balance + lamports >= RENT_EXEMPT_MIN;
+  if (balance + lamports >= RENT_MIN_FALLBACK) return true;
+  const min = await cached("rent-min:mainnet", 6 * 3_600_000, async () => BigInt(await rpc<number>("mainnet", "getMinimumBalanceForRentExemption", [0]))).catch(() => RENT_MIN_FALLBACK);
+  return balance + lamports >= min;
 }

@@ -4,7 +4,7 @@ import { onceMore } from "@/lib/server/db-errors";
 import { requireActiveUser, requireUser } from "@/lib/server/session";
 import { zAddress, zNetwork } from "@/lib/server/validators";
 import { serializeFollow, zFollowSettings } from "@/lib/copy-trade/follow";
-import { publicEnv } from "@/lib/env";
+import { assertServiceOpen } from "@/lib/server/mainnet-gate";
 
 export const GET = route(async () => {
   const { user } = await requireUser();
@@ -15,7 +15,7 @@ export const GET = route(async () => {
 export const POST = route(async (req) => {
   const { user } = await requireActiveUser(); // a restricted account cannot start copying a wallet
   const b = await parseJson(req, zFollowSettings.extend({ address: zAddress, network: zNetwork }));
-  if (b.network === "mainnet" && !publicEnv.mainnetEnabled) throw Errors.forbidden("Mainnet is disabled on this deployment");
+  assertServiceOpen("copy-following", b.network);
   if (await db.wallet.findFirst({ where: { userId: user.id, address: b.address } })) throw Errors.badRequest("You cannot follow your own wallet");
   if ((await db.copyFollow.count({ where: { userId: user.id } })) >= 25) throw Errors.badRequest("You can follow up to 25 wallets");
   const { address, network, ...settings } = b;

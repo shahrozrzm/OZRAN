@@ -79,6 +79,8 @@ jobs:
           # Set the repository variable OZRN_MINT to the official $OZRN mint once it is launched; empty = pre-launch.
           NEXT_PUBLIC_OZRN_MINT: ${{ vars.OZRN_MINT }}
           RAW_LAUNCHPAD_MAINNET: ${{ vars.LAUNCHPAD_MAINNET }}
+          # Services open on Mainnet, by name (docs/DEPLOYMENT.md). Unset or empty = none. Never give this a fallback.
+          RAW_MAINNET_SERVICES: ${{ vars.MAINNET_SERVICES }}
           # Baked into the browser bundle: it refuses to sign a fee transfer to any other address (see src/lib/fee-treasuries.ts).
           NEXT_PUBLIC_FEE_TREASURIES: ${{ vars.PLATFORM_FEE_TREASURY }},${{ vars.FEE_TREASURY_ALLOWLIST }}
           SESSION_SECRET: build-only-not-used-at-runtime
@@ -87,8 +89,8 @@ jobs:
           eval "$flags"
           sed -i -E "s/(\"NEXT_PUBLIC_ENABLE_MAINNET\": )\"[a-z]+\"/\1\"$NEXT_PUBLIC_ENABLE_MAINNET\"/" wrangler.jsonc
           grep -q "\"NEXT_PUBLIC_ENABLE_MAINNET\": \"$NEXT_PUBLIC_ENABLE_MAINNET\"" wrangler.jsonc
-          echo "Mainnet enabled: $NEXT_PUBLIC_ENABLE_MAINNET · Launchpad Mainnet: $NEXT_PUBLIC_LAUNCHPAD_MAINNET"
-          echo "### Network selection: Mainnet **$NEXT_PUBLIC_ENABLE_MAINNET**, Launchpad Mainnet **$NEXT_PUBLIC_LAUNCHPAD_MAINNET**" >> "$GITHUB_STEP_SUMMARY"
+          echo "Mainnet enabled: $NEXT_PUBLIC_ENABLE_MAINNET · Launchpad Mainnet: $NEXT_PUBLIC_LAUNCHPAD_MAINNET · Services: ${NEXT_PUBLIC_MAINNET_SERVICES:-none}"
+          echo "### Network selection: Mainnet **$NEXT_PUBLIC_ENABLE_MAINNET**, Launchpad Mainnet **$NEXT_PUBLIC_LAUNCHPAD_MAINNET**, services open **${NEXT_PUBLIC_MAINNET_SERVICES:-none}**" >> "$GITHUB_STEP_SUMMARY"
           # DB_WAKE (Workers KV, free): remembers whether the scheduled jobs have a reason to wake the database
           # (docs/DATABASE_SLEEP.md). Created once and reused. Without it the site still works; the jobs then keep to
           # their 30-minute slots, so a token without KV permission is a warning, not a failed deploy.

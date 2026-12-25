@@ -51,7 +51,7 @@ Severity: **P0** blocks production, **P1** must fix before scaling or real users
 | A3 | P1 | The browser signs server-built swap / limit / DCA transactions without decoding them first. The wallet's own preview is the only check; a compromised server could add instructions | `swap-panel.tsx`, `dca-panel.tsx` sign the returned base64 directly |
 | A4 | P1 | "Mint additional supply" does not exist; verification already tolerates a later supply increase | `token-manager.tsx` has revoke / metadata actions only |
 | A5 | P2 | Token-2022: the metadata-pointer authority stays with the creator even when metadata is made immutable (cosmetic: the metadata itself cannot change) | `token-builder.ts` |
-| A6 | P2 | Treasury has 0 SOL on mainnet, so swap fees under ~0.00089 SOL are skipped until it is funded | Rent-exempt minimum |
+| A6 | P2 | Treasury has 0 SOL on mainnet, so swap fees under ~0.00089 SOL are skipped until it is funded (update 2026-12-25: ~0.00033 SOL, asked from the network) | Rent-exempt minimum |
 | A7 | — | **Token-2022 sizing: no bug found.** Account is created at `getMintLen([MetadataPointer])` and funded for the metadata TLV, which the metadata `initialize` reallocates into. Simulations confirm. Objective 1 becomes "add a regression test", not a fix | Simulation table above |
 
 ### Launchpad program (`programs/ozran-launchpad`)

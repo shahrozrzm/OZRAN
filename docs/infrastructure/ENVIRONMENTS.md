@@ -12,6 +12,6 @@ A staging Worker is prepared but not created: see [../STAGING.md](../STAGING.md)
 Rules:
 - Secrets live only in GitHub Actions secrets and Worker secrets; never in the repository, logs or the browser. Public values are the `NEXT_PUBLIC_*` variables only.
 - `SESSION_SECRET` derives the cron key and webhook secrets; rotating it signs everyone out and changes webhook secrets (see `../DEVELOPER_API.md`).
-- Mainnet switches (`NEXT_PUBLIC_ENABLE_MAINNET`, `NEXT_PUBLIC_LAUNCHPAD_MAINNET`) change only with the owner's approval.
+- Mainnet switches (`NEXT_PUBLIC_ENABLE_MAINNET`, `NEXT_PUBLIC_MAINNET_SERVICES`, `NEXT_PUBLIC_LAUNCHPAD_MAINNET`) change only with the owner's approval.
 
 All variables and their meaning: [../ENVIRONMENT.md](../ENVIRONMENT.md).

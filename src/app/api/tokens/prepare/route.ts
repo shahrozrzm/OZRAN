@@ -5,7 +5,7 @@ import { requireActiveUser } from "@/lib/server/session";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { getFee } from "@/lib/server/fees";
 import { metadataUri } from "@/lib/server/token-creations";
-import { publicEnv } from "@/lib/env";
+import { assertServiceOpen } from "@/lib/server/mainnet-gate";
 import { TERMS_VERSION } from "@/lib/legal";
 import { ApiError } from "@/lib/server/api";
 import { zAddress, zNetwork, zOptUrl, zText } from "@/lib/server/validators";
@@ -46,7 +46,7 @@ export const POST = route(async (req) => {
   const { user } = await requireActiveUser();
   await enforceRateLimit(`token-prepare:${user.id}`, 20, 60 * 60_000);
   const b = await parseJson(req, Body);
-  if (b.network === "mainnet" && !publicEnv.mainnetEnabled) throw Errors.forbidden("Mainnet is disabled on this deployment");
+  assertServiceOpen("token-creation", b.network);
   if (b.network === "mainnet" && !b.mainnetAcknowledged) throw Errors.badRequest("Mainnet creation must be acknowledged");
   const owns = await db.wallet.findFirst({ where: { userId: user.id, address: b.wallet } });
   if (!owns) throw Errors.forbidden("This wallet is not linked to your account. Link it in Settings → Wallet first.");

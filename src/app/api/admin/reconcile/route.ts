@@ -25,7 +25,7 @@ export const GET = route(async (req) => {
   const since = new Date(Date.now() - days * 86_400_000);
   const rows = await db.feeReceipt.findMany({
     where: { network, paidAt: { gte: since } }, orderBy: { paidAt: "desc" }, take: limit,
-    select: { id: true, number: true, signature: true, payerWallet: true, treasury: true, lamports: true, feeKey: true },
+    select: { id: true, network: true, number: true, mainnetNumber: true, signature: true, payerWallet: true, treasury: true, lamports: true, feeKey: true },
   });
   const results = [];
   for (const r of rows) {

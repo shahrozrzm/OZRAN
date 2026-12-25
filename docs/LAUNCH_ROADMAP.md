@@ -73,17 +73,17 @@ Detailed technical checklist: `docs/MAINNET_READINESS_REPORT.md` §3. Procedure:
 | G5 | Upgrade authority moved to Squads 2-of-3 | DEVNET VERIFIED (rehearsal) | `docs/SQUADS_OWNER_REHEARSAL.md`; Mainnet needs ⚠ owner keys |
 | G6 | Monitoring and alerts with real channels | PARTIALLY COMPLETE | Code live; owner sets `TELEGRAM_*` / `RESEND_*` secrets |
 | G7 | Emergency switches tested | COMPLETE | `tests/e2e/ops.spec.ts`, `tests/integration/ops.db.test.ts` |
-| G8 | Production database backups and restore drill | BLOCKED: owner storage and credential | `docs/SUPPLY_CHAIN.md` §5 |
+| G8 | Production database backups and restore drill | COMPLETE for the test phase: daily, encrypted, each one restored as a test | `docs/PRODUCTION_MONITORING_REPORT.md` (runs of 2026-12-24 and 12-25) |
 | G9 | Legal review of Terms, Risk, Privacy, launchpad terms, fees | **BLOCKED**: owner's counsel | §3 below |
 | G10 | Final token allocations approved | **BLOCKED**: owner decision | `docs/OZRN_TOKENOMICS_SCENARIOS.md` |
 | G11 | Owner's explicit go-live approval | NOT GIVEN | — |
 
-**The project is not production-ready for Mainnet programs or the $OZRN token** until G3, G8, G9, G10 and G11 are
-closed. The web app's Mainnet features that do not use OZRAN programs are already live:
+**The project is not production-ready for Mainnet programs or the $OZRN token** until G3, G9, G10 and G11 are
+closed.
 
-- Jupiter swaps, limit orders and DCA;
-- token creation;
-- Trust Score.
+The web app's Mainnet features that do not use OZRAN programs are **built, but switched off**: Jupiter swaps, limit orders, recurring
+buys and token creation. Mainnet as a whole is off, and each service has a switch of its own (`MAINNET_SERVICES` in
+`docs/ENVIRONMENT.md`). None of them was ever used with real money. The Trust Score and market data only read Mainnet; they are live.
 
 ---
 

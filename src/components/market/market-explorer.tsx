@@ -374,7 +374,9 @@ export function MarketExplorer() {
 
       {category !== "favorites" && data && data.total > 0 && (
         <div className="flex flex-col items-center justify-between gap-3 text-sm text-fg-muted sm:flex-row">
-          <p>{t("showing", { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.page * data.pageSize, data.total), total: data.total })} · {t("source", { source: category === "majors" ? "CoinGecko" : category === "boosted" ? "DexScreener + Jupiter" : "Jupiter" })}</p>
+          <p>{t("showing", { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.page * data.pageSize, data.total), total: data.total })} · {category === "majors"
+            ? <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg">{t("source", { source: "CoinGecko" })}</a>
+            : t("source", { source: category === "boosted" ? "DexScreener + Jupiter" : "Jupiter" })}</p>
           <div className="flex items-center gap-2">
             <Select value={opts.pageSize} onChange={(e) => setOpts({ pageSize: Number(e.target.value) })} className="h-8 w-32 text-xs" aria-label={t("perPage")}>
               {[25, 50, 100].map((n) => <option key={n} value={n}>{t("perPageN", { n })}</option>)}

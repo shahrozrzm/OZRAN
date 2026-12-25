@@ -13,15 +13,20 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { Address, Notice, Switch } from "@/components/ui/misc";
+import { Address, ErrorState, Notice, Switch } from "@/components/ui/misc";
+import { CostTable } from "./cost-table";
 import { LookalikeCheck } from "./lookalike-check";
 import { WalletButton, useWalletSignIn } from "@/components/shell/wallet-button";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
+import { isServiceOpen } from "@/lib/mainnet-services";
 import { api } from "@/lib/client/api";
+import { useApi } from "@/lib/client/use-fetch";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
 import { addPending, removePending, resumePending } from "@/lib/client/pending-creations";
 import { buildCreateTokenInstructions, LIMITS, mintAccountSize, parseAmount, type TokenPlan } from "@/lib/solana/token-builder";
+import { creationAccountSizes } from "@/lib/solana/creation-cost";
 import { explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber } from "@/lib/utils";
 
@@ -66,7 +71,8 @@ export function CreateWizard() {
   const wallet = useWallet();
   const { ensureLinked } = useLinkedWallet();
   const { connection } = useConnection();
-  const { network, mainnetEnabled } = useNetwork();
+  const { network } = useNetwork();
+  const open = isServiceOpen("token-creation", network);
   const link = useWalletSignIn();
 
   const [form, setForm] = useState<Form>(EMPTY);
@@ -77,7 +83,7 @@ export function CreateWizard() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [err, setErr] = useState<string | null>(null);
   const [result, setResult] = useState<{ mint: string; signature: string; tokenId?: string | null; status: string } | null>(null);
-  const [fee, setFee] = useState<{ lamports: string; treasury: string | null } | null>(null);
+  const { data: fee, error: feeError, refresh: loadFee, setData: setFee } = useApi<{ lamports: string; treasury: string | null }>(`/api/tokens/fees?network=${network}`);
   const [rent, setRent] = useState<number | null>(null);
   const loaded = useRef(false);
 
@@ -88,7 +94,6 @@ export function CreateWizard() {
     loaded.current = true;
   }, []);
   useEffect(() => { if (loaded.current && phase === "idle") localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); }, [form, phase]);
-  useEffect(() => { api<{ lamports: string; treasury: string | null }>(`/api/tokens/fees?network=${network}`).then(setFee).catch(() => setFee(null)); }, [network]);
   // A creation sent by the wallet on an earlier visit whose page closed before the server recorded it (BUG-005).
   const userId = user?.id;
   useEffect(() => {
@@ -98,13 +103,11 @@ export function CreateWizard() {
       .catch(() => {});
   }, [userId, t]);
 
-  // Rent for mint (+ metadata TLV), the associated token account and, for SPL, the Metaplex metadata account.
+  // The deposits (rent) for the accounts the creation opens, at the network's rate of today.
   useEffect(() => {
     if (step < 4) return;
     const dummy = Keypair.generate().publicKey;
-    const owner = wallet.publicKey ?? dummy;
-    const { rentBytes } = mintAccountSize({ program: form.program, name: form.name || "x", symbol: form.symbol || "x", uri: "https://example.com/api/tokens/metadata/cxxxxxxxxxxxxxxxxxxxxxxxx" }, dummy, owner);
-    const sizes = [rentBytes, form.program === "TOKEN_2022" ? 170 : 165, ...(form.program === "SPL_TOKEN" ? [679] : [])];
+    const sizes = creationAccountSizes({ program: form.program, name: form.name.trim() || "x", symbol: form.symbol.trim() || "x", uri: `${window.location.origin}/api/tokens/metadata/${"c".repeat(25)}` }, dummy, wallet.publicKey ?? dummy);
     Promise.all(sizes.map((s) => connection.getMinimumBalanceForRentExemption(s))).then((r) => setRent(r.reduce((a, b) => a + b, 0))).catch(() => setRent(null));
   }, [step, form.program, form.name, form.symbol, connection, wallet.publicKey]);
 
@@ -114,11 +117,12 @@ export function CreateWizard() {
   const baseSupply = parseAmount(form.supply, form.decimals);
   const linked = !!wallet.publicKey && !!user?.wallets.some((w) => w.address === wallet.publicKey!.toBase58());
   // The treasury wallet creating a token pays itself nothing, so no fee is shown or charged (the server applies the same rule).
-  const feeLamports = fee?.treasury && wallet.publicKey?.toBase58() === fee.treasury ? 0n : BigInt(fee?.lamports ?? "0");
+  // null: not known (loading, or the request failed). Never shown as "no fee", and nothing can be created until it is known.
+  const feeLamports = !fee ? null : fee.treasury && wallet.publicKey?.toBase58() === fee.treasury ? 0n : BigInt(fee.lamports);
   // Explicit consent to the exact fee shown; changing network or amount resets it.
   const [feeOkFor, setFeeOkFor] = useState<string | null>(null);
   const feeKey = `${network}:${feeLamports}`;
-  const feeOk = feeLamports === 0n || feeOkFor === feeKey;
+  const feeOk = feeLamports === 0n || (feeLamports !== null && feeOkFor === feeKey);
 
   const next = () => {
     setTouched(true);
@@ -147,7 +151,7 @@ export function CreateWizard() {
       const mint = Keypair.generate();
       const prep = await api<{ creationId: string; uri: string; fee: { lamports: string; treasury: string | null } }>("/api/tokens/prepare", {
         method: "POST",
-        json: { network, program: form.program, wallet: wallet.publicKey.toBase58(), mint: mint.publicKey.toBase58(), name: form.name.trim(), symbol: form.symbol.trim(), decimals: form.decimals, supply: baseSupply.toString(), description: form.description, image: form.image, website: form.website, twitter: form.twitter, telegram: form.telegram, discord: form.discord, category: form.category, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMeta: form.immutableMeta, mainnetAcknowledged: network === "mainnet" ? ack : undefined, acceptedFeeLamports: feeLamports > 0n ? feeLamports.toString() : undefined },
+        json: { network, program: form.program, wallet: wallet.publicKey.toBase58(), mint: mint.publicKey.toBase58(), name: form.name.trim(), symbol: form.symbol.trim(), decimals: form.decimals, supply: baseSupply.toString(), description: form.description, image: form.image, website: form.website, twitter: form.twitter, telegram: form.telegram, discord: form.discord, category: form.category, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMeta: form.immutableMeta, mainnetAcknowledged: network === "mainnet" ? ack : undefined, acceptedFeeLamports: feeLamports ? feeLamports.toString() : undefined },
       });
       const plan: TokenPlan = { program: form.program, name: form.name.trim(), symbol: form.symbol.trim(), uri: prep.uri, decimals: form.decimals, supplyBaseUnits: baseSupply, revokeMint: form.revokeMint, revokeFreeze: form.revokeFreeze, immutableMetadata: form.immutableMeta, fee: prep.fee.treasury && prep.fee.lamports !== "0" ? { lamports: BigInt(prep.fee.lamports), treasury: prep.fee.treasury } : null };
       const { rentBytes } = mintAccountSize(plan, mint.publicKey, wallet.publicKey);
@@ -192,9 +196,15 @@ export function CreateWizard() {
     }
   }
 
-  if (phase === "done" && result) return <Success result={result} network={network} symbol={form.symbol} paidFee={feeLamports > 0n} onAnother={() => { setForm(EMPTY); setStep(0); setPhase("idle"); setResult(null); }} />;
+  if (phase === "done" && result) return <Success result={result} network={network} symbol={form.symbol} paidFee={!!feeLamports} onAnother={() => { setForm(EMPTY); setStep(0); setPhase("idle"); setResult(null); }} />;
 
   const busy = phase !== "idle" && phase !== "error";
+  const costs = (
+    <>
+      <CostTable rent={rent} feeLamports={feeLamports} program={form.program} network={network} />
+      {feeError && <ErrorState message={feeError.message} onRetry={loadFee} />}
+    </>
+  );
   // Same props on server and client (reduced motion only zeroes the duration), so hydration matches.
   const motionProps = { initial: { opacity: 0, x: 12 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -12 }, transition: { duration: reduce ? 0 : 0.2 } };
 
@@ -215,6 +225,7 @@ export function CreateWizard() {
       </nav>
 
       <Card className="p-5 sm:p-7">
+        {!open && <MainnetClosed className="mb-6" />}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={step} {...motionProps}>
             <h2 className="font-display text-xl font-semibold">{t(`steps.${STEPS[step]}`)}</h2>
@@ -314,8 +325,8 @@ export function CreateWizard() {
                   <div><p className="text-sm text-fg-muted">{tc("network")}</p><p className="mt-0.5 font-medium">{network === "mainnet" ? tc("mainnet") : tc("devnet")}</p></div>
                   <Badge tone={network === "mainnet" ? "warning" : "neutral"}>{network === "mainnet" ? t("realFunds") : t("testOnly")}</Badge>
                 </div>
-                <p className="text-sm text-fg-muted">{t("switchHint")}{!mainnetEnabled && ` ${t("mainnetDisabled")}`}</p>
-                <CostTable rent={rent} feeLamports={feeLamports} program={form.program} />
+                <p className="text-sm text-fg-muted">{t("switchHint")}{!isServiceOpen("token-creation") && ` ${t("mainnetDisabled")}`}</p>
+                {costs}
                 {network === "mainnet" && (
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm">
                     <input type="checkbox" checked={ack} onChange={(e) => setAckFor(e.target.checked ? network : null)} className="mt-0.5 size-4 accent-[var(--accent)]" />
@@ -338,8 +349,8 @@ export function CreateWizard() {
                     [t("auth.immutable.title"), form.immutableMeta ? t("immutable") : t("mutable")],
                   ].map(([k, v]) => <div key={String(k)} className="flex justify-between gap-4 px-4 py-3"><dt className="text-fg-muted">{k}</dt><dd className="text-end font-medium">{v}</dd></div>)}
                 </dl>
-                <CostTable rent={rent} feeLamports={feeLamports} program={form.program} />
-                {feeLamports > 0n && (
+                {costs}
+                {!!feeLamports && (
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm" data-testid="fee-consent">
                     <input type="checkbox" checked={feeOk} onChange={(e) => setFeeOkFor(e.target.checked ? feeKey : null)} className="mt-0.5 size-4 accent-[var(--accent)]" />
                     <span>
@@ -364,7 +375,7 @@ export function CreateWizard() {
           {step < STEPS.length - 1 ? (
             <Button onClick={next} disabled={step === 4 && network === "mainnet" && !ack}>{tc("continue")}</Button>
           ) : (
-            <Button variant="metal" size="lg" loading={busy} disabled={!linked || !baseSupply || (network === "mainnet" && !ack) || !feeOk} onClick={create}>{phase === "error" ? tc("retry") : t("create")}</Button>
+            <Button variant="metal" size="lg" loading={busy} disabled={!open || !linked || !baseSupply || (network === "mainnet" && !ack) || !feeOk} onClick={create}>{phase === "error" ? tc("retry") : t("create")}</Button>
           )}
         </div>
       </Card>
@@ -391,23 +402,6 @@ export function CreateWizard() {
           </div>
         </Card>
       </aside>
-    </div>
-  );
-}
-
-function CostTable({ rent, feeLamports, program }: { rent: number | null; feeLamports: bigint; program: TokenPlan["program"] }) {
-  const t = useTranslations("creator");
-  const sol = (l: number | bigint) => `${(Number(l) / LAMPORTS_PER_SOL).toLocaleString(undefined, { maximumFractionDigits: 6 })} SOL`;
-  return (
-    <div className="rounded-xl border border-border text-sm">
-      <p className="border-b border-border px-4 py-3 font-medium">{t("cost.title")}</p>
-      <div className="space-y-2 px-4 py-3">
-        <div className="flex justify-between gap-4"><span className="text-fg-muted">{t("cost.rent")}</span><span className="shrink-0 whitespace-nowrap tabular">{rent == null ? "…" : sol(rent)}</span></div>
-        <div className="flex justify-between gap-4"><span className="text-fg-muted">{t("cost.network")}</span><span className="tabular">≈ 0.000005 SOL</span></div>
-        <div className="flex justify-between gap-4"><span className="text-fg-muted">{t("cost.platform")}</span><span className="tabular">{feeLamports > 0n ? sol(feeLamports) : t("cost.none")}</span></div>
-        {program === "SPL_TOKEN" && <p className="text-xs text-fg-subtle">{t("cost.metaplex")}</p>}
-      </div>
-      <p className="border-t border-border px-4 py-3 text-xs text-fg-subtle">{t("cost.note")}</p>
     </div>
   );
 }

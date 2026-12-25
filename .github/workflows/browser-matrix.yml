@@ -35,6 +35,7 @@ jobs:
       SESSION_SECRET: ci-only-not-a-real-secret-0123456789abcdef
       NEXT_PUBLIC_DEFAULT_NETWORK: devnet
       NEXT_PUBLIC_ENABLE_MAINNET: "true"
+      NEXT_PUBLIC_MAINNET_SERVICES: token-creation,swaps,limit-orders,recurring-buys,vaults,copy-following
     services:
       postgres:
         image: public.ecr.aws/docker/library/postgres:16 # official image via AWS mirror (Docker Hub rate-limits shared runners)

@@ -157,6 +157,7 @@ model User {
   referralCode      ReferralCode?
   referralsMade     Referral[]          @relation("ReferralsMade")
   referredBy        Referral?           @relation("ReferredBy")
+  contentReports    ContentReport[]     @relation("ContentReports")
 
   @@index([status])
   @@index([createdAt])
@@ -313,22 +314,28 @@ model Token {
 
 // Off-chain JSON metadata served at /api/tokens/metadata/:id (the on-chain URI)
 model TokenMetadata {
-  id          String         @id @default(cuid())
-  tokenId     String?        @unique
-  token       Token?         @relation(fields: [tokenId], references: [id], onDelete: Cascade)
-  name        String
-  symbol      String
-  description String?        @db.VarChar(1000)
-  image       String?
-  banner      String?
-  website     String?
-  twitter     String?
-  telegram    String?
-  discord     String?
-  category    String?
-  creation    TokenCreation?
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id             String         @id @default(cuid())
+  tokenId        String?        @unique
+  token          Token?         @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  name           String
+  symbol         String
+  description    String?        @db.VarChar(1000)
+  image          String?
+  banner         String?
+  website        String?
+  twitter        String?
+  telegram       String?
+  discord        String?
+  category       String?
+  creation       TokenCreation?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  /// Set when staff removed the text, links and pictures: the columns above are then empty, and `removedContent` keeps
+  /// what they held for 30 days so that a wrong removal can be undone.
+  removedAt      DateTime?
+  removedContent Json?
+
+  @@index([removedAt])
 }
 
 model TokenCreation {
@@ -820,7 +827,7 @@ model VaultApproval {
 
 model PlatformFee {
   id          String   @id @default(cuid())
-  key         String   @unique // token_creation | launchpad_listing | launchpad_raise_bps | trading_bps | treasury_service_bps
+  key         String   @unique // token_creation | launchpad_listing | launchpad_raise_bps | trading_bps | treasury_service_bps | curve_trade_bps
   network     Network?
   lamports    BigInt?
   bps         Int?
@@ -833,28 +840,61 @@ model PlatformFee {
 /// One row per platform fee actually received, written only after the payment is verified on-chain.
 /// This is the revenue ledger: user funds (swaps, sale contributions, vault balances) never appear here.
 model FeeReceipt {
-  id          String         @id @default(cuid())
+  id            String          @id @default(cuid())
   /// Sequential receipt number shown to the payer (per database, gap-free under normal operation).
-  number      Int            @unique @default(autoincrement())
-  feeKey      String // token_creation
-  network     Network
-  userId      String?
-  user        User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
-  payerWallet String
-  treasury    String
-  lamports    BigInt
-  signature   String
+  number        Int             @unique @default(autoincrement())
+  feeKey        String // token_creation | trading_bps | curve_trade_bps
+  network       Network
+  userId        String?
+  user          User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  payerWallet   String
+  treasury      String
+  lamports      BigInt
+  signature     String
   /// Block time of the paying transaction (from the chain), not the server clock.
-  paidAt      DateTime
-  description String
-  mint        String?
-  creationId  String?        @unique
-  creation    TokenCreation? @relation(fields: [creationId], references: [id], onDelete: SetNull)
-  createdAt   DateTime       @default(now())
+  paidAt        DateTime
+  description   String
+  mint          String?
+  creationId    String?         @unique
+  creation      TokenCreation?  @relation(fields: [creationId], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+  /// The real (Mainnet) receipts' own series, without gaps: set by the database trigger fee_receipt_number, never by code.
+  /// Null for test SOL.
+  mainnetNumber Int?            @unique
+  /// Dollars per SOL and the fee in dollars at the time of payment. Null for test SOL, and when no live price was known then.
+  solUsd        Decimal?        @db.Decimal(24, 6)
+  usdValue      Decimal?        @db.Decimal(24, 6)
+  /// Version of the Terms in force when the fee was paid (null for payments before the version now in the code).
+  termsVersion  String?
+  refunds       FeeRefund[]
+  tickets       SupportTicket[]
 
   @@unique([signature, network, feeKey])
   @@index([network, paidAt])
   @@index([userId, paidAt])
+  @@index([payerWallet])
+}
+
+/// Money sent back to a customer from an OZRAN fee wallet. The owner signs that transfer in their own wallet; staff enter
+/// only its transaction, and the amount, the sender and the recipient are read from the chain.
+model FeeRefund {
+  id          String         @id @default(cuid())
+  receiptId   String
+  receipt     FeeReceipt     @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  ticketId    String?
+  ticket      SupportTicket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  signature   String         @unique
+  fromWallet  String
+  toWallet    String
+  lamports    BigInt
+  reason      String         @db.VarChar(500)
+  /// Block time of the transfer.
+  refundedAt  DateTime
+  createdById String?
+  createdAt   DateTime       @default(now())
+
+  @@index([receiptId])
+  @@index([ticketId])
 }
 
 /// Grouped error reports (server and browser). Messages are scrubbed before storage: no keys, signatures,
@@ -993,6 +1033,39 @@ model Upload {
   createdAt   DateTime @default(now())
 }
 
+/// A hosted picture that staff took down: it is gone from the picture store, so its address answers "not found". The
+/// picture is kept here for 30 days so that a wrong removal can be undone, then only the record stays.
+model RemovedUpload {
+  name        String   @id
+  contentType String
+  data        Bytes?
+  removedById String?
+  removedAt   DateTime @default(now())
+
+  @@index([removedAt])
+}
+
+/// A visitor's report about content OZRAN shows. No contact field: a signed-in reporter is told in the app.
+model ContentReport {
+  id          String    @id @default(cuid())
+  targetType  String // project | curve | token
+  targetId    String
+  network     Network?
+  reason      String // scam | impersonation | copyright | illegal | offensive | other
+  details     String?   @db.VarChar(1000)
+  reporterId  String?
+  reporter    User?     @relation("ContentReports", fields: [reporterId], references: [id], onDelete: SetNull)
+  status      String    @default("open") // open | removed | rejected
+  handledById String?
+  handledAt   DateTime?
+  decision    String?   @db.VarChar(500)
+  createdAt   DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId])
+}
+
 /// Shared fixed-window rate-limit counters (src/lib/server/rate-limit.ts), so every Worker instance enforces the same
 /// limit. One row per key; a row past resetAt starts a new window on the next hit. Expired rows are pruned on the fly.
 model RateLimitBucket {
@@ -1038,9 +1111,14 @@ model SupportTicket {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   messages      SupportMessage[]
+  /// The payment the ticket is about, chosen by the customer.
+  receiptId     String?
+  receipt       FeeReceipt?      @relation(fields: [receiptId], references: [id], onDelete: SetNull)
+  refunds       FeeRefund[]
 
   @@index([userId, lastMessageAt])
   @@index([status, lastMessageAt])
+  @@index([receiptId])
 }
 
 model SupportMessage {

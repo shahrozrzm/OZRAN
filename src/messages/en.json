@@ -86,7 +86,11 @@
     },
     "txFailed": "The transaction failed on-chain. Only the network fee was charged.",
     "txExpired": "The transaction expired before it was confirmed. Nothing changed.",
-    "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again."
+    "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again.",
+    "serviceClosed": {
+      "title": "Not open on Mainnet yet",
+      "text": "OZRAN opens its Mainnet services one at a time, each after its own tests. This one is still closed. Existing orders can still be cancelled and existing vaults can still be used."
+    }
   },
   "nav": {
     "overview": "Overview",
@@ -444,6 +448,30 @@
     "secondFactorRemoved": {
       "title": "Second factor removed",
       "body": "A Super Admin removed the authenticator app from your account. If you did not ask for this, tell the team at once, then set it up again."
+    },
+    "feeRefund": {
+      "title": "A fee was paid back",
+      "body": "{amount} SOL for receipt {receipt} went to the wallet that paid."
+    },
+    "contentRemoved": {
+      "title": "Content removed",
+      "body": "OZRAN removed the description, links and pictures of {name}. If you think this is a mistake, ask in Support. Reason: {reason}"
+    },
+    "contentRestored": {
+      "title": "Content is back",
+      "body": "OZRAN put back what it had removed from {name}."
+    },
+    "projectReinstated": {
+      "title": "Project no longer suspended",
+      "body": "{name} is back in review and is listed again once it is approved."
+    },
+    "reportRemoved": {
+      "title": "Your report",
+      "body": "We checked your report about {name} and removed the content. Thank you."
+    },
+    "reportRejected": {
+      "title": "Your report",
+      "body": "We checked your report about {name} and found no breach of the rules."
     }
   },
   "search": {
@@ -1199,7 +1227,7 @@
       "recovery": "Account recovery",
       "recoveryBody": "Link a Google account or a second wallet so you can still sign in if you lose access to one method.",
       "danger": "Delete account",
-      "dangerBody": "Deletes your profile, sessions, wallets links, watchlists and notifications. Public on-chain records cannot be deleted.",
+      "dangerBody": "Deletes your profile, sign-in methods, wallet links, settings, watchlists, alerts, notifications, support tickets and unpublished projects, and stops copy trading. Tokens, vaults and transactions on the blockchain stay yours and cannot be deleted. Fee receipts are kept without your account.",
       "deleteAccount": "Delete my account",
       "deleteConfirm": "Type DELETE to permanently delete your account."
     },
@@ -1699,16 +1727,18 @@
     "realFunds": "Real funds",
     "testOnly": "Test network",
     "switchHint": "Change the network from the selector in the top bar.",
-    "mainnetDisabled": "Mainnet is disabled on this deployment.",
+    "mainnetDisabled": "Creating tokens on Mainnet is not open yet.",
     "mainnetAck": "I understand this creates a real token on Solana Mainnet, costs real SOL, and that a token's existence implies nothing about its value or legitimacy.",
     "cost": {
       "title": "Estimated cost",
-      "rent": "Account rent (refundable only if accounts are closed)",
-      "network": "Network fee",
+      "rent": "Deposit for the token's accounts (rent, kept by the network)",
+      "network": "Network fee (two signatures)",
       "platform": "OZRAN platform fee",
       "none": "None",
-      "metaplex": "Metaplex may charge its own protocol fee for metadata creation; your wallet shows the final total.",
-      "note": "Estimates. Your wallet displays the exact amount before you approve."
+      "metaplex": "Metaplex fee for storing the token's details",
+      "note": "Your wallet shows the exact amount before you approve and may add a priority fee of its own.",
+      "total": "Total",
+      "testSol": "Devnet SOL is free test money without any value."
     },
     "revoked": "Revoked",
     "kept": "Kept",
@@ -1760,7 +1790,7 @@
     "another": "Create another",
     "descriptionLabel": "Description",
     "fee": {
-      "consent": "I agree to pay the OZRAN service fee of {amount} SOL for creating this token. It is a separate transfer in the same transaction, so if the transaction fails nothing is charged. Once the token is created the fee is not refundable.",
+      "consent": "I agree to pay the OZRAN service fee of {amount} SOL for creating this token. It is a separate transfer in the same transaction, so if the transaction fails this fee is not charged; only the network fee can be. Once the token is created the fee is not refundable.",
       "terms": "Terms, section 7",
       "changed": "The platform fee changed while you were reviewing. Check the new amount and agree again. Nothing was signed or sent.",
       "receipt": "View receipt"
@@ -1886,7 +1916,9 @@
         "body": "Test prices and liquidity with numbers before you decide."
       }
     },
-    "noHistory": "Nothing recorded for this token yet."
+    "noHistory": "Nothing recorded for this token yet.",
+    "removedTitle": "OZRAN removed the description, links and pictures of this token",
+    "removedBody": "The token itself is unchanged. The reason is in your notifications. If you think this is a mistake, <a>ask in Support</a>."
   },
   "trade": {
     "swapTitle": "Swap",
@@ -2053,7 +2085,8 @@
       "details": "Details",
       "scan": "Scan",
       "devnetNote": "This market is real Mainnet data, for reference. The order form next to it trades test tokens on Devnet, which have no value."
-    }
+    },
+    "feeTerms": "By confirming you accept the <link>fee terms</link>."
   },
   "portfolio": {
     "title": "Portfolio",
@@ -2612,7 +2645,8 @@
       "signals": "Abuse signals",
       "security": "Admin sign-in",
       "config": "Configuration",
-      "launches": "Tokens and launches"
+      "launches": "Tokens and launches",
+      "reported": "Reported content"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -2644,7 +2678,8 @@
       "todoItems": {
         "projects": "Projects to review",
         "tickets": "Open support tickets",
-        "alerts": "Open system alerts"
+        "alerts": "Open system alerts",
+        "reported": "Reported content"
       }
     },
     "userStatus": {
@@ -2680,7 +2715,13 @@
       "newDevice": "new device",
       "secondFactorOn": "This administrator signs in with an authenticator app.",
       "removeSecondFactor": "Remove it (lost phone)",
-      "confirmSecondFactor": "Did you confirm in person or by voice that this is really them? Removing the second factor makes the account easier to take over."
+      "confirmSecondFactor": "Did you confirm in person or by voice that this is really them? Removing the second factor makes the account easier to take over.",
+      "payments": "Platform fees paid",
+      "noPayments": "None yet",
+      "paid": {
+        "mainnet": "{amount} (payments: {n})",
+        "devnet": "{amount} on the test network (payments: {n})"
+      }
     },
     "roles": {
       "create": "Create role",
@@ -2723,7 +2764,8 @@
         "trading_bps": "Trading (swap) fee",
         "launchpad_listing": "Launchpad listing",
         "launchpad_raise_bps": "Launchpad raise fee",
-        "treasury_service_bps": "Treasury service fee"
+        "treasury_service_bps": "Treasury service fee",
+        "curve_trade_bps": "Launch curve trading fee"
       },
       "implemented": "Active in product",
       "notImplemented": "Not implemented",
@@ -2742,7 +2784,7 @@
       "dialogDesc": "A network-specific row overrides the all-networks row.",
       "percent": "Fee (%)",
       "sol": "Fee (SOL)",
-      "maxPct": "Maximum 5%",
+      "maxPct": "Maximum 1%",
       "maxSol": "Maximum 10 SOL",
       "treasuryHint": "Leave empty to use the PLATFORM_FEE_TREASURY environment value.",
       "enabled": "Enabled",
@@ -2786,7 +2828,7 @@
         "transactions": "All transactions recorded after on-chain verification.",
         "trades": "User swap activity recorded through OZRAN. This is user volume, not revenue.",
         "projects": "Projects created.",
-        "fees": "Platform fees verified on-chain as paid to the treasury."
+        "fees": "All platform fees paid on this network, on the day they were paid and before refunds."
       }
     },
     "audit": {
@@ -2808,7 +2850,7 @@
       "noteMainnet": "Only platform fees the blockchain shows arriving in the OZRAN treasury, in the same transaction that delivered the service. User funds (swaps, sale contributions, vaults) are never counted.",
       "noteDevnet": "Devnet SOL has no value. These rows exist only to test the flow and are not revenue.",
       "total": "Total received",
-      "receipts": "{n} receipts",
+      "receipts": "Receipts: {n}",
       "currentFee": "Current token creation fee",
       "perToken": "per token, shown before signing",
       "notCharged": "Not charged",
@@ -2824,9 +2866,6 @@
       "amount": "Amount",
       "ledger": "Ledger",
       "empty": "No fees received yet.",
-      "date": "Date",
-      "service": "Service",
-      "payer": "Payer",
       "tx": "Transaction",
       "period": "Period",
       "periods": {
@@ -2835,7 +2874,13 @@
         "quarter": "Quarter",
         "year": "Year",
         "all": "All time"
-      }
+      },
+      "search": "Receipt number, wallet or transaction",
+      "searchHint": "Enter the whole receipt number (for example OZR-000012), wallet address or transaction signature.",
+      "notFound": "No payment found. For a wallet, look at the other network too.",
+      "usdTotal": "worth {usd} when paid",
+      "usdMissing": "{n} without a known price",
+      "refunded": "{amount} paid back"
     },
     "errors": {
       "open": "Open",
@@ -2932,7 +2977,7 @@
       "expensesSol": "Expenses (SOL)",
       "netSol": "Net result (SOL)",
       "entries": "{n} entries",
-      "netNote": "Fee revenue in SOL minus expenses paid in SOL. USD expenses are not converted.",
+      "netNote": "Fees in SOL minus refunds and expenses paid in SOL. USD expenses are not converted.",
       "netDevnet": "Devnet fees are test SOL, so no net result is shown.",
       "bySource": "Revenue by source",
       "bySourceDesc": "Fees received on-chain in this period, by service.",
@@ -2943,7 +2988,8 @@
       "share": "Share",
       "sources": {
         "token_creation": "Token creation fee",
-        "trading_bps": "Swap service fee"
+        "trading_bps": "Swap service fee",
+        "curve_trade_bps": "Launch curve trading fee"
       },
       "expenses": "Expenses",
       "expensesDesc": "Entered by admins. Rows are never deleted: a wrong entry is voided with a reason. Every change is in the audit log.",
@@ -3102,6 +3148,18 @@
         "coingecko": "CoinGecko key",
         "jupiter": "Jupiter key",
         "birdeye": "Birdeye key"
+      },
+      "mainnetServices": "Services on Mainnet",
+      "mainnetServicesNote": "Opened one by one: name them in the repository variable MAINNET_SERVICES and deploy. Without it all are closed, even when Mainnet is on.",
+      "open": "Open",
+      "closed": "Closed",
+      "mainnetService": {
+        "token-creation": "Token creation",
+        "swaps": "Swaps and pools",
+        "limit-orders": "Limit orders",
+        "recurring-buys": "Recurring buys",
+        "vaults": "New vaults",
+        "copy-following": "Copy trading"
       }
     },
     "signals": {
@@ -3167,6 +3225,37 @@
       "retryHint": "The attempt counter goes back to zero and the next scheduled run tries again. Fix the cause of the last error first.",
       "reason": "Reason, kept in the audit log (at least 10 characters)",
       "done": "Change saved"
+    },
+    "reported": {
+      "note": "Removing takes away what OZRAN shows and hosts: texts, links, pictures and a place in the lists. A token, its name and its symbol stay on the blockchain. Wallets and other sites can keep their own copy of a picture for a while.",
+      "status": {
+        "open": "To check",
+        "removed": "Removed",
+        "rejected": "No breach"
+      },
+      "type": {
+        "project": "Project",
+        "curve": "Launch",
+        "token": "Token"
+      },
+      "by": "Reported by {name}, {time}",
+      "visitor": "a visitor",
+      "gone": "It no longer exists.",
+      "off": "Not shown now",
+      "decision": "Decision: {text}",
+      "undoUntil": "Can be put back until {date}",
+      "remove": "Remove content",
+      "reject": "No breach",
+      "restore": "Put back",
+      "hint": {
+        "project": "The project leaves the site: only its owner and staff can still open it. Its pictures go offline. The owner sees your reason.",
+        "token": "The description, links and pictures go offline, and a launch of this token leaves the lists. The owner sees your reason.",
+        "curve": "The launch leaves the lists, and the texts and pictures of its token go offline. People who hold the token can still sell. The owner sees your reason.",
+        "reject": "Nothing changes on the site. Every open report about it is closed.",
+        "restore": "Texts, links and pictures come back. A project returns to review before it is listed again."
+      },
+      "reason": "Reason, kept in the audit log (at least 10 characters)",
+      "done": "Saved"
     }
   },
   "analytics": {
@@ -3241,13 +3330,16 @@
       "x": "Follow @THEOZRAN on X",
       "telegram": "Join the Telegram community",
       "support": "Support",
-      "supportBody": "For account issues, post in the Telegram community or email the support address below. Never share your seed phrase or private key — no one from OZRAN will ever ask for it.",
+      "supportBody": "Open a ticket on the Support page. The answer arrives in your OZRAN account. For a question about a payment, choose its receipt in the form. If you cannot sign in, write in the Telegram community. Never share your seed phrase or private key: no one from OZRAN will ever ask for it.",
       "email": "Email",
-      "noEmail": "A support email address has not been published yet. Use the community channels above.",
       "security": "Security disclosures",
-      "securityBody": "Found a vulnerability? Report it privately to the security address. Please do not test against other users' accounts or funds.",
+      "securityBody": "Found a vulnerability? Report it privately: open a support ticket with the category Security. Please do not test against other users' accounts or funds.",
       "scam": "Scam warning",
-      "scamBody": "OZRAN will never DM you first, offer airdrops in private messages, or ask you to \"validate\" or \"sync\" your wallet. Treat any such message as a scam."
+      "scamBody": "OZRAN will never DM you first, offer airdrops in private messages, or ask you to \"validate\" or \"sync\" your wallet. Treat any such message as a scam.",
+      "openTicket": "Open a support ticket",
+      "operator": "Operator of this site",
+      "report": "Report content",
+      "reportBody": "To report a project, a launch or a token, use the Report button on its page. You do not need an account. If it uses your name or work without permission, say what is yours and where we can check it."
     },
     "fees": {
       "title": "Platform fees",
@@ -3263,14 +3355,16 @@
         "trading_bps": "Swaps (SOL pairs)",
         "launchpad_listing": "Launchpad listing",
         "launchpad_raise_bps": "Launchpad raise",
-        "treasury_service_bps": "Vault (treasury) service"
+        "treasury_service_bps": "Vault (treasury) service",
+        "curve_trade_bps": "Trades on a launch curve"
       },
       "notes": {
         "token_creation": "A fixed SOL amount added as a separate transfer instruction to the creation transaction. Shown before you sign.",
         "trading_bps": "When set, a percentage of the SOL side of a swap (the SOL you spend on a buy, or the SOL quoted on a sell) is added as a separate transfer to the treasury and shown before you sign. Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Jupiter and pool fees still apply.",
         "launchpad_listing": "Submitting a project is free.",
         "launchpad_raise_bps": "The sale program charges no fee. OZRAN takes nothing from raised funds.",
-        "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing."
+        "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing.",
+        "curve_trade_bps": "When set, a percentage of the SOL in every buy and sell while a token is sold on its launch curve. It is fixed when the launch is created, shown before each trade and paid to the treasury by the launch program. The launch's creator can add a fee of their own, which goes to them."
       },
       "rentNote": "Creating accounts on Solana requires a refundable or non-refundable rent deposit depending on the account. Rent is paid to the account, not to OZRAN.",
       "lastChanged": "Fee last changed on {date}.",
@@ -3280,10 +3374,18 @@
       "how": {
         "shown": "The exact fee is shown before you sign, both here and in the creator.",
         "consent": "You agree to the exact amount before the transaction is built. If the fee changes in the meantime, you are asked again.",
-        "atomic": "The fee is a separate, visible transfer inside the same transaction as the service. If the transaction fails, nothing is charged.",
+        "atomic": "The fee is a separate, visible transfer inside the same transaction as the service. If the transaction fails, this fee is not charged; only the small network fee can be.",
         "verified": "OZRAN's server checks on the blockchain that the service was delivered and the fee arrived. Nothing the browser reports is trusted.",
-        "receipt": "You get a numbered receipt for every fee you pay, under Token Creator → Receipts.",
+        "receipt": "You get a numbered receipt for every fee you pay, under Receipts. Paid without signing in? Sign in with the same wallet to see it.",
         "noRetro": "Fee changes apply only to new transactions. Changes are logged and dated on this page."
+      },
+      "tokenCost": {
+        "title": "What a new token costs in total",
+        "ozran": "The OZRAN fee from the table above.",
+        "metaplex": "{amount} SOL for the Metaplex program, which stores the name, symbol and picture address of a standard (SPL) token. A Token-2022 token stores them itself and has no such fee.",
+        "rent": "The deposit (rent) for the token's accounts, at the network's present rate about {amount} SOL. The network keeps it while the accounts exist.",
+        "network": "The network fee, {amount} SOL for two signatures. Your wallet may add a priority fee.",
+        "shown": "Everything is paid in one transaction. The creator adds it up before you sign, on Mainnet also in dollars."
       }
     },
     "status": {
@@ -3343,7 +3445,7 @@
           },
           "fees": {
             "h": "7. Fees",
-            "body": "OZRAN may charge a fee for some services: a fixed amount for token creation, and a percentage of the SOL side of swaps made through OZRAN (the SOL you spend on a buy, or the SOL quoted to you on a sell). Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Current amounts are on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees and rent deposits are separate. They go to the network or to the accounts created, not to OZRAN.\n\nYou are responsible for any taxes that apply to you."
+            "body": "OZRAN may charge a fee for some services: a fixed amount for token creation, a percentage of the SOL side of swaps made through OZRAN (the SOL you spend on a buy, or the SOL quoted to you on a sell), and a percentage of the SOL in trades on launch curves created on OZRAN. Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Current amounts are on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no OZRAN fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise. To ask about a payment or a refund, open a ticket on the Support page and choose the receipt. A refund is sent to the wallet that paid, and the receipt shows it.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees, rent deposits and the fees of other programs in the transaction (for example Metaplex, Jupiter or a pool) are separate. They do not go to OZRAN. The network fee can be due even when the transaction fails.\n\nYou are responsible for any taxes that apply to you."
           },
           "disclaimer": {
             "h": "8. Disclaimers",
@@ -3369,7 +3471,7 @@
           },
           "collect": {
             "h": "What we collect",
-            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions.\n\nTechnical error reports: when something breaks, we store the error message, the page path and a stack trace so we can fix it. Wallet addresses, signatures, emails, keys and URL parameters are removed first, and no IP address is stored with the report."
+            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, the messages, reports, pictures and project details you send us, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions.\n\nTechnical error reports: when something breaks, we store the error message, the page path and a stack trace so we can fix it. Wallet addresses, signatures, emails, keys and URL parameters are removed first, and no IP address is stored with the report."
           },
           "use": {
             "h": "How we use it",
@@ -3385,7 +3487,7 @@
           },
           "retention": {
             "h": "Retention and deletion",
-            "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required. When you pay a platform fee, we keep its receipt (paying wallet, amount, transaction and date) for accounting and legal record-keeping, even if you delete your account. The payment itself is public on Solana."
+            "body": "You can unlink wallets and revoke sessions at any time from Settings.\n\nDeleting your account removes your profile, sign-in methods, wallet links, settings, watchlists, alerts, notifications, trading history, copy settings, API keys, invitations, support tickets, unpublished projects and the vaults that only you use here. Tokens you created, published projects, sales, votes in polls and vaults you share with others stay, without a link to your profile, because other people rely on them.\n\nSign-in records are deleted after 90 days. IP addresses in our security log are removed after 90 days; the log itself, which says what was done and when, is kept. Encrypted daily backups are deleted after 30 days.\n\nWhen we remove content because it breaks the rules, we keep it for 30 days so that a mistake can be put right, then delete it. A report about content is kept with our decision; it no longer points to you once your account is deleted.\n\nWhen you pay a platform fee, we keep its receipt (paying wallet, amount, transaction and date) for accounting and legal record-keeping, even if you delete your account. The payment itself is public on Solana."
           },
           "device": {
             "h": "Device storage",
@@ -3531,11 +3633,11 @@
           },
           "enforcement": {
             "h": "Enforcement",
-            "body": "We may remove content, suspend projects, restrict or close accounts, and report illegal activity to the authorities. Actions are recorded in the audit log. OZRAN cannot freeze or seize on-chain assets."
+            "body": "We may remove content, suspend projects, restrict or close accounts, and report illegal activity to the authorities. When we remove content, its owner gets a notification with the reason and can ask us in Support to look again. Actions are recorded in the audit log. OZRAN cannot freeze or seize on-chain assets."
           },
           "report": {
             "h": "Reporting",
-            "body": "Use the report button on a project or the Contact page to report a breach. Include links or transaction signatures where you can."
+            "body": "Use the Report button on the page of a project, a launch or a token to report a breach; you do not need an account. For anything else, use the Contact page. Include links or transaction signatures where you can. If your own name or work is used without permission, say what is yours and where we can check it."
           }
         }
       },
@@ -4307,13 +4409,17 @@
         "network": "Network",
         "mintAccount": "Mint account",
         "asset": "Asset",
-        "alert": "Alert"
+        "alert": "Alert",
+        "ticket": "Support ticket",
+        "refund": "Refund",
+        "report": "Report"
       },
       "secretDetected": "This message looks like it contains a seed phrase or private key, so it was not sent or stored. OZRAN staff will never ask for them. If you shared them anywhere, move your funds to a new wallet now.",
       "paused": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected.",
       "signInAgain": "For safety, administrative changes need a sign-in from the last 12 hours. Sign out, sign in again and retry.",
       "secondFactor": "Enter the code from your authenticator app to use the admin area. Reload the page to see the form.",
-      "wrongCode": "This code is wrong or was already used. Wait for the next one and try again."
+      "wrongCode": "This code is wrong or was already used. Wait for the next one and try again.",
+      "serviceClosed": "This service is not open on Mainnet yet."
     }
   },
   "ozrn": {
@@ -4506,10 +4612,31 @@
     "recipient": "Paid to (OZRAN treasury)",
     "tx": "Transaction",
     "verified": "OZRAN's server confirmed this payment on the Solana blockchain before issuing this receipt.",
-    "nature": "This is a fee for a software service (building and verifying your token-creation transaction). It is not an investment, deposit or purchase of any token.",
-    "refund": "Fees are not refundable once the service is delivered. If a transaction fails, no fee is taken, because the fee and the service are in the same transaction.",
+    "nature": "This is a fee for a software service of OZRAN. It is not an investment, deposit or purchase of any token.",
+    "refund": "Fees are not refundable once the service is delivered, except where the law requires it. If a transaction fails, no fee is taken, because the fee and the service are in the same transaction. If something is wrong with this payment, open a support ticket and choose this receipt. A refund goes to the wallet that paid and is shown here.",
     "noIssuer": "This receipt records an on-chain payment. It is not a tax invoice; the operator's legal details will be added when they are published.",
-    "issuedBy": "Generated by OZRAN on {date}"
+    "issuedBy": "Generated by OZRAN on {date}",
+    "value": "Value when paid",
+    "valueAt": "≈ {usd} (1 SOL = {price})",
+    "terms": "Terms in force",
+    "termsVersion": "Terms of Service, version {version}",
+    "ask": "Ask about this payment",
+    "paidBack": "Paid back",
+    "staff": {
+      "open": "Record refund",
+      "title": "Refund for {receipt}",
+      "intro": "OZRAN holds no keys, so you send the SOL yourself. The entry here keeps the books right.",
+      "step1": "In your own wallet, send up to {amount} SOL from the OZRAN fee wallet to the wallet that paid:",
+      "step2": "Wait about a minute until it is final, then enter the transaction. OZRAN reads the amount from the network and tells the customer.",
+      "signature": "Transaction signature",
+      "reason": "Reason (the customer sees it)",
+      "save": "Save refund",
+      "saved": "Refund of {amount} SOL saved",
+      "done": "Already paid back",
+      "remove": "Remove this entry",
+      "confirmRemove": "Remove this entry? The audit log keeps it. The SOL stays with the customer.",
+      "removed": "Entry removed"
+    }
   },
   "transparency": {
     "eyebrow": "Open books",
@@ -4530,7 +4657,7 @@
     "recentNote": "Each creation links to the transaction that made it. Listing here is not an endorsement.",
     "recentEmpty": "No tokens created yet",
     "feesTitle": "Platform fees",
-    "feesNote": "OZRAN's only revenue today is the token-creation fee. Every payment is a receipt checked on-chain. User funds never pass through OZRAN.",
+    "feesNote": "OZRAN's revenue is the fees listed under Platform fees. Every payment is a receipt checked on-chain. User funds never pass through OZRAN.",
     "last30": "Last 30 days",
     "treasury": "Fee recipient",
     "noTreasury": "Not configured: no fee is charged",
@@ -4564,7 +4691,8 @@
         "liquidity": "Would fund trading pools for the OZRAN token after its launch.",
         "development": "Would pay for building and running the platform."
       }
-    }
+    },
+    "feesRefunded": "Paid back to customers: {amount}."
   },
   "trustScore": {
     "title": "OZRAN Trust Score",
@@ -5073,7 +5201,10 @@
       "fees": "Fees and receipts",
       "security": "Security",
       "other": "Other"
-    }
+    },
+    "payment": "Payment (optional)",
+    "noPayment": "Not about a payment",
+    "seeReceipt": "See receipt"
   },
   "unlocks": {
     "eyebrow": "Launchpad",
@@ -5942,7 +6073,8 @@
       "viewCurve": "Open the curve page",
       "lockRetained": "Lock the {amount} tokens you kept",
       "createAnother": "Create another"
-    }
+    },
+    "hiddenNote": "OZRAN does not show this launch in its lists. It is still on the blockchain, so people who hold the token can sell it."
   },
   "creatorStudio": {
     "title": "Creator Studio",
@@ -5959,7 +6091,8 @@
       "feesDevnet": "Creator fees (Devnet)",
       "feesMainnet": "Creator fees (Mainnet)",
       "locks": "Locks",
-      "platformPaid": "Platform fees paid"
+      "platformPaid": "Platform fees paid (Mainnet)",
+      "platformPaidTest": "plus {amount} test SOL (Devnet)"
     },
     "feesNote": "Creator fees are summed from indexed curve trades. They are paid to your wallet by the program at trade time; OZRAN never holds them.",
     "emptyTitle": "Nothing launched yet",
@@ -6077,7 +6210,7 @@
     "auditNone": "Not audited yet",
     "auditNoneNote": "No independent firm has audited OZRAN's programs. Internal reviews and tests are not a substitute.",
     "mainnet": "Mainnet",
-    "mainnetOn": "Switched on",
+    "mainnetOn": "Switched on · services open: {n}",
     "mainnetOff": "Switched off",
     "mainnetNote": "OZRAN's own programs run on Devnet only.",
     "auditLog": "Admin audit log",
@@ -6290,5 +6423,26 @@
         "body": "Official channels only. Check a link here before you trust it."
       }
     }
+  },
+  "report": {
+    "button": "Report",
+    "title": "Report {name}",
+    "description": "Tell OZRAN staff what breaks the rules. You do not need an account.",
+    "reason": "What is wrong?",
+    "choose": "Choose a reason",
+    "reasons": {
+      "scam": "Scam or fake project",
+      "impersonation": "Pretends to be someone else",
+      "copyright": "Uses a name, logo or work without permission",
+      "illegal": "Illegal content or activity",
+      "offensive": "Offensive or hateful",
+      "other": "Something else"
+    },
+    "details": "Details (optional)",
+    "detailsHint": "Links or transaction signatures help. If it is your own name or work, say what is yours and where we can check it. Never write a seed phrase or private key.",
+    "limits": "OZRAN can remove what it shows and hosts itself. Nobody can remove a token from the blockchain. <rules>What is not allowed</rules>",
+    "send": "Send report",
+    "sentTitle": "Thank you",
+    "sent": "OZRAN staff will check it. If you are signed in, you get a notification with the result."
   }
 }

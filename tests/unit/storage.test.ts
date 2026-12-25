@@ -33,8 +33,18 @@ describe("local store", () => {
     expect(await s.get(NAME)).toEqual(PNG);
     expect(await s.get("ffffffffffffffffffffffffffffffff.png")).toBeNull();
   });
+  it("knows whether a file is there and removes it; removing it twice is fine", async () => {
+    const s = localStore(dir), name = "1".repeat(32) + ".png";
+    await s.put(name, PNG, "image/png");
+    expect(await s.has(name)).toBe(true);
+    await s.remove(name);
+    await s.remove(name);
+    expect([await s.has(name), await s.get(name)]).toEqual([false, null]);
+  });
   it("rejects names that could escape the upload folder", async () => {
     const s = localStore(dir);
+    await expect(s.remove("../evil.png")).rejects.toThrow(/Invalid upload name/);
+    await expect(s.has("../../etc/passwd")).rejects.toThrow(/Invalid upload name/);
     await expect(s.put("../evil.png", PNG, "image/png")).rejects.toThrow(/Invalid upload name/);
     await expect(s.get("../../etc/passwd")).rejects.toThrow(/Invalid upload name/);
   });
@@ -55,8 +65,10 @@ describe("s3 store against a fake S3 endpoint", () => {
       const chunks: Buffer[] = [];
       for await (const c of req) chunks.push(c as Buffer);
       if (req.method === "PUT") { objects.set(req.url!, Buffer.concat(chunks)); res.statusCode = 200; return res.end(); }
+      if (req.method === "DELETE") { objects.delete(req.url!); res.statusCode = 204; return res.end(); }
       const body = objects.get(req.url!);
       if (!body) { res.statusCode = 404; return res.end(); }
+      if (req.method === "HEAD") return res.end();
       res.end(body);
     });
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
@@ -75,6 +87,16 @@ describe("s3 store against a fake S3 endpoint", () => {
     expect(put.type).toBe("image/png");
     expect(put.auth).toMatch(/^AWS4-HMAC-SHA256 Credential=test-id\/\d{8}\/auto\/s3\/aws4_request/);
     expect(put.auth).not.toContain("test-secret");
+  });
+
+  it("asks for an object without its bytes, and removes it", async () => {
+    const s = s3Store(cfg()), name = "2".repeat(32) + ".png";
+    await s.put(name, PNG, "image/png");
+    expect(await s.has(name)).toBe(true);
+    await s.remove(name);
+    expect(await s.has(name)).toBe(false);
+    expect(seen.filter((r) => r.url.endsWith(name)).map((r) => r.method)).toEqual(["PUT", "HEAD", "DELETE", "HEAD"]);
+    await expect(s3Store(cfg({ accessKeyId: "wrong-id" })).remove(name)).rejects.toThrow(/403/);
   });
 
   it("returns null for a missing object", async () => {

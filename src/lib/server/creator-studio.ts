@@ -7,6 +7,7 @@ import "server-only";
  */
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
+import { receiptsOf } from "./fee-receipts";
 import { verifiedWallets } from "./tx-center";
 
 export async function creatorStudio(userId: string) {
@@ -30,7 +31,7 @@ export async function creatorStudio(userId: string) {
       where: { OR: [{ funder: { in: anyWallet } }, { beneficiary: { in: anyWallet } }] }, orderBy: { endAt: "asc" }, take: 100,
       select: { address: true, network: true, mint: true, funder: true, beneficiary: true, category: true, total: true, claimed: true, startAt: true, cliffAt: true, endAt: true },
     }),
-    db.feeReceipt.aggregate({ where: { userId }, _sum: { lamports: true }, _count: true }),
+    db.feeReceipt.groupBy({ by: ["network"], where: await receiptsOf(userId), _sum: { lamports: true } }),
   ]);
 
   const fees = curves.length
@@ -47,6 +48,8 @@ export async function creatorStudio(userId: string) {
   });
   const sum = (net: "devnet" | "mainnet") => curveRows.filter((c) => c.network === net).reduce((s, c) => s + BigInt(c.creatorFeesLamports), 0n).toString();
 
+  const paid = (net: "devnet" | "mainnet") => (feesPaid.find((f) => f.network === net)?._sum.lamports ?? 0n).toString();
+
   return {
     wallets,
     summary: {
@@ -56,7 +59,7 @@ export async function creatorStudio(userId: string) {
       needsAttention: curves.filter((c) => c.phase === "MIGRATION_FAILED" || c.phase === "MANUAL_INTERVENTION").length,
       projects: projects.length, locks: locks.length,
       creatorFeesLamports: { devnet: sum("devnet"), mainnet: sum("mainnet") },
-      platformFeesPaidLamports: (feesPaid._sum.lamports ?? 0n).toString(), feeReceipts: feesPaid._count,
+      platformFeesPaidLamports: { devnet: paid("devnet"), mainnet: paid("mainnet") },
     },
     tokens, curves: curveRows, projects, locks,
   };

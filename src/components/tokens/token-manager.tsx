@@ -23,7 +23,7 @@ import { buildMakeImmutableInstructions, buildMintMoreInstructions, buildRevokeA
 import { explorerUrl } from "@/lib/solana/constants";
 import { fromBaseUnits, timeAgo } from "@/lib/utils";
 
-type Meta = { description: string | null; image: string | null; website: string | null; twitter: string | null; telegram: string | null; discord: string | null };
+type Meta = { description: string | null; image: string | null; website: string | null; twitter: string | null; telegram: string | null; discord: string | null; removedAt: string | null };
 type TokenRes = {
   token: { id: string; mint: string; network: "devnet" | "mainnet"; program: "SPL_TOKEN" | "TOKEN_2022"; decimals: number; name: string; symbol: string; creatorWallet: string; createSignature: string; createdAt: string; metadata: Meta | null };
   history: { id: string; signature: string; kind: string; status: string; createdAt: string }[];
@@ -107,6 +107,8 @@ export function TokenManager({ id }: { id: string }) {
 
       {wrongNetwork && <Notice tone="warning" className="mb-6">{t("wrongNetwork", { network: token.network })} <Button size="sm" variant="secondary" className="ms-2" onClick={() => setNetwork(token.network)}>{t("switchTo", { network: token.network })}</Button></Notice>}
 
+      {token.metadata?.removedAt && <Notice tone="warning" title={t("removedTitle")} className="mb-6"><span data-testid="token-removed-note">{t.rich("removedBody", { a: (c) => <Link href="/app/support" className="underline">{c}</Link> })}</span></Notice>}
+
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader><CardTitle>{t("authorities")}</CardTitle>{st.data && <span className="text-xs text-fg-subtle">{t("readOnChain", { time: timeAgo(st.data.readAt, locale) })}</span>}</CardHeader>
@@ -143,7 +145,7 @@ export function TokenManager({ id }: { id: string }) {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle>{t("metadata")}</CardTitle>{s?.isMutable && s.updateAuthority === me && (token.program !== "TOKEN_2022" || s.hasUpdateAuthority) && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>{tc("edit")}</Button>}</CardHeader>
+            <CardHeader><CardTitle>{t("metadata")}</CardTitle>{!token.metadata?.removedAt && s?.isMutable && s.updateAuthority === me && (token.program !== "TOKEN_2022" || s.hasUpdateAuthority) && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>{tc("edit")}</Button>}</CardHeader>
             <CardContent className="space-y-2 text-sm">
               <p className="text-fg-muted">{token.metadata?.description || "—"}</p>
               {(["website", "twitter", "telegram", "discord"] as const).map((k) => token.metadata?.[k] && <a key={k} href={token.metadata[k]!} target="_blank" rel="noreferrer nofollow" className="block truncate text-accent hover:underline">{token.metadata[k]}</a>)}

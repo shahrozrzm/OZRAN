@@ -54,20 +54,23 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
  * Installs a throwaway Wallet Standard wallet named "Phantom" in the page, the way Phantom's in-app browser
  * injects itself, so the real connect → sign-in flow can be tested. Signing happens in the test process with a
  * fresh keypair; no funds and no real wallet are involved. `connectDelayMs` mimics the approval sheet.
+ * `signsTransactions`: it also signs transactions with one signature; only for a test whose network is a stand-in.
  */
-export async function installFakePhantom(context: BrowserContext, opts: { name?: string; connectDelayMs?: number; signDelayMs?: number; signMessageFails?: boolean } = {}) {
+export async function installFakePhantom(context: BrowserContext, opts: { name?: string; connectDelayMs?: number; signDelayMs?: number; signMessageFails?: boolean; signsTransactions?: boolean } = {}) {
   const kp = nacl.sign.keyPair();
   const address = bs58.encode(kp.publicKey);
   await context.exposeBinding("__fakeWalletSign", (_src, bytes: number[]) => Array.from(nacl.sign.detached(Uint8Array.from(bytes), kp.secretKey)));
-  await context.addInitScript(({ name, address, pk, connectDelayMs, signDelayMs, signMessageFails }) => {
+  await context.addInitScript(({ name, address, pk, connectDelayMs, signDelayMs, signMessageFails, signsTransactions }) => {
     const publicKey = Uint8Array.from(pk);
     const listeners: Record<string, ((p: unknown) => void)[]> = {};
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const account = { address, publicKey, chains: ["solana:mainnet", "solana:devnet"], features: ["solana:signMessage", "solana:signTransaction", ...(signMessageFails ? ["solana:signIn"] : [])], label: "Fake" };
+    // The wallet adapter takes the chain from the address of the RPC: a test server on localhost is "localnet" to it.
+    const chains = ["solana:mainnet", "solana:devnet", ...(signsTransactions ? ["solana:localnet"] : [])];
+    const account = { address, publicKey, chains, features: ["solana:signMessage", "solana:signTransaction", ...(signMessageFails ? ["solana:signIn"] : [])], label: "Fake" };
     let accounts: (typeof account)[] = [];
     const icon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxIDEiLz4=";
     const wallet = {
-      version: "1.0.0", name, icon, chains: ["solana:mainnet", "solana:devnet"],
+      version: "1.0.0", name, icon, chains,
       get accounts() { return accounts; },
       features: {
         "standard:connect": { version: "1.0.0", connect: async () => { await sleep(connectDelayMs); accounts = [account]; (listeners.change ?? []).forEach((l) => l({ accounts })); return { accounts }; } },
@@ -95,13 +98,24 @@ export async function installFakePhantom(context: BrowserContext, opts: { name?:
           }
           return out;
         } } } : {}),
-        "solana:signTransaction": { version: "1.0.0", supportedTransactionVersions: ["legacy", 0], signTransaction: async () => { throw new Error("not supported in tests"); } },
+        "solana:signTransaction": { version: "1.0.0", supportedTransactionVersions: ["legacy", 0], signTransaction: async (...inputs: { transaction: Uint8Array }[]) => {
+          if (!signsTransactions) throw new Error("not supported in tests");
+          const out = [];
+          for (const i of inputs) {
+            // One signature: its count (1 byte), 64 bytes, then the message that is signed.
+            const sig = await (window as unknown as { __fakeWalletSign: (b: number[]) => Promise<number[]> }).__fakeWalletSign(Array.from(i.transaction.slice(65)));
+            const signedTransaction = Uint8Array.from(i.transaction);
+            signedTransaction.set(sig, 1);
+            out.push({ signedTransaction });
+          }
+          return out;
+        } },
       },
     };
     const register = ({ register }: { register: (w: unknown) => void }) => register(wallet);
     window.addEventListener("wallet-standard:app-ready", (e) => register((e as CustomEvent).detail));
     try { window.dispatchEvent(new CustomEvent("wallet-standard:register-wallet", { detail: register })); } catch { /* ignore */ }
-  }, { name: opts.name ?? "Phantom", address, pk: Array.from(kp.publicKey), connectDelayMs: opts.connectDelayMs ?? 400, signDelayMs: opts.signDelayMs ?? 200, signMessageFails: !!opts.signMessageFails });
+  }, { name: opts.name ?? "Phantom", address, pk: Array.from(kp.publicKey), connectDelayMs: opts.connectDelayMs ?? 400, signDelayMs: opts.signDelayMs ?? 200, signMessageFails: !!opts.signMessageFails, signsTransactions: !!opts.signsTransactions });
   return { address };
 }
 

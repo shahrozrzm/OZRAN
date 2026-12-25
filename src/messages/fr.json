@@ -86,7 +86,11 @@
     },
     "txFailed": "La transaction a échoué on-chain. Seuls les frais de réseau ont été débités.",
     "txExpired": "La transaction a expiré avant d’être confirmée. Rien n’a changé.",
-    "txUnconfirmed": "Envoyée, mais pas encore confirmée. Elle peut encore aboutir ou expirer : vérifiez dans l’explorateur avant de réessayer."
+    "txUnconfirmed": "Envoyée, mais pas encore confirmée. Elle peut encore aboutir ou expirer : vérifiez dans l’explorateur avant de réessayer.",
+    "serviceClosed": {
+      "title": "Pas encore ouvert sur Mainnet",
+      "text": "OZRAN ouvre ses services Mainnet un par un, chacun après ses propres tests. Celui-ci est encore fermé. Les ordres existants peuvent toujours être annulés et les coffres existants restent utilisables."
+    }
   },
   "nav": {
     "overview": "Vue d’ensemble",
@@ -444,6 +448,30 @@
     "secondFactorRemoved": {
       "title": "Second facteur supprimé",
       "body": "Un Super Admin a retiré l’application d’authentification de votre compte. Si vous ne l’avez pas demandé, prévenez l’équipe tout de suite, puis configurez-la à nouveau."
+    },
+    "feeRefund": {
+      "title": "Des frais ont été remboursés",
+      "body": "{amount} SOL pour le reçu {receipt} ont été envoyés au portefeuille qui a payé."
+    },
+    "contentRemoved": {
+      "title": "Contenu retiré",
+      "body": "OZRAN a retiré la description, les liens et les images de {name}. Si vous pensez que c’est une erreur, écrivez à l’Assistance. Motif : {reason}"
+    },
+    "contentRestored": {
+      "title": "Contenu rétabli",
+      "body": "OZRAN a rétabli ce qui avait été retiré de {name}."
+    },
+    "projectReinstated": {
+      "title": "Projet rétabli",
+      "body": "{name} est de nouveau en cours d’examen et sera affiché une fois approuvé."
+    },
+    "reportRemoved": {
+      "title": "Votre signalement",
+      "body": "Nous avons vérifié votre signalement sur {name} et retiré le contenu. Merci."
+    },
+    "reportRejected": {
+      "title": "Votre signalement",
+      "body": "Nous avons vérifié votre signalement sur {name} et n’avons trouvé aucune infraction aux règles."
     }
   },
   "search": {
@@ -1199,7 +1227,7 @@
       "recovery": "Récupération du compte",
       "recoveryBody": "Liez un compte Google ou un second portefeuille pour pouvoir encore vous connecter si vous perdez l’accès à une méthode.",
       "danger": "Supprimer le compte",
-      "dangerBody": "Supprime votre profil, vos sessions, liens de portefeuilles, listes de suivi et notifications. Les données publiques on-chain ne peuvent pas être supprimées.",
+      "dangerBody": "Supprime votre profil, vos méthodes de connexion, liens de portefeuilles, paramètres, listes de suivi, alertes, notifications, tickets de support et projets non publiés, et arrête le copy trading. Les tokens, coffres et transactions sur la blockchain restent à vous et ne peuvent pas être supprimés. Les reçus de frais sont conservés sans lien avec votre compte.",
       "deleteAccount": "Supprimer mon compte",
       "deleteConfirm": "Tapez DELETE pour supprimer définitivement votre compte."
     },
@@ -1699,16 +1727,18 @@
     "realFunds": "Fonds réels",
     "testOnly": "Réseau de test",
     "switchHint": "Changez de réseau avec le sélecteur de la barre supérieure.",
-    "mainnetDisabled": "Mainnet est désactivé sur ce déploiement.",
+    "mainnetDisabled": "La création de jetons sur Mainnet n’est pas encore ouverte.",
     "mainnetAck": "Je comprends que cela crée un vrai jeton sur Solana Mainnet, coûte de vrais SOL, et que l’existence d’un jeton ne dit rien de sa valeur ni de sa légitimité.",
     "cost": {
       "title": "Coût estimé",
-      "rent": "Loyer des comptes (remboursable uniquement si les comptes sont fermés)",
-      "network": "Frais de réseau",
+      "rent": "Dépôt pour les comptes du jeton (loyer, gardé par le réseau)",
+      "network": "Frais de réseau (deux signatures)",
       "platform": "Frais de la plateforme OZRAN",
       "none": "Aucun",
-      "metaplex": "Metaplex peut prélever ses propres frais de protocole pour la création des métadonnées ; votre portefeuille affiche le total final.",
-      "note": "Estimations. Votre portefeuille affiche le montant exact avant votre accord."
+      "metaplex": "Frais Metaplex pour stocker les informations du jeton",
+      "note": "Votre portefeuille affiche le montant exact avant votre accord et peut ajouter ses propres frais de priorité.",
+      "total": "Total",
+      "testSol": "Les SOL de Devnet sont de l’argent de test gratuit, sans aucune valeur."
     },
     "revoked": "Révoquée",
     "kept": "Conservée",
@@ -1760,7 +1790,7 @@
     "another": "En créer un autre",
     "descriptionLabel": "Description",
     "fee": {
-      "consent": "J’accepte de payer les frais de service OZRAN de {amount} SOL pour la création de ce jeton. C’est un transfert distinct dans la même transaction : si elle échoue, rien n’est débité. Une fois le jeton créé, les frais ne sont pas remboursables.",
+      "consent": "J’accepte de payer les frais de service OZRAN de {amount} SOL pour la création de ce jeton. C’est un transfert distinct dans la même transaction : si elle échoue, ces frais ne sont pas débités ; seuls les frais de réseau peuvent l’être. Une fois le jeton créé, les frais ne sont pas remboursables.",
       "terms": "Conditions, section 7",
       "changed": "Les frais de la plateforme ont changé pendant votre vérification. Vérifiez le nouveau montant et acceptez à nouveau. Rien n’a été signé ni envoyé.",
       "receipt": "Voir le reçu"
@@ -1886,7 +1916,9 @@
         "body": "Testez prix et liquidité avec des chiffres avant de décider."
       }
     },
-    "noHistory": "Rien d’enregistré pour ce jeton pour l’instant."
+    "noHistory": "Rien d’enregistré pour ce jeton pour l’instant.",
+    "removedTitle": "OZRAN a retiré la description, les liens et les images de ce jeton",
+    "removedBody": "Le jeton lui-même n’a pas changé. Le motif figure dans vos notifications. Si vous pensez que c’est une erreur, <a>écrivez à l’Assistance</a>."
   },
   "trade": {
     "swapTitle": "Échange",
@@ -2053,7 +2085,8 @@
       "details": "Détails",
       "scan": "Analyser",
       "devnetNote": "Ce marché affiche de vraies données Mainnet, à titre de référence. Le formulaire d’ordre voisin utilise des jetons de test sur Devnet, sans valeur."
-    }
+    },
+    "feeTerms": "En confirmant, vous acceptez les <link>conditions relatives aux frais</link>."
   },
   "portfolio": {
     "title": "Portefeuille global",
@@ -2612,7 +2645,8 @@
       "signals": "Signaux d’abus",
       "security": "Connexion admin",
       "config": "Configuration",
-      "launches": "Tokens et lancements"
+      "launches": "Tokens et lancements",
+      "reported": "Contenus signalés"
     },
     "exportCsv": "Exporter en CSV",
     "pageOf": "Page {page} sur {pages}",
@@ -2644,7 +2678,8 @@
       "todoItems": {
         "projects": "Projets à examiner",
         "tickets": "Tickets d’assistance ouverts",
-        "alerts": "Alertes système ouvertes"
+        "alerts": "Alertes système ouvertes",
+        "reported": "Contenus signalés"
       }
     },
     "userStatus": {
@@ -2680,7 +2715,13 @@
       "newDevice": "nouvel appareil",
       "secondFactorOn": "Cet administrateur se connecte avec une application d’authentification.",
       "removeSecondFactor": "La retirer (téléphone perdu)",
-      "confirmSecondFactor": "Avez-vous confirmé en personne ou de vive voix que c’est bien cette personne ? Sans second facteur, le compte est plus facile à détourner."
+      "confirmSecondFactor": "Avez-vous confirmé en personne ou de vive voix que c’est bien cette personne ? Sans second facteur, le compte est plus facile à détourner.",
+      "payments": "Frais de plateforme payés",
+      "noPayments": "Aucun pour l’instant",
+      "paid": {
+        "mainnet": "{amount} (paiements : {n})",
+        "devnet": "{amount} sur le réseau de test (paiements : {n})"
+      }
     },
     "roles": {
       "create": "Créer un rôle",
@@ -2723,7 +2764,8 @@
         "trading_bps": "Frais de trading (échange)",
         "launchpad_listing": "Publication sur le Launchpad",
         "launchpad_raise_bps": "Frais de levée du Launchpad",
-        "treasury_service_bps": "Frais de service de trésorerie"
+        "treasury_service_bps": "Frais de service de trésorerie",
+        "curve_trade_bps": "Frais de transaction des courbes de lancement"
       },
       "implemented": "Actif dans le produit",
       "notImplemented": "Non mis en œuvre",
@@ -2742,7 +2784,7 @@
       "dialogDesc": "Une ligne propre à un réseau remplace la ligne « tous les réseaux ».",
       "percent": "Frais (%)",
       "sol": "Frais (SOL)",
-      "maxPct": "Maximum 5 %",
+      "maxPct": "Maximum 1 %",
       "maxSol": "Maximum 10 SOL",
       "treasuryHint": "Laissez vide pour utiliser la valeur d’environnement PLATFORM_FEE_TREASURY.",
       "enabled": "Activé",
@@ -2786,7 +2828,7 @@
         "transactions": "Toutes les transactions enregistrées après vérification on-chain.",
         "trades": "Échanges des utilisateurs enregistrés via OZRAN. C’est du volume, pas du revenu.",
         "projects": "Projets créés.",
-        "fees": "Frais de plateforme vérifiés on-chain comme versés à la trésorerie."
+        "fees": "Tous les frais de plateforme payés sur ce réseau, au jour du paiement et avant remboursement."
       }
     },
     "audit": {
@@ -2808,7 +2850,7 @@
       "noteMainnet": "Uniquement les frais de plateforme que la blockchain montre arriver dans la trésorerie d’OZRAN, dans la même transaction que le service rendu. Les fonds des utilisateurs (échanges, contributions, coffres) ne sont jamais comptés.",
       "noteDevnet": "Les SOL Devnet n’ont aucune valeur. Ces lignes servent seulement à tester le parcours et ne sont pas des revenus.",
       "total": "Total reçu",
-      "receipts": "{n} reçus",
+      "receipts": "Reçus : {n}",
       "currentFee": "Frais actuels de création de jeton",
       "perToken": "par jeton, affichés avant la signature",
       "notCharged": "Non prélevés",
@@ -2824,9 +2866,6 @@
       "amount": "Montant",
       "ledger": "Registre",
       "empty": "Aucun frais reçu.",
-      "date": "Date",
-      "service": "Service",
-      "payer": "Payeur",
       "tx": "Transaction",
       "period": "Période",
       "periods": {
@@ -2835,7 +2874,13 @@
         "quarter": "Trimestre",
         "year": "Année",
         "all": "Depuis le début"
-      }
+      },
+      "search": "Numéro de reçu, portefeuille ou transaction",
+      "searchHint": "Saisissez le numéro de reçu complet (par exemple OZR-000012), l’adresse du portefeuille ou la signature de la transaction.",
+      "notFound": "Aucun paiement trouvé. Pour un portefeuille, regardez aussi sur l’autre réseau.",
+      "usdTotal": "valeur au paiement : {usd}",
+      "usdMissing": "{n} sans prix connu",
+      "refunded": "{amount} remboursés"
     },
     "errors": {
       "open": "Ouvrir",
@@ -2932,7 +2977,7 @@
       "expensesSol": "Dépenses (SOL)",
       "netSol": "Résultat net (SOL)",
       "entries": "{n} entrées",
-      "netNote": "Revenus des frais en SOL moins les dépenses payées en SOL. Les dépenses en USD ne sont pas converties.",
+      "netNote": "Frais en SOL moins les remboursements et les dépenses payées en SOL. Les dépenses en USD ne sont pas converties.",
       "netDevnet": "Les frais Devnet sont des SOL de test : aucun résultat net n’est affiché.",
       "bySource": "Revenus par source",
       "bySourceDesc": "Frais reçus on-chain sur la période, par service.",
@@ -2943,7 +2988,8 @@
       "share": "Part",
       "sources": {
         "token_creation": "Frais de création de jeton",
-        "trading_bps": "Frais de service d’échange"
+        "trading_bps": "Frais de service d’échange",
+        "curve_trade_bps": "Frais de trading sur la courbe de lancement"
       },
       "expenses": "Dépenses",
       "expensesDesc": "Saisies par les administrateurs. Les lignes ne sont jamais supprimées : une erreur est annulée avec un motif. Chaque changement figure dans le journal d’audit.",
@@ -3102,6 +3148,18 @@
         "coingecko": "Clé CoinGecko",
         "jupiter": "Clé Jupiter",
         "birdeye": "Clé Birdeye"
+      },
+      "mainnetServices": "Services sur Mainnet",
+      "mainnetServicesNote": "Ouverts un par un : indiquez leurs noms dans la variable de dépôt MAINNET_SERVICES, puis déployez. Sans elle, tous sont fermés, même si Mainnet est activé.",
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "mainnetService": {
+        "token-creation": "Création de jetons",
+        "swaps": "Échanges et pools",
+        "limit-orders": "Ordres à cours limité",
+        "recurring-buys": "Achats récurrents",
+        "vaults": "Nouveaux coffres",
+        "copy-following": "Copy trading"
       }
     },
     "signals": {
@@ -3167,6 +3225,37 @@
       "retryHint": "Le compteur revient à zéro et la prochaine exécution planifiée réessaie. Corrigez d’abord la cause de la dernière erreur.",
       "reason": "Motif, conservé dans le journal d’audit (au moins 10 caractères)",
       "done": "Modification enregistrée"
+    },
+    "reported": {
+      "note": "Le retrait supprime ce qu’OZRAN affiche et héberge : textes, liens, images et place dans les listes. Le jeton, son nom et son symbole restent sur la blockchain. Les portefeuilles et d’autres sites peuvent garder leur propre copie d’une image pendant un certain temps.",
+      "status": {
+        "open": "À vérifier",
+        "removed": "Retirés",
+        "rejected": "Sans infraction"
+      },
+      "type": {
+        "project": "Projet",
+        "curve": "Lancement",
+        "token": "Jeton"
+      },
+      "by": "Signalé par {name}, {time}",
+      "visitor": "un visiteur",
+      "gone": "N’existe plus.",
+      "off": "Non affiché actuellement",
+      "decision": "Décision : {text}",
+      "undoUntil": "Peut être rétabli jusqu’au {date}",
+      "remove": "Retirer le contenu",
+      "reject": "Pas d’infraction",
+      "restore": "Rétablir",
+      "hint": {
+        "project": "Le projet quitte le site : seuls son propriétaire et l’équipe peuvent encore l’ouvrir. Ses images sont mises hors ligne. Le propriétaire voit votre motif.",
+        "token": "La description, les liens et les images sont mis hors ligne, et un lancement de ce jeton quitte les listes. Le propriétaire voit votre motif.",
+        "curve": "Le lancement quitte les listes, et les textes et images de son jeton sont mis hors ligne. Les détenteurs du jeton peuvent toujours vendre. Le propriétaire voit votre motif.",
+        "reject": "Rien ne change sur le site. Tous les signalements ouverts à ce sujet sont clos.",
+        "restore": "Les textes, liens et images reviennent. Un projet repasse par l’examen avant d’être affiché."
+      },
+      "reason": "Motif, conservé dans le journal d’audit (au moins 10 caractères)",
+      "done": "Enregistré"
     }
   },
   "analytics": {
@@ -3241,13 +3330,16 @@
       "x": "Suivez @THEOZRAN sur X",
       "telegram": "Rejoignez la communauté Telegram",
       "support": "Assistance",
-      "supportBody": "Pour un problème de compte, écrivez dans la communauté Telegram ou à l’adresse e-mail d’assistance ci-dessous. Ne partagez jamais votre phrase secrète ni votre clé privée : personne chez OZRAN ne les demandera.",
+      "supportBody": "Ouvrez un ticket sur la page Assistance. La réponse arrive dans votre compte OZRAN. Pour une question sur un paiement, choisissez son reçu dans le formulaire. Si vous ne pouvez pas vous connecter, écrivez dans la communauté Telegram. Ne partagez jamais votre phrase secrète ni votre clé privée : personne chez OZRAN ne les demandera.",
       "email": "E-mail",
-      "noEmail": "Aucune adresse e-mail d’assistance n’a encore été publiée. Utilisez les canaux communautaires ci-dessus.",
       "security": "Signalement de failles",
-      "securityBody": "Vous avez trouvé une vulnérabilité ? Signalez-la en privé à l’adresse de sécurité. Merci de ne pas tester sur les comptes ou les fonds d’autres utilisateurs.",
+      "securityBody": "Vous avez trouvé une vulnérabilité ? Signalez-la en privé : ouvrez un ticket d’assistance avec la catégorie Sécurité. Merci de ne pas tester sur les comptes ou les fonds d’autres utilisateurs.",
       "scam": "Attention aux arnaques",
-      "scamBody": "OZRAN ne vous écrira jamais en premier, ne proposera pas d’airdrop en message privé et ne vous demandera pas de « valider » ou « synchroniser » votre portefeuille. Considérez tout message de ce type comme une arnaque."
+      "scamBody": "OZRAN ne vous écrira jamais en premier, ne proposera pas d’airdrop en message privé et ne vous demandera pas de « valider » ou « synchroniser » votre portefeuille. Considérez tout message de ce type comme une arnaque.",
+      "openTicket": "Ouvrir un ticket d’assistance",
+      "operator": "Exploitant de ce site",
+      "report": "Signaler un contenu",
+      "reportBody": "Pour signaler un projet, un lancement ou un jeton, utilisez le bouton Signaler sur sa page. Aucun compte n’est nécessaire. S’il utilise votre nom ou votre œuvre sans autorisation, dites ce qui est à vous et où nous pouvons le vérifier."
     },
     "fees": {
       "title": "Frais de la plateforme",
@@ -3263,14 +3355,16 @@
         "trading_bps": "Échanges (paires SOL)",
         "launchpad_listing": "Publication sur le Launchpad",
         "launchpad_raise_bps": "Levée sur le Launchpad",
-        "treasury_service_bps": "Service de coffre (trésorerie)"
+        "treasury_service_bps": "Service de coffre (trésorerie)",
+        "curve_trade_bps": "Transactions sur une courbe de lancement"
       },
       "notes": {
         "token_creation": "Un montant fixe en SOL, ajouté comme transfert distinct à la transaction de création. Affiché avant la signature.",
         "trading_bps": "S’il est défini, un pourcentage de la partie SOL d’un échange (les SOL dépensés à l’achat, ou les SOL cotés à la vente) est ajouté comme transfert distinct vers la trésorerie et affiché avant la signature. Les échanges de jeton à jeton, ordres limites et achats récurrents n’ont pas de frais OZRAN. Les frais de Jupiter et des pools s’appliquent toujours.",
         "launchpad_listing": "Proposer un projet est gratuit.",
         "launchpad_raise_bps": "Le programme de vente ne prélève aucuns frais. OZRAN ne prend rien sur les fonds levés.",
-        "treasury_service_bps": "Les coffres multisig Squads n’ont pas de frais OZRAN. Le programme Squads peut prélever ses propres frais de création, affichés avant la signature."
+        "treasury_service_bps": "Les coffres multisig Squads n’ont pas de frais OZRAN. Le programme Squads peut prélever ses propres frais de création, affichés avant la signature.",
+        "curve_trade_bps": "S’il est défini, un pourcentage des SOL de chaque achat et vente tant qu’un jeton est vendu sur sa courbe de lancement. Il est fixé à la création du lancement, affiché avant chaque transaction et versé à la trésorerie par le programme de lancement. Le créateur du lancement peut ajouter ses propres frais, qui lui reviennent."
       },
       "rentNote": "Créer des comptes sur Solana nécessite un dépôt de loyer, remboursable ou non selon le compte. Le loyer va au compte, pas à OZRAN.",
       "lastChanged": "Dernière modification des frais le {date}.",
@@ -3280,10 +3374,18 @@
       "how": {
         "shown": "Le montant exact est affiché avant la signature, ici et dans l’outil de création.",
         "consent": "Vous acceptez le montant exact avant la construction de la transaction. Si les frais changent entre-temps, on vous le redemande.",
-        "atomic": "Les frais sont un transfert distinct et visible dans la même transaction que le service. Si la transaction échoue, rien n’est prélevé.",
+        "atomic": "Les frais sont un transfert distinct et visible dans la même transaction que le service. Si la transaction échoue, ces frais ne sont pas prélevés ; seuls les petits frais de réseau peuvent l’être.",
         "verified": "Le serveur d’OZRAN vérifie sur la blockchain que le service a été rendu et que les frais sont arrivés. Rien de ce que dit le navigateur n’est cru sur parole.",
-        "receipt": "Vous recevez un reçu numéroté pour chaque paiement, dans Création de jetons → Reçus.",
+        "receipt": "Vous recevez un reçu numéroté pour chaque paiement, dans Reçus. Vous avez payé sans être connecté ? Connectez-vous avec le même portefeuille pour le voir.",
         "noRetro": "Les changements de frais ne s’appliquent qu’aux nouvelles transactions. Ils sont enregistrés et datés sur cette page."
+      },
+      "tokenCost": {
+        "title": "Ce que coûte un nouveau jeton au total",
+        "ozran": "Les frais OZRAN du tableau ci-dessus.",
+        "metaplex": "{amount} SOL pour le programme Metaplex, qui stocke le nom, le symbole et l’adresse de l’image d’un jeton standard (SPL). Un jeton Token-2022 les stocke lui-même et n’a pas ces frais.",
+        "rent": "Le dépôt (loyer) pour les comptes du jeton, au tarif actuel du réseau environ {amount} SOL. Le réseau le garde tant que les comptes existent.",
+        "network": "Les frais de réseau, {amount} SOL pour deux signatures. Votre portefeuille peut ajouter des frais de priorité.",
+        "shown": "Tout est payé en une seule transaction. L’outil de création affiche le total avant la signature, sur Mainnet aussi en dollars."
       }
     },
     "status": {
@@ -3343,7 +3445,7 @@
           },
           "fees": {
             "h": "7. Frais",
-            "body": "OZRAN peut prélever des frais pour certains services : un montant fixe pour la création de jetons, et un pourcentage de la partie SOL des échanges faits via OZRAN (les SOL dépensés à l’achat, ou les SOL qui vous sont cotés à la vente). Les échanges de jeton à jeton, les ordres limites et les achats récurrents n’ont pas de frais OZRAN. Les montants actuels figurent sur la page Frais de la plateforme.\n\nLes frais sont affichés, et vous devez accepter le montant exact, avant la signature. Ils sont payés directement de votre portefeuille à l’adresse de trésorerie d’OZRAN publiée sur la page Frais de la plateforme, par un transfert distinct dans la même transaction que le service. Si cette transaction échoue, aucuns frais ne sont pris.\n\nLes frais rémunèrent un service logiciel. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton, et ils ne donnent aucun droit sur OZRAN. Une fois le service rendu, les frais ne sont pas remboursables, sauf si la loi l’exige.\n\nOZRAN émet un reçu numéroté pour chaque paiement et en garde la trace. Les changements de frais ne s’appliquent qu’aux transactions commencées après le changement et sont affichés, datés, sur la page Frais de la plateforme.\n\nLes frais de réseau Solana, les frais de priorité et les dépôts de loyer sont distincts. Ils vont au réseau ou aux comptes créés, pas à OZRAN.\n\nVous êtes responsable des impôts qui vous concernent."
+            "body": "OZRAN peut prélever des frais pour certains services : un montant fixe pour la création de jetons, un pourcentage de la partie SOL des échanges faits via OZRAN (les SOL dépensés à l’achat, ou les SOL qui vous sont cotés à la vente), et un pourcentage des SOL des transactions sur les courbes de lancement créées sur OZRAN. Les échanges de jeton à jeton, les ordres limites et les achats récurrents n’ont pas de frais OZRAN. Les montants actuels figurent sur la page Frais de la plateforme.\n\nLes frais sont affichés, et vous devez accepter le montant exact, avant la signature. Ils sont payés directement de votre portefeuille à l’adresse de trésorerie d’OZRAN publiée sur la page Frais de la plateforme, par un transfert distinct dans la même transaction que le service. Si cette transaction échoue, aucuns frais OZRAN ne sont pris.\n\nLes frais rémunèrent un service logiciel. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton, et ils ne donnent aucun droit sur OZRAN. Une fois le service rendu, les frais ne sont pas remboursables, sauf si la loi l’exige. Pour toute question sur un paiement ou un remboursement, ouvrez un ticket sur la page Assistance et choisissez le reçu. Un remboursement est envoyé au portefeuille qui a payé et s’affiche sur le reçu.\n\nOZRAN émet un reçu numéroté pour chaque paiement et en garde la trace. Les changements de frais ne s’appliquent qu’aux transactions commencées après le changement et sont affichés, datés, sur la page Frais de la plateforme.\n\nLes frais de réseau Solana, les frais de priorité, les dépôts de loyer et les frais des autres programmes de la transaction (par exemple Metaplex, Jupiter ou un pool) sont distincts et ne vont pas à OZRAN. Les frais de réseau peuvent être dus même si la transaction échoue.\n\nVous êtes responsable des impôts qui vous concernent."
           },
           "disclaimer": {
             "h": "8. Avertissements",
@@ -3369,7 +3471,7 @@
           },
           "collect": {
             "h": "Ce que nous collectons",
-            "body": "Les données de compte que vous fournissez (nom affiché, avatar, e-mail du compte Google si vous vous connectez avec Google), les adresses publiques de portefeuille que vous liez en signant un message, vos paramètres, et la trace des transactions effectuées via OZRAN après leur vérification on-chain.\n\nPour la sécurité, nous conservons les événements de connexion, les métadonnées de session (adresse IP, agent utilisateur) et un journal d’audit des actions sensibles.\n\nRapports d’erreurs techniques : quand quelque chose tombe en panne, nous enregistrons le message d’erreur, le chemin de la page et une trace d’exécution pour pouvoir le corriger. Adresses de portefeuille, signatures, e-mails, clés et paramètres d’URL sont d’abord retirés, et aucune adresse IP n’est stockée avec le rapport."
+            "body": "Les données de compte que vous fournissez (nom affiché, avatar, e-mail du compte Google si vous vous connectez avec Google), les adresses publiques de portefeuille que vous liez en signant un message, vos paramètres, les messages, signalements, images et informations de projet que vous nous envoyez, et la trace des transactions effectuées via OZRAN après leur vérification on-chain.\n\nPour la sécurité, nous conservons les événements de connexion, les métadonnées de session (adresse IP, agent utilisateur) et un journal d’audit des actions sensibles.\n\nRapports d’erreurs techniques : quand quelque chose tombe en panne, nous enregistrons le message d’erreur, le chemin de la page et une trace d’exécution pour pouvoir le corriger. Adresses de portefeuille, signatures, e-mails, clés et paramètres d’URL sont d’abord retirés, et aucune adresse IP n’est stockée avec le rapport."
           },
           "use": {
             "h": "Comment nous les utilisons",
@@ -3385,7 +3487,7 @@
           },
           "retention": {
             "h": "Conservation et suppression",
-            "body": "Vous pouvez dissocier des portefeuilles et révoquer des sessions à tout moment dans les Paramètres. Supprimer votre compte supprime votre profil et vos paramètres ; les données de sécurité et d’audit sont conservées pour une durée limitée lorsque c’est requis. Quand vous payez des frais de plateforme, nous gardons le reçu (portefeuille payeur, montant, transaction et date) pour la comptabilité et les obligations légales, même si vous supprimez votre compte. Le paiement lui-même est public sur Solana."
+            "body": "Vous pouvez dissocier des portefeuilles et révoquer des sessions à tout moment dans les Paramètres.\n\nSupprimer votre compte efface votre profil, vos méthodes de connexion, liens de portefeuilles, paramètres, listes de suivi, alertes, notifications, historique de trading, réglages de copie, clés API, invitations, tickets de support, projets non publiés et les coffres que vous êtes seul à utiliser ici. Les tokens que vous avez créés, les projets publiés, les ventes, les votes aux sondages et les coffres partagés avec d’autres restent, sans lien avec votre profil, car d’autres personnes en dépendent.\n\nLes données de connexion sont supprimées après 90 jours. Les adresses IP de notre journal de sécurité sont effacées après 90 jours ; le journal lui-même, qui indique ce qui a été fait et quand, est conservé. Les sauvegardes quotidiennes chiffrées sont supprimées après 30 jours.\n\nLorsque nous retirons un contenu parce qu’il enfreint les règles, nous le gardons 30 jours pour pouvoir corriger une erreur, puis nous le supprimons. Un signalement est conservé avec notre décision ; il ne pointe plus vers vous une fois votre compte supprimé.\n\nQuand vous payez des frais de plateforme, nous gardons le reçu (portefeuille payeur, montant, transaction et date) pour la comptabilité et les obligations légales, même si vous supprimez votre compte. Le paiement lui-même est public sur Solana."
           },
           "device": {
             "h": "Stockage sur l’appareil",
@@ -3531,11 +3633,11 @@
           },
           "enforcement": {
             "h": "Application",
-            "body": "Nous pouvons retirer du contenu, suspendre des projets, restreindre ou fermer des comptes et signaler les activités illégales aux autorités. Les actions sont inscrites au journal d’audit. OZRAN ne peut ni geler ni saisir des actifs on-chain."
+            "body": "Nous pouvons retirer du contenu, suspendre des projets, restreindre ou fermer des comptes et signaler les activités illégales aux autorités. Lorsque nous retirons un contenu, son propriétaire reçoit une notification avec le motif et peut demander à l’Assistance un nouvel examen. Les actions sont inscrites au journal d’audit. OZRAN ne peut ni geler ni saisir des actifs on-chain."
           },
           "report": {
             "h": "Signalement",
-            "body": "Utilisez le bouton de signalement d’un projet ou la page Contact pour signaler une violation. Joignez si possible des liens ou des signatures de transaction."
+            "body": "Pour signaler une violation, utilisez le bouton Signaler sur la page d’un projet, d’un lancement ou d’un jeton ; aucun compte n’est nécessaire. Pour tout le reste, utilisez la page Contact. Joignez si possible des liens ou des signatures de transaction. Si votre nom ou votre œuvre est utilisé sans autorisation, dites ce qui est à vous et où nous pouvons le vérifier."
           }
         }
       },
@@ -4307,13 +4409,17 @@
         "network": "Réseau",
         "mintAccount": "Compte du jeton",
         "asset": "Actif",
-        "alert": "Alerte"
+        "alert": "Alerte",
+        "ticket": "Ticket d’assistance",
+        "refund": "Remboursement",
+        "report": "Signalement"
       },
       "secretDetected": "Ce message semble contenir une phrase secrète ou une clé privée : il n’a été ni envoyé ni stocké. L’équipe OZRAN ne vous les demandera jamais. Si vous les avez partagées quelque part, déplacez tout de suite vos fonds vers un nouveau portefeuille.",
       "paused": "Suspendu temporairement par les opérateurs d’OZRAN. Les retraits et remboursements ne sont pas concernés.",
       "signInAgain": "Par sécurité, les modifications administratives exigent une connexion de moins de 12 heures. Déconnectez-vous, reconnectez-vous et réessayez.",
       "secondFactor": "Saisissez le code de votre application d’authentification pour utiliser l’administration. Rechargez la page pour voir le formulaire.",
-      "wrongCode": "Ce code est faux ou déjà utilisé. Attendez le suivant et réessayez."
+      "wrongCode": "Ce code est faux ou déjà utilisé. Attendez le suivant et réessayez.",
+      "serviceClosed": "Ce service n’est pas encore ouvert sur Mainnet."
     }
   },
   "ozrn": {
@@ -4506,10 +4612,31 @@
     "recipient": "Payé à (trésorerie OZRAN)",
     "tx": "Transaction",
     "verified": "Le serveur d’OZRAN a confirmé ce paiement sur la blockchain Solana avant d’émettre ce reçu.",
-    "nature": "Ces frais rémunèrent un service logiciel (construire et vérifier votre transaction de création de jeton). Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton.",
-    "refund": "Les frais ne sont pas remboursables une fois le service rendu. Si une transaction échoue, aucuns frais ne sont pris, car les frais et le service sont dans la même transaction.",
+    "nature": "Ces frais rémunèrent un service logiciel d’OZRAN. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton.",
+    "refund": "Les frais ne sont pas remboursables une fois le service rendu, sauf si la loi l’exige. Si une transaction échoue, aucuns frais ne sont pris, car les frais et le service sont dans la même transaction. En cas de problème avec ce paiement, ouvrez un ticket d’assistance et choisissez ce reçu. Un remboursement est envoyé au portefeuille qui a payé et s’affiche ici.",
     "noIssuer": "Ce reçu constate un paiement on-chain. Ce n’est pas une facture fiscale ; les mentions légales de l’opérateur seront ajoutées lorsqu’elles seront publiées.",
-    "issuedBy": "Généré par OZRAN le {date}"
+    "issuedBy": "Généré par OZRAN le {date}",
+    "value": "Valeur au paiement",
+    "valueAt": "≈ {usd} (1 SOL = {price})",
+    "terms": "Conditions en vigueur",
+    "termsVersion": "Conditions d’utilisation, version {version}",
+    "ask": "Poser une question sur ce paiement",
+    "paidBack": "Remboursé",
+    "staff": {
+      "open": "Enregistrer un remboursement",
+      "title": "Remboursement pour {receipt}",
+      "intro": "OZRAN ne détient aucune clé : vous envoyez les SOL vous-même. Cette entrée garde les comptes justes.",
+      "step1": "Dans votre propre portefeuille, envoyez jusqu’à {amount} SOL depuis le portefeuille de frais d’OZRAN vers le portefeuille qui a payé :",
+      "step2": "Attendez environ une minute qu’elle soit définitive, puis saisissez la transaction. OZRAN lit le montant sur le réseau et prévient le client.",
+      "signature": "Signature de la transaction",
+      "reason": "Motif (visible par le client)",
+      "save": "Enregistrer",
+      "saved": "Remboursement de {amount} SOL enregistré",
+      "done": "Déjà remboursé",
+      "remove": "Supprimer cette entrée",
+      "confirmRemove": "Supprimer cette entrée ? Le journal d’audit la conserve. Les SOL restent chez le client.",
+      "removed": "Entrée supprimée"
+    }
   },
   "transparency": {
     "eyebrow": "Comptes ouverts",
@@ -4530,7 +4657,7 @@
     "recentNote": "Chaque création renvoie à la transaction correspondante. Figurer ici n’est pas une recommandation.",
     "recentEmpty": "Aucun jeton créé",
     "feesTitle": "Frais de la plateforme",
-    "feesNote": "Le seul revenu d’OZRAN aujourd’hui est constitué des frais de création de jeton. Chaque paiement est un reçu vérifié on-chain. Les fonds des utilisateurs ne passent jamais par OZRAN.",
+    "feesNote": "Les revenus d’OZRAN sont les frais indiqués dans Frais de la plateforme. Chaque paiement est un reçu vérifié on-chain. Les fonds des utilisateurs ne passent jamais par OZRAN.",
     "last30": "30 derniers jours",
     "treasury": "Bénéficiaire des frais",
     "noTreasury": "Non configurés : aucuns frais prélevés",
@@ -4564,7 +4691,8 @@
         "liquidity": "Financerait les pools du jeton OZRAN après son lancement.",
         "development": "Paierait le développement et le fonctionnement de la plateforme."
       }
-    }
+    },
+    "feesRefunded": "Remboursé aux clients : {amount}."
   },
   "trustScore": {
     "title": "Trust Score OZRAN",
@@ -5073,7 +5201,10 @@
       "fees": "Frais et reçus",
       "security": "Sécurité",
       "other": "Autre"
-    }
+    },
+    "payment": "Paiement (facultatif)",
+    "noPayment": "Ne concerne pas un paiement",
+    "seeReceipt": "Voir le reçu"
   },
   "unlocks": {
     "eyebrow": "Launchpad",
@@ -5942,7 +6073,8 @@
       "viewCurve": "Ouvrir la page de la courbe",
       "lockRetained": "Verrouiller les {amount} jetons que vous avez gardés",
       "createAnother": "En créer un autre"
-    }
+    },
+    "hiddenNote": "OZRAN n’affiche pas ce lancement dans ses listes. Il est toujours sur la blockchain : les détenteurs du jeton peuvent le vendre."
   },
   "creatorStudio": {
     "title": "Creator Studio",
@@ -5959,7 +6091,8 @@
       "feesDevnet": "Frais du créateur (Devnet)",
       "feesMainnet": "Frais du créateur (Mainnet)",
       "locks": "Verrouillages",
-      "platformPaid": "Frais de plateforme payés"
+      "platformPaid": "Frais de plateforme payés (Mainnet)",
+      "platformPaidTest": "plus {amount} SOL de test (Devnet)"
     },
     "feesNote": "Les frais du créateur sont la somme des échanges indexés de vos courbes. Le programme les verse à votre portefeuille au moment de l’échange ; OZRAN ne les détient jamais.",
     "emptyTitle": "Rien de lancé pour l’instant",
@@ -6077,7 +6210,7 @@
     "auditNone": "Pas encore audité",
     "auditNoneNote": "Aucun cabinet indépendant n’a audité les programmes d’OZRAN. Les revues et tests internes ne le remplacent pas.",
     "mainnet": "Mainnet",
-    "mainnetOn": "Activé",
+    "mainnetOn": "Activé · services ouverts : {n}",
     "mainnetOff": "Désactivé",
     "mainnetNote": "Les programmes propres à OZRAN ne fonctionnent que sur Devnet.",
     "auditLog": "Journal d’audit administratif",
@@ -6290,5 +6423,26 @@
         "body": "Canaux officiels uniquement. Vérifiez ici un lien avant de lui faire confiance."
       }
     }
+  },
+  "report": {
+    "button": "Signaler",
+    "title": "Signaler {name}",
+    "description": "Dites à l’équipe OZRAN ce qui enfreint les règles. Aucun compte n’est nécessaire.",
+    "reason": "Quel est le problème ?",
+    "choose": "Choisissez un motif",
+    "reasons": {
+      "scam": "Arnaque ou faux projet",
+      "impersonation": "Se fait passer pour quelqu’un d’autre",
+      "copyright": "Utilise un nom, un logo ou une œuvre sans autorisation",
+      "illegal": "Contenu ou activité illégale",
+      "offensive": "Offensant ou haineux",
+      "other": "Autre chose"
+    },
+    "details": "Détails (facultatif)",
+    "detailsHint": "Des liens ou des signatures de transaction aident. S’il s’agit de votre nom ou de votre œuvre, dites ce qui est à vous et où nous pouvons le vérifier. N’écrivez jamais de phrase de récupération ni de clé privée.",
+    "limits": "OZRAN peut retirer ce qu’il affiche et héberge lui-même. Personne ne peut retirer un jeton de la blockchain. <rules>Ce qui n’est pas autorisé</rules>",
+    "send": "Envoyer le signalement",
+    "sentTitle": "Merci",
+    "sent": "L’équipe OZRAN va vérifier. Si vous êtes connecté, vous recevrez une notification avec le résultat."
   }
 }

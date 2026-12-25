@@ -9,6 +9,6 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { par
   const c = await db.tokenCreation.findFirst({ where: { id, userId: user.id } });
   if (!c) throw Errors.notFound("Token creation");
   const current = c.status === "SUBMITTED" ? await finalizeCreation(c) : c;
-  const metadata = await db.tokenMetadata.findUnique({ where: { id: c.metadataId } });
+  const metadata = await db.tokenMetadata.findUnique({ where: { id: c.metadataId }, omit: { removedContent: true } });
   return ok({ creation: serialize(current), metadata });
 });

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 type Program = { key: string; id: string; network: "devnet" | "mainnet"; checked: boolean; executable: boolean | null; upgradeAuthority: string | null; lastDeploySlot: number | null };
 type Security = {
   programs: Program[]; auditChain: { checked: boolean; ok: boolean | null; rows: number | null; lastSeq: number | null; firstBreak: number | null };
-  emergency: Record<string, boolean>; mainnetEnabled: boolean; externalAudit: boolean; checkedAt: string;
+  emergency: Record<string, boolean>; mainnetEnabled: boolean; mainnetServices: string[]; externalAudit: boolean; checkedAt: string;
 };
 type Incident = { id: string; title: string; severity: "minor" | "major" | "critical"; status: string; components: string[]; startedAt: string; resolvedAt: string | null; updates: { status: string; message: string; createdAt: string }[] };
 
@@ -41,7 +41,7 @@ export function SecurityCenter() {
         {!s ? [0, 1, 2, 3].map((k) => <Skeleton key={k} className="h-28" />) : (
           <>
             <Fact icon={s.externalAudit ? ShieldCheck : ShieldOff} tone={s.externalAudit ? "positive" : "warning"} label={t("externalAudit")} value={s.externalAudit ? t("auditDone") : t("auditNone")} note={t("auditNoneNote")} testid="fact-audit" />
-            <Fact icon={CircleSlash} tone={s.mainnetEnabled ? "warning" : "neutral"} label={t("mainnet")} value={s.mainnetEnabled ? t("mainnetOn") : t("mainnetOff")} note={t("mainnetNote")} testid="fact-mainnet" />
+            <Fact icon={CircleSlash} tone={s.mainnetEnabled ? "warning" : "neutral"} label={t("mainnet")} value={s.mainnetEnabled ? t("mainnetOn", { n: s.mainnetServices.length }) : t("mainnetOff")} note={t("mainnetNote")} testid="fact-mainnet" />
             <Fact icon={s.auditChain.ok ? CheckCircle2 : AlertTriangle} tone={!s.auditChain.checked ? "neutral" : s.auditChain.ok ? "positive" : "negative"} label={t("auditLog")}
               value={!s.auditChain.checked ? t("notChecked") : s.auditChain.ok ? t("chainOk", { rows: s.auditChain.rows ?? 0 }) : t("chainBroken", { seq: s.auditChain.firstBreak ?? 0 })} note={t("auditLogNote")} testid="fact-chain" />
             <Fact icon={paused.length ? AlertTriangle : CheckCircle2} tone={paused.length ? "warning" : "positive"} label={t("emergency")} value={paused.length ? t("pausedCount", { n: paused.length }) : t("nothingPaused")} note={t("emergencyNote")} testid="fact-emergency" />

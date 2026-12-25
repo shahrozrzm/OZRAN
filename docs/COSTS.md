@@ -1,6 +1,6 @@
 # Cost notes
 
-These are estimates for planning. Provider prices change, so check each provider's current pricing page before budgeting. Figures marked *measured* were read from mainnet on 2026-12-03.
+These are estimates for planning. Provider prices change, so check each provider's current pricing page before budgeting. Figures marked *measured* were read from the network on 2026-12-25 (Mainnet and Devnet gave the same).
 
 ## 1. On-chain costs paid by users
 
@@ -9,16 +9,17 @@ Users pay these from their own wallet. None of it is OZRAN revenue, except the p
 | Action | Cost |
 |---|---|
 | Base network fee | 5,000 lamports (0.000005 SOL) per signature, plus an optional priority fee |
-| Mint account rent (82 bytes, SPL) | 0.00107 SOL (*measured*) |
-| Token account rent (165 bytes) | 0.00149 SOL (*measured*) |
-| Metaplex metadata account (SPL tokens) | about 0.0041 SOL (*measured*, 679 bytes) |
-| Token-2022 mint with embedded metadata | about 0.0029 SOL (*measured*, ~450 bytes; varies with name/symbol/URI length) |
-| **Typical SPL token creation** | about **0.0067 SOL** (mint, metadata and the creator's token account) + network fee + platform fee if set |
-| **Typical Token-2022 creation** | about **0.0044 SOL** + network fee + platform fee if set |
+| Mint account rent (82 bytes, SPL) | 0.000541 SOL (*measured*) |
+| Token account rent (165 bytes) | 0.000754 SOL (*measured*) |
+| Metaplex metadata account (SPL tokens) | 0.001893 SOL rent (*measured*, 607 bytes) **+ 0.01 SOL that Metaplex keeps** as its own fee |
+| Token-2022 mint with embedded metadata | about 0.0014 SOL (~450 bytes; varies with the length of name, symbol and address) |
+| **Typical SPL token creation** | about **0.0132 SOL** (rent 0.003188, Metaplex 0.01, network 0.00001) + OZRAN fee (now 0.05) = about **0.0632 SOL** |
+| **Typical Token-2022 creation** | about **0.0022 SOL** + OZRAN fee (now 0.05) = about **0.0522 SOL**; no Metaplex fee |
 | Squads v4 multisig creation | program creation fee currently **0** (*measured* from ProgramConfig) + account rent (a few thousandths of a SOL, depending on member count) |
-| Jupiter swap / limit order | network fee + route/DEX fees set by Jupiter and the pools. OZRAN adds none |
+| Swap (Jupiter, Raydium pool) | network fee + route/DEX fees set by Jupiter and the pools **+ the OZRAN fee, now 0.3 % of the SOL side**. Token to token: no OZRAN fee. Swaps on Mainnet are closed |
+| Limit order, recurring buy | network fee + fees set by Jupiter. OZRAN adds none. Closed on Mainnet |
 
-The token wizard shows the exact rent for the chosen configuration (fetched live) before the user signs.
+The price page and the token wizard show the full amount with every fee and the total before the user signs. The rent is asked from the network at that moment. The present OZRAN rates are set in Admin → Revenue; the price page is always right, this table is a copy.
 
 ## 2. Infrastructure (operator)
 
@@ -48,7 +49,7 @@ OZRAN caches provider responses for 20 s–5 min per instance, which keeps reque
 
 - **RPC requests:** scans, balances, portfolio, verification and transaction status. Grows with active users; usually the first bill to rise.
 - **Market requests:** mostly bounded by the cache, so it grows with the number of instances and distinct tokens viewed rather than with users.
-- **Database:** grows with audit and login events. Archive old `AuditLog` and `LoginEvent` rows periodically if needed.
+- **Database:** grows with the audit log, transactions and uploaded pictures. Sign-in records are deleted after 90 days ([DATABASE.md](infrastructure/DATABASE.md)).
 
 ## 5. One-off costs before mainnet
 

@@ -11,6 +11,8 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
+import { isServiceOpen } from "@/lib/mainnet-services";
 import { TokenSelect, type TradeToken } from "./token-select";
 import { SOL, USDC } from "./swap-form";
 import { verifyCancelTx, verifyOrderTx } from "@/lib/client/verify-server-tx";
@@ -30,7 +32,8 @@ export function LimitPanel() {
   const t = useTranslations("trade");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const { network, setNetwork, mainnetEnabled } = useNetwork();
+  const { network, setNetwork } = useNetwork();
+  const open = isServiceOpen("limit-orders");
   const wallet = useWallet();
   const { connection } = useConnection();
   const [sell, setSell] = useState<TradeToken>(SOL);
@@ -99,14 +102,15 @@ export function LimitPanel() {
     return (
       <Card className="mx-auto max-w-lg p-6">
         <Notice tone="signal" title={t("mainnetOnlyTitle")}>{t("mainnetOnly")}</Notice>
-        {mainnetEnabled && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
+        {open && <Button className="mt-4 w-full" variant="secondary" onClick={() => setNetwork("mainnet")}>{t("switchMainnet")}</Button>}
       </Card>
     );
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[420px_1fr]">
-      <Card className="p-5">
+      {/* Closed: no new order, but the ones already placed stay listed and can be cancelled. */}
+      {!open ? <MainnetClosed /> : <Card className="p-5">
         <h2 className="mb-4 font-display text-lg font-semibold">{t("newLimit")}</h2>
         <div className="grid gap-4">
           <div className="flex items-end gap-2">
@@ -134,7 +138,7 @@ export function LimitPanel() {
           {!owner ? <WalletButton fullWidth /> : <Button variant="metal" size="lg" disabled={!valid || insufficient} loading={busy} onClick={place}>{insufficient ? t("insufficient", { symbol: sell.symbol }) : t("placeOrder")}</Button>}
           <p className="text-[11px] leading-relaxed text-fg-subtle">{t("limitNote")}</p>
         </div>
-      </Card>
+      </Card>}
 
       <Card>
         <CardHeader>

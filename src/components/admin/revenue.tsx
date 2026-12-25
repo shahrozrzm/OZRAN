@@ -9,14 +9,13 @@ import { OfficialWallets } from "@/components/transparency/official-wallets";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber, shortAddress } from "@/lib/utils";
-import { CsvButton, Pager, lamportsToSol, td, th, type AdminTabProps } from "./shared";
+import { CsvButton, td, th, useMoney, type AdminTabProps } from "./shared";
+import { Ledger, LedgerSum, type LedgerData } from "./ledger";
 import { FinancePanel, type Finance, type Source } from "./finance";
 import { PERIODS, type Period } from "@/lib/finance/ledger";
 
-type Receipt = { id: string; number: number; network: "devnet" | "mainnet"; feeKey: string; payerWallet: string; treasury: string; lamports: string; signature: string; paidAt: string; description: string };
-type Data = {
-  network: "devnet" | "mainnet"; items: Receipt[]; total: number; page: number; pageSize: number; totalLamports: string;
-  monthly: { month: string; lamports: string; count: number }[];
+type Data = LedgerData & {
+  monthly: { month: string; lamports: string; count: number; refunded: string; usd: string | null }[];
   treasuries: { address: string; lamports: string | null; current: boolean }[];
   currentFee: { lamports: string; treasury: string | null; configured: boolean };
   bySource: Source[]; finance: Finance;
@@ -24,12 +23,14 @@ type Data = {
 
 export function AdminRevenue({ permissions }: AdminTabProps) {
   const t = useTranslations("admin.revenue");
+  const r = useTranslations("receipts");
   const locale = useLocale();
   const [network, setNetwork] = useState<"mainnet" | "devnet">("mainnet");
   const [page, setPage] = useState(1);
   const [period, setPeriod] = useState<Period>("all");
+  const [search, setSearch] = useState("");
   const { data, error, refresh } = useApi<Data>(`/api/admin/revenue?network=${network}&page=${page}&period=${period}`);
-  const sol = (l: string | null) => (l == null ? "—" : `${formatNumber(lamportsToSol(l), locale, { maxFrac: 6 })} SOL`);
+  const { sol, usd } = useMoney();
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
 
   return (
@@ -52,7 +53,7 @@ export function AdminRevenue({ permissions }: AdminTabProps) {
       {!data ? <Skeleton className="h-64" /> : (
         <>
           <div className="grid gap-4 md:grid-cols-3">
-            <Card><CardContent className="pt-5"><Stat label={t("total")} value={<span data-testid="revenue-total">{sol(data.totalLamports)}</span>} sub={t("receipts", { n: data.total })} /></CardContent></Card>
+            <Card><CardContent className="pt-5"><Stat label={t("total")} value={<span data-testid="revenue-total">{sol(data.totalLamports)}</span>} sub={<LedgerSum data={data} />} /></CardContent></Card>
             <Card><CardContent className="pt-5"><Stat label={t("currentFee")} value={data.currentFee.configured ? sol(data.currentFee.lamports) : t("notCharged")} sub={t("perToken")} /></CardContent></Card>
             <Card><CardContent className="pt-5"><Stat label={t("thisMonth")} value={sol(data.monthly.find((m) => m.month === new Date().toISOString().slice(0, 7))?.lamports ?? "0")} /></CardContent></Card>
           </div>
@@ -65,7 +66,7 @@ export function AdminRevenue({ permissions }: AdminTabProps) {
               {!data.treasuries.length ? <p className="text-sm text-warning">{t("noTreasury")}</p> : data.treasuries.map((x) => (
                 <div key={x.address} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
                   <a href={explorerUrl("address", x.address, network)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-mono text-xs hover:text-accent" dir="ltr">{shortAddress(x.address, 8, 8)} <ExternalLink className="size-3" /></a>
-                  <span className="flex items-center gap-2">{x.current && <Badge tone="positive">{t("current")}</Badge>}<span className="tabular">{sol(x.lamports)}</span></span>
+                  <span className="flex items-center gap-2">{x.current && <Badge tone="positive">{t("current")}</Badge>}<span className="tabular">{x.lamports == null ? "—" : sol(x.lamports)}</span></span>
                 </div>
               ))}
               <p className="text-[11px] text-fg-subtle">{t("balanceNote")}</p>
@@ -76,35 +77,13 @@ export function AdminRevenue({ permissions }: AdminTabProps) {
             <Card>
               <CardHeader><CardTitle>{t("monthly")}</CardTitle></CardHeader>
               <div className="overflow-x-auto"><table className="w-full text-sm">
-                <thead><tr className="border-b border-border"><th className={th}>{t("month")}</th><th className={th}>{t("count")}</th><th className={`${th} text-end`}>{t("amount")}</th></tr></thead>
-                <tbody>{data.monthly.map((m) => <tr key={m.month} className="border-b border-border/60 last:border-0"><td className={`${td} tabular`}>{m.month}</td><td className={`${td} tabular`}>{formatNumber(m.count, locale)}</td><td className={`${td} text-end tabular`}>{sol(m.lamports)}</td></tr>)}</tbody>
+                <thead><tr className="border-b border-border"><th className={th}>{t("month")}</th><th className={th}>{t("count")}</th><th className={`${th} text-end`}>{t("amount")}</th>{network === "mainnet" && <th className={`${th} text-end`}>{r("value")}</th>}<th className={`${th} text-end`}>{r("paidBack")}</th></tr></thead>
+                <tbody>{data.monthly.map((m) => <tr key={m.month} className="border-b border-border/60 last:border-0"><td className={`${td} tabular`}>{m.month}</td><td className={`${td} tabular`}>{formatNumber(m.count, locale)}</td><td className={`${td} text-end tabular`} dir="ltr">{sol(m.lamports)}</td>{network === "mainnet" && <td className={`${td} text-end tabular`} dir="ltr">{m.usd ? usd(m.usd) : "—"}</td>}<td className={`${td} text-end tabular`} dir="ltr">{m.refunded === "0" ? "—" : sol(m.refunded)}</td></tr>)}</tbody>
               </table></div>
             </Card>
           )}
 
-          <Card>
-            <CardHeader><CardTitle>{t("ledger")}</CardTitle></CardHeader>
-            {!data.items.length ? <CardContent><p className="text-sm text-fg-muted">{t("empty")}</p></CardContent> : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-sm">
-                  <thead><tr className="border-b border-border"><th className={th}>#</th><th className={th}>{t("date")}</th><th className={th}>{t("service")}</th><th className={th}>{t("payer")}</th><th className={`${th} text-end`}>{t("amount")}</th><th className={th}>{t("tx")}</th></tr></thead>
-                  <tbody>
-                    {data.items.map((r) => (
-                      <tr key={r.id} className="border-b border-border/60 last:border-0">
-                        <td className={`${td} tabular text-fg-muted`}>{r.number}</td>
-                        <td className={`${td} whitespace-nowrap text-xs`}>{new Date(r.paidAt).toLocaleString(locale)}</td>
-                        <td className={`${td} max-w-[260px] truncate`} title={r.description}>{r.description}</td>
-                        <td className={`${td} font-mono text-xs`} dir="ltr">{shortAddress(r.payerWallet, 4, 4)}</td>
-                        <td className={`${td} text-end tabular`}>{sol(r.lamports)}</td>
-                        <td className={td}><a href={explorerUrl("tx", r.signature, r.network)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-xs hover:text-accent" dir="ltr">{r.signature.slice(0, 8)}… <ExternalLink className="size-3" /></a></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <Pager page={data.page} total={data.total} pageSize={data.pageSize} onPage={setPage} />
-          </Card>
+          <Ledger network={network} listed={data} onPage={setPage} text={search} onText={setSearch} canRefund={permissions.includes("admin.fees.manage")} onChange={refresh} />
           <OfficialWallets />
         </>
       )}

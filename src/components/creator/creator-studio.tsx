@@ -25,7 +25,7 @@ type Curve = {
 };
 type Data = {
   wallets: string[];
-  summary: { tokens: number; activeCurves: number; migratedCurves: number; needsAttention: number; projects: number; locks: number; creatorFeesLamports: Record<Net, string>; platformFeesPaidLamports: string; feeReceipts: number };
+  summary: { tokens: number; activeCurves: number; migratedCurves: number; needsAttention: number; projects: number; locks: number; creatorFeesLamports: Record<Net, string>; platformFeesPaidLamports: Record<Net, string> };
   tokens: { id: string; mint: string; network: Net; name: string; symbol: string; createdAt: string; createSignature: string }[];
   curves: Curve[];
   projects: { id: string; slug: string; name: string; tokenSymbol: string; network: Net; status: string; updatedAt: string }[];
@@ -63,7 +63,7 @@ export function CreatorStudio() {
         <Tile label={t("tiles.feesDevnet")} value={Number(s.creatorFeesLamports.devnet) / 1e9} format={(v) => `${formatNumber(v, locale, { maxFrac: 4 })} SOL`} />
         <Tile label={t("tiles.feesMainnet")} value={Number(s.creatorFeesLamports.mainnet) / 1e9} format={(v) => `${formatNumber(v, locale, { maxFrac: 4 })} SOL`} />
         <Tile label={t("tiles.locks")} value={s.locks} />
-        <Tile label={t("tiles.platformPaid")} value={Number(s.platformFeesPaidLamports) / 1e9} format={(v) => `${formatNumber(v, locale, { maxFrac: 4 })} SOL`} />
+        <Tile label={t("tiles.platformPaid")} value={Number(s.platformFeesPaidLamports.mainnet) / 1e9} format={(v) => `${formatNumber(v, locale, { maxFrac: 4 })} SOL`} sub={s.platformFeesPaidLamports.devnet === "0" ? undefined : t("tiles.platformPaidTest", { amount: sol(s.platformFeesPaidLamports.devnet) })} />
       </section>
       <p className="text-xs text-fg-subtle">{t("feesNote")}</p>
 
@@ -149,11 +149,12 @@ export function CreatorStudio() {
   );
 }
 
-function Tile({ label, value, format, warn }: { label: string; value: number; format?: (v: number) => string; warn?: boolean }) {
+function Tile({ label, value, format, warn, sub }: { label: string; value: number; format?: (v: number) => string; warn?: boolean; sub?: string }) {
   return (
     <div className={cn("rounded-xl border border-border bg-surface/60 p-3", warn && "border-negative/40")}>
       <div className="text-xs text-fg-muted">{label}</div>
       <AnimatedNumber value={value} format={format ?? ((v) => String(Math.round(v)))} className={cn("mt-1 block font-display text-xl font-semibold tabular", warn && "text-negative")} />
+      {sub && <div className="mt-0.5 text-xs text-fg-subtle">{sub}</div>}
     </div>
   );
 }

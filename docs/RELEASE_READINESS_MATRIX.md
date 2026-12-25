@@ -1,6 +1,6 @@
 # Release readiness matrix
 
-2026-12-25, 10:45 UTC. Live build `43bb656243a0`. Three separate decisions: a GO for one says nothing about the others, and a
+2026-12-25, 16:00 UTC. Live build `9a9315537d56`. Three separate decisions: a GO for one says nothing about the others, and a
 ready website does not mean a ready token.
 
 | Gate | Decision today | Earliest change |

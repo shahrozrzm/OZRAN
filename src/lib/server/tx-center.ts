@@ -83,5 +83,11 @@ export async function listTransactions(userId: string, opts: { before?: Date; li
 
   items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   const page = items.slice(0, limit);
+  // OZRAN's fee of a swap is in the fee ledger, taken from the same transaction (CR-14).
+  const swapped = page.filter((i) => i.signature && i.platformFeeLamports === null);
+  if (swapped.length) {
+    const paid = await db.feeReceipt.findMany({ where: { signature: { in: swapped.map((i) => i.signature!) } }, select: { signature: true, network: true, lamports: true } });
+    for (const i of swapped) i.platformFeeLamports = lam(paid.find((p) => p.signature === i.signature && p.network === i.network)?.lamports);
+  }
   return { items: page, nextBefore: items.length > limit || [creations, txs, swaps, trades].some((x) => x.length === limit) ? page[page.length - 1]?.at ?? null : null };
 }

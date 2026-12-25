@@ -27,7 +27,8 @@ test("platform fee: admin sets it, users must consent to the exact amount, recei
 
     // Public fees page shows the amount and the treasury anyone can audit.
     await page.goto("/fees");
-    await expect(page.getByTestId("treasury-devnet")).toHaveText(TREASURY);
+    await expect(page.getByTestId("fee-token_creation-devnet")).toHaveText("0.01 SOL");
+    await expect(page.getByTestId("treasury-devnet").filter({ hasText: TREASURY })).toBeVisible();
 
     // Prepare without agreeing to the fee (or with a stale amount) is refused and nothing is stored.
     const body = { network: "devnet", program: "SPL_TOKEN", wallet: address, name: "Fee Test", symbol: "FEET", decimals: 6, supply: "1000000000", revokeMint: false, revokeFreeze: false, immutableMeta: false };

@@ -8,6 +8,7 @@ import { audit } from "./audit";
 import { assertSecondFactor } from "./second-factor";
 import { notify } from "./notify";
 import { serverEnv } from "@/lib/env";
+import { maskEmail } from "@/lib/errors/scrub";
 import { DEFAULT_ROLES, needsFreshSignIn, type Permission } from "@/lib/auth/permissions";
 
 export const SESSION_COOKIE = "ozran_session";
@@ -38,8 +39,9 @@ export async function createSession(userId: string, method: "wallet" | "google")
   const dHash = deviceHash(userAgent);
 
   const knownDevice = await db.session.findFirst({ where: { userId, deviceHash: dHash }, select: { id: true } });
-  const hadSessions = await db.session.count({ where: { userId } });
-  const newDevice = !knownDevice && hadSessions > 0;
+  // Old sessions are removed after a while (retention.ts), so "has signed in before" is read from the account itself.
+  const before = await db.user.findUnique({ where: { id: userId }, select: { lastLoginAt: true } });
+  const newDevice = !knownDevice && !!before?.lastLoginAt;
 
   await db.$transaction([
     db.session.create({
@@ -86,7 +88,7 @@ export async function recordFailedLogin(method: string, identifier: string | nul
       where: { identifier, success: false, createdAt: { gte: new Date(Date.now() - 15 * 60 * 1000) } },
     });
     if (recent >= 5) {
-      await audit({ action: "auth.repeated_failures", category: "security", severity: "warning", ip: ip ?? undefined, meta: { identifier, count: recent } });
+      await audit({ action: "auth.repeated_failures", category: "security", severity: "warning", ip: ip ?? undefined, meta: { identifier: maskEmail(identifier), count: recent } });
       const wallet = await db.wallet.findUnique({ where: { address: identifier }, select: { userId: true } });
       if (wallet && recent === 5) {
         await notify(wallet.userId, "SECURITY_ALERT", { title: "notifications.failedLogins.title", body: "notifications.failedLogins.body", href: "/app/settings?tab=security" });

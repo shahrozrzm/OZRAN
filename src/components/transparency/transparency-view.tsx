@@ -13,7 +13,7 @@ import { fromBaseUnits, shortAddress } from "@/lib/utils";
 type Data = {
   counts: { tokensMainnet: number; tokensDevnet: number; users: number; projects: number; vaults: number };
   daily: { day: string; mainnet: number; devnet: number }[];
-  fees: { treasury: string | null; totalLamports: string; totalCount: number; last30Lamports: string; last30Count: number; receipts: { number: number; lamports: string; signature: string; paidAt: string; mint: string | null }[] };
+  fees: { treasury: string | null; totalLamports: string; totalCount: number; refundedLamports: string; last30Lamports: string; last30Count: number; receipts: { receipt: string; lamports: string; signature: string; paidAt: string; mint: string | null }[] };
   recent: { mint: string; network: "mainnet" | "devnet"; name: string; symbol: string; createdAt: string; signature: string; image: string | null }[];
   generatedAt: string;
 };
@@ -108,7 +108,7 @@ export function TransparencyView({ launchpadProgram }: { launchpadProgram: strin
 
         <section className="card p-6" data-testid="transparency-fees">
           <h2 className="font-display text-lg font-semibold">{t("feesTitle")}</h2>
-          <p className="mt-1 text-xs text-fg-muted">{t("feesNote")}</p>
+          <p className="mt-1 text-xs text-fg-muted">{t("feesNote")}{data.fees.refundedLamports !== "0" && ` ${t("feesRefunded", { amount: `\u2068${sol(data.fees.refundedLamports)}\u2069` })}`}</p>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-xl border border-border p-3"><p className="text-xs text-fg-subtle">{t("last30")}</p><p className="mt-1 font-medium tabular"><bdi dir="ltr">{sol(data.fees.last30Lamports)}</bdi></p><p className="text-xs text-fg-muted">{t("feesCount", { n: num(data.fees.last30Count) })}</p></div>
             <div className="rounded-xl border border-border p-3"><p className="text-xs text-fg-subtle">{t("treasury")}</p><div className="mt-1">{data.fees.treasury ? <AddressCell value={data.fees.treasury} net="mainnet" /> : <span className="text-fg-muted">{t("noTreasury")}</span>}</div></div>
@@ -118,9 +118,8 @@ export function TransparencyView({ launchpadProgram }: { launchpadProgram: strin
           ) : (
             <ul className="mt-4 divide-y divide-border text-sm">
               {data.fees.receipts.map((r) => (
-                <li key={r.number} className="flex items-center gap-3 py-2.5">
-                  <span className="font-mono text-xs text-fg-subtle">#{r.number}</span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-fg-muted">{date(r.paidAt)}</span>
+                <li key={r.receipt} className="flex items-center gap-3 py-2.5">
+                  <span className="min-w-0 flex-1 text-xs text-fg-muted"><span className="block"><bdi className="font-mono text-fg-subtle">{r.receipt}</bdi></span>{date(r.paidAt)}</span>
                   <span className="tabular"><bdi dir="ltr">{sol(r.lamports)}</bdi></span>
                   <a href={explorerUrl("tx", r.signature, "mainnet")} target="_blank" rel="noopener noreferrer" className="hit inline-flex items-center gap-1 text-xs text-accent hover:underline">{t("tx")} <ArrowUpRight className="size-3.5 rtl:-scale-x-100" /></a>
                 </li>

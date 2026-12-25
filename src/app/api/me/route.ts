@@ -4,6 +4,7 @@ import { db } from "@/lib/server/db";
 import { requireUser, destroyCurrentSession } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { publicUser } from "@/lib/server/users";
+import { removeAccountData } from "@/lib/server/account-deletion";
 
 export const GET = route(async () => {
   const ctx = await requireUser();
@@ -12,27 +13,14 @@ export const GET = route(async () => {
 });
 
 /**
- * Account deletion: personal data is removed or anonymised. On-chain artefacts (tokens, transactions)
- * are public and immutable; their database rows are detached from the account, not deleted.
+ * Account deletion. What is removed, what only loses its link to the account and what stays is listed in
+ * account-deletion.ts, and said to the user in the settings and in the privacy policy.
  */
 export const DELETE = route(async (req) => {
   const { user } = await requireUser();
   const { confirm } = await parseJson(req, z.object({ confirm: z.string() }));
   if (confirm !== "DELETE") throw Errors.badRequest('Type "DELETE" to confirm');
-  await db.$transaction([
-    db.session.deleteMany({ where: { userId: user.id } }),
-    db.account.deleteMany({ where: { userId: user.id } }),
-    db.wallet.deleteMany({ where: { userId: user.id } }),
-    db.notification.deleteMany({ where: { userId: user.id } }),
-    db.watchedWallet.deleteMany({ where: { userId: user.id } }),
-    db.watchlist.deleteMany({ where: { userId: user.id } }),
-    db.apiKey.deleteMany({ where: { userId: user.id } }),
-    db.webhookEndpoint.deleteMany({ where: { userId: user.id } }),
-    db.referralCode.deleteMany({ where: { userId: user.id } }),
-    db.userProfile.deleteMany({ where: { userId: user.id } }),
-    db.token.updateMany({ where: { creatorId: user.id }, data: { creatorId: null } }),
-    db.user.update({ where: { id: user.id }, data: { status: "DELETED", email: null, username: null, adminRoleId: null } }),
-  ]);
+  await removeAccountData([user.id]);
   await audit({ action: "user.account_deleted", category: "user", severity: "warning", actorId: user.id });
   await destroyCurrentSession();
   return ok({ deleted: true });

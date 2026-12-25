@@ -131,11 +131,12 @@ async function runNetwork(network: NetworkId, key: Keypair, nowMs: number, scope
       const r = a.kind === "VAULT" ? await runVaultAutomation(a, key, nowMs, signalsOf, only) : await runOne(a, key, nowMs, signalsOf, only);
       s.sent += r.sent; s.skipped += r.skipped; s.failed += r.failed;
       await notifyCopySkips(a.userId, r.skipped, nowMs).catch((e: Error) => console.error("[copy-bot] notify failed", e.message));
-      await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs) } });
+      // updateMany: the row is gone when the user deleted the account during the run; the others must still get their turn.
+      await db.copyAutomation.updateMany({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs) } });
       // A run that stopped the automation saved its reason ("Stopped: …"); clear errors only for one still running.
       await db.copyAutomation.updateMany({ where: { id: a.id, enabled: true }, data: { lastError: null } });
     } catch (e) {
-      await db.copyAutomation.update({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: String((e as Error).message).slice(0, 300) } });
+      await db.copyAutomation.updateMany({ where: { id: a.id }, data: { lastRunAt: new Date(nowMs), lastError: String((e as Error).message).slice(0, 300) } });
     }
   }
   return s;

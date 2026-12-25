@@ -5,7 +5,8 @@
 const BASE = (process.env.SITE_URL || "https://ozran.ir").replace(/\/$/, "");
 const TREASURY = process.env.PLATFORM_FEE_TREASURY || "";
 const MAINNET_RPC = "https://api.mainnet-beta.solana.com";
-const RENT_EXEMPT_MIN = 890_880;
+/** The minimum balance of a plain account, when the network does not answer (it was lowered to 329,600 in 2026). */
+const RENT_MIN_FALLBACK = 890_880;
 const CRITICAL = ["database", "storage", "rpcDevnet", "rpcMainnet"];
 
 async function get(path, timeoutMs = 20_000) {
@@ -46,11 +47,13 @@ export async function runChecks() {
   }
   if (TREASURY) {
     try {
-      const r = await fetch(MAINNET_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getBalance", params: [TREASURY] }), signal: AbortSignal.timeout(15_000) });
-      const lamports = (await r.json())?.result?.value;
+      const ask = async (method, params) => (await (await fetch(MAINNET_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(15_000) })).json())?.result;
+      const lamports = (await ask("getBalance", [TREASURY]))?.value;
+      const answer = lamports < RENT_MIN_FALLBACK ? await ask("getMinimumBalanceForRentExemption", [0]).catch(() => null) : null;
+      const min = typeof answer === "number" ? answer : RENT_MIN_FALLBACK;
       if (typeof lamports === "number") {
         lines.push(`mainnet treasury balance: ${lamports / 1e9} SOL`);
-        if (lamports < RENT_EXEMPT_MIN) warnings.push(`Mainnet treasury holds ${lamports / 1e9} SOL; swap fees under 0.00089088 SOL are skipped until it is funded`);
+        if (lamports < min) warnings.push(`Mainnet treasury holds ${lamports / 1e9} SOL; swap fees under ${min / 1e9} SOL are skipped until it is funded`);
       }
     } catch { /* a public RPC hiccup is not a site problem */ }
   }

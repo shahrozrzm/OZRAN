@@ -6,6 +6,9 @@ Audit only. No application code was changed, no token was created, no transactio
 Companion documents: [REVENUE_MODEL.md](REVENUE_MODEL.md) (what can be sold and for how much) and
 [MISSING_BUSINESS_FEATURES.md](MISSING_BUSINESS_FEATURES.md) (what has to be built).
 
+**Update, same day:** the corrections in the code (section 11, step 3) are made. Sections 1 to 11 are left as they were found; [section 12](#12-what-was-corrected-afterwards) says what
+changed. The answer in section 1 stays **no**: the points of the owner and the lawyer are open.
+
 ## 1. Answer
 
 **No, not today.** OZRAN has earned 0 SOL. The fee wallet on Mainnet has no balance and no transaction.
@@ -259,3 +262,28 @@ Scope: token creation on Mainnet, paid in SOL. Everything else on Mainnet stays 
 17. A few invited paying customers first, then everyone.
 
 **Later, in this order:** the swap fee (after CR-05, CR-06, CR-07, CR-14 and a legal check), then sponsored placements, then paid plans for the API and the analysis tools.
+
+## 12. What was corrected afterwards
+
+Release of 2026-12-25; the deploy and its live check are recorded in [PRODUCTION_MONITORING_REPORT.md](PRODUCTION_MONITORING_REPORT.md). Everything was tested locally, with a local database and simulated wallets.
+**No payment with real money was made, so no payment path is proven on Mainnet.**
+
+| ID | State | What it does now |
+|---|---|---|
+| CR-05, CR-06 | Corrected | The Mainnet swap form shows one OZRAN fee, and MAX and the percent buttons keep room for it |
+| CR-07 | Corrected | A fee gets its receipt without sign-in too, and a scan of the fee wallet finds fees whose page was closed |
+| CR-08, CR-18 | Corrected | The price page shows the real rate on both networks, and the curve fee (still 0) |
+| CR-09 | Corrected | Metaplex fee, network fee, total and the value in dollars before signing |
+| CR-10 | Corrected | Deleting an account removes what the privacy policy says. Sign-in records and IP addresses are kept for 90 days. Accounts closed earlier are finished by the daily run |
+| CR-11 | Corrected | Report button on projects, launches and tokens; staff can remove texts and pictures, with a log entry and 30 days to undo. A token itself stays on the blockchain |
+| CR-12 | Corrected in the code | Message to staff for each ticket, receipt number in a ticket, record of refunds, ticket link on the contact page. **Open:** the addresses (CR-02), an answer time, a refund rule |
+| CR-13, CR-14 | Corrected | All fees in the report, search by number, wallet and transaction, payments on the customer page, dollar value at payment, own numbers for real receipts, test and real SOL apart. Older receipts have no dollar value |
+| CR-15 | Corrected | Each Mainnet service opens on its own; none is open |
+| CR-17 | Partly | The list of major assets credits CoinGecko with a link. **Open:** keys and terms of the providers |
+| CR-21, CR-23 | Corrected | The network's present minimum is asked; the version of the terms is stored with every receipt |
+| CR-22 | Corrected | `COSTS.md`, `LAUNCH_ROADMAP.md` |
+| CR-01 to CR-04 | **Open, owner** | First payment, seller, fee wallet, hosting |
+| CR-16 | **Open, lawyer** | Only wrong facts in the texts were corrected |
+| CR-19 | Later | Sponsored placements are a new feature |
+| CR-20 | Waiting | Own domain, prepared on its branch |
+| CR-24 | **Open, owner** | Licence of the code |

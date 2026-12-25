@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Search, Users } from "lucide-react";
+import { ExternalLink, Search, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,11 +12,14 @@ import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Address, EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
-import { timeAgo } from "@/lib/utils";
-import { CsvButton, Pager, th, td, type AdminTabProps } from "./shared";
+import { formatNumber, timeAgo } from "@/lib/utils";
+import { receiptNo } from "@/lib/finance/receipt-no";
+import { explorerUrl } from "@/lib/solana/constants";
+import type { Payment } from "@/components/receipts/refunds";
+import { CsvButton, Pager, iso, th, td, useMoney, type AdminTabProps } from "./shared";
 
 type Row = { id: string; email: string | null; username: string | null; status: string; createdAt: string; lastLoginAt: string | null; adminRole: { id: string; name: string } | null; profile: { displayName: string | null } | null; wallets: { address: string }[]; _count: { tokens: number; projects: number; trades: number } };
-type Detail = { user: Row & { secondFactor: boolean; loginEvents: { method: string; success: boolean; reason: string | null; newDevice: boolean; createdAt: string }[]; sessions: { id: string; method: string; userAgent: string | null; lastSeenAt: string }[] } };
+type Detail = { user: Row & { secondFactor: boolean; loginEvents: { method: string; success: boolean; reason: string | null; newDevice: boolean; createdAt: string }[]; sessions: { id: string; method: string; userAgent: string | null; lastSeenAt: string }[] }; payments: Payment[]; paid: { network: "devnet" | "mainnet"; lamports: string; count: number }[] };
 const STATUS_TONE: Record<string, "positive" | "warning" | "negative" | "neutral"> = { ACTIVE: "positive", RESTRICTED: "warning", SUSPENDED: "negative", DELETED: "neutral" };
 
 export function AdminUsers({ permissions }: AdminTabProps) {
@@ -72,6 +75,7 @@ function UserDialog({ id, permissions, onClose, onChanged }: { id: string; permi
   const roles = useApi<{ roles: { id: string; name: string }[] }>(permissions.includes("admin.roles.manage") ? "/api/admin/roles" : null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const { sol } = useMoney();
   const u = data?.user;
   async function patch(body: object) {
     setBusy(true);
@@ -81,8 +85,8 @@ function UserDialog({ id, permissions, onClose, onChanged }: { id: string; permi
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent title={u?.profile?.displayName ?? u?.username ?? t("users.user")} description={u ? `ID ${u.id}` : undefined} className="max-w-2xl">
-        {!u ? <Skeleton className="h-48" /> : (
-          <div className="grid max-h-[65vh] gap-5 overflow-y-auto pe-1 text-sm">
+        {!data || !u ? <Skeleton className="h-48" /> : (
+          <div className="grid max-h-[65vh] gap-5 overflow-y-auto pe-1 text-sm [&>*]:min-w-0">
             <div className="flex flex-wrap gap-2"><Badge tone={STATUS_TONE[u.status]}>{t(`userStatus.${u.status}`)}</Badge>{u.adminRole && <Badge tone="accent">{u.adminRole.name}</Badge>}</div>
             <div className="grid gap-1.5">
               <p className="text-xs font-medium text-fg-subtle">{t("users.wallets")}</p>
@@ -115,6 +119,23 @@ function UserDialog({ id, permissions, onClose, onChanged }: { id: string; permi
                   try { await api(`/api/admin/second-factor/${id}`, { method: "DELETE" }); toast.success(t("saved")); void refresh(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
                 }}>{t("users.removeSecondFactor")}</Button></div>
             )}
+            <div data-testid="user-payments">
+              <p className="mb-2 text-xs font-medium text-fg-subtle">{t("users.payments")}</p>
+              {!data.payments.length ? <p className="text-fg-muted">{t("users.noPayments")}</p> : (
+                <>
+                  <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1">{[...data.paid].sort((a, b) => b.network.localeCompare(a.network)).map((p) => <span key={p.network}>{t(`users.paid.${p.network}`, { amount: iso(sol(p.lamports)), n: formatNumber(p.count, locale) })}</span>)}</p>
+                  <ul className="grid gap-1.5">{data.payments.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-fg-muted">
+                      <span className="font-mono text-fg" dir="ltr">{receiptNo(p)}</span><span className="tabular text-fg" dir="ltr">{sol(p.lamports)}</span>
+                      <span>{new Date(p.paidAt).toLocaleDateString(locale)}</span>
+                      <a href={explorerUrl("tx", p.signature, p.network)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent">{t("revenue.tx")} <ExternalLink className="size-3" /></a>
+                      {p.refunds.length > 0 && <span className="text-warning">{t("revenue.refunded", { amount: iso(sol(p.refunds.reduce((sum, r) => sum + BigInt(r.lamports), 0n).toString())) })}</span>}
+                      <span className="basis-full truncate">{p.description}</span>
+                    </li>))}
+                  </ul>
+                </>
+              )}
+            </div>
             <div>
               <p className="mb-2 text-xs font-medium text-fg-subtle">{t("users.sessions", { n: u.sessions.length })}</p>
               {u.sessions.map((s) => <p key={s.id} className="truncate text-xs text-fg-muted">{s.method} · {timeAgo(s.lastSeenAt, locale)} · {s.userAgent ?? "—"}</p>)}

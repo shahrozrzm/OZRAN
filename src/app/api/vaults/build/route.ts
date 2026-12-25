@@ -10,6 +10,7 @@ import { readMultisig, readProgramConfig, unsignedTx } from "@/lib/server/vaults
 import { buildCreateMultisig, buildTransferProposal, buildVote, MEMBER_PERMISSIONS, pdas } from "@/lib/solana/squads";
 import { TOKEN_2022_PROGRAM_ID } from "@/lib/solana/constants";
 import { rpcUrlFor, publicEnv } from "@/lib/env";
+import { assertServiceOpen } from "@/lib/server/mainnet-gate";
 import { zAddress, zNetwork } from "@/lib/server/validators";
 import { zBaseAmount } from "@/lib/trade/validate";
 
@@ -29,6 +30,8 @@ export const POST = route(async (req) => {
   await enforceRateLimit(`vault-build:${clientIp(req)}`, 40, 60_000);
   const b = await parseJson(req, Body);
   if (b.network === "mainnet" && !publicEnv.mainnetEnabled) throw Errors.forbidden("Mainnet is disabled on this deployment");
+  // Only a new vault needs the service to be open: what an existing vault holds must stay in reach of its members.
+  if (b.action === "create") assertServiceOpen("vaults", b.network);
   const actor = b.action === "create" ? b.creator : b.member;
   if (!(await db.wallet.findFirst({ where: { userId: user.id, address: actor } }))) throw Errors.forbidden("Use a wallet linked to your account");
   const payer = new PublicKey(actor);

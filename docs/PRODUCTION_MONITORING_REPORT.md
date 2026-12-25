@@ -6,10 +6,10 @@ The seven-day observation. One row per day, only from logs and runs that anyone 
 
 | Point | Value |
 |---|---|
-| Release observed | `43bb656` (build `43bb656243a0`), approved by the owner |
-| Start | 2026-12-25 10:36 UTC (14:06 in Iran) |
-| Earliest end | 2027-01-01 10:36 UTC (14:06 in Iran, 11 Dey) |
-| Why it started again | The owner asked for a deploy when the commercial audit was finished, 2 hours into the count on `6e5b1c3`. It brought the second safeguard of BUG-041 and documents; no visitor function changed. Before that: the owner approved the sign-in from the iPhone home-screen app (BUG-039) and BUG-040, 8 hours into the count on `0c4dd2b`. Before that: the owner approved the correction of BUG-036, 037 and 038, 7 hours into the count on `d277ac3`. BUG-036 is P2, so this was the owner's exception to the P0/P1 rule |
+| Release observed | `9a93155` (build `9a9315537d56`), approved by the owner |
+| Start | 2026-12-25 15:54 UTC (19:24 in Iran) |
+| Earliest end | 2027-01-01 15:54 UTC (19:24 in Iran, 11 Dey) |
+| Why it started again | The owner asked for the audit's code corrections to be made and published (CR-05 to CR-15, 18, 21 to 23), 5 hours into the count on `43bb656`. Below P1: the owner's exception to the P0/P1 rule. Before that: the owner asked for a deploy when the commercial audit was finished, 2 hours into the count on `6e5b1c3`. It brought the second safeguard of BUG-041 and documents; no visitor function changed. Before that: the owner approved the sign-in from the iPhone home-screen app (BUG-039) and BUG-040, 8 hours into the count on `0c4dd2b`. Before that: the owner approved the correction of BUG-036, 037 and 038, 7 hours into the count on `d277ac3`. BUG-036 is P2, so this was the owner's exception to the P0/P1 rule |
 | What starts it again | Any deploy, or a P0/P1 fault. The reason is written in the log below |
 | Rule | No deploy in these days without the owner's explicit approval |
 
@@ -38,6 +38,8 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 | 2026-12-25 10:26 | The release run stopped before it did anything: a registry refused the test database's image ("Data limit exceeded", the same refusal as in BUG-037). The live site stayed on `6e5b1c3`, without a break. The same run, started again, passed | None |
 | 2026-12-25 10:36 | Deploy of `43bb656` (run 51770311118, second attempt; Cloudflare version 13f8cbb5), on the owner's instruction to deploy when the audit is done. Below P1: the owner's exception to the P0/P1 rule. No migration, no setting changed. Live check: build, database, all services, 5 pages, 4 closed addresses, sign-in window, 0 script errors | **The count on `6e5b1c3` ends at 2.2 h, without a failed criterion. A new one starts, day 1** |
 | 2026-12-25 11:02 | Browser tests of the release complete (run 51770311153): Firefox engine 339 passed, Safari engine 371 passed, 0 failed. The first Safari run had been cut off by its own test server (TEST-2), so it was repeated | None: tests only, the live site was not touched |
+| 2026-12-25 15:35 | Backup before the release (run 51808019468): 68 tables, 785 rows, restored and decrypted as a test | None |
+| 2026-12-25 15:54 | Deploy of `9a93155` (run 51809530167, Cloudflare version cabb5cff), the corrections of the commercial audit. **Database changed, additions only** (migration `20261225150000_receipts_refunds_reports`, rollback written in its head); the release before runs on the new schema unchanged. No setting changed, Mainnet off, no Mainnet service open. Tests of the same commit: 989 unit and database tests passed, 1 skipped; browser tests Chromium 393, Firefox 349, Safari engine 380 passed, 0 failed (one Safari test, `sale-room`, passed at its second try). Live check: build, database, all services, 9 pages, closed addresses, sign-in window, price page, 0 script errors | **The count on `43bb656` ends at 5.3 h, without a failed criterion. A new one starts, day 1** |
 
 ## How each point is measured
 

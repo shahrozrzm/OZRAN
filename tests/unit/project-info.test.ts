@@ -5,7 +5,8 @@ import { codeAt, fromBase32, matchStep, otpauthUrl, stepAt, toBase32 } from "@/l
 import { HUB_DEFAULTS, readHubSettings } from "@/lib/token-hub";
 import { OFFICIAL_WALLETS, solChange } from "@/lib/treasury";
 import { trailFor } from "@/components/shell/nav-config";
-import { buyOverhead, rentExempt } from "@/lib/launchpad/curve";
+import { buyOverhead } from "@/lib/launchpad/curve";
+import { rentExempt } from "@/lib/solana/constants";
 
 const change = (itemKey: string, toStatus: RoadmapChange["toStatus"], createdAt: string): RoadmapChange => ({ id: createdAt, itemKey, fromStatus: "planned", toStatus, note: "Checked by hand", evidenceUrl: null, createdAt });
 
@@ -83,9 +84,10 @@ describe("official wallets", () => {
 
 describe("curve buy costs (U-1)", () => {
   it("counts the signature fee always and the account deposits on a first buy", () => {
-    expect(rentExempt(165)).toBe(2_039_280n);
+    // The deposits the network asks today (getMinimumBalanceForRentExemption on Devnet and Mainnet, 2026-12-25).
+    expect([0, 82, 165, 170, 607].map(rentExempt)).toEqual([329_600n, 540_750n, 754_475n, 767_350n, 1_892_625n]);
     expect(buyOverhead(null)).toBe(5_000n);
     expect(buyOverhead(false)).toBe(5_000n);
-    expect(buyOverhead(true)).toBe(5_000n + 2_039_280n + rentExempt(129));
+    expect(buyOverhead(true)).toBe(5_000n + 754_475n + rentExempt(129));
   });
 });

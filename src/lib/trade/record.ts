@@ -5,7 +5,7 @@ type Bal = { accountIndex: number; mint: string; owner?: string; uiTokenAmount: 
 type ParsedIx = { programId: string; program?: string; parsed?: { type?: string; info?: { source?: string; destination?: string; lamports?: number } } };
 export type SwapTx = {
   blockTime?: number | null;
-  meta: { err: unknown; fee: number; preBalances: number[]; postBalances: number[]; preTokenBalances?: Bal[]; postTokenBalances?: Bal[] } | null;
+  meta: { err: unknown; fee: number; preBalances: number[]; postBalances: number[]; preTokenBalances?: Bal[]; postTokenBalances?: Bal[]; innerInstructions?: { instructions: ParsedIx[] }[] | null } | null;
   transaction: { message: { accountKeys: { pubkey: string; signer: boolean }[]; instructions: ParsedIx[] } };
 };
 
@@ -52,4 +52,22 @@ export function feeTransferLamports(tx: SwapTx, payer: string, treasury: string)
     if (ix.programId === SYSTEM_PROGRAM && ix.parsed?.type === "transfer" && info?.source === payer && info.destination === treasury && typeof info.lamports === "number") total += BigInt(info.lamports);
   }
   return total;
+}
+
+/**
+ * SOL that came back from one of the `from` wallets (OZRAN's fee wallets) to the wallet that paid. Counts direct transfers and
+ * those a program makes, because a multisig pays through its program. Null when there is none, or the transaction failed. Pure.
+ */
+export function refundTransfer(tx: SwapTx, from: readonly string[], to: string): { fromWallet: string; lamports: bigint } | null {
+  if (!tx.meta || tx.meta.err) return null;
+  let fromWallet: string | null = null;
+  let lamports = 0n;
+  for (const ix of [...tx.transaction.message.instructions, ...(tx.meta.innerInstructions ?? []).flatMap((i) => i.instructions)]) {
+    const info = ix.parsed?.info;
+    if (ix.programId !== SYSTEM_PROGRAM || ix.parsed?.type !== "transfer" || info?.destination !== to || typeof info.lamports !== "number") continue;
+    if (!info.source || !from.includes(info.source) || (fromWallet && fromWallet !== info.source)) continue;
+    fromWallet = info.source;
+    lamports += BigInt(info.lamports);
+  }
+  return fromWallet && lamports > 0n ? { fromWallet, lamports } : null;
 }

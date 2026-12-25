@@ -17,11 +17,16 @@ export type OfficialWallet = {
   lamports: string | null; movements: Movement[] | null;
 };
 
-type ParsedTx = { blockTime: number | null; meta: { err: unknown; preBalances: number[]; postBalances: number[] } | null; transaction: { message: { accountKeys: (string | { pubkey: string })[] } } } | null;
+type ParsedTx = {
+  blockTime?: number | null;
+  meta: { err: unknown; preBalances: number[]; postBalances: number[]; /** Only with "json" encoding; "jsonParsed" has them among the keys. */ loadedAddresses?: { writable: string[]; readonly: string[] } } | null;
+  transaction: { message: { accountKeys: (string | { pubkey: string })[] } };
+} | null;
 /** The change of an account's SOL in a transaction; null when it failed or did not touch the account's SOL. */
 export function solChange(tx: ParsedTx, address: string): number | null {
   if (!tx?.meta || tx.meta.err) return null;
-  const i = tx.transaction.message.accountKeys.findIndex((k) => (typeof k === "string" ? k : k.pubkey) === address);
+  const looked = tx.meta.loadedAddresses;
+  const i = [...tx.transaction.message.accountKeys, ...(looked?.writable ?? []), ...(looked?.readonly ?? [])].findIndex((k) => (typeof k === "string" ? k : k.pubkey) === address);
   const change = i < 0 ? 0 : tx.meta.postBalances[i] - tx.meta.preBalances[i];
   return change || null;
 }

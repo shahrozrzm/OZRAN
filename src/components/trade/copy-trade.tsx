@@ -12,6 +12,8 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Skeleton } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
+import { MainnetClosed } from "@/components/shell/mainnet-closed";
+import { isServiceOpen } from "@/lib/mainnet-services";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { attempt } from "@/lib/client/attempt";
@@ -186,7 +188,7 @@ function FollowDialog({ value, onClose, onSaved, network }: { value: Follow | "n
   return (
     <Dialog open={!!value} onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent title={isNew ? t("followTitle") : t("editTitle")} description={t("followDesc", { network })}>
-        <div className="grid gap-4">
+        {isNew && !isServiceOpen("copy-following", network) ? <MainnetClosed /> : <div className="grid gap-4">
           {isNew && <Field label={t("leaderAddress")} htmlFor="ct-addr"><Input id="ct-addr" value={address} onChange={(e) => { setAddress(e.target.value); setCheckStats(false); }} className="font-mono text-xs" dir="ltr" /></Field>}
           {isNew && isValidSolanaAddress(address.trim()) && (checkStats
             ? <LeaderStats address={address.trim()} network={network} />
@@ -207,7 +209,7 @@ function FollowDialog({ value, onClose, onSaved, network }: { value: Follow | "n
             {f && <Button variant="ghost" className="text-negative" onClick={remove} disabled={busy}><Trash2 /> {t("unfollow")}</Button>}
             <Button variant="metal" className="flex-1" loading={busy} disabled={!valid} onClick={save}>{t("save")}</Button>
           </div>
-        </div>
+        </div>}
       </DialogContent>
     </Dialog>
   );

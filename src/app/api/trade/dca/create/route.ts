@@ -5,7 +5,7 @@ import { upstream } from "@/lib/server/upstream";
 import { recurringCreate } from "@/lib/trade/jupiter";
 import { zAddress } from "@/lib/server/validators";
 import { zBaseAmount } from "@/lib/trade/validate";
-import { publicEnv } from "@/lib/env";
+import { assertServiceOpen } from "@/lib/server/mainnet-gate";
 import { assertNotPaused } from "@/lib/ops/emergency";
 
 /** Allowed intervals between buys, in seconds: hourly, daily, weekly. */
@@ -14,7 +14,7 @@ const INTERVALS = [3600, 86_400, 604_800] as const;
 /** Returns an UNSIGNED Jupiter Recurring (DCA) order transaction for the user's wallet to sign. */
 export const POST = route(async (req) => {
   await assertNotPaused("trading");
-  if (!publicEnv.mainnetEnabled) throw Errors.unavailable("Recurring orders require Mainnet");
+  assertServiceOpen("recurring-buys");
   await enforceRateLimit(`dca:${clientIp(req)}`, 20, 60_000);
   const b = await parseJson(req, z.object({
     wallet: zAddress, inputMint: zAddress, outputMint: zAddress,

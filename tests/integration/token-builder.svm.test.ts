@@ -12,6 +12,7 @@ import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import { getMint, unpackMint, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getTokenMetadata, AccountLayout, getAssociatedTokenAddressSync, getMetadataPointerState, createInitializeMetadataPointerInstruction } from "@solana/spl-token";
 import { unpack as unpackTokenMetadata } from "@solana/spl-token-metadata";
 import { buildCreateTokenInstructions, buildMakeImmutableInstructions, buildMintMoreInstructions, buildRevokeAuthorityInstruction, mintAccountSize, type TokenPlan } from "@/lib/solana/token-builder";
+import { creationAccountSizes, creationCost, METAPLEX_FEE_LAMPORTS } from "@/lib/solana/creation-cost";
 import { decodeMetadata, metadataPda, updateMetadataV2Instruction } from "@/lib/solana/metaplex";
 import { METADATA_PROGRAM_ID } from "@/lib/solana/constants";
 
@@ -67,6 +68,16 @@ function create(svm: LiteSVM, wallet: Keypair, plan: TokenPlan, ixsFor?: (mint: 
   return { mint, info, acc, bal, programId };
 }
 
+/** What a creation really took from the wallet, next to what the cost table says for the same plan (CR-09). */
+function paidAndShown(svm: LiteSVM, wallet: Keypair, plan: TokenPlan) {
+  const balance = () => svm.getBalance(address(wallet.publicKey.toBase58()))!;
+  const before = balance();
+  const { mint } = create(svm, wallet, plan);
+  const rent = creationAccountSizes(plan, mint.publicKey, wallet.publicKey).reduce((sum, size) => sum + svm.minimumBalanceForRentExemption(BigInt(size)), 0n);
+  return { paid: before - balance(), cost: creationCost(plan.program, rent, plan.fee?.lamports ?? 0n), mint };
+}
+const paidFee = () => ({ lamports: 50_000_000n, treasury: Keypair.generate().publicKey.toBase58() });
+
 describe.skipIf(!hasMpl)("Token creation in LiteSVM — SPL Token + Metaplex", () => {
   let ctx: ReturnType<typeof setup>;
   beforeAll(() => { ctx = setup(); });
@@ -95,6 +106,14 @@ describe.skipIf(!hasMpl)("Token creation in LiteSVM — SPL Token + Metaplex", (
     expect(ctx.svm.getBalance(address(treasury.toBase58()))).toBe(50_000_000n);
   });
 
+  it("takes from the wallet exactly what the cost table shows: deposits, two signatures, the Metaplex fee and ours", () => {
+    const { paid, cost, mint } = paidAndShown(ctx.svm, ctx.wallet, { ...basePlan("SPL_TOKEN"), revokeMint: true, revokeFreeze: true, immutableMetadata: true, fee: paidFee() });
+    expect(paid).toBe(cost.total);
+    expect(cost).toMatchObject({ network: 10_000n, metaplex: 10_000_000n, platform: 50_000_000n });
+    const metadata = account(ctx.svm, metadataPda(mint.publicKey));
+    expect(metadata.lamports - ctx.svm.minimumBalanceForRentExemption(BigInt(metadata.data.length))).toBe(METAPLEX_FEE_LAMPORTS);
+  });
+
   it("supports later management: metadata update and authority revocation", () => {
     const { mint } = create(ctx.svm, ctx.wallet, basePlan("SPL_TOKEN"));
     send(ctx.svm, [updateMetadataV2Instruction({ mint: mint.publicKey, updateAuthority: ctx.wallet.publicKey, data: { name: "Renamed", symbol: "OZT2", uri: "https://example.com/2.json" } })], ctx.wallet);
@@ -120,6 +139,15 @@ describe("Token creation in LiteSVM — Token-2022 with metadata extension", () 
     expect(md).toMatchObject({ name: "OZRAN Test", symbol: "OZT", uri: "https://example.com/m.json" });
     expect(md.mint.toBase58()).toBe(mint.publicKey.toBase58());
     expect(md.updateAuthority?.toBase58()).toBe(ctx.wallet.publicKey.toBase58());
+  });
+
+  it.each([
+    ["short texts", {}],
+    ["the longest texts", { name: "N".repeat(32), symbol: "S".repeat(10), uri: "https://example.com/" + "u".repeat(180) }],
+  ])("takes from the wallet exactly what the cost table shows, without a Metaplex fee: %s", (_label, texts) => {
+    const { paid, cost } = paidAndShown(ctx.svm, ctx.wallet, { ...basePlan("TOKEN_2022"), ...texts, immutableMetadata: true, fee: paidFee() });
+    expect(paid).toBe(cost.total);
+    expect(cost).toMatchObject({ network: 10_000n, metaplex: 0n, platform: 50_000_000n });
   });
 
   it("removes the metadata update authority when immutability is requested", () => {
