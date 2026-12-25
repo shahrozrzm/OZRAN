@@ -67,6 +67,7 @@ Related: `docs/SUPPLY_CHAIN.md` (dependency audits, secret scan, reconciliation,
   2. If the host changed, update the Hyperdrive origin.
   3. Redeploy.
   4. Lost data after that point can be rebuilt only from chain transactions. Fee receipts can be re-created with `/api/trade/record` and the token-creation verify route.
+- **When the backup fails:** a message in the owner's Telegram chat and a GitHub issue. To see the message: run `db-backup.yml` with mode `test-alert`; that run fails on purpose, before any database is read. A backup that GitHub never starts gives no message (BUG-020).
 - **Daily off-site copy (set up 2026-12-12):** workflow `Database backup (daily, encrypted)` (`.github/workflows/db-backup.yml`, script `scripts/db-backup.sh`).
   - Every day at 02:17 UTC, and on demand from the Actions tab.
   - Dumps production in a read-only session, **restores the dump into a scratch Postgres on the runner and compares it** (same tables, same latest migration, row totals), then encrypts it with gpg AES-256 using the `BACKUP_PASSPHRASE` secret.

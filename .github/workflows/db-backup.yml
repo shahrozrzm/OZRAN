@@ -7,7 +7,7 @@ name: Database backup (daily, encrypted)
 # why nothing unencrypted is ever uploaded. Logs show table names and totals only.
 # A failed scheduled run is emailed by GitHub to the account that last changed this schedule, and it opens (or comments
 # on) a "Database backup failed" issue, so a failure is seen by everyone watching the repository (BUG-009: five daily
-# failures went unnoticed). The issue holds only the run link.
+# failures went unnoticed). The issue holds only the run link. The owner is also told on Telegram (TG-2).
 # How to restore: docs/OPERATIONS.md §3.
 on:
   schedule:
@@ -15,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "backup; or move to a new database (docs/OPERATIONS.md §3): restore, then switch"
+        description: "backup; test-alert: a run that fails on purpose, to see the Telegram message; or move to a new database (docs/OPERATIONS.md §3): restore, then switch"
         type: choice
-        options: [backup, restore, switch]
+        options: [backup, test-alert, restore, switch]
         default: backup
       backup_run:
         description: "restore: the run whose backup is used"
@@ -40,13 +40,19 @@ concurrency:
 
 jobs:
   backup:
-    if: github.event_name == 'schedule' || inputs.mode == 'backup'
+    if: github.event_name == 'schedule' || inputs.mode == 'backup' || inputs.mode == 'test-alert'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       SOURCE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
+      - name: Fail on purpose (test of the alert)
+        if: inputs.mode == 'test-alert'
+        run: |
+          echo "::error::Test of the alert: this run stops here on purpose. No database was read."
+          exit 1
+
       - uses: actions/checkout@v4
 
       - name: Check settings
@@ -113,11 +119,38 @@ jobs:
           n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
           if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "$body"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
 
+  # A job of its own, so that it also runs when the backup was stopped or ran out of time.
+  tell:
+    needs: backup
+    if: always() && (needs.backup.result == 'failure' || needs.backup.result == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/backup-alert.mjs
+            scripts/uptime-check.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tell the owner on Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESULT: ${{ needs.backup.result }}
+          TEST: ${{ inputs.mode == 'test-alert' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/backup-alert.mjs
+
   # Moving to a new Neon project. Before this, the owner puts the new project's address in PRODUCTION_DATABASE_URL.
   # "restore" fills that database from a backup and refuses one that holds any table. The live site is not touched.
   # "switch" points the live site's Hyperdrive at it. Run it only with the owner's approval.
   move:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'backup'
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'restore' || inputs.mode == 'switch')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
