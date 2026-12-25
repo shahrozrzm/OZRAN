@@ -31,7 +31,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-038 | P3 | Phones | Home, OZRN and community pages wider than a 320 px screen | FIXED and DEPLOYED (`0c4dd2b`, 2026-12-25 00:29 UTC), seen on the live site |
 | BUG-039 | P2 | Sign-in | Phantom sign-in stops after the connection when the site was opened from the iPhone's home screen | Corrected on `claude/final-stabilization` (`8dd8dbb`): the app is signed in when it is opened again. Closed: live since 2026-12-25 08:22 UTC, confirmed on the owner's iPhone ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
 | BUG-040 | P3 | Notifications | A news item reached nobody when an account was deleted at the same moment | Corrected (`0423b38`), live since 2026-12-25 08:22 UTC |
-| BUG-041 | P2 | Deploys | A page kept from the release before finds its files gone (seen in Phantom's browser) | OPEN ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
+| BUG-041 | P3 | Deploys | A page saved before 2026-12-24 opens once without its files after a deploy (tail of BUG-029) | Cause live since d277ac3; extra safeguard on the branch, not live ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`

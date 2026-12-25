@@ -133,6 +133,16 @@ const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
  */
 export const PAGE_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 
+/**
+ * Build files (/_next/static) are answered by the static asset server before the Worker runs. One that reaches the Worker
+ * does not exist: usually an old page asks for the files of an earlier release, a few dozen at once (BUG-041). Answered
+ * here, without running the app for each of them.
+ */
+export function missingBuildFile(pathname: string): Response | null {
+  if (!pathname.startsWith("/_next/static/")) return null;
+  return addSecurityHeaders(new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }));
+}
+
 /** Gives a page answered by the app the same rule. Other answers stay as they are. */
 export function freshPage(res: Response): Response {
   if (!res.headers.get("cache-control")?.includes("stale-while-revalidate")) return res;
