@@ -28,11 +28,18 @@ export async function run({ pageEvents, now, H, HOURS }) {
     const code = /auth\/phantom/.test(path) ? (search.get("errorCode") ?? "").replace(/[^-\d]/g, "").slice(0, 8) : "";
     // Phantom's own error sentence (public text from the wallet). Long letter-and-digit runs, which could be ids, are cut.
     const msg = code ? (search.get("errorMessage") ?? "").replace(/[A-Za-z0-9]{24,}/g, "…").replace(/[^\w .,:'()…-]/g, " ").slice(0, 160) : "";
-    rows.push({ t: e.timestamp, m: req.method ?? "GET", p: clean(path), s: w.event?.response?.status ?? w.outcome, o: w.outcome, d, names, code, msg, b: `${letter(String(req.headers?.["user-agent"] || ""))}${/Version\//.test(req.headers?.["user-agent"] || "") ? "+Version" : "-noVersion"}${/Safari\//.test(req.headers?.["user-agent"] || "") ? "+Safari" : "-noSafari"}`, f: ["site", "mode", "dest"].map((k) => String(req.headers?.[`sec-fetch-${k}`] ?? "?").slice(0, 14)).join("/"), v: String(w.scriptVersion?.id ?? "").slice(0, 8) });
+    rows.push({ t: e.timestamp, m: req.method ?? "GET", p: clean(path), s: w.event?.response?.status ?? w.outcome, o: w.outcome, d, names, code, msg, b: `${letter(String(req.headers?.["user-agent"] || ""))}${/Version\//.test(req.headers?.["user-agent"] || "") ? "+Version" : "-noVersion"}${/Safari\//.test(req.headers?.["user-agent"] || "") ? "+Safari" : "-noSafari"}`, f: ["site", "mode", "dest"].map((k) => String(req.headers?.[`sec-fetch-${k}`] ?? "?").slice(0, 14)).join("/"), v: String(w.scriptVersion?.id ?? "").slice(0, 8), c: [req.headers?.["if-none-match"] ? "has-etag" : "", req.headers?.["cache-control"] ? `cc=${String(req.headers["cache-control"]).slice(0, 12)}` : "", req.headers?.referer ? `ref=${clean(new URL(String(req.headers.referer), "https://x.invalid").pathname)}` : ""].filter(Boolean).join(" ") });
   }
   rows.sort((a, b) => a.t - b.t);
   console.log(`== real visitors: ${rows.length} requests, last ${HOURS} h`);
   const by = {}; for (const r of rows) by[r.d] = (by[r.d] ?? 0) + 1; console.log("devices", JSON.stringify(by));
+  // A page that asks for files of an earlier release (BUG-041): all that browser asked for, to the millisecond.
+  const lost = rows.filter((r) => /\/_next\/static\//.test(r.p) && Number(r.s) === 404);
+  console.log(`-- missing files of a page: ${lost.length} requests`);
+  for (const d of new Set(lost.map((r) => r.b + r.d))) {
+    const of = lost.filter((r) => r.b + r.d === d); const [from, to] = [of[0].t - 60_000, of.at(-1).t + 120_000];
+    for (const r of rows.filter((x) => x.b + x.d === d && x.t >= from && x.t <= to).slice(0, 60)) console.log("  lost", new Date(r.t).toISOString().slice(11, 23), r.d, r.m, r.p, r.s, r.f, r.c, r.v);
+  }
   const pick = rows.length <= 80 ? rows : rows.filter((r) => /auth|second-factor|csp-report|client-error|errors/.test(r.p) || !r.p.startsWith("/api/") || Number(r.s) >= 400 || r.o !== "ok");
   for (const r of pick.slice(-160)) console.log(new Date(r.t).toISOString().slice(5, 19), r.d.padEnd(18), r.m, r.p, r.s, r.o === "ok" ? "" : r.o, r.names && `[${r.names}]`, r.code && `errorCode=${r.code} "${r.msg}"`, r.b, r.f, r.v);
 }
