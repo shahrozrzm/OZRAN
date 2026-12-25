@@ -2,7 +2,7 @@
 
 State on 2026-12-25: bought by the owner; code prepared on `claude/domain-ozran-ir` (kept apart, so that an urgent fix can be released without it); **not deployed**, and the domain is not attached yet.
 
-The branch holds the live code of 9a93155, the address change, and the corrections UX-1 and TEST-3 (see the issues register). Checked on 2026-12-25: types, lint, 999 unit and database tests (1 skipped), 394 browser tests in Chromium, Firefox and the Safari engine (run 51840521744, one test in each needed a second try), and the main pages on a local Worker. Chain reads were not testable on the local Worker: it has no way to the Solana network from there.
+The branch holds the live code of 9a93155, the address change, and the corrections UX-1 and TEST-3 (see the issues register). Checked on 2026-12-25: types, lint, 999 unit and database tests (1 skipped), 394 browser tests in Chromium, Firefox and the Safari engine (run 51843731692, every test at the first try), and the main pages on a local Worker. Chain reads were not testable on the local Worker: it has no way to the Solana network from there.
 
 ## Order (each step only after the one before)
 
