@@ -7,6 +7,15 @@ export const TOKEN_2022_PROGRAM_ID = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuE
 export const METADATA_PROGRAM_ID = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
 export const SQUADS_V4_PROGRAM_ID = "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf";
 export const LAMPORTS_PER_SOL = 1_000_000_000;
+/** What the network takes for every signature of a transaction, also when the transaction fails. */
+export const SIGNATURE_LAMPORTS = 5_000n;
+/**
+ * Solana's deposit (rent) for an account of `size` bytes, which the network keeps while the account exists: a rate per
+ * byte, plus 128 bytes for the account itself. The rate was read from Devnet and Mainnet on 2026-12-25; it was 6,960
+ * before. Where the exact amount matters, ask the network (getMinimumBalanceForRentExemption) and use this only as a guess.
+ */
+export const RENT_LAMPORTS_PER_BYTE = 2_575;
+export const rentExempt = (size: number) => BigInt((size + 128) * RENT_LAMPORTS_PER_BYTE);
 
 export const KNOWN_PROGRAMS: Record<string, string> = {
   "11111111111111111111111111111111": "System Program",

@@ -13,6 +13,7 @@ import {
   createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import { CPMM, cpmmAuthority, cpmmLpMint, cpmmObservation, cpmmPoolAddress, cpmmVault, sortMints, type CpmmNetwork } from "@/lib/solana/cpmm";
+import { rentExempt, SIGNATURE_LAMPORTS } from "@/lib/solana/constants";
 import { LAUNCHPAD_PROGRAM_ID } from "./program";
 
 export const CURVE_IX = {
@@ -44,13 +45,11 @@ export const CURVE_SIZE = 8 + 460;
 export const POSITION_SIZE = 8 + 121;
 export const TOKEN_LOCK_SIZE = 8 + 284;
 
-/** Solana's rent-exempt deposit for an account of `size` bytes: (size + 128) x 3480 lamports x 2 years. */
-export const rentExempt = (size: number) => BigInt((size + 128) * 6_960);
 /**
  * SOL a curve buy needs besides the quoted cost: the signature fee and, on a wallet's first buy, the deposits for its
  * position and its token account (165 bytes). `firstBuy` null = not known yet, so only the fee is counted (U-1).
  */
-export const buyOverhead = (firstBuy: boolean | null) => 5_000n + (firstBuy ? rentExempt(POSITION_SIZE) + rentExempt(165) : 0n);
+export const buyOverhead = (firstBuy: boolean | null) => SIGNATURE_LAMPORTS + (firstBuy ? rentExempt(POSITION_SIZE) + rentExempt(165) : 0n);
 
 export const BPS = 10_000n;
 export const MAX_FEE_BPS = 100;

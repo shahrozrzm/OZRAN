@@ -1703,12 +1703,14 @@
     "mainnetAck": "Je comprends que cela crée un vrai jeton sur Solana Mainnet, coûte de vrais SOL, et que l’existence d’un jeton ne dit rien de sa valeur ni de sa légitimité.",
     "cost": {
       "title": "Coût estimé",
-      "rent": "Loyer des comptes (remboursable uniquement si les comptes sont fermés)",
-      "network": "Frais de réseau",
+      "rent": "Dépôt pour les comptes du jeton (loyer, gardé par le réseau)",
+      "network": "Frais de réseau (deux signatures)",
       "platform": "Frais de la plateforme OZRAN",
       "none": "Aucun",
-      "metaplex": "Metaplex peut prélever ses propres frais de protocole pour la création des métadonnées ; votre portefeuille affiche le total final.",
-      "note": "Estimations. Votre portefeuille affiche le montant exact avant votre accord."
+      "metaplex": "Frais Metaplex pour stocker les informations du jeton",
+      "note": "Votre portefeuille affiche le montant exact avant votre accord et peut ajouter ses propres frais de priorité.",
+      "total": "Total",
+      "testSol": "Les SOL de Devnet sont de l’argent de test gratuit, sans aucune valeur."
     },
     "revoked": "Révoquée",
     "kept": "Conservée",
@@ -1760,7 +1762,7 @@
     "another": "En créer un autre",
     "descriptionLabel": "Description",
     "fee": {
-      "consent": "J’accepte de payer les frais de service OZRAN de {amount} SOL pour la création de ce jeton. C’est un transfert distinct dans la même transaction : si elle échoue, rien n’est débité. Une fois le jeton créé, les frais ne sont pas remboursables.",
+      "consent": "J’accepte de payer les frais de service OZRAN de {amount} SOL pour la création de ce jeton. C’est un transfert distinct dans la même transaction : si elle échoue, ces frais ne sont pas débités ; seuls les frais de réseau peuvent l’être. Une fois le jeton créé, les frais ne sont pas remboursables.",
       "terms": "Conditions, section 7",
       "changed": "Les frais de la plateforme ont changé pendant votre vérification. Vérifiez le nouveau montant et acceptez à nouveau. Rien n’a été signé ni envoyé.",
       "receipt": "Voir le reçu"
@@ -2723,7 +2725,8 @@
         "trading_bps": "Frais de trading (échange)",
         "launchpad_listing": "Publication sur le Launchpad",
         "launchpad_raise_bps": "Frais de levée du Launchpad",
-        "treasury_service_bps": "Frais de service de trésorerie"
+        "treasury_service_bps": "Frais de service de trésorerie",
+        "curve_trade_bps": "Frais de transaction des courbes de lancement"
       },
       "implemented": "Actif dans le produit",
       "notImplemented": "Non mis en œuvre",
@@ -2742,7 +2745,7 @@
       "dialogDesc": "Une ligne propre à un réseau remplace la ligne « tous les réseaux ».",
       "percent": "Frais (%)",
       "sol": "Frais (SOL)",
-      "maxPct": "Maximum 5 %",
+      "maxPct": "Maximum 1 %",
       "maxSol": "Maximum 10 SOL",
       "treasuryHint": "Laissez vide pour utiliser la valeur d’environnement PLATFORM_FEE_TREASURY.",
       "enabled": "Activé",
@@ -3263,14 +3266,16 @@
         "trading_bps": "Échanges (paires SOL)",
         "launchpad_listing": "Publication sur le Launchpad",
         "launchpad_raise_bps": "Levée sur le Launchpad",
-        "treasury_service_bps": "Service de coffre (trésorerie)"
+        "treasury_service_bps": "Service de coffre (trésorerie)",
+        "curve_trade_bps": "Transactions sur une courbe de lancement"
       },
       "notes": {
         "token_creation": "Un montant fixe en SOL, ajouté comme transfert distinct à la transaction de création. Affiché avant la signature.",
         "trading_bps": "S’il est défini, un pourcentage de la partie SOL d’un échange (les SOL dépensés à l’achat, ou les SOL cotés à la vente) est ajouté comme transfert distinct vers la trésorerie et affiché avant la signature. Les échanges de jeton à jeton, ordres limites et achats récurrents n’ont pas de frais OZRAN. Les frais de Jupiter et des pools s’appliquent toujours.",
         "launchpad_listing": "Proposer un projet est gratuit.",
         "launchpad_raise_bps": "Le programme de vente ne prélève aucuns frais. OZRAN ne prend rien sur les fonds levés.",
-        "treasury_service_bps": "Les coffres multisig Squads n’ont pas de frais OZRAN. Le programme Squads peut prélever ses propres frais de création, affichés avant la signature."
+        "treasury_service_bps": "Les coffres multisig Squads n’ont pas de frais OZRAN. Le programme Squads peut prélever ses propres frais de création, affichés avant la signature.",
+        "curve_trade_bps": "S’il est défini, un pourcentage des SOL de chaque achat et vente tant qu’un jeton est vendu sur sa courbe de lancement. Il est fixé à la création du lancement, affiché avant chaque transaction et versé à la trésorerie par le programme de lancement. Le créateur du lancement peut ajouter ses propres frais, qui lui reviennent."
       },
       "rentNote": "Créer des comptes sur Solana nécessite un dépôt de loyer, remboursable ou non selon le compte. Le loyer va au compte, pas à OZRAN.",
       "lastChanged": "Dernière modification des frais le {date}.",
@@ -3280,10 +3285,18 @@
       "how": {
         "shown": "Le montant exact est affiché avant la signature, ici et dans l’outil de création.",
         "consent": "Vous acceptez le montant exact avant la construction de la transaction. Si les frais changent entre-temps, on vous le redemande.",
-        "atomic": "Les frais sont un transfert distinct et visible dans la même transaction que le service. Si la transaction échoue, rien n’est prélevé.",
+        "atomic": "Les frais sont un transfert distinct et visible dans la même transaction que le service. Si la transaction échoue, ces frais ne sont pas prélevés ; seuls les petits frais de réseau peuvent l’être.",
         "verified": "Le serveur d’OZRAN vérifie sur la blockchain que le service a été rendu et que les frais sont arrivés. Rien de ce que dit le navigateur n’est cru sur parole.",
         "receipt": "Vous recevez un reçu numéroté pour chaque paiement, dans Création de jetons → Reçus.",
         "noRetro": "Les changements de frais ne s’appliquent qu’aux nouvelles transactions. Ils sont enregistrés et datés sur cette page."
+      },
+      "tokenCost": {
+        "title": "Ce que coûte un nouveau jeton au total",
+        "ozran": "Les frais OZRAN du tableau ci-dessus.",
+        "metaplex": "{amount} SOL pour le programme Metaplex, qui stocke le nom, le symbole et l’adresse de l’image d’un jeton standard (SPL). Un jeton Token-2022 les stocke lui-même et n’a pas ces frais.",
+        "rent": "Le dépôt (loyer) pour les comptes du jeton, au tarif actuel du réseau environ {amount} SOL. Le réseau le garde tant que les comptes existent.",
+        "network": "Les frais de réseau, {amount} SOL pour deux signatures. Votre portefeuille peut ajouter des frais de priorité.",
+        "shown": "Tout est payé en une seule transaction. L’outil de création affiche le total avant la signature, sur Mainnet aussi en dollars."
       }
     },
     "status": {
@@ -3343,7 +3356,7 @@
           },
           "fees": {
             "h": "7. Frais",
-            "body": "OZRAN peut prélever des frais pour certains services : un montant fixe pour la création de jetons, et un pourcentage de la partie SOL des échanges faits via OZRAN (les SOL dépensés à l’achat, ou les SOL qui vous sont cotés à la vente). Les échanges de jeton à jeton, les ordres limites et les achats récurrents n’ont pas de frais OZRAN. Les montants actuels figurent sur la page Frais de la plateforme.\n\nLes frais sont affichés, et vous devez accepter le montant exact, avant la signature. Ils sont payés directement de votre portefeuille à l’adresse de trésorerie d’OZRAN publiée sur la page Frais de la plateforme, par un transfert distinct dans la même transaction que le service. Si cette transaction échoue, aucuns frais ne sont pris.\n\nLes frais rémunèrent un service logiciel. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton, et ils ne donnent aucun droit sur OZRAN. Une fois le service rendu, les frais ne sont pas remboursables, sauf si la loi l’exige.\n\nOZRAN émet un reçu numéroté pour chaque paiement et en garde la trace. Les changements de frais ne s’appliquent qu’aux transactions commencées après le changement et sont affichés, datés, sur la page Frais de la plateforme.\n\nLes frais de réseau Solana, les frais de priorité et les dépôts de loyer sont distincts. Ils vont au réseau ou aux comptes créés, pas à OZRAN.\n\nVous êtes responsable des impôts qui vous concernent."
+            "body": "OZRAN peut prélever des frais pour certains services : un montant fixe pour la création de jetons, un pourcentage de la partie SOL des échanges faits via OZRAN (les SOL dépensés à l’achat, ou les SOL qui vous sont cotés à la vente), et un pourcentage des SOL des transactions sur les courbes de lancement créées sur OZRAN. Les échanges de jeton à jeton, les ordres limites et les achats récurrents n’ont pas de frais OZRAN. Les montants actuels figurent sur la page Frais de la plateforme.\n\nLes frais sont affichés, et vous devez accepter le montant exact, avant la signature. Ils sont payés directement de votre portefeuille à l’adresse de trésorerie d’OZRAN publiée sur la page Frais de la plateforme, par un transfert distinct dans la même transaction que le service. Si cette transaction échoue, aucuns frais OZRAN ne sont pris.\n\nLes frais rémunèrent un service logiciel. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton, et ils ne donnent aucun droit sur OZRAN. Une fois le service rendu, les frais ne sont pas remboursables, sauf si la loi l’exige.\n\nOZRAN émet un reçu numéroté pour chaque paiement et en garde la trace. Les changements de frais ne s’appliquent qu’aux transactions commencées après le changement et sont affichés, datés, sur la page Frais de la plateforme.\n\nLes frais de réseau Solana, les frais de priorité, les dépôts de loyer et les frais des autres programmes de la transaction (par exemple Metaplex, Jupiter ou un pool) sont distincts et ne vont pas à OZRAN. Les frais de réseau peuvent être dus même si la transaction échoue.\n\nVous êtes responsable des impôts qui vous concernent."
           },
           "disclaimer": {
             "h": "8. Avertissements",

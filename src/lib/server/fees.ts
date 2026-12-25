@@ -15,12 +15,13 @@ export function allowedTreasuries(env: { feeTreasury?: string; feeTreasuryAllowl
   return [...new Set(list)];
 }
 
+type FeeRow = { key: string; lamports: bigint | null; bps: number | null; treasury: string | null; enabled: boolean };
+
 /**
  * Platform fees are configured by admins (PlatformFee rows). With no row, no treasury, or the row
  * disabled, the fee is zero — never a hidden default. Fees are always computed on the server.
  */
-export async function getFee(key: FeeKey, network: NetworkId) {
-  const rows = await db.platformFee.findMany({ where: { key: { in: [`${key}:${network}`, key] } } });
+export function feeFromRows(rows: FeeRow[], key: FeeKey, network: NetworkId) {
   const row = rows.find((r) => r.key === `${key}:${network}`) ?? rows.find((r) => r.key === key);
   const allowed = allowedTreasuries();
   // A row pointing at an address outside the lock falls back to the default treasury (never to the stray address).
@@ -33,4 +34,8 @@ export async function getFee(key: FeeKey, network: NetworkId) {
   if (!isValidSolanaAddress(treasury)) return off("invalid_treasury");
   if (allowed.length > 0 && !allowed.includes(treasury)) return off("treasury_not_allowed");
   return { lamports: row.lamports ?? 0n, bps: row.bps ?? 0, treasury, configured: true, reason: "ok", row: row.key };
+}
+
+export async function getFee(key: FeeKey, network: NetworkId) {
+  return feeFromRows(await db.platformFee.findMany({ where: { key: { in: [`${key}:${network}`, key] } } }), key, network);
 }

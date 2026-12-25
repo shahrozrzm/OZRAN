@@ -1703,12 +1703,14 @@
     "mainnetAck": "Entiendo que esto crea un token real en Solana Mainnet, cuesta SOL real y que la existencia de un token no implica nada sobre su valor o legitimidad.",
     "cost": {
       "title": "Coste estimado",
-      "rent": "Renta de cuentas (solo se recupera si se cierran las cuentas)",
-      "network": "Comisión de red",
+      "rent": "Depósito por las cuentas del token (renta, la guarda la red)",
+      "network": "Comisión de red (dos firmas)",
       "platform": "Comisión de la plataforma OZRAN",
       "none": "Ninguna",
-      "metaplex": "Metaplex puede cobrar su propia comisión de protocolo por crear metadatos; tu wallet muestra el total final.",
-      "note": "Son estimaciones. Tu wallet muestra el importe exacto antes de que lo apruebes."
+      "metaplex": "Comisión de Metaplex por guardar los datos del token",
+      "note": "Tu wallet muestra el importe exacto antes de que lo apruebes y puede añadir su propia comisión de prioridad.",
+      "total": "Total",
+      "testSol": "El SOL de Devnet es dinero de prueba gratuito, sin ningún valor."
     },
     "revoked": "Revocada",
     "kept": "Conservada",
@@ -1760,7 +1762,7 @@
     "another": "Crear otro",
     "descriptionLabel": "Descripción",
     "fee": {
-      "consent": "Acepto pagar la tarifa de servicio de OZRAN de {amount} SOL por crear este token. Es una transferencia aparte dentro de la misma transacción, así que si la transacción falla no se cobra nada. Una vez creado el token, la tarifa no es reembolsable.",
+      "consent": "Acepto pagar la tarifa de servicio de OZRAN de {amount} SOL por crear este token. Es una transferencia aparte dentro de la misma transacción, así que si la transacción falla no se cobra esta tarifa; solo puede cobrarse la comisión de red. Una vez creado el token, la tarifa no es reembolsable.",
       "terms": "Términos, sección 7",
       "changed": "La tarifa de la plataforma cambió mientras revisabas. Revisa el nuevo importe y acéptalo de nuevo. No se firmó ni se envió nada.",
       "receipt": "Ver recibo"
@@ -2723,7 +2725,8 @@
         "trading_bps": "Comisión de trading (swap)",
         "launchpad_listing": "Listado en el Launchpad",
         "launchpad_raise_bps": "Comisión de recaudación del Launchpad",
-        "treasury_service_bps": "Comisión de servicio de tesorería"
+        "treasury_service_bps": "Comisión de servicio de tesorería",
+        "curve_trade_bps": "Comisión de operaciones en curvas de lanzamiento"
       },
       "implemented": "Activa en el producto",
       "notImplemented": "No implementada",
@@ -2742,7 +2745,7 @@
       "dialogDesc": "Una fila específica de red tiene prioridad sobre la fila de todas las redes.",
       "percent": "Comisión (%)",
       "sol": "Comisión (SOL)",
-      "maxPct": "Máximo 5%",
+      "maxPct": "Máximo 1%",
       "maxSol": "Máximo 10 SOL",
       "treasuryHint": "Déjalo vacío para usar el valor de entorno PLATFORM_FEE_TREASURY.",
       "enabled": "Activada",
@@ -3263,14 +3266,16 @@
         "trading_bps": "Swaps (pares con SOL)",
         "launchpad_listing": "Listado en el Launchpad",
         "launchpad_raise_bps": "Recaudación en el Launchpad",
-        "treasury_service_bps": "Servicio de bóvedas (tesorería)"
+        "treasury_service_bps": "Servicio de bóvedas (tesorería)",
+        "curve_trade_bps": "Operaciones en una curva de lanzamiento"
       },
       "notes": {
         "token_creation": "Un importe fijo en SOL que se añade como instrucción de transferencia independiente a la transacción de creación. Se muestra antes de firmar.",
         "trading_bps": "Si está activa, un porcentaje del lado en SOL del swap (el SOL que gastas al comprar o el SOL cotizado al vender) se añade como transferencia aparte a la tesorería y se muestra antes de firmar. Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen comisión de OZRAN. Siguen aplicándose las comisiones de Jupiter y de los pools.",
         "launchpad_listing": "Enviar un proyecto es gratis.",
         "launchpad_raise_bps": "El programa de venta no cobra comisión. OZRAN no toma nada de los fondos recaudados.",
-        "treasury_service_bps": "Las bóvedas multifirma de Squads no tienen comisión de OZRAN. El programa de Squads puede cobrar su propia comisión de creación, que se muestra antes de firmar."
+        "treasury_service_bps": "Las bóvedas multifirma de Squads no tienen comisión de OZRAN. El programa de Squads puede cobrar su propia comisión de creación, que se muestra antes de firmar.",
+        "curve_trade_bps": "Si está activa, un porcentaje del SOL de cada compra y venta mientras un token se vende en su curva de lanzamiento. Queda fijada al crear el lanzamiento, se muestra antes de cada operación y el programa de lanzamiento la paga a la tesorería. El creador del lanzamiento puede añadir su propia comisión, que va para él."
       },
       "rentNote": "Crear cuentas en Solana requiere un depósito de renta, reembolsable o no según la cuenta. La renta se paga a la cuenta, no a OZRAN.",
       "lastChanged": "Última modificación de la tarifa: {date}.",
@@ -3280,10 +3285,18 @@
       "how": {
         "shown": "La tarifa exacta se muestra antes de firmar, aquí y en el creador.",
         "consent": "Aceptas el importe exacto antes de que se construya la transacción. Si la tarifa cambia mientras tanto, se te vuelve a preguntar.",
-        "atomic": "La tarifa es una transferencia aparte y visible dentro de la misma transacción que el servicio. Si la transacción falla, no se cobra nada.",
+        "atomic": "La tarifa es una transferencia aparte y visible dentro de la misma transacción que el servicio. Si la transacción falla, no se cobra esta tarifa; solo puede cobrarse la pequeña comisión de red.",
         "verified": "El servidor de OZRAN comprueba en la blockchain que el servicio se prestó y la tarifa llegó. No se confía en nada de lo que informa el navegador.",
         "receipt": "Recibes un recibo numerado por cada tarifa que pagas, en Creador de tokens → Recibos.",
         "noRetro": "Los cambios de tarifa solo se aplican a transacciones nuevas. Se registran y se fechan en esta página."
+      },
+      "tokenCost": {
+        "title": "Cuánto cuesta un token nuevo en total",
+        "ozran": "La tarifa de OZRAN de la tabla anterior.",
+        "metaplex": "{amount} SOL para el programa Metaplex, que guarda el nombre, el símbolo y la dirección de la imagen de un token estándar (SPL). Un token Token-2022 los guarda él mismo y no tiene esta comisión.",
+        "rent": "El depósito (renta) por las cuentas del token, con la tasa actual de la red unos {amount} SOL. La red lo guarda mientras existan las cuentas.",
+        "network": "La comisión de red, {amount} SOL por dos firmas. Tu wallet puede añadir una comisión de prioridad.",
+        "shown": "Todo se paga en una sola transacción. El creador muestra la suma antes de firmar, en Mainnet también en dólares."
       }
     },
     "status": {
@@ -3343,7 +3356,7 @@
           },
           "fees": {
             "h": "7. Comisiones",
-            "body": "OZRAN puede cobrar una tarifa por algunos servicios: un importe fijo por la creación de tokens y un porcentaje del lado en SOL de los swaps hechos a través de OZRAN (el SOL que gastas al comprar o el SOL que se te cotiza al vender). Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen tarifa de OZRAN. Los importes actuales figuran en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad y los depósitos de rent son aparte. Van a la red o a las cuentas creadas, no a OZRAN.\n\nEres responsable de los impuestos que te correspondan."
+            "body": "OZRAN puede cobrar una tarifa por algunos servicios: un importe fijo por la creación de tokens, un porcentaje del lado en SOL de los swaps hechos a través de OZRAN (el SOL que gastas al comprar o el SOL que se te cotiza al vender) y un porcentaje del SOL de las operaciones en curvas de lanzamiento creadas en OZRAN. Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen tarifa de OZRAN. Los importes actuales figuran en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa de OZRAN.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad, los depósitos de renta y las comisiones de otros programas de la transacción (por ejemplo Metaplex, Jupiter o un pool) son aparte y no van a OZRAN. La comisión de red puede cobrarse aunque la transacción falle.\n\nEres responsable de los impuestos que te correspondan."
           },
           "disclaimer": {
             "h": "8. Exenciones de responsabilidad",

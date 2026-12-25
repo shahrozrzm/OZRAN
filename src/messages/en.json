@@ -1703,12 +1703,14 @@
     "mainnetAck": "I understand this creates a real token on Solana Mainnet, costs real SOL, and that a token's existence implies nothing about its value or legitimacy.",
     "cost": {
       "title": "Estimated cost",
-      "rent": "Account rent (refundable only if accounts are closed)",
-      "network": "Network fee",
+      "rent": "Deposit for the token's accounts (rent, kept by the network)",
+      "network": "Network fee (two signatures)",
       "platform": "OZRAN platform fee",
       "none": "None",
-      "metaplex": "Metaplex may charge its own protocol fee for metadata creation; your wallet shows the final total.",
-      "note": "Estimates. Your wallet displays the exact amount before you approve."
+      "metaplex": "Metaplex fee for storing the token's details",
+      "note": "Your wallet shows the exact amount before you approve and may add a priority fee of its own.",
+      "total": "Total",
+      "testSol": "Devnet SOL is free test money without any value."
     },
     "revoked": "Revoked",
     "kept": "Kept",
@@ -1760,7 +1762,7 @@
     "another": "Create another",
     "descriptionLabel": "Description",
     "fee": {
-      "consent": "I agree to pay the OZRAN service fee of {amount} SOL for creating this token. It is a separate transfer in the same transaction, so if the transaction fails nothing is charged. Once the token is created the fee is not refundable.",
+      "consent": "I agree to pay the OZRAN service fee of {amount} SOL for creating this token. It is a separate transfer in the same transaction, so if the transaction fails this fee is not charged; only the network fee can be. Once the token is created the fee is not refundable.",
       "terms": "Terms, section 7",
       "changed": "The platform fee changed while you were reviewing. Check the new amount and agree again. Nothing was signed or sent.",
       "receipt": "View receipt"
@@ -2723,7 +2725,8 @@
         "trading_bps": "Trading (swap) fee",
         "launchpad_listing": "Launchpad listing",
         "launchpad_raise_bps": "Launchpad raise fee",
-        "treasury_service_bps": "Treasury service fee"
+        "treasury_service_bps": "Treasury service fee",
+        "curve_trade_bps": "Launch curve trading fee"
       },
       "implemented": "Active in product",
       "notImplemented": "Not implemented",
@@ -2742,7 +2745,7 @@
       "dialogDesc": "A network-specific row overrides the all-networks row.",
       "percent": "Fee (%)",
       "sol": "Fee (SOL)",
-      "maxPct": "Maximum 5%",
+      "maxPct": "Maximum 1%",
       "maxSol": "Maximum 10 SOL",
       "treasuryHint": "Leave empty to use the PLATFORM_FEE_TREASURY environment value.",
       "enabled": "Enabled",
@@ -3263,14 +3266,16 @@
         "trading_bps": "Swaps (SOL pairs)",
         "launchpad_listing": "Launchpad listing",
         "launchpad_raise_bps": "Launchpad raise",
-        "treasury_service_bps": "Vault (treasury) service"
+        "treasury_service_bps": "Vault (treasury) service",
+        "curve_trade_bps": "Trades on a launch curve"
       },
       "notes": {
         "token_creation": "A fixed SOL amount added as a separate transfer instruction to the creation transaction. Shown before you sign.",
         "trading_bps": "When set, a percentage of the SOL side of a swap (the SOL you spend on a buy, or the SOL quoted on a sell) is added as a separate transfer to the treasury and shown before you sign. Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Jupiter and pool fees still apply.",
         "launchpad_listing": "Submitting a project is free.",
         "launchpad_raise_bps": "The sale program charges no fee. OZRAN takes nothing from raised funds.",
-        "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing."
+        "treasury_service_bps": "Squads multisig vaults have no OZRAN fee. The Squads program may charge its own creation fee, shown before signing.",
+        "curve_trade_bps": "When set, a percentage of the SOL in every buy and sell while a token is sold on its launch curve. It is fixed when the launch is created, shown before each trade and paid to the treasury by the launch program. The launch's creator can add a fee of their own, which goes to them."
       },
       "rentNote": "Creating accounts on Solana requires a refundable or non-refundable rent deposit depending on the account. Rent is paid to the account, not to OZRAN.",
       "lastChanged": "Fee last changed on {date}.",
@@ -3280,10 +3285,18 @@
       "how": {
         "shown": "The exact fee is shown before you sign, both here and in the creator.",
         "consent": "You agree to the exact amount before the transaction is built. If the fee changes in the meantime, you are asked again.",
-        "atomic": "The fee is a separate, visible transfer inside the same transaction as the service. If the transaction fails, nothing is charged.",
+        "atomic": "The fee is a separate, visible transfer inside the same transaction as the service. If the transaction fails, this fee is not charged; only the small network fee can be.",
         "verified": "OZRAN's server checks on the blockchain that the service was delivered and the fee arrived. Nothing the browser reports is trusted.",
         "receipt": "You get a numbered receipt for every fee you pay, under Token Creator → Receipts.",
         "noRetro": "Fee changes apply only to new transactions. Changes are logged and dated on this page."
+      },
+      "tokenCost": {
+        "title": "What a new token costs in total",
+        "ozran": "The OZRAN fee from the table above.",
+        "metaplex": "{amount} SOL for the Metaplex program, which stores the name, symbol and picture address of a standard (SPL) token. A Token-2022 token stores them itself and has no such fee.",
+        "rent": "The deposit (rent) for the token's accounts, at the network's present rate about {amount} SOL. The network keeps it while the accounts exist.",
+        "network": "The network fee, {amount} SOL for two signatures. Your wallet may add a priority fee.",
+        "shown": "Everything is paid in one transaction. The creator adds it up before you sign, on Mainnet also in dollars."
       }
     },
     "status": {
@@ -3343,7 +3356,7 @@
           },
           "fees": {
             "h": "7. Fees",
-            "body": "OZRAN may charge a fee for some services: a fixed amount for token creation, and a percentage of the SOL side of swaps made through OZRAN (the SOL you spend on a buy, or the SOL quoted to you on a sell). Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Current amounts are on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees and rent deposits are separate. They go to the network or to the accounts created, not to OZRAN.\n\nYou are responsible for any taxes that apply to you."
+            "body": "OZRAN may charge a fee for some services: a fixed amount for token creation, a percentage of the SOL side of swaps made through OZRAN (the SOL you spend on a buy, or the SOL quoted to you on a sell), and a percentage of the SOL in trades on launch curves created on OZRAN. Token-to-token swaps, limit orders and recurring buys carry no OZRAN fee. Current amounts are on the Platform Fees page.\n\nThe fee is shown, and you must agree to the exact amount, before you sign. It is paid directly from your wallet to the OZRAN treasury address published on the Platform Fees page, as a separate transfer inside the same transaction that delivers the service. If that transaction fails, no OZRAN fee is taken.\n\nThe fee pays for a software service. It is not an investment, deposit, or purchase of any token, and it gives no rights in OZRAN. Once the service has been delivered, the fee is not refundable, except where the law requires otherwise.\n\nOZRAN issues a numbered receipt for every fee and keeps a record of it. Fee changes apply only to transactions started after the change and are shown on the Platform Fees page with their date.\n\nSolana network fees, priority fees, rent deposits and the fees of other programs in the transaction (for example Metaplex, Jupiter or a pool) are separate. They do not go to OZRAN. The network fee can be due even when the transaction fails.\n\nYou are responsible for any taxes that apply to you."
           },
           "disclaimer": {
             "h": "8. Disclaimers",

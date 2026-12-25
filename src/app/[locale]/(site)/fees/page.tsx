@@ -2,10 +2,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/page-meta";
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/misc";
-import { getFee } from "@/lib/server/fees";
+import { feeFromRows, type FeeKey } from "@/lib/server/fees";
 import { fromBaseUnits } from "@/lib/utils";
 import { db } from "@/lib/server/db";
-import { explorerUrl } from "@/lib/solana/constants";
+import { explorerUrl, rentExempt } from "@/lib/solana/constants";
+import { creationCost, STANDARD_TOKEN_SIZES } from "@/lib/solana/creation-cost";
 
 export const dynamic = "force-dynamic";
 
@@ -15,16 +16,28 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata({ locale, path: "/fees", title: t("title"), shareTitle: t("title"), description: t("description") });
 }
 
-const ROWS = ["token_creation", "trading_bps", "launchpad_listing", "launchpad_raise_bps", "treasury_service_bps"] as const;
+/** The fees an administrator can set; the other rows are services that are free. */
+const LIVE = ["token_creation", "trading_bps", "curve_trade_bps"] as const satisfies readonly FeeKey[];
+const FREE = ["launchpad_listing", "launchpad_raise_bps", "treasury_service_bps"] as const satisfies readonly FeeKey[];
+const NETWORKS = ["devnet", "mainnet"] as const;
+const COST = ["ozran", "metaplex", "rent", "network", "shown"] as const;
 
 /** Reads the same fee configuration the transaction builders use, so this page cannot drift from what is charged. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale);
   const t = await getTranslations("site.fees");
-  const creation = { devnet: await getFee("token_creation", "devnet"), mainnet: await getFee("token_creation", "mainnet") };
-  const trading = await getFee("trading_bps", "mainnet");
-  const lastChange = await db.platformFee.findFirst({ where: { OR: [{ key: { startsWith: "token_creation" } }, { key: { startsWith: "trading_bps" } }] }, orderBy: { updatedAt: "desc" }, select: { updatedAt: true } }).catch(() => null);
-  const cell = (f: { lamports: bigint; configured: boolean }) => f.configured && f.lamports > 0n ? <span className="tabular">{fromBaseUnits(f.lamports, 9)} SOL</span> : <span className="text-fg-muted">{t("notCharged")}</span>;
+  const rows = await db.platformFee.findMany();
+  const fee = (key: FeeKey, network: (typeof NETWORKS)[number]) => feeFromRows(rows, key, network);
+  const charged = (key: FeeKey, network: (typeof NETWORKS)[number]) => {
+    const f = fee(key, network);
+    return !f.configured ? null : key === "token_creation" ? (f.lamports > 0n ? `${fromBaseUnits(f.lamports, 9)} SOL` : null) : f.bps > 0 ? `${f.bps / 100}%` : null;
+  };
+  const lastChange = rows.filter((r) => LIVE.some((k) => r.key === k || r.key.startsWith(`${k}:`))).reduce<Date | null>((d, r) => (!d || r.updatedAt > d ? r.updatedAt : d), null);
+  // Every address a fee of today goes to, so anyone can check what OZRAN has received.
+  const recipients = (["mainnet", "devnet"] as const).map((n) => ({ network: n, addresses: [...new Set(LIVE.filter((k) => charged(k, n)).map((k) => fee(k, n).treasury!))] })).filter((r) => r.addresses.length);
+  // The most common case, a standard token, at the network's present rates.
+  const cost = creationCost("SPL_TOKEN", STANDARD_TOKEN_SIZES.reduce((sum, size) => sum + rentExempt(size), 0n), 0n);
+  const amounts: Partial<Record<(typeof COST)[number], string>> = { metaplex: fromBaseUnits(cost.metaplex, 9), rent: (Number(cost.rent) / 1e9).toFixed(4), network: fromBaseUnits(cost.network, 9) };
   return (
     <div className="mx-auto max-w-4xl px-5 pb-16 pt-28">
       <h1 className="font-display text-4xl font-semibold tracking-tight [overflow-wrap:anywhere] hyphens-auto">{t("title")}</h1>
@@ -33,25 +46,31 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <table className="w-full text-sm">
           <thead><tr className="border-b border-border text-xs text-fg-subtle"><th className="px-5 py-3 text-start font-medium">{t("fee")}</th><th className="px-5 py-3 text-start font-medium">{t("devnet")}</th><th className="px-5 py-3 text-start font-medium">{t("mainnet")}</th></tr></thead>
           <tbody>
-            {ROWS.map((k) => (
+            {[...LIVE, ...FREE].map((k) => (
               <tr key={k} className="border-b border-border/60 align-top last:border-0">
                 <td className="px-5 py-4"><p className="font-medium">{t(`names.${k}`)}</p><p className="mt-1 max-w-md text-xs leading-relaxed text-fg-muted">{t(`notes.${k}`)}</p></td>
-                {k === "token_creation" ? <><td className="px-5 py-4">{cell(creation.devnet)}</td><td className="px-5 py-4">{cell(creation.mainnet)}</td></>
-                  : k === "trading_bps" ? <><td className="px-5 py-4"><span className="text-fg-muted">{t("notCharged")}</span></td><td className="px-5 py-4">{trading.configured && trading.bps > 0 ? <span className="tabular" data-testid="fee-trading">{trading.bps / 100}%</span> : <span className="text-fg-muted">{t("notCharged")}</span>}</td></>
+                {(LIVE as readonly string[]).includes(k)
+                  ? NETWORKS.map((n) => <td key={n} className="px-5 py-4" data-testid={`fee-${k}-${n}`}>{charged(k, n) ? <span className="tabular" dir="ltr">{charged(k, n)}</span> : <span className="text-fg-muted">{t("notCharged")}</span>}</td>)
                   : <td colSpan={2} className="px-5 py-4"><Badge>{t("notCharged")}</Badge></td>}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {lastChange && <p className="mt-3 text-xs text-fg-subtle">{t("lastChanged", { date: lastChange.updatedAt.toISOString().slice(0, 10) })}</p>}
-      {(["mainnet", "devnet"] as const).map((n) => creation[n].configured && creation[n].treasury ? (
-        <div key={n} className="mt-4 rounded-2xl border border-border p-5 text-sm">
-          <p className="font-medium">{t("recipientTitle", { network: n === "mainnet" ? t("mainnet") : t("devnet") })}</p>
-          <a href={explorerUrl("address", creation[n].treasury!, n)} target="_blank" rel="noopener noreferrer" className="mt-2 block break-all font-mono text-xs text-accent" dir="ltr" data-testid={`treasury-${n}`}>{creation[n].treasury}</a>
+      {lastChange && <p className="mt-3 text-xs text-fg-subtle">{t("lastChanged", { date: lastChange.toISOString().slice(0, 10) })}</p>}
+      {recipients.map(({ network, addresses }) => (
+        <div key={network} className="mt-4 rounded-2xl border border-border p-5 text-sm">
+          <p className="font-medium">{t("recipientTitle", { network: t(network) })}</p>
+          {addresses.map((a) => <a key={a} href={explorerUrl("address", a, network)} target="_blank" rel="noopener noreferrer" className="mt-2 block break-all font-mono text-xs text-accent" dir="ltr" data-testid={`treasury-${network}`}>{a}</a>)}
           <p className="mt-2 text-xs leading-relaxed text-fg-muted">{t("recipientNote")}</p>
         </div>
-      ) : null)}
+      ))}
+      <section className="mt-8" data-testid="token-cost">
+        <h2 className="font-display text-xl font-semibold">{t("tokenCost.title")}</h2>
+        <ul className="mt-3 grid list-disc gap-2 ps-5 text-sm leading-relaxed text-fg-muted">
+          {COST.map((k) => <li key={k}>{t(`tokenCost.${k}`, { amount: amounts[k] ?? "" })}</li>)}
+        </ul>
+      </section>
       <section className="mt-8">
         <h2 className="font-display text-xl font-semibold">{t("howTitle")}</h2>
         <ul className="mt-3 grid list-disc gap-2 ps-5 text-sm leading-relaxed text-fg-muted">
