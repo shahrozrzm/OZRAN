@@ -50,7 +50,7 @@ None of this exists. It is a new part of the system and should wait until custom
 |---|---|---|---|
 | MB-22 | Plans with limits and prices | Today every account has the same rights | M |
 | MB-23 | Order: what was bought, by whom, for how long, state, receipt | A receipt proves a payment, not a running service | M |
-| MB-24 | Monthly payment. Solana has no direct debit: prepaid months in SOL or USDC, or a payment provider | Provider must accept this kind of business and the seller's country | L |
+| MB-24 | Monthly payment. SOL cannot be collected automatically. Ways: prepaid months in SOL or USDC (simplest), an advance permission for a token such as USDC (needs its own safety design), or a payment provider | A provider must accept this kind of business and the seller's country | L |
 | MB-25 | Invoices with tax | Business customers need them | M |
 | MB-26 | Reminder, grace time, downgrade, cancel | Customers must be able to leave | M |
 | MB-27 | Usage count for API keys and paid reports | Limits exist per minute, not per month | M |
