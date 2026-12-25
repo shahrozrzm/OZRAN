@@ -1,6 +1,6 @@
 "use client";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Keypair, LAMPORTS_PER_SOL } from "@solana/web3.js";
@@ -85,7 +85,6 @@ export function CreateWizard() {
   const [result, setResult] = useState<{ mint: string; signature: string; tokenId?: string | null; status: string } | null>(null);
   const { data: fee, error: feeError, refresh: loadFee, setData: setFee } = useApi<{ lamports: string; treasury: string | null }>(`/api/tokens/fees?network=${network}`);
   const [rent, setRent] = useState<number | null>(null);
-  const loaded = useRef(false);
 
   useEffect(() => {
     // Restoring a saved draft must happen after mount (localStorage is unavailable during SSR).
@@ -98,9 +97,9 @@ export function CreateWizard() {
     if (symbol) typed.symbol = symbol.toUpperCase();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setForm({ ...EMPTY, ...saved, ...typed });
-    loaded.current = true;
   }, []);
-  useEffect(() => { if (loaded.current && phase === "idle") localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); }, [form, phase]);
+  // The untouched start value is never saved: it would replace the draft before the draft has been read.
+  useEffect(() => { if (form !== EMPTY && phase === "idle") localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); }, [form, phase]);
   // A creation sent by the wallet on an earlier visit whose page closed before the server recorded it (BUG-005).
   const userId = user?.id;
   useEffect(() => {
