@@ -8,16 +8,19 @@ import { createUser } from "@/lib/server/users";
 import { attachReferral } from "@/lib/server/referrals";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
+import { APP_LINK_ID, offerAppLink } from "@/lib/server/app-link";
 
 const Body = z.object({
   address: z.string().refine(isValidSolanaAddress, "Invalid Solana address"),
   nonce: z.string().regex(/^[a-f0-9]{32}$/),
   signature: z.string().min(64).max(100),
+  /** Set when the sign-in was started by the home-screen app: that app may then collect it, once. */
+  appLink: z.string().regex(APP_LINK_ID).optional(),
 });
 
 export const POST = route(async (req) => {
   await enforceRateLimit(`verify:${clientIp(req)}`, 20, 60_000);
-  const { address, nonce, signature } = await parseJson(req, Body);
+  const { address, nonce, signature, appLink } = await parseJson(req, Body);
 
   const challenge = await db.walletSignature.findUnique({ where: { nonce } });
   if (!challenge || challenge.address !== address) {
@@ -77,6 +80,7 @@ export const POST = route(async (req) => {
 
   await bootstrapAdmin(userId, { wallet: address });
   await createSession(userId, "wallet");
+  if (appLink) await offerAppLink({ id: appLink, userId, address, ip: clientIp(req) });
   await audit({ action: "auth.login", category: "auth", actorId: userId, ip: clientIp(req), meta: { method: "wallet" } });
   await notify(userId, "WALLET_CONNECTED", { title: "notifications.walletConnected.title", body: "notifications.walletConnected.body", data: { address } });
   return ok({ userId, isNew: !existingWallet });

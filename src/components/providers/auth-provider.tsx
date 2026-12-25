@@ -2,8 +2,11 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import bs58 from "bs58";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { api } from "@/lib/client/api";
 import { signInInput } from "@/lib/auth/siws";
+import { claimAppLink, clearAppLink, pendingAppLink } from "@/lib/client/app-link";
 import { useNetwork } from "./network-provider";
 
 export type SessionUser = {
@@ -65,6 +68,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial session fetch from the server (external system)
     void refresh();
   }, [refresh]);
+
+  // The home-screen app comes back to the front after the sign-in was finished in Safari: collect it (BUG-039).
+  const t = useTranslations("wallet");
+  useEffect(() => {
+    if (loading) return;
+    if (user) return clearAppLink();
+    let running = false, gone = false;
+    const collect = async () => {
+      if (running) return;
+      running = true;
+      for (let i = 0; i < 20 && !gone && document.visibilityState === "visible"; i++) {
+        const secret = pendingAppLink();
+        if (!secret) break;
+        const r = await claimAppLink(secret).catch(() => null); // out of reach: ask again
+        if (r && r.state !== "waiting") {
+          clearAppLink();
+          if (r.state === "ready") { await refresh(); toast.success(t("signedIn")); }
+          else toast.error(t("appLinkFailed"), { duration: 12_000 });
+          break;
+        }
+        await new Promise((done) => setTimeout(done, 1500));
+      }
+      running = false;
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") void collect(); };
+    onVisible();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onVisible);
+    return () => { gone = true; document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("pageshow", onVisible); };
+  }, [loading, user, refresh, t]);
 
   const signInWithWallet = useCallback(
     async (purpose: "login" | "link" = "login") => {

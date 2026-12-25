@@ -135,21 +135,75 @@ test.describe("phone browser → Phantom app → back to OZRAN", () => {
   });
 
   // BUG-039: an iPhone keeps the storage of a home-screen app apart from Safari, and Phantom always returns to Safari.
+  // Two browser contexts stand for the two; they share nothing but the server.
   for (const sign of ["navigator.standalone", "display-mode"] as const) {
-    test(`from the home-screen app (${sign}), Phantom's return link is not offered, its own browser is (BUG-039)`, async ({ page }) => {
+    test(`home-screen app (${sign}): the sign-in finishes in Safari and the app is signed in when it is opened again (BUG-039)`, async ({ page, context, browser, baseURL }) => {
+      const { routeFakePhantomDeeplinks, randomIp, stayOnPhantomLink } = await import("./helpers");
+      const ip = randomIp();
       await page.addInitScript((by) => {
         if (by === "navigator.standalone") return void Object.defineProperty(navigator, "standalone", { value: true });
         const real = window.matchMedia.bind(window);
         window.matchMedia = (q) => (/display-mode: standalone/.test(q) ? { ...real("all"), matches: true, media: q, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList : real(q));
       }, sign);
+      await routeFakePhantomDeeplinks(context, { ip });
+      const tapped = await stayOnPhantomLink(context);
       await page.goto("/fa/auth?next=/app/portfolio");
+      const userAgent = await page.evaluate(() => navigator.userAgent);
       await page.getByTestId("auth-connect-wallet").click();
-      const picker = page.getByTestId("wallet-picker");
-      await expect(picker.getByTestId("home-screen-hint")).toContainText("Safari");
-      await expect(picker.getByTestId("phantom-connect")).toHaveCount(0);
-      await expect(picker.getByTestId("open-in-wallet-primary")).toHaveAttribute("href", /^https:\/\/phantom\.app\/ul\/browse\/.+%2Ffa%2Fauth%3Fnext%3D/);
+      await expect(page.getByTestId("home-screen-steps")).toContainText("Safari");
+      await page.getByTestId("phantom-connect").click();
+      const link = await tapped(page);
+      const secret = await page.evaluate(() => JSON.parse(localStorage.getItem("ozran.appLink")!).secret as string);
+      expect(decodeURIComponent(link)).not.toContain(secret);
+
+      const other = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, userAgent });
+      const { address } = await routeFakePhantomDeeplinks(other, { ip });
+      const safari = await other.newPage();
+      await safari.goto(link);
+      await expect(safari).toHaveURL(/\/fa\/auth\/phantom$/); // the one-time key has left the address bar
+      await expect(safari.getByTestId("phantom-app-notice")).toBeVisible();
+      await safari.getByTestId("phantom-sign").click();
+      await expect(safari.getByTestId("phantom-back-to-app")).toBeVisible();
+
+      // Opened again from its icon: signed in without another tap, on the page that was asked for.
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      await expect(page).toHaveURL(/\/fa\/app\/portfolio/, { timeout: 20_000 });
+      const session = await (await page.request.get("/api/auth/session")).json();
+      expect(session.data.user.wallets.map((w: { address: string }) => w.address)).toEqual([address]);
+      expect(await page.evaluate(() => localStorage.getItem("ozran.appLink"))).toBeNull();
+      await other.close();
     });
   }
+
+  test("home-screen app: closed by the phone meanwhile, it still signs in when it starts; from another network it does not (BUG-039)", async ({ browser, baseURL }) => {
+    const { routeFakePhantomDeeplinks, randomIp, stayOnPhantomLink } = await import("./helpers");
+    const opts = { baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" };
+    for (const same of [true, false]) {
+      const ip = randomIp();
+      const app = await browser.newContext(opts), safariCtx = await browser.newContext(opts);
+      await app.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+      await routeFakePhantomDeeplinks(app, { ip: same ? ip : randomIp() });
+      await routeFakePhantomDeeplinks(safariCtx, { ip });
+      const tapped = await stayOnPhantomLink(app);
+      const page = await app.newPage();
+      await page.goto("/en/auth");
+      await page.getByTestId("auth-connect-wallet").click();
+      await page.getByTestId("phantom-connect").click();
+      const link = await tapped(page);
+      await page.close();
+      const safari = await safariCtx.newPage();
+      await safari.goto(link);
+      await safari.getByTestId("phantom-sign").click();
+      await expect(safari.getByTestId("phantom-back-to-app")).toBeVisible();
+      const again = await app.newPage();
+      await again.goto("/en/app"); // the icon opens the start page
+      await expect(again.getByText(same ? "Signed in" : /could not be moved to this app/).first()).toBeVisible({ timeout: 20_000 });
+      const user = (await (await again.request.get("/api/auth/session")).json()).data.user;
+      if (same) expect(user.wallets).toHaveLength(1);
+      else expect(user).toBeNull();
+      await app.close(); await safariCtx.close();
+    }
+  });
 
   test("an answer that arrives in another browser says so, and starting again there works (BUG-039)", async ({ page, context, browser, baseURL }) => {
     const { routeFakePhantomDeeplinks } = await import("./helpers");

@@ -1,4 +1,4 @@
-import type { APIRequestContext, BrowserContext } from "@playwright/test";
+import type { APIRequestContext, BrowserContext, Page } from "@playwright/test";
 import nacl from "tweetnacl";
 import bs58 from "bs58";
 
@@ -104,6 +104,17 @@ export async function installFakePhantom(context: BrowserContext, opts: { name?:
   return { address };
 }
 
+/** A phone opens the Phantom app and leaves the page where it is. Call before the page loads; returns the link tapped last. */
+export async function stayOnPhantomLink(context: BrowserContext) {
+  await context.addInitScript(() => document.addEventListener("click", (e) => {
+    const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="https://phantom.app/ul/v1/"]');
+    if (a) { e.preventDefault(); (window as unknown as { tapped: string }).tapped = a.href; }
+  }));
+  return (page: Page) => page.evaluate(() => (window as unknown as { tapped: string }).tapped);
+}
+
+export const randomIp = () => `10.${[...nacl.randomBytes(3)].join(".")}`;
+
 /**
  * Plays the Phantom app for the phone-browser deeplink flow: requests to phantom.app/ul/v1/{connect,signMessage}
  * are answered the way Phantom answers them, by redirecting back to redirect_link with an encrypted result.
@@ -111,7 +122,7 @@ export async function installFakePhantom(context: BrowserContext, opts: { name?:
  * Like the real app on the owner's iPhone (BUG-025), it accepts a Devnet connection but then answers the signature with
  * -32603; `fail` makes it answer so to every request of that kind.
  */
-export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: { decline?: "connect" | "sign"; fail?: ("signMessage" | "signIn")[]; changesText?: boolean } = {}) {
+export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: { decline?: "connect" | "sign"; fail?: ("signMessage" | "signIn")[]; changesText?: boolean; ip?: string } = {}) {
   const wallet = nacl.sign.keyPair();
   const phantomBox = nacl.box.keyPair();
   const session = bs58.encode(nacl.randomBytes(32));
@@ -126,8 +137,8 @@ export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: {
   };
   // Sign-ins are limited per address (20 a minute). Each test is another person, so it gets an address of its own;
   // otherwise many tests at once from this one computer meet the limit and the page rightly shows an error.
-  const ip = `10.${[...nacl.randomBytes(3)].join(".")}`;
-  await context.route("**/api/auth/wallet/*", (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": ip } }));
+  const ip = opts.ip ?? randomIp();
+  await context.route(/\/api\/auth\/(wallet\/|app-link)/, (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": ip } }));
   await context.route("https://phantom.app/ul/v1/**", async (route) => {
     const url = new URL(route.request().url());
     const q = url.searchParams;

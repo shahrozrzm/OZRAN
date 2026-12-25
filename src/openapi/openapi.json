@@ -2306,6 +2306,32 @@
         }
       }
     },
+    "/auth/app-link": {
+      "post": {
+        "summary": "Collect, in the iPhone home-screen app, a wallet sign-in that was finished in Safari",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/auth/logout": {
       "post": {
         "summary": "End the current session",

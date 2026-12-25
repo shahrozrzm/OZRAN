@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
 import { sanitizeNext } from "@/lib/auth/redirect";
-import { clearPhantomLink, connectedAddress, newSignInRequest, openInPhantomHref, readReturn, rememberConnect, signMessageHref } from "@/lib/client/phantom-deeplink";
+import { adoptAppRequest, clearPhantomLink, connectedAddress, newSignInRequest, openInPhantomHref, readReturn, rememberConnect, signMessageHref, startedByApp } from "@/lib/client/phantom-deeplink";
 import { shortAddress } from "@/lib/utils";
 
 const CHALLENGE_KEY = "ozran.phantomChallenge";
@@ -20,7 +20,8 @@ type State =
   | { s: "verifying" }
   /** Phantom could not do what was asked: `other` is its own sign-in request, if that was not what failed. */
   | { s: "wallet"; code: string; address: string | null; next: string; other: ReturnType<typeof newSignInRequest> }
-  | { s: "done" }
+  /** `app`: signed in for the home-screen app, which collects it when it is opened again. */
+  | { s: "done"; app: boolean }
   | { s: "error"; reason: "expired" | "rejected" | "invalid" | "server"; message?: string };
 
 /** Where Phantom sends the user back to (from a phone browser): finishes connect, then the sign-in signature. */
@@ -31,9 +32,10 @@ export function PhantomReturn() {
   const { user, refresh } = useAuth();
   const [state, setState] = useState<State>({ s: "reading" });
   const started = useRef(false);
+  const [forApp, setForApp] = useState(false);
 
   const newChallenge = async (address: string) => {
-    const purpose = user && !user.wallets.some((w) => w.address === address) ? "link" : "login";
+    const purpose = !startedByApp() && user && !user.wallets.some((w) => w.address === address) ? "link" : "login";
     const c = await api<{ nonce: string; message: string }>("/api/auth/wallet/challenge", { method: "POST", json: { address, purpose } });
     localStorage.setItem(CHALLENGE_KEY, JSON.stringify({ ...c, address, at: Date.now() } satisfies Challenge));
     return c;
@@ -58,6 +60,10 @@ export function PhantomReturn() {
     const hasAnswer = params.has("data") || params.has("errorCode");
     // Drop Phantom's parameters from the address bar so a reload does not replay them.
     window.history.replaceState(null, "", window.location.pathname);
+    if (step === "connect") adoptAppRequest(params);
+    const app = startedByApp();
+     
+    setForApp(!!app);
 
     void (async () => {
       if (!hasAnswer) {
@@ -77,12 +83,12 @@ export function PhantomReturn() {
       try {
         const c = JSON.parse(localStorage.getItem(CHALLENGE_KEY) ?? "null") as Challenge | null;
         if (!c || c.address !== r.address) return setState({ s: "error", reason: "expired" });
-        await api("/api/auth/wallet/verify", { method: "POST", json: { address: r.address, nonce: c.nonce, signature: r.signature } });
+        await api("/api/auth/wallet/verify", { method: "POST", json: { address: r.address, nonce: c.nonce, signature: r.signature, ...(app ? { appLink: app } : {}) } });
         localStorage.removeItem(CHALLENGE_KEY);
         clearPhantomLink();
         await refresh();
-        setState({ s: "done" });
-        setTimeout(() => router.replace(sanitizeNext(r.next)), 700);
+        setState({ s: "done", app: !!app });
+        if (!app) setTimeout(() => router.replace(sanitizeNext(r.next)), 700);
       } catch (e) {
         setState({ s: "error", reason: "server", message: (e as Error).message });
       }
@@ -121,7 +127,8 @@ export function PhantomReturn() {
             <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-positive/15 text-positive"><Check /></span>
             <h1 className="font-display text-xl font-semibold">{t("connected")}</h1>
             <p className="rounded-lg bg-surface-2 px-3 py-2 font-mono text-xs" dir="ltr">{shortAddress(state.address, 8, 8)}</p>
-            <p className="text-sm text-fg-muted">{t("step2")}</p>
+            <p className="text-sm text-fg-muted">{t(forApp ? "appStep2" : "step2")}</p>
+            {forApp && <p className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-start text-xs text-fg-muted" data-testid="phantom-app-notice">{t("appNotice")}</p>}
             {state.href ? (
               <Button variant="metal" size="lg" className="w-full" asChild>
                 <a href={state.href} data-testid="phantom-sign"><ShieldCheck /> {t("sign")}</a>
@@ -133,6 +140,12 @@ export function PhantomReturn() {
           <div className="space-y-3 py-2">
             <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-positive/15 text-positive"><Check /></span>
             <h1 className="font-display text-xl font-semibold" data-testid="phantom-done">{t("done")}</h1>
+            {state.app && (
+              <>
+                <p className="text-sm text-fg-muted" data-testid="phantom-back-to-app">{t("appDone")}</p>
+                <Button variant="secondary" size="lg" className="w-full" asChild><Link href="/app">{t("appStay")}</Link></Button>
+              </>
+            )}
           </div>
         )}
         {state.s === "wallet" && (

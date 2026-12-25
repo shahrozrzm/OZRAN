@@ -14,6 +14,7 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { cn, shortAddress } from "@/lib/utils";
 import { usePathname } from "@/i18n/navigation";
 import { newConnectRequest, rememberConnect } from "@/lib/client/phantom-deeplink";
+import { rememberAppLink } from "@/lib/client/app-link";
 
 /** In-app-browser link of the form <base><encoded url>?ref=<origin> (Phantom, Solflare and Backpack universal links). */
 const browseLink = (base: string) => (url: string) => `${base}${encodeURIComponent(url)}?ref=${encodeURIComponent(new URL(url).origin)}`;
@@ -50,8 +51,8 @@ function inWalletBrowser() {
 }
 
 /**
- * OZRAN opened from an iPhone's home screen. iOS keeps its storage apart from Safari, and Phantom always returns to Safari,
- * where the one-time key of the request does not exist: the sign-in cannot finish there (BUG-039).
+ * OZRAN opened from an iPhone's home screen. iOS keeps its storage apart from Safari, and Phantom always returns to Safari:
+ * the sign-in finishes there and this app collects it when it is opened again (BUG-039, src/lib/server/app-link.ts).
  */
 function onIosHomeScreen() {
   if (typeof window === "undefined" || !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) return false;
@@ -78,6 +79,8 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
   const insideWallet = mobile && inWalletBrowser();
   const { network } = useNetwork();
   const homeScreen = mobile && onIosHomeScreen();
+  // Adding a wallet to an account that is signed in needs that session in Safari too: only the wallet's own browser works.
+  const linkFromApp = homeScreen && !!user;
   const offerOpenIn = mobile && injected.length === 0 && !insideWallet;
   const [primary, ...others] = missing;
   const rest = insideWallet ? [] : offerOpenIn ? others : missing;
@@ -113,9 +116,13 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
   const pathname = usePathname();
   // Phone browser: Phantom opens to approve and then sends the user back here (see /auth/phantom).
   const phantomConnect = useMemo(
-    () => (open && offerOpenIn && !homeScreen && typeof window !== "undefined" ? newConnectRequest(locale) : null),
-    [open, offerOpenIn, homeScreen, locale],
+    () => (open && offerOpenIn && !linkFromApp && typeof window !== "undefined" ? newConnectRequest(locale, homeScreen) : null),
+    [open, offerOpenIn, linkFromApp, homeScreen, locale],
   );
+  const leftForSafari = useRef(false);
+  useEffect(() => {
+    if (user && leftForSafari.current) { leftForSafari.current = false; onOpenChange(false); }
+  }, [user, onOpenChange]);
   const returnTo = () => {
     if (pathname === "/auth") return new URLSearchParams(window.location.search).get("next") ?? "/app";
     return pathname + window.location.search;
@@ -138,15 +145,19 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
               {phantomConnect && (
                 <>
                   <Button size="lg" variant="metal" className="w-full" asChild>
-                    <a href={phantomConnect.href} onClick={() => rememberConnect(phantomConnect, returnTo())} data-testid="phantom-connect">
+                    <a href={phantomConnect.href} onClick={() => {
+                      if (!phantomConnect.appSecret) return rememberConnect(phantomConnect, returnTo());
+                      leftForSafari.current = true;
+                      rememberAppLink(phantomConnect.appSecret);
+                    }} data-testid="phantom-connect">
                       <Smartphone /> {t("connectPhantom")}
                     </a>
                   </Button>
-                  <p className="text-xs text-fg-muted">{t("connectPhantomHint")}</p>
+                  <p className="text-xs text-fg-muted" data-testid={homeScreen ? "home-screen-steps" : undefined}>{t(homeScreen ? "homeScreenSteps" : "connectPhantomHint")}</p>
                   <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest text-fg-subtle"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
                 </>
               )}
-              {homeScreen
+              {linkFromApp
                 ? <p className="text-sm text-fg-muted" data-testid="home-screen-hint">{t("homeScreenHint")}</p>
                 : <p className="text-sm text-fg-muted">{t("mobileHint")}</p>}
               {openInApp(primary, true, !!phantomConnect)}
