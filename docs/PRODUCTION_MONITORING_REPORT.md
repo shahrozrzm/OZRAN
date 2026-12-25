@@ -33,6 +33,7 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 | 2026-12-24 22:00 | BUG-036 confirmed on the live site: signed-in requests fail in groups. P2; not caused by this release | None. A correction waits for the owner's decision; deploying it starts the count again |
 | 2026-12-25 00:29 | Deploy of `0c4dd2b` (run 51693079924), owner's approval. No database change. Live check: build, database, all services, 6 pages, 4 closed addresses in order | **Count starts again**, day 1 |
 | 2026-12-25 03:31 | First real visit to the release, an iPhone: five signed-in requests in the same second, all answered 200 (BUG-036: a good first sign, too few to call it proven). Then a Phantom sign-in that stopped after the connection: BUG-039 | None: P2, no deploy |
+| 2026-12-25 08:15 | The owner approved the release with BUG-039 (sign-in from the iPhone home-screen app) and BUG-040, after being told that it starts the count again. Both are below P1: the owner's exception to the P0/P1 rule | **The count on `0c4dd2b` ends at 7.8 h, without a failed criterion. A new one starts when this release is live** |
 
 ## How each point is measured
 
