@@ -3,11 +3,17 @@ import { AddressLookupTableAccount, ComputeBudgetProgram, Keypair, PublicKey, Sy
 
 const accounts = new Map<string, unknown>();
 let balance = 0;
+let minimum: number | null = 329_600;
 vi.mock("@/lib/server/rpc", () => ({
-  rpc: vi.fn(async (_n: string, method: string, params: unknown[]) => method === "getBalance" ? { value: balance } : accounts.get(String(params[0])) ?? { value: null }),
+  rpc: vi.fn(async (_n: string, method: string, params: unknown[]) => {
+    if (method === "getBalance") return { value: balance };
+    if (method === "getMinimumBalanceForRentExemption") { if (minimum == null) throw new Error("no answer"); return minimum; }
+    return accounts.get(String(params[0])) ?? { value: null };
+  }),
 }));
 vi.mock("@/lib/market/cache", () => ({ cached: (_k: string, _t: number, f: () => unknown) => f() }));
-const { addFeeTransfer, canReceiveLamports, RENT_EXEMPT_MIN } = await import("@/lib/trade/inject-fee");
+const { addFeeTransfer, canReceiveLamports } = await import("@/lib/trade/inject-fee");
+const { RENT_MIN_FALLBACK } = await import("@/lib/trade/swap-fee");
 
 const payer = Keypair.generate().publicKey;
 const treasury = Keypair.generate().publicKey;
@@ -38,7 +44,7 @@ const decode = (b64: string, table: AddressLookupTableAccount) => {
   return { tx, msg: TransactionMessage.decompile(tx.message, { addressLookupTableAccounts: [table] }) };
 };
 
-beforeEach(() => { accounts.clear(); balance = 0; });
+beforeEach(() => { accounts.clear(); balance = 0; minimum = 329_600; });
 
 describe("addFeeTransfer", () => {
   it("appends exactly one payer → treasury transfer and leaves the route, blockhash and lookups intact", async () => {
@@ -84,10 +90,16 @@ describe("addFeeTransfer", () => {
 });
 
 describe("canReceiveLamports", () => {
-  it("lets an empty treasury take a fee at or above the rent-exempt minimum, but not below", async () => {
-    balance = 0;
-    expect(await canReceiveLamports(treasury.toBase58(), RENT_EXEMPT_MIN)).toBe(true);
-    expect(await canReceiveLamports(treasury.toBase58(), RENT_EXEMPT_MIN - 1n)).toBe(false);
+  it("lets an empty treasury take a fee at or above the network's present minimum, but not below", async () => {
+    expect(await canReceiveLamports(treasury.toBase58(), 329_600n)).toBe(true);
+    expect(await canReceiveLamports(treasury.toBase58(), 329_599n)).toBe(false);
+    balance = 329_000;
+    expect(await canReceiveLamports(treasury.toBase58(), 1_000n)).toBe(true);
+  });
+  it("uses the older, higher minimum while the network does not answer", async () => {
+    minimum = null;
+    expect(await canReceiveLamports(treasury.toBase58(), RENT_MIN_FALLBACK)).toBe(true);
+    expect(await canReceiveLamports(treasury.toBase58(), RENT_MIN_FALLBACK - 1n)).toBe(false);
   });
   it("lets a funded treasury take any fee", async () => {
     balance = 10_000_000;

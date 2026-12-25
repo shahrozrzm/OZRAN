@@ -27,6 +27,16 @@ describe("fee reconciliation", () => {
     expect(reconcileReceipt(row, tx(5000, { err: { InstructionError: [0, "x"] } })).status).toBe("failed");
     expect(reconcileReceipt(row, null).status).toBe("missing");
   });
+  it("a fee paid by the launch program is what the fee wallet received, and the trader must have signed (CR-18)", () => {
+    const trade = (got: number, signer = PAYER): SwapTx => ({
+      meta: { err: null, fee: 5000, preBalances: [9, 100, 0], postBalances: [1, 100 + got, 7] },
+      transaction: { message: { accountKeys: [{ pubkey: signer, signer: true }, { pubkey: TREASURY, signer: false }, { pubkey: SYS, signer: false }], instructions: [{ programId: "Launch" }] } },
+    });
+    const curve = { ...row, feeKey: "curve_trade_bps" };
+    expect(reconcileReceipt(curve, trade(5000))).toMatchObject({ status: "match", onChain: "5000" });
+    expect(reconcileReceipt(curve, trade(0))).toMatchObject({ status: "mismatch", onChain: "0" });
+    expect(reconcileReceipt(curve, trade(5000, TREASURY)).status).toBe("payer_mismatch");
+  });
   it("summarizes", () => {
     const s = summarizeReconcile([reconcileReceipt(row, tx(5000)), reconcileReceipt(row, null)]);
     expect(s).toMatchObject({ total: 2, ok: false, counts: { match: 1, missing: 1 } });

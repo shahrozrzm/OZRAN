@@ -2055,7 +2055,8 @@
       "details": "Détails",
       "scan": "Analyser",
       "devnetNote": "Ce marché affiche de vraies données Mainnet, à titre de référence. Le formulaire d’ordre voisin utilise des jetons de test sur Devnet, sans valeur."
-    }
+    },
+    "feeTerms": "En confirmant, vous acceptez les <link>conditions relatives aux frais</link>."
   },
   "portfolio": {
     "title": "Portefeuille global",
@@ -3287,7 +3288,7 @@
         "consent": "Vous acceptez le montant exact avant la construction de la transaction. Si les frais changent entre-temps, on vous le redemande.",
         "atomic": "Les frais sont un transfert distinct et visible dans la même transaction que le service. Si la transaction échoue, ces frais ne sont pas prélevés ; seuls les petits frais de réseau peuvent l’être.",
         "verified": "Le serveur d’OZRAN vérifie sur la blockchain que le service a été rendu et que les frais sont arrivés. Rien de ce que dit le navigateur n’est cru sur parole.",
-        "receipt": "Vous recevez un reçu numéroté pour chaque paiement, dans Création de jetons → Reçus.",
+        "receipt": "Vous recevez un reçu numéroté pour chaque paiement, dans Reçus. Vous avez payé sans être connecté ? Connectez-vous avec le même portefeuille pour le voir.",
         "noRetro": "Les changements de frais ne s’appliquent qu’aux nouvelles transactions. Ils sont enregistrés et datés sur cette page."
       },
       "tokenCost": {
@@ -4519,10 +4520,14 @@
     "recipient": "Payé à (trésorerie OZRAN)",
     "tx": "Transaction",
     "verified": "Le serveur d’OZRAN a confirmé ce paiement sur la blockchain Solana avant d’émettre ce reçu.",
-    "nature": "Ces frais rémunèrent un service logiciel (construire et vérifier votre transaction de création de jeton). Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton.",
+    "nature": "Ces frais rémunèrent un service logiciel d’OZRAN. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton.",
     "refund": "Les frais ne sont pas remboursables une fois le service rendu. Si une transaction échoue, aucuns frais ne sont pris, car les frais et le service sont dans la même transaction.",
     "noIssuer": "Ce reçu constate un paiement on-chain. Ce n’est pas une facture fiscale ; les mentions légales de l’opérateur seront ajoutées lorsqu’elles seront publiées.",
-    "issuedBy": "Généré par OZRAN le {date}"
+    "issuedBy": "Généré par OZRAN le {date}",
+    "value": "Valeur au paiement",
+    "valueAt": "≈ {usd} (1 SOL = {price})",
+    "terms": "Conditions en vigueur",
+    "termsVersion": "Conditions d’utilisation, version {version}"
   },
   "transparency": {
     "eyebrow": "Comptes ouverts",
@@ -4543,7 +4548,7 @@
     "recentNote": "Chaque création renvoie à la transaction correspondante. Figurer ici n’est pas une recommandation.",
     "recentEmpty": "Aucun jeton créé",
     "feesTitle": "Frais de la plateforme",
-    "feesNote": "Le seul revenu d’OZRAN aujourd’hui est constitué des frais de création de jeton. Chaque paiement est un reçu vérifié on-chain. Les fonds des utilisateurs ne passent jamais par OZRAN.",
+    "feesNote": "Les revenus d’OZRAN sont les frais indiqués dans Frais de la plateforme. Chaque paiement est un reçu vérifié on-chain. Les fonds des utilisateurs ne passent jamais par OZRAN.",
     "last30": "30 derniers jours",
     "treasury": "Bénéficiaire des frais",
     "noTreasury": "Non configurés : aucuns frais prélevés",

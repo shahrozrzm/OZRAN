@@ -6,11 +6,13 @@ import { runMonitor } from "@/lib/ops/monitor";
 import { logEvent } from "@/lib/server/api";
 import { privacyDue, runPrivacyRetention, runRetention } from "@/lib/server/retention";
 import { reconcileCreations } from "@/lib/server/token-creations";
+import { scanFeeWallets } from "@/lib/server/fee-scan";
 
 /**
  * Monitoring checks, then data retention (see retention.ts; once a day also the time limits for personal data), then
- * recovery of token creations whose page was closed after signing (see reconcileCreations). Called by the Worker's
- * scheduled job at least every 30 minutes; requires the derived cron key.
+ * recovery of token creations whose page was closed after signing (see reconcileCreations) and receipts for fees that
+ * have none yet (see fee-scan.ts). Called by the Worker's scheduled job at least every 30 minutes; requires the derived
+ * cron key.
  */
 export const POST = route(async (req) => {
   const secret = serverEnv().sessionSecret;
@@ -24,5 +26,7 @@ export const POST = route(async (req) => {
   if (privacy) logEvent("info", "privacy retention", privacy);
   // Same rule for token-creation recovery: logged and reported as null, never thrown.
   const creations = await reconcileCreations().catch((e: Error) => { logEvent("error", "token creation recovery failed", { error: e.message }); return null; });
-  return ok({ results: results.map((r) => ({ check: r.check, ok: r.ok })), retention, privacy, creations });
+  // After the creations, so that a creation recovered in this run already has its receipt.
+  const fees = await scanFeeWallets().catch((e: Error) => { logEvent("error", "fee scan failed", { error: e.message }); return null; });
+  return ok({ results: results.map((r) => ({ check: r.check, ok: r.ok })), retention, privacy, creations, fees });
 });

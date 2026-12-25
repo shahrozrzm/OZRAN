@@ -2055,7 +2055,8 @@
       "details": "Detalles",
       "scan": "Analizar",
       "devnetNote": "Este mercado muestra datos reales de Mainnet, como referencia. El formulario de orden opera con tokens de prueba en Devnet, que no tienen valor."
-    }
+    },
+    "feeTerms": "Al confirmar aceptas las <link>condiciones de las comisiones</link>."
   },
   "portfolio": {
     "title": "Portafolio",
@@ -3287,7 +3288,7 @@
         "consent": "Aceptas el importe exacto antes de que se construya la transacción. Si la tarifa cambia mientras tanto, se te vuelve a preguntar.",
         "atomic": "La tarifa es una transferencia aparte y visible dentro de la misma transacción que el servicio. Si la transacción falla, no se cobra esta tarifa; solo puede cobrarse la pequeña comisión de red.",
         "verified": "El servidor de OZRAN comprueba en la blockchain que el servicio se prestó y la tarifa llegó. No se confía en nada de lo que informa el navegador.",
-        "receipt": "Recibes un recibo numerado por cada tarifa que pagas, en Creador de tokens → Recibos.",
+        "receipt": "Recibes un recibo numerado por cada comisión que pagas, en Recibos. ¿Pagaste sin iniciar sesión? Inicia sesión con la misma wallet para verlo.",
         "noRetro": "Los cambios de tarifa solo se aplican a transacciones nuevas. Se registran y se fechan en esta página."
       },
       "tokenCost": {
@@ -4519,10 +4520,14 @@
     "recipient": "Pagado a (tesorería de OZRAN)",
     "tx": "Transacción",
     "verified": "El servidor de OZRAN confirmó este pago en la blockchain de Solana antes de emitir este recibo.",
-    "nature": "Es una tarifa por un servicio de software (preparar y verificar tu transacción de creación de token). No es una inversión, un depósito ni la compra de ningún token.",
+    "nature": "Es una tarifa por un servicio de software de OZRAN. No es una inversión, un depósito ni la compra de ningún token.",
     "refund": "Las tarifas no son reembolsables una vez prestado el servicio. Si una transacción falla, no se cobra la tarifa, porque la tarifa y el servicio van en la misma transacción.",
     "noIssuer": "Este recibo registra un pago on-chain. No es una factura fiscal; los datos legales del operador se añadirán cuando se publiquen.",
-    "issuedBy": "Generado por OZRAN el {date}"
+    "issuedBy": "Generado por OZRAN el {date}",
+    "value": "Valor al pagar",
+    "valueAt": "≈ {usd} (1 SOL = {price})",
+    "terms": "Términos vigentes",
+    "termsVersion": "Términos del servicio, versión {version}"
   },
   "transparency": {
     "eyebrow": "Cuentas abiertas",
@@ -4543,7 +4548,7 @@
     "recentNote": "Cada creación enlaza a la transacción que la hizo. Aparecer aquí no es un respaldo.",
     "recentEmpty": "Aún no se han creado tokens",
     "feesTitle": "Comisiones de la plataforma",
-    "feesNote": "Hoy el único ingreso de OZRAN es la comisión por crear tokens. Cada pago es un recibo verificado en la cadena. Los fondos de los usuarios nunca pasan por OZRAN.",
+    "feesNote": "Los ingresos de OZRAN son las comisiones que figuran en Comisiones de la plataforma. Cada pago es un recibo verificado en la cadena. Los fondos de los usuarios nunca pasan por OZRAN.",
     "last30": "Últimos 30 días",
     "treasury": "Receptor de comisiones",
     "noTreasury": "Sin configurar: no se cobra comisión",

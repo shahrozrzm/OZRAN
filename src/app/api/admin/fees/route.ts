@@ -7,6 +7,7 @@ import { serverEnv } from "@/lib/env";
 import { zAddress } from "@/lib/server/validators";
 import { allowedTreasuries, type FeeKey } from "@/lib/server/fees";
 import { MAX_FEE_BPS } from "@/lib/launchpad/curve";
+import { MAX_SWAP_FEE_BPS } from "@/lib/trade/swap-fee";
 
 /**
  * Fee schedule. A row key is either "<fee>" (all networks) or "<fee>:<network>" (overrides).
@@ -46,7 +47,7 @@ export const PUT = route(async (req) => {
   const amount = BigInt(b.amount);
   if (spec.unit === "lamports" && amount > MAX_LAMPORTS) throw Errors.badRequest("Fee exceeds the 10 SOL safety limit");
   if (spec.unit === "bps" && amount > BigInt(MAX_BPS)) throw Errors.badRequest("Fee exceeds the 5% safety limit");
-  if (b.fee === "trading_bps" && amount > 100n) throw Errors.badRequest("Swap fee exceeds the 1% safety limit");
+  if (b.fee === "trading_bps" && amount > BigInt(MAX_SWAP_FEE_BPS)) throw Errors.badRequest("Swap fee exceeds the 1% safety limit");
   if (b.fee === "curve_trade_bps" && amount > BigInt(MAX_FEE_BPS)) throw Errors.badRequest("Launch curve fee exceeds the 1% the launch program allows");
   if (b.enabled && amount > 0n && !b.treasury && !serverEnv().feeTreasury) throw Errors.badRequest("Set a treasury address (or PLATFORM_FEE_TREASURY) before enabling a fee");
   const allowed = allowedTreasuries();

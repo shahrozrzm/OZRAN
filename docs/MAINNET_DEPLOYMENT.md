@@ -24,8 +24,9 @@ covered here.
 | Automated buys **and sells** (trading vault, 5b) | **Not deployed on mainnet** (`VAULT_DEPLOYMENTS` has devnet only; the deploy workflow is devnet-only) and refused in code like 5a | Independent audit of `programs/ozran-trading-vault`; a Jupiter CPI route and mainnet-fork test; legal review; Squads multisig as upgrade authority and config admin; a reviewed commit adding the mainnet deployment |
 
 Since 2026-12-10 the platform treasury (`PLATFORM_FEE_TREASURY`) is `DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5`.
-It holds 0 SOL on mainnet. Send it about 0.002–0.01 SOL so that fee transfers into it are rent-exempt (the minimum is
-890,880 lamports); until then, swap fees under that amount are skipped.
+It holds 0 SOL on mainnet. Send it about 0.002–0.01 SOL so that fee transfers into it are rent-exempt; until then, swap
+fees under the network's minimum balance are skipped. OZRAN asks the network for that minimum (read 2026-12-25: 329,600
+lamports; it was 890,880 when this guide was first written).
 
 > **Open (H-1 in `docs/MAINNET_READINESS_REPORT.md`):** the fee row `trading_bps:mainnet` still points at the old
 > wallet `Er6D2qSJnEwhyB93H8643j3Qd1Ayu3id8sQZcGyA4n4o` (production diagnostics run 48525218043). Change it in

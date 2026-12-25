@@ -24,7 +24,7 @@ describe.skipIf(!url)("account deletion", async () => {
   const { loadVaultFor } = await import("@/lib/server/vaults");
   const tag = `del${Date.now()}`;
   const k = () => Keypair.generate().publicKey.toBase58();
-  const users: string[] = [], tokens: string[] = [], metas: string[] = [], receipts: string[] = [], txs: string[] = [], curves: string[] = [];
+  const users: string[] = [], tokens: string[] = [], metas: string[] = [], receipts: string[] = [], txs: string[] = [], curves: string[] = [], reports: string[] = [];
   afterAll(async () => {
     await db.bondingCurve.deleteMany({ where: { id: { in: curves } } });
     await db.user.deleteMany({ where: { id: { in: users } } });
@@ -32,6 +32,7 @@ describe.skipIf(!url)("account deletion", async () => {
     await db.tokenMetadata.deleteMany({ where: { id: { in: metas } } });
     await db.feeReceipt.deleteMany({ where: { id: { in: receipts } } });
     await db.transaction.deleteMany({ where: { id: { in: txs } } });
+    await db.contentReport.deleteMany({ where: { id: { in: reports } } });
   });
 
   const count = async ([table, column]: readonly [string, string], id: string) =>
@@ -73,6 +74,7 @@ describe.skipIf(!url)("account deletion", async () => {
     const creation = await db.tokenCreation.create({ data: { userId: u.id, network: "devnet", program: "SPL_TOKEN", wallet, mint: token.mint, decimals: 6, totalSupply: "1", initialMint: "1", feeLamports: 50_000_000n, metadataId: meta.id, status: "CONFIRMED", signature: `${tag}-tc-${n}`, tokenId: token.id } });
     const receipt = await db.feeReceipt.create({ data: { feeKey: "token_creation", network: "devnet", userId: u.id, payerWallet: wallet, treasury: k(), lamports: 50_000_000n, signature: `${tag}-tc-${n}`, paidAt: new Date(), description: "d", creationId: creation.id } }); receipts.push(receipt.id);
     const tx = await db.transaction.create({ data: { userId: u.id, network: "devnet", signature: `${tag}-tc-${n}`, kind: "token_create", status: "CONFIRMED", wallet } }); txs.push(tx.id);
+    const report = await db.contentReport.create({ data: { targetType: "token", targetId: k(), network: "devnet", reason: "scam", reporterId: u.id } }); reports.push(report.id);
     return { id: u.id, wallet, token, creation, receipt, tx };
   }
   const vault = (createdById: string, custody: "WATCH_ONLY" | "SQUADS_V4", members: { address: string; userId: string | null }[]) => db.vault.create({ data: {

@@ -36,6 +36,16 @@ export function feeFromRows(rows: FeeRow[], key: FeeKey, network: NetworkId) {
   return { lamports: row.lamports ?? 0n, bps: row.bps ?? 0, treasury, configured: true, reason: "ok", row: row.key };
 }
 
+/** Every wallet a fee of this network may have been paid to: those set for each fee, and the deploy-time list (a row can change between signing and recording). */
+export async function feeTreasuries(network: NetworkId): Promise<string[]> {
+  const rows = await db.platformFee.findMany();
+  const set = (["trading_bps", "token_creation", "curve_trade_bps"] as const).flatMap((k) => feeFromRows(rows, k, network).treasury ?? []);
+  return [...new Set([...set, ...allowedTreasuries()])];
+}
+
+/** Whether an address found on chain (the platform treasury of a launch curve) is OZRAN's. With no lock set (local development) every address counts. */
+export const isFeeTreasury = (address: string, list = allowedTreasuries()) => list.length === 0 || list.includes(address);
+
 export async function getFee(key: FeeKey, network: NetworkId) {
   return feeFromRows(await db.platformFee.findMany({ where: { key: { in: [`${key}:${network}`, key] } } }), key, network);
 }

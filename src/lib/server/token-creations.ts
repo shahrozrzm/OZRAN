@@ -7,6 +7,7 @@ import { verifyTokenCreation } from "@/lib/solana/verify-token";
 import type { TokenCreation } from "@/generated/prisma/client";
 import { emitEvent } from "./webhooks";
 import { rpc } from "./rpc";
+import { paymentFacts, writeReceipt, type FeePaid } from "./fee-receipts";
 import type { NetworkId } from "@/lib/env";
 
 export function metadataUri(metadataId: string) {
@@ -72,6 +73,13 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
     return updated;
   }
   const meta = await db.tokenMetadata.findUniqueOrThrow({ where: { id: c.metadataId } });
+  // Revenue ledger: only a fee the chain shows as received by the treasury, in this very transaction.
+  const fee: FeePaid | null = c.feeTreasury && result.platformFeePaid > 0n ? {
+    feeKey: "token_creation", network, userId: c.userId, payer: c.wallet, treasury: c.feeTreasury, lamports: c.feeLamports, signature: c.signature,
+    paidAt: result.blockTime ? new Date(result.blockTime * 1000) : new Date(), description: `Token creation service: ${meta.symbol} (${c.mint})`, mint: c.mint, creationId: c.id,
+  } : null;
+  // The Terms the person agreed to when the creation was prepared, not those of today.
+  const facts = fee && { ...(await paymentFacts(network, fee.paidAt)), termsVersion: c.termsVersion };
   const updated = await db.$transaction(async (tx) => {
     // Claim first: a second caller (submit route and status poll at once) waits on this row, then finds it already
     // confirmed and does nothing, so there is one token row, one receipt, one notification and one audit entry.
@@ -84,18 +92,8 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
     });
     await tx.tokenMetadata.update({ where: { id: meta.id }, data: { tokenId: token.id } });
     await tx.transaction.upsert({ where: { signature_network: { signature: c.signature!, network } }, update: { status: "CONFIRMED" }, create: { userId: c.userId, network, signature: c.signature!, kind: "token_create", status: "CONFIRMED", wallet: c.wallet, feeLamports: BigInt(result.feeLamports), meta: { mint: c.mint, platformFeeLamports: c.feeLamports.toString() } } });
-    // Revenue ledger: only a fee the chain shows as received by the treasury, in this very transaction.
-    if (c.feeTreasury && result.platformFeePaid > 0n) {
-      await tx.feeReceipt.upsert({
-        where: { creationId: c.id },
-        update: {},
-        create: {
-          feeKey: "token_creation", network, userId: c.userId, payerWallet: c.wallet, treasury: c.feeTreasury,
-          lamports: c.feeLamports, signature: c.signature!, paidAt: result.blockTime ? new Date(result.blockTime * 1000) : new Date(),
-          description: `Token creation service: ${meta.symbol} (${c.mint})`, mint: c.mint, creationId: c.id,
-        },
-      });
-    }
+    // BUG-015 again, inside the transaction: a receipt that another creation got meanwhile undoes this confirmation.
+    if (fee && facts && !(await writeReceipt(tx, fee, facts)) && !(await tx.feeReceipt.findUnique({ where: { creationId: c.id }, select: { id: true } }))) throw new Error("The platform fee of this transaction was already counted");
     return tx.tokenCreation.update({ where: { id: c.id }, data: { status: "CONFIRMED", tokenId: token.id, error: null } });
   });
   if (!updated) return db.tokenCreation.findUniqueOrThrow({ where: { id: c.id } });

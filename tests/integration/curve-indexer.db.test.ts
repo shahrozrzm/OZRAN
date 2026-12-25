@@ -23,7 +23,7 @@ const V = JSON.parse(readFileSync(join(__dirname, "../../programs/ozran-launchpa
 const PROGRAM = vi.hoisted(() => ({ id: "" }));
 const chain = vi.hoisted(() => ({
   accounts: new Map<string, string>(), // address -> base64 data
-  txs: new Map<string, { err: unknown; logs: string[] }>(),
+  txs: new Map<string, { err: unknown; logs: string[]; /** address -> SOL received */ got?: Record<string, number> }>(),
   simulateErr: "AccountNotFound" as unknown,
   calls: [] as string[],
 }));
@@ -36,7 +36,8 @@ vi.mock("@/lib/server/rpc", () => ({
     }
     if (method === "getTransaction") {
       const t = chain.txs.get(params[0] as string);
-      return t ? { slot: 42, blockTime: 1, meta: { err: t.err, logMessages: t.logs } } : null;
+      const got = Object.entries(t?.got ?? {});
+      return t ? { slot: 42, blockTime: 1, meta: { err: t.err, logMessages: t.logs, preBalances: [9, ...got.map(() => 50)], postBalances: [1, ...got.map(([, v]) => 50 + v)] }, transaction: { message: { accountKeys: ["payer", ...got.map(([a]) => a)] } } } : null;
     }
     if (method === "getLatestBlockhash") return { value: { blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 1 } };
     if (method === "simulateTransaction") return { value: { err: chain.simulateErr, logs: ["Program log: test failure"] } };
@@ -68,6 +69,7 @@ describe.skipIf(!url)("curve indexer and migration cranker (real database)", asy
   const tradedB64 = hex(V.events.traded).toString("base64");
   const migratedB64 = hex(V.events.migrated).toString("base64");
   const tag = `${Date.now()}`;
+  const allowlist = process.env.FEE_TREASURY_ALLOWLIST;
   const sig = (n: string) => `test-${tag}-${n}`;
 
   const cleanup = async () => { await db.bondingCurve.deleteMany({ where: { address: curveAddr, network: "devnet" } }); };
@@ -109,6 +111,27 @@ describe.skipIf(!url)("curve indexer and migration cranker (real database)", asy
     expect(trades).toHaveLength(1);
     expect(trades[0]).toMatchObject({ signature: sig("trade"), isBuy: traded.isBuy, trader: traded.trader });
     expect(String(trades[0].solAmount)).toBe(traded.solAmount.toString());
+  });
+
+  it("gives OZRAN's fee a receipt for what reached the fee wallet, not for what the event says (CR-18)", async () => {
+    const { platformTreasury: treasury, mint } = (await row())!;
+    expect(traded.platformFee).toBeGreaterThan(0n);
+    // The program leaves the fee in the launch when the wallet cannot take it: nothing was paid, so there is no receipt.
+    expect(await db.feeReceipt.count({ where: { signature: sig("trade") } })).toBe(0);
+    chain.txs.set(sig("paid"), { err: null, logs: ours(tradedB64), got: { [treasury]: 1_234 } });
+    try {
+      await ingestSignature("devnet", sig("paid"));
+      await ingestSignature("devnet", sig("paid"));
+      expect(await db.feeReceipt.findMany({ where: { signature: sig("paid") } })).toMatchObject([{ feeKey: "curve_trade_bps", network: "devnet", payerWallet: traded.trader, treasury, lamports: 1_234n, mint }]);
+      // A launch whose creator named another wallet pays that wallet, not OZRAN.
+      process.env.FEE_TREASURY_ALLOWLIST = Keypair.generate().publicKey.toBase58();
+      chain.txs.set(sig("elsewhere"), { err: null, logs: ours(tradedB64), got: { [treasury]: 1_234 } });
+      await ingestSignature("devnet", sig("elsewhere"));
+      expect(await db.feeReceipt.count({ where: { signature: sig("elsewhere") } })).toBe(0);
+    } finally {
+      if (allowlist === undefined) delete process.env.FEE_TREASURY_ALLOWLIST; else process.env.FEE_TREASURY_ALLOWLIST = allowlist;
+      await db.feeReceipt.deleteMany({ where: { signature: { startsWith: `test-${tag}-` } } });
+    }
   });
 
   it("a reported migration counts only with a real CurveMigrated event", async () => {

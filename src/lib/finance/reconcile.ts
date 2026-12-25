@@ -1,4 +1,5 @@
 import { feeTransferLamports, type SwapTx } from "@/lib/trade/record";
+import { solChange } from "@/lib/treasury";
 
 export type ReceiptRow = { id: string; number: number; signature: string; payerWallet: string; treasury: string; lamports: bigint; feeKey: string };
 
@@ -12,8 +13,10 @@ const DISCREPANCIES: readonly ReconcileStatus[] = ["mismatch", "missing", "faile
  * Pure: no I/O, so it can be unit-tested with fixture transactions.
  *  - missing        the RPC node returned no transaction (pruned or never landed)
  *  - failed         the transaction failed on-chain, so no fee was actually received
- *  - payer_mismatch the fee payer (first account key) is not the recorded payer wallet
- *  - mismatch       the lamports transferred payer → treasury differ from the recorded amount
+ *  - payer_mismatch the fee payer (first account key) is not the recorded payer wallet; for a trade on a launch curve,
+ *                   the recorded trader did not sign it
+ *  - mismatch       the lamports transferred payer → treasury differ from the recorded amount; for a trade on a launch
+ *                   curve, where the program pays the fee, what the fee wallet received does
  * A receipt whose transaction could not be read at all (RPC error, timeout, rate limit) is "unverified", see
  * unverifiedReceipt: that says nothing about the receipt and must not be reported as missing.
  */
@@ -21,8 +24,10 @@ export function reconcileReceipt(r: ReceiptRow, tx: SwapTx | null): ReconcileRes
   const base = { id: r.id, number: r.number, signature: r.signature, feeKey: r.feeKey, recorded: r.lamports.toString() };
   if (!tx) return { ...base, status: "missing", onChain: null };
   if (tx.meta?.err) return { ...base, status: "failed", onChain: "0" };
-  if (tx.transaction.message.accountKeys[0]?.pubkey !== r.payerWallet) return { ...base, status: "payer_mismatch", onChain: null };
-  const paid = feeTransferLamports(tx, r.payerWallet, r.treasury);
+  const curve = r.feeKey === "curve_trade_bps";
+  const keys = tx.transaction.message.accountKeys;
+  if (curve ? !keys.some((k) => k.signer && k.pubkey === r.payerWallet) : keys[0]?.pubkey !== r.payerWallet) return { ...base, status: "payer_mismatch", onChain: null };
+  const paid = curve ? BigInt(solChange(tx, r.treasury) ?? 0) : feeTransferLamports(tx, r.payerWallet, r.treasury);
   return { ...base, status: paid === r.lamports ? "match" : "mismatch", onChain: paid.toString() };
 }
 

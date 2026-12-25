@@ -7291,11 +7291,6 @@
         "tags": [
           "trade"
         ],
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "responses": {
           "200": {
             "description": "Success envelope",
@@ -7308,12 +7303,6 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
             "$ref": "#/components/responses/Error"
           },
           "429": {

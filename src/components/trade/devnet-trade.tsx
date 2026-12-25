@@ -23,10 +23,10 @@ import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
 import { fromBaseUnits, shortAddress, cn } from "@/lib/utils";
 import { useTokenBalance } from "./use-balance";
 import { AmountPresets } from "./amount-presets";
-import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
-import { poolSwapFee } from "@/lib/trade/swap-fee";
+import { poolSwapFee, reserveFeeBps, RENT_MIN_FALLBACK, type SwapFeeConfig } from "@/lib/trade/swap-fee";
+import { FeeNote } from "./fee-note";
 
 type Side = "buy" | "sell";
 type MintInfo = { mint: PublicKey; program: PublicKey; decimals: number };
@@ -80,16 +80,20 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const solBal = useTokenBalance(wallet.publicKey ? NATIVE_MINT : null);
   const tokBal = useTokenBalance(mint && wallet.publicKey ? mint.mint.toBase58() : null);
   const pool = pools?.[0] ?? null;
-  const { user } = useAuth();
   // OZRAN swap fee (rate and treasury come from the server; the same rule as Jupiter swaps). Shown before review and
   // added to the transaction as one separate SOL transfer, so a failed trade never pays it.
-  const { data: feeCfg } = useApi<{ fee: { bps: number; treasury: string } | null }>(`/api/trade/fee?network=${net}`);
-  const [treasuryBalance, setTreasuryBalance] = useState<bigint | null>(null);
+  const { data: feeCfg } = useApi<SwapFeeConfig>(`/api/trade/fee?network=${net}`);
+  // What the fee wallet can take: only a nearly empty one makes the network's present minimum balance matter.
+  const [feeWallet, setFeeWallet] = useState<{ treasuryBalance: bigint | null; rentMin?: bigint }>({ treasuryBalance: null });
   useEffect(() => {
     const tr = feeCfg?.fee?.treasury;
     if (!tr) return;
     let live = true;
-    void connection.getBalance(new PublicKey(tr), "confirmed").then((b) => { if (live) setTreasuryBalance(BigInt(b)); }).catch(() => {});
+    void (async () => {
+      const treasuryBalance = BigInt(await connection.getBalance(new PublicKey(tr), "confirmed"));
+      const rentMin = treasuryBalance < RENT_MIN_FALLBACK ? await connection.getMinimumBalanceForRentExemption(0).then(BigInt, () => undefined) : undefined;
+      if (live) setFeeWallet({ treasuryBalance, rentMin });
+    })().catch(() => {});
     return () => { live = false; };
   }, [connection, feeCfg]);
 
@@ -176,7 +180,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const inDecimals = side === "buy" ? 9 : mint?.decimals ?? 0;
   const amountIn = useMemo(() => (amount ? parseAmount(amount, inDecimals) : null), [amount, inDecimals]);
   const quote = useMemo(() => (pool && amountIn ? quoteExactIn(pool, side, amountIn, slippage) : null), [pool, amountIn, side, slippage]);
-  const ozranFee = quote && feeCfg?.fee ? poolSwapFee({ side, amountIn: quote.amountIn, quotedOut: quote.out, bps: feeCfg.fee.bps, treasuryBalance }) : 0n;
+  const ozranFee = quote && feeCfg?.fee ? poolSwapFee({ side, amountIn: quote.amountIn, quotedOut: quote.out, bps: feeCfg.fee.bps, ...feeWallet }) : 0n;
   const inBalance = side === "buy" ? solBal.balance : tokBal.balance;
   const insufficient = amountIn != null && inBalance != null && amountIn + (side === "buy" ? ozranFee : 0n) > (side === "buy" ? (inBalance > FEE_RESERVE ? inBalance - FEE_RESERVE : 0n) : inBalance);
 
@@ -205,7 +209,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
       const ixs = buildSwapIxs({ owner: wallet.publicKey, state: fresh, side, amountIn: q.amountIn, minOut: q.minOut });
       // The fee follows the fresh quote, but never exceeds what was shown in review (a sell quote can only move a little).
       const cfg = feeCfg?.fee;
-      const fee = cfg ? poolSwapFee({ side, amountIn: q.amountIn, quotedOut: q.out, bps: cfg.bps, treasuryBalance }) : 0n;
+      const fee = cfg ? poolSwapFee({ side, amountIn: q.amountIn, quotedOut: q.out, bps: cfg.bps, ...feeWallet }) : 0n;
       const charged = fee > ozranFee ? ozranFee : fee;
       if (cfg && charged > 0n) assertBakedTreasury(cfg.treasury);
       if (cfg && charged > 0n) ixs.push(SystemProgram.transfer({ fromPubkey: wallet.publicKey, toPubkey: new PublicKey(cfg.treasury), lamports: charged }));
@@ -216,8 +220,8 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
       setLastSig(signature);
       if (ok) toast.success(side === "buy" ? t("bought") : t("sold"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, net), "_blank") } });
       else toast.warning(t("pending"));
-      // History and the fee receipt are written by the server from the confirmed transaction, never from this browser.
-      if (ok && user) void api("/api/trade/record", { method: "POST", json: { signature, network: net } }).catch(() => {});
+      // The server writes the fee receipt (for everybody) and the history (signed in) from the confirmed transaction.
+      if (ok) void api("/api/trade/record", { method: "POST", json: { signature, network: net }, keepalive: true }).catch(() => {});
       setAmount("");
       await refreshPool();
     } catch (e) {
@@ -336,7 +340,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
                   {inBalance != null && <span>{t("balance")}: {fmt(inBalance, inDecimals, locale)}</span>}
                 </div>
                 <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} placeholder="0" aria-label={t("youPay")} className="h-auto border-0 bg-transparent p-0 text-3xl font-medium tabular shadow-none focus-visible:ring-0" data-testid="devnet-amount" />
-                {wallet.publicKey && <AmountPresets key={side} balance={inBalance} decimals={inDecimals} isSol={side === "buy"} extraBps={side === "buy" ? feeCfg?.fee?.bps : undefined} onPick={setAmount} testId={`devnet-${side}-presets`} />}
+                {wallet.publicKey && <AmountPresets key={side} balance={inBalance} decimals={inDecimals} isSol={side === "buy"} extraBps={side === "buy" ? reserveFeeBps(feeCfg) : 0} onPick={setAmount} testId={`devnet-${side}-presets`} />}
               </div>
 
               {quote && (
@@ -403,7 +407,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
               <div className="flex justify-between"><dt className="text-fg-muted">{t("minReceived")}</dt><dd className="tabular">{fmt(quote.minOut, side === "buy" ? mint.decimals : 9, locale)}</dd></div>
               {ozranFee > 0n && feeCfg?.fee && <div className="flex justify-between" data-testid="pool-ozran-fee-review"><dt className="text-fg-muted">{tTrade("ozranFee", { pct: feeCfg.fee.bps / 100 })}</dt><dd className="tabular">{fmt(ozranFee, 9, locale)} SOL</dd></div>}
               <div className="flex justify-between"><dt className="text-fg-muted">{t("network")}</dt><dd>{netName}</dd></div>
-              {ozranFee > 0n && <p className="text-[11px] text-fg-subtle">{tTrade("feeNote")}</p>}
+              {ozranFee > 0n && <FeeNote />}
             </dl>
           )}
           {review === "create" && createSolAmt && createTokAmt && (

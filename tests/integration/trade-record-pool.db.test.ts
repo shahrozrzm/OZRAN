@@ -13,6 +13,7 @@ const url = process.env.DATABASE_URL ?? fromEnvFile;
 if (url) process.env.DATABASE_URL = url;
 
 const CPMM_DEVNET = "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb";
+const CPMM = { devnet: CPMM_DEVNET, mainnet: "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C" };
 const JUPITER = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4";
 const SYSTEM = "11111111111111111111111111111111";
 const chain = vi.hoisted(() => ({ txs: new Map<string, unknown>(), calls: [] as string[] }));
@@ -25,9 +26,13 @@ vi.mock("@/lib/server/rpc", () => ({
     throw new Error(`unexpected RPC call: ${method}`);
   }),
 }));
-vi.mock("@/lib/server/session", () => ({ requireActiveUser: vi.fn(async () => ({ user: { id: who.id, status: "ACTIVE" } })) }));
+vi.mock("@/lib/server/session", () => ({
+  getSession: vi.fn(async () => (who.id ? { user: { id: who.id, status: "ACTIVE" } } : null)),
+  requireUser: vi.fn(async () => ({ user: { id: who.id, status: "ACTIVE" } })),
+}));
 vi.mock("@/lib/server/notify", () => ({ notify: vi.fn(async () => {}) }));
-vi.mock("@/lib/market", () => ({ getPrices: vi.fn(async () => ({})) }));
+const prices = vi.hoisted(() => ({ now: {} as Record<string, { usdPrice: number; decimals: number }> }));
+vi.mock("@/lib/market", () => ({ getPrices: vi.fn(async () => prices.now) }));
 
 // A real transaction signature is 64 bytes; the record route refuses anything else before calling the RPC.
 const sig = () => bs58.encode(Keypair.generate().secretKey);
@@ -153,6 +158,70 @@ describe.skipIf(!url)("recording pool trades with the OZRAN fee", async () => {
       expect(r.status).toBe(409);
       expect(JSON.stringify(await r.json())).not.toContain(user.id);
     } finally { who.id = user.id; await db.user.delete({ where: { id: other.id } }); }
+  });
+
+  describe("paid without signing in (CR-07)", () => {
+    const signedOut = async <T>(run: () => Promise<T>) => { who.id = ""; try { return await run(); } finally { who.id = user.id; } };
+    const swap = (from: string, lamports = 6_000) => { const s = sig(); chain.txs.set(`devnet:${s}`, poolSell(from, k(), 1_000n, 2_000_000n, CPMM_DEVNET, { treasury, lamports })); return s; };
+    const mine = async () => {
+      const { GET } = await import("@/app/api/fees/receipts/route");
+      return ((await (await GET(new NextRequest("http://localhost/api/fees/receipts"), { params: Promise.resolve({}) })).json()) as { data: { items: { signature: string }[] } }).data.items.map((r) => r.signature);
+    };
+
+    it("gives the fee its receipt, once, and says nothing about anybody's trades", async () => {
+      const stranger = k(), s = swap(stranger);
+      for (let i = 0; i < 2; i++) {
+        const r = await signedOut(() => post({ signature: s, network: "devnet" }));
+        expect(await r.json()).toEqual({ ok: true, data: { trade: null, receipt: true } });
+      }
+      expect(await db.feeReceipt.findMany({ where: { signature: s } })).toMatchObject([{ payerWallet: stranger, userId: null, treasury, lamports: 6_000n, feeKey: "trading_bps" }]);
+      expect(await db.tradingHistory.count({ where: { signature: s } })).toBe(0);
+      // Once that wallet belongs to an account, the account sees the receipt.
+      expect(await mine()).not.toContain(s);
+      const w = await db.wallet.create({ data: { userId: user.id, address: stranger, verifiedAt: new Date() } });
+      expect(await mine()).toContain(s);
+      await db.wallet.delete({ where: { id: w.id } });
+      await db.feeReceipt.deleteMany({ where: { signature: s } });
+    });
+
+    it("belongs to the account that owns the paying wallet, and signing in later adds the trade", async () => {
+      const s = swap(payer);
+      await signedOut(() => post({ signature: s, network: "devnet" }));
+      expect(await db.feeReceipt.findMany({ where: { signature: s } })).toMatchObject([{ userId: user.id }]);
+      expect((await json(await post({ signature: s, network: "devnet" }))).data!.trade).toMatchObject({ route: "raydium-cpmm" });
+      expect(await db.feeReceipt.count({ where: { signature: s } })).toBe(1);
+    });
+
+    it("a failed swap, a swap without a fee and anything that is no swap leave no receipt", async () => {
+      const failed = swap(k()); (chain.txs.get(`devnet:${failed}`) as { meta: { err: unknown } }).meta.err = { InstructionError: [0, "Custom"] };
+      const free = sig(); chain.txs.set(`devnet:${free}`, poolSell(k(), k(), 1_000n, 2_000_000n, CPMM_DEVNET));
+      const other = sig(); chain.txs.set(`devnet:${other}`, poolSell(k(), k(), 1n, 1n, k(), { treasury, lamports: 6_000 }));
+      expect(await (await signedOut(() => post({ signature: failed, network: "devnet" }))).json()).toMatchObject({ data: { receipt: false } });
+      expect(await (await signedOut(() => post({ signature: free, network: "devnet" }))).json()).toMatchObject({ data: { receipt: false } });
+      expect((await signedOut(() => post({ signature: other, network: "devnet" }))).status).toBe(400);
+      expect(await db.feeReceipt.count({ where: { signature: { in: [failed, free, other] } } })).toBe(0);
+    });
+  });
+
+  it("keeps the value in dollars and the Terms version of a real payment made now, and guesses neither (CR-13, CR-23)", async () => {
+    const { TERMS_VERSION } = await import("@/lib/legal");
+    prices.now = { So11111111111111111111111111111111111111112: { usdPrice: 200, decimals: 9 } };
+    const at = async (network: "devnet" | "mainnet", seconds: number) => {
+      const s = sig();
+      chain.txs.set(`${network}:${s}`, { ...poolSell(payer, k(), 1_000n, 2_000_000_000n, CPMM[network], { treasury, lamports: 5_000_000 }), blockTime: seconds });
+      expect((await post({ signature: s, network })).status).toBe(200);
+      return db.feeReceipt.findFirstOrThrow({ where: { signature: s } });
+    };
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const real = await at("mainnet", now);
+      expect([Number(real.solUsd), Number(real.usdValue), real.termsVersion]).toEqual([200, 1, TERMS_VERSION]);
+      const old = await at("mainnet", Date.parse("2026-12-01") / 1000);
+      expect([old.solUsd, old.usdValue, old.termsVersion]).toEqual([null, null, null]);
+      const test = await at("devnet", now);
+      expect([test.solUsd, test.usdValue, test.mainnetNumber]).toEqual([null, null, null]);
+      expect(old.mainnetNumber).toBeGreaterThan(real.mainnetNumber!);
+    } finally { prices.now = {}; }
   });
 
   it("does not record a failed transaction that is not a swap", async () => {

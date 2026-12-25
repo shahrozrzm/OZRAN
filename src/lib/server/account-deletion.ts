@@ -21,7 +21,7 @@ export const REMOVED: readonly Column[] = [
 /** Stays, because it describes something public or a payment, but no longer points to the account. */
 export const DETACHED: readonly Column[] = [
   ["Token", "creatorId"], ["Transaction", "userId"], ["FeeReceipt", "userId"],
-  ["VaultMember", "userId"], ["VaultTransaction", "proposerId"], ["VaultApproval", "userId"],
+  ["VaultMember", "userId"], ["VaultTransaction", "proposerId"], ["VaultApproval", "userId"], ["ContentReport", "reporterId"],
 ];
 
 /** Removed when it was only ever the account's own; the SQL condition says when it stays. */

@@ -20,6 +20,9 @@ import {
 import { phaseFor, type CurvePhase } from "@/lib/launchpad/curve-phase";
 import type { NetworkId } from "@/lib/env";
 import { emitEvent } from "./webhooks";
+import { isFeeTreasury } from "./fees";
+import { recordFee } from "./fee-receipts";
+import { solChange } from "@/lib/treasury";
 
 type RawAcc = { data: [string, string]; owner: string; lamports: number };
 const s = (v: bigint) => v.toString();
@@ -114,7 +117,7 @@ export async function refreshCurve(network: NetworkId, address: string) {
   return c ? upsertCurve(network, c) : null;
 }
 
-type RawTx = { slot: number; blockTime: number | null; meta: { err: unknown; logMessages: string[] | null } | null };
+type RawTx = NonNullable<Parameters<typeof solChange>[0]> & { slot: number; meta: { logMessages: string[] | null } | null };
 
 /**
  * Reads one transaction and records what our program did in it. Returns the events found (empty for a failed or
@@ -126,11 +129,13 @@ export async function ingestSignature(network: NetworkId, signature: string, opt
   const events = parseEventsFromLogs(tx.meta.logMessages ?? []);
   const curves = new Set<string>();
   const locks = new Set<string>();
+  /** Trades whose platform fee is for an OZRAN wallet. */
+  const charged: { mint: string; treasury: string; trader: string; at: Date }[] = [];
   let idx = 0;
   for (const e of events) {
     const i = idx++;
     if (e.kind === "Traded") {
-      let row = await db.bondingCurve.findUnique({ where: { address_network: { address: e.curve, network } }, select: { id: true } });
+      let row = await db.bondingCurve.findUnique({ where: { address_network: { address: e.curve, network } }, select: { id: true, mint: true, platformTreasury: true } });
       if (!row) row = await refreshCurve(network, e.curve);
       if (!row) continue;
       await onceMore(() => db.curveTrade.upsert({
@@ -143,6 +148,7 @@ export async function ingestSignature(network: NetworkId, signature: string, opt
         },
       }));
       curves.add(e.curve);
+      if (e.platformFee > 0n && isFeeTreasury(row.platformTreasury)) charged.push({ mint: row.mint, treasury: row.platformTreasury, trader: e.trader, at: date(e.ts) });
     } else if (e.kind === "CurveMigrated") {
       const row = await refreshCurve(network, e.curve);
       if (row && !(await db.curveMigration.findFirst({ where: { curveId: row.id, signature } }))) {
@@ -155,6 +161,11 @@ export async function ingestSignature(network: NetworkId, signature: string, opt
       curves.add(e.curve);
     }
   }
+  // The launch program pays OZRAN's fee itself, or leaves it in the launch when the wallet cannot take it. So the receipt is
+  // for what reached the wallet, not for what the event says: one per transaction.
+  const [first] = charged;
+  const lamports = first ? solChange(tx, first.treasury) ?? 0 : 0;
+  if (lamports > 0) await recordFee({ feeKey: "curve_trade_bps", network, signature, payer: first.trader, treasury: first.treasury, lamports: BigInt(lamports), paidAt: first.at, description: `Launch curve trade fee (${first.mint})`, mint: first.mint });
   for (const c of curves) await refreshCurve(network, c);
   for (const l of locks) {
     const st = await readLock(network, l);

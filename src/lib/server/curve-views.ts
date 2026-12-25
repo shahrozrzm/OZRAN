@@ -6,7 +6,7 @@ import "server-only";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { db } from "./db";
 import { rpc } from "./rpc";
-import { allowedTreasuries } from "./fees";
+import { allowedTreasuries, isFeeTreasury } from "./fees";
 import { cached } from "@/lib/market/cache";
 import { rpcUrlFor, type NetworkId } from "@/lib/env";
 import { CPMM, findSolPools, lpStatus } from "@/lib/solana/cpmm";
@@ -31,7 +31,7 @@ export function isOzranTreasury(address: string) {
  * promote it (owner decision on LP-2, 2026-12-12). With no treasury configured (local development) nothing is hidden.
  */
 export function isListable(platformTreasury: string, list: string[] = allowedTreasuries()) {
-  return list.length === 0 || list.includes(platformTreasury);
+  return isFeeTreasury(platformTreasury, list);
 }
 
 export function curveJson(r: CurveRow) {
