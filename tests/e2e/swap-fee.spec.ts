@@ -56,14 +56,10 @@ test.describe.serial("swap fee", () => {
       ? route.fulfill({ status: 503, json: { ok: false, error: { code: "UNAVAILABLE", message: "Not now" } } })
       : route.fulfill({ json: { ok: true, data: { lamports: "50000000", treasury: TREASURY } } }));
     await page.goto("/app/create");
+    await page.locator("#tk-name").fill("Cost Test");
+    await page.locator("#tk-symbol").fill("COST");
     const next = page.getByRole("button", { name: "Continue" });
-    // What is typed before the page's scripts run is lost (UX-1 in docs/OPEN_ISSUES_REGISTER.md), so fill until it stays.
-    await expect(async () => {
-      await page.locator("#tk-name").fill("Cost Test");
-      await page.locator("#tk-symbol").fill("COST");
-      await next.click();
-      await expect(page.locator("#tk-supply")).toBeVisible({ timeout: 2_000 });
-    }).toPass({ timeout: 40_000 });
+    await expect(async () => { await next.click(); await expect(page.locator("#tk-supply")).toBeVisible({ timeout: 2_000 }); }).toPass({ timeout: 40_000 });
     await page.locator("#tk-supply").fill("1000000");
     for (let i = 0; i < 3; i++) await next.click();
     const cost = page.getByTestId("creation-cost");

@@ -96,3 +96,15 @@ test("without any answer the page asks to sign in instead of loading forever (BU
   await page.goto("/en/app/notifications");
   await expect(page.getByTestId("auth-gate")).toBeVisible({ timeout: 40_000 });
 });
+
+test("a token form filled before the page's scripts run keeps what was typed, also over an older draft (UX-1)", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ozran.tokenDraft", JSON.stringify({ name: "Old name", supply: "777" })));
+  await page.route("**/_next/static/chunks/**", async (r) => { await new Promise((d) => setTimeout(d, 1_500)); await r.continue(); });
+  await page.goto("/en/app/create", { waitUntil: "commit" });
+  await page.locator("#tk-name").fill("Typed early");
+  await page.locator("#tk-symbol").fill("early");
+  await expect(page.locator("#tk-symbol")).toHaveValue("EARLY"); // the page's own code runs now
+  await expect(page.locator("#tk-name")).toHaveValue("Typed early");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#tk-supply")).toHaveValue("777"); // the rest of the draft is still there
+});

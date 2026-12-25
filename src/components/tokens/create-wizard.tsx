@@ -89,8 +89,15 @@ export function CreateWizard() {
 
   useEffect(() => {
     // Restoring a saved draft must happen after mount (localStorage is unavailable during SSR).
+    let saved: Partial<Form> = {};
+    try { saved = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "{}"); } catch {}
+    // On a slow connection the fields can be filled before this code runs. That text is newer than the draft, so it stays.
+    const typed: Partial<Form> = {};
+    const name = document.querySelector<HTMLInputElement>("#tk-name")?.value, symbol = document.querySelector<HTMLInputElement>("#tk-symbol")?.value;
+    if (name) typed.name = name;
+    if (symbol) typed.symbol = symbol.toUpperCase();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    try { const d = localStorage.getItem(DRAFT_KEY); if (d) setForm({ ...EMPTY, ...JSON.parse(d) }); } catch {}
+    setForm({ ...EMPTY, ...saved, ...typed });
     loaded.current = true;
   }, []);
   useEffect(() => { if (loaded.current && phase === "idle") localStorage.setItem(DRAFT_KEY, JSON.stringify(form)); }, [form, phase]);

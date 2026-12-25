@@ -11,12 +11,17 @@ test("launchpad shows the live hero and links to sale verification", async ({ pa
 });
 
 test("verify page opens the live room and Integrity Passport of an on-chain sale", async ({ page }) => {
+  test.setTimeout(120_000);
   const res = await page.request.get("/api/launchpad/sales?network=devnet");
   expect(res.status()).toBe(200);
   const sales: { sale: string }[] = (await res.json()).data.items;
   await page.goto("/app/launchpad/verify");
   if (!sales.length) { await expect(page.getByText("No OZRAN sales on this network yet.")).toBeVisible(); return; }
   await expect(page.getByTestId("all-sales")).toBeVisible();
+  // The first answer can take over 10 s on a development server (it builds the route, then reads the chain), so it is asked
+  // for here and not within the time the page gets (TEST-3).
+  const first = await page.request.get(`/api/launchpad/passport?network=devnet&sale=${sales[0].sale}`, { timeout: 40_000 });
+  expect(first.status(), await first.text()).toBe(200);
   await page.getByTestId("verify-input").fill(sales[0].sale);
   await page.getByTestId("verify-submit").click();
   await expect(page).toHaveURL(new RegExp(`sale=${sales[0].sale}`));
