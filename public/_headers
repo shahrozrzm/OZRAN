@@ -1,0 +1,4 @@
+# Read by Cloudflare's static asset server only (docs/OPEN_ISSUES_REGISTER.md, BUG-041).
+# The name of these files changes with their content, so a browser never has to ask for one twice.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
