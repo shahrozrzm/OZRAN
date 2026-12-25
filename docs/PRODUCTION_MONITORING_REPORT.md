@@ -6,10 +6,10 @@ The seven-day observation. One row per day, only from logs and runs that anyone 
 
 | Point | Value |
 |---|---|
-| Release observed | `0c4dd2b` (build `0c4dd2bd1573`), approved by the owner |
-| Start | 2026-12-25 00:29 UTC (03:59 in Iran) |
-| Earliest end | 2027-01-01 00:29 UTC (03:59 in Iran, 11 Dey) |
-| Why it started again | The owner approved the correction of BUG-036, 037 and 038, 7 hours into the count on `d277ac3`. BUG-036 is P2, so this was the owner's exception to the P0/P1 rule |
+| Release observed | `6e5b1c3` (build `6e5b1c347a99`), approved by the owner |
+| Start | 2026-12-25 08:22 UTC (11:52 in Iran) |
+| Earliest end | 2027-01-01 08:22 UTC (11:52 in Iran, 11 Dey) |
+| Why it started again | The owner approved the sign-in from the iPhone home-screen app (BUG-039) and BUG-040, 8 hours into the count on `0c4dd2b`. Before that: The owner approved the correction of BUG-036, 037 and 038, 7 hours into the count on `d277ac3`. BUG-036 is P2, so this was the owner's exception to the P0/P1 rule |
 | What starts it again | Any deploy, or a P0/P1 fault. The reason is written in the log below |
 | Rule | No deploy in these days without the owner's explicit approval |
 
@@ -33,7 +33,7 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 | 2026-12-24 22:00 | BUG-036 confirmed on the live site: signed-in requests fail in groups. P2; not caused by this release | None. A correction waits for the owner's decision; deploying it starts the count again |
 | 2026-12-25 00:29 | Deploy of `0c4dd2b` (run 51693079924), owner's approval. No database change. Live check: build, database, all services, 6 pages, 4 closed addresses in order | **Count starts again**, day 1 |
 | 2026-12-25 03:31 | First real visit to the release, an iPhone: five signed-in requests in the same second, all answered 200 (BUG-036: a good first sign, too few to call it proven). Then a Phantom sign-in that stopped after the connection: BUG-039 | None: P2, no deploy |
-| 2026-12-25 08:15 | The owner approved the release with BUG-039 (sign-in from the iPhone home-screen app) and BUG-040, after being told that it starts the count again. Both are below P1: the owner's exception to the P0/P1 rule | **The count on `0c4dd2b` ends at 7.8 h, without a failed criterion. A new one starts when this release is live** |
+| 2026-12-25 08:15 | The owner approved the release with BUG-039 (sign-in from the iPhone home-screen app) and BUG-040, after being told that it starts the count again. Both are below P1: the owner's exception to the P0/P1 rule | **The count on `0c4dd2b` ends at 7.8 h, without a failed criterion. A new one started at 08:22 with `6e5b1c3`** (deploy run 51753334400, live checks passed, no migration) |
 
 ## How each point is measured
 

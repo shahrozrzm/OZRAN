@@ -52,7 +52,7 @@ ever needed; stop if anything asks for one.
 
 ## Sign-in from the iPhone's home screen (HS-1)
 
-Only after the release that contains BUG-039's correction is live. Private Relay (iCloud+) off, Wi-Fi unchanged throughout.
+Live since 2026-12-25 08:22 UTC. Private Relay (iCloud+) off, Wi-Fi unchanged throughout.
 
 1. Open OZRAN from its icon on the home screen (no address bar) and sign out.
 2. Connect wallet → **Connect with Phantom**. Approve in Phantom.
