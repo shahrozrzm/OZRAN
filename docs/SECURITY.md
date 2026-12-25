@@ -17,7 +17,7 @@ This document describes OZRAN's threat model, the controls in the code, and what
 - **Google sign-in.** OAuth 2.0 authorisation code flow with `state` and PKCE. Google accounts can be linked to the same user.
 - **Session storage.** Sessions are random tokens. Only a hash is stored (`Session.tokenHash`), and the cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
 - **Session lifetime.** 30-day sliding expiry. Users can revoke individual sessions or all others in Settings. Suspending a user revokes all of their sessions.
-- **Login monitoring.** Successful and failed sign-ins are recorded (`LoginEvent`). Sign-ins from a new device notify the user (`SECURITY_ALERT`).
+- **Login monitoring.** Successful and failed sign-ins are recorded (`LoginEvent`) and deleted after 90 days. Sign-ins from a new device notify the user (`SECURITY_ALERT`).
 
 ## 3. Request protection
 

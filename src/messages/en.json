@@ -1199,7 +1199,7 @@
       "recovery": "Account recovery",
       "recoveryBody": "Link a Google account or a second wallet so you can still sign in if you lose access to one method.",
       "danger": "Delete account",
-      "dangerBody": "Deletes your profile, sessions, wallets links, watchlists and notifications. Public on-chain records cannot be deleted.",
+      "dangerBody": "Deletes your profile, sign-in methods, wallet links, settings, watchlists, alerts, notifications, support tickets and unpublished projects, and stops copy trading. Tokens, vaults and transactions on the blockchain stay yours and cannot be deleted. Fee receipts are kept without your account.",
       "deleteAccount": "Delete my account",
       "deleteConfirm": "Type DELETE to permanently delete your account."
     },
@@ -3369,7 +3369,7 @@
           },
           "collect": {
             "h": "What we collect",
-            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions.\n\nTechnical error reports: when something breaks, we store the error message, the page path and a stack trace so we can fix it. Wallet addresses, signatures, emails, keys and URL parameters are removed first, and no IP address is stored with the report."
+            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, the messages, pictures and project details you send us, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions.\n\nTechnical error reports: when something breaks, we store the error message, the page path and a stack trace so we can fix it. Wallet addresses, signatures, emails, keys and URL parameters are removed first, and no IP address is stored with the report."
           },
           "use": {
             "h": "How we use it",
@@ -3385,7 +3385,7 @@
           },
           "retention": {
             "h": "Retention and deletion",
-            "body": "You can unlink wallets and revoke sessions at any time from Settings. Deleting your account removes your profile and settings; security and audit records are retained for a limited period where required. When you pay a platform fee, we keep its receipt (paying wallet, amount, transaction and date) for accounting and legal record-keeping, even if you delete your account. The payment itself is public on Solana."
+            "body": "You can unlink wallets and revoke sessions at any time from Settings.\n\nDeleting your account removes your profile, sign-in methods, wallet links, settings, watchlists, alerts, notifications, trading history, copy settings, API keys, invitations, support tickets, unpublished projects and the vaults that only you use here. Tokens you created, published projects, sales, votes in polls and vaults you share with others stay, without a link to your profile, because other people rely on them.\n\nSign-in records are deleted after 90 days. IP addresses in our security log are removed after 90 days; the log itself, which says what was done and when, is kept. Encrypted daily backups are deleted after 30 days.\n\nWhen you pay a platform fee, we keep its receipt (paying wallet, amount, transaction and date) for accounting and legal record-keeping, even if you delete your account. The payment itself is public on Solana."
           },
           "device": {
             "h": "Device storage",

@@ -1199,7 +1199,7 @@
       "recovery": "Récupération du compte",
       "recoveryBody": "Liez un compte Google ou un second portefeuille pour pouvoir encore vous connecter si vous perdez l’accès à une méthode.",
       "danger": "Supprimer le compte",
-      "dangerBody": "Supprime votre profil, vos sessions, liens de portefeuilles, listes de suivi et notifications. Les données publiques on-chain ne peuvent pas être supprimées.",
+      "dangerBody": "Supprime votre profil, vos méthodes de connexion, liens de portefeuilles, paramètres, listes de suivi, alertes, notifications, tickets de support et projets non publiés, et arrête le copy trading. Les tokens, coffres et transactions sur la blockchain restent à vous et ne peuvent pas être supprimés. Les reçus de frais sont conservés sans lien avec votre compte.",
       "deleteAccount": "Supprimer mon compte",
       "deleteConfirm": "Tapez DELETE pour supprimer définitivement votre compte."
     },
@@ -3369,7 +3369,7 @@
           },
           "collect": {
             "h": "Ce que nous collectons",
-            "body": "Les données de compte que vous fournissez (nom affiché, avatar, e-mail du compte Google si vous vous connectez avec Google), les adresses publiques de portefeuille que vous liez en signant un message, vos paramètres, et la trace des transactions effectuées via OZRAN après leur vérification on-chain.\n\nPour la sécurité, nous conservons les événements de connexion, les métadonnées de session (adresse IP, agent utilisateur) et un journal d’audit des actions sensibles.\n\nRapports d’erreurs techniques : quand quelque chose tombe en panne, nous enregistrons le message d’erreur, le chemin de la page et une trace d’exécution pour pouvoir le corriger. Adresses de portefeuille, signatures, e-mails, clés et paramètres d’URL sont d’abord retirés, et aucune adresse IP n’est stockée avec le rapport."
+            "body": "Les données de compte que vous fournissez (nom affiché, avatar, e-mail du compte Google si vous vous connectez avec Google), les adresses publiques de portefeuille que vous liez en signant un message, vos paramètres, les messages, images et informations de projet que vous nous envoyez, et la trace des transactions effectuées via OZRAN après leur vérification on-chain.\n\nPour la sécurité, nous conservons les événements de connexion, les métadonnées de session (adresse IP, agent utilisateur) et un journal d’audit des actions sensibles.\n\nRapports d’erreurs techniques : quand quelque chose tombe en panne, nous enregistrons le message d’erreur, le chemin de la page et une trace d’exécution pour pouvoir le corriger. Adresses de portefeuille, signatures, e-mails, clés et paramètres d’URL sont d’abord retirés, et aucune adresse IP n’est stockée avec le rapport."
           },
           "use": {
             "h": "Comment nous les utilisons",
@@ -3385,7 +3385,7 @@
           },
           "retention": {
             "h": "Conservation et suppression",
-            "body": "Vous pouvez dissocier des portefeuilles et révoquer des sessions à tout moment dans les Paramètres. Supprimer votre compte supprime votre profil et vos paramètres ; les données de sécurité et d’audit sont conservées pour une durée limitée lorsque c’est requis. Quand vous payez des frais de plateforme, nous gardons le reçu (portefeuille payeur, montant, transaction et date) pour la comptabilité et les obligations légales, même si vous supprimez votre compte. Le paiement lui-même est public sur Solana."
+            "body": "Vous pouvez dissocier des portefeuilles et révoquer des sessions à tout moment dans les Paramètres.\n\nSupprimer votre compte efface votre profil, vos méthodes de connexion, liens de portefeuilles, paramètres, listes de suivi, alertes, notifications, historique de trading, réglages de copie, clés API, invitations, tickets de support, projets non publiés et les coffres que vous êtes seul à utiliser ici. Les tokens que vous avez créés, les projets publiés, les ventes, les votes aux sondages et les coffres partagés avec d’autres restent, sans lien avec votre profil, car d’autres personnes en dépendent.\n\nLes données de connexion sont supprimées après 90 jours. Les adresses IP de notre journal de sécurité sont effacées après 90 jours ; le journal lui-même, qui indique ce qui a été fait et quand, est conservé. Les sauvegardes quotidiennes chiffrées sont supprimées après 30 jours.\n\nQuand vous payez des frais de plateforme, nous gardons le reçu (portefeuille payeur, montant, transaction et date) pour la comptabilité et les obligations légales, même si vous supprimez votre compte. Le paiement lui-même est public sur Solana."
           },
           "device": {
             "h": "Stockage sur l’appareil",

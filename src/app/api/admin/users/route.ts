@@ -4,6 +4,7 @@ import { db } from "@/lib/server/db";
 import { requirePermission } from "@/lib/server/session";
 import { csvResponse } from "@/lib/server/csv";
 import { audit } from "@/lib/server/audit";
+import { maskEmail } from "@/lib/errors/scrub";
 
 export const GET = route(async (req) => {
   const { user } = await requirePermission("admin.users.view");
@@ -29,7 +30,7 @@ export const GET = route(async (req) => {
   ]);
   if (q.format === "csv") {
     // A bulk export of personal data (emails, wallets) is recorded like every other admin action.
-    await audit({ action: "admin.users.export", category: "admin", actorId: user.id, meta: { rows: items.length, status: q.status ?? null, admins: q.admins ?? null, q: q.q ?? null } });
+    await audit({ action: "admin.users.export", category: "admin", actorId: user.id, meta: { rows: items.length, status: q.status ?? null, admins: q.admins ?? null, q: q.q ? maskEmail(q.q) : null } });
     return csvResponse("ozran-users.csv", ["id", "created_at", "last_login_at", "status", "role", "display_name", "email", "wallets", "tokens", "projects", "trades"],
     items.map((u) => [u.id, u.createdAt, u.lastLoginAt, u.status, u.adminRole?.name, u.profile?.displayName, u.email, u.wallets.map((w) => w.address).join(" "), u._count.tokens, u._count.projects, u._count.trades]));
   }

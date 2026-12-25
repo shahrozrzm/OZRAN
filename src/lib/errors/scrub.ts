@@ -18,3 +18,6 @@ export function scrub(text: string, max = 2000): string {
 export function scrubPath(path: string): string {
   return scrub(path.split(/[?#]/)[0], 300).replace(/\/c[a-z0-9]{20,}/g, "/:id");
 }
+
+/** For the audit log, which is kept for good: "someone@example.com" becomes "so…@example.com"; anything else is unchanged. */
+export const maskEmail = (s: string) => s.replace(/^([^@\s]{1,2})[^@\s]*(@\S+)$/, "$1…$2");

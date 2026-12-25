@@ -48,7 +48,7 @@ OZRAN caches provider responses for 20 s–5 min per instance, which keeps reque
 
 - **RPC requests:** scans, balances, portfolio, verification and transaction status. Grows with active users; usually the first bill to rise.
 - **Market requests:** mostly bounded by the cache, so it grows with the number of instances and distinct tokens viewed rather than with users.
-- **Database:** grows with audit and login events. Archive old `AuditLog` and `LoginEvent` rows periodically if needed.
+- **Database:** grows with the audit log, transactions and uploaded pictures. Sign-in records are deleted after 90 days ([DATABASE.md](infrastructure/DATABASE.md)).
 
 ## 5. One-off costs before mainnet
 

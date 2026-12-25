@@ -1199,7 +1199,7 @@
       "recovery": "Recuperación de la cuenta",
       "recoveryBody": "Vincula una cuenta de Google o una segunda wallet para poder seguir iniciando sesión si pierdes el acceso a uno de los métodos.",
       "danger": "Eliminar la cuenta",
-      "dangerBody": "Elimina tu perfil, sesiones, vínculos de wallets, listas de seguimiento y notificaciones. Los registros públicos on-chain no se pueden eliminar.",
+      "dangerBody": "Elimina tu perfil, métodos de acceso, vínculos de wallets, ajustes, listas de seguimiento, alertas, notificaciones, tickets de soporte y proyectos no publicados, y detiene el copy trading. Los tokens, bóvedas y transacciones en la blockchain siguen siendo tuyos y no se pueden eliminar. Los recibos de tarifas se conservan sin tu cuenta.",
       "deleteAccount": "Eliminar mi cuenta",
       "deleteConfirm": "Escribe DELETE para eliminar tu cuenta de forma permanente."
     },
@@ -3369,7 +3369,7 @@
           },
           "collect": {
             "h": "Lo que recopilamos",
-            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles.\n\nInformes técnicos de errores: cuando algo falla, guardamos el mensaje de error, la ruta de la página y la traza para poder corregirlo. Antes se eliminan direcciones de wallet, firmas, correos, claves y parámetros de URL, y no se guarda ninguna IP con el informe."
+            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes, los mensajes, imágenes y datos de proyectos que nos envías, y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles.\n\nInformes técnicos de errores: cuando algo falla, guardamos el mensaje de error, la ruta de la página y la traza para poder corregirlo. Antes se eliminan direcciones de wallet, firmas, correos, claves y parámetros de URL, y no se guarda ninguna IP con el informe."
           },
           "use": {
             "h": "Cómo lo usamos",
@@ -3385,7 +3385,7 @@
           },
           "retention": {
             "h": "Conservación y eliminación",
-            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes. Eliminar tu cuenta borra tu perfil y tus ajustes; los registros de seguridad y auditoría se conservan durante un período limitado cuando es necesario. Cuando pagas una tarifa de plataforma, conservamos su recibo (wallet pagadora, importe, transacción y fecha) para registros contables y legales, incluso si eliminas tu cuenta. El pago en sí es público en Solana."
+            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes.\n\nEliminar tu cuenta borra tu perfil, métodos de acceso, vínculos de wallets, ajustes, listas de seguimiento, alertas, notificaciones, historial de trading, ajustes de copia, claves API, invitaciones, tickets de soporte, proyectos no publicados y las bóvedas que solo tú usas aquí. Los tokens que creaste, los proyectos publicados, las ventas, los votos en encuestas y las bóvedas compartidas con otros permanecen, sin vínculo con tu perfil, porque otras personas dependen de ellos.\n\nLos registros de inicio de sesión se eliminan a los 90 días. Las direcciones IP de nuestro registro de seguridad se borran a los 90 días; el registro en sí, que dice qué se hizo y cuándo, se conserva. Las copias de seguridad diarias cifradas se eliminan a los 30 días.\n\nCuando pagas una tarifa de plataforma, conservamos su recibo (wallet pagadora, importe, transacción y fecha) para registros contables y legales, incluso si eliminas tu cuenta. El pago en sí es público en Solana."
           },
           "device": {
             "h": "Almacenamiento en el dispositivo",
