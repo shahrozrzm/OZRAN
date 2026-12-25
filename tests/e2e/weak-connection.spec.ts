@@ -99,10 +99,18 @@ test("without any answer the page asks to sign in instead of loading forever (BU
 
 test("a token form filled before the page's scripts run keeps what was typed, also over an older draft (UX-1)", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("ozran.tokenDraft", JSON.stringify({ name: "Old name", supply: "777" })));
-  await page.route("**/_next/static/chunks/**", async (r) => { await new Promise((d) => setTimeout(d, 1_500)); await r.continue(); });
+  // Scripts wait until both fields are filled; style sheets come at once, because the page is not shown without them.
+  let go = () => {};
+  const held = new Promise<void>((r) => { go = r; });
+  await page.route("**/_next/static/**/*.js*", async (r) => { await held; await r.continue(); });
   await page.goto("/en/app/create", { waitUntil: "commit" });
-  await page.locator("#tk-name").fill("Typed early");
-  await page.locator("#tk-symbol").fill("early");
+  for (const [id, text] of [["#tk-name", "Typed early"], ["#tk-symbol", "early"]]) {
+    const field = page.locator(id);
+    await field.waitFor({ state: "attached" });
+    await field.evaluate((el: HTMLInputElement, v) => { el.value = v; }, text); // a development server hides the page until its scripts run, so no fill()
+  }
+  await expect(page.locator("#tk-symbol")).toHaveValue("early"); // nothing of the page's own code has run
+  go();
   await expect(page.locator("#tk-symbol")).toHaveValue("EARLY"); // the page's own code runs now
   await expect(page.locator("#tk-name")).toHaveValue("Typed early");
   await page.getByRole("button", { name: "Continue" }).click();

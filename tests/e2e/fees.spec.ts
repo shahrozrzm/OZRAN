@@ -51,6 +51,7 @@ test("platform fee: admin sets it, users must consent to the exact amount, recei
       [userId, address, TREASURY, FEE, "5".repeat(87), creationId]);
     await page.goto("/app/receipts");
     await page.getByTestId("receipt-row").first().click();
+    await expect(page).toHaveURL(/\/app\/receipts\/e2e_receipt$/, { timeout: 30_000 }); // says whether the click or the receipt itself is late (TEST-4)
     await expect(page.getByText("Receipt", { exact: true })).toBeVisible();
     await expect(page.getByText("0.01 SOL").first()).toBeVisible();
     await expect(page.getByText(TREASURY)).toBeVisible();
