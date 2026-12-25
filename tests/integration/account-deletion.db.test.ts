@@ -61,7 +61,7 @@ describe.skipIf(!url)("account deletion", async () => {
       copyAutomations: { create: { network: "devnet", kind: "VAULT", ownerWallet: wallet, swigAddress: k(), walletAddress: k(), executor: k(), dailyCapLamports: 1n, maxTradeLamports: 1n, enabled: true, executions: { create: { leader: k(), signalSignature: k(), mint: k() } } } },
       trades: { create: { network: "devnet", wallet, signature: `${tag}-sw-${n}`, inputMint: k(), outputMint: k(), inAmount: "1", outAmount: "1" } },
       apiKeys: { create: { name: "k", prefix: "p", keyHash: `${tag}-${n}` } },
-      webhookEndpoints: { create: { url: "https://hooks.example/x", events: ["token.created"], deliveries: { create: { eventId: `${tag}-${n}`, event: "token.created", payload: {} } } } },
+      webhookEndpoints: { create: { url: "https://hooks.example/x", events: ["token.created"], deliveries: { create: { eventId: `${tag}-${n}`, event: "token.created", payload: {}, nextAttemptAt: new Date(Date.now() + 3_600_000) } } } }, // not due: the webhook test sends what is
       referralCode: { create: { code: `${n}${k().slice(0, 12)}` } },
       supportTickets: { create: { subject: "Help", category: "other", messages: { create: { body: "please help" } } } },
       secondFactor: { create: { secret: "s", recovery: [] } },

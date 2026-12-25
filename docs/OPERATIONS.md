@@ -154,16 +154,23 @@ A ticket is saved also when no channel is configured or the message fails.
 **A refund.** OZRAN holds no key and cannot send anything, so the owner pays it from the fee wallet:
 
 1. Open the ticket. A customer who used "Ask about this payment" on the receipt, or chose it in the form, has named the payment;
-   Admin → Finance finds any other one by wallet or receipt number.
+   the search under Admin → Revenue → Ledger finds any other one by receipt number, wallet or transaction, and has the same button.
 2. "Record refund" shows the wallet that paid. In your own wallet, send the SOL from the fee wallet named on the receipt to that
    wallet: one transfer per receipt. With a multisig fee wallet, propose and approve the transfer there.
 3. After about a minute (the transaction must be final) enter its signature and a reason that the customer may read. The server reads
    the transaction from the network and refuses one that failed, is older than the payment, comes from another wallet, goes to another
    wallet, or is already recorded. The amount and the time come from the network, never from the form.
-4. The customer gets a notification, and the refund appears on the receipt, in the ticket and in Admin → Finance.
+4. The customer gets a notification, and the refund appears on the receipt, in the ticket and in Admin → Revenue, where it lowers the
+   net result of the period in which it was paid back.
 
 Needs the permission `admin.fees.manage`. A wrong entry can be removed; the audit log keeps what it said
 (`admin.refund.recorded`, `admin.refund.removed`).
+
+**The books.** Admin → Revenue holds every platform fee, real SOL and test SOL apart: receipts `OZR-000001` upwards are real,
+`TEST-…` are not income. The CSV file has the receipt number, time, kind of fee, amount, the price of SOL and the value in dollars at
+the time of payment, refunds with their transactions, wallets and the version of the Terms. A payment has no value in dollars when no
+live price was known within an hour after it; it is counted as such and never estimated, so look its price up for the books.
+Admin → Reports → Platform fees shows the same fees per day, before refunds. Admin → Users → a user lists what that customer paid.
 
 ## 7. Reported content and removing it
 

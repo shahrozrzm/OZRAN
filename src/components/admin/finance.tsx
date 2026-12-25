@@ -13,7 +13,7 @@ import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { formatNumber } from "@/lib/utils";
 import { EXPENSE_CATEGORIES, formatMoney, type Currency, type Period } from "@/lib/finance/ledger";
-import { CsvButton, Pager, lamportsToSol, td, th } from "./shared";
+import { CsvButton, Pager, td, th, useMoney } from "./shared";
 
 type Expense = { id: string; incurredAt: string; category: string; description: string; currency: Currency; amount: string; reference: string | null; voidedAt: string | null; voidReason: string | null };
 export type Finance = { expensesUsd: string; expensesLamports: string; netLamports: string | null; expenseCount: number; byCategory: { category: string; usd: string; lamports: string }[] };
@@ -30,8 +30,7 @@ export function FinancePanel({ period, finance, bySource, totalLamports, canMana
   const [form, setForm] = useState({ incurredAt: new Date().toISOString().slice(0, 10), category: "hosting", description: "", currency: "USD" as Currency, amount: "", reference: "" });
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const sol = (l: string) => `${formatNumber(lamportsToSol(l), locale, { maxFrac: 6 })} SOL`;
-  const usd = (s: string) => `$${formatNumber(Number(s), locale, { maxFrac: 2 })}`;
+  const { sol, usd } = useMoney();
   const total = BigInt(totalLamports);
   const reload = () => { list.refresh(); onChange(); };
 

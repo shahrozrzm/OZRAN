@@ -41,8 +41,8 @@ export function endOfUtcDay(d: Date) {
 
 export interface ExpenseLike { currency: string; amount: bigint; category: string; voidedAt: Date | null }
 
-/** Totals per currency and category (voided rows excluded) and the SOL net result: SOL revenue minus SOL expenses. */
-export function summarize(revenueLamports: bigint, expenses: ExpenseLike[]) {
+/** Totals per currency and category (voided rows excluded) and the SOL net result: SOL fees minus SOL paid back and SOL expenses. */
+export function summarize(revenueLamports: bigint, expenses: ExpenseLike[], refundedLamports = 0n) {
   const live = expenses.filter((e) => !e.voidedAt);
   const byCurrency = { USD: 0n, SOL: 0n } as Record<Currency, bigint>;
   const byCategory: Record<string, Record<Currency, bigint>> = {};
@@ -52,5 +52,5 @@ export function summarize(revenueLamports: bigint, expenses: ExpenseLike[]) {
     byCurrency[c] += e.amount;
     (byCategory[e.category] ??= { USD: 0n, SOL: 0n })[c] += e.amount;
   }
-  return { revenueLamports, expensesUsdCents: byCurrency.USD, expensesLamports: byCurrency.SOL, netLamports: revenueLamports - byCurrency.SOL, byCategory, count: live.length };
+  return { revenueLamports, expensesUsdCents: byCurrency.USD, expensesLamports: byCurrency.SOL, netLamports: revenueLamports - refundedLamports - byCurrency.SOL, byCategory, count: live.length };
 }

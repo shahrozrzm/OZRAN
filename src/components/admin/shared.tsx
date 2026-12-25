@@ -1,10 +1,23 @@
 "use client";
 import { Download } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { formatNumber } from "@/lib/utils";
 
 export type AdminTabProps = { permissions: string[] };
 export const lamportsToSol = (l: string | number | bigint) => Number(BigInt(l)) / 1e9;
+
+/** An amount or a name inside a sentence of a right-to-left language keeps its own order. */
+export const iso = (s: string) => `\u2068${s}\u2069`;
+
+/** Amounts as the finance pages write them. */
+export function useMoney() {
+  const locale = useLocale();
+  return {
+    sol: (lamports: string) => `${formatNumber(lamportsToSol(lamports), locale, { maxFrac: 9 })} SOL`,
+    usd: (v: string) => Number(v).toLocaleString(locale, { style: "currency", currency: "USD", maximumFractionDigits: Math.abs(Number(v)) < 1 ? 4 : 2 }),
+  };
+}
 
 export function CsvButton({ href }: { href: string }) {
   const t = useTranslations("admin");

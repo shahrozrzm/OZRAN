@@ -2715,7 +2715,13 @@
       "newDevice": "dispositivo nuevo",
       "secondFactorOn": "Este administrador entra con una app de autenticación.",
       "removeSecondFactor": "Quitarla (teléfono perdido)",
-      "confirmSecondFactor": "¿Confirmaste en persona o por voz que de verdad es quien dice ser? Sin el segundo factor es más fácil robar la cuenta."
+      "confirmSecondFactor": "¿Confirmaste en persona o por voz que de verdad es quien dice ser? Sin el segundo factor es más fácil robar la cuenta.",
+      "payments": "Comisiones pagadas a la plataforma",
+      "noPayments": "Ninguna todavía",
+      "paid": {
+        "mainnet": "{amount} (pagos: {n})",
+        "devnet": "{amount} en la red de prueba (pagos: {n})"
+      }
     },
     "roles": {
       "create": "Crear rol",
@@ -2822,7 +2828,7 @@
         "transactions": "Todas las transacciones registradas tras la verificación on-chain.",
         "trades": "Actividad de swaps de usuarios registrada a través de OZRAN. Es volumen de usuarios, no ingresos.",
         "projects": "Proyectos creados.",
-        "fees": "Comisiones de plataforma verificadas on-chain como pagadas a la tesorería."
+        "fees": "Todas las comisiones de plataforma pagadas en esta red, el día en que se pagaron y antes de devoluciones."
       }
     },
     "audit": {
@@ -2844,7 +2850,7 @@
       "noteMainnet": "Solo las tarifas de plataforma que la blockchain muestra llegando a la tesorería de OZRAN, en la misma transacción que prestó el servicio. Los fondos de los usuarios (swaps, aportes a ventas, bóvedas) nunca se cuentan.",
       "noteDevnet": "El SOL de Devnet no tiene valor. Estas filas solo sirven para probar el flujo y no son ingresos.",
       "total": "Total recibido",
-      "receipts": "{n} recibos",
+      "receipts": "Recibos: {n}",
       "currentFee": "Tarifa actual por crear un token",
       "perToken": "por token, se muestra antes de firmar",
       "notCharged": "No se cobra",
@@ -2860,9 +2866,6 @@
       "amount": "Importe",
       "ledger": "Libro de ingresos",
       "empty": "Aún no se han recibido tarifas.",
-      "date": "Fecha",
-      "service": "Servicio",
-      "payer": "Pagador",
       "tx": "Transacción",
       "period": "Periodo",
       "periods": {
@@ -2871,7 +2874,13 @@
         "quarter": "Trimestre",
         "year": "Año",
         "all": "Todo"
-      }
+      },
+      "search": "Número de recibo, wallet o transacción",
+      "searchHint": "Escribe el número de recibo completo (por ejemplo, OZR-000012), la dirección de la wallet o la firma de la transacción.",
+      "notFound": "No se encontró ningún pago. Si buscas una wallet, mira también en la otra red.",
+      "usdTotal": "valor al pagar: {usd}",
+      "usdMissing": "{n} sin precio conocido",
+      "refunded": "{amount} devueltos"
     },
     "errors": {
       "open": "Abiertos",
@@ -2968,7 +2977,7 @@
       "expensesSol": "Gastos (SOL)",
       "netSol": "Resultado neto (SOL)",
       "entries": "{n} registros",
-      "netNote": "Ingresos por comisiones en SOL menos gastos pagados en SOL. Los gastos en USD no se convierten.",
+      "netNote": "Comisiones en SOL menos devoluciones y gastos pagados en SOL. Los gastos en USD no se convierten.",
       "netDevnet": "Las comisiones de Devnet son SOL de prueba, así que no se muestra resultado neto.",
       "bySource": "Ingresos por fuente",
       "bySourceDesc": "Comisiones recibidas on-chain en este periodo, por servicio.",
@@ -2979,7 +2988,8 @@
       "share": "Proporción",
       "sources": {
         "token_creation": "Comisión de creación de token",
-        "trading_bps": "Comisión del servicio de swap"
+        "trading_bps": "Comisión del servicio de swap",
+        "curve_trade_bps": "Comisión de trading en curva de lanzamiento"
       },
       "expenses": "Gastos",
       "expensesDesc": "Los registran los administradores. Las filas nunca se borran: un registro erróneo se anula con un motivo. Cada cambio queda en el log de auditoría.",
@@ -4681,7 +4691,8 @@
         "liquidity": "Financiaría los pools del token OZRAN tras su lanzamiento.",
         "development": "Pagaría la construcción y el funcionamiento de la plataforma."
       }
-    }
+    },
+    "feesRefunded": "Devuelto a clientes: {amount}."
   },
   "trustScore": {
     "title": "Índice de confianza OZRAN",
@@ -6080,7 +6091,8 @@
       "feesDevnet": "Comisiones de creador (Devnet)",
       "feesMainnet": "Comisiones de creador (Mainnet)",
       "locks": "Bloqueos",
-      "platformPaid": "Comisiones pagadas a la plataforma"
+      "platformPaid": "Comisiones pagadas a la plataforma (Mainnet)",
+      "platformPaidTest": "más {amount} SOL de prueba (Devnet)"
     },
     "feesNote": "Las comisiones de creador se suman desde las operaciones indexadas de la curva. El programa las paga a tu billetera en cada operación; OZRAN nunca las custodia.",
     "emptyTitle": "Aún no has lanzado nada",

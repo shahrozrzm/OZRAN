@@ -36,7 +36,7 @@ describe.skipIf(!url)("data retention", async () => {
     await db.webhookDelivery.createMany({ data: [
       { endpointId: ep.id, eventId: `${tag}:a`, event: "token.created", payload: {}, status: "delivered", createdAt: old },
       { endpointId: ep.id, eventId: `${tag}:b`, event: "token.created", payload: {}, status: "failed", createdAt: old },
-      { endpointId: ep.id, eventId: `${tag}:c`, event: "token.created", payload: {}, status: "pending", createdAt: old },
+      { endpointId: ep.id, eventId: `${tag}:c`, event: "token.created", payload: {}, status: "pending", createdAt: old, nextAttemptAt: new Date(now.getTime() + 3_600_000) }, // not due: the webhook test sends what is
       { endpointId: ep.id, eventId: `${tag}:d`, event: "token.created", payload: {}, status: "delivered", createdAt: ago(86_400_000) },
     ] });
 

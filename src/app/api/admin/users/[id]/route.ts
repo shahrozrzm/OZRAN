@@ -4,6 +4,7 @@ import { db } from "@/lib/server/db";
 import { SUPER_ADMIN, assertSuperAdmin, requirePermission, requireUser } from "@/lib/server/session";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
+import { PAYMENT, receiptsOf } from "@/lib/server/fee-receipts";
 import { zText } from "@/lib/server/validators";
 
 export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { params }) => {
@@ -21,8 +22,16 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { par
     },
   });
   if (!user) throw Errors.notFound("User");
-  const factor = await db.adminSecondFactor.findUnique({ where: { userId: id }, select: { confirmedAt: true } });
-  return ok(serialize({ user: { ...user, secondFactor: !!factor?.confirmedAt } }));
+  const paid = await receiptsOf(id);
+  const [factor, payments, totals] = await Promise.all([
+    db.adminSecondFactor.findUnique({ where: { userId: id }, select: { confirmedAt: true } }),
+    db.feeReceipt.findMany({ where: paid, orderBy: { paidAt: "desc" }, take: 10, select: PAYMENT }),
+    db.feeReceipt.groupBy({ by: ["network"], where: paid, _sum: { lamports: true }, _count: { _all: true } }),
+  ]);
+  return ok(serialize({
+    user: { ...user, secondFactor: !!factor?.confirmedAt }, payments,
+    paid: totals.map((t) => ({ network: t.network, lamports: t._sum.lamports ?? 0n, count: t._count._all })),
+  }));
 });
 
 /** Change account status or admin role. Status needs users.manage; role needs roles.manage. Admins cannot change themselves. */

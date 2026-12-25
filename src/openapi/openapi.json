@@ -1637,7 +1637,7 @@
     },
     "/admin/reports": {
       "get": {
-        "summary": "Daily report series or CSV export",
+        "summary": "Daily report series or CSV export; fees for one network at a time",
         "tags": [
           "admin"
         ],
@@ -1675,7 +1675,7 @@
     },
     "/admin/revenue": {
       "get": {
-        "summary": "Revenue ledger of on-chain verified platform fees (JSON or CSV)",
+        "summary": "Ledger of on-chain verified platform fees and refunds; search by receipt number, wallet or transaction (JSON or CSV)",
         "tags": [
           "admin"
         ],
@@ -2299,7 +2299,7 @@
     },
     "/admin/users/{id}": {
       "get": {
-        "summary": "User detail",
+        "summary": "User detail with the platform fees paid",
         "tags": [
           "admin"
         ],

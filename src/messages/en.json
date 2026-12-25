@@ -2715,7 +2715,13 @@
       "newDevice": "new device",
       "secondFactorOn": "This administrator signs in with an authenticator app.",
       "removeSecondFactor": "Remove it (lost phone)",
-      "confirmSecondFactor": "Did you confirm in person or by voice that this is really them? Removing the second factor makes the account easier to take over."
+      "confirmSecondFactor": "Did you confirm in person or by voice that this is really them? Removing the second factor makes the account easier to take over.",
+      "payments": "Platform fees paid",
+      "noPayments": "None yet",
+      "paid": {
+        "mainnet": "{amount} (payments: {n})",
+        "devnet": "{amount} on the test network (payments: {n})"
+      }
     },
     "roles": {
       "create": "Create role",
@@ -2822,7 +2828,7 @@
         "transactions": "All transactions recorded after on-chain verification.",
         "trades": "User swap activity recorded through OZRAN. This is user volume, not revenue.",
         "projects": "Projects created.",
-        "fees": "Platform fees verified on-chain as paid to the treasury."
+        "fees": "All platform fees paid on this network, on the day they were paid and before refunds."
       }
     },
     "audit": {
@@ -2844,7 +2850,7 @@
       "noteMainnet": "Only platform fees the blockchain shows arriving in the OZRAN treasury, in the same transaction that delivered the service. User funds (swaps, sale contributions, vaults) are never counted.",
       "noteDevnet": "Devnet SOL has no value. These rows exist only to test the flow and are not revenue.",
       "total": "Total received",
-      "receipts": "{n} receipts",
+      "receipts": "Receipts: {n}",
       "currentFee": "Current token creation fee",
       "perToken": "per token, shown before signing",
       "notCharged": "Not charged",
@@ -2860,9 +2866,6 @@
       "amount": "Amount",
       "ledger": "Ledger",
       "empty": "No fees received yet.",
-      "date": "Date",
-      "service": "Service",
-      "payer": "Payer",
       "tx": "Transaction",
       "period": "Period",
       "periods": {
@@ -2871,7 +2874,13 @@
         "quarter": "Quarter",
         "year": "Year",
         "all": "All time"
-      }
+      },
+      "search": "Receipt number, wallet or transaction",
+      "searchHint": "Enter the whole receipt number (for example OZR-000012), wallet address or transaction signature.",
+      "notFound": "No payment found. For a wallet, look at the other network too.",
+      "usdTotal": "worth {usd} when paid",
+      "usdMissing": "{n} without a known price",
+      "refunded": "{amount} paid back"
     },
     "errors": {
       "open": "Open",
@@ -2968,7 +2977,7 @@
       "expensesSol": "Expenses (SOL)",
       "netSol": "Net result (SOL)",
       "entries": "{n} entries",
-      "netNote": "Fee revenue in SOL minus expenses paid in SOL. USD expenses are not converted.",
+      "netNote": "Fees in SOL minus refunds and expenses paid in SOL. USD expenses are not converted.",
       "netDevnet": "Devnet fees are test SOL, so no net result is shown.",
       "bySource": "Revenue by source",
       "bySourceDesc": "Fees received on-chain in this period, by service.",
@@ -2979,7 +2988,8 @@
       "share": "Share",
       "sources": {
         "token_creation": "Token creation fee",
-        "trading_bps": "Swap service fee"
+        "trading_bps": "Swap service fee",
+        "curve_trade_bps": "Launch curve trading fee"
       },
       "expenses": "Expenses",
       "expensesDesc": "Entered by admins. Rows are never deleted: a wrong entry is voided with a reason. Every change is in the audit log.",
@@ -4681,7 +4691,8 @@
         "liquidity": "Would fund trading pools for the OZRAN token after its launch.",
         "development": "Would pay for building and running the platform."
       }
-    }
+    },
+    "feesRefunded": "Paid back to customers: {amount}."
   },
   "trustScore": {
     "title": "OZRAN Trust Score",
@@ -6080,7 +6091,8 @@
       "feesDevnet": "Creator fees (Devnet)",
       "feesMainnet": "Creator fees (Mainnet)",
       "locks": "Locks",
-      "platformPaid": "Platform fees paid"
+      "platformPaid": "Platform fees paid (Mainnet)",
+      "platformPaidTest": "plus {amount} test SOL (Devnet)"
     },
     "feesNote": "Creator fees are summed from indexed curve trades. They are paid to your wallet by the program at trade time; OZRAN never holds them.",
     "emptyTitle": "Nothing launched yet",

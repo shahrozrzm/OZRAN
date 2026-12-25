@@ -2715,7 +2715,13 @@
       "newDevice": "nouvel appareil",
       "secondFactorOn": "Cet administrateur se connecte avec une application d’authentification.",
       "removeSecondFactor": "La retirer (téléphone perdu)",
-      "confirmSecondFactor": "Avez-vous confirmé en personne ou de vive voix que c’est bien cette personne ? Sans second facteur, le compte est plus facile à détourner."
+      "confirmSecondFactor": "Avez-vous confirmé en personne ou de vive voix que c’est bien cette personne ? Sans second facteur, le compte est plus facile à détourner.",
+      "payments": "Frais de plateforme payés",
+      "noPayments": "Aucun pour l’instant",
+      "paid": {
+        "mainnet": "{amount} (paiements : {n})",
+        "devnet": "{amount} sur le réseau de test (paiements : {n})"
+      }
     },
     "roles": {
       "create": "Créer un rôle",
@@ -2822,7 +2828,7 @@
         "transactions": "Toutes les transactions enregistrées après vérification on-chain.",
         "trades": "Échanges des utilisateurs enregistrés via OZRAN. C’est du volume, pas du revenu.",
         "projects": "Projets créés.",
-        "fees": "Frais de plateforme vérifiés on-chain comme versés à la trésorerie."
+        "fees": "Tous les frais de plateforme payés sur ce réseau, au jour du paiement et avant remboursement."
       }
     },
     "audit": {
@@ -2844,7 +2850,7 @@
       "noteMainnet": "Uniquement les frais de plateforme que la blockchain montre arriver dans la trésorerie d’OZRAN, dans la même transaction que le service rendu. Les fonds des utilisateurs (échanges, contributions, coffres) ne sont jamais comptés.",
       "noteDevnet": "Les SOL Devnet n’ont aucune valeur. Ces lignes servent seulement à tester le parcours et ne sont pas des revenus.",
       "total": "Total reçu",
-      "receipts": "{n} reçus",
+      "receipts": "Reçus : {n}",
       "currentFee": "Frais actuels de création de jeton",
       "perToken": "par jeton, affichés avant la signature",
       "notCharged": "Non prélevés",
@@ -2860,9 +2866,6 @@
       "amount": "Montant",
       "ledger": "Registre",
       "empty": "Aucun frais reçu.",
-      "date": "Date",
-      "service": "Service",
-      "payer": "Payeur",
       "tx": "Transaction",
       "period": "Période",
       "periods": {
@@ -2871,7 +2874,13 @@
         "quarter": "Trimestre",
         "year": "Année",
         "all": "Depuis le début"
-      }
+      },
+      "search": "Numéro de reçu, portefeuille ou transaction",
+      "searchHint": "Saisissez le numéro de reçu complet (par exemple OZR-000012), l’adresse du portefeuille ou la signature de la transaction.",
+      "notFound": "Aucun paiement trouvé. Pour un portefeuille, regardez aussi sur l’autre réseau.",
+      "usdTotal": "valeur au paiement : {usd}",
+      "usdMissing": "{n} sans prix connu",
+      "refunded": "{amount} remboursés"
     },
     "errors": {
       "open": "Ouvrir",
@@ -2968,7 +2977,7 @@
       "expensesSol": "Dépenses (SOL)",
       "netSol": "Résultat net (SOL)",
       "entries": "{n} entrées",
-      "netNote": "Revenus des frais en SOL moins les dépenses payées en SOL. Les dépenses en USD ne sont pas converties.",
+      "netNote": "Frais en SOL moins les remboursements et les dépenses payées en SOL. Les dépenses en USD ne sont pas converties.",
       "netDevnet": "Les frais Devnet sont des SOL de test : aucun résultat net n’est affiché.",
       "bySource": "Revenus par source",
       "bySourceDesc": "Frais reçus on-chain sur la période, par service.",
@@ -2979,7 +2988,8 @@
       "share": "Part",
       "sources": {
         "token_creation": "Frais de création de jeton",
-        "trading_bps": "Frais de service d’échange"
+        "trading_bps": "Frais de service d’échange",
+        "curve_trade_bps": "Frais de trading sur la courbe de lancement"
       },
       "expenses": "Dépenses",
       "expensesDesc": "Saisies par les administrateurs. Les lignes ne sont jamais supprimées : une erreur est annulée avec un motif. Chaque changement figure dans le journal d’audit.",
@@ -4681,7 +4691,8 @@
         "liquidity": "Financerait les pools du jeton OZRAN après son lancement.",
         "development": "Paierait le développement et le fonctionnement de la plateforme."
       }
-    }
+    },
+    "feesRefunded": "Remboursé aux clients : {amount}."
   },
   "trustScore": {
     "title": "Trust Score OZRAN",
@@ -6080,7 +6091,8 @@
       "feesDevnet": "Frais du créateur (Devnet)",
       "feesMainnet": "Frais du créateur (Mainnet)",
       "locks": "Verrouillages",
-      "platformPaid": "Frais de plateforme payés"
+      "platformPaid": "Frais de plateforme payés (Mainnet)",
+      "platformPaidTest": "plus {amount} SOL de test (Devnet)"
     },
     "feesNote": "Les frais du créateur sont la somme des échanges indexés de vos courbes. Le programme les verse à votre portefeuille au moment de l’échange ; OZRAN ne les détient jamais.",
     "emptyTitle": "Rien de lancé pour l’instant",

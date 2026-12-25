@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { getPrices } from "@/lib/market";
+import { parseReceiptNo } from "@/lib/finance/receipt-no";
 import { NATIVE_MINT } from "@/lib/solana/constants";
 import { TERMS_VERSION } from "@/lib/legal";
 import type { NetworkId } from "@/lib/env";
@@ -61,6 +62,10 @@ export const PAYMENT = {
   id: true, number: true, mainnetNumber: true, network: true, lamports: true, paidAt: true, description: true, payerWallet: true, treasury: true, signature: true,
   refunds: { select: { id: true, lamports: true, signature: true, refundedAt: true, reason: true }, orderBy: { refundedAt: "asc" } },
 } satisfies Prisma.FeeReceiptSelect;
+
+/** What a search in the ledger means: a receipt number, a transaction, or a wallet that paid or was paid. */
+export const ledgerSearch = (text: string): Prisma.FeeReceiptWhereInput =>
+  parseReceiptNo(text) ?? { OR: [{ signature: text }, { payerWallet: text }, { treasury: text }] };
 
 /** The receipts an account may see: its own, and those of its wallets that were paid without signing in. */
 export async function receiptsOf(userId: string) {

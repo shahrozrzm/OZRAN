@@ -3,6 +3,7 @@ import { db } from "@/lib/server/db";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { cached } from "@/lib/market/cache";
 import { getFee } from "@/lib/server/fees";
+import { receiptNo } from "@/lib/finance/receipt-no";
 import { isOffensiveName } from "@/lib/market/moderation";
 
 const DAYS = 30;
@@ -16,7 +17,7 @@ export const GET = route(async (req) => {
   await enforceRateLimit(`transparency:${clientIp(req)}`, 30, 60_000);
   const data = await cached("platform:transparency", 60_000, async () => {
     const since = new Date(Date.now() - DAYS * 86_400_000);
-    const [tokensByNet, users, projects, vaults, daily, feeTotal, fee30, receipts, recent, fee] = await Promise.all([
+    const [tokensByNet, users, projects, vaults, daily, feeTotal, fee30, refunded, receipts, recent, fee] = await Promise.all([
       db.token.groupBy({ by: ["network"], _count: { _all: true } }),
       db.user.count({ where: { status: { not: "DELETED" } } }),
       db.project.count({ where: { status: "APPROVED" } }),
@@ -26,7 +27,8 @@ export const GET = route(async (req) => {
         from "Token" where "createdAt" >= ${since} group by 1, 2 order by 1`,
       db.feeReceipt.aggregate({ where: { network: "mainnet" }, _sum: { lamports: true }, _count: { _all: true } }),
       db.feeReceipt.aggregate({ where: { network: "mainnet", paidAt: { gte: since } }, _sum: { lamports: true }, _count: { _all: true } }),
-      db.feeReceipt.findMany({ where: { network: "mainnet" }, orderBy: { paidAt: "desc" }, take: 10, select: { number: true, lamports: true, signature: true, paidAt: true, mint: true, description: true } }),
+      db.feeRefund.aggregate({ where: { receipt: { network: "mainnet" } }, _sum: { lamports: true } }),
+      db.feeReceipt.findMany({ where: { network: "mainnet" }, orderBy: { paidAt: "desc" }, take: 10, select: { network: true, number: true, mainnetNumber: true, lamports: true, signature: true, paidAt: true, mint: true } }),
       db.token.findMany({ where: { NOT: { metadata: { removedAt: { not: null } } } }, orderBy: { createdAt: "desc" }, take: 30, select: { mint: true, network: true, name: true, symbol: true, createdAt: true, createSignature: true, metadata: { select: { image: true } } } }),
       getFee("token_creation", "mainnet"),
     ]);
@@ -44,9 +46,10 @@ export const GET = route(async (req) => {
         treasury: fee.configured ? fee.treasury : null,
         totalLamports: (feeTotal._sum.lamports ?? 0n).toString(),
         totalCount: feeTotal._count._all,
+        refundedLamports: (refunded._sum.lamports ?? 0n).toString(),
         last30Lamports: (fee30._sum.lamports ?? 0n).toString(),
         last30Count: fee30._count._all,
-        receipts: receipts.map((r) => ({ number: r.number, lamports: r.lamports.toString(), signature: r.signature, paidAt: r.paidAt.toISOString(), mint: r.mint })),
+        receipts: receipts.map((r) => ({ receipt: receiptNo(r), lamports: r.lamports.toString(), signature: r.signature, paidAt: r.paidAt.toISOString(), mint: r.mint })),
       },
       recent: recent
         .filter((t) => !isOffensiveName(t.name, t.symbol))

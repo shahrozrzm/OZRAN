@@ -41,4 +41,8 @@ describe("summarize", () => {
     expect(s).toMatchObject({ expensesUsdCents: 2_000n, expensesLamports: 1_000_000_000n, netLamports: 4_000_000_000n, count: 2 });
     expect(s.byCategory.rpc).toEqual({ USD: 0n, SOL: 1_000_000_000n });
   });
+  it("takes what was paid back to customers off the net result", () => {
+    expect(summarize(5_000_000_000n, [{ currency: "SOL", amount: 1_000_000_000n, category: "rpc", voidedAt: null }], 500_000_000n).netLamports).toBe(3_500_000_000n);
+    expect(summarize(0n, [], 7n).netLamports).toBe(-7n);
+  });
 });

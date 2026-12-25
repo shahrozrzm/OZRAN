@@ -2715,7 +2715,13 @@
       "newDevice": "新设备",
       "secondFactorOn": "该管理员使用身份验证器应用登录。",
       "removeSecondFactor": "移除（手机丢失）",
-      "confirmSecondFactor": "你是否已当面或通过语音确认是本人？移除双重验证会使账户更容易被盗用。"
+      "confirmSecondFactor": "你是否已当面或通过语音确认是本人？移除双重验证会使账户更容易被盗用。",
+      "payments": "已付平台费用",
+      "noPayments": "暂无",
+      "paid": {
+        "mainnet": "{amount}（{n} 笔）",
+        "devnet": "测试网络上 {amount}（{n} 笔）"
+      }
     },
     "roles": {
       "create": "创建角色",
@@ -2822,7 +2828,7 @@
         "transactions": "经链上验证后记录的所有交易。",
         "trades": "通过 OZRAN 记录的用户兑换活动。这是用户交易量，而非收入。",
         "projects": "已创建的项目。",
-        "fees": "经链上验证已支付至资金库的平台费。"
+        "fees": "该网络上支付的所有平台费用，按付款日统计，未扣除退款。"
       }
     },
     "audit": {
@@ -2860,9 +2866,6 @@
       "amount": "金额",
       "ledger": "账本",
       "empty": "尚未收到任何费用。",
-      "date": "日期",
-      "service": "服务",
-      "payer": "付款方",
       "tx": "交易",
       "period": "期间",
       "periods": {
@@ -2871,7 +2874,13 @@
         "quarter": "本季度",
         "year": "本年",
         "all": "全部"
-      }
+      },
+      "search": "收据编号、钱包或交易",
+      "searchHint": "请输入完整的收据编号（例如 OZR-000012）、钱包地址或交易签名。",
+      "notFound": "未找到付款。如果查询的是钱包，请同时查看另一个网络。",
+      "usdTotal": "付款时的价值：{usd}",
+      "usdMissing": "{n} 笔价格未知",
+      "refunded": "已退款 {amount}"
     },
     "errors": {
       "open": "未处理",
@@ -2968,7 +2977,7 @@
       "expensesSol": "支出（SOL）",
       "netSol": "净结果（SOL）",
       "entries": "{n} 条",
-      "netNote": "以 SOL 计的手续费收入减去以 SOL 支付的支出。美元支出不做换算。",
+      "netNote": "以 SOL 计的费用减去退款和以 SOL 支付的支出。美元支出不做换算。",
       "netDevnet": "Devnet 手续费是测试 SOL，因此不显示净结果。",
       "bySource": "按来源的收入",
       "bySourceDesc": "本期链上收到的手续费，按服务分类。",
@@ -2979,7 +2988,8 @@
       "share": "占比",
       "sources": {
         "token_creation": "代币创建费",
-        "trading_bps": "兑换服务费"
+        "trading_bps": "兑换服务费",
+        "curve_trade_bps": "发行曲线交易费"
       },
       "expenses": "支出",
       "expensesDesc": "由管理员录入。记录永不删除：错误记录需填写原因作废。每次更改都记入审计日志。",
@@ -4681,7 +4691,8 @@
         "liquidity": "将在 OZRAN 代币上线后为交易池提供资金。",
         "development": "将用于支付平台的开发与运营。"
       }
-    }
+    },
+    "feesRefunded": "已退还客户：{amount}。"
   },
   "trustScore": {
     "title": "OZRAN 信任评分",
@@ -6080,7 +6091,8 @@
       "feesDevnet": "创作者费用 (Devnet)",
       "feesMainnet": "创作者费用 (Mainnet)",
       "locks": "锁仓",
-      "platformPaid": "已付平台费用"
+      "platformPaid": "已付平台费用 (Mainnet)",
+      "platformPaidTest": "另有 {amount} 测试 SOL (Devnet)"
     },
     "feesNote": "创作者费用由已索引的曲线交易汇总。程序在交易时直接付到你的钱包；OZRAN 从不托管这些资金。",
     "emptyTitle": "还没有发布内容",

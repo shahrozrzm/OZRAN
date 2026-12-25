@@ -106,6 +106,23 @@ describe.skipIf(!url)("transaction center and creator studio", async () => {
     expect(forSig[0]).toMatchObject({ source: "token_creation", status: "confirmed", networkFeeLamports: "5000", platformFeeLamports: "50000000", summary: { symbol: "ONE" } });
   });
 
+  it("CR-14: shows OZRAN's fee of a swap, from the receipt of the same transaction on the same network", async () => {
+    const frank = await seedUser();
+    const paid = `sig-${k()}`, free = `sig-${k()}`;
+    const swap = (signature: string) => ({ userId: frank.id, network: "mainnet" as const, wallet: frank.wallet, signature, inputMint: k(), outputMint: k(), inAmount: "1", outAmount: "1" });
+    await db.tradingHistory.createMany({ data: [swap(paid), swap(free)] });
+    const receipt = (network: "mainnet" | "devnet", signature: string, lamports: bigint) => ({ feeKey: "trading_bps", network, userId: frank.id, payerWallet: frank.wallet, treasury: k(), lamports, signature, paidAt: new Date(), description: "Swap" });
+    await db.feeReceipt.createMany({ data: [receipt("mainnet", paid, 1_250_000n), receipt("devnet", free, 9n)] });
+    try {
+      session.userId = frank.id;
+      const items = (await get(txRoute, "/api/me/transactions")).body.data.items as { signature: string; platformFeeLamports: string | null }[];
+      expect(items.find((i) => i.signature === paid)!.platformFeeLamports).toBe("1250000");
+      expect(items.find((i) => i.signature === free)!.platformFeeLamports).toBeNull();
+      // Creator Studio keeps real and test SOL apart.
+      expect((await get(creatorRoute, "/api/me/creator")).body.data.summary.platformFeesPaidLamports).toEqual({ mainnet: "1250000", devnet: "9" });
+    } finally { await db.feeReceipt.deleteMany({ where: { payerWallet: frank.wallet } }); }
+  });
+
   it("rejects a bad cursor", async () => {
     session.userId = users[0];
     expect((await get(txRoute, "/api/me/transactions?before=yesterday")).status).toBe(400);
