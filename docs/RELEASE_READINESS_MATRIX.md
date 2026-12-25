@@ -17,7 +17,7 @@ ready website does not mean a ready token.
 | 7 days without a deploy or a P0/P1 fault | **Open** (started 2026-12-25 00:29 UTC) | [PRODUCTION_MONITORING_REPORT.md](PRODUCTION_MONITORING_REPORT.md) |
 | Restored backup every day | **Open**; the last one passed on 2026-12-24 | Same page |
 | Database hours known and enough for a month | **Open**, owner | BUG-022 |
-| BUG-039 (Phantom sign-in from the home-screen app) corrected, or testers told to use Safari | **Open** | New, 2026-12-25 |
+| BUG-039 (Phantom sign-in from the home-screen app) live, or testers told to use Safari | **Open** | Corrected on the branch 2026-12-25, not live |
 | Phantom: one buy approved on a real iPhone on Devnet | **Open**, owner | [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), steps 1 to 6 |
 | BUG-036: no such errors for signed-in visitors in the live logs | **Open**; the correction is live since 2026-12-25 | Daily log |
 | Testers told: Devnet only, market data can be missing for a moment | **Open**, the owner sends it | - |
