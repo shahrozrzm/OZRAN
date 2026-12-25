@@ -13,7 +13,7 @@ Companion documents: [REVENUE_MODEL.md](REVENUE_MODEL.md) (what can be sold and 
 - **What is there:** one service that can be paid for from end to end, token creation. The customer sees the price, agrees to the exact amount, pays inside the
   same transaction that delivers the token, and gets a receipt that the server checked on the blockchain. This part is well built and tested on Devnet.
 - **What stops real income:** Mainnet is switched off, the seller is not named anywhere, the fee wallet is a single key, and hosting, database and market data
-  run on free plans that already refuse some visitors.
+  run on free plans. The market data already refuses some requests.
 - **What is not there:** plans, subscriptions, orders, invoices, refunds. OZRAN can become a pay-per-use service with limited work. It is not a subscription
   (SaaS) business, and becoming one means building a billing system.
 
@@ -21,7 +21,8 @@ The shortest honest way to a first real payment is to sell **token creation only
 
 ## 2. How it was checked
 
-Checked: commit `96583a3` (branch `claude/final-stabilization`) and the live site, build `6e5b1c347a99`. Both have the same payment code.
+Checked: commit `96583a3` (branch `claude/final-stabilization`) and the live site, build `6e5b1c347a99`. Both have the same
+payment code, and so has the release of 2026-12-25 10:36 UTC (`43bb656`).
 
 | Mark | Meaning |
 |---|---|
@@ -77,7 +78,7 @@ Automated tests: 898 unit and integration tests passed, 1 skipped, 0 failed; 383
 
 | Feature | State | Evidence |
 |---|---|---|
-| Sign-in with a wallet or Google | **Complete** | A |
+| Sign-in with a wallet or Google | **Complete** | A, L: both are offered on the live site |
 | Dashboard, portfolio, profit and loss, transactions | **Complete**; the transaction list leaves out swap fees (CR-14) | A, T |
 | Profile, settings, sessions, sign-in history | **Complete** | A |
 | Deleting the account | **Broken**: part of the data stays and alerts keep firing (CR-10) | T |
@@ -108,7 +109,8 @@ Automated tests: 898 unit and integration tests passed, 1 skipped, 0 failed; 383
 1. The visitor fills in the six steps. The price is visible before signing in (T).
 2. The customer ticks a box with the exact amount and a link to Terms, section 7. The server compares that amount with the current price. If it changed, the request is
    refused and the customer is asked again (A).
-3. The wallet shows one transaction with the token and a separate transfer to the fee wallet. If it fails, nothing is charged.
+3. The wallet shows one transaction with the token and a separate transfer to the fee wallet. If it fails, the OZRAN fee is not taken. The network fee can still be due, which the
+   consent text leaves out ("nothing is charged").
 4. The server reads the transaction from the blockchain and checks signer, token, supply, rights, details and fee before it records the creation and writes the receipt (A).
 5. If the page was closed after signing, the server finds the transaction itself and finishes the record (A, and one live Devnet test, BUG-005).
 
@@ -126,11 +128,11 @@ redirect fees to another wallet; one payment can confirm only one creation; pric
 | CR-03 | Blocker | The fee wallet is an ordinary single-key address. Whoever loses or leaks that key loses all income (register: H-2, H-3) | C |
 | CR-04 | Blocker | Free hosting (10 ms per request, BUG-002), free database allowance (BUG-022) and refused market data (BUG-019) are not a basis for paying customers | [RELEASE_READINESS_MATRIX.md](RELEASE_READINESS_MATRIX.md) |
 | CR-05 | High | The Mainnet swap form shows "OZRAN fee (0.3%) 0.003 SOL" and right below it "OZRAN fee None" | T: `src/components/trade/swap-form.tsx:213-214` |
-| CR-06 | High | The MAX and percent buttons of the Mainnet swap ignore the OZRAN fee. From about 3 SOL upwards MAX asks for more than the wallet holds, so the swap is refused. No money is lost | T, calculated: `swap-form.tsx:190`; the pool form does it right (`devnet-trade.tsx:339`) |
+| CR-06 | High | The MAX and percent buttons of the Mainnet swap ignore the OZRAN fee. From about 3.4 SOL upwards MAX asks for more than the wallet holds, so the swap is refused. No money is lost | T, calculated: `swap-form.tsx:190`; the pool form does it right (`devnet-trade.tsx:339`) |
 | CR-07 | High | A swap fee gets a receipt only if the customer is signed in and the page stays open until the end. Otherwise the fee is paid but appears in no receipt and in no income figure. The price page and Terms promise a receipt for every fee | T: `/api/trade/record` answers 401 without sign-in; R: `devnet-trade.tsx:220` |
 | CR-08 | High | The price page says swaps on Devnet are "Not charged". The site charges 0.3 % there (test SOL) | T, L: `src/app/[locale]/(site)/fees/page.tsx:40` |
 | CR-09 | High | The cost table for a new token is incomplete (section 6.1) | T, C: `src/components/tokens/create-wizard.tsx:398-412` |
-| CR-10 | High | Deleting an account leaves settings, support tickets, price alerts, device registrations and sign-in records behind, and an old price alert still sends a message. The privacy policy says settings are removed | T: `src/app/api/me/route.ts:18-39` |
+| CR-10 | High | Deleting an account leaves settings, support tickets, price alerts, device registrations and sign-in records behind, and an old price alert still sends a message. The privacy policy says settings are removed and security records are kept for a limited time; nothing removes them | T: `src/app/api/me/route.ts:18-39` |
 | CR-11 | High | The rules say OZRAN may remove content and that projects have a report button. There is no report button, and no function to remove a hosted picture or token text | R: `src/lib/server/storage.ts:21` can only store and read |
 | CR-12 | High | Support: nobody is told when a ticket arrives; a ticket cannot name a receipt; refunds are recorded nowhere; the contact page shows no address and does not link to the tickets | T, L |
 | CR-13 | Medium | Operator's figures: the "fees" report counts token creation only; income cannot be searched by wallet or receipt number; the customer page shows no payments; no value in a currency is stored; test and real receipts share one number series | T, R: `src/app/api/admin/reports/route.ts:51-53`, `prisma/schema.prisma:835` |
@@ -165,7 +167,7 @@ For Token-2022 there is no Metaplex fee; the real total is about 0.0522 SOL. No 
 
 The address of the site is written into each token on the blockchain. A token made immutable can never get a new one. So the own domain has to be active before the first paid token, and the old
 address has to stay online for the tokens that already carry it. One more point for the day of the change: a creation signed before the change and checked after it would be marked as failed, because the
-server compares it with the new address (`token-creations.ts:29`). It belongs to the domain work.
+server compares it with the new address (`token-creations.ts:29`). This is corrected on the domain branch, with a test, and goes live together with the new address.
 
 ## 7. Security for taking money
 
@@ -188,7 +190,7 @@ Not legal advice. A lawyer has to say whether the service may be offered at all 
 | Topic | Now |
 |---|---|
 | What the fee pays for, when it is due, no charge on failure | **Good**: Terms section 7, price page, consent text |
-| Refunds | Stated ("not refundable after delivery, except where the law requires"). No way to ask for one is described |
+| Refunds | Stated: "Once the service has been delivered, the fee is not refundable, except where the law requires otherwise." No way to ask for one is described |
 | Risks, no custody, no advice | **Good** |
 | Who the seller is | **Missing** (CR-02) |
 | Applicable law, disputes, complaints | **Missing** |
@@ -206,10 +208,10 @@ Not legal advice. A lawyer has to say whether the service may be offered at all 
 |---|---|
 | Hosting that carries paying visitors | **No** (Free plan). A purchase the owner has declined so far |
 | Database with guaranteed hours and longer restore window | **No** (Free plan) |
-| Market data | CoinGecko: its support pages say commercial use needs a paid plan (S), and no page shows the credit with a link. Jupiter: the site uses the address without a key; Jupiter is replacing it (S), it still answered on 2026-12-25. DEX Screener: commercial use allowed, but not for a competing product (S) |
+| Market data | CoinGecko: its support pages say commercial use needs a paid plan (S), and no page shows the credit with a link. Jupiter: the site uses the older address without a key, which Jupiter is replacing (S); it still answered on 2026-12-25. DEX Screener: commercial use allowed, but not for a competing product (S) |
 | Solana access (RPC) | Free key. The provider recommends a paid plan for production (S) |
 | E-mail to customers | **Not set** |
-| Uptime alerts | The outside monitor reaches the owner on Telegram; the site's own alert is not confirmed (TG-2) |
+| Uptime alerts | The outside monitor reaches the owner on Telegram; the site's own alert is not confirmed (TG-1) |
 | Support hours, answer time, who answers | **Not defined** |
 | Bookkeeping | Ledger and CSV in SOL exist; value in a currency and invoices do not |
 | Test copy for rehearsals | Prepared, not created ([STAGING.md](STAGING.md)) |

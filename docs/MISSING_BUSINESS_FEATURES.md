@@ -30,7 +30,7 @@ This is a list, not an order to build: each item needs the owner's yes.
 | MB-13 | Report a token, picture or project; removal by staff with a log entry (CR-11) | Promised in the rules; staff can hide curves and refuse projects | Code | M |
 | MB-14 | Complete legal texts: law and disputes, age, ending an account, withdrawal, privacy rights, providers (CR-16) | Terms, privacy, risk, cookies, use rules, launchpad terms | Lawyer, Code | S |
 | MB-15 | Bookkeeping: value in dollars when paid, own number series for real receipts, search by wallet, number and signature, payments on the customer page (CR-13) | Ledger, CSV, expenses, monthly totals | Code | M |
-| MB-16 | Alert when a fee reaches the wallet and no receipt exists (CR-07) | A manual comparison in the admin area | Code | S |
+| MB-16 | Alert when a fee reaches the wallet and no receipt exists (CR-07) | A manual check that every receipt is backed by a transaction, but not the other way round | Code | S |
 | MB-17 | Rights to use market data commercially, with the credit shown (CR-17) | Free keys | Owner, Cost, Code | S |
 
 ## C. Before the swap fee is switched on

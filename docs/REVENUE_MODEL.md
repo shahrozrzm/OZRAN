@@ -37,7 +37,7 @@ The site shows only part of this (CR-09). The price is fixed in SOL, so its valu
 | Source | Who pays | Price now | What exists | What is missing | Legal weight | Order |
 |---|---|---|---|---|---|---|
 | **Token creation** | Token creators | 0.05 SOL | Everything, on Devnet | Steps 1 to 4 of the audit's list | Lower than the others, still needs a check | **1** |
-| **Swap fee** | Traders | 0.3 % of the SOL side | Built for Jupiter and Raydium pools | CR-05, CR-06, CR-07, CR-14; whether Jupiter's terms allow an own fee next to its swap (its official way keeps 20 % of the fee, per its documentation) | Medium: may count as a financial service | **2** |
+| **Swap fee** | Traders | 0.3 % of the SOL side | Built for Jupiter and Raydium pools | CR-05, CR-06, CR-07, CR-14; whether OZRAN's own transfer next to the swap fits Jupiter's terms (its referral fee gives the site 80 % and keeps 20 %; a second way lets the site add its own fee) | Medium: may count as a financial service | **2** |
 | Token management (mint more, revoke, edit) | Token creators | Free | Works | A price and consent step, if the owner wants one | As token creation | Later, or keep free as part of the purchase |
 | Sponsored placement | Projects | None | Table and labelled display | Order, price, review, payment, end date | Advertising rules; must stay labelled | 3 |
 | API plans | Developers | Free | Keys, limits, webhooks | Plans, payment, usage count; right to resell provider data | Data licences | 4 |
@@ -104,7 +104,7 @@ Search results of 2026-12-25; the pages themselves could not be opened from the 
 
 - Prices of similar tools: [DEV Community comparison](https://dev.to/jumpbit/cheapest-solana-token-creator-005-sol-vs-03-sol-full-breakdown-55pc) (written by a competitor), [startupik.com](https://startupik.com/cost-to-launch-a-token/)
 - CoinGecko: [pricing](https://www.coingecko.com/en/api/pricing), [commercial and custom licences](https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses)
-- Jupiter: [pricing](https://developers.jup.ag/pricing), [migration from the keyless address](https://developers.jup.ag/docs/portal/migration), [swap API](https://developers.jup.ag/docs/swap)
+- Jupiter: [pricing](https://developers.jup.ag/pricing), [migration from the keyless address](https://developers.jup.ag/docs/portal/migration), [fees of integrators](https://dev.jup.ag/docs/swap/add-fees-to-swap)
 - DEX Screener: [API terms](https://docs.dexscreener.com/api/api-terms-and-conditions)
 - Helius: [plans](https://www.helius.dev/pricing)
 
