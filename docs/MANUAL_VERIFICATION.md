@@ -63,7 +63,7 @@ Live since 2026-12-25 08:22 UTC. Private Relay (iCloud+) off, Wi-Fi unchanged th
 
 | Date | iPhone and iOS | Step 5 | Step 6 |
 |---|---|---|---|
-| | | | |
+| 2026-12-25 | the owner's iPhone, version not recorded | Pass | Not done |
 
 ## Transactions with a real phone wallet (PH-1)
 

@@ -17,7 +17,7 @@ ready website does not mean a ready token.
 | 7 days without a deploy or a P0/P1 fault | **Open** (started 2026-12-25 00:29 UTC) | [PRODUCTION_MONITORING_REPORT.md](PRODUCTION_MONITORING_REPORT.md) |
 | Restored backup every day | **Open**; the last one passed on 2026-12-24 | Same page |
 | Database hours known and enough for a month | **Open**, owner | BUG-022 |
-| BUG-039: the sign-in from the home-screen app passes HS-1 on a real iPhone, or testers are told to use Safari | **Open** | Live since 2026-12-25 08:22 UTC; HS-1 not done |
+| BUG-039: the sign-in from the home-screen app passes HS-1 on a real iPhone, or testers are told to use Safari | **Done** | Confirmed by the owner on an iPhone and in the live log, 2026-12-25 |
 | Phantom: one buy approved on a real iPhone on Devnet | **Open**, owner | [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), steps 1 to 6 |
 | BUG-036: no such errors for signed-in visitors in the live logs | **Open**; the correction is live since 2026-12-25 | Daily log |
 | Testers told: Devnet only, market data can be missing for a moment | **Open**, the owner sends it | - |
