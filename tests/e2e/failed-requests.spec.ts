@@ -62,3 +62,10 @@ test.describe("signed in", () => {
     await expect(failed(page)).toBeVisible();
   });
 });
+
+test("the list of major assets credits CoinGecko with a link (CR-17)", async ({ page }) => {
+  const token = { id: "bitcoin", symbol: "BTC", name: "Bitcoin", icon: null, priceUsd: 1.5, change24h: 1, marketCap: 1e6, volume24h: 1e5, liquidity: 1e5, tags: [], verified: true };
+  await page.route("**/api/market/tokens?*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, data: { items: [token], total: 1, page: 1, pageSize: 50, fetchedAt: new Date().toISOString() } }) }));
+  await page.goto("/en/app/market?category=majors");
+  await expect(page.getByRole("link", { name: "CoinGecko" })).toHaveAttribute("href", "https://www.coingecko.com");
+});

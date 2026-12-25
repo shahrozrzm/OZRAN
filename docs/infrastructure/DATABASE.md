@@ -1,6 +1,6 @@
 # Database operations
 
-**Production:** Neon Postgres, reached from the Worker through Cloudflare Hyperdrive (pooled; query caching kept **off** by the deploy workflow so reads are never stale). **Schema:** `prisma/schema.prisma`, 63 models, 27 migrations (2026-12-16).
+**Production:** Neon Postgres, reached from the Worker through Cloudflare Hyperdrive (pooled; query caching kept **off** by the deploy workflow so reads are never stale). **Schema:** `prisma/schema.prisma`, 70 models, 31 migrations (2026-12-25).
 
 ## Connections
 - Workers cannot share a socket between requests, so `src/lib/server/db.ts` creates one client per request; Hyperdrive pools the real connections near the database.

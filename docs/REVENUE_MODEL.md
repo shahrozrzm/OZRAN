@@ -27,7 +27,7 @@ are read from the live settings, the blockchain or a named source.
 | **Total** | **0.063198 SOL, about $3.92** | **about 0.0522 SOL, about $3.24** |
 | Goes to OZRAN | $3.11 | $3.11 |
 
-The site shows only part of this (CR-09). The price is fixed in SOL, so its value in dollars moves with the market: check it regularly.
+The site shows all of this before signing (CR-09, corrected). The price is fixed in SOL, so its value in dollars moves with the market: check it regularly.
 
 **Comparison.** Web articles name 0.05 to 0.5 SOL for similar tools, mostly 0.1 SOL and more once extras are added. The sources are blogs and competitors, so this is a hint, not proof. It suggests that
 0.05 SOL is at the low end and that the price is not the obstacle.
@@ -37,12 +37,12 @@ The site shows only part of this (CR-09). The price is fixed in SOL, so its valu
 | Source | Who pays | Price now | What exists | What is missing | Legal weight | Order |
 |---|---|---|---|---|---|---|
 | **Token creation** | Token creators | 0.05 SOL | Everything, on Devnet | Steps 1 to 4 of the audit's list | Lower than the others, still needs a check | **1** |
-| **Swap fee** | Traders | 0.3 % of the SOL side | Built for Jupiter and Raydium pools | CR-05, CR-06, CR-07, CR-14; whether OZRAN's own transfer next to the swap fits Jupiter's terms (its referral fee gives the site 80 % and keeps 20 %; a second way lets the site add its own fee) | Medium: may count as a financial service | **2** |
+| **Swap fee** | Traders | 0.3 % of the SOL side | Built for Jupiter and Raydium pools | A legal check, one real swap as a test (CR-05, CR-06, CR-07 and CR-14 are corrected); whether OZRAN's own transfer next to the swap fits Jupiter's terms (its referral fee gives the site 80 % and keeps 20 %; a second way lets the site add its own fee) | Medium: may count as a financial service | **2** |
 | Token management (mint more, revoke, edit) | Token creators | Free | Works | A price and consent step, if the owner wants one | As token creation | Later, or keep free as part of the purchase |
 | Sponsored placement | Projects | None | Table and labelled display | Order, price, review, payment, end date | Advertising rules; must stay labelled | 3 |
 | API plans | Developers | Free | Keys, limits, webhooks | Plans, payment, usage count; right to resell provider data | Data licences | 4 |
 | Paid analysis (more reports, history, export) | Traders, projects | Free | Tools work | Accounts with a plan, payment, commercial data licence | Data licences | 4 |
-| Bonding curve fee | Traders | 0 | In the Devnet program | External audit, price page, receipts (CR-18) | High | Not before the audit |
+| Bonding curve fee | Traders | 0 | In the Devnet program | External audit (price page and receipts: done, CR-18) | High | Not before the audit |
 | Launchpad listing or share of a sale | Projects | Free | Sales on Devnet | External audit, legal opinion | **Highest** | Not before both |
 | Copy trading | Traders | No own fee | Devnet only | External audit, legal opinion | High: may count as investment service | Not before both |
 | Setup help or a branded copy of the platform, by normal invoice | Businesses | None | Nothing in the code is needed | A legal entity, contract, invoice | Normal business rules | Possible at any time, owner's choice |
@@ -92,10 +92,10 @@ After it works with real customers, add the swap fee. Do not start with subscrip
 
 All of them can be read from existing data, except those marked *new*.
 
-- Paid tokens per week, income in SOL, income in dollars (*new*, CR-13).
+- Paid tokens per week, income in SOL, income in dollars (Admin → Revenue).
 - Started but not paid creations, and why (rejected, too little balance, failed).
-- Fees received on the blockchain against receipts written (*new* as an alert, CR-07).
-- Tickets about payments, answer time, refunds (*new*, CR-12).
+- Fees received on the blockchain against receipts written (the fee scan adds missing receipts, CR-07).
+- Tickets about payments, answer time, refunds (recorded in Admin → Revenue).
 - Monthly costs against income: the expenses page exists.
 
 ## Sources

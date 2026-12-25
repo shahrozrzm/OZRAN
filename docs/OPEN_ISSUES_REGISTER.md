@@ -45,7 +45,7 @@ Severity: P0 site or data down, P1 a main function fails for real users, P2 a fu
 | S-5 5 moderate npm notices | P4 | OPEN | Scan 51673964971: 0 critical, 0 high, 5 moderate | `@solana/web3.js` 1.x → `jayson` → `stream-json`; that code is not called | Move to the new web3 library, after the release | Weekly scan |
 | L-1 Rust notices | P4 | OPEN | 18 notices (12 unmaintained, 6 unsound) and 3 withdrawn versions; no known vulnerability outside the 13 reviewed ones | Solana and test tooling | Update with Anchor/Solana, before the external audit | Weekly scan |
 | L-4 no own domain | P3 | OWNER | Bought on 2026-12-25, waiting for the registry; the release for it is prepared, not live | - | Steps in `DOMAIN.md` on the branch `claude/domain-ozran-ir` | The site opens there |
-| CR-01 to CR-24 taking payments | see there | OPEN, needs decisions | [COMMERCIAL_READINESS_AUDIT.md](COMMERCIAL_READINESS_AUDIT.md), section 6. They concern selling services; some can be met by visitors already today: CR-08 to CR-12 and CR-14, first of all CR-10 (a deleted account leaves data behind) | - | Section 11 there | A test for each correction |
+| CR-01 to 04, 16, 17, 19, 20, 24 taking payments | see there | OWNER, lawyer | [COMMERCIAL_READINESS_AUDIT.md](COMMERCIAL_READINESS_AUDIT.md), section 12: the corrections in the code are made (CR-05 to 15, 18, 21, 22, 23). These points are left | - | Section 11 there, steps 1, 2 and 4 | One real payment, approved separately |
 
 ## 2. Before Mainnet only
 
