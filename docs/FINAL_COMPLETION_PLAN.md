@@ -623,3 +623,11 @@ after 12.6 hours. Earliest finish: 2026-12-31 17:32 UTC. Any deploy restarts the
 
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
+
+### Finish countdown (from the `0c4dd2b` deploy, 2026-12-25 00:29 UTC)
+
+Earliest finish: 2027-01-01 00:29 UTC. The owner approved this deploy (BUG-036, 037, 038), which ended the counts before it.
+
+| Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
+|---|---|---|---|---|
+| 1 | 2026-12-25 04:41 | **Yes**, 0 kills (run 51726250904); 4.2 h of this release | **Not yet**: today's run had not started; the last scheduled one (12-24 08:50) passed | **Yes**, live build `0c4dd2bd1573` |
