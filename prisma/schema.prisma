@@ -1048,7 +1048,7 @@ model RemovedUpload {
 /// A visitor's report about content OZRAN shows. No contact field: a signed-in reporter is told in the app.
 model ContentReport {
   id          String    @id @default(cuid())
-  targetType  String // token | project | curve | profile
+  targetType  String // project | curve | token
   targetId    String
   network     Network?
   reason      String // scam | impersonation | copyright | illegal | offensive | other

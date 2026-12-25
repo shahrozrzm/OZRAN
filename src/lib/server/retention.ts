@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { sweepDeletedAccounts } from "./account-deletion";
+import { removeUnusedPictures, UNDO_DAYS } from "./takedown";
 
 /**
  * Data retention for operational tables that would otherwise grow for ever, and time limits for personal data. Runs
@@ -14,6 +15,8 @@ import { sweepDeletedAccounts } from "./account-deletion";
  * - Session: 60 days after it expired, so at most 90 days after it was last used.
  * - WalletSignature: sign-in challenges a day after they expired.
  * - AuditLog: only the IP address, after 90 days. The entry itself is part of the hash chain and stays.
+ * - TokenMetadata.removedContent and RemovedUpload.data: texts and pictures that staff removed, after 30 days.
+ * - Upload: pictures that a deleted account uploaded and nothing public uses.
  *
  * Financial records (fee receipts, token creations) are never touched here.
  */
@@ -40,7 +43,7 @@ export const privacyDue = (now: Date) => now.getUTCHours() === 3 && now.getUTCMi
 export async function runPrivacyRetention(now = new Date()) {
   const ago = (days: number) => new Date(now.getTime() - days * DAY);
   const old = ago(PRIVACY.loginDays);
-  const [r] = await db.$queryRaw<{ logins: number; sessions: number; challenges: number; addresses: number }[]>`
+  const [r] = await db.$queryRaw<{ logins: number; sessions: number; challenges: number; addresses: number; removed: number }[]>`
     WITH logins AS (DELETE FROM "LoginEvent" WHERE "id" IN (
         SELECT "id" FROM "LoginEvent" WHERE "success" IN (true, false) AND "createdAt" < ${old} LIMIT ${PRIVACY.batch}) RETURNING 1),
       sessions AS (DELETE FROM "Session" WHERE "id" IN (
@@ -48,8 +51,11 @@ export async function runPrivacyRetention(now = new Date()) {
       challenges AS (DELETE FROM "WalletSignature" WHERE "id" IN (
         SELECT "id" FROM "WalletSignature" WHERE "expiresAt" < ${ago(PRIVACY.challengeAfterExpiryDays)} LIMIT ${PRIVACY.batch}) RETURNING 1),
       addresses AS (UPDATE "AuditLog" SET "ipAddress" = NULL WHERE "id" IN (
-        SELECT "id" FROM "AuditLog" WHERE "createdAt" < ${old} AND "ipAddress" IS NOT NULL LIMIT ${PRIVACY.batch}) RETURNING 1)
+        SELECT "id" FROM "AuditLog" WHERE "createdAt" < ${old} AND "ipAddress" IS NOT NULL LIMIT ${PRIVACY.batch}) RETURNING 1),
+      texts AS (UPDATE "TokenMetadata" SET "removedContent" = NULL WHERE "removedAt" < ${ago(UNDO_DAYS)} AND "removedContent" IS NOT NULL RETURNING 1),
+      pictures AS (UPDATE "RemovedUpload" SET "data" = NULL WHERE "removedAt" < ${ago(UNDO_DAYS)} AND "data" IS NOT NULL RETURNING 1)
     SELECT (SELECT count(*) FROM logins)::int AS logins, (SELECT count(*) FROM sessions)::int AS sessions,
-      (SELECT count(*) FROM challenges)::int AS challenges, (SELECT count(*) FROM addresses)::int AS addresses`;
-  return { ...r, accounts: await sweepDeletedAccounts() };
+      (SELECT count(*) FROM challenges)::int AS challenges, (SELECT count(*) FROM addresses)::int AS addresses,
+      (SELECT count(*) FROM texts)::int + (SELECT count(*) FROM pictures)::int AS removed`;
+  return { ...r, accounts: await sweepDeletedAccounts(), unusedPictures: await removeUnusedPictures() };
 }

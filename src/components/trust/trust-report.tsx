@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Address, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
 import { AllocationDonut } from "@/components/charts/simple-charts";
 import { TokenIcon } from "@/components/market/token-icon";
+import { ReportButton } from "@/components/reports/report-button";
 import { ScanInput } from "@/components/scanner/scan-input";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
@@ -100,6 +101,7 @@ export function TrustReport({ mint, network: initialNetwork }: { mint: string; n
               <div className="flex flex-col gap-2 md:items-end">
                 <Button size="sm" variant="secondary" asChild><a href={explorerUrl("token", data.mint, data.network)} target="_blank" rel="noopener noreferrer"><ExternalLink />{t("explorer")}</a></Button>
                 <Button size="sm" variant="ghost" asChild><Link href={`/app/scanner/token?address=${data.mint}&network=${data.network}`}>{t("openScanner")}</Link></Button>
+                {(data.ozran?.made || data.ozran?.curve) && <ReportButton type="token" id={data.mint} network={data.network} name={data.name ?? shortAddress(data.mint)} />}
                 <p className="flex items-center gap-1.5 text-[11px] text-fg-subtle" data-testid="trust-fresh">
                   <RefreshCw className="size-3" />{t("fetchedAt", { time: new Date(data.fetchedAt).toLocaleString(locale) })}
                 </p>

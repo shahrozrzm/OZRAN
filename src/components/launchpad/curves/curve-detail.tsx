@@ -18,6 +18,7 @@ import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber, fromBaseUnits, shortAddress } from "@/lib/utils";
 import { buildMigrate, buildWithdrawLp, canonicalPool, curveSolVaultPda, migrationPoolSigner, parseCurveJson, spotPrice, vestedAt } from "@/lib/launchpad/curve";
 import { compareVesting } from "@/lib/launchpad/vesting-check";
+import { ReportButton } from "@/components/reports/report-button";
 import { TradePanel } from "./trade-panel";
 import { CurveAnalytics } from "./curve-analytics";
 import { PhaseBadge, fmtPrice, lamportsToSol, shortDuration, txErrorKey, useNowSec, type CurveView, type LockView, type MigrationView } from "./shared";
@@ -65,8 +66,10 @@ export function CurveDetail({ address }: { address: string }) {
             <div className="flex flex-wrap gap-2">
               <Button asChild size="sm" variant="secondary"><Link href={`/app/launchpad/creators/${c.creator}`}><User /> {t("creatorProfile")}</Link></Button>
               <Button asChild size="sm" variant="ghost"><Link href={`/app/trust?mint=${c.mint}`}><ShieldQuestion /> {t("trustScore")}</Link></Button>
+              <ReportButton type="curve" id={c.address} network={network} name={c.tokenName ?? shortAddress(c.mint)} />
             </div>
           </div>
+          {c.hidden && <Notice tone="warning"><span data-testid="curve-hidden-note">{t("hiddenNote")}</span></Notice>}
           {c.phase === "ACTIVE" && (
             <div data-testid="curve-progress">
               <div className="mb-1 flex justify-between text-xs text-fg-muted">

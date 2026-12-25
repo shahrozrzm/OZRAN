@@ -15,7 +15,7 @@ type Overview = {
   tokens: Record<string, number>;
   transactions7d: { kind: string; status: string; count: number }[];
   feeRevenue: { network: string; lamports: string; count: number }[] | null;
-  attention: { openTickets: number; openAlerts: number; criticalAlerts: number };
+  attention: { openTickets: number; openReports: number; openAlerts: number; criticalAlerts: number };
   security: { failedLogins7d: number };
 };
 
@@ -30,6 +30,7 @@ export function AdminOverview({ permissions }: AdminTabProps) {
   const n = (v: number) => formatNumber(v, locale);
   const todo = [
     { k: "projects", tab: "projects", perm: "admin.projects.view", n: data.projects.pending, urgent: false },
+    { k: "reported", tab: "reported", perm: "admin.projects.view", n: data.attention.openReports, urgent: false },
     { k: "tickets", tab: "support", perm: "admin.users.view", n: data.attention.openTickets, urgent: false },
     { k: "alerts", tab: "ops", perm: "admin.audit.view", n: data.attention.openAlerts, urgent: data.attention.criticalAlerts > 0 },
   ].filter((x) => permissions.includes(x.perm));
@@ -39,7 +40,7 @@ export function AdminOverview({ permissions }: AdminTabProps) {
         <Card data-testid="admin-todo">
           <CardHeader><CardTitle>{t("ov.todo")}</CardTitle></CardHeader>
           <CardContent>
-            <ul className="grid gap-2 sm:grid-cols-3">{todo.map((x) => (
+            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{todo.map((x) => (
               <li key={x.k}><Link href={`/app/admin?tab=${x.tab}`} className={cn("flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm transition-colors hover:bg-surface-2", x.urgent ? "border-negative/50" : x.n ? "border-warning/40" : "border-border")}>
                 <span className="text-fg-muted">{t(`ov.todoItems.${x.k as "projects"}`)}</span><span className={cn("font-display text-lg font-semibold tabular", x.urgent ? "text-negative" : x.n ? "text-warning" : "text-fg-subtle")}>{n(x.n)}</span>
               </Link></li>

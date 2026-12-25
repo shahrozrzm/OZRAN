@@ -452,6 +452,26 @@
     "feeRefund": {
       "title": "A fee was paid back",
       "body": "{amount} SOL for receipt {receipt} went to the wallet that paid."
+    },
+    "contentRemoved": {
+      "title": "Content removed",
+      "body": "OZRAN removed the description, links and pictures of {name}. If you think this is a mistake, ask in Support. Reason: {reason}"
+    },
+    "contentRestored": {
+      "title": "Content is back",
+      "body": "OZRAN put back what it had removed from {name}."
+    },
+    "projectReinstated": {
+      "title": "Project no longer suspended",
+      "body": "{name} is back in review and is listed again once it is approved."
+    },
+    "reportRemoved": {
+      "title": "Your report",
+      "body": "We checked your report about {name} and removed the content. Thank you."
+    },
+    "reportRejected": {
+      "title": "Your report",
+      "body": "We checked your report about {name} and found no breach of the rules."
     }
   },
   "search": {
@@ -1896,7 +1916,9 @@
         "body": "Test prices and liquidity with numbers before you decide."
       }
     },
-    "noHistory": "Nothing recorded for this token yet."
+    "noHistory": "Nothing recorded for this token yet.",
+    "removedTitle": "OZRAN removed the description, links and pictures of this token",
+    "removedBody": "The token itself is unchanged. The reason is in your notifications. If you think this is a mistake, <a>ask in Support</a>."
   },
   "trade": {
     "swapTitle": "Swap",
@@ -2623,7 +2645,8 @@
       "signals": "Abuse signals",
       "security": "Admin sign-in",
       "config": "Configuration",
-      "launches": "Tokens and launches"
+      "launches": "Tokens and launches",
+      "reported": "Reported content"
     },
     "exportCsv": "Export CSV",
     "pageOf": "Page {page} of {pages}",
@@ -2655,7 +2678,8 @@
       "todoItems": {
         "projects": "Projects to review",
         "tickets": "Open support tickets",
-        "alerts": "Open system alerts"
+        "alerts": "Open system alerts",
+        "reported": "Reported content"
       }
     },
     "userStatus": {
@@ -3191,6 +3215,37 @@
       "retryHint": "The attempt counter goes back to zero and the next scheduled run tries again. Fix the cause of the last error first.",
       "reason": "Reason, kept in the audit log (at least 10 characters)",
       "done": "Change saved"
+    },
+    "reported": {
+      "note": "Removing takes away what OZRAN shows and hosts: texts, links, pictures and a place in the lists. A token, its name and its symbol stay on the blockchain. Wallets and other sites can keep their own copy of a picture for a while.",
+      "status": {
+        "open": "To check",
+        "removed": "Removed",
+        "rejected": "No breach"
+      },
+      "type": {
+        "project": "Project",
+        "curve": "Launch",
+        "token": "Token"
+      },
+      "by": "Reported by {name}, {time}",
+      "visitor": "a visitor",
+      "gone": "It no longer exists.",
+      "off": "Not shown now",
+      "decision": "Decision: {text}",
+      "undoUntil": "Can be put back until {date}",
+      "remove": "Remove content",
+      "reject": "No breach",
+      "restore": "Put back",
+      "hint": {
+        "project": "The project leaves the site: only its owner and staff can still open it. Its pictures go offline. The owner sees your reason.",
+        "token": "The description, links and pictures go offline, and a launch of this token leaves the lists. The owner sees your reason.",
+        "curve": "The launch leaves the lists, and the texts and pictures of its token go offline. People who hold the token can still sell. The owner sees your reason.",
+        "reject": "Nothing changes on the site. Every open report about it is closed.",
+        "restore": "Texts, links and pictures come back. A project returns to review before it is listed again."
+      },
+      "reason": "Reason, kept in the audit log (at least 10 characters)",
+      "done": "Saved"
     }
   },
   "analytics": {
@@ -3272,7 +3327,9 @@
       "scam": "Scam warning",
       "scamBody": "OZRAN will never DM you first, offer airdrops in private messages, or ask you to \"validate\" or \"sync\" your wallet. Treat any such message as a scam.",
       "openTicket": "Open a support ticket",
-      "operator": "Operator of this site"
+      "operator": "Operator of this site",
+      "report": "Report content",
+      "reportBody": "To report a project, a launch or a token, use the Report button on its page. You do not need an account. If it uses your name or work without permission, say what is yours and where we can check it."
     },
     "fees": {
       "title": "Platform fees",
@@ -3404,7 +3461,7 @@
           },
           "collect": {
             "h": "What we collect",
-            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, the messages, pictures and project details you send us, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions.\n\nTechnical error reports: when something breaks, we store the error message, the page path and a stack trace so we can fix it. Wallet addresses, signatures, emails, keys and URL parameters are removed first, and no IP address is stored with the report."
+            "body": "Account data you provide (display name, avatar, Google account email if you sign in with Google), the public wallet addresses you link by signing a message, your settings, the messages, reports, pictures and project details you send us, and records of transactions you complete through OZRAN after they are verified on-chain.\n\nFor security we store sign-in events, session metadata (IP address, user agent) and an audit log of sensitive actions.\n\nTechnical error reports: when something breaks, we store the error message, the page path and a stack trace so we can fix it. Wallet addresses, signatures, emails, keys and URL parameters are removed first, and no IP address is stored with the report."
           },
           "use": {
             "h": "How we use it",
@@ -3420,7 +3477,7 @@
           },
           "retention": {
             "h": "Retention and deletion",
-            "body": "You can unlink wallets and revoke sessions at any time from Settings.\n\nDeleting your account removes your profile, sign-in methods, wallet links, settings, watchlists, alerts, notifications, trading history, copy settings, API keys, invitations, support tickets, unpublished projects and the vaults that only you use here. Tokens you created, published projects, sales, votes in polls and vaults you share with others stay, without a link to your profile, because other people rely on them.\n\nSign-in records are deleted after 90 days. IP addresses in our security log are removed after 90 days; the log itself, which says what was done and when, is kept. Encrypted daily backups are deleted after 30 days.\n\nWhen you pay a platform fee, we keep its receipt (paying wallet, amount, transaction and date) for accounting and legal record-keeping, even if you delete your account. The payment itself is public on Solana."
+            "body": "You can unlink wallets and revoke sessions at any time from Settings.\n\nDeleting your account removes your profile, sign-in methods, wallet links, settings, watchlists, alerts, notifications, trading history, copy settings, API keys, invitations, support tickets, unpublished projects and the vaults that only you use here. Tokens you created, published projects, sales, votes in polls and vaults you share with others stay, without a link to your profile, because other people rely on them.\n\nSign-in records are deleted after 90 days. IP addresses in our security log are removed after 90 days; the log itself, which says what was done and when, is kept. Encrypted daily backups are deleted after 30 days.\n\nWhen we remove content because it breaks the rules, we keep it for 30 days so that a mistake can be put right, then delete it. A report about content is kept with our decision; it no longer points to you once your account is deleted.\n\nWhen you pay a platform fee, we keep its receipt (paying wallet, amount, transaction and date) for accounting and legal record-keeping, even if you delete your account. The payment itself is public on Solana."
           },
           "device": {
             "h": "Device storage",
@@ -3566,11 +3623,11 @@
           },
           "enforcement": {
             "h": "Enforcement",
-            "body": "We may remove content, suspend projects, restrict or close accounts, and report illegal activity to the authorities. Actions are recorded in the audit log. OZRAN cannot freeze or seize on-chain assets."
+            "body": "We may remove content, suspend projects, restrict or close accounts, and report illegal activity to the authorities. When we remove content, its owner gets a notification with the reason and can ask us in Support to look again. Actions are recorded in the audit log. OZRAN cannot freeze or seize on-chain assets."
           },
           "report": {
             "h": "Reporting",
-            "body": "Use the report button on a project or the Contact page to report a breach. Include links or transaction signatures where you can."
+            "body": "Use the Report button on the page of a project, a launch or a token to report a breach; you do not need an account. For anything else, use the Contact page. Include links or transaction signatures where you can. If your own name or work is used without permission, say what is yours and where we can check it."
           }
         }
       },
@@ -4344,7 +4401,8 @@
         "asset": "Asset",
         "alert": "Alert",
         "ticket": "Support ticket",
-        "refund": "Refund"
+        "refund": "Refund",
+        "report": "Report"
       },
       "secretDetected": "This message looks like it contains a seed phrase or private key, so it was not sent or stored. OZRAN staff will never ask for them. If you shared them anywhere, move your funds to a new wallet now.",
       "paused": "Temporarily paused by OZRAN operators. Withdrawals and refunds are not affected.",
@@ -6004,7 +6062,8 @@
       "viewCurve": "Open the curve page",
       "lockRetained": "Lock the {amount} tokens you kept",
       "createAnother": "Create another"
-    }
+    },
+    "hiddenNote": "OZRAN does not show this launch in its lists. It is still on the blockchain, so people who hold the token can sell it."
   },
   "creatorStudio": {
     "title": "Creator Studio",
@@ -6352,5 +6411,26 @@
         "body": "Official channels only. Check a link here before you trust it."
       }
     }
+  },
+  "report": {
+    "button": "Report",
+    "title": "Report {name}",
+    "description": "Tell OZRAN staff what breaks the rules. You do not need an account.",
+    "reason": "What is wrong?",
+    "choose": "Choose a reason",
+    "reasons": {
+      "scam": "Scam or fake project",
+      "impersonation": "Pretends to be someone else",
+      "copyright": "Uses a name, logo or work without permission",
+      "illegal": "Illegal content or activity",
+      "offensive": "Offensive or hateful",
+      "other": "Something else"
+    },
+    "details": "Details (optional)",
+    "detailsHint": "Links or transaction signatures help. If it is your own name or work, say what is yours and where we can check it. Never write a seed phrase or private key.",
+    "limits": "OZRAN can remove what it shows and hosts itself. Nobody can remove a token from the blockchain. <rules>What is not allowed</rules>",
+    "send": "Send report",
+    "sentTitle": "Thank you",
+    "sent": "OZRAN staff will check it. If you are signed in, you get a notification with the result."
   }
 }

@@ -42,8 +42,9 @@ export async function readLock(network: NetworkId, address: string): Promise<Tok
 
 /** Name and symbol: from an OZRAN-created token if we have it, else from the Metaplex metadata account (no URI fetch). */
 async function tokenLabel(network: NetworkId, mint: string) {
-  const t = await db.token.findUnique({ where: { mint_network: { mint, network } }, select: { name: true, symbol: true, decimals: true, metadata: { select: { image: true } } } });
-  if (t) return { tokenName: t.name, tokenSymbol: t.symbol, imageUrl: t.metadata?.image ?? null, decimals: t.decimals };
+  const t = await db.token.findUnique({ where: { mint_network: { mint, network } }, select: { name: true, symbol: true, decimals: true, metadata: { select: { image: true, removedAt: true } } } });
+  // Staff removed this token's content (content-reports.ts): a later launch of it stays out of the lists as well.
+  if (t) return { tokenName: t.name, tokenSymbol: t.symbol, imageUrl: t.metadata?.image ?? null, decimals: t.decimals, hidden: !!t.metadata?.removedAt };
   const [md, mi] = await Promise.all([
     rpc<{ value: RawAcc | null }>(network, "getAccountInfo", [metadataPda(new PublicKey(mint)).toBase58(), { encoding: "base64" }]).catch(() => null),
     rpc<{ value: { data: { parsed?: { info?: { decimals?: number } } } } | null }>(network, "getAccountInfo", [mint, { encoding: "jsonParsed" }]).catch(() => null),

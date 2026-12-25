@@ -21,6 +21,7 @@ import { PhaseBadge, ProjectLogo } from "./project-card";
 import { LaunchEditor } from "./launch-editor";
 import { OnchainSale } from "./onchain-sale";
 import { SaleRoom } from "./sale-room";
+import { ReportButton } from "@/components/reports/report-button";
 import { LiveDot } from "@/components/ui/live";
 import { acceptedInfo, STATUS_TONE, type ProjectView } from "./types";
 import { REVIEW_CHECKLIST, VerificationCard, type ReviewChecklistKey } from "./verification-card";
@@ -88,6 +89,7 @@ export function ProjectDetail({ id }: { id: string }) {
               {["DRAFT", "REJECTED"].includes(p.status) && <Button variant="ghost" size="sm" loading={busy === "delete"} onClick={() => act("delete")} aria-label={tc("delete")}><Trash2 /></Button>}
             </div>
           )}
+          {!isOwner && p.status === "APPROVED" && <ReportButton type="project" id={p.id} network={p.network} name={p.name} />}
         </div>
         {isOwner && p.status === "REJECTED" && p.reviewNote && <div className="px-5 pb-5"><Notice tone="negative" title={t("rejectedTitle")}>{p.reviewNote}</Notice></div>}
         {isOwner && p.status === "PENDING_REVIEW" && <div className="px-5 pb-5"><Notice tone="signal">{t("pendingNote")}</Notice></div>}

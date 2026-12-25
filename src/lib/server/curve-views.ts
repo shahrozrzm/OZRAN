@@ -47,7 +47,7 @@ export function curveJson(r: CurveRow) {
     migratedAt: r.migratedAt?.toISOString() ?? null, pool: r.pool, lpMint: r.lpMint, lpAmount: big(r.lpAmount), lpUnlockAt: r.lpUnlockAt?.toISOString() ?? null,
     lpWithdrawn: r.lpWithdrawn, poolSol: big(r.poolSol), poolTokens: big(r.poolTokens), burnedTokens: big(r.burnedTokens),
     migrationAttempts: r.migrationAttempts, nextMigrationAt: r.nextMigrationAt?.toISOString() ?? null, lastMigrationError: r.lastMigrationError,
-    progressBps: graduationProgressBps(BigInt(r.realSol.toString()), BigInt(r.graduationSol.toString())), indexedAt: r.indexedAt.toISOString(),
+    progressBps: graduationProgressBps(BigInt(r.realSol.toString()), BigInt(r.graduationSol.toString())), indexedAt: r.indexedAt.toISOString(), hidden: r.hidden,
   };
 }
 export type CurveView = ReturnType<typeof curveJson>;

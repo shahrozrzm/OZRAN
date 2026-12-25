@@ -101,7 +101,7 @@ describe.skipIf(!url)("support and refunds", async () => {
     expect(staff.sent.at(-1)).toContain("The customer reopened ticket #");
     await db.rateLimitBucket.update({ where: { key: "support-staff" }, data: { count: STAFF_MESSAGES_PER_HOUR - 1 } });
     for (const expected of [4, 4]) { await open(); await settle(); expect(staff.sent).toHaveLength(expected); }
-    expect(staff.sent.at(-1)).toContain("No more messages about tickets in this hour");
+    expect(staff.sent.at(-1)).toContain("No more messages of this kind in this hour");
   });
 
   const SYSTEM = "11111111111111111111111111111111";

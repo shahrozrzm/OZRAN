@@ -11,7 +11,7 @@
  * The bucket can stay private: the app reads objects with its own credentials and serves them
  * with its own security headers. Credentials are server-only and never reach the browser.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { AwsClient } from "aws4fetch";
 
@@ -23,6 +23,10 @@ export interface UploadStore {
   put(name: string, body: Buffer, contentType: string): Promise<void>;
   /** Returns null when the object does not exist. */
   get(name: string): Promise<Buffer | null>;
+  /** Whether the object exists, without reading it. */
+  has(name: string): Promise<boolean>;
+  /** Deletes the object; one that is not there is not an error. Only takedown.ts calls it, because a picture's address can be on the blockchain. */
+  remove(name: string): Promise<void>;
 }
 
 export interface S3Config {
@@ -48,6 +52,14 @@ export function localStore(dir = path.join(/* turbopackIgnore: true */ process.c
     async get(name) {
       assertName(name);
       try { return await readFile(path.join(dir, name)); } catch { return null; }
+    },
+    async has(name) {
+      assertName(name);
+      return access(path.join(dir, name)).then(() => true, () => false);
+    },
+    async remove(name) {
+      assertName(name);
+      await rm(path.join(dir, name), { force: true });
     },
   };
 }
@@ -80,6 +92,18 @@ export function s3Store(cfg: S3Config): UploadStore {
       if (!res.ok) throw new Error(`Storage read failed (${res.status})`);
       return Buffer.from(await res.arrayBuffer());
     },
+    async has(name) {
+      assertName(name);
+      const res = await client.fetch(objectUrl(name), { method: "HEAD" });
+      if (res.status === 404 || res.status === 403) return false;
+      if (!res.ok) throw new Error(`Storage read failed (${res.status})`);
+      return true;
+    },
+    async remove(name) {
+      assertName(name);
+      const res = await client.fetch(objectUrl(name), { method: "DELETE" });
+      if (!res.ok && res.status !== 404) throw new Error(`Storage delete failed (${res.status})`);
+    },
   };
 }
 
@@ -96,6 +120,14 @@ export function dbStore(): UploadStore {
       assertName(name);
       const row = await (await db()).upload.findUnique({ where: { name }, select: { data: true } });
       return row ? Buffer.from(row.data) : null;
+    },
+    async has(name) {
+      assertName(name);
+      return !!(await (await db()).upload.findUnique({ where: { name }, select: { name: true } }));
+    },
+    async remove(name) {
+      assertName(name);
+      await (await db()).upload.deleteMany({ where: { name } });
     },
   };
 }

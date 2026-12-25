@@ -16,6 +16,8 @@ export type CurveView = {
   createdAt: string; graduatedAt: string | null; migratedAt: string | null; pool: string | null; lpMint: string | null; lpAmount: string | null;
   lpUnlockAt: string | null; lpWithdrawn: boolean; poolSol: string | null; poolTokens: string | null; burnedTokens: string | null;
   migrationAttempts: number; nextMigrationAt: string | null; lastMigrationError: string | null; progressBps: number; indexedAt: string;
+  /** Staff took it out of the lists; its page stays open. */
+  hidden: boolean;
 };
 export type LockView = {
   address: string; mint: string; funder: string; beneficiary: string; category: string; total: string; claimed: string;

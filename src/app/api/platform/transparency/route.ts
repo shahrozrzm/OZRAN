@@ -27,7 +27,7 @@ export const GET = route(async (req) => {
       db.feeReceipt.aggregate({ where: { network: "mainnet" }, _sum: { lamports: true }, _count: { _all: true } }),
       db.feeReceipt.aggregate({ where: { network: "mainnet", paidAt: { gte: since } }, _sum: { lamports: true }, _count: { _all: true } }),
       db.feeReceipt.findMany({ where: { network: "mainnet" }, orderBy: { paidAt: "desc" }, take: 10, select: { number: true, lamports: true, signature: true, paidAt: true, mint: true, description: true } }),
-      db.token.findMany({ orderBy: { createdAt: "desc" }, take: 30, select: { mint: true, network: true, name: true, symbol: true, createdAt: true, createSignature: true, metadata: { select: { image: true } } } }),
+      db.token.findMany({ where: { NOT: { metadata: { removedAt: { not: null } } } }, orderBy: { createdAt: "desc" }, take: 30, select: { mint: true, network: true, name: true, symbol: true, createdAt: true, createSignature: true, metadata: { select: { image: true } } } }),
       getFee("token_creation", "mainnet"),
     ]);
     const days: { day: string; mainnet: number; devnet: number }[] = [];

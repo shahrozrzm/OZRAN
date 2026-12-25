@@ -12,10 +12,11 @@ import type { OzranFacts } from "@/lib/trust/score";
  * never touched OZRAN gets nulls, which the score reports as "unavailable" with no points either way.
  */
 export async function loadOzranFacts(mint: string, network: NetworkId, creatorGuess: string | null, nowSec: number): Promise<OzranFacts | null> {
-  const [curve, locks, project] = await Promise.all([
+  const [curve, locks, project, token] = await Promise.all([
     db.bondingCurve.findUnique({ where: { mint_network: { mint, network } } }),
     db.tokenLockRecord.findMany({ where: { network, mint }, take: 200 }),
     db.project.findFirst({ where: { tokenMint: mint, network, status: "APPROVED" }, select: { tokenomics: true } }),
+    db.token.findUnique({ where: { mint_network: { mint, network } }, select: { id: true } }),
   ]);
 
   let curveFacts: OzranFacts["curve"] = null;
@@ -50,5 +51,5 @@ export async function loadOzranFacts(mint: string, network: NetworkId, creatorGu
     const sold = p.signals.find((s) => s.key === "creatorSold");
     creator = { wallet, history: p.history, launches: num("launches"), suspended: num("projectsSuspended"), lpWithdrawn: num("lpWithdrawn"), creatorSoldPct: sold ? Number(sold.value) : null };
   }
-  return { curve: curveFacts, vesting, creator };
+  return { made: !!token, curve: curveFacts, vesting, creator };
 }

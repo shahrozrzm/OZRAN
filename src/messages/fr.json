@@ -452,6 +452,26 @@
     "feeRefund": {
       "title": "Des frais ont été remboursés",
       "body": "{amount} SOL pour le reçu {receipt} ont été envoyés au portefeuille qui a payé."
+    },
+    "contentRemoved": {
+      "title": "Contenu retiré",
+      "body": "OZRAN a retiré la description, les liens et les images de {name}. Si vous pensez que c’est une erreur, écrivez à l’Assistance. Motif : {reason}"
+    },
+    "contentRestored": {
+      "title": "Contenu rétabli",
+      "body": "OZRAN a rétabli ce qui avait été retiré de {name}."
+    },
+    "projectReinstated": {
+      "title": "Projet rétabli",
+      "body": "{name} est de nouveau en cours d’examen et sera affiché une fois approuvé."
+    },
+    "reportRemoved": {
+      "title": "Votre signalement",
+      "body": "Nous avons vérifié votre signalement sur {name} et retiré le contenu. Merci."
+    },
+    "reportRejected": {
+      "title": "Votre signalement",
+      "body": "Nous avons vérifié votre signalement sur {name} et n’avons trouvé aucune infraction aux règles."
     }
   },
   "search": {
@@ -1896,7 +1916,9 @@
         "body": "Testez prix et liquidité avec des chiffres avant de décider."
       }
     },
-    "noHistory": "Rien d’enregistré pour ce jeton pour l’instant."
+    "noHistory": "Rien d’enregistré pour ce jeton pour l’instant.",
+    "removedTitle": "OZRAN a retiré la description, les liens et les images de ce jeton",
+    "removedBody": "Le jeton lui-même n’a pas changé. Le motif figure dans vos notifications. Si vous pensez que c’est une erreur, <a>écrivez à l’Assistance</a>."
   },
   "trade": {
     "swapTitle": "Échange",
@@ -2623,7 +2645,8 @@
       "signals": "Signaux d’abus",
       "security": "Connexion admin",
       "config": "Configuration",
-      "launches": "Tokens et lancements"
+      "launches": "Tokens et lancements",
+      "reported": "Contenus signalés"
     },
     "exportCsv": "Exporter en CSV",
     "pageOf": "Page {page} sur {pages}",
@@ -2655,7 +2678,8 @@
       "todoItems": {
         "projects": "Projets à examiner",
         "tickets": "Tickets d’assistance ouverts",
-        "alerts": "Alertes système ouvertes"
+        "alerts": "Alertes système ouvertes",
+        "reported": "Contenus signalés"
       }
     },
     "userStatus": {
@@ -3191,6 +3215,37 @@
       "retryHint": "Le compteur revient à zéro et la prochaine exécution planifiée réessaie. Corrigez d’abord la cause de la dernière erreur.",
       "reason": "Motif, conservé dans le journal d’audit (au moins 10 caractères)",
       "done": "Modification enregistrée"
+    },
+    "reported": {
+      "note": "Le retrait supprime ce qu’OZRAN affiche et héberge : textes, liens, images et place dans les listes. Le jeton, son nom et son symbole restent sur la blockchain. Les portefeuilles et d’autres sites peuvent garder leur propre copie d’une image pendant un certain temps.",
+      "status": {
+        "open": "À vérifier",
+        "removed": "Retirés",
+        "rejected": "Sans infraction"
+      },
+      "type": {
+        "project": "Projet",
+        "curve": "Lancement",
+        "token": "Jeton"
+      },
+      "by": "Signalé par {name}, {time}",
+      "visitor": "un visiteur",
+      "gone": "N’existe plus.",
+      "off": "Non affiché actuellement",
+      "decision": "Décision : {text}",
+      "undoUntil": "Peut être rétabli jusqu’au {date}",
+      "remove": "Retirer le contenu",
+      "reject": "Pas d’infraction",
+      "restore": "Rétablir",
+      "hint": {
+        "project": "Le projet quitte le site : seuls son propriétaire et l’équipe peuvent encore l’ouvrir. Ses images sont mises hors ligne. Le propriétaire voit votre motif.",
+        "token": "La description, les liens et les images sont mis hors ligne, et un lancement de ce jeton quitte les listes. Le propriétaire voit votre motif.",
+        "curve": "Le lancement quitte les listes, et les textes et images de son jeton sont mis hors ligne. Les détenteurs du jeton peuvent toujours vendre. Le propriétaire voit votre motif.",
+        "reject": "Rien ne change sur le site. Tous les signalements ouverts à ce sujet sont clos.",
+        "restore": "Les textes, liens et images reviennent. Un projet repasse par l’examen avant d’être affiché."
+      },
+      "reason": "Motif, conservé dans le journal d’audit (au moins 10 caractères)",
+      "done": "Enregistré"
     }
   },
   "analytics": {
@@ -3272,7 +3327,9 @@
       "scam": "Attention aux arnaques",
       "scamBody": "OZRAN ne vous écrira jamais en premier, ne proposera pas d’airdrop en message privé et ne vous demandera pas de « valider » ou « synchroniser » votre portefeuille. Considérez tout message de ce type comme une arnaque.",
       "openTicket": "Ouvrir un ticket d’assistance",
-      "operator": "Exploitant de ce site"
+      "operator": "Exploitant de ce site",
+      "report": "Signaler un contenu",
+      "reportBody": "Pour signaler un projet, un lancement ou un jeton, utilisez le bouton Signaler sur sa page. Aucun compte n’est nécessaire. S’il utilise votre nom ou votre œuvre sans autorisation, dites ce qui est à vous et où nous pouvons le vérifier."
     },
     "fees": {
       "title": "Frais de la plateforme",
@@ -3404,7 +3461,7 @@
           },
           "collect": {
             "h": "Ce que nous collectons",
-            "body": "Les données de compte que vous fournissez (nom affiché, avatar, e-mail du compte Google si vous vous connectez avec Google), les adresses publiques de portefeuille que vous liez en signant un message, vos paramètres, les messages, images et informations de projet que vous nous envoyez, et la trace des transactions effectuées via OZRAN après leur vérification on-chain.\n\nPour la sécurité, nous conservons les événements de connexion, les métadonnées de session (adresse IP, agent utilisateur) et un journal d’audit des actions sensibles.\n\nRapports d’erreurs techniques : quand quelque chose tombe en panne, nous enregistrons le message d’erreur, le chemin de la page et une trace d’exécution pour pouvoir le corriger. Adresses de portefeuille, signatures, e-mails, clés et paramètres d’URL sont d’abord retirés, et aucune adresse IP n’est stockée avec le rapport."
+            "body": "Les données de compte que vous fournissez (nom affiché, avatar, e-mail du compte Google si vous vous connectez avec Google), les adresses publiques de portefeuille que vous liez en signant un message, vos paramètres, les messages, signalements, images et informations de projet que vous nous envoyez, et la trace des transactions effectuées via OZRAN après leur vérification on-chain.\n\nPour la sécurité, nous conservons les événements de connexion, les métadonnées de session (adresse IP, agent utilisateur) et un journal d’audit des actions sensibles.\n\nRapports d’erreurs techniques : quand quelque chose tombe en panne, nous enregistrons le message d’erreur, le chemin de la page et une trace d’exécution pour pouvoir le corriger. Adresses de portefeuille, signatures, e-mails, clés et paramètres d’URL sont d’abord retirés, et aucune adresse IP n’est stockée avec le rapport."
           },
           "use": {
             "h": "Comment nous les utilisons",
@@ -3420,7 +3477,7 @@
           },
           "retention": {
             "h": "Conservation et suppression",
-            "body": "Vous pouvez dissocier des portefeuilles et révoquer des sessions à tout moment dans les Paramètres.\n\nSupprimer votre compte efface votre profil, vos méthodes de connexion, liens de portefeuilles, paramètres, listes de suivi, alertes, notifications, historique de trading, réglages de copie, clés API, invitations, tickets de support, projets non publiés et les coffres que vous êtes seul à utiliser ici. Les tokens que vous avez créés, les projets publiés, les ventes, les votes aux sondages et les coffres partagés avec d’autres restent, sans lien avec votre profil, car d’autres personnes en dépendent.\n\nLes données de connexion sont supprimées après 90 jours. Les adresses IP de notre journal de sécurité sont effacées après 90 jours ; le journal lui-même, qui indique ce qui a été fait et quand, est conservé. Les sauvegardes quotidiennes chiffrées sont supprimées après 30 jours.\n\nQuand vous payez des frais de plateforme, nous gardons le reçu (portefeuille payeur, montant, transaction et date) pour la comptabilité et les obligations légales, même si vous supprimez votre compte. Le paiement lui-même est public sur Solana."
+            "body": "Vous pouvez dissocier des portefeuilles et révoquer des sessions à tout moment dans les Paramètres.\n\nSupprimer votre compte efface votre profil, vos méthodes de connexion, liens de portefeuilles, paramètres, listes de suivi, alertes, notifications, historique de trading, réglages de copie, clés API, invitations, tickets de support, projets non publiés et les coffres que vous êtes seul à utiliser ici. Les tokens que vous avez créés, les projets publiés, les ventes, les votes aux sondages et les coffres partagés avec d’autres restent, sans lien avec votre profil, car d’autres personnes en dépendent.\n\nLes données de connexion sont supprimées après 90 jours. Les adresses IP de notre journal de sécurité sont effacées après 90 jours ; le journal lui-même, qui indique ce qui a été fait et quand, est conservé. Les sauvegardes quotidiennes chiffrées sont supprimées après 30 jours.\n\nLorsque nous retirons un contenu parce qu’il enfreint les règles, nous le gardons 30 jours pour pouvoir corriger une erreur, puis nous le supprimons. Un signalement est conservé avec notre décision ; il ne pointe plus vers vous une fois votre compte supprimé.\n\nQuand vous payez des frais de plateforme, nous gardons le reçu (portefeuille payeur, montant, transaction et date) pour la comptabilité et les obligations légales, même si vous supprimez votre compte. Le paiement lui-même est public sur Solana."
           },
           "device": {
             "h": "Stockage sur l’appareil",
@@ -3566,11 +3623,11 @@
           },
           "enforcement": {
             "h": "Application",
-            "body": "Nous pouvons retirer du contenu, suspendre des projets, restreindre ou fermer des comptes et signaler les activités illégales aux autorités. Les actions sont inscrites au journal d’audit. OZRAN ne peut ni geler ni saisir des actifs on-chain."
+            "body": "Nous pouvons retirer du contenu, suspendre des projets, restreindre ou fermer des comptes et signaler les activités illégales aux autorités. Lorsque nous retirons un contenu, son propriétaire reçoit une notification avec le motif et peut demander à l’Assistance un nouvel examen. Les actions sont inscrites au journal d’audit. OZRAN ne peut ni geler ni saisir des actifs on-chain."
           },
           "report": {
             "h": "Signalement",
-            "body": "Utilisez le bouton de signalement d’un projet ou la page Contact pour signaler une violation. Joignez si possible des liens ou des signatures de transaction."
+            "body": "Pour signaler une violation, utilisez le bouton Signaler sur la page d’un projet, d’un lancement ou d’un jeton ; aucun compte n’est nécessaire. Pour tout le reste, utilisez la page Contact. Joignez si possible des liens ou des signatures de transaction. Si votre nom ou votre œuvre est utilisé sans autorisation, dites ce qui est à vous et où nous pouvons le vérifier."
           }
         }
       },
@@ -4344,7 +4401,8 @@
         "asset": "Actif",
         "alert": "Alerte",
         "ticket": "Ticket d’assistance",
-        "refund": "Remboursement"
+        "refund": "Remboursement",
+        "report": "Signalement"
       },
       "secretDetected": "Ce message semble contenir une phrase secrète ou une clé privée : il n’a été ni envoyé ni stocké. L’équipe OZRAN ne vous les demandera jamais. Si vous les avez partagées quelque part, déplacez tout de suite vos fonds vers un nouveau portefeuille.",
       "paused": "Suspendu temporairement par les opérateurs d’OZRAN. Les retraits et remboursements ne sont pas concernés.",
@@ -6004,7 +6062,8 @@
       "viewCurve": "Ouvrir la page de la courbe",
       "lockRetained": "Verrouiller les {amount} jetons que vous avez gardés",
       "createAnother": "En créer un autre"
-    }
+    },
+    "hiddenNote": "OZRAN n’affiche pas ce lancement dans ses listes. Il est toujours sur la blockchain : les détenteurs du jeton peuvent le vendre."
   },
   "creatorStudio": {
     "title": "Creator Studio",
@@ -6352,5 +6411,26 @@
         "body": "Canaux officiels uniquement. Vérifiez ici un lien avant de lui faire confiance."
       }
     }
+  },
+  "report": {
+    "button": "Signaler",
+    "title": "Signaler {name}",
+    "description": "Dites à l’équipe OZRAN ce qui enfreint les règles. Aucun compte n’est nécessaire.",
+    "reason": "Quel est le problème ?",
+    "choose": "Choisissez un motif",
+    "reasons": {
+      "scam": "Arnaque ou faux projet",
+      "impersonation": "Se fait passer pour quelqu’un d’autre",
+      "copyright": "Utilise un nom, un logo ou une œuvre sans autorisation",
+      "illegal": "Contenu ou activité illégale",
+      "offensive": "Offensant ou haineux",
+      "other": "Autre chose"
+    },
+    "details": "Détails (facultatif)",
+    "detailsHint": "Des liens ou des signatures de transaction aident. S’il s’agit de votre nom ou de votre œuvre, dites ce qui est à vous et où nous pouvons le vérifier. N’écrivez jamais de phrase de récupération ni de clé privée.",
+    "limits": "OZRAN peut retirer ce qu’il affiche et héberge lui-même. Personne ne peut retirer un jeton de la blockchain. <rules>Ce qui n’est pas autorisé</rules>",
+    "send": "Envoyer le signalement",
+    "sentTitle": "Merci",
+    "sent": "L’équipe OZRAN va vérifier. Si vous êtes connecté, vous recevrez une notification avec le résultat."
   }
 }

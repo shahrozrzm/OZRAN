@@ -452,6 +452,26 @@
     "feeRefund": {
       "title": "Se devolvió una tarifa",
       "body": "{amount} SOL del recibo {receipt} fueron a la billetera que pagó."
+    },
+    "contentRemoved": {
+      "title": "Contenido retirado",
+      "body": "OZRAN retiró la descripción, los enlaces y las imágenes de {name}. Si crees que es un error, pregunta en Soporte. Motivo: {reason}"
+    },
+    "contentRestored": {
+      "title": "El contenido ha vuelto",
+      "body": "OZRAN restableció lo que había retirado de {name}."
+    },
+    "projectReinstated": {
+      "title": "El proyecto ya no está suspendido",
+      "body": "{name} vuelve a estar en revisión y se mostrará de nuevo cuando se apruebe."
+    },
+    "reportRemoved": {
+      "title": "Tu denuncia",
+      "body": "Revisamos tu denuncia sobre {name} y retiramos el contenido. Gracias."
+    },
+    "reportRejected": {
+      "title": "Tu denuncia",
+      "body": "Revisamos tu denuncia sobre {name} y no encontramos ningún incumplimiento de las normas."
     }
   },
   "search": {
@@ -1896,7 +1916,9 @@
         "body": "Pruebe precios y liquidez con números antes de decidir."
       }
     },
-    "noHistory": "Aún no hay registros de este token."
+    "noHistory": "Aún no hay registros de este token.",
+    "removedTitle": "OZRAN retiró la descripción, los enlaces y las imágenes de este token",
+    "removedBody": "El token en sí no ha cambiado. El motivo está en tus notificaciones. Si crees que es un error, <a>pregunta en Soporte</a>."
   },
   "trade": {
     "swapTitle": "Intercambio",
@@ -2623,7 +2645,8 @@
       "signals": "Señales de abuso",
       "security": "Acceso de administrador",
       "config": "Configuración",
-      "launches": "Tokens y lanzamientos"
+      "launches": "Tokens y lanzamientos",
+      "reported": "Contenido denunciado"
     },
     "exportCsv": "Exportar CSV",
     "pageOf": "Página {page} de {pages}",
@@ -2655,7 +2678,8 @@
       "todoItems": {
         "projects": "Proyectos por revisar",
         "tickets": "Tickets de soporte abiertos",
-        "alerts": "Alertas del sistema abiertas"
+        "alerts": "Alertas del sistema abiertas",
+        "reported": "Contenido denunciado"
       }
     },
     "userStatus": {
@@ -3191,6 +3215,37 @@
       "retryHint": "El contador vuelve a cero y la próxima ejecución programada lo intenta de nuevo. Corrija antes la causa del último error.",
       "reason": "Motivo, guardado en el registro de auditoría (al menos 10 caracteres)",
       "done": "Cambio guardado"
+    },
+    "reported": {
+      "note": "Retirar quita lo que OZRAN muestra y aloja: textos, enlaces, imágenes y el lugar en las listas. El token, su nombre y su símbolo siguen en la blockchain. Las wallets y otros sitios pueden conservar su propia copia de una imagen durante un tiempo.",
+      "status": {
+        "open": "Por revisar",
+        "removed": "Retirado",
+        "rejected": "Sin incumplimiento"
+      },
+      "type": {
+        "project": "Proyecto",
+        "curve": "Lanzamiento",
+        "token": "Token"
+      },
+      "by": "Denunciado por {name}, {time}",
+      "visitor": "un visitante",
+      "gone": "Ya no existe.",
+      "off": "No se muestra ahora",
+      "decision": "Decisión: {text}",
+      "undoUntil": "Se puede restablecer hasta el {date}",
+      "remove": "Retirar contenido",
+      "reject": "Sin incumplimiento",
+      "restore": "Restablecer",
+      "hint": {
+        "project": "El proyecto sale del sitio: solo su propietario y el equipo pueden abrirlo. Sus imágenes dejan de estar en línea. El propietario ve tu motivo.",
+        "token": "La descripción, los enlaces y las imágenes dejan de estar en línea, y un lanzamiento de este token sale de las listas. El propietario ve tu motivo.",
+        "curve": "El lanzamiento sale de las listas, y los textos e imágenes de su token dejan de estar en línea. Quienes tienen el token pueden seguir vendiéndolo. El propietario ve tu motivo.",
+        "reject": "Nada cambia en el sitio. Se cierran todas las denuncias abiertas sobre ello.",
+        "restore": "Vuelven los textos, los enlaces y las imágenes. Un proyecto pasa de nuevo por revisión antes de mostrarse."
+      },
+      "reason": "Motivo, queda en el registro de auditoría (al menos 10 caracteres)",
+      "done": "Guardado"
     }
   },
   "analytics": {
@@ -3272,7 +3327,9 @@
       "scam": "Aviso sobre estafas",
       "scamBody": "OZRAN nunca te escribirá primero por mensaje directo, ni ofrecerá airdrops por mensajes privados, ni te pedirá que \"valides\" o \"sincronices\" tu wallet. Considera estafa cualquier mensaje así.",
       "openTicket": "Abrir un ticket de soporte",
-      "operator": "Operador de este sitio"
+      "operator": "Operador de este sitio",
+      "report": "Denunciar contenido",
+      "reportBody": "Para denunciar un proyecto, un lanzamiento o un token, usa el botón Denunciar de su página. No necesitas una cuenta. Si usa tu nombre o tu obra sin permiso, di qué es tuyo y dónde podemos comprobarlo."
     },
     "fees": {
       "title": "Comisiones de la plataforma",
@@ -3404,7 +3461,7 @@
           },
           "collect": {
             "h": "Lo que recopilamos",
-            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes, los mensajes, imágenes y datos de proyectos que nos envías, y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles.\n\nInformes técnicos de errores: cuando algo falla, guardamos el mensaje de error, la ruta de la página y la traza para poder corregirlo. Antes se eliminan direcciones de wallet, firmas, correos, claves y parámetros de URL, y no se guarda ninguna IP con el informe."
+            "body": "Los datos de cuenta que aportas (nombre visible, avatar y el correo de tu cuenta de Google si inicias sesión con Google), las direcciones públicas de wallet que vinculas firmando un mensaje, tus ajustes, los mensajes, denuncias, imágenes y datos de proyectos que nos envías, y los registros de las transacciones que completas a través de OZRAN una vez verificadas on-chain.\n\nPor seguridad guardamos los eventos de inicio de sesión, metadatos de sesión (dirección IP, agente de usuario) y un registro de auditoría de las acciones sensibles.\n\nInformes técnicos de errores: cuando algo falla, guardamos el mensaje de error, la ruta de la página y la traza para poder corregirlo. Antes se eliminan direcciones de wallet, firmas, correos, claves y parámetros de URL, y no se guarda ninguna IP con el informe."
           },
           "use": {
             "h": "Cómo lo usamos",
@@ -3420,7 +3477,7 @@
           },
           "retention": {
             "h": "Conservación y eliminación",
-            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes.\n\nEliminar tu cuenta borra tu perfil, métodos de acceso, vínculos de wallets, ajustes, listas de seguimiento, alertas, notificaciones, historial de trading, ajustes de copia, claves API, invitaciones, tickets de soporte, proyectos no publicados y las bóvedas que solo tú usas aquí. Los tokens que creaste, los proyectos publicados, las ventas, los votos en encuestas y las bóvedas compartidas con otros permanecen, sin vínculo con tu perfil, porque otras personas dependen de ellos.\n\nLos registros de inicio de sesión se eliminan a los 90 días. Las direcciones IP de nuestro registro de seguridad se borran a los 90 días; el registro en sí, que dice qué se hizo y cuándo, se conserva. Las copias de seguridad diarias cifradas se eliminan a los 30 días.\n\nCuando pagas una tarifa de plataforma, conservamos su recibo (wallet pagadora, importe, transacción y fecha) para registros contables y legales, incluso si eliminas tu cuenta. El pago en sí es público en Solana."
+            "body": "Puedes desvincular wallets y revocar sesiones cuando quieras desde Ajustes.\n\nEliminar tu cuenta borra tu perfil, métodos de acceso, vínculos de wallets, ajustes, listas de seguimiento, alertas, notificaciones, historial de trading, ajustes de copia, claves API, invitaciones, tickets de soporte, proyectos no publicados y las bóvedas que solo tú usas aquí. Los tokens que creaste, los proyectos publicados, las ventas, los votos en encuestas y las bóvedas compartidas con otros permanecen, sin vínculo con tu perfil, porque otras personas dependen de ellos.\n\nLos registros de inicio de sesión se eliminan a los 90 días. Las direcciones IP de nuestro registro de seguridad se borran a los 90 días; el registro en sí, que dice qué se hizo y cuándo, se conserva. Las copias de seguridad diarias cifradas se eliminan a los 30 días.\n\nCuando retiramos contenido porque incumple las normas, lo conservamos 30 días para poder corregir un error y después lo eliminamos. Una denuncia de contenido se conserva junto con nuestra decisión y deja de apuntar a ti cuando se elimina tu cuenta.\n\nCuando pagas una tarifa de plataforma, conservamos su recibo (wallet pagadora, importe, transacción y fecha) para registros contables y legales, incluso si eliminas tu cuenta. El pago en sí es público en Solana."
           },
           "device": {
             "h": "Almacenamiento en el dispositivo",
@@ -3566,11 +3623,11 @@
           },
           "enforcement": {
             "h": "Aplicación",
-            "body": "Podemos retirar contenido, suspender proyectos, restringir o cerrar cuentas y denunciar actividades ilegales a las autoridades. Las acciones quedan registradas en el registro de auditoría. OZRAN no puede congelar ni incautar activos en la cadena."
+            "body": "Podemos retirar contenido, suspender proyectos, restringir o cerrar cuentas y denunciar actividades ilegales a las autoridades. Cuando retiramos contenido, su propietario recibe una notificación con el motivo y puede pedirnos en Soporte que lo revisemos de nuevo. Las acciones quedan registradas en el registro de auditoría. OZRAN no puede congelar ni incautar activos en la cadena."
           },
           "report": {
             "h": "Denuncias",
-            "body": "Usa el botón de denuncia de un proyecto o la página de Contacto para informar de un incumplimiento. Incluye enlaces o firmas de transacciones siempre que puedas."
+            "body": "Para informar de un incumplimiento, usa el botón Denunciar de la página de un proyecto, un lanzamiento o un token; no necesitas una cuenta. Para lo demás, usa la página de Contacto. Incluye enlaces o firmas de transacciones siempre que puedas. Si se usa tu nombre o tu obra sin permiso, di qué es tuyo y dónde podemos comprobarlo."
           }
         }
       },
@@ -4344,7 +4401,8 @@
         "asset": "activo",
         "alert": "alerta",
         "ticket": "Ticket de soporte",
-        "refund": "Reembolso"
+        "refund": "Reembolso",
+        "report": "Denuncia"
       },
       "secretDetected": "Este mensaje parece contener una frase semilla o una clave privada, así que no se envió ni se guardó. El equipo de OZRAN nunca las pedirá. Si las compartiste en algún sitio, mueve tus fondos a una billetera nueva ahora.",
       "paused": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados.",
@@ -6004,7 +6062,8 @@
       "viewCurve": "Abrir la página de la curva",
       "lockRetained": "Bloquear los {amount} tokens que te quedaste",
       "createAnother": "Crear otra"
-    }
+    },
+    "hiddenNote": "OZRAN no muestra este lanzamiento en sus listas. Sigue en la blockchain, así que quienes tienen el token pueden venderlo."
   },
   "creatorStudio": {
     "title": "Estudio del creador",
@@ -6352,5 +6411,26 @@
         "body": "Solo canales oficiales. Compruebe aquí un enlace antes de confiar en él."
       }
     }
+  },
+  "report": {
+    "button": "Denunciar",
+    "title": "Denunciar {name}",
+    "description": "Cuéntale al equipo de OZRAN qué incumple las normas. No necesitas una cuenta.",
+    "reason": "¿Qué ocurre?",
+    "choose": "Elige un motivo",
+    "reasons": {
+      "scam": "Estafa o proyecto falso",
+      "impersonation": "Se hace pasar por otra persona o proyecto",
+      "copyright": "Usa un nombre, logotipo u obra sin permiso",
+      "illegal": "Contenido o actividad ilegal",
+      "offensive": "Ofensivo o de odio",
+      "other": "Otra cosa"
+    },
+    "details": "Detalles (opcional)",
+    "detailsHint": "Los enlaces o las firmas de transacciones ayudan. Si es tu nombre o tu obra, di qué es tuyo y dónde podemos comprobarlo. Nunca escribas una frase semilla ni una clave privada.",
+    "limits": "OZRAN puede retirar lo que muestra y aloja. Nadie puede retirar un token de la blockchain. <rules>Qué no está permitido</rules>",
+    "send": "Enviar denuncia",
+    "sentTitle": "Gracias",
+    "sent": "El equipo de OZRAN lo revisará. Si has iniciado sesión, recibirás una notificación con el resultado."
   }
 }

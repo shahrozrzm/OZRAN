@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/page-meta";
-import { LifeBuoy, Mail, MessageCircle, ShieldAlert, Send } from "lucide-react";
+import { Flag, LifeBuoy, Mail, MessageCircle, ShieldAlert, Send } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/misc";
@@ -39,6 +39,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><ShieldAlert className="size-5" />{t("security")}</h2>
           <p className="mt-3 text-sm text-fg-muted">{t("securityBody")}</p>
           {securityEmail && <p className="mt-3 text-sm"><a href={`mailto:${securityEmail}`} className="text-accent hover:underline">{securityEmail}</a></p>}
+        </Card>
+        <Card className="p-6 md:col-span-2">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Flag className="size-5" />{t("report")}</h2>
+          <p className="mt-3 text-sm text-fg-muted">{t("reportBody")}</p>
         </Card>
         {legalName && <Card className="p-6 md:col-span-2">
           <h2 className="font-display text-lg font-semibold">{t("operator")}</h2>

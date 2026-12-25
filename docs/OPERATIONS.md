@@ -164,3 +164,30 @@ A ticket is saved also when no channel is configured or the message fails.
 
 Needs the permission `admin.fees.manage`. A wrong entry can be removed; the audit log keeps what it said
 (`admin.refund.recorded`, `admin.refund.removed`).
+
+## 7. Reported content and removing it
+
+**Reports.** Projects, launches and tokens made here have a Report button; no account is needed (5 reports an hour from one
+address, 20 open reports about one thing). Staff get a message on the alert channels with the reason, the kind of thing and a link,
+never with the reporter's words or a name. At most 10 such messages go out per hour; Admin → Reported content holds every report,
+the longest waiting first.
+
+**Deciding** needs `admin.projects.moderate` and a reason of at least 10 characters. One decision answers every open report about
+the same thing. The owner of the content reads the reason in a notification; signed-in reporters learn the result.
+
+| Decision | A project | A token made here, and its launch |
+|---|---|---|
+| Remove content | suspended: only its owner and staff can open it; its pictures answer "not found" | description, links and pictures are emptied, also in the metadata address that wallets read; the launch leaves the lists |
+| No breach | nothing changes | nothing changes |
+| Put back (30 days) | returns to review, not straight to the lists | texts, links, pictures and the place in the lists come back |
+
+What a removal cannot do: a token, its name and its symbol stay on the blockchain; a launch keeps its page, because people who hold
+the token must be able to sell; wallets, explorers and other sites can show their own copy of a picture for a while, and a browser
+that already had it for up to a day. Pictures on somebody else's server only lose the link to them.
+
+Removed texts and pictures are kept for 30 days in the database, where nothing serves them. The daily job deletes them after that
+(`src/lib/server/retention.ts`), so "Put back" ends with them. The audit log keeps who decided what, when and why
+(`content.removed`, `content.restored`, `content.report_rejected`), and never the removed text.
+
+If somebody claims a right to a name or a work, ask them for what the form asks for: what is theirs and where it can be checked.
+Which notices need an answer within a fixed time, and to whom, depends on the country (docs/COMMERCIAL_READINESS_AUDIT.md, CR-16).
