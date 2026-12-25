@@ -193,7 +193,7 @@ test("public pages fit a 320 px phone in every language", async ({ browser, base
   await Promise.all(["en", "zh", "es", "ar", "fa", "ru", "fr"].map(async (l) => {
     const context = await browser.newContext({ viewport: { width: 320, height: 640 }, baseURL });
     const page = await context.newPage();
-    for (const path of ["", "/ozran", "/community", "/roadmap", "/status"]) {
+    for (const path of ["", "/ozran", "/community", "/roadmap", "/status", "/docs/api", "/docs/phantom", "/fees", "/security", "/faq"]) {
       await page.goto(`/${l}${path}`);
       await expect(page.locator("main").first()).toBeVisible();
       await page.waitForTimeout(400);

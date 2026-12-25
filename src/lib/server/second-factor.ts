@@ -112,7 +112,9 @@ export async function verifySecondFactor(userId: string, sessionId: string, code
     return "app";
   }
   const hash = hashCode(code, userId);
-  const used = f.recovery.includes(hash) && (await db.adminSecondFactor.updateMany({ where: { userId, recovery: { has: hash } }, data: { recovery: f.recovery.filter((h) => h !== hash) } })).count === 1;
+  const used = f.recovery.includes(hash)
+    // Taken out of the list as it is now, not of the one read above: two codes used at once are both used up (BUG-045).
+    && (await db.$executeRaw`UPDATE "AdminSecondFactor" SET "recovery" = array_remove("recovery", ${hash}) WHERE "userId" = ${userId} AND ${hash} = ANY("recovery")`) === 1;
   if (!used) throw Errors.wrongCode();
   await markPassed(sessionId);
   return "recovery";

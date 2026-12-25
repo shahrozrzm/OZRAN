@@ -25,6 +25,7 @@ import { waitForConfirmation } from "@/lib/client/send-tx";
 import { verifySwapTx } from "@/lib/client/verify-server-tx";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
+import { tokenPicture } from "@/lib/picture-hosts";
 import { fromBaseUnits, cn } from "@/lib/utils";
 import { MainnetClosed } from "@/components/shell/mainnet-closed";
 import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
@@ -46,7 +47,7 @@ function FixedToken({ token }: { token: TradeToken }) {
   return (
     <span className="flex shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium" dir="ltr">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {token.icon && <img src={token.icon} alt="" className="size-5 rounded-full" />}{token.symbol}
+      {tokenPicture(token.icon) && <img src={tokenPicture(token.icon)!} alt="" referrerPolicy="no-referrer" className="size-5 rounded-full" />}{token.symbol}
     </span>
   );
 }

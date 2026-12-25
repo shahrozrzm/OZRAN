@@ -45,7 +45,7 @@ export function AdminReported({ permissions }: AdminTabProps) {
         <Card className="overflow-hidden">
           <ul>{data.items.map((i) => (
             <li key={i.id} className="flex flex-wrap items-start gap-4 border-b border-border/60 p-5 last:border-0" data-testid="reported-row">
-              <TokenIcon src={i.target?.image} symbol={i.target?.symbol ?? "?"} size={44} />
+              <TokenIcon reviewed={i.targetType === "project"} src={i.target?.image} symbol={i.target?.symbol ?? "?"} size={44} />
               <div className="grid min-w-52 flex-1 gap-2 text-sm">
                 <p className="flex flex-wrap items-center gap-2">
                   {i.target ? <Link href={i.target.href} className="font-medium [overflow-wrap:anywhere] hover:text-accent">{i.target.name} {i.target.symbol && <span className="text-fg-muted">{i.target.symbol}</span>}</Link> : <span className="text-fg-muted">{t("gone")}</span>}

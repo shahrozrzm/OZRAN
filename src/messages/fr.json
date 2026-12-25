@@ -1695,7 +1695,7 @@
     "supplyNote": "Toute l’offre est émise une fois vers votre portefeuille connecté. Si vous gardez l’autorité d’émission, vous pourrez en émettre plus tard ; si vous la révoquez, l’offre est fixée pour toujours.",
     "uploadImage": "Importer une image",
     "imageUrl": "…ou URL de l’image",
-    "imageHint": "PNG, JPEG, WebP ou GIF, 2 Mo max. Les images carrées conviennent le mieux.",
+    "imageHint": "PNG, JPEG, WebP ou GIF, 2 Mo max. Les images carrées conviennent le mieux. Le mieux est de l’importer : une image d’un autre site n’est affichée sur OZRAN que si elle se trouve chez un service connu comme Arweave ou IPFS.",
     "imagePreview": "Aperçu de l’image du jeton",
     "website": "Site web",
     "twitter": "X (Twitter)",

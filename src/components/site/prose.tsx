@@ -37,7 +37,7 @@ export async function ProseDoc({ ns, sections, legal, updated, descriptionKey = 
           {sections.map((k) => (
             <section key={k} id={k} className="scroll-mt-24">
               <h2 className="font-display text-xl font-semibold">{t(`sections.${k}.h`)}</h2>
-              {paragraphs(t.rich(`sections.${k}.body`, { code: (c) => <code dir="ltr" className="whitespace-nowrap rounded bg-surface-2 px-1 py-0.5 font-mono text-[0.9em] text-fg">{c}</code> })).map((para, i) => <p key={i} className="mt-3 leading-relaxed text-fg-muted">{para}</p>)}
+              {paragraphs(t.rich(`sections.${k}.body`, { code: (c) => <code dir="ltr" className="inline-block max-w-full rounded bg-surface-2 px-1 py-0.5 font-mono text-[0.9em] leading-snug text-fg [overflow-wrap:anywhere]">{c}</code> })).map((para, i) => <p key={i} className="mt-3 leading-relaxed text-fg-muted">{para}</p>)}
             </section>
           ))}
         </div>

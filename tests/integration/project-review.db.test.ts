@@ -32,7 +32,9 @@ describe.skipIf(!url)("project verification (review route + public history)", as
     await db.user.deleteMany({ where: { id: { in: [admin.id, owner.id] } } });
   });
 
-  const decide = (body: object) => review.POST(new NextRequest(`http://localhost/api/admin/projects/${p.id}/review`, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }), { params: Promise.resolve({ id: p.id }) });
+  // An approval names the version the reviewer saw (BUG-043); here always the present one.
+  const decide = async (body: { decision: string; note?: string; checklist?: object }) => post(body.decision === "approve" ? { ...body, seen: (await db.project.findUniqueOrThrow({ where: { id: p.id } })).updatedAt.toISOString() } : body);
+  const post = (body: object) => review.POST(new NextRequest(`http://localhost/api/admin/projects/${p.id}/review`, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }), { params: Promise.resolve({ id: p.id }) });
   const read = async () => {
     const r = await history.GET(new NextRequest(`http://localhost/api/projects/${p.id}/reviews`), { params: Promise.resolve({ id: p.id }) });
     return { status: r.status, body: r.status === 200 ? ((await r.json()) as { data?: unknown }).data ?? null : null } as { status: number; body: null | { status: string; items: { from: string; to: string; note: string | null; checklist: Record<string, boolean> | null; byReviewer: boolean }[] } };

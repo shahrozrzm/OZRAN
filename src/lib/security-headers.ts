@@ -10,8 +10,9 @@ export function securityHeaders(production: boolean): { key: string; value: stri
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     // CSP that cannot break wallet adapters or provider requests. Scripts may only come from this origin (no third-party or
     // data:/blob: script URLs). Inline scripts stay allowed because Next.js streams inline bootstrap scripts; a nonce-based
-    // policy would force every page to render dynamically (see docs/SECURITY.md). Dev needs eval for React's tooling.
-    { key: "Content-Security-Policy", value: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${production ? "" : " 'unsafe-eval'"}` },
+    // policy would force every page to render dynamically (see docs/SECURITY.md). Scripts in attributes (onerror=, onclick=)
+    // are refused: React never writes them, and they are what injected HTML would use. Dev needs eval for React's tooling.
+    { key: "Content-Security-Policy", value: `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${production ? "" : " 'unsafe-eval'"}; script-src-attr 'none'` },
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   ];
 }

@@ -1695,7 +1695,7 @@
     "supplyNote": "Todo el suministro se emite una sola vez a tu wallet conectada. Si conservas la autoridad de mint podrás emitir más después; si la revocas, el suministro queda fijo para siempre.",
     "uploadImage": "Subir imagen",
     "imageUrl": "…o URL de imagen",
-    "imageHint": "PNG, JPEG, WebP o GIF, hasta 2 MB. Las imágenes cuadradas funcionan mejor.",
+    "imageHint": "PNG, JPEG, WebP o GIF, hasta 2 MB. Las imágenes cuadradas funcionan mejor. Lo mejor es subirla: una imagen de otro sitio solo se muestra en OZRAN si está en un servicio conocido como Arweave o IPFS.",
     "imagePreview": "Vista previa de la imagen del token",
     "website": "Sitio web",
     "twitter": "X (Twitter)",

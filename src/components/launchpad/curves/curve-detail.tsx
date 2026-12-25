@@ -15,6 +15,7 @@ import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { explorerUrl } from "@/lib/solana/constants";
+import { tokenPicture } from "@/lib/picture-hosts";
 import { formatNumber, fromBaseUnits, shortAddress } from "@/lib/utils";
 import { buildMigrate, buildWithdrawLp, canonicalPool, curveSolVaultPda, migrationPoolSigner, parseCurveJson, spotPrice, vestedAt } from "@/lib/launchpad/curve";
 import { compareVesting } from "@/lib/launchpad/vesting-check";
@@ -50,9 +51,9 @@ export function CurveDetail({ address }: { address: string }) {
       <Card>
         <CardContent className="grid gap-4 p-5">
           <div className="flex flex-wrap items-start gap-4">
-            {c.imageUrl
-              // eslint-disable-next-line @next/next/no-img-element -- token images come from arbitrary hosts
-              ? <img src={c.imageUrl} alt="" className="size-14 rounded-2xl object-cover" />
+            {tokenPicture(c.imageUrl)
+              // eslint-disable-next-line @next/next/no-img-element -- several outside hosts
+              ? <img src={tokenPicture(c.imageUrl)!} alt="" referrerPolicy="no-referrer" className="size-14 rounded-2xl object-cover" />
               : <span className="grid size-14 place-items-center rounded-2xl bg-surface-3 text-lg font-semibold">{(c.tokenSymbol ?? "?").slice(0, 2)}</span>}
             <div className="min-w-0 flex-1">
               <h2 className="truncate font-display text-xl font-semibold">{c.tokenName ?? shortAddress(c.mint)} <span className="text-fg-subtle">{c.tokenSymbol}</span></h2>

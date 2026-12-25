@@ -34,6 +34,8 @@ export const GET = route<{ params: Promise<{ id: string }> }>(async (_req, { par
   }));
 });
 
+const SUPER_ACCESS = "grant, remove or restrict Super Admin access";
+
 /** Change account status or admin role. Status needs users.manage; role needs roles.manage. Admins cannot change themselves. */
 export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { params }) => {
   const { id } = await params;
@@ -52,10 +54,15 @@ export const PATCH = route<{ params: Promise<{ id: string }> }>(async (req, { pa
   const newRole = b.roleId ? await db.adminRole.findUnique({ where: { id: b.roleId } }) : null;
   if (b.roleId && !newRole) throw Errors.badRequest("Unknown role");
   const roleChanges = b.roleId !== undefined && b.roleId !== target.adminRoleId;
-  if ((target.adminRole?.name === SUPER_ADMIN && (roleChanges || (b.status && b.status !== "ACTIVE"))) || (roleChanges && newRole?.name === SUPER_ADMIN)) {
-    assertSuperAdmin(ctx, "grant, remove or restrict Super Admin access");
-  }
+  const superAccess = (target.adminRole?.name === SUPER_ADMIN && (roleChanges || (b.status && b.status !== "ACTIVE"))) || (roleChanges && newRole?.name === SUPER_ADMIN);
+  if (superAccess) assertSuperAdmin(ctx, SUPER_ACCESS);
   const updated = await db.$transaction(async (tx) => {
+    if (superAccess) {
+      // One such change at a time, and only by someone who still is Super Admin: two who remove each other in the same
+      // instant would else leave none (BUG-046).
+      await tx.$queryRaw`SELECT 1 FROM "AdminRole" WHERE "name" = ${SUPER_ADMIN} FOR NO KEY UPDATE`;
+      assertSuperAdmin({ user: (await tx.user.findFirst({ where: { id: ctx.user.id, status: "ACTIVE" }, select: { adminRole: { select: { name: true } } } })) ?? {} }, SUPER_ACCESS);
+    }
     const u = await tx.user.update({ where: { id }, data: { ...(b.status ? { status: b.status } : {}), ...(b.roleId !== undefined ? { adminRoleId: b.roleId } : {}) }, select: { id: true, status: true, adminRoleId: true } });
     if (b.status === "SUSPENDED") await tx.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
     return u;

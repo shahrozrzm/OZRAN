@@ -33,6 +33,11 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-040 | P3 | Notifications | A news item reached nobody when an account was deleted at the same moment | Corrected (`0423b38`), live since 2026-12-25 08:22 UTC |
 | BUG-041 | P3 | Deploys | A page saved before 2026-12-24 opens once without its files after a deploy (tail of BUG-029) | Cause live since d277ac3; extra safeguard live since 2026-12-25 10:36 UTC ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
 | BUG-042 | P2 | Accounts | Removing all wallets in the same instant left an account without any way to sign in | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
+| BUG-043 | P2 | Launchpad | A decision about a project could meet a text that had changed meanwhile | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
+| BUG-044 | P3 | Launchpad | A sale plan saved twice at once became two plans | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
+| BUG-045 | P3 | Admin | Recovery codes used in the same instant | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
+| BUG-046 | P4 | Admin | Two Super Admins could remove each other in the same instant | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
+| BUG-047 | P4 | Pages | The API guide was wider than a small phone | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`

@@ -1,8 +1,11 @@
 "use client";
 import { useState } from "react";
+import { tokenPicture } from "@/lib/picture-hosts";
 import { cn } from "@/lib/utils";
 
-export function TokenIcon({ src, symbol, size = 28, className }: { src?: string | null; symbol: string; size?: number; className?: string }) {
+/** `reviewed`: the address was checked by staff (a project's logo), so any host will do. */
+export function TokenIcon({ src: given, symbol, size = 28, className, reviewed = false }: { src?: string | null; symbol: string; size?: number; className?: string; reviewed?: boolean }) {
+  const src = reviewed ? given : tokenPicture(given);
   const [broken, setBroken] = useState(false);
   const style = { width: size, height: size };
   if (!src || broken) {

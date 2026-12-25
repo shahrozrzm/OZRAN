@@ -3,7 +3,7 @@ import { NATIVE_MINT } from "@solana/spl-token";
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { audit } from "@/lib/server/audit";
-import { loadProject } from "@/lib/server/projects";
+import { loadProject, lockProject } from "@/lib/server/projects";
 import { programDeployedOrUnknown, readSale } from "@/lib/server/launchpad-sale";
 import { LAUNCHPAD_MAINNET_ENABLED, LAUNCHPAD_PROGRAM_ID, salePhase, serializeSale } from "@/lib/launchpad/program";
 import { zAddress } from "@/lib/server/validators";
@@ -66,7 +66,13 @@ export const POST = route<Ctx>(async (req, { params }) => {
     vesting: { tgePercent: s.tgeBps / 100, cliffDays: s.cliffSeconds / 86_400, durationDays: s.vestingSeconds / 86_400 },
     saleProgramId: LAUNCHPAD_PROGRAM_ID, saleAccount, totalRaised: s.totalRaised.toString(),
   };
-  const launch = existing ? await db.launch.update({ where: { id: existing.id }, data }) : await db.launch.create({ data: { ...data, projectId: project.id } });
+  const launch = await db.$transaction(async (tx) => {
+    // The chain was read in between: only a project that is still approved and has no other sale gets this one.
+    if ((await lockProject(tx, project.id)) !== "APPROVED") throw Errors.conflict("The project changed in the meantime. Reload and try again.");
+    const current = await tx.launch.findFirst({ where: { projectId: project.id }, orderBy: { startsAt: "desc" } });
+    if (current?.saleAccount && current.saleAccount !== saleAccount) throw Errors.badRequest("This project already has an on-chain sale");
+    return current ? tx.launch.update({ where: { id: current.id }, data }) : tx.launch.create({ data: { ...data, projectId: project.id } });
+  });
   await audit({ action: "launch.sale_attached", category: "user", actorId: ctx!.user.id, targetType: "Launch", targetId: launch.id, meta: { saleAccount, network: project.network } });
   return ok({ launchId: launch.id, saleAccount });
 });

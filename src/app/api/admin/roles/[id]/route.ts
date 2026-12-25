@@ -36,7 +36,8 @@ export const DELETE = route<{ params: Promise<{ id: string }> }>(async (_req, { 
   if (!role) throw Errors.notFound("Role");
   if (role.name === PROTECTED) throw Errors.forbidden("The Super Admin role cannot be deleted");
   if (role._count.users > 0) throw Errors.badRequest("Reassign this role's users before deleting it");
-  await db.adminRole.delete({ where: { id } });
+  const { count } = await db.adminRole.deleteMany({ where: { id, users: { none: {} } } });
+  if (!count) throw Errors.badRequest("Reassign this role's users before deleting it");
   await audit({ action: "admin.role.deleted", category: "admin", severity: "critical", actorId: user.id, targetType: "AdminRole", targetId: id, meta: { name: role.name } });
   return ok({ deleted: true });
 });

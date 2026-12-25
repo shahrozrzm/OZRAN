@@ -1695,7 +1695,7 @@
     "supplyNote": "全部供应量会一次性铸造到你连接的钱包。如果保留铸造权限，你之后可以增发；如果撤销，供应量将永久固定。",
     "uploadImage": "上传图片",
     "imageUrl": "…或图片 URL",
-    "imageHint": "PNG、JPEG、WebP 或 GIF，最大 2 MB。方形图片效果最佳。",
+    "imageHint": "PNG、JPEG、WebP 或 GIF，最大 2 MB。方形图片效果最佳。建议直接上传：其他网站上的图片只有存放在 Arweave 或 IPFS 等知名服务上时，才会在 OZRAN 上显示。",
     "imagePreview": "代币图片预览",
     "website": "网站",
     "twitter": "X (Twitter)",

@@ -36,8 +36,12 @@
     <p lang="ru">Вы не в сети. Для актуальных цен, балансов и транзакций нужно подключение.</p>
     <p lang="fr">Vous êtes hors ligne. Les prix, soldes et transactions en direct nécessitent une connexion.</p>
   </div>
-  <button type="button" onclick="location.reload()">Try again · 重试 · Reintentar · إعادة المحاولة · تلاش دوباره · Повторить · Réessayer</button>
+  <button type="button">Try again · 重试 · Reintentar · إعادة المحاولة · تلاش دوباره · Повторить · Réessayer</button>
 </main>
-<script>addEventListener("online", function () { location.reload(); });</script>
+<script>
+  function again() { location.reload(); }
+  document.querySelector("button").addEventListener("click", again);
+  addEventListener("online", again);
+</script>
 </body>
 </html>

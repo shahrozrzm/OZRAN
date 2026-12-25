@@ -283,13 +283,18 @@ function ModerationBar({ project: p, onDone }: { project: ProjectView; onDone: (
   const [dlg, setDlg] = useState<null | "approve" | "reject" | "suspend">(null);
   const [note, setNote] = useState("");
   const [checks, setChecks] = useState<Partial<Record<ReviewChecklistKey, boolean>>>({});
+  const [seen, setSeen] = useState(p.updatedAt); // the version on the screen when the decision was opened (BUG-043)
   const [busy, setBusy] = useState(false);
   async function decide(decision: string, n?: string, checklist?: Partial<Record<ReviewChecklistKey, boolean>>) {
     setBusy(true);
     try {
-      await api(`/api/admin/projects/${p.id}/review`, { method: "POST", json: { decision, note: n || undefined, checklist } });
+      await api(`/api/admin/projects/${p.id}/review`, { method: "POST", json: { decision, note: n || undefined, checklist, seen } });
       toast.success(t("moderation.done")); setDlg(null); setNote(""); setChecks({}); onDone();
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    } catch (e) {
+      toast.error((e as Error).message);
+      // Changed since it was opened: close the decision and show the new text, so that it is read before the next one.
+      if ((e as { code?: string }).code === "CONFLICT") { setDlg(null); setChecks({}); onDone(); }
+    } finally { setBusy(false); }
   }
   // Every item is sent, ticked or not, so the record says what was and was not looked at.
   const fullChecklist = () => Object.fromEntries(REVIEW_CHECKLIST.map((k) => [k, !!checks[k]])) as Record<ReviewChecklistKey, boolean>;
@@ -300,7 +305,7 @@ function ModerationBar({ project: p, onDone }: { project: ProjectView; onDone: (
         <p className="text-sm font-medium">{t("moderation.title")}</p>
         {p.termsAcceptedAt && <p className="text-xs text-fg-subtle">{t("termsAccepted", { date: new Date(p.termsAcceptedAt).toLocaleString(locale) })} · v{p.termsVersion}</p>}
       </div>
-      {p.status === "PENDING_REVIEW" && <Button size="sm" variant="metal" disabled={busy} onClick={() => setDlg("approve")} data-testid="mod-approve">{t("moderation.approve")}</Button>}
+      {p.status === "PENDING_REVIEW" && <Button size="sm" variant="metal" disabled={busy} onClick={() => { setSeen(p.updatedAt); setDlg("approve"); }} data-testid="mod-approve">{t("moderation.approve")}</Button>}
       {p.status === "PENDING_REVIEW" && <Button size="sm" variant="secondary" disabled={busy} onClick={() => setDlg("reject")}>{t("moderation.reject")}</Button>}
       {p.status === "APPROVED" && <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide(p.featured ? "unfeature" : "feature")}>{p.featured ? t("moderation.unfeature") : t("moderation.feature")}</Button>}
       {p.status === "SUSPENDED" && <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide("reinstate")}>{t("moderation.reinstate")}</Button>}

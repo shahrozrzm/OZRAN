@@ -13,6 +13,8 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const b = await parseJson(req, z.object({
     decision: z.enum(["approve", "reject", "suspend", "reinstate", "feature", "unfeature"]),
     note: zText(1000).optional(),
+    // `updatedAt` of the project as the reviewer has it on the screen. An approval counts only for exactly that text.
+    seen: z.iso.datetime().transform((v) => new Date(v)).optional(),
     // What the reviewer looked at. Recorded with the decision; shown publicly as "checked", never as "guaranteed".
     checklist: z.record(z.enum(["identity", "website", "socials", "team", "tokenomics", "mintAuthority", "liquidityPlan", "vestingDisclosed"]), z.boolean()).optional(),
   }));
@@ -24,6 +26,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   if (b.decision === "approve" && p.status !== "PENDING_REVIEW") throw Errors.badRequest("Only projects pending review can be approved");
   if (b.decision === "suspend" && !b.note) throw Errors.badRequest("A reason is required when suspending");
   if (b.decision === "reinstate" && p.status !== "SUSPENDED") throw Errors.badRequest("Only suspended projects can be reinstated");
+  if (b.decision === "approve" && !b.seen) throw Errors.conflict("The project changed in the meantime. Reload and try again.");
   const data =
     b.decision === "approve" ? { status: "APPROVED" as const } :
     b.decision === "reject" ? { status: "REJECTED" as const } :
@@ -38,8 +41,8 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const { status: _status, ...rest } = data as { status?: string; featured?: boolean };
   void _status;
   const updated = toStatus
-    ? await transitionProject(id, p.status, toStatus, { data: { ...rest, ...meta }, note: b.note ?? null, checklist: b.checklist, reviewerId: user.id })
-    : await db.project.update({ where: { id }, data: { ...rest, ...meta } });
+    ? await transitionProject(id, p.status, toStatus, { data: { ...rest, ...meta }, seen: b.decision === "approve" ? b.seen : undefined, note: b.note ?? null, checklist: b.checklist, reviewerId: user.id })
+    : await transitionProject(id, p.status, p.status, { data: { ...rest, ...meta } });
   const key = { approve: "projectApproved", reject: "projectRejected", suspend: "projectSuspended" }[b.decision as "approve"];
   if (key) await notify(p.ownerId, "PROJECT_UPDATE", { title: `notifications.${key}.title`, body: `notifications.${key}.body`, data: { name: p.name, reason: b.note ?? "" }, href: `/app/launchpad/${p.slug}` });
   // Tell opted-in users about a newly approved project, once (approval only happens from PENDING_REVIEW).

@@ -1695,7 +1695,7 @@
     "supplyNote": "The full supply is minted once to your connected wallet. If you keep the mint authority you can mint more later; if you revoke it, the supply is fixed forever.",
     "uploadImage": "Upload image",
     "imageUrl": "…or image URL",
-    "imageHint": "PNG, JPEG, WebP or GIF, up to 2 MB. Square images work best.",
+    "imageHint": "PNG, JPEG, WebP or GIF, up to 2 MB. Square images work best. Best to upload it: a picture on another site is shown on OZRAN only if it lies with a known service such as Arweave or IPFS.",
     "imagePreview": "Token image preview",
     "website": "Website",
     "twitter": "X (Twitter)",

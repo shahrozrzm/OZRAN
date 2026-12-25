@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
 import { Errors } from "./api";
 import { hasStaffAccess } from "./second-factor";
@@ -34,19 +35,32 @@ type ProjectStatus = "DRAFT" | "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "SUS
  * Moves a project from one status to another and records it in the public review history, atomically: the update only
  * applies while the project is still in `from`. Two clicks, two moderators, or an owner edit racing a decision cannot
  * both apply (the loser gets 409), so a transition is never recorded twice or approved on a stale status.
+ * `seen`: only while the project is also unchanged since that moment. `within`: as part of a transaction already open.
  */
 export async function transitionProject(
   id: string,
   from: ProjectStatus,
   to: ProjectStatus,
-  opts: { data?: Record<string, unknown>; note?: string | null; checklist?: Record<string, boolean>; reviewerId?: string | null } = {},
+  opts: { data?: Record<string, unknown>; note?: string | null; checklist?: Record<string, boolean>; reviewerId?: string | null; seen?: Date } = {},
+  within?: Prisma.TransactionClient,
 ) {
-  return db.$transaction(async (tx) => {
-    const res = await tx.project.updateMany({ where: { id, status: from }, data: { ...opts.data, status: to } });
+  const work = async (tx: Prisma.TransactionClient) => {
+    const res = await tx.project.updateMany({ where: { id, status: from, ...(opts.seen ? { updatedAt: opts.seen } : {}) }, data: { ...opts.data, status: to } });
     if (res.count === 0) throw Errors.conflict("The project changed in the meantime. Reload and try again.");
     if (from !== to) await tx.projectReview.create({ data: { projectId: id, fromStatus: from, toStatus: to, note: opts.note ?? null, checklist: opts.checklist ?? undefined, reviewerId: opts.reviewerId ?? null } });
     return tx.project.findUniqueOrThrow({ where: { id } });
-  });
+  };
+  return within ? work(within) : db.$transaction(work);
+}
+
+/**
+ * Holds the project's row until the transaction ends and returns its status now. For writes to rows that belong to the
+ * project (its sale plan), so that they cannot slip in beside a moderator's decision or happen twice.
+ */
+export async function lockProject(tx: Prisma.TransactionClient, id: string): Promise<ProjectStatus> {
+  const [row] = await tx.$queryRaw<{ status: ProjectStatus }[]>`SELECT "status"::text AS "status" FROM "Project" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+  if (!row) throw Errors.notFound("Project");
+  return row.status;
 }
 
 /** An owner edit to an approved listing sends it back to review (recorded in the history like any other change). */

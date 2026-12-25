@@ -11,6 +11,7 @@ import { Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Progress, Skeleton } from "@/components/ui/misc";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
+import { tokenPicture } from "@/lib/picture-hosts";
 import { cn, formatNumber, shortAddress } from "@/lib/utils";
 import { RANK_TABS, type RankItem, type RankTab } from "@/lib/launchpad/ranking";
 import { PhaseBadge, type CurveView } from "./shared";
@@ -123,9 +124,9 @@ function CurveCard({ c, rank, locale }: { c: RankItem; rank: number; locale: str
         <CardContent className="grid gap-3 p-4">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 w-6 text-xs tabular text-fg-subtle">#{rank}</span>
-            {c.imageUrl
-              // eslint-disable-next-line @next/next/no-img-element -- token images come from arbitrary hosts
-              ? <img src={c.imageUrl} alt="" className="size-10 rounded-full object-cover" />
+            {tokenPicture(c.imageUrl)
+              // eslint-disable-next-line @next/next/no-img-element -- several outside hosts
+              ? <img src={tokenPicture(c.imageUrl)!} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-10 rounded-full object-cover" />
               : <span className="grid size-10 place-items-center rounded-full bg-surface-3 text-sm font-semibold">{(c.symbol ?? "?").slice(0, 2)}</span>}
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{c.name ?? shortAddress(c.mint)}</p>
