@@ -214,7 +214,7 @@ Not legal advice. A lawyer has to say whether the service may be offered at all 
 | Market data | CoinGecko: its support pages say commercial use needs a paid plan (S), and no page shows the credit with a link. Jupiter: the site uses the older address without a key, which Jupiter is replacing (S); it still answered on 2026-12-25. DEX Screener: commercial use allowed, but not for a competing product (S) |
 | Solana access (RPC) | Free key. The provider recommends a paid plan for production (S) |
 | E-mail to customers | **Not set** |
-| Uptime alerts | The outside monitor reaches the owner on Telegram; the site's own alert is not confirmed (TG-1) |
+| Uptime alerts | The outside monitor reaches the owner on Telegram; the site's own alert is confirmed too (TG-1, 2026-12-25) |
 | Support hours, answer time, who answers | **Not defined** |
 | Bookkeeping | Ledger and CSV in SOL exist; value in a currency and invoices do not |
 | Test copy for rehearsals | Prepared, not created ([STAGING.md](STAGING.md)) |
