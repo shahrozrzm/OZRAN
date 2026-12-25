@@ -44,3 +44,11 @@ describe("the backup's restore test", () => {
     expect(text).not.toMatch(/docker run[^\n]*"postgres:/); // no download hidden in a run without a retry
   });
 });
+
+describe("the Safari-engine tests", () => {
+  it("run against a server that comes back when its bundler stops by itself (TEST-2)", () => {
+    const wf = readFileSync(".github/workflows/browser-matrix.yml", "utf8");
+    expect(wf).toMatch(/- browser: webkit\n\s+server: node scripts\/e2e-dev-server\.mjs\n/);
+    expect(readFileSync("scripts/e2e-dev-server.mjs", "utf8")).toMatch(/\.on\("exit"[\s\S]+setTimeout\(start,/);
+  });
+});

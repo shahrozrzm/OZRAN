@@ -23,9 +23,10 @@ jobs:
           - browser: firefox
             server: npm run build && npm run start
           # The dev server, because production sets the session cookie Secure (correct on https), and WebKit, unlike
-          # Chromium and Firefox, does not keep Secure cookies on http://localhost.
+          # Chromium and Firefox, does not keep Secure cookies on http://localhost. The script starts it again if it
+          # stops by itself (TEST-2).
           - browser: webkit
-            server: npm run dev
+            server: node scripts/e2e-dev-server.mjs
     env:
       CI: "true"
       DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
