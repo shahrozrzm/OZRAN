@@ -177,7 +177,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
           EXPECT_TABLES: ${{ inputs.expect_tables }}
-          SITE: https://ozran.nova-eb45ca.workers.dev
+          SITE: https://ozran.ir
         run: |
           tables=$(psql "$TARGET_URL" -X -Atq -c "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")
           echo "tables in the new database: $tables"

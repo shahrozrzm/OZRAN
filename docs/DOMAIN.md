@@ -1,0 +1,32 @@
+# The site's address: ozran.ir
+
+State on 2026-12-25: bought by the owner; code prepared on `claude/domain-ozran-ir` (kept apart, so that an urgent fix can be released without it); **not deployed**, and the domain is not attached yet.
+
+## Order (each step only after the one before)
+
+1. **Owner, Cloudflare:** Add a domain, `ozran.ir`, Free plan. Cloudflare gives two nameservers.
+2. **Owner, IRNIC (nic.ir) or the seller's panel:** put these two in place of the present nameservers. Guides name between 4 and 72 hours; IRNIC publishes changes a few times a day.
+3. **Check:** the domain is "Active" in Cloudflare, and SSL/TLS, Edge Certificates shows an **active** certificate for `ozran.ir`. No certificate after 24 hours: stop here (see Risks).
+4. **Owner, Cloudflare:** Workers & Pages, `ozran`, Settings, Domains & Routes, Add, Custom Domain, `ozran.ir`. An existing CNAME on that name blocks this. No deploy is needed: the present release opens there too, except that its sign-in message still names the former address.
+5. **Check** that `https://ozran.ir` opens from several countries and from Iran without a VPN.
+6. **Owner approves the deploy**, then the release with the new address goes live. It restarts the seven-day count.
+7. After it: links in the X and Telegram profiles; the app icon on phones (the old one keeps working, on the old address).
+
+A custom domain added in the dashboard is not in `wrangler.jsonc` on purpose: the deploy token then needs no rights on the domain. `wrangler deploy` only changes custom domains that the file lists (read in the installed version's code; not yet seen in a deploy).
+
+## The former address stays on
+
+`ozran.nova-eb45ca.workers.dev` keeps opening the same site and the same accounts (`workers_dev: true`). Metadata links of tokens made there are on chain, and apps installed from it open it. The sign-in message names the address the visitor is on (`src/lib/site-address.ts`), only ever one of these two. Sessions are per address: on the new one, everybody signs in once.
+
+`www.ozran.ir` does not open the site: it needs a redirect rule in Cloudflare. Not prepared.
+
+## Risks of the .ir ending
+
+| Risk | What is known | What limits it |
+|---|---|---|
+| Cloudflare may give no certificate | Reports in Cloudflare's community of `.ir` names refused by a certificate company, mostly 2018 to 2023. Cloudflare's present documentation names no such limit. **Not known for 2026** | Step 3 answers it before anything changes |
+| The registry can suspend a name, worldwide | Reported in Iranian press; rules on content exist. The registry's own text could not be read from here | The former address stays on |
+| Crypto rules in Iran | Secondary sources disagree; no primary source was read. **Not legal advice; the owner should ask a lawyer before Mainnet** | Devnet only, Mainnet off |
+| Wallets and services may treat `.ir` names differently | Not tested | Check Phantom on the new address in step 5 |
+
+Metadata links of new tokens will carry `ozran.ir`. If the name is lost, these links stop. For Mainnet tokens, a permanent address for metadata is to be decided first.

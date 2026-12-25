@@ -3,6 +3,7 @@
  * flood from one IP for a victim's address leaves the victim's own IP free to sign in.
  */
 import { existsSync, readFileSync } from "node:fs";
+import { NextRequest } from "next/server";
 import { Keypair } from "@solana/web3.js";
 import { afterAll, describe, expect, it } from "vitest";
 
@@ -33,5 +34,19 @@ describe.skipIf(!url)("wallet challenge rate limit", async () => {
     expect(attacker.slice(0, 10).every((s) => s === 200)).toBe(true);
     expect(attacker[10]).toBe(429);
     expect(await call("198.51.100.9")).toBe(200);
+  });
+
+  it("the message names the site's former address only for a visitor who is on it", async () => {
+    const domainFor = async (origin: string, ip: string) => {
+      const r = await POST(new NextRequest(`${origin}/api/auth/wallet/challenge`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-real-ip": ip, origin },
+        body: JSON.stringify({ address }),
+      }) as never, { params: Promise.resolve({}) } as never);
+      return ((await r.json()) as { data: { message: string } }).data.message.split(" ")[0];
+    };
+    const { serverEnv } = await import("@/lib/env");
+    expect(await domainFor("https://ozran.nova-eb45ca.workers.dev", "198.51.100.21")).toBe("ozran.nova-eb45ca.workers.dev");
+    expect(await domainFor("https://evil.example", "198.51.100.22")).toBe(new URL(serverEnv().appUrl).host);
   });
 });

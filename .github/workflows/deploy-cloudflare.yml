@@ -68,8 +68,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
           CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://ozran:ozran@localhost:5432/ozran
-          APP_URL: https://ozran.nova-eb45ca.workers.dev
-          NEXT_PUBLIC_APP_URL: https://ozran.nova-eb45ca.workers.dev
+          APP_URL: https://ozran.ir
+          NEXT_PUBLIC_APP_URL: https://ozran.ir
           NEXT_PUBLIC_DEFAULT_NETWORK: devnet
           # Public commit id of this build (the repository is public), reported by /api/health.
           NEXT_PUBLIC_BUILD_SHA: ${{ github.sha }}
@@ -176,7 +176,7 @@ jobs:
       - name: Post-deploy smoke test (live)
         if: env.HAS_TOKEN == 'true'
         env:
-          SITE: https://ozran.nova-eb45ca.workers.dev
+          SITE: https://ozran.ir
           SHA: ${{ github.sha }}
         run: |
           for i in 1 2 3 4 5 6 7 8 9 10 11 12; do

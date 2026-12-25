@@ -5,6 +5,7 @@ import { ok, parseJson, route, clientIp, Errors } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { buildSiwsMessage, isValidSolanaAddress, SIWS_STATEMENT } from "@/lib/auth/siws";
 import { serverEnv } from "@/lib/env";
+import { signInHost } from "@/lib/site-address";
 
 const Body = z.object({
   address: z.string().refine(isValidSolanaAddress, "Invalid Solana address"),
@@ -20,7 +21,7 @@ export const POST = route(async (req) => {
   const { address, purpose } = await parseJson(req, Body);
   await enforceRateLimit(`challenge-addr:${clientIp(req)}:${address}`, 10, 60_000);
 
-  const domain = new URL(serverEnv().appUrl).host;
+  const domain = signInHost(new URL(req.url).host, serverEnv().appUrl);
   const nonce = randomBytes(16).toString("hex");
   const issuedAt = new Date();
   const expiresAt = new Date(issuedAt.getTime() + CHALLENGE_TTL_MS);

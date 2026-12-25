@@ -2,7 +2,7 @@
 // Exits 1 (GitHub then emails the repository owner about the failed run) when the site or a critical dependency is down,
 // or when the live fee treasury differs from PLATFORM_FEE_TREASURY. Tells the owner on Telegram when the two TELEGRAM_*
 // secrets are set. Prints no secrets.
-const BASE = (process.env.SITE_URL || "https://ozran.nova-eb45ca.workers.dev").replace(/\/$/, "");
+const BASE = (process.env.SITE_URL || "https://ozran.ir").replace(/\/$/, "");
 const TREASURY = process.env.PLATFORM_FEE_TREASURY || "";
 const MAINNET_RPC = "https://api.mainnet-beta.solana.com";
 const RENT_EXEMPT_MIN = 890_880;

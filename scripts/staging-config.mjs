@@ -13,6 +13,9 @@ import { pathToFileURL } from "node:url";
 
 export const STAGING_WORKER = "ozran-staging";
 
+/** Both addresses of the live site (docs/DOMAIN.md). */
+const PRODUCTION_ADDRESSES = new Set(["https://ozran.ir", "https://ozran.nova-eb45ca.workers.dev"]);
+
 /** @param {string} text wrangler.jsonc  @param {{ url?: string, hyperdriveId?: string }} opts */
 export function stagingConfig(text, { url, hyperdriveId }) {
   const config = JSON.parse(text.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n"));
@@ -22,7 +25,7 @@ export function stagingConfig(text, { url, hyperdriveId }) {
   let origin;
   try { origin = new URL(url ?? ""); } catch { throw new Error("STAGING_URL must be a full https:// address."); }
   if (origin.protocol !== "https:" || origin.origin !== url) throw new Error("STAGING_URL must be an https:// address without a path or a slash at the end.");
-  if (origin.origin === new URL(config.vars.APP_URL).origin) throw new Error("STAGING_URL is the production address.");
+  if (PRODUCTION_ADDRESSES.has(origin.origin) || origin.origin === new URL(config.vars.APP_URL).origin) throw new Error("STAGING_URL is the production address.");
   return {
     ...config,
     name: STAGING_WORKER,

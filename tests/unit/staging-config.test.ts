@@ -16,13 +16,14 @@ describe("staging configuration", () => {
     expect(c.vars).toMatchObject({ APP_URL: ok.url, NEXT_PUBLIC_APP_URL: ok.url, NEXT_PUBLIC_ENABLE_MAINNET: "false", NEXT_PUBLIC_DEFAULT_NETWORK: "devnet" });
     expect(JSON.stringify(c)).not.toContain(liveId);
     expect(JSON.stringify(c)).not.toContain("ozran.nova-eb45ca");
+    expect(JSON.stringify(c)).not.toContain("ozran.ir");
   });
   it("keeps Mainnet off even when production has it on", () => {
     expect(stagingConfig(live.replace('"NEXT_PUBLIC_ENABLE_MAINNET": "false"', '"NEXT_PUBLIC_ENABLE_MAINNET": "true"'), ok).vars.NEXT_PUBLIC_ENABLE_MAINNET).toBe("false");
   });
   it("refuses the production database and address, and missing or malformed values", () => {
     expect(() => stagingConfig(live, { ...ok, hyperdriveId: liveId })).toThrow(/production database/);
-    expect(() => stagingConfig(live, { ...ok, url: "https://ozran.nova-eb45ca.workers.dev" })).toThrow(/production address/);
+    for (const url of ["https://ozran.ir", "https://ozran.nova-eb45ca.workers.dev"]) expect(() => stagingConfig(live, { ...ok, url })).toThrow(/production address/);
     for (const url of [undefined, "", "ozran-staging", "http://x.dev", "https://x.dev/", "https://x.dev/a"]) expect(() => stagingConfig(live, { ...ok, url }), String(url)).toThrow(/STAGING_URL/);
     for (const hyperdriveId of [undefined, "", "abc"]) expect(() => stagingConfig(live, { ...ok, hyperdriveId })).toThrow(/STAGING_HYPERDRIVE_ID/);
   });

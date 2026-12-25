@@ -74,6 +74,7 @@ The reports in the last group describe the project on their date. Where they dif
 
 - [Deployment](DEPLOYMENT.md)
 - [Staging](STAGING.md)
+- [The address ozran.ir](DOMAIN.md)
 - [راهنمای انتشار OZRAN روی Cloudflare](CLOUDFLARE.fa.md)
 - [Operations: infrastructure, backups, monitoring, incident response](OPERATIONS.md)
 - [Launchpad operations and recovery](OPERATIONS_AND_RECOVERY.md)
