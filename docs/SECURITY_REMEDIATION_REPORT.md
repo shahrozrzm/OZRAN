@@ -1,6 +1,6 @@
 # Security remediation report
 
-2026-12-24. Live build `d277ac31cdc4`; checked code: `claude/final-stabilization`. This is an **internal** review by the
+2026-12-24, updated 2026-12-25. The checked code is live since 2026-12-25 00:29 UTC (build `0c4dd2bd1573`). The live answers below were read on `d277ac3`. This is an **internal** review by the
 development assistant. It is not an independent audit; one is still required before Mainnet (H-4).
 
 ## Result
@@ -36,8 +36,8 @@ critical for the Devnet site. Eight points stay open; most need the owner's acco
 |---|---|---|---|---|---|
 | GH-1 | P2 | Live branch can be force-pushed or deleted, and every push deploys | Open | Branch rule for `claude/ozran-build` | Owner, 2 minutes |
 | M-6 | P2 | No limits before a request reaches the app; a flood would use up the free allowance | Open | One rate rule for `/api/*` in Cloudflare. It may need the own domain first; not checked | Owner |
-| BUG-036 | P2 | Signed-in requests fail in groups (availability, not a leak) | Fixed on the branch | Deploy | Owner's approval |
-| BUG-037 | P2 | One refused download could lose a nightly backup | Fixed on the branch, proven with a real run | Merge with the next deploy | Owner's approval |
+| BUG-036 | P2 | Signed-in requests fail in groups (availability, not a leak) | Deployed 2026-12-25 | Watch the logs | - |
+| BUG-037 | P2 | One refused download could lose a nightly backup | On the live branch since 2026-12-25, proven with a real run | Watch the next scheduled backup | - |
 | M-5 | P3 | `script-src 'unsafe-inline'` | Open; reports are collected | Enforce Trusted Types ([CSP_PLAN.md](CSP_PLAN.md)) | Later release |
 | GH-2 | P3 | GitHub's dependency alerts are off; the weekly scan covers it in part | Open | Switch on | Owner |
 | CI-1 | P4 | 8 workflows do not name their GitHub rights, and actions are pinned by version name. The deploy log shows the default is read-only, so nothing is exposed today | Open | Name the rights; pin the two third-party Rust actions by commit | Later release |

@@ -1,11 +1,11 @@
 # Release readiness matrix
 
-2026-12-24, 23:00 UTC. Live build `d277ac31cdc4`. Three separate decisions: a GO for one says nothing about the others, and a
+2026-12-25, 00:35 UTC. Live build `0c4dd2bd1573`. Three separate decisions: a GO for one says nothing about the others, and a
 ready website does not mean a ready token.
 
 | Gate | Decision today | Earliest change |
 |---|---|---|
-| **A. Invited Devnet testing** | **NO-GO** | 2026-12-31 17:32 UTC, if every condition below is met |
+| **A. Invited Devnet testing** | **NO-GO** | 2027-01-01 00:29 UTC, if every condition below is met |
 | **B. Public website release** | **NO-GO** | No date: needs decisions about hosting, database and market data |
 | **C. Mainnet token launch** | **NO-GO** | No date: needs an external audit first |
 
@@ -14,11 +14,11 @@ ready website does not mean a ready token.
 | Condition for GO | State | Evidence |
 |---|---|---|
 | No open P0 | Met | [OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md) |
-| 7 days without a deploy or a P0/P1 fault | **Open** (started 12-24 17:32 UTC) | [PRODUCTION_MONITORING_REPORT.md](PRODUCTION_MONITORING_REPORT.md) |
-| Restored backup every day | Day 1 met | Same page |
+| 7 days without a deploy or a P0/P1 fault | **Open** (started 2026-12-25 00:29 UTC) | [PRODUCTION_MONITORING_REPORT.md](PRODUCTION_MONITORING_REPORT.md) |
+| Restored backup every day | **Open**; the last one passed on 2026-12-24 | Same page |
 | Database hours known and enough for a month | **Open**, owner | BUG-022 |
 | Phantom: one buy approved on a real iPhone on Devnet | **Open**, owner | [MANUAL_VERIFICATION.md](MANUAL_VERIFICATION.md), steps 1 to 6 |
-| BUG-036 live, or testers told to reload if a list shows an error | **Open** | Decision of the owner |
+| BUG-036: no such errors for signed-in visitors in the live logs | **Open**; the correction is live since 2026-12-25 | Daily log |
 | Testers told: Devnet only, market data can be missing for a moment | **Open**, the owner sends it | - |
 | Administrator with second factor; alerts arrive from the monitor | Met | 2026-12-24 |
 

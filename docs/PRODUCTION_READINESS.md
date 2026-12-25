@@ -1,12 +1,12 @@
 # Release gate
 
-Updated 2026-12-24. Live build `d277ac31cdc4`. Evidence: [FINAL_RELEASE_VERIFICATION.md](FINAL_RELEASE_VERIFICATION.md).
+Updated 2026-12-25. Live build `0c4dd2bd1573`. Evidence: [FINAL_RELEASE_VERIFICATION.md](FINAL_RELEASE_VERIFICATION.md).
 **The current matrix is [RELEASE_READINESS_MATRIX.md](RELEASE_READINESS_MATRIX.md).** Three separate decisions: a GO for one says nothing about the others. The engineering audit of 2026-12-17, which had this
 file name, stays on the branch `claude/stability-validation`.
 
 | Stage | Recommendation today |
 |---|---|
-| A. Invited Devnet testing | **NO-GO until the conditions below are met.** Can become GO on 2026-12-31 at 17:32 UTC |
+| A. Invited Devnet testing | **NO-GO until the conditions below are met.** Can become GO on 2027-01-01 at 00:29 UTC |
 | B. Public website launch | **NO-GO** |
 | C. Mainnet launch | **NO-GO.** MAINNET DISABLED |
 
@@ -18,7 +18,7 @@ file name, stays on the branch `claude/stability-validation`.
 | Sign-in with a real phone wallet | Met for iPhone with Phantom |
 | Scheduled backup with restore test on the new database | Met, 2026-12-24 |
 | Database size limited to 0.25 CU | Met |
-| 7 days without a deploy or a fault | **Open**, until 2026-12-31 17:32 UTC |
+| 7 days without a deploy or a fault | **Open**, until 2027-01-01 00:29 UTC |
 | Compute hours read after 24 hours, low enough for the whole month | **Open**, owner |
 | Administrator can open Admin; authenticator app on | Met, 2026-12-24 |
 | The corrected monitor is in use (BUG-028) | Met, 2026-12-24 |

@@ -26,9 +26,9 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-033 | P3 | API | Unreadable characters in an address, or two equal first requests at once, answer "server error" (500) | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-034 | P4 | API | Many requests at the same moment can pass a "how many" limit by a few (29 followed wallets instead of 25) | OPEN; no harm to data or funds |
 | BUG-035 | P4 | Languages | "Default" and "Wallet" were English in every language on the settings and profile pages | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
-| BUG-036 | P2 | API on Cloudflare | Several requests of a signed-in page at the same moment answer 500 | **Confirmed on the live site.** FIXED on `claude/final-stabilization` (`f2d7705`), **not deployed** |
-| BUG-037 | P2 | Backups | One refused image download could lose the nightly backup | FIXED on `claude/final-stabilization` (`4983d80`), real run passed; not on the live branch |
-| BUG-038 | P3 | Phones | Home, OZRN and community pages wider than a 320 px screen | FIXED on `claude/final-stabilization` (`d5ddb16`), not deployed |
+| BUG-036 | P2 | API on Cloudflare | Several requests of a signed-in page at the same moment answer 500 | FIXED and DEPLOYED (`0c4dd2b`, 2026-12-25 00:29 UTC); effect on the live site not yet measured |
+| BUG-037 | P2 | Backups | One refused image download could lose the nightly backup | FIXED, on the live branch since 2026-12-25; real run passed |
+| BUG-038 | P3 | Phones | Home, OZRN and community pages wider than a 320 px screen | FIXED and DEPLOYED (`0c4dd2b`, 2026-12-25 00:29 UTC), seen on the live site |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -225,7 +225,7 @@ things; simultaneous requests. No page of the live site failed, and no access to
 - **After:** 0 of 150 warm, 0 of 180 on fresh starts; 240 of 240 with 4 users at once, none got another user's data.
 - **Tests:** `tests/integration/request-loader.db.test.ts`; 2 of its 4 tests fail on the old code. One test fails if a new Prisma
   version moves the private field this depends on.
-- **Not yet known:** the effect on the live site, until it is deployed.
+- **Not yet known:** the effect on the live site. Deployed `0c4dd2b`, 2026-12-25 00:29 UTC; signed-in visits in the logs will show it.
 
 ## BUG-037 — a refused image download could lose a backup
 - **Found:** 2026-12-24. The registry refused GitHub's machines with "Data limit exceeded" in browser tests. The backup downloads

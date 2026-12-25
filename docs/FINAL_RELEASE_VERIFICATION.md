@@ -1,6 +1,6 @@
 # Final stability and release verification
 
-**Newer: [FINAL_STABILIZATION_REPORT.md](FINAL_STABILIZATION_REPORT.md).** This page shows the state on the evening of 2026-12-24, before that work.
+**Newer: [FINAL_STABILIZATION_REPORT.md](FINAL_STABILIZATION_REPORT.md).** This page shows the state on the evening of 2026-12-24. Since 2026-12-25 00:29 UTC a newer release, `0c4dd2b`, is live and the seven days run to 2027-01-01 00:29 UTC.
 
 Measured on 2026-12-24, 09:11 to 09:36 UTC. Nothing was deployed and no production setting, key or data was changed.
 **Later the same day, 09:43 UTC:** the owner approved the corrected monitor (BUG-028); it is on the live branch as `97fe699`.

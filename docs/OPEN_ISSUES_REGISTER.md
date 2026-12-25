@@ -1,7 +1,6 @@
 # Issue register
 
-As of 2026-12-24, 23:00 UTC. Live build: `d277ac31cdc4` (commit `d277ac3`, since 17:32 UTC). Stabilization branch:
-`claude/final-stabilization`, **not deployed**. This register checks every earlier claim again; it replaces the status columns
+As of 2026-12-25, 00:35 UTC. Live build: `0c4dd2bd1573` (commit `0c4dd2b`, since 00:29 UTC), deployed with the owner's approval. This register checks every earlier claim again; it replaces the status columns
 of [BUG_TRACKER.md](BUG_TRACKER.md) and of `BUG_REGISTER.md` (branch `claude/stability-validation`), which keep the long history.
 
 **Words used**
@@ -16,14 +15,14 @@ of [BUG_TRACKER.md](BUG_TRACKER.md) and of `BUG_REGISTER.md` (branch `claude/sta
 
 Severity: P0 site or data down, P1 a main function fails for real users, P2 a function fails at times, P3 annoying, P4 small.
 
-## 1. Open or not yet live
+## 1. Open, or live and still watched
 
 | ID | Severity | Status | Evidence | Root cause | Recommended fix | Verification method |
 |---|---|---|---|---|---|---|
 | BUG-002 Cloudflare error 1102 | P1 | LIMITED | Last 24 h: 0 of 1,336 browser requests, 0 of 550 tool requests and 0 of 2,304 background jobs stopped (run 51673949589). CPU per browser request: half under 18 ms, 10 % above 262 ms | The Free plan allows 10 ms CPU per request; Cloudflare tolerates more only at low traffic. A cold start costs far more | The code part is done. Real public traffic needs the paid Workers plan (declined by the owner) or other hosting | Daily guard-rail check; a load test on a staging copy, never on production |
-| BUG-036 several requests of one signed-in page answer 500 | P2 | **FIXED, NOT DEPLOYED** (`f2d7705`) | Live logs, 24 h: `/api/me/summary` 2 of 10 and `/api/notifications` 1 of 36, once on the owner's iPhone. Local Worker before: 101 of 150 failed; after: 0 of 150, and 0 of 180 on fresh starts; 240 of 240 with 4 users at once, none got another user's data | Prisma joins equal reads of different requests in one queue; Workers forbids one request to wait for another's connection | Deploy the branch | `tests/integration/request-loader.db.test.ts` (2 of its 4 tests fail on the old code); after a deploy, count 500 answers of these routes for 24 h |
-| BUG-037 a refused image download can lose the nightly backup | P2 | **FIXED, NOT ON THE LIVE BRANCH** (`4983d80`) | "Data limit exceeded" stopped browser tests on 2026-12-24 (last: run 51678486528). Not seen in a backup yet. New script: real run 51679947747, 68 tables, 778 rows, restore and decryption checked | Registries limit GitHub's shared machines; the backup asked one registry once | Merge; scheduled backups use the live branch's file | `tests/unit/workflow-guards.test.ts`; first scheduled backup after the merge |
-| BUG-038 pages wider than a 320 px phone | P3 | **FIXED, NOT DEPLOYED** (`d5ddb16`) | 20 of 35 language/page pairs were 4 to 39 px too wide (home, OZRN, community); after: 0 | Grid columns without a limit grow with their longest text | Deploy the branch | `tests/e2e/redesign.spec.ts` "public pages fit a 320 px phone" (fails on the old build) |
+| BUG-036 several requests of one signed-in page answer 500 | P2 | **DEPLOYED** (`0c4dd2b`, 2026-12-25 00:29 UTC), effect on the live site **not yet measured** | Live logs, 24 h: `/api/me/summary` 2 of 10 and `/api/notifications` 1 of 36, once on the owner's iPhone. Local Worker before: 101 of 150 failed; after: 0 of 150, and 0 of 180 on fresh starts; 240 of 240 with 4 users at once, none got another user's data | Prisma joins equal reads of different requests in one queue; Workers forbids one request to wait for another's connection | None; watch | `tests/integration/request-loader.db.test.ts` (2 of its 4 tests fail on the old code); count the 500 answers of these routes in the live logs for the first days with signed-in visitors |
+| BUG-037 a refused image download can lose the nightly backup | P2 | **ON THE LIVE BRANCH** since 2026-12-25; first scheduled backup with it still to come | "Data limit exceeded" stopped browser tests on 2026-12-24 (last: run 51678486528). Not seen in a backup yet. New script: real run 51679947747, 68 tables, 778 rows, restore and decryption checked | Registries limit GitHub's shared machines; the backup asked one registry once | None; watch | `tests/unit/workflow-guards.test.ts`; first scheduled backup, 2026-12-25 |
+| BUG-038 pages wider than a 320 px phone | P3 | **DEPLOYED** (`0c4dd2b`, 2026-12-25 00:29 UTC) | 20 of 35 language/page pairs were 4 to 39 px too wide (home, OZRN, community); after: 0. Live after the deploy: 6 pages at 320 px, 0 too wide | Grid columns without a limit grow with their longest text | None | `tests/e2e/redesign.spec.ts` "public pages fit a 320 px phone" (fails on the old build) |
 | BUG-019 market data refused by the provider | P2 | LIMITED | Last 24 h: 18 of 169 market requests answered 502 (10.7 %); browsers 15 of 162. Five came right after the deploy, during our own check | No `JUPITER_API_KEY` is set, so the site uses Jupiter's keyless service, which refuses short bursts; all visitors share the Worker's addresses | Owner: a Jupiter API key as the GitHub secret `JUPITER_API_KEY` (the code supports it). Its price and limits were **not checked**: the provider's pages cannot be opened from here | `production-analytics.yml` mode `market`, a week before and after |
 | BUG-022 database allowance | P1 | OWNER | The outage of 12-22/23 is over; sleep mode and the 0.25 CU limit are active. Compute hours used are **not known** | Neon Free gives limited compute hours; the old project used them up | Owner reads Neon → `ozran-2` → Usage → Compute; decide before it reaches 80 % | The number on two days, then projected over a month |
 | BUG-020 late checks | P3 | LIMITED | 3 to 4 uptime checks a day instead of 96; backups run hours late | GitHub delays and drops scheduled runs | An outside uptime service (free ones exist) as a second watcher | Count of checks per day |
@@ -80,6 +79,6 @@ Every row is in the live build. "Test" is the regression test; "live" is what wa
 BUG-012: the number appears in no commit, document or test of this repository. It was never used.
 
 BUG-006 and BUG-035 have no regression test. The tests for 022, 023, 027 and 028 exist but do not name the bug; the tables link them.
-Test-only faults corrected on the branch: the page-weight test looked too early (`6257d2e`), the trust-signal test failed when
+Test-only faults corrected: the page-weight test looked too early (`6257d2e`), the trust-signal test failed when
 the chain was unreachable (`c883fb7`), and the bell test did not expect news published by other tests in the same second
 (`09e35e6`; the extra notification was found in the test database 0.8 s after the test's own).

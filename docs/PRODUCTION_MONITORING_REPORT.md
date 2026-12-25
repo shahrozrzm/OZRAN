@@ -6,10 +6,10 @@ The seven-day observation. One row per day, only from logs and runs that anyone 
 
 | Point | Value |
 |---|---|
-| Release observed | `d277ac3` (build `d277ac31cdc4`), approved and deployed by the owner's order on 2026-12-24 |
-| Start | 2026-12-24 17:32 UTC (21:02 in Iran) |
-| Earliest end | 2026-12-31 17:32 UTC (21:02 in Iran) |
-| Why it started again | The deploy of `d277ac3` ended the earlier count, which ran on `f81eb8e` |
+| Release observed | `0c4dd2b` (build `0c4dd2bd1573`), approved by the owner |
+| Start | 2026-12-25 00:29 UTC (03:59 in Iran) |
+| Earliest end | 2027-01-01 00:29 UTC (03:59 in Iran, 11 Dey) |
+| Why it started again | The owner approved the correction of BUG-036, 037 and 038, 7 hours into the count on `d277ac3`. BUG-036 is P2, so this was the owner's exception to the P0/P1 rule |
 | What starts it again | Any deploy, or a P0/P1 fault. The reason is written in the log below |
 | Rule | No deploy in these days without the owner's explicit approval |
 
@@ -17,7 +17,7 @@ The seven-day observation. One row per day, only from logs and runs that anyone 
 
 | Day (UTC) | Site and database | Error 1102 | Server errors | Backup | Uptime checks | Telegram | Wallets | Verdict |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-24 (24 h to 21:56; the release is 4.4 h old) | Up at every check; database 55 ms | 0 of 1,336 browser requests, 0 of 550 tool requests, 0 of 2,304 jobs | Market 18 of 169 (BUG-019); `/api/me/summary` 2 of 10, `/api/notifications` 1 of 36 (BUG-036) | Scheduled 08:50 passed; manual 22:40 passed, 68 tables, 778 rows | 4 scheduled, all passed (02:29, 09:17, 16:38, 21:41) | Uptime monitor: messages confirmed by the owner. The site's own channel: set, not tested | One real iPhone sign-in with Phantom at 05:52, on the release before | No stop condition met. Two known faults seen |
+| 2026-12-24, before the count (24 h to 21:56, earlier releases) | Up at every check; database 55 ms | 0 of 1,336 browser requests, 0 of 550 tool requests, 0 of 2,304 jobs | Market 18 of 169 (BUG-019); `/api/me/summary` 2 of 10, `/api/notifications` 1 of 36 (BUG-036) | Scheduled 08:50 passed; manual 22:40 passed, 68 tables, 778 rows | 4 scheduled, all passed (02:29, 09:17, 16:38, 21:41) | Uptime monitor: messages confirmed by the owner. The site's own channel: set, not tested | One real iPhone sign-in with Phantom at 05:52, on the release before | No stop condition met. Two known faults seen |
 
 Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (errors by address), 51673961791 (live diagnostics),
 51549284651 and 51679947747 (backups).
@@ -28,6 +28,7 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 |---|---|---|
 | 2026-12-24 17:32 | Deploy of `d277ac3` | Count starts |
 | 2026-12-24 22:00 | BUG-036 confirmed on the live site: signed-in requests fail in groups. P2; not caused by this release | None. A correction waits for the owner's decision; deploying it starts the count again |
+| 2026-12-25 00:29 | Deploy of `0c4dd2b` (run 51693079924), owner's approval. No database change. Live check: build, database, all services, 6 pages, 4 closed addresses in order | **Count starts again**, day 1 |
 
 ## How each point is measured
 

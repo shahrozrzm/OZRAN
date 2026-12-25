@@ -1,7 +1,7 @@
 # Final stabilization report
 
-2026-12-24. Live: `d277ac3` (build `d277ac31cdc4`). This work: branch `claude/final-stabilization`, last code commit `09e35e6`.
-**Nothing was deployed.** No feature was added; tokenomics, keys, the production database and settings were not touched; no
+2026-12-24, updated 2026-12-25. **Deployed with the owner's approval on 2026-12-25 at 00:29 UTC:** `0c4dd2b` (build `0c4dd2bd1573`),
+last code commit `09e35e6`. Deploy run 51693079924 passed with its live check. No feature was added; tokenomics, keys, the production database and settings were not touched; no
 blockchain transaction was made.
 
 | Page | Content |
@@ -15,18 +15,18 @@ blockchain transaction was made.
 
 | # | Point | Result today | Still missing |
 |---|---|---|---|
-| 1 | Cloudflare 1102 | 0 stopped of 4,190 runs and requests in 24 h, at low traffic. A second fault of the Worker was found and proven: BUG-036 | Deploy of BUG-036. The Free plan's limit stays |
+| 1 | Cloudflare 1102 | 0 stopped of 4,190 runs and requests in 24 h, at low traffic. A second fault of the Worker was found and proven: BUG-036 | BUG-036 is live; its effect must be read from the logs. The Free plan's limit stays |
 | 2 | Jupiter 502 | 10.7 % of market requests refused; the page says so and keeps old data | A provider key. No code change can lift the provider's limit |
-| 3 | Neon, backups, recovery | Answers in 55 ms; backup and restore proven twice today; the backup no longer depends on one registry (branch) | Compute hours: only the owner sees them. Restoring **into production** was not rehearsed, on purpose |
+| 3 | Neon, backups, recovery | Answers in 55 ms; backup and restore proven twice today; the backup no longer depends on one registry | Compute hours: only the owner sees them. Restoring **into production** was not rehearsed, on purpose |
 | 4 | Phantom on a real iPhone | Sign-in works (one real case) | Approving a transaction: not tested |
 | 5 | Solflare | New simulated tests pass | The real app: not tested |
 | 6 | Uptime and Telegram | Monitor messages arrive | The site's own channel: set, not tested. Only 3 to 4 checks a day |
 | 7 | Service worker, languages | BUG-024 and BUG-029 live; 4,957 texts, 0 problems | Reading by native speakers |
 | 8 | Sign-in, administrators, API | 55 administrator handlers and 103 writing handlers checked: no gap found | Rate rule at the edge |
 | 9 | Branch protection, CI | Deploy gate works; three test faults corrected | The branch rule needs the owner |
-| 10 | Phones and browsers | 108 page and width pairs; one fault found and fixed: BUG-038 | Deploy; real Android |
+| 10 | Phones and browsers | 108 page and width pairs; one fault found and fixed: BUG-038 | Real Android |
 
-## 2. Changes on the branch (not live)
+## 2. Changes (live since 2026-12-25)
 
 | Commit | Change | Risk |
 |---|---|---|
@@ -35,7 +35,7 @@ blockchain transaction was made.
 | `d5ddb16` | BUG-038: two layout classes | Low |
 | `6257d2e`, `c883fb7`, `09e35e6` | Tests only | None for visitors |
 
-No database migration. Way back after a deploy: `d277ac3`.
+No database migration. Way back: `d277ac3`, with the owner's approval.
 
 ## 3. Tests
 
@@ -65,13 +65,12 @@ Not run: tests with a signed-in user on production (by rule), a load test on pro
 
 ## 4. The six questions
 
-1. **Fixed and live:** the issues in section 3 of the register, each with the evidence it has. Fixed but **not live**: BUG-036, 037, 038.
-2. **Still broken for visitors:** groups of signed-in requests that fail at times (BUG-036); market data refused about one time in ten
-   (BUG-019); small layout overflow on very narrow phones (BUG-038); limits passed by a few (BUG-034).
+1. **Fixed and live:** the issues in section 3 of the register, each with the evidence it has, and since 2026-12-25 BUG-036, 037 and 038. BUG-036 is proven on the local Worker, not yet in live traffic.
+2. **Still broken for visitors:** market data refused about one time in ten (BUG-019); limits passed by a few (BUG-034).
 3. **Needs a person:** a transaction in Phantom on an iPhone, Solflare, Android, the site's Telegram test button, the database hours.
 4. **Prevents a public release:** hosting limit, market data limit, unknown database hours, no load test, no edge limits, no domain
    and legal review.
 5. **Prevents Mainnet:** no independent audit, one key over the programs, no hardware wallet, treasury choice in the program, no approved
    token numbers, no legal advice.
-6. **Next:** the owner decides whether the branch is deployed now. The seven days are only hours old, so a new start costs little today
-   and a week later on. BUG-036 is P2, not P0 or P1, so this is an exception to the rule of the observation and only the owner can make it.
+6. **Next:** seven quiet days, to 2027-01-01 00:29 UTC, with a daily check; meanwhile the owner's phone test, the database hours and the
+   branch rule. No deploy in these days without the owner's explicit approval.
