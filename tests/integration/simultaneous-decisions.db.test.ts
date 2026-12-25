@@ -102,6 +102,20 @@ describe.skipIf(!url)("decisions in the same instant or on an outdated page", as
     expect((await now(p.id)).status).toBe("APPROVED");
   });
 
+  it("changing something that is deleted in the same instant answers \"not found\", not a server error (BUG-048)", async () => {
+    const follows = await import("@/app/api/copy-trade/follows/[id]/route");
+    const { requireUser } = await import("@/lib/server/session");
+    vi.mocked(requireUser).mockResolvedValue(as(owner.id) as never);
+    const seen = new Set<number>();
+    for (let round = 0; round < 25; round++) {
+      const f = await db.copyFollow.create({ data: { userId: owner.id, network: "devnet", label: "x", address: `deleted-${Date.now()}-${round}` } });
+      const [change] = await Promise.all([follows.PATCH(send(`/api/copy-trade/follows/${f.id}`, "PATCH", { enabled: false }), ctx(f.id)), follows.DELETE(send(`/api/copy-trade/follows/${f.id}`, "DELETE"), ctx(f.id))]);
+      seen.add(change.status);
+    }
+    expect([...seen].filter((s) => s !== 200 && s !== 404)).toEqual([]);
+    vi.mocked(requireUser).mockImplementation(async () => who.staff as never);
+  });
+
   it("two recovery codes used at once are both used up (BUG-045)", async () => {
     const f = await import("@/lib/server/second-factor");
     for (let round = 0; round < 5; round++) {

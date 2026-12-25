@@ -38,6 +38,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-045 | P3 | Admin | Recovery codes used in the same instant | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
 | BUG-046 | P4 | Admin | Two Super Admins could remove each other in the same instant | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
 | BUG-047 | P4 | Pages | The API guide was wider than a small phone | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
+| BUG-048 | P4 | API | Changing something that is deleted in the same instant answered 500 | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`

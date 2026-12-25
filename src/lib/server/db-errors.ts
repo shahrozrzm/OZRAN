@@ -16,5 +16,7 @@ export function databaseRefusal(err: unknown): ApiError | null {
   // PostgreSQL text cannot hold a NUL character (SQLSTATE 22021): "%00" in an address, "\u0000" in a body.
   if (/Code: `22021`/.test(err.message)) return Errors.badRequest("Invalid characters in the request");
   if (isDuplicate(err)) return Errors.conflict("This was already saved. Reload the page and check before you try again.");
+  // The row was deleted between the check and the change: a second click, another tab, an account deletion (BUG-048).
+  if ((err as { code?: unknown }).code === "P2025") return Errors.notFound();
   return null;
 }
