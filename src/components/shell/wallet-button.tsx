@@ -49,6 +49,15 @@ function inWalletBrowser() {
   return /Phantom|Solflare|Backpack|Trust|OKApp|BitKeep|Bitget|CoinbaseWallet/i.test(navigator.userAgent) || !!w.phantom || !!w.solflare || !!w.backpack;
 }
 
+/**
+ * OZRAN opened from an iPhone's home screen. iOS keeps its storage apart from Safari, and Phantom always returns to Safari,
+ * where the one-time key of the request does not exist: the sign-in cannot finish there (BUG-039).
+ */
+function onIosHomeScreen() {
+  if (typeof window === "undefined" || !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) return false;
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches;
+}
+
 export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: { open: boolean; onOpenChange: (v: boolean) => void; signInAfterConnect?: boolean }) {
   const t = useTranslations("wallet");
   const { wallets, select, wallet, connecting, connected, publicKey } = useWallet();
@@ -68,6 +77,7 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
   const mobile = isMobile();
   const insideWallet = mobile && inWalletBrowser();
   const { network } = useNetwork();
+  const homeScreen = mobile && onIosHomeScreen();
   const offerOpenIn = mobile && injected.length === 0 && !insideWallet;
   const [primary, ...others] = missing;
   const rest = insideWallet ? [] : offerOpenIn ? others : missing;
@@ -103,8 +113,8 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
   const pathname = usePathname();
   // Phone browser: Phantom opens to approve and then sends the user back here (see /auth/phantom).
   const phantomConnect = useMemo(
-    () => (open && offerOpenIn && typeof window !== "undefined" ? newConnectRequest(locale) : null),
-    [open, offerOpenIn, locale],
+    () => (open && offerOpenIn && !homeScreen && typeof window !== "undefined" ? newConnectRequest(locale) : null),
+    [open, offerOpenIn, homeScreen, locale],
   );
   const returnTo = () => {
     if (pathname === "/auth") return new URLSearchParams(window.location.search).get("next") ?? "/app";
@@ -136,7 +146,9 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
                   <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest text-fg-subtle"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
                 </>
               )}
-              <p className="text-sm text-fg-muted">{t("mobileHint")}</p>
+              {homeScreen
+                ? <p className="text-sm text-fg-muted" data-testid="home-screen-hint">{t("homeScreenHint")}</p>
+                : <p className="text-sm text-fg-muted">{t("mobileHint")}</p>}
               {openInApp(primary, true, !!phantomConnect)}
             </div>
           )}

@@ -197,6 +197,7 @@
     "notInstalled": "Non installé",
     "openInApp": "Ouvrir dans {wallet}",
     "mobileHint": "Sur mobile, ouvrez OZRAN dans le navigateur intégré de votre portefeuille pour vous connecter.",
+    "homeScreenHint": "Vous avez ouvert OZRAN depuis l’écran d’accueil. Les portefeuilles renvoient vers Safari, et l’iPhone ne partage pas la connexion entre les deux. Ouvrez OZRAN dans votre portefeuille avec le bouton ci-dessous, ou dans Safari, et connectez-vous là.",
     "noWallets": "Aucun portefeuille Solana détecté dans ce navigateur. Phantom, Solflare, Backpack, MetaMask, Trust, Coinbase, OKX et Bitget fonctionnent tous.",
     "signIn": "Se connecter avec le portefeuille",
     "signInDesc": "Signez un message pour prouver que ce portefeuille est à vous. C’est gratuit et ce n’est pas une transaction.",

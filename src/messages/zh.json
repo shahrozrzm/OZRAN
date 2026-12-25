@@ -197,6 +197,7 @@
     "notInstalled": "未安装",
     "openInApp": "在 {wallet} 中打开",
     "mobileHint": "在手机上，请在钱包内置浏览器中打开 OZRAN 进行连接。",
+    "homeScreenHint": "您是从主屏幕打开 OZRAN 的。钱包会返回到 Safari，而 iPhone 不会在两者之间共享登录状态。请用下方按钮在钱包内打开 OZRAN，或在 Safari 中打开，并在那里登录。",
     "noWallets": "此浏览器未检测到 Solana 钱包。Phantom、Solflare、Backpack、MetaMask、Trust、Coinbase、OKX 和 Bitget 均可使用。",
     "signIn": "使用钱包登录",
     "signInDesc": "签署一条消息以证明你拥有此钱包。这是免费的，并不是一笔交易。",

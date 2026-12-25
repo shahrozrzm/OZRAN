@@ -134,6 +134,46 @@ test.describe("phone browser → Phantom app → back to OZRAN", () => {
     expect(session.data.user.wallets.map((w: { address: string }) => w.address)).toContain(address);
   });
 
+  // BUG-039: an iPhone keeps the storage of a home-screen app apart from Safari, and Phantom always returns to Safari.
+  for (const sign of ["navigator.standalone", "display-mode"] as const) {
+    test(`from the home-screen app (${sign}), Phantom's return link is not offered, its own browser is (BUG-039)`, async ({ page }) => {
+      await page.addInitScript((by) => {
+        if (by === "navigator.standalone") return void Object.defineProperty(navigator, "standalone", { value: true });
+        const real = window.matchMedia.bind(window);
+        window.matchMedia = (q) => (/display-mode: standalone/.test(q) ? { ...real("all"), matches: true, media: q, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList : real(q));
+      }, sign);
+      await page.goto("/fa/auth?next=/app/portfolio");
+      await page.getByTestId("auth-connect-wallet").click();
+      const picker = page.getByTestId("wallet-picker");
+      await expect(picker.getByTestId("home-screen-hint")).toContainText("Safari");
+      await expect(picker.getByTestId("phantom-connect")).toHaveCount(0);
+      await expect(picker.getByTestId("open-in-wallet-primary")).toHaveAttribute("href", /^https:\/\/phantom\.app\/ul\/browse\/.+%2Ffa%2Fauth%3Fnext%3D/);
+    });
+  }
+
+  test("an answer that arrives in another browser says so, and starting again there works (BUG-039)", async ({ page, context, browser, baseURL }) => {
+    const { routeFakePhantomDeeplinks } = await import("./helpers");
+    await routeFakePhantomDeeplinks(context);
+    await page.goto("/fa/auth");
+    const userAgent = await page.evaluate(() => navigator.userAgent);
+    await page.getByTestId("auth-connect-wallet").click();
+    const back = page.waitForRequest((r) => r.isNavigationRequest() && /\/auth\/phantom\?/.test(r.url()));
+    await page.getByTestId("phantom-connect").click();
+    const answer = (await back).url();
+    const other = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, userAgent });
+    await routeFakePhantomDeeplinks(other);
+    const safari = await other.newPage();
+    await safari.goto(answer);
+    await expect(safari.getByTestId("phantom-error")).toBeVisible();
+    await expect(safari.getByTestId("phantom-sign")).toHaveCount(0);
+    await safari.locator('[data-testid="phantom-return"] a[href$="/auth"]').click();
+    await safari.getByTestId("auth-connect-wallet").click();
+    await safari.getByTestId("phantom-connect").click();
+    await safari.getByTestId("phantom-sign").click();
+    await expect(safari).toHaveURL(/\/fa\/app/);
+    await other.close();
+  });
+
   test("when Phantom cannot sign, its own sign-in request is offered and works (BUG-025)", async ({ page, context }) => {
     const { routeFakePhantomDeeplinks } = await import("./helpers");
     const { address, seen } = await routeFakePhantomDeeplinks(context, { fail: ["signMessage"] });

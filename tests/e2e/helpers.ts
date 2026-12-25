@@ -124,6 +124,10 @@ export async function routeFakePhantomDeeplinks(context: BrowserContext, opts: {
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
     return u.toString();
   };
+  // Sign-ins are limited per address (20 a minute). Each test is another person, so it gets an address of its own;
+  // otherwise many tests at once from this one computer meet the limit and the page rightly shows an error.
+  const ip = `10.${[...nacl.randomBytes(3)].join(".")}`;
+  await context.route("**/api/auth/wallet/*", (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": ip } }));
   await context.route("https://phantom.app/ul/v1/**", async (route) => {
     const url = new URL(route.request().url());
     const q = url.searchParams;

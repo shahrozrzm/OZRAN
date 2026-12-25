@@ -197,6 +197,7 @@
     "notInstalled": "غير مثبتة",
     "openInApp": "فتح في {wallet}",
     "mobileHint": "على الهاتف، افتح OZRAN داخل المتصفح المدمج في محفظتك للاتصال.",
+    "homeScreenHint": "فتحت OZRAN من الشاشة الرئيسية. تعيدك المحفظة إلى Safari، ولا يشارك iPhone تسجيل الدخول بينهما. افتح OZRAN داخل محفظتك بالزر أدناه، أو افتحه في Safari، وسجّل الدخول هناك.",
     "noWallets": "لم يتم العثور على محفظة Solana في هذا المتصفح. تعمل Phantom وSolflare وBackpack وMetaMask وTrust وCoinbase وOKX وBitget.",
     "signIn": "تسجيل الدخول بالمحفظة",
     "signInDesc": "وقّع رسالة لإثبات ملكيتك لهذه المحفظة. هذا مجاني وليس معاملة.",

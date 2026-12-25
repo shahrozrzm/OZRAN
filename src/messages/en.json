@@ -197,6 +197,7 @@
     "notInstalled": "Not installed",
     "openInApp": "Open in {wallet}",
     "mobileHint": "On mobile, open OZRAN inside your wallet's built-in browser to connect.",
+    "homeScreenHint": "You opened OZRAN from your home screen. Wallets return to Safari, and an iPhone does not share a sign-in between the two. Open OZRAN inside your wallet below, or open it in Safari, and sign in there.",
     "noWallets": "No Solana wallet detected in this browser. Phantom, Solflare, Backpack, MetaMask, Trust, Coinbase, OKX and Bitget all work.",
     "signIn": "Sign in with wallet",
     "signInDesc": "Sign a message to prove you own this wallet. This is free and is not a transaction.",
