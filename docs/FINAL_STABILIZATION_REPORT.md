@@ -57,6 +57,7 @@ All on commit `09e35e6` unless a commit is named.
 
 Failures on the way, all explained: Firefox run 51678486528 never started (registry refusal, BUG-037); one bell test in Chromium on
 `d5ddb16` and two trust-signal tests on the Worker were faults of the tests, corrected in `09e35e6` and `c883fb7`.
+The live commit `0c4dd2b` passed again after the deploy: Firefox and WebKit (367, 12 skipped), run 51693079937.
 The skipped browser tests need a feature that browser does not have, or run in one browser only.
 
 New regression tests: 4 for BUG-036, 1 for BUG-037, 1 (35 pages) for BUG-038, 3 for Solflare.

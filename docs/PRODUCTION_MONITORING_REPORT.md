@@ -18,7 +18,10 @@ The seven-day observation. One row per day, only from logs and runs that anyone 
 | Day (UTC) | Site and database | Error 1102 | Server errors | Backup | Uptime checks | Telegram | Wallets | Verdict |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-24, before the count (24 h to 21:56, earlier releases) | Up at every check; database 55 ms | 0 of 1,336 browser requests, 0 of 550 tool requests, 0 of 2,304 jobs | Market 18 of 169 (BUG-019); `/api/me/summary` 2 of 10, `/api/notifications` 1 of 36 (BUG-036) | Scheduled 08:50 passed; manual 22:40 passed, 68 tables, 778 rows | 4 scheduled, all passed (02:29, 09:17, 16:38, 21:41) | Uptime monitor: messages confirmed by the owner. The site's own channel: set, not tested | One real iPhone sign-in with Phantom at 05:52, on the release before | No stop condition met. Two known faults seen |
+| 2026-12-25 04:41, day 1 of 7 (24 h window; the release is 4.2 h old) | Up; database 29 ms; build `0c4dd2bd1573` | 0 of 1,070 browser requests, 0 of 519 tool requests, 0 of 2,304 jobs | **New release: none.** Before it, in the same window: market 14 of 150 (BUG-019), `/api/me/summary` 1 of 11, `/api/notifications` 1 of 36 (BUG-036) | Today's scheduled run not started yet (GitHub delay, BUG-020). Last: scheduled 12-24 08:50 and manual 22:40, both restored | 1 scheduled since the deploy (01:56), passed | No failed check, so no message | **One iPhone: Phantom connected, sign-in did not go on (BUG-039)** | Criteria met so far; one new P2 |
 
+Sources of the row of 12-25: runs 51726250904, 51726259399, 51726268097 (24 h), 51726398344 and 51726609692 (5 h, new release only).
+Visitors: 16 network addresses in 24 h, our own tests among them; one real visitor since the deploy.
 Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (errors by address), 51673961791 (live diagnostics),
 51549284651 and 51679947747 (backups).
 
@@ -29,6 +32,7 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 | 2026-12-24 17:32 | Deploy of `d277ac3` | Count starts |
 | 2026-12-24 22:00 | BUG-036 confirmed on the live site: signed-in requests fail in groups. P2; not caused by this release | None. A correction waits for the owner's decision; deploying it starts the count again |
 | 2026-12-25 00:29 | Deploy of `0c4dd2b` (run 51693079924), owner's approval. No database change. Live check: build, database, all services, 6 pages, 4 closed addresses in order | **Count starts again**, day 1 |
+| 2026-12-25 03:31 | First real visit to the release, an iPhone: five signed-in requests in the same second, all answered 200 (BUG-036: a good first sign, too few to call it proven). Then a Phantom sign-in that stopped after the connection: BUG-039 | None: P2, no deploy |
 
 ## How each point is measured
 
