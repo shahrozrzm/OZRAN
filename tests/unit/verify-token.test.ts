@@ -14,6 +14,7 @@ const mint = Keypair.generate().publicKey.toBase58();
 const treasury = Keypair.generate().publicKey.toBase58();
 const SIG = "5".repeat(88);
 const URI = "https://ozran.app/api/tokens/metadata/abc";
+const FORMER_URI = "https://former.example/api/tokens/metadata/abc";
 
 function metaplexAccount(uri: string, isMutable: boolean) {
   const s = (v: string) => { const b = Buffer.from(v); const l = Buffer.alloc(4); l.writeUInt32LE(b.length); return Buffer.concat([l, b]); };
@@ -21,7 +22,7 @@ function metaplexAccount(uri: string, isMutable: boolean) {
   return { value: { data: [buf.toString("base64"), "base64"] } };
 }
 
-const expected = { network: "devnet" as const, wallet, mint, program: "SPL_TOKEN" as const, decimals: 6, supply: 1_000_000n, uri: URI, revokeMint: true, revokeFreeze: false, immutableMeta: false, fee: null };
+const expected = { network: "devnet" as const, wallet, mint, program: "SPL_TOKEN" as const, decimals: 6, supply: 1_000_000n, uris: [URI, FORMER_URI], revokeMint: true, revokeFreeze: false, immutableMeta: false, fee: null };
 
 function setChain(o: { err?: unknown; mintAuthority?: string | null; freezeAuthority?: string | null; supply?: string; feePaid?: number; uri?: string; owner?: string; t22?: { updateAuthority: string | null; pointer?: { authority: string | null; metadataAddress: string | null } | null } } = {}) {
   responses.clear();
@@ -62,6 +63,14 @@ describe("verifyTokenCreation", () => {
   it("rejects a supply mismatch", async () => {
     setChain({ supply: "999" });
     await expect(verifyTokenCreation(SIG, expected)).resolves.toMatchObject({ status: "failed", reason: expect.stringMatching(/Supply/) });
+  });
+  it("accepts the site's former address of the same file, for both token programs", async () => {
+    setChain({ uri: FORMER_URI });
+    await expect(verifyTokenCreation(SIG, expected)).resolves.toMatchObject({ status: "confirmed" });
+    setChain({ uri: FORMER_URI, t22: { updateAuthority: wallet } });
+    await expect(verifyTokenCreation(SIG, { ...expected, program: "TOKEN_2022" })).resolves.toMatchObject({ status: "confirmed" });
+    setChain({ uri: FORMER_URI.replace("abc", "abd"), t22: { updateAuthority: wallet } });
+    await expect(verifyTokenCreation(SIG, { ...expected, program: "TOKEN_2022" })).resolves.toMatchObject({ status: "failed", reason: expect.stringMatching(/metadata/i) });
   });
   it("rejects metadata pointing to another URI", async () => {
     setChain({ uri: "https://evil.example/x.json" });

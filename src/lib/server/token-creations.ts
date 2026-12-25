@@ -8,9 +8,16 @@ import type { TokenCreation } from "@/generated/prisma/client";
 import { emitEvent } from "./webhooks";
 import { rpc } from "./rpc";
 import type { NetworkId } from "@/lib/env";
+import { FORMER_SITE_HOSTS } from "@/lib/site-address";
 
 export function metadataUri(metadataId: string) {
   return `${serverEnv().appUrl.replace(/\/$/, "")}/api/tokens/metadata/${metadataId}`;
+}
+
+/** The same file at every address of the site: a token signed just before a change of address must still be recognised. */
+export function metadataUris(metadataId: string): string[] {
+  const current = metadataUri(metadataId);
+  return [current, ...FORMER_SITE_HOSTS.map((h) => `https://${h}${new URL(current).pathname}`)];
 }
 
 /** Re-checks a submitted creation on-chain and records the outcome. Idempotent. */
@@ -26,7 +33,7 @@ export async function finalizeCreation(c: TokenCreation, opts: { attempts?: numb
       program: c.program,
       decimals: c.decimals,
       supply: BigInt(c.totalSupply.toFixed(0)),
-      uri: metadataUri(c.metadataId),
+      uris: metadataUris(c.metadataId),
       revokeMint: c.revokeMint,
       revokeFreeze: c.revokeFreeze,
       immutableMeta: c.immutableMeta,

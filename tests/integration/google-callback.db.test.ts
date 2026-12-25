@@ -6,6 +6,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { serverEnv } from "@/lib/env";
+import { FORMER_SITE_HOSTS } from "@/lib/site-address";
 
 const jar = vi.hoisted(() => ({ value: "" as string, sessions: [] as string[] }));
 vi.mock("next/headers", () => ({ cookies: vi.fn(async () => ({ get: () => (jar.value ? { value: jar.value } : undefined), delete: () => {} })) }));
@@ -32,9 +34,9 @@ describe.skipIf(!url)("google callback", async () => {
       ? Response.json({ access_token: "t" })
       : Response.json({ sub, email, email_verified: true })));
   }
-  const call = (next: string) => {
+  const call = (next: string, site = "http://localhost") => {
     jar.value = JSON.stringify({ state: "s", verifier: "v", mode: "login", next });
-    return GET(new NextRequest("http://localhost/api/auth/google/callback?code=c&state=s"));
+    return GET(new NextRequest(`${site}/api/auth/google/callback?code=c&state=s`));
   };
 
   it("a suspended account matched by email gets no session and no Google link", async () => {
@@ -46,6 +48,21 @@ describe.skipIf(!url)("google callback", async () => {
     expect(r.headers.get("location")).toContain("/auth?error=suspended");
     expect(jar.sessions).toEqual([]);
     expect(await db.account.count({ where: { userId: u.id } })).toBe(0);
+  });
+
+  it("a sign-in begun on the site's former address ends there, where its cookie is; a foreign host never gets a visitor", async () => {
+    const former = `https://${FORMER_SITE_HOSTS[0]}`, configured = serverEnv().appUrl;
+    for (const [site, expected] of [[former, former], ["https://evil.example", configured]]) {
+      const email = `addr${Date.now()}${made.length}@example.com`;
+      const u = await db.user.create({ data: { email } });
+      made.push(u.id);
+      google(email, `sub-${u.id}`);
+      const r = await call("/app/tokens", site);
+      expect(jar.sessions).toContain(u.id);
+      expect(r.headers.get("location")).toBe(`${expected}/app/tokens`);
+      const asked = vi.mocked(fetch).mock.calls.find(([a]) => String(a).includes("/token"))![1]!.body as URLSearchParams;
+      expect(asked.get("redirect_uri")).toBe(`${expected}/api/auth/google/callback`);
+    }
   });
 
   it("an active account signs in, and a bad stored next falls back to /app", async () => {

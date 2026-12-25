@@ -9,6 +9,7 @@ import { attachReferral } from "@/lib/server/referrals";
 import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
 import { sanitizeNext } from "@/lib/auth/redirect";
+import { siteOrigin } from "@/lib/site-address";
 
 const Stored = z.object({ state: z.string(), verifier: z.string(), mode: z.enum(["login", "link"]), next: z.string() });
 const UserInfo = z.object({
@@ -21,7 +22,8 @@ const UserInfo = z.object({
 
 export async function GET(req: NextRequest) {
   const env = serverEnv();
-  const back = (err: string) => NextResponse.redirect(new URL(`/auth?error=${err}`, env.appUrl));
+  const site = siteOrigin(new URL(req.url).host, env.appUrl);
+  const back = (err: string) => NextResponse.redirect(new URL(`/auth?error=${err}`, site));
   const jar = await cookies();
   const raw = jar.get("ozran_oauth")?.value;
   jar.delete({ name: "ozran_oauth", path: "/api/auth/google" });
@@ -42,7 +44,7 @@ export async function GET(req: NextRequest) {
         code,
         client_id: env.googleClientId,
         client_secret: env.googleClientSecret,
-        redirect_uri: `${env.appUrl}/api/auth/google/callback`,
+        redirect_uri: `${site}/api/auth/google/callback`,
         grant_type: "authorization_code",
         code_verifier: parsed.data.verifier,
       }),
@@ -59,7 +61,7 @@ export async function GET(req: NextRequest) {
     if (parsed.data.mode === "link") {
       const ctx = await getSession();
       if (!ctx) return back("session_required");
-      if (account && account.userId !== ctx.user.id) return NextResponse.redirect(new URL("/app/settings?tab=account&error=google_in_use", env.appUrl));
+      if (account && account.userId !== ctx.user.id) return NextResponse.redirect(new URL("/app/settings?tab=account&error=google_in_use", site));
       if (!account) {
         await db.account.create({ data: { userId: ctx.user.id, provider: "google", providerAccountId: info.sub, email: info.email } });
         if (!ctx.user.email) {
@@ -69,7 +71,7 @@ export async function GET(req: NextRequest) {
         await audit({ action: "user.google_linked", category: "user", actorId: ctx.user.id });
         await notify(ctx.user.id, "ACCOUNT_UPDATE", { title: "notifications.googleLinked.title", body: "notifications.googleLinked.body" });
       }
-      return NextResponse.redirect(new URL("/app/settings?tab=account&linked=google", env.appUrl));
+      return NextResponse.redirect(new URL("/app/settings?tab=account&linked=google", site));
     }
 
     let userId: string;
@@ -98,7 +100,7 @@ export async function GET(req: NextRequest) {
     await createSession(userId, "google");
     await audit({ action: "auth.login", category: "auth", actorId: userId, meta: { method: "google" } });
     // Checked again here: the cookie is ours, but the redirect target must never depend on that alone.
-    return NextResponse.redirect(new URL(sanitizeNext(parsed.data.next), env.appUrl));
+    return NextResponse.redirect(new URL(sanitizeNext(parsed.data.next), site));
   } catch (e) {
     console.error("[google] callback failed", e);
     await recordFailedLogin("google", null, "exchange_failed");

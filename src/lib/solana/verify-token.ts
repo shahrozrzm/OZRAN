@@ -12,7 +12,8 @@ export interface ExpectedToken {
   program: "SPL_TOKEN" | "TOKEN_2022";
   decimals: number;
   supply: bigint;
-  uri: string;
+  /** Any of these addresses of the metadata file is right (all of them are the site's own). */
+  uris: readonly string[];
   revokeMint: boolean;
   revokeFreeze: boolean;
   immutableMeta: boolean;
@@ -68,7 +69,7 @@ export async function verifyTokenCreation(sig: string, e: ExpectedToken): Promis
   let name = "", symbol = "";
   if (e.program === "TOKEN_2022") {
     const md = m.extensions?.find((x) => x.extension === "tokenMetadata")?.state as { name: string; symbol: string; uri: string; updateAuthority: string | null } | undefined;
-    if (!md || md.uri !== e.uri) return { status: "failed", reason: "Token metadata does not match" };
+    if (!md || !e.uris.includes(md.uri)) return { status: "failed", reason: "Token metadata does not match" };
     if (e.immutableMeta && md.updateAuthority) return { status: "failed", reason: "Metadata is not immutable as requested" };
     // Metadata must be the mint's own, and an immutable token must not keep a pointer authority that could redirect it.
     const ptr = m.extensions?.find((x) => x.extension === "metadataPointer")?.state as { authority: string | null; metadataAddress: string | null } | undefined;
@@ -79,7 +80,7 @@ export async function verifyTokenCreation(sig: string, e: ExpectedToken): Promis
     const r = await rpc<{ value: { data: [string, string] } | null }>(e.network, "getAccountInfo", [metadataPda(new PublicKey(e.mint)).toBase58(), { encoding: "base64", commitment: "confirmed" }]);
     if (!r.value) return { status: "failed", reason: "Metadata account not found" };
     const md = decodeMetadata(Buffer.from(r.value.data[0], "base64"));
-    if (md.uri !== e.uri) return { status: "failed", reason: "Token metadata does not match" };
+    if (!e.uris.includes(md.uri)) return { status: "failed", reason: "Token metadata does not match" };
     if (e.immutableMeta && md.isMutable) return { status: "failed", reason: "Metadata is not immutable as requested" };
     ({ name, symbol } = md);
   }

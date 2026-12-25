@@ -4,14 +4,17 @@ import { serverEnv } from "@/lib/env";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { clientIp, fail } from "@/lib/server/api";
 import { sanitizeNext } from "@/lib/auth/redirect";
+import { siteOrigin } from "@/lib/site-address";
 
 /** Starts the Google OAuth 2.0 authorization-code flow with PKCE + state. */
 export async function GET(req: NextRequest) {
   try {
     await enforceRateLimit(`google-start:${clientIp(req)}`, 20, 60_000);
     const env = serverEnv();
+    // Google must send the visitor back to the address they are on: the cookie set below exists only there.
+    const site = siteOrigin(new URL(req.url).host, env.appUrl);
     if (!env.googleClientId || !env.googleClientSecret) {
-      return NextResponse.redirect(new URL("/auth?error=google_not_configured", env.appUrl));
+      return NextResponse.redirect(new URL("/auth?error=google_not_configured", site));
     }
     const mode = req.nextUrl.searchParams.get("mode") === "link" ? "link" : "login";
     const next = sanitizeNext(req.nextUrl.searchParams.get("next"));
@@ -21,7 +24,7 @@ export async function GET(req: NextRequest) {
 
     const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     url.searchParams.set("client_id", env.googleClientId);
-    url.searchParams.set("redirect_uri", `${env.appUrl}/api/auth/google/callback`);
+    url.searchParams.set("redirect_uri", `${site}/api/auth/google/callback`);
     url.searchParams.set("response_type", "code");
     url.searchParams.set("scope", "openid email profile");
     url.searchParams.set("state", state);

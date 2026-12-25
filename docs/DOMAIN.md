@@ -9,14 +9,24 @@ State on 2026-12-25: bought by the owner; code prepared on `claude/domain-ozran-
 3. **Check:** the domain is "Active" in Cloudflare, and SSL/TLS, Edge Certificates shows an **active** certificate for `ozran.ir`. No certificate after 24 hours: stop here (see Risks).
 4. **Owner, Cloudflare:** Workers & Pages, `ozran`, Settings, Domains & Routes, Add, Custom Domain, `ozran.ir`. An existing CNAME on that name blocks this. No deploy is needed: the present release opens there too, except that its sign-in message still names the former address.
 5. **Check** that `https://ozran.ir` opens from several countries and from Iran without a VPN.
-6. **Owner approves the deploy**, then the release with the new address goes live. It restarts the seven-day count.
-7. After it: links in the X and Telegram profiles; the app icon on phones (the old one keeps working, on the old address).
+6. **Owner, Google Cloud console:** APIs & Services, Credentials, the OAuth client of the site, "Authorized redirect URIs": **add** `https://ozran.ir/api/auth/google/callback` and
+   keep the present one. Without this, "Continue with Google" fails on the new address (wallets are not affected). If Google refuses the name, tell it before step 7.
+7. **Owner approves the deploy**, then the release with the new address goes live. It restarts the seven-day count.
+8. After it: one sign-in with Google on each of the two addresses; links in the X and Telegram profiles; the app icon on phones (the old one keeps working, on the old address).
 
 A custom domain added in the dashboard is not in `wrangler.jsonc` on purpose: the deploy token then needs no rights on the domain. `wrangler deploy` only changes custom domains that the file lists (read in the installed version's code; not yet seen in a deploy).
 
 ## The former address stays on
 
 `ozran.nova-eb45ca.workers.dev` keeps opening the same site and the same accounts (`workers_dev: true`). Metadata links of tokens made there are on chain, and apps installed from it open it. The sign-in message names the address the visitor is on (`src/lib/site-address.ts`), only ever one of these two. Sessions are per address: on the new one, everybody signs in once.
+
+Two more things follow the address the visitor is on, found on 2026-12-25 while checking what depends on it (`siteOrigin()` in the same file):
+
+- **Sign-in with Google** begins and ends on the same address. Before, Google would have sent visitors of the former address to the new one, where the cookie of the sign-in does not exist.
+- **The picture named in a token's file** has the address the file was asked from, so tokens made earlier do not depend on the new name.
+
+And a token that was signed just before the change is recognised after it: the check on the chain accepts the file at each of the site's own addresses (`metadataUris()`).
+Before, such a creation would have been recorded as failed although the token exists and the fee was paid.
 
 `www.ozran.ir` does not open the site: it needs a redirect rule in Cloudflare. Not prepared.
 

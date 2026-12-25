@@ -5,9 +5,15 @@
 export const FORMER_SITE_HOSTS: readonly string[] = ["ozran.nova-eb45ca.workers.dev"];
 
 /**
- * The address named in the sign-in message. It must be the one the visitor sees, or the wallet warns about it. Only the
- * site's own addresses are ever named; any other request host gets the configured one.
+ * The site's address for this visitor, without a slash at the end: the former one while they are on it, otherwise the
+ * configured one. Cookies belong to one address, so a sign-in has to begin and end on the same one. Only the site's own
+ * addresses are ever returned, whatever host a request names.
  */
+export function siteOrigin(requestHost: string, appUrl: string): string {
+  return FORMER_SITE_HOSTS.includes(requestHost) ? `https://${requestHost}` : appUrl.replace(/\/$/, "");
+}
+
+/** The address named in the sign-in message. It must be the one the visitor sees, or the wallet warns about it. */
 export function signInHost(requestHost: string, appUrl: string): string {
-  return FORMER_SITE_HOSTS.includes(requestHost) ? requestHost : new URL(appUrl).host;
+  return new URL(siteOrigin(requestHost, appUrl)).host;
 }

@@ -12,10 +12,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
+import { FORMER_SITE_HOSTS } from "@/lib/site-address";
 
-const chain = vi.hoisted(() => ({ verdict: new Map<string, unknown>() }));
+const chain = vi.hoisted(() => ({ verdict: new Map<string, unknown>(), uris: [] as string[] }));
 vi.mock("@/lib/solana/verify-token", () => ({
-  verifyTokenCreation: vi.fn(async (sig: string, e: { wallet: string }) => chain.verdict.get(`${sig}:${e.wallet}`) ?? { status: "pending" }),
+  verifyTokenCreation: vi.fn(async (sig: string, e: { wallet: string; uris: string[] }) => { chain.uris = e.uris; return chain.verdict.get(`${sig}:${e.wallet}`) ?? { status: "pending" }; }),
 }));
 vi.mock("@/lib/server/notify", () => ({ notify: vi.fn(async () => {}) }));
 vi.mock("@/lib/server/audit", () => ({ audit: vi.fn(async () => {}) }));
@@ -30,7 +31,7 @@ const confirmed = { status: "confirmed", feeLamports: 5000, name: "Grd", symbol:
 
 describe.skipIf(!url)("token creation finalize guards", async () => {
   const { db } = await import("@/lib/server/db");
-  const { finalizeCreation } = await import("@/lib/server/token-creations");
+  const { finalizeCreation, metadataUri } = await import("@/lib/server/token-creations");
   const users: string[] = [];
   const mints: string[] = [];
   afterAll(async () => {
@@ -58,6 +59,15 @@ describe.skipIf(!url)("token creation finalize guards", async () => {
       feeLamports: 50_000_000n, feeTreasury: treasury, metadataId: meta.id, status: "SUBMITTED", signature,
     } });
   }
+
+  it("a token signed just before the site's address changed is recognised by its former address", async () => {
+    const a = await user();
+    const s = sig();
+    const c = await submitted(a, s);
+    chain.verdict.set(`${s}:${a.wallet}`, confirmed);
+    expect((await finalizeCreation(c)).status).toBe("CONFIRMED");
+    expect(chain.uris).toEqual([metadataUri(c.metadataId), `https://${FORMER_SITE_HOSTS[0]}/api/tokens/metadata/${c.metadataId}`]);
+  });
 
   it("BUG-015: one fee paid in one transaction confirms one creation; the other fails and the first stays intact", async () => {
     const a = await user();
