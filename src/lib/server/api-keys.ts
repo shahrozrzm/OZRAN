@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "./db";
+import { withUserLock } from "./user-lock";
 import { Errors } from "./api";
 import { enforceRateLimit } from "./rate-limit";
 
@@ -26,12 +27,14 @@ export function newApiKey() {
 }
 
 export async function createApiKey(userId: string, input: { name: string; scopes: ApiScope[]; expiresInDays?: number }) {
-  const active = await db.apiKey.count({ where: { userId, revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } });
-  if (active >= MAX_ACTIVE_KEYS) throw Errors.badRequest(`At most ${MAX_ACTIVE_KEYS} active keys; revoke one first`);
   const { key, prefix, keyHash } = newApiKey();
-  const row = await db.apiKey.create({
-    data: { userId, name: input.name, prefix, keyHash, scopes: [...new Set(input.scopes)], expiresAt: input.expiresInDays ? new Date(Date.now() + input.expiresInDays * 86_400_000) : null },
-    select: { id: true, name: true, prefix: true, scopes: true, expiresAt: true, createdAt: true },
+  const row = await withUserLock(userId, async (tx) => {
+    const active = await tx.apiKey.count({ where: { userId, revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } });
+    if (active >= MAX_ACTIVE_KEYS) throw Errors.badRequest(`At most ${MAX_ACTIVE_KEYS} active keys; revoke one first`);
+    return tx.apiKey.create({
+      data: { userId, name: input.name, prefix, keyHash, scopes: [...new Set(input.scopes)], expiresAt: input.expiresInDays ? new Date(Date.now() + input.expiresInDays * 86_400_000) : null },
+      select: { id: true, name: true, prefix: true, scopes: true, expiresAt: true, createdAt: true },
+    });
   });
   return { ...row, key };
 }

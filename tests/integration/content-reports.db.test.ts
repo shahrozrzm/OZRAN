@@ -25,6 +25,11 @@ vi.mock("@/lib/server/session", async () => {
   const need = () => { const c = ctx(); if (!c) throw Errors.unauthorized(); return c; };
   return { getSession: vi.fn(async () => ctx()), requireActiveUser: vi.fn(async () => need()), requirePermission: vi.fn(async (p: string) => { const c = need(); if (!who.permissions.includes(p)) throw Errors.forbidden(); return c; }) };
 });
+const background = vi.hoisted(() => ({ work: [] as Promise<unknown>[] }));
+vi.mock("@/lib/server/background", async (original) => {
+  const { inBackground } = await original<typeof import("@/lib/server/background")>();
+  return { inBackground: (label: string, work: Promise<unknown>) => { background.work.push(work); inBackground(label, work); } };
+});
 vi.mock("@/lib/ops/alerts", () => ({ sendOps: vi.fn(async (text: string) => { staff.sent.push(text); return true; }) }));
 vi.mock("@/lib/server/storage", async (original) => ({ ...(await original<typeof import("@/lib/server/storage")>()), uploadStore: () => pictures.store as UploadStore }));
 vi.mock("@/lib/server/token-onchain", () => ({ readMintState: vi.fn(async () => ({ isMutable: true, hasUpdateAuthority: true, updateAuthority: "any" })) }));
@@ -59,7 +64,7 @@ describe.skipIf(!url)("content reports", async () => {
   };
   const report = (o: object, ip?: string) => call(reports.POST, "POST", { network: "devnet", reason: "copyright", ...o }, {}, "", ip);
   const decide = (id: string, action: string, note = "The logo belongs to somebody else") => call(decision.PATCH, "PATCH", { action, note }, { id });
-  const settle = () => new Promise((r) => setTimeout(r, 60)); // the message goes out after the answer
+  const settle = async () => { while (background.work.length) await Promise.allSettled(background.work.splice(0)); }; // the message goes out after the answer
   const openFor = async (targetId: string) => db.contentReport.findMany({ where: { targetId, status: "open" } });
   const told = async (userId: string) => (await db.notification.findMany({ where: { userId }, orderBy: { createdAt: "asc" } })).map((n) => n.title.split(".")[1]);
   const fetchPicture = (name: string, seen?: string) => picture.GET(new Request(`http://localhost/api/uploads/${name}`, seen ? { headers: { "if-none-match": seen } } : {}), { params: Promise.resolve({ name }) });

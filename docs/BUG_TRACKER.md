@@ -24,7 +24,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-031 | P2 | All live pages | One failed background refresh replaces a working page (a half-filled trade form too) with an error box | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-032 | P2 | Settings, security, copy trading | Some buttons fail without a word; some lists say "none" or load for ever when their data did not arrive | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-033 | P3 | API | Unreadable characters in an address, or two equal first requests at once, answer "server error" (500) | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
-| BUG-034 | P4 | API | Many requests at the same moment can pass a "how many" limit by a few (29 followed wallets instead of 25) | OPEN; no harm to data or funds |
+| BUG-034 | P4 | API | Many requests at the same moment can pass a "how many" limit by a few (29 followed wallets instead of 25) | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
 | BUG-035 | P4 | Languages | "Default" and "Wallet" were English in every language on the settings and profile pages | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-036 | P2 | API on Cloudflare | Several requests of a signed-in page at the same moment answer 500 | FIXED and DEPLOYED (`0c4dd2b`, 2026-12-25 00:29 UTC); effect on the live site not yet measured |
 | BUG-037 | P2 | Backups | One refused image download could lose the nightly backup | FIXED, on the live branch since 2026-12-25; real run passed |
@@ -32,6 +32,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-039 | P2 | Sign-in | Phantom sign-in stops after the connection when the site was opened from the iPhone's home screen | Corrected on `claude/final-stabilization` (`8dd8dbb`): the app is signed in when it is opened again. Closed: live since 2026-12-25 08:22 UTC, confirmed on the owner's iPhone ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
 | BUG-040 | P3 | Notifications | A news item reached nobody when an account was deleted at the same moment | Corrected (`0423b38`), live since 2026-12-25 08:22 UTC |
 | BUG-041 | P3 | Deploys | A page saved before 2026-12-24 opens once without its files after a deploy (tail of BUG-029) | Cause live since d277ac3; extra safeguard live since 2026-12-25 10:36 UTC ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
+| BUG-042 | P2 | Accounts | Removing all wallets in the same instant left an account without any way to sign in | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -208,8 +209,8 @@ things; simultaneous requests. No page of the live site failed, and no access to
   place: the first two visitors of a token's curve page, one of whom got the 409. A curve, a lock, a trade and the records
   written after a transaction are now written once more instead ([run 51606512283](https://github.com/shahrozrzm/OZRAN/actions/runs/51606512283)).
 - **BUG-034.** The limit is counted before the row is written, so simultaneous requests are counted alike. Seen: 29 of 25
-  followed wallets, 7 of 5 webhooks, 29 of 20 watchlists. Rate limits bound it. Not changed: a lock would add database time to
-  every such request for no real gain.
+  followed wallets, 7 of 5 webhooks, 29 of 20 watchlists. Rate limits bound it. Changed on
+  2026-12-25 together with BUG-042, which has the same cause and does harm: these steps now hold a lock on the person's row.
 - **Tests:** `tests/e2e/failed-requests.spec.ts`, `tests/unit/fetch-scope.test.ts`,
   `tests/integration/request-refusals.db.test.ts`. On the code before the fixes, four of the five browser tests fail, and so
   does the database test; the fifth (status page) guards what was already right.

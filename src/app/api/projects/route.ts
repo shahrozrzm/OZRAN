@@ -2,6 +2,7 @@ import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { ok, parseJson, parseQuery, route, serialize, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { withUserLock } from "@/lib/server/user-lock";
 import { requireActiveUser } from "@/lib/server/session";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { audit } from "@/lib/server/audit";
@@ -26,9 +27,11 @@ export const POST = route(async (req) => {
   const { user } = await requireActiveUser();
   await enforceRateLimit(`project-create:${user.id}`, 10, 24 * 3600_000);
   const b = await parseJson(req, ProjectInput);
-  if ((await db.project.count({ where: { ownerId: user.id } })) >= 20) throw Errors.badRequest("Project limit reached (20)");
   const token = b.tokenMint ? await db.token.findUnique({ where: { mint_network: { mint: b.tokenMint, network: b.network } } }) : null;
-  const p = await db.project.create({ data: { ...b, slug: `${slugify(b.name)}-${randomBytes(3).toString("hex")}`, ownerId: user.id, tokenId: token?.creatorId === user.id ? token.id : null } });
+  const p = await withUserLock(user.id, async (tx) => {
+    if ((await tx.project.count({ where: { ownerId: user.id } })) >= 20) throw Errors.badRequest("Project limit reached (20)");
+    return tx.project.create({ data: { ...b, slug: `${slugify(b.name)}-${randomBytes(3).toString("hex")}`, ownerId: user.id, tokenId: token?.creatorId === user.id ? token.id : null } });
+  });
   await audit({ action: "project.created", category: "user", actorId: user.id, targetType: "Project", targetId: p.id });
   return ok({ project: serialize(p) }, { status: 201 });
 });

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/server/db";
+import { withUserLock } from "@/lib/server/user-lock";
 import { ok, parseJson, route, clientIp, Errors } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { isValidSolanaAddress, verifySolanaSignature } from "@/lib/auth/siws";
@@ -54,8 +55,10 @@ export const POST = route(async (req) => {
     if (!ctx) throw Errors.unauthorized();
     if (existingWallet && existingWallet.userId !== ctx.user.id) throw Errors.conflict("This wallet is already linked to another account");
     if (!existingWallet) {
-      const count = await db.wallet.count({ where: { userId: ctx.user.id } });
-      await db.wallet.create({ data: { address, userId: ctx.user.id, verifiedAt: new Date(), isDefault: count === 0 } });
+      await withUserLock(ctx.user.id, async (tx) => {
+        const count = await tx.wallet.count({ where: { userId: ctx.user.id } });
+        await tx.wallet.create({ data: { address, userId: ctx.user.id, verifiedAt: new Date(), isDefault: count === 0 } });
+      });
       await audit({ action: "user.wallet_linked", category: "user", actorId: ctx.user.id, meta: { address } });
       await notify(ctx.user.id, "WALLET_CONNECTED", { title: "notifications.walletLinked.title", body: "notifications.walletLinked.body", data: { address } });
     }

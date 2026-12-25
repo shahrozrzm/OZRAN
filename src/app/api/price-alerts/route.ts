@@ -1,5 +1,6 @@
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { withUserLock } from "@/lib/server/user-lock";
 import { requireUser } from "@/lib/server/session";
 import { getTokensByIds } from "@/lib/market";
 import { directionFor } from "@/lib/alerts/rules";
@@ -17,14 +18,16 @@ export const GET = route(async () => {
 export const POST = route(async (req) => {
   const { user } = await requireUser();
   const b = await parseJson(req, zCreateAlert);
-  if (await db.priceAlert.count({ where: { userId: user.id, active: true } }) >= MAX_ACTIVE) throw Errors.badRequest(`You can have up to ${MAX_ACTIVE} active alerts`);
+  const assertRoom = async (c: Pick<typeof db, "priceAlert">) => {
+    if (await c.priceAlert.count({ where: { userId: user.id, active: true } }) >= MAX_ACTIVE) throw Errors.badRequest(`You can have up to ${MAX_ACTIVE} active alerts`);
+  };
+  await assertRoom(db); // before the price is asked for
   const [token] = await getTokensByIds([b.assetId]);
   if (!token) throw Errors.notFound("Asset");
   if (token.priceUsd == null || !(token.priceUsd > 0)) throw Errors.badRequest("No live price is available for this asset, so an alert cannot be set");
   const direction = directionFor(b.targetUsd, token.priceUsd);
   if (!direction) throw Errors.badRequest("Choose a target different from the current price");
-  const alert = await db.priceAlert.create({
-    data: { userId: user.id, assetId: token.id, symbol: (token.symbol || "?").slice(0, 24), direction, targetUsd: b.targetUsd, basePrice: token.priceUsd },
-  });
+  const data = { userId: user.id, assetId: token.id, symbol: (token.symbol || "?").slice(0, 24), direction, targetUsd: b.targetUsd, basePrice: token.priceUsd };
+  const alert = await withUserLock(user.id, async (tx) => { await assertRoom(tx); return tx.priceAlert.create({ data }); });
   return ok({ alert });
 });

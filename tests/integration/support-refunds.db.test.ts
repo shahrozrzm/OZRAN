@@ -20,6 +20,11 @@ vi.mock("@/lib/server/session", async () => {
   return { requireUser: vi.fn(async () => ctx()), requirePermission: vi.fn(async (p: string) => { if (!who.permissions.includes(p)) throw Errors.forbidden(); return ctx(); }) };
 });
 vi.mock("@/lib/server/second-factor", () => ({ hasStaffAccess: vi.fn(async (c: { permissions: string[] }, p: string) => c.permissions.includes(p)) }));
+const background = vi.hoisted(() => ({ work: [] as Promise<unknown>[] }));
+vi.mock("@/lib/server/background", async (original) => {
+  const { inBackground } = await original<typeof import("@/lib/server/background")>();
+  return { inBackground: (label: string, work: Promise<unknown>) => { background.work.push(work); inBackground(label, work); } };
+});
 vi.mock("@/lib/ops/alerts", () => ({ sendOps: vi.fn(async (text: string) => { if (staff.fail) throw new Error("no answer"); staff.sent.push(text); return true; }) }));
 vi.mock("@/lib/server/rpc", () => ({ rpc: vi.fn(async () => chain.tx) }));
 
@@ -48,7 +53,7 @@ describe.skipIf(!url)("support and refunds", async () => {
   };
   const as = (id: string, ...permissions: string[]) => { who.id = id; who.permissions = permissions; };
   const open = (o: object = {}) => call(tickets.POST, "/api/support/tickets", "POST", { subject: "Secret subject", category: "fees", body: "Please help me with this", ...o });
-  const settle = () => new Promise((r) => setTimeout(r, 60)); // the message goes out after the answer
+  const settle = async () => { while (background.work.length) await Promise.allSettled(background.work.splice(0)); }; // the message goes out after the answer
   const clearWindow = async () => { await db.rateLimitBucket.deleteMany({ where: { key: "support-staff" } }); (await import("@/lib/server/rate-limit")).__resetRateLimits(); };
 
   beforeEach(async () => { staff.sent = []; staff.fail = false; chain.tx = null; await db.supportTicket.deleteMany({ where: { userId: customer.id } }); await clearWindow(); as(customer.id); });

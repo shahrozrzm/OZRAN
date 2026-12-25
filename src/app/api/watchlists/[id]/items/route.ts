@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ok, parseJson, route, Errors } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
+import { withUserLock } from "@/lib/server/user-lock";
 import { onceMore } from "@/lib/server/db-errors";
 import { requireUser } from "@/lib/server/session";
 import { zAssetId } from "@/lib/server/validators";
@@ -17,8 +18,10 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
   const { user } = await requireUser();
   const list = await ownList(user.id, (await params).id);
   const { assetId } = await parseJson(req, z.object({ assetId: zAssetId }));
-  if ((await db.watchlistItem.count({ where: { watchlistId: list.id } })) >= 200) throw Errors.badRequest("Watchlist is full (200)");
-  await db.watchlistItem.createMany({ data: [{ watchlistId: list.id, assetId }], skipDuplicates: true });
+  await withUserLock(user.id, async (tx) => {
+    if ((await tx.watchlistItem.count({ where: { watchlistId: list.id } })) >= 200) throw Errors.badRequest("Watchlist is full (200)");
+    await tx.watchlistItem.createMany({ data: [{ watchlistId: list.id, assetId }], skipDuplicates: true });
+  });
   return ok({ added: true });
 });
 
