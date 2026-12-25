@@ -448,6 +448,10 @@
     "secondFactorRemoved": {
       "title": "Segundo factor eliminado",
       "body": "Un Super Admin quitó la app de autenticación de tu cuenta. Si no lo pediste, avisa al equipo de inmediato y vuelve a configurarla."
+    },
+    "feeRefund": {
+      "title": "Se devolvió una tarifa",
+      "body": "{amount} SOL del recibo {receipt} fueron a la billetera que pagó."
     }
   },
   "search": {
@@ -3261,13 +3265,14 @@
       "x": "Sigue a @THEOZRAN en X",
       "telegram": "Únete a la comunidad de Telegram",
       "support": "Soporte",
-      "supportBody": "Para problemas con tu cuenta, escribe en la comunidad de Telegram o envía un correo a la dirección de soporte de abajo. Nunca compartas tu frase semilla ni tu clave privada: nadie de OZRAN te la pedirá jamás.",
+      "supportBody": "Abre un ticket en la página de Soporte. La respuesta llega a tu cuenta de OZRAN. Si preguntas por un pago, elige su recibo en el formulario. Si no puedes iniciar sesión, escribe en la comunidad de Telegram. Nunca compartas tu frase semilla ni tu clave privada: nadie de OZRAN te la pedirá jamás.",
       "email": "Correo electrónico",
-      "noEmail": "Aún no se ha publicado una dirección de correo de soporte. Usa los canales de la comunidad indicados arriba.",
       "security": "Divulgación de seguridad",
-      "securityBody": "¿Encontraste una vulnerabilidad? Repórtala en privado a la dirección de seguridad. No hagas pruebas contra cuentas o fondos de otros usuarios.",
+      "securityBody": "¿Encontraste una vulnerabilidad? Repórtala en privado: abre un ticket de soporte con la categoría Seguridad. No hagas pruebas contra cuentas o fondos de otros usuarios.",
       "scam": "Aviso sobre estafas",
-      "scamBody": "OZRAN nunca te escribirá primero por mensaje directo, ni ofrecerá airdrops por mensajes privados, ni te pedirá que \"valides\" o \"sincronices\" tu wallet. Considera estafa cualquier mensaje así."
+      "scamBody": "OZRAN nunca te escribirá primero por mensaje directo, ni ofrecerá airdrops por mensajes privados, ni te pedirá que \"valides\" o \"sincronices\" tu wallet. Considera estafa cualquier mensaje así.",
+      "openTicket": "Abrir un ticket de soporte",
+      "operator": "Operador de este sitio"
     },
     "fees": {
       "title": "Comisiones de la plataforma",
@@ -3373,7 +3378,7 @@
           },
           "fees": {
             "h": "7. Comisiones",
-            "body": "OZRAN puede cobrar una tarifa por algunos servicios: un importe fijo por la creación de tokens, un porcentaje del lado en SOL de los swaps hechos a través de OZRAN (el SOL que gastas al comprar o el SOL que se te cotiza al vender) y un porcentaje del SOL de las operaciones en curvas de lanzamiento creadas en OZRAN. Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen tarifa de OZRAN. Los importes actuales figuran en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa de OZRAN.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad, los depósitos de renta y las comisiones de otros programas de la transacción (por ejemplo Metaplex, Jupiter o un pool) son aparte y no van a OZRAN. La comisión de red puede cobrarse aunque la transacción falle.\n\nEres responsable de los impuestos que te correspondan."
+            "body": "OZRAN puede cobrar una tarifa por algunos servicios: un importe fijo por la creación de tokens, un porcentaje del lado en SOL de los swaps hechos a través de OZRAN (el SOL que gastas al comprar o el SOL que se te cotiza al vender) y un porcentaje del SOL de las operaciones en curvas de lanzamiento creadas en OZRAN. Los swaps entre tokens, las órdenes límite y las compras recurrentes no tienen tarifa de OZRAN. Los importes actuales figuran en la página de Tarifas de la plataforma.\n\nLa tarifa se muestra, y debes aceptar el importe exacto, antes de firmar. Se paga directamente desde tu wallet a la dirección de tesorería de OZRAN publicada en la página de Tarifas, como una transferencia aparte dentro de la misma transacción que presta el servicio. Si esa transacción falla, no se cobra ninguna tarifa de OZRAN.\n\nLa tarifa paga un servicio de software. No es una inversión, un depósito ni la compra de ningún token, y no otorga ningún derecho sobre OZRAN. Una vez prestado el servicio, la tarifa no es reembolsable, salvo que la ley disponga otra cosa. Para preguntar por un pago o un reembolso, abre un ticket en la página de Soporte y elige el recibo. Un reembolso se envía a la billetera que pagó y se muestra en el recibo.\n\nOZRAN emite un recibo numerado por cada tarifa y conserva un registro. Los cambios de tarifa solo se aplican a transacciones iniciadas después del cambio y se muestran con su fecha en la página de Tarifas.\n\nLas comisiones de red de Solana, las comisiones de prioridad, los depósitos de renta y las comisiones de otros programas de la transacción (por ejemplo Metaplex, Jupiter o un pool) son aparte y no van a OZRAN. La comisión de red puede cobrarse aunque la transacción falle.\n\nEres responsable de los impuestos que te correspondan."
           },
           "disclaimer": {
             "h": "8. Exenciones de responsabilidad",
@@ -4337,7 +4342,9 @@
         "network": "red",
         "mintAccount": "cuenta mint",
         "asset": "activo",
-        "alert": "alerta"
+        "alert": "alerta",
+        "ticket": "Ticket de soporte",
+        "refund": "Reembolso"
       },
       "secretDetected": "Este mensaje parece contener una frase semilla o una clave privada, así que no se envió ni se guardó. El equipo de OZRAN nunca las pedirá. Si las compartiste en algún sitio, mueve tus fondos a una billetera nueva ahora.",
       "paused": "Pausado temporalmente por los operadores de OZRAN. Los retiros y reembolsos no se ven afectados.",
@@ -4538,13 +4545,30 @@
     "tx": "Transacción",
     "verified": "El servidor de OZRAN confirmó este pago en la blockchain de Solana antes de emitir este recibo.",
     "nature": "Es una tarifa por un servicio de software de OZRAN. No es una inversión, un depósito ni la compra de ningún token.",
-    "refund": "Las tarifas no son reembolsables una vez prestado el servicio. Si una transacción falla, no se cobra la tarifa, porque la tarifa y el servicio van en la misma transacción.",
+    "refund": "Las tarifas no son reembolsables una vez prestado el servicio, salvo que la ley lo exija. Si una transacción falla, no se cobra la tarifa, porque la tarifa y el servicio van en la misma transacción. Si hay un problema con este pago, abre un ticket de soporte y elige este recibo. Un reembolso va a la billetera que pagó y se muestra aquí.",
     "noIssuer": "Este recibo registra un pago on-chain. No es una factura fiscal; los datos legales del operador se añadirán cuando se publiquen.",
     "issuedBy": "Generado por OZRAN el {date}",
     "value": "Valor al pagar",
     "valueAt": "≈ {usd} (1 SOL = {price})",
     "terms": "Términos vigentes",
-    "termsVersion": "Términos del servicio, versión {version}"
+    "termsVersion": "Términos del servicio, versión {version}",
+    "ask": "Preguntar por este pago",
+    "paidBack": "Devuelto",
+    "staff": {
+      "open": "Registrar reembolso",
+      "title": "Reembolso de {receipt}",
+      "intro": "OZRAN no guarda claves, así que tú envías el SOL. Este registro mantiene las cuentas correctas.",
+      "step1": "En tu propia billetera, envía hasta {amount} SOL desde la billetera de tarifas de OZRAN a la billetera que pagó:",
+      "step2": "Espera cerca de un minuto hasta que sea definitiva e introduce la transacción. OZRAN lee el importe en la red y avisa al cliente.",
+      "signature": "Firma de la transacción",
+      "reason": "Motivo (el cliente lo ve)",
+      "save": "Guardar reembolso",
+      "saved": "Reembolso de {amount} SOL guardado",
+      "done": "Ya devuelto",
+      "remove": "Eliminar este registro",
+      "confirmRemove": "¿Eliminar este registro? El registro de auditoría lo conserva. El SOL se queda con el cliente.",
+      "removed": "Registro eliminado"
+    }
   },
   "transparency": {
     "eyebrow": "Cuentas abiertas",
@@ -5108,7 +5132,10 @@
       "fees": "Comisiones y recibos",
       "security": "Seguridad",
       "other": "Otro"
-    }
+    },
+    "payment": "Pago (opcional)",
+    "noPayment": "No se trata de un pago",
+    "seeReceipt": "Ver recibo"
   },
   "unlocks": {
     "eyebrow": "Launchpad",

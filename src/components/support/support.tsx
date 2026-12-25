@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowLeft, LifeBuoy, Lock, Plus, Send, ShieldAlert } from "lucide-react";
+import { ArrowLeft, ExternalLink, LifeBuoy, Lock, Plus, ReceiptText, Send, ShieldAlert } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,12 +12,15 @@ import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
-import { cn } from "@/lib/utils";
+import { cn, fromBaseUnits } from "@/lib/utils";
+import { receiptNo } from "@/lib/finance/receipt-no";
+import { explorerUrl } from "@/lib/solana/constants";
+import { RefundButton, RefundLines, type Payment } from "@/components/receipts/refunds";
 
 export const CATEGORIES = ["account", "wallet", "trading", "token", "launchpad", "copy", "fees", "security", "other"] as const;
 type TicketRow = { id: string; number: number; subject: string; category: string; status: string; priority?: string; lastMessageAt: string };
 type Msg = { id: string; body: string; fromStaff: boolean; internal: boolean; createdAt: string };
-type Thread = { ticket: TicketRow & { userId: string; priority: string }; messages: Msg[]; owner: { id: string; username: string | null; status: string; wallets: { address: string }[] } | null; staff: boolean };
+type Thread = { ticket: TicketRow & { userId: string; priority: string }; messages: Msg[]; owner: { id: string; username: string | null; status: string; wallets: { address: string }[] } | null; receipt: Payment | null; staff: boolean };
 const STATUS_TONE: Record<string, "accent" | "warning" | "positive" | "neutral"> = { open: "accent", waiting_user: "warning", resolved: "positive", closed: "neutral" };
 
 /** Never share a seed phrase or private key: shown above every form. */
@@ -31,14 +34,16 @@ export function SupportCenter() {
   const sp = useSearchParams();
   const router = useRouter();
   const open = sp.get("ticket");
-  const [creating, setCreating] = useState(false);
+  // "Ask about this payment" on a receipt opens the form with that receipt chosen.
+  const about = sp.get("receipt") ?? "";
+  const [creating, setCreating] = useState(!!about);
   const list = useApi<{ items: TicketRow[]; total: number }>(open ? null : "/api/support/tickets");
 
   if (open) return <TicketThread id={open} onBack={() => router.push("/app/support")} />;
   return (
     <div className="grid gap-4">
       <SeedWarning />
-      {creating ? <NewTicket onDone={(id) => { setCreating(false); router.push(`/app/support?ticket=${id}`); }} onCancel={() => setCreating(false)} /> : (
+      {creating ? <NewTicket receiptId={about} onDone={(id) => { setCreating(false); router.push(`/app/support?ticket=${id}`); }} onCancel={() => setCreating(false)} /> : (
         <div><Button variant="metal" onClick={() => setCreating(true)} data-testid="support-new"><Plus /> {t("newTicket")}</Button></div>
       )}
       {list.error ? <ErrorState message={list.error.message} onRetry={list.refresh} /> : !list.data ? <Skeleton className="h-40" /> : !list.data.items.length ? <EmptyState icon={<LifeBuoy className="size-5" />} title={t("none")} description={t("noneDesc")} /> : (
@@ -69,14 +74,18 @@ export function TicketList({ items, hrefBase }: { items: TicketRow[]; hrefBase: 
   );
 }
 
-function NewTicket({ onDone, onCancel }: { onDone: (id: string) => void; onCancel: () => void }) {
+const paymentLabel = (r: Payment, locale: string) => `${receiptNo(r)} · ${fromBaseUnits(r.lamports, 9)} SOL · ${new Date(r.paidAt).toLocaleDateString(locale)}`;
+
+function NewTicket({ receiptId, onDone, onCancel }: { receiptId: string; onDone: (id: string) => void; onCancel: () => void }) {
   const t = useTranslations("support");
-  const [f, setF] = useState({ subject: "", category: "other", body: "" });
+  const locale = useLocale();
+  const receipts = useApi<{ items: Payment[] }>("/api/fees/receipts").data?.items ?? [];
+  const [f, setF] = useState({ subject: "", category: receiptId ? "fees" : "other", body: "", receiptId });
   const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    try { const r = await api<{ id: string }>("/api/support/tickets", { method: "POST", json: f }); toast.success(t("opened")); onDone(r.id); }
+    try { const r = await api<{ id: string }>("/api/support/tickets", { method: "POST", json: { ...f, receiptId: f.receiptId || undefined } }); toast.success(t("opened")); onDone(r.id); }
     catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
   }
   return (
@@ -86,6 +95,7 @@ function NewTicket({ onDone, onCancel }: { onDone: (id: string) => void; onCance
         <form onSubmit={submit} className="grid gap-3">
           <Field label={t("subject")} htmlFor="st-subject"><Input id="st-subject" value={f.subject} maxLength={120} onChange={(e) => setF({ ...f, subject: e.target.value })} data-testid="support-subject" /></Field>
           <Field label={t("category")} htmlFor="st-cat"><Select id="st-cat" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} data-testid="support-category">{CATEGORIES.map((c) => <option key={c} value={c}>{t(`cat.${c}`)}</option>)}</Select></Field>
+          {receipts.length > 0 && <Field label={t("payment")} htmlFor="st-receipt"><Select id="st-receipt" value={f.receiptId} onChange={(e) => setF({ ...f, receiptId: e.target.value })} data-testid="support-receipt"><option value="">{t("noPayment")}</option>{receipts.map((r) => <option key={r.id} value={r.id}>{paymentLabel(r, locale)}</option>)}</Select></Field>}
           <Field label={t("message")} htmlFor="st-body" hint={t("messageHint")}><Textarea id="st-body" rows={6} value={f.body} maxLength={4000} onChange={(e) => setF({ ...f, body: e.target.value })} data-testid="support-body" /></Field>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>{t("cancel")}</Button>
@@ -97,7 +107,7 @@ function NewTicket({ onDone, onCancel }: { onDone: (id: string) => void; onCance
   );
 }
 
-export function TicketThread({ id, onBack, canAct = false }: { id: string; onBack: () => void; canAct?: boolean }) {
+export function TicketThread({ id, onBack, canAct = false, canRefund = false }: { id: string; onBack: () => void; canAct?: boolean; canRefund?: boolean }) {
   const t = useTranslations("support");
   const locale = useLocale();
   const { data, error, refresh } = useApi<Thread>(`/api/support/tickets/${id}`);
@@ -130,6 +140,7 @@ export function TicketThread({ id, onBack, canAct = false }: { id: string; onBac
         <Notice tone="neutral">{t("ownerInfo", { user: data.owner.username ?? data.owner.id, status: data.owner.status, wallets: data.owner.wallets.map((w) => w.address).join(", ") || "—" })}</Notice>
       )}
       {!staff && <SeedWarning />}
+      {data.receipt && <TicketPayment payment={data.receipt} staff={staff} canRefund={canRefund} ticketId={id} onChange={refresh} />}
       <Card>
         <ul className="grid gap-3 p-4" data-testid="support-messages">
           {data.messages.map((m) => (
@@ -163,5 +174,26 @@ export function TicketThread({ id, onBack, canAct = false }: { id: string; onBac
         )}
       </div>
     </div>
+  );
+}
+
+/** The payment a ticket is about, read from its receipt, with what was paid back of it. */
+function TicketPayment({ payment: p, staff, canRefund, ticketId, onChange }: { payment: Payment; staff: boolean; canRefund: boolean; ticketId: string; onChange: () => void }) {
+  const t = useTranslations("support");
+  const r = useTranslations("receipts");
+  const locale = useLocale();
+  return (
+    <Card data-testid="support-payment"><CardContent className="grid gap-3 pt-5 text-sm">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <ReceiptText className="size-4 text-fg-muted" aria-hidden />
+        <span className="min-w-0 flex-1"><span className="font-medium"><bdi>{paymentLabel(p, locale)}</bdi></span><span className="block text-xs text-fg-muted">{p.description}</span></span>
+        {p.network === "devnet" && <Badge tone="warning">{r("testNetwork")}</Badge>}
+        {staff
+          ? <a href={explorerUrl("tx", p.signature, p.network)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent">{r("tx")} <ExternalLink className="size-3" /></a>
+          : <Link href={`/app/receipts/${p.id}`} className="text-accent">{t("seeReceipt")}</Link>}
+        {staff && canRefund && <RefundButton payment={p} ticketId={ticketId} onDone={onChange} />}
+      </div>
+      {p.refunds.length > 0 && <div className="border-t border-border pt-3"><p className="mb-2 font-medium">{r("paidBack")}</p><RefundLines refunds={p.refunds} network={p.network} /></div>}
+    </CardContent></Card>
   );
 }

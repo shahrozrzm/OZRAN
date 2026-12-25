@@ -144,3 +144,23 @@ transaction authorises the new key (`set_executor`). Nobody is switched over wit
 4. Rotate as in "Planned rotation" steps 1–4, then switch `COPY_AUTOMATION_NETWORKS` back on.
 5. Record the incident (§4) and tell users through the site banner.
 
+## 6. Support tickets and paying a fee back
+
+**Tickets.** Staff get a message on the alert channels (Telegram, e-mail) when a customer opens a ticket, answers in one or
+reopens one: number, category, priority, receipt number and a link to it. The customer's words, name and subject are never in
+that message. At most 20 messages per hour go out for all customers together; the queue in Admin → Support holds every ticket.
+A ticket is saved also when no channel is configured or the message fails.
+
+**A refund.** OZRAN holds no key and cannot send anything, so the owner pays it from the fee wallet:
+
+1. Open the ticket. A customer who used "Ask about this payment" on the receipt, or chose it in the form, has named the payment;
+   Admin → Finance finds any other one by wallet or receipt number.
+2. "Record refund" shows the wallet that paid. In your own wallet, send the SOL from the fee wallet named on the receipt to that
+   wallet: one transfer per receipt. With a multisig fee wallet, propose and approve the transfer there.
+3. After about a minute (the transaction must be final) enter its signature and a reason that the customer may read. The server reads
+   the transaction from the network and refuses one that failed, is older than the payment, comes from another wallet, goes to another
+   wallet, or is already recorded. The amount and the time come from the network, never from the form.
+4. The customer gets a notification, and the refund appears on the receipt, in the ticket and in Admin → Finance.
+
+Needs the permission `admin.fees.manage`. A wrong entry can be removed; the audit log keeps what it said
+(`admin.refund.recorded`, `admin.refund.removed`).

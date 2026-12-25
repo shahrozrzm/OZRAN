@@ -1,6 +1,6 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ExternalLink, Printer, ReceiptText, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ExternalLink, LifeBuoy, Printer, ReceiptText, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,9 +10,10 @@ import { Logo } from "@/components/brand/logo";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
 import { formatNumber, fromBaseUnits } from "@/lib/utils";
-import { receiptNo, type NumberedReceipt } from "@/lib/finance/receipt-no";
+import { receiptNo } from "@/lib/finance/receipt-no";
+import { RefundLines, type Payment } from "./refunds";
 
-type Receipt = NumberedReceipt & { id: string; feeKey: string; payerWallet: string; treasury: string; lamports: string; signature: string; paidAt: string; description: string; mint: string | null; solUsd: string | null; usdValue: string | null; termsVersion: string | null };
+type Receipt = Omit<Payment, "refunds"> & { feeKey: string; mint: string | null; solUsd: string | null; usdValue: string | null; termsVersion: string | null };
 type Issuer = { name: string | null; address: string | null; registration: string | null };
 
 const sol = (l: string) => `${fromBaseUnits(l, 9)} SOL`;
@@ -48,7 +49,7 @@ export function ReceiptList() {
 export function ReceiptView({ id }: { id: string }) {
   const t = useTranslations("receipts");
   const locale = useLocale();
-  const { data, error, refresh } = useApi<{ receipt: Receipt; issuer: Issuer }>(`/api/fees/receipts/${id}`);
+  const { data, error, refresh } = useApi<{ receipt: Receipt & Pick<Payment, "refunds">; issuer: Issuer }>(`/api/fees/receipts/${id}`);
   if (error) return <ErrorState error={error} message={error.message} onRetry={refresh} />;
   if (!data) return <Skeleton className="h-96" />;
   const { receipt: r, issuer } = data;
@@ -63,13 +64,17 @@ export function ReceiptView({ id }: { id: string }) {
     [t("payer"), <span key="p" className="break-all font-mono text-xs" dir="ltr">{r.payerWallet}</span>],
     [t("recipient"), <span key="r" className="break-all font-mono text-xs" dir="ltr">{r.treasury}</span>],
     [t("tx"), <a key="t" href={explorerUrl("tx", r.signature, r.network)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all font-mono text-xs text-accent print:text-fg" dir="ltr">{r.signature} <ExternalLink className="size-3 shrink-0 print:hidden" /></a>],
+    ...(r.refunds.length ? [[t("paidBack"), <RefundLines key="b" refunds={r.refunds} network={r.network} />] as [string, React.ReactNode]] : []),
     ...(r.termsVersion ? [[t("terms"), <Link key="v" href="/legal/terms#fees" className="text-accent print:text-fg">{t("termsVersion", { version: r.termsVersion })}</Link>] as [string, React.ReactNode]] : []),
   ];
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
         <Button variant="ghost" size="sm" asChild><Link href="/app/receipts"><ArrowLeft className="rtl:rotate-180" /> {t("all")}</Link></Button>
-        <Button variant="secondary" size="sm" onClick={() => window.print()} data-testid="print-receipt"><Printer /> {t("print")}</Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="secondary" size="sm" asChild><Link href={`/app/support?receipt=${r.id}`} data-testid="receipt-ask"><LifeBuoy /> {t("ask")}</Link></Button>
+          <Button variant="secondary" size="sm" onClick={() => window.print()} data-testid="print-receipt"><Printer /> {t("print")}</Button>
+        </div>
       </div>
       <Card className="print:border-0 print:shadow-none">
         <CardContent className="pt-6">

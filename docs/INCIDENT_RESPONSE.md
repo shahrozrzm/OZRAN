@@ -83,6 +83,8 @@ An emergency upgrade replaces the program code. It can fix a bug, but it can als
    - turn on the narrowest emergency switch;
    - if on-chain funds may be at risk, use the guardian or vault pause from §3;
    - as the widest step, set `ENABLE_MAINNET=false` and redeploy (about 5 minutes).
+   - if fees were charged wrongly, switch that fee off first (Admin → Fees), then pay back what was taken: Admin → Finance lists every
+     payment with its wallet, and `OPERATIONS.md` §6 describes a refund step by step.
 4. **Assess** using the audit log (verify the chain first), the error log, the explorer and the fee history.
 5. **Communicate:** publish the incident in Admin → Incidents (it appears on the public Security Center, `/security`, and must contain no secrets, keys, internal hostnames or personal data), and post on social channels if users may be affected. Never ask users for seed phrases or private keys, and say so in the notice.
 6. **Fix** on Devnet first, with tests. Programs follow the release process.

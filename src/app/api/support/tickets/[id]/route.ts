@@ -7,7 +7,9 @@ import { audit } from "@/lib/server/audit";
 import { notify } from "@/lib/server/notify";
 import { hasStaffAccess } from "@/lib/server/second-factor";
 import { needsFreshSignIn, type Permission } from "@/lib/auth/permissions";
-import { PRIORITIES, STAFF_VIEW, STATUSES, assertNoSecret, bodySchema, canActOnTickets } from "@/lib/support/tickets";
+import { inBackground } from "@/lib/server/background";
+import { PAYMENT } from "@/lib/server/fee-receipts";
+import { PRIORITIES, STAFF_VIEW, STATUSES, assertNoSecret, bodySchema, canActOnTickets, tellStaff } from "@/lib/support/tickets";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -24,7 +26,8 @@ export const GET = route<Ctx>(async (_req, { params }) => {
   const { t, staff } = await load({ id: (await params).id }, STAFF_VIEW);
   const messages = await db.supportMessage.findMany({ where: { ticketId: t.id, ...(staff ? {} : { internal: false }) }, orderBy: { createdAt: "asc" }, take: 500, select: { id: true, body: true, fromStaff: true, internal: true, createdAt: true } });
   const owner = staff ? await db.user.findUnique({ where: { id: t.userId }, select: { id: true, username: true, status: true, wallets: { select: { address: true }, take: 3 } } }) : null;
-  return ok(serialize({ ticket: t, messages, owner, staff }));
+  const receipt = t.receiptId ? await db.feeReceipt.findUnique({ where: { id: t.receiptId }, select: PAYMENT }) : null;
+  return ok(serialize({ ticket: t, messages, owner, receipt, staff }));
 });
 
 /** Staff actions need the permission and, like every admin change, a recent sign-in: replies speak for OZRAN. */
@@ -52,7 +55,7 @@ export const POST = route<Ctx>(async (req, { params }) => {
   if (asStaff) {
     await audit({ action: b.internal ? "support.note.added" : "support.reply.sent", category: "admin", actorId: user.id, targetType: "SupportTicket", targetId: t.id });
     if (!b.internal) await notify(t.userId, "ACCOUNT_UPDATE", { title: "notifications.supportReply.title", body: "notifications.supportReply.body", data: { number: t.number, subject: t.subject }, href: `/app/support?ticket=${t.id}` }, { always: true }).catch(() => null);
-  }
+  } else if (t.status !== "open") inBackground("support", tellStaff("reply", t)); // an open ticket was already announced
   return ok({ sent: true });
 });
 
@@ -67,5 +70,6 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
   }
   const row = await db.supportTicket.update({ where: { id: t.id }, data: { ...(b.status ? { status: b.status } : {}), ...(b.priority ? { priority: b.priority } : {}) } });
   await audit({ action: "support.ticket.updated", category: isOwner ? "user" : "admin", actorId: user.id, targetType: "SupportTicket", targetId: t.id, meta: { from: t.status, to: row.status, priority: row.priority } });
+  if (isOwner && row.status === "open" && t.status !== "open") inBackground("support", tellStaff("reopened", row));
   return ok({ ticket: serialize(row) });
 });

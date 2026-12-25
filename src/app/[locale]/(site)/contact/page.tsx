@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/page-meta";
-import { Mail, MessageCircle, ShieldAlert, Send } from "lucide-react";
+import { LifeBuoy, Mail, MessageCircle, ShieldAlert, Send } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/misc";
 import { SOCIAL } from "@/lib/roadmap";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale);
   const t = await getTranslations("site.contact");
-  const { supportEmail, securityEmail } = serverEnv();
+  const { supportEmail, securityEmail, legalName, legalAddress, legalRegistration } = serverEnv();
   return (
     <div className="mx-auto max-w-4xl px-5 pb-16 pt-28">
       <h1 className="font-display text-4xl font-semibold tracking-tight [overflow-wrap:anywhere] hyphens-auto">{t("title")}</h1>
@@ -31,13 +32,18 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <Card className="p-6">
           <h2 className="font-display text-lg font-semibold">{t("support")}</h2>
           <p className="mt-3 text-sm text-fg-muted">{t("supportBody")}</p>
-          <p className="mt-4 flex items-center gap-2 text-sm"><Mail className="size-4 text-fg-subtle" />{supportEmail ? <a href={`mailto:${supportEmail}`} className="text-accent hover:underline">{supportEmail}</a> : <span className="text-fg-muted">{t("noEmail")}</span>}</p>
+          <p className="mt-4 text-sm"><Link href="/app/support" className="inline-flex items-center gap-2 font-medium text-accent hover:underline" data-testid="contact-ticket"><LifeBuoy className="size-4" />{t("openTicket")}</Link></p>
+          {supportEmail && <p className="mt-3 flex items-center gap-2 text-sm"><Mail className="size-4 text-fg-subtle" /><a href={`mailto:${supportEmail}`} className="text-accent hover:underline">{supportEmail}</a></p>}
         </Card>
         <Card className="p-6 md:col-span-2">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><ShieldAlert className="size-5" />{t("security")}</h2>
           <p className="mt-3 text-sm text-fg-muted">{t("securityBody")}</p>
           {securityEmail && <p className="mt-3 text-sm"><a href={`mailto:${securityEmail}`} className="text-accent hover:underline">{securityEmail}</a></p>}
         </Card>
+        {legalName && <Card className="p-6 md:col-span-2">
+          <h2 className="font-display text-lg font-semibold">{t("operator")}</h2>
+          <address className="mt-3 whitespace-pre-line text-sm not-italic text-fg-muted">{[legalName, legalAddress, legalRegistration].filter(Boolean).join("\n")}</address>
+        </Card>}
       </div>
       <Notice tone="warning" title={t("scam")} className="mt-6">{t("scamBody")}</Notice>
     </div>

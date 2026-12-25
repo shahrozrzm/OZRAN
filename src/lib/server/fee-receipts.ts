@@ -5,6 +5,7 @@ import { NATIVE_MINT } from "@/lib/solana/constants";
 import { TERMS_VERSION } from "@/lib/legal";
 import type { NetworkId } from "@/lib/env";
 import type { FeeKey } from "./fees";
+import type { Prisma } from "@/generated/prisma/client";
 
 /**
  * The one place that writes fee receipts (CR-07). A receipt exists only for a payment the chain shows: callers take the
@@ -54,6 +55,12 @@ export async function writeReceipt(client: Client, fee: FeePaid, facts: Awaited<
   });
   return count === 1;
 }
+
+/** A payment as a ticket shows it, with what was paid back of it. */
+export const PAYMENT = {
+  id: true, number: true, mainnetNumber: true, network: true, lamports: true, paidAt: true, description: true, payerWallet: true, treasury: true, signature: true,
+  refunds: { select: { id: true, lamports: true, signature: true, refundedAt: true, reason: true }, orderBy: { refundedAt: "asc" } },
+} satisfies Prisma.FeeReceiptSelect;
 
 /** The receipts an account may see: its own, and those of its wallets that were paid without signing in. */
 export async function receiptsOf(userId: string) {

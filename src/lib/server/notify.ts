@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "./db";
 import { serverEnv } from "@/lib/env";
 import { pushToUser } from "./web-push";
+import { inBackground } from "./background";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -45,7 +46,7 @@ export async function notify(
   // `always`: safety notices the user must see whatever their preferences (e.g. their copy bot was stopped).
   if (!opts.always && settings && prefKey && settings[prefKey] === false) return null;
   const created = await db.notification.create({ data: { userId, type, title: n.title, body: n.body, href: n.href, data: n.data } });
-  if (settings?.emailNotifications) void sendEmail(userId, settings.locale, n).catch((e) => console.error("[notify] email failed", e));
+  if (settings?.emailNotifications) inBackground("notify-email", sendEmail(userId, settings.locale, n));
   await pushToUser(userId); // bounded and never throws; the in-app notification above is the record
   return created;
 }

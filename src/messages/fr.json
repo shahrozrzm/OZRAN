@@ -448,6 +448,10 @@
     "secondFactorRemoved": {
       "title": "Second facteur supprimé",
       "body": "Un Super Admin a retiré l’application d’authentification de votre compte. Si vous ne l’avez pas demandé, prévenez l’équipe tout de suite, puis configurez-la à nouveau."
+    },
+    "feeRefund": {
+      "title": "Des frais ont été remboursés",
+      "body": "{amount} SOL pour le reçu {receipt} ont été envoyés au portefeuille qui a payé."
     }
   },
   "search": {
@@ -3261,13 +3265,14 @@
       "x": "Suivez @THEOZRAN sur X",
       "telegram": "Rejoignez la communauté Telegram",
       "support": "Assistance",
-      "supportBody": "Pour un problème de compte, écrivez dans la communauté Telegram ou à l’adresse e-mail d’assistance ci-dessous. Ne partagez jamais votre phrase secrète ni votre clé privée : personne chez OZRAN ne les demandera.",
+      "supportBody": "Ouvrez un ticket sur la page Assistance. La réponse arrive dans votre compte OZRAN. Pour une question sur un paiement, choisissez son reçu dans le formulaire. Si vous ne pouvez pas vous connecter, écrivez dans la communauté Telegram. Ne partagez jamais votre phrase secrète ni votre clé privée : personne chez OZRAN ne les demandera.",
       "email": "E-mail",
-      "noEmail": "Aucune adresse e-mail d’assistance n’a encore été publiée. Utilisez les canaux communautaires ci-dessus.",
       "security": "Signalement de failles",
-      "securityBody": "Vous avez trouvé une vulnérabilité ? Signalez-la en privé à l’adresse de sécurité. Merci de ne pas tester sur les comptes ou les fonds d’autres utilisateurs.",
+      "securityBody": "Vous avez trouvé une vulnérabilité ? Signalez-la en privé : ouvrez un ticket d’assistance avec la catégorie Sécurité. Merci de ne pas tester sur les comptes ou les fonds d’autres utilisateurs.",
       "scam": "Attention aux arnaques",
-      "scamBody": "OZRAN ne vous écrira jamais en premier, ne proposera pas d’airdrop en message privé et ne vous demandera pas de « valider » ou « synchroniser » votre portefeuille. Considérez tout message de ce type comme une arnaque."
+      "scamBody": "OZRAN ne vous écrira jamais en premier, ne proposera pas d’airdrop en message privé et ne vous demandera pas de « valider » ou « synchroniser » votre portefeuille. Considérez tout message de ce type comme une arnaque.",
+      "openTicket": "Ouvrir un ticket d’assistance",
+      "operator": "Exploitant de ce site"
     },
     "fees": {
       "title": "Frais de la plateforme",
@@ -3373,7 +3378,7 @@
           },
           "fees": {
             "h": "7. Frais",
-            "body": "OZRAN peut prélever des frais pour certains services : un montant fixe pour la création de jetons, un pourcentage de la partie SOL des échanges faits via OZRAN (les SOL dépensés à l’achat, ou les SOL qui vous sont cotés à la vente), et un pourcentage des SOL des transactions sur les courbes de lancement créées sur OZRAN. Les échanges de jeton à jeton, les ordres limites et les achats récurrents n’ont pas de frais OZRAN. Les montants actuels figurent sur la page Frais de la plateforme.\n\nLes frais sont affichés, et vous devez accepter le montant exact, avant la signature. Ils sont payés directement de votre portefeuille à l’adresse de trésorerie d’OZRAN publiée sur la page Frais de la plateforme, par un transfert distinct dans la même transaction que le service. Si cette transaction échoue, aucuns frais OZRAN ne sont pris.\n\nLes frais rémunèrent un service logiciel. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton, et ils ne donnent aucun droit sur OZRAN. Une fois le service rendu, les frais ne sont pas remboursables, sauf si la loi l’exige.\n\nOZRAN émet un reçu numéroté pour chaque paiement et en garde la trace. Les changements de frais ne s’appliquent qu’aux transactions commencées après le changement et sont affichés, datés, sur la page Frais de la plateforme.\n\nLes frais de réseau Solana, les frais de priorité, les dépôts de loyer et les frais des autres programmes de la transaction (par exemple Metaplex, Jupiter ou un pool) sont distincts et ne vont pas à OZRAN. Les frais de réseau peuvent être dus même si la transaction échoue.\n\nVous êtes responsable des impôts qui vous concernent."
+            "body": "OZRAN peut prélever des frais pour certains services : un montant fixe pour la création de jetons, un pourcentage de la partie SOL des échanges faits via OZRAN (les SOL dépensés à l’achat, ou les SOL qui vous sont cotés à la vente), et un pourcentage des SOL des transactions sur les courbes de lancement créées sur OZRAN. Les échanges de jeton à jeton, les ordres limites et les achats récurrents n’ont pas de frais OZRAN. Les montants actuels figurent sur la page Frais de la plateforme.\n\nLes frais sont affichés, et vous devez accepter le montant exact, avant la signature. Ils sont payés directement de votre portefeuille à l’adresse de trésorerie d’OZRAN publiée sur la page Frais de la plateforme, par un transfert distinct dans la même transaction que le service. Si cette transaction échoue, aucuns frais OZRAN ne sont pris.\n\nLes frais rémunèrent un service logiciel. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton, et ils ne donnent aucun droit sur OZRAN. Une fois le service rendu, les frais ne sont pas remboursables, sauf si la loi l’exige. Pour toute question sur un paiement ou un remboursement, ouvrez un ticket sur la page Assistance et choisissez le reçu. Un remboursement est envoyé au portefeuille qui a payé et s’affiche sur le reçu.\n\nOZRAN émet un reçu numéroté pour chaque paiement et en garde la trace. Les changements de frais ne s’appliquent qu’aux transactions commencées après le changement et sont affichés, datés, sur la page Frais de la plateforme.\n\nLes frais de réseau Solana, les frais de priorité, les dépôts de loyer et les frais des autres programmes de la transaction (par exemple Metaplex, Jupiter ou un pool) sont distincts et ne vont pas à OZRAN. Les frais de réseau peuvent être dus même si la transaction échoue.\n\nVous êtes responsable des impôts qui vous concernent."
           },
           "disclaimer": {
             "h": "8. Avertissements",
@@ -4337,7 +4342,9 @@
         "network": "Réseau",
         "mintAccount": "Compte du jeton",
         "asset": "Actif",
-        "alert": "Alerte"
+        "alert": "Alerte",
+        "ticket": "Ticket d’assistance",
+        "refund": "Remboursement"
       },
       "secretDetected": "Ce message semble contenir une phrase secrète ou une clé privée : il n’a été ni envoyé ni stocké. L’équipe OZRAN ne vous les demandera jamais. Si vous les avez partagées quelque part, déplacez tout de suite vos fonds vers un nouveau portefeuille.",
       "paused": "Suspendu temporairement par les opérateurs d’OZRAN. Les retraits et remboursements ne sont pas concernés.",
@@ -4538,13 +4545,30 @@
     "tx": "Transaction",
     "verified": "Le serveur d’OZRAN a confirmé ce paiement sur la blockchain Solana avant d’émettre ce reçu.",
     "nature": "Ces frais rémunèrent un service logiciel d’OZRAN. Ce n’est ni un investissement, ni un dépôt, ni l’achat d’un jeton.",
-    "refund": "Les frais ne sont pas remboursables une fois le service rendu. Si une transaction échoue, aucuns frais ne sont pris, car les frais et le service sont dans la même transaction.",
+    "refund": "Les frais ne sont pas remboursables une fois le service rendu, sauf si la loi l’exige. Si une transaction échoue, aucuns frais ne sont pris, car les frais et le service sont dans la même transaction. En cas de problème avec ce paiement, ouvrez un ticket d’assistance et choisissez ce reçu. Un remboursement est envoyé au portefeuille qui a payé et s’affiche ici.",
     "noIssuer": "Ce reçu constate un paiement on-chain. Ce n’est pas une facture fiscale ; les mentions légales de l’opérateur seront ajoutées lorsqu’elles seront publiées.",
     "issuedBy": "Généré par OZRAN le {date}",
     "value": "Valeur au paiement",
     "valueAt": "≈ {usd} (1 SOL = {price})",
     "terms": "Conditions en vigueur",
-    "termsVersion": "Conditions d’utilisation, version {version}"
+    "termsVersion": "Conditions d’utilisation, version {version}",
+    "ask": "Poser une question sur ce paiement",
+    "paidBack": "Remboursé",
+    "staff": {
+      "open": "Enregistrer un remboursement",
+      "title": "Remboursement pour {receipt}",
+      "intro": "OZRAN ne détient aucune clé : vous envoyez les SOL vous-même. Cette entrée garde les comptes justes.",
+      "step1": "Dans votre propre portefeuille, envoyez jusqu’à {amount} SOL depuis le portefeuille de frais d’OZRAN vers le portefeuille qui a payé :",
+      "step2": "Attendez environ une minute qu’elle soit définitive, puis saisissez la transaction. OZRAN lit le montant sur le réseau et prévient le client.",
+      "signature": "Signature de la transaction",
+      "reason": "Motif (visible par le client)",
+      "save": "Enregistrer",
+      "saved": "Remboursement de {amount} SOL enregistré",
+      "done": "Déjà remboursé",
+      "remove": "Supprimer cette entrée",
+      "confirmRemove": "Supprimer cette entrée ? Le journal d’audit la conserve. Les SOL restent chez le client.",
+      "removed": "Entrée supprimée"
+    }
   },
   "transparency": {
     "eyebrow": "Comptes ouverts",
@@ -5108,7 +5132,10 @@
       "fees": "Frais et reçus",
       "security": "Sécurité",
       "other": "Autre"
-    }
+    },
+    "payment": "Paiement (facultatif)",
+    "noPayment": "Ne concerne pas un paiement",
+    "seeReceipt": "Voir le reçu"
   },
   "unlocks": {
     "eyebrow": "Launchpad",

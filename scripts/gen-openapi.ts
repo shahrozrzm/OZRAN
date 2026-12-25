@@ -21,6 +21,8 @@ const SUMMARIES: Record<string, string> = {
   "POST /support/tickets/{id}": "Reply to a support ticket (staff may add internal notes)",
   "PATCH /support/tickets/{id}": "Close or reopen a ticket (owner); set status or priority (staff)",
   "GET /admin/support": "Support queue by status",
+  "POST /admin/refunds": "Record a fee refund that was sent from a fee wallet: amount, sender and time are read from that transaction",
+  "DELETE /admin/refunds": "Take back a wrong refund entry (its content stays in the audit log)",
   "GET /admin/expenses": "Expense ledger for a period (JSON or CSV); voided rows included and marked",
   "POST /admin/expenses": "Record an operating expense in its own currency (USD or SOL)",
   "PATCH /admin/expenses/{id}": "Void an expense with a reason (rows are never deleted)",
