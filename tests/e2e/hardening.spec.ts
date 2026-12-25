@@ -8,10 +8,11 @@ test("the picture of a token is never fetched from a server its creator may own 
   await page.route("**/api/market/tokens**", (r) => r.fulfill({ json: { ok: true, data: { items: [["AAA", "https://tracker.example/a.svg"], ["BBB", "https://static.datapi.jup.ag/b.svg"]].map(([s, icon], i) => ({
     id: s.toLowerCase(), symbol: s, name: `Token ${s}`, icon, chain: "solana", rank: i + 1, priceUsd: 1, change1h: 0, change24h: 1, change7d: 0, marketCap: 1, fdv: 1, volume24h: 1, liquidity: 1, sparkline: [] })), total: 2 } } }));
   await page.goto("/en/app/market");
-  await expect(page.locator('img[src="https://static.datapi.jup.ag/b.svg"]').first()).toBeAttached();
-  await expect(page.locator('a[href$="/app/market/aaa"]').first()).toBeAttached();
-  await page.waitForLoadState("networkidle");
-  expect(asked).toContain("static.datapi.jup.ag");
+  // Pictures are loaded when they come into view, so both rows are brought there.
+  await page.locator('a[href$="/app/market/aaa"]').first().scrollIntoViewIfNeeded();
+  await page.locator('img[src="https://static.datapi.jup.ag/b.svg"]').first().scrollIntoViewIfNeeded();
+  await expect.poll(() => asked).toContain("static.datapi.jup.ag");
+  await expect(page.locator('img[src*="tracker.example"]')).toHaveCount(0);
   expect(asked).not.toContain("tracker.example");
 });
 
