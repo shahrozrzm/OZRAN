@@ -13,6 +13,9 @@ const clean = (p) => p.replace(/[1-9A-HJ-NP-Za-km-z]{32,88}/g, ":addr").split("/
 export async function run({ pageEvents, now, H, HOURS }) {
   const evs = await pageEvents("ozran-diag-signin", { from: now - HOURS * H, to: now }, { filters: [{ key: "$metadata.type", operation: "eq", type: "string", value: "cf-worker-event" }] }, 80);
   const rows = [];
+  // Same browser or not? Each different browser text gets a letter (A, B, …); the text itself is never printed. An iPhone's
+  // home-screen app sends no "Version/", Safari does. `site`/`mode`/`dest`: how the page was opened (Sec-Fetch headers).
+  const letters = new Map(); const letter = (ua) => { if (!letters.has(ua)) letters.set(ua, String.fromCharCode(65 + (letters.size % 26))); return letters.get(ua); };
   for (const e of evs) {
     const w = e.$workers ?? {}; const req = w.event?.request;
     if (!req || w.eventType !== "fetch") continue;
@@ -25,11 +28,11 @@ export async function run({ pageEvents, now, H, HOURS }) {
     const code = /auth\/phantom/.test(path) ? (search.get("errorCode") ?? "").replace(/[^-\d]/g, "").slice(0, 8) : "";
     // Phantom's own error sentence (public text from the wallet). Long letter-and-digit runs, which could be ids, are cut.
     const msg = code ? (search.get("errorMessage") ?? "").replace(/[A-Za-z0-9]{24,}/g, "…").replace(/[^\w .,:'()…-]/g, " ").slice(0, 160) : "";
-    rows.push({ t: e.timestamp, m: req.method ?? "GET", p: clean(path), s: w.event?.response?.status ?? w.outcome, o: w.outcome, d, names, code, msg, v: String(w.scriptVersion?.id ?? "").slice(0, 8) });
+    rows.push({ t: e.timestamp, m: req.method ?? "GET", p: clean(path), s: w.event?.response?.status ?? w.outcome, o: w.outcome, d, names, code, msg, b: `${letter(String(req.headers?.["user-agent"] || ""))}${/Version\//.test(req.headers?.["user-agent"] || "") ? "+Version" : "-noVersion"}${/Safari\//.test(req.headers?.["user-agent"] || "") ? "+Safari" : "-noSafari"}`, f: ["site", "mode", "dest"].map((k) => String(req.headers?.[`sec-fetch-${k}`] ?? "?").slice(0, 14)).join("/"), v: String(w.scriptVersion?.id ?? "").slice(0, 8) });
   }
   rows.sort((a, b) => a.t - b.t);
   console.log(`== real visitors: ${rows.length} requests, last ${HOURS} h`);
   const by = {}; for (const r of rows) by[r.d] = (by[r.d] ?? 0) + 1; console.log("devices", JSON.stringify(by));
-  const pick = rows.filter((r) => /auth|second-factor|csp-report|client-error|errors/.test(r.p) || !r.p.startsWith("/api/") || Number(r.s) >= 400 || r.o !== "ok");
-  for (const r of pick.slice(-160)) console.log(new Date(r.t).toISOString().slice(5, 19), r.d.padEnd(18), r.m, r.p, r.s, r.o === "ok" ? "" : r.o, r.names && `[${r.names}]`, r.code && `errorCode=${r.code} "${r.msg}"`, r.v);
+  const pick = rows.length <= 80 ? rows : rows.filter((r) => /auth|second-factor|csp-report|client-error|errors/.test(r.p) || !r.p.startsWith("/api/") || Number(r.s) >= 400 || r.o !== "ok");
+  for (const r of pick.slice(-160)) console.log(new Date(r.t).toISOString().slice(5, 19), r.d.padEnd(18), r.m, r.p, r.s, r.o === "ok" ? "" : r.o, r.names && `[${r.names}]`, r.code && `errorCode=${r.code} "${r.msg}"`, r.b, r.f, r.v);
 }
