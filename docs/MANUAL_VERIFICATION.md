@@ -50,6 +50,21 @@ ever needed; stop if anything asks for one.
 
 **Android, Chrome:** steps 1 to 9.
 
+## Sign-in from the iPhone's home screen (HS-1)
+
+Only after the release that contains BUG-039's correction is live. Private Relay (iCloud+) off, Wi-Fi unchanged throughout.
+
+1. Open OZRAN from its icon on the home screen (no address bar) and sign out.
+2. Connect wallet → **Connect with Phantom**. Approve in Phantom.
+3. Safari opens and names the OZRAN app on this phone. Tap **Sign in with Phantom** and approve.
+4. Safari says that you can go back to the app. Open OZRAN from its icon.
+5. **Pass:** within a few seconds the app says "Signed in" and shows your wallet, without another tap.
+6. Once more with Private Relay on, if you have it. **Pass:** either signed in, or a clear message that offers Phantom.
+
+| Date | iPhone and iOS | Step 5 | Step 6 |
+|---|---|---|---|
+| | | | |
+
 ## Transactions with a real phone wallet (PH-1)
 
 Devnet only: the network name on the page must be **Devnet**, and in the wallet too (Phantom → Settings → Developer Settings →

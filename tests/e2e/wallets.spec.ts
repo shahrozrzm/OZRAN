@@ -178,7 +178,8 @@ test.describe("phone browser → Phantom app → back to OZRAN", () => {
   test("home-screen app: closed by the phone meanwhile, it still signs in when it starts; from another network it does not (BUG-039)", async ({ browser, baseURL }) => {
     const { routeFakePhantomDeeplinks, randomIp, stayOnPhantomLink } = await import("./helpers");
     const opts = { baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" };
-    for (const same of [true, false]) {
+    // Cloudflare's runtime sets the address itself, so from one computer there is only one (E2E_ONE_ADDRESS).
+    for (const same of process.env.E2E_ONE_ADDRESS ? [true] : [true, false]) {
       const ip = randomIp();
       const app = await browser.newContext(opts), safariCtx = await browser.newContext(opts);
       await app.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));

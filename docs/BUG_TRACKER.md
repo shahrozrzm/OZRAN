@@ -29,7 +29,8 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-036 | P2 | API on Cloudflare | Several requests of a signed-in page at the same moment answer 500 | FIXED and DEPLOYED (`0c4dd2b`, 2026-12-25 00:29 UTC); effect on the live site not yet measured |
 | BUG-037 | P2 | Backups | One refused image download could lose the nightly backup | FIXED, on the live branch since 2026-12-25; real run passed |
 | BUG-038 | P3 | Phones | Home, OZRN and community pages wider than a 320 px screen | FIXED and DEPLOYED (`0c4dd2b`, 2026-12-25 00:29 UTC), seen on the live site |
-| BUG-039 | P2 | Sign-in | Phantom sign-in stops after the connection when the site was opened from the iPhone's home screen | Corrected on `claude/final-stabilization` (`6df26fc`), not live; not checked on a real iPhone ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
+| BUG-039 | P2 | Sign-in | Phantom sign-in stops after the connection when the site was opened from the iPhone's home screen | Corrected on `claude/final-stabilization` (`8dd8dbb`): the app is signed in when it is opened again. Not live; not checked on a real iPhone ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
+| BUG-040 | P3 | Notifications | A news item reached nobody when an account was deleted at the same moment | Corrected on `claude/final-stabilization` (`0423b38`), not live |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
