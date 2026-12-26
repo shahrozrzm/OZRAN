@@ -227,3 +227,31 @@ for (const install of [false, true]) {
     });
   });
 }
+
+/** BUG-060: in Persian the "$" of $OZRN stood on the wrong side, some figures stayed in Latin digits, and text showed through the phone's tab bar. */
+test.describe("Persian on a phone (BUG-060)", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test("the $ stands before OZRN, figures are Persian, the tab bar is solid", async ({ page }) => {
+    // Position of "$" against the "O" as it is really drawn, for every visible $OZRN on the page.
+    const sides = () => page.evaluate(() => {
+      const out: boolean[] = [];
+      const walk = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const m of n.textContent!.matchAll(/\$OZRN/g)) {
+        const x = (at: number) => { const r = document.createRange(); r.setStart(n!, at); r.setEnd(n!, at + 1); return r.getBoundingClientRect(); };
+        if (x(m.index).width) out.push(x(m.index).left < x(m.index + 1).left);
+      }
+      return out;
+    });
+    for (const path of ["/fa", "/fa/ozran", "/ar/ozran"]) {
+      await page.goto(path);
+      const found = await sides();
+      expect(found.length, path).toBeGreaterThan(0);
+      expect(found, path).not.toContain(false);
+    }
+    await page.route("**/api/market/tokens?*", (r) => r.fulfill({ json: { ok: true, data: { items: [], total: 100, page: 1, pageSize: 25, fetchedAt: new Date().toISOString(), summary: { count: 100, gainers: 52, losers: 48, unknownChange: 0, medianChange24h: 0.14, topGainer: null, topLoser: null, totalVolume24h: 1000, volumeReported: 100 } } } }));
+    await page.goto("/fa/app/market");
+    await expect(page.getByTestId("market-summary")).toContainText("۵۲/۴۸");
+    expect(await page.getByTestId("market-summary").innerText()).not.toMatch(/[0-9]/);
+    expect(await page.locator("nav.fixed").evaluate((e) => getComputedStyle(e).backgroundColor)).toMatch(/^rgb\(/); // no alpha
+  });
+});

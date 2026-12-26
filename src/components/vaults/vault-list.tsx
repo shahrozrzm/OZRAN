@@ -37,9 +37,9 @@ export function VaultList() {
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
   return (
     <>
-      <div className="mb-4 flex justify-end"><Button variant="metal" onClick={() => setOpen(true)}><Plus /> {t("add")}</Button></div>
+      {!!data?.vaults.length && <div className="mb-4 flex sm:justify-end"><Button variant="metal" onClick={() => setOpen(true)}><Plus /> {t("add")}</Button></div>}
       {loading && !data ? <Skeleton className="h-48" /> : !data?.vaults.length ? (
-        <EmptyState icon={<Landmark className="size-5" />} title={t("empty")} description={t("emptyDesc")} action={<Button variant="secondary" onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>} />
+        <EmptyState icon={<Landmark className="size-5" />} title={t("empty")} description={t("emptyDesc")} action={<Button variant="metal" onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {data.vaults.map((v) => (

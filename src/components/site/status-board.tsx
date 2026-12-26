@@ -4,7 +4,7 @@ import { CheckCircle2, AlertTriangle, XCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
-import { timeAgo } from "@/lib/utils";
+import { formatNumber, timeAgo } from "@/lib/utils";
 
 type Check = { key: string; state: "operational" | "degraded" | "down"; latencyMs: number | null; detail?: string };
 const ICON = { operational: CheckCircle2, degraded: AlertTriangle, down: XCircle };
@@ -33,7 +33,7 @@ export function StatusBoard() {
                 <span className="flex-1 font-medium">{t(`services.${c.key}`)}</span>
                 {c.key.startsWith("rpc") && c.detail && c.state !== "down" && <span className="hidden text-xs tabular text-fg-subtle sm:inline">{t("slot", { slot: Number(c.detail).toLocaleString(locale) })}</span>}
                 {c.key.startsWith("copyExecutor") && /^\d+$/.test(c.detail ?? "") && <span className="text-xs tabular text-fg-subtle">{t("balance", { sol: (Number(c.detail) / 1e9).toLocaleString(locale, { maximumFractionDigits: 4 }) })}</span>}
-                {c.latencyMs != null && <span className="text-xs tabular text-fg-subtle">{t("latency", { ms: c.latencyMs })}</span>}
+                {c.latencyMs != null && <span className="text-xs tabular text-fg-subtle">{t("latency", { ms: formatNumber(c.latencyMs, locale) })}</span>}
                 <span className={`text-sm ${COLOR[c.state]}`}>{t(c.state)}</span>
               </li>
             );

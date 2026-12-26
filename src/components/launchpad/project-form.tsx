@@ -130,7 +130,7 @@ export function ProjectForm({ project }: { project?: ProjectView }) {
       <Card>
         <CardHeader>
           <CardTitle>{t("sections.tokenomics")}</CardTitle>
-          <span className={`tabular text-sm ${f.tokenomics.length && Math.abs(total - 100) > 0.01 ? "text-warning" : "text-fg-muted"}`}>{t("totalPct", { pct: total.toFixed(2) })}</span>
+          <span className={`tabular text-sm ${f.tokenomics.length && Math.abs(total - 100) > 0.01 ? "text-warning" : "text-fg-muted"}`}>{t("totalPct", { pct: formatNumber(total, locale, { maxFrac: 2 }) })}</span>
         </CardHeader>
         <CardContent className="grid gap-3">
           {errors.tokenomics && <p className="text-sm text-negative">{errors.tokenomics}</p>}

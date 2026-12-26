@@ -779,9 +779,9 @@ html:is([data-fx-state="running"], [data-fx-state="static"]) body::after { displ
   html[data-style="quantum"] :is(.card, .glass, .dialog-content, [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *, aside, header, nav, .btn-secondary, .btn-outline, [class*="backdrop-blur"]) {
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  /* Without blur, text scrolling under the top and bottom bars would show through, so glass is nearly opaque. */
-  html[data-style="quantum"] { --surface: rgb(255 255 255 / 0.93); --glass: rgb(255 255 255 / 0.95); --bg-elevated: rgb(255 255 255 / 0.95); }
-  html.dark[data-style="quantum"] { --surface: rgb(10 13 32 / 0.9); --glass: rgb(8 10 26 / 0.95); --bg-elevated: rgb(9 11 28 / 0.95); }
+  /* Without blur, text scrolling under the top and bottom bars would show through (at 95 % it still did), so glass is solid. */
+  html[data-style="quantum"] { --surface: rgb(255 255 255 / 0.93); --glass: #ffffff; --bg-elevated: rgb(255 255 255 / 0.95); }
+  html.dark[data-style="quantum"] { --surface: rgb(10 13 32 / 0.9); --glass: #080a1a; --bg-elevated: rgb(9 11 28 / 0.95); }
   body { background-attachment: scroll !important; }
   html[data-style="quantum"] .text-metal { animation: none !important; }
   html[data-style="quantum"] .glow-ring::after { animation: none !important; }

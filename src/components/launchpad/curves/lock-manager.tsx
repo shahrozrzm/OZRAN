@@ -20,7 +20,7 @@ import { api } from "@/lib/client/api";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { notRateLimited, readWithRetry } from "@/lib/client/read-retry";
-import { fromBaseUnits, toBaseUnits } from "@/lib/utils";
+import { formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import { LOCK_CATEGORIES, MAX_TRANCHES, buildClaimLock, buildCreateLock, validateLockArgs, vestedAt, type CreateLockArgs, type LockCategory } from "@/lib/launchpad/curve";
 import { txErrorKey, useNowSec, type LockView } from "./shared";
 
@@ -118,6 +118,7 @@ function LockRow({ l, me, onChanged }: { l: LockView; me: string | null; onChang
 type Tranche = { days: string; amount: string };
 function CreateLock({ defaultMint, onCreated }: { defaultMint: string; onCreated: () => void }) {
   const t = useTranslations("curves.lockPage");
+  const locale = useLocale();
   const tl = useTranslations("curves.locks");
   const te = useTranslations("curves.errors");
   const { network } = useNetwork();
@@ -205,7 +206,7 @@ function CreateLock({ defaultMint, onCreated }: { defaultMint: string; onCreated
         {built?.err && <Notice tone="warning"><span data-testid="lock-error">{te(`lock.${built.err}`)}</span></Notice>}
         <Notice tone="warning">{t("irreversible")}</Notice>
         {!wallet.publicKey ? <WalletButton /> : <Button onClick={create} loading={busy} disabled={!built || !!built.err} data-testid="lock-submit"><Lock /> {t("submit")}</Button>}
-        <p className="text-[11px] text-fg-subtle">{t("tokenNote", { n: MAX_TRANCHES })}</p>
+        <p className="text-[11px] text-fg-subtle">{t("tokenNote", { n: formatNumber(MAX_TRANCHES, locale) })}</p>
       </CardContent>
     </Card>
   );

@@ -73,7 +73,7 @@ export function ProjectDetail({ id }: { id: string }) {
           <ProjectLogo p={p} size={64} />
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-2xl font-semibold">{p.name}</h1>
-            <p className="text-sm text-fg-muted">{p.tokenName} · ${p.tokenSymbol}</p>
+            <p className="text-sm text-fg-muted">{p.tokenName} · <bdi dir="ltr">${p.tokenSymbol}</bdi></p>
             <div className="mt-3 flex flex-wrap gap-2">
               {(isOwner || isMod) && <Badge tone={STATUS_TONE[p.status]}>{t(`status.${p.status}`)}</Badge>}
               <PhaseBadge launch={launch} />

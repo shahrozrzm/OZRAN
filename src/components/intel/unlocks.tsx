@@ -35,7 +35,7 @@ export function UnlockTracker() {
         <Card key={x.sale} className="grid gap-3 p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/app/launchpad/${x.project.id}`} className="font-display text-lg font-semibold hover:text-accent">{x.project.name}</Link>
-            <span className="text-sm text-fg-muted">${x.project.tokenSymbol}</span>
+            <span className="text-sm text-fg-muted"><bdi dir="ltr">${x.project.tokenSymbol}</bdi></span>
             <Badge tone={TONE[x.view.state]}>{t(`state.${x.view.state}`)}</Badge>
             {x.project.network === "devnet" && <Badge tone="signal">Devnet</Badge>}
             <a href={explorerUrl("address", x.sale, x.project.network)} target="_blank" rel="noopener noreferrer" className="ms-auto inline-flex items-center gap-1 text-xs text-fg-muted hover:text-accent">{t("saleAccount")} <ExternalLink className="size-3" /></a>

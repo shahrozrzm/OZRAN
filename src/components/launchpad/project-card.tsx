@@ -35,7 +35,7 @@ export function ProjectCard({ p, showStatus }: { p: ProjectView; showStatus?: bo
           <ProjectLogo p={p} />
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 truncate font-display text-lg font-semibold">{p.name}{p.featured && <Star className="size-3.5 fill-accent text-accent" aria-label={t("featured")} />}</p>
-            <p className="text-xs text-fg-muted">{p.tokenName} · ${p.tokenSymbol}</p>
+            <p className="text-xs text-fg-muted">{p.tokenName} · <bdi dir="ltr">${p.tokenSymbol}</bdi></p>
           </div>
         </div>
         <p className="line-clamp-3 flex-1 text-sm text-fg-muted">{p.description}</p>

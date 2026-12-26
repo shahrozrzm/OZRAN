@@ -97,10 +97,10 @@ function SummaryStrip({ s, loading }: { s?: Summary; loading: boolean }) {
       <Card className="p-4">
         <p className="text-xs text-fg-muted">{t("breadth")}</p>
         <p className="mt-1 flex items-baseline gap-2 font-display text-lg font-semibold tabular">
-          <span className="text-positive">{s.gainers}</span><span className="text-fg-subtle">/</span><span className="text-negative">{s.losers}</span>
+          <span className="text-positive">{formatNumber(s.gainers, locale)}</span><span className="text-fg-subtle">/</span><span className="text-negative">{formatNumber(s.losers, locale)}</span>
         </p>
         {/* Gainers vs losers share; the numbers above carry the same information as text. */}
-        <div className="mt-2 flex h-1.5 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={t("breadthAria", { up: s.gainers, down: s.losers })}>
+        <div className="mt-2 flex h-1.5 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={t("breadthAria", { up: formatNumber(s.gainers, locale), down: formatNumber(s.losers, locale) })}>
           {known > 0 && <span className="rounded-full bg-positive" style={{ width: `${upPct}%` }} />}
           {known > 0 && <span className="flex-1 rounded-full bg-negative" />}
         </div>
@@ -108,12 +108,12 @@ function SummaryStrip({ s, loading }: { s?: Summary; loading: boolean }) {
       <Card className="p-4">
         <p className="text-xs text-fg-muted">{t("median")}</p>
         <p className="mt-1 font-display text-lg font-semibold"><ChangePill value={s.medianChange24h} locale={locale} /></p>
-        <p className="mt-1 text-[11px] text-fg-subtle">{t("ofTokens", { n: s.count - s.unknownChange })}</p>
+        <p className="mt-1 text-[11px] text-fg-subtle">{t("ofTokens", { n: formatNumber(s.count - s.unknownChange, locale) })}</p>
       </Card>
       {mover(s.topGainer, t("topGainer"))}
       {mover(s.topLoser, t("topLoser"))}
       <p className="col-span-2 -mt-1 text-[11px] text-fg-subtle lg:col-span-4">
-        {t("volume", { v: s.totalVolume24h != null ? usd(s.totalVolume24h, { compact: true }) : "—", n: s.volumeReported, total: s.count })}
+        {t("volume", { v: s.totalVolume24h != null ? usd(s.totalVolume24h, { compact: true }) : "—", n: formatNumber(s.volumeReported, locale), total: formatNumber(s.count, locale) })}
       </p>
     </div>
   );
@@ -200,11 +200,12 @@ function toCsv(items: MarketToken[]) {
 
 function Ago({ at }: { at?: string }) {
   const t = useTranslations("market");
+  const locale = useLocale();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
   if (!at) return null;
   const s = Math.max(0, Math.round((now - Date.parse(at)) / 1000));
-  return <span className="tabular">{t("updatedAgo", { s })}</span>;
+  return <span className="tabular">{t("updatedAgo", { s: formatNumber(s, locale) })}</span>;
 }
 
 export function MarketExplorer() {

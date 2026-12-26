@@ -225,7 +225,7 @@ function Results({ r, t, n, sol, pct, locale }: { r: SimResult; t: T; n: (v: num
       </div>
 
       <Card>
-        <CardHeader><CardTitle>{t("vestingTitle")}</CardTitle><CardDescription>{t("vestingNote", { months: r.input.vestingMonths })}</CardDescription></CardHeader>
+        <CardHeader><CardTitle>{t("vestingTitle")}</CardTitle><CardDescription>{t("vestingNote", { months: formatNumber(r.input.vestingMonths, locale) })}</CardDescription></CardHeader>
         <CardContent className="space-y-4">
           <MultiLine series={[{ label: t("circulating"), values: r.vesting.map((v) => v.circulatingPct) }, { label: t("alloc.creator"), values: r.vesting.map((v) => (v.creator / r.input.totalSupply) * 100) }, { label: t("alloc.team"), values: r.vesting.map((v) => (v.team / r.input.totalSupply) * 100) }]}
             height={160} format={(v) => `${formatNumber(v, locale, { maxFrac: 1 })}%`} xLabel={(i) => t("month", { n: r.vesting[i]?.month ?? 0 })} />
