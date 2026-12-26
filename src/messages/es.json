@@ -259,7 +259,16 @@
     "accountWalletHint": "Has iniciado sesión. Los saldos se ven sin conexión; conéctate solo para firmar transacciones.",
     "connectToSign": "Conectar para firmar",
     "signInsideWallet": "Has iniciado sesión y tus saldos ya se ven aquí. Para firmar una transacción, abre esta página dentro de {wallet} e inicia sesión allí una vez.",
-    "addAnother": "Añadir otra wallet de Phantom"
+    "addAnother": "Añadir otra wallet de Phantom",
+    "receive": {
+      "title": "Recibir",
+      "vaultTitle": "Depositar en esta bóveda",
+      "desc": "Escanea el código o copia la dirección completa. Solo Solana.",
+      "qr": "Código QR de la dirección",
+      "copy": "Copiar la dirección completa",
+      "note": "Esta dirección es la misma en Devnet y Mainnet, así que comprueba qué red usa quien envía. OZRAN muestra ahora {network}. Lo que se envíe por otra blockchain no llegará.",
+      "vaultNote": "Esta bóveda existe solo en {network}. Envía a ella solo en {network}: lo que se envíe en otra red puede perderse."
+    }
   },
   "auth": {
     "title": "Bienvenido a OZRAN",
@@ -4479,7 +4488,6 @@
       "totalSupply": "Suministro total"
     },
     "dataSource": "Datos en vivo de fuentes de mercado públicas. Pueden llegar con retraso o incompletos.",
-    "teaser": "El centro oficial del token OZRAN: estado del lanzamiento, información verificada, anuncios y cómo evitar falsificaciones.",
     "comingSoon": "Próximamente",
     "symbol": "Símbolo",
     "network": "Red",
@@ -4651,7 +4659,9 @@
         "fees": "pump.fun cobra su propia comisión en cada operación, y una parte puede ir al creador del token. Comprueba el importe allí antes de confirmar.",
         "service": "pump.fun es un servicio aparte con sus propias condiciones y no está disponible en todos los países. OZRAN no lo gestiona y no puede devolver una compra hecha allí."
       }
-    }
+    },
+    "share": "Compartir esta página",
+    "officialPage": "Página oficial"
   },
   "receipts": {
     "title": "Recibos",

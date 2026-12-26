@@ -5,7 +5,7 @@ import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
-import { Check, Eye, Play, Plus, ShieldCheck, X } from "lucide-react";
+import { Check, Eye, Play, Plus, QrCode, ShieldCheck, X } from "lucide-react";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Address, EmptyState, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
 import { TokenIcon } from "@/components/market/token-icon";
+import { ReceiveDialog } from "@/components/shell/receive-dialog";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
@@ -43,6 +44,7 @@ export function VaultDetail({ id }: { id: string }) {
   const t = useTranslations("vaults");
   const txText = useTxText();
   const tc = useTranslations("common");
+  const tw = useTranslations("wallet.receive");
   const locale = useLocale();
   const usd = useUsd();
   const { network, setNetwork } = useNetwork();
@@ -52,6 +54,7 @@ export function VaultDetail({ id }: { id: string }) {
   const { user } = useAuth();
   const { data, error, loading, refresh } = useApi<Res>(`/api/vaults/${id}`, { refreshMs: 30_000 });
   const [proposing, setProposing] = useState(false);
+  const [receiving, setReceiving] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
   if (error) return <ErrorState error={error} message={error.message} onRetry={refresh} />;
@@ -89,7 +92,10 @@ export function VaultDetail({ id }: { id: string }) {
         {vault.custody === "SQUADS_V4" ? <Badge tone="positive"><ShieldCheck className="size-3" /> {t("squadsVerified")}</Badge> : <Badge><Eye className="size-3" /> {t("watchOnly")}</Badge>}
         <Badge>{t(`kinds.${vault.kind}`)}</Badge>
         <span className="text-xs text-fg-muted">{t("vaultAddress")}</span><Address value={vault.address} href={explorerUrl("address", vault.address, vault.network)} />
+        {/* Not for a watched address: nobody here can say who holds its key. Not for a vault that is not on the network. */}
+        {vault.custody === "SQUADS_V4" && onchain && <Button size="sm" variant="secondary" onClick={() => setReceiving(true)} data-testid="vault-receive"><QrCode /> {tw("title")}</Button>}
       </div>
+      <ReceiveDialog vault address={vault.address} network={vault.network} open={receiving} onOpenChange={setReceiving} />
 
       {vault.custody === "WATCH_ONLY" && <Notice tone="warning" className="mb-6">{t("watchNote")}</Notice>}
       {vault.custody === "SQUADS_V4" && !onchain && <Notice tone="negative" className="mb-6">{t("notFoundOnchain")}</Notice>}

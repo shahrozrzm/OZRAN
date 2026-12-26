@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
-import { PieChart, Wallet } from "lucide-react";
+import { PieChart, QrCode, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { formatNumber, shortAddress, timeAgo } from "@/lib/utils";
 import { AnimatedNumber } from "@/components/ui/live";
+import { ReceiveDialog } from "@/components/shell/receive-dialog";
 import { PortfolioRisk } from "./portfolio-risk";
 
 type Pos = { mint: string; symbol: string | null; name: string | null; icon: string | null; uiAmount: number; priceUsd: number | null; valueUsd: number | null; change24h: number | null; wallets: Record<string, number>; likelyNft: boolean };
@@ -22,11 +23,13 @@ type Res = { network: string; wallets: { address: string; label: string | null; 
 export function PortfolioView() {
   const t = useTranslations("portfolio");
   const tc = useTranslations("common");
+  const tw = useTranslations("wallet.receive");
   const locale = useLocale();
   const usd = useUsd();
   const { network } = useNetwork();
   const [wallet, setWallet] = useState("all");
   const [hideSmall, setHideSmall] = useState(true);
+  const [receiving, setReceiving] = useState<string | null>(null);
   const { data, error, loading, refresh } = useApi<Res>(`/api/portfolio?network=${network}`, { refreshMs: 120_000 });
 
   const rows = useMemo(() => {
@@ -99,9 +102,11 @@ export function PortfolioView() {
               {data.wallets.map((w) => (
                 <div key={w.address} className="flex items-center justify-between gap-3 text-sm">
                   <div className="min-w-0"><p className="truncate">{w.label || t("wallet")}</p><Address value={w.address} className="text-xs text-fg-muted" /></div>
-                  <span className="sensitive tabular">{w.error ? t("unavailable") : network === "mainnet" && w.valueUsd != null ? usd(w.valueUsd) : "—"}</span>
+                  <span className="sensitive ms-auto tabular">{w.error ? t("unavailable") : network === "mainnet" && w.valueUsd != null ? usd(w.valueUsd) : "—"}</span>
+                  <Button size="sm" variant="secondary" onClick={() => setReceiving(w.address)} aria-label={tw("title")} data-testid="portfolio-receive"><QrCode /></Button>
                 </div>
               ))}
+              {receiving && <ReceiveDialog address={receiving} network={network} open onOpenChange={(o) => !o && setReceiving(null)} />}
             </CardContent>
           </Card>
         </div>

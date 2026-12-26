@@ -2,10 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { motion, useInView, animate } from "motion/react";
-import { Coins, Rocket, ScanSearch, ArrowLeftRight, Landmark, PieChart, ShieldCheck, Eye, KeyRound, Check, ChevronDown, Send, ArrowUpRight } from "lucide-react";
+import { Coins, Rocket, ScanSearch, ArrowLeftRight, Landmark, PieChart, ShieldCheck, Eye, KeyRound, Check, ChevronDown, Send, ArrowUpRight, ShieldAlert } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { ROADMAP, ROADMAP_HIGHLIGHTS, SOCIAL } from "@/lib/roadmap";
 import { STATUS_META } from "@/components/roadmap/status";
@@ -408,21 +409,27 @@ export function Community() {
   );
 }
 
-/** Home-page teaser for the $OZRN token page (status comes from the configured mint, never assumed). */
-export function OzrnTeaser({ live }: { live: boolean }) {
+/**
+ * $OZRN near the top of the home page: many visitors come from Telegram and X for it. The state comes from the
+ * configured mint, never assumed; before launch it says that every token with this name is a fake.
+ */
+export function OzrnTeaser({ mint }: { mint: string | null }) {
   const t = useTranslations("ozrn");
   return (
-    <section className="py-12">
+    <section className="py-12" data-testid="ozrn-home">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <Reveal>
-          <Link href="/ozran" className="group flex flex-col gap-4 rounded-[24px] border border-border bg-surface p-6 transition-colors hover:border-border-strong sm:flex-row sm:items-center sm:p-8" data-testid="ozrn-teaser">
-            <span className="font-display text-3xl font-semibold"><bdi dir="ltr" className="text-metal">$OZRN</bdi></span>
-            <span className="flex-1">
-              <span className="block font-medium">{live ? t("statusLive") : t("statusPre")}</span>
-              <span className="mt-1 block text-sm text-fg-muted">{t("teaser")}</span>
-            </span>
-            <ArrowUpRight className="size-5 text-fg-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
-          </Link>
+        <Reveal className="grid gap-6 rounded-[24px] border border-border bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-3"><bdi dir="ltr" className="text-metal font-display text-3xl font-semibold">$OZRN</bdi><Badge tone={mint ? "signal" : "warning"} className="px-3 py-1 text-xs">{t(mint ? "statusPublished" : "statusPre")}</Badge></p>
+            {mint ? (
+              <div className="mt-4 text-sm"><p className="text-fg-subtle">{t("mintTitle")}</p>
+                <p dir="ltr" className="mt-1.5 flex max-w-xl items-center gap-1 rounded-xl border border-border bg-surface-2/60 py-2 pe-2 ps-3"><span className="min-w-0 flex-1 select-all break-all font-mono text-[13px]" data-testid="home-mint">{mint}</span><CopyButton value={mint} /></p></div>
+            ) : <p className="mt-4 flex max-w-2xl items-start gap-2.5 text-sm leading-relaxed text-fg-muted"><ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /> {t("mintPending")}</p>}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" asChild><Link href="/ozran" data-testid="ozrn-teaser">{t("officialPage")} <ArrowUpRight className="rtl:-scale-x-100" /></Link></Button>
+            <Button size="lg" variant="secondary" asChild><a href={SOCIAL.telegram} target="_blank" rel="noopener noreferrer"><Send /> {t("joinTelegram")}</a></Button>
+          </div>
         </Reveal>
       </div>
     </section>

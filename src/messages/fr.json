@@ -259,7 +259,16 @@
     "accountWalletHint": "Vous êtes connecté à votre compte. Les soldes s’affichent sans portefeuille connecté ; il n’est nécessaire que pour signer des transactions.",
     "connectToSign": "Connecter pour signer",
     "signInsideWallet": "Vous êtes connecté à votre compte et vos soldes s’affichent déjà ici. Pour signer une transaction, ouvrez cette page dans {wallet} et connectez-vous-y une fois.",
-    "addAnother": "Ajouter un autre portefeuille Phantom"
+    "addAnother": "Ajouter un autre portefeuille Phantom",
+    "receive": {
+      "title": "Recevoir",
+      "vaultTitle": "Déposer dans ce coffre",
+      "desc": "Scannez le code ou copiez l’adresse complète. Solana uniquement.",
+      "qr": "Code QR de l’adresse",
+      "copy": "Copier l’adresse complète",
+      "note": "Cette adresse est la même sur Devnet et Mainnet : vérifiez donc le réseau utilisé par l’expéditeur. OZRAN affiche actuellement {network}. Ce qui est envoyé par une autre blockchain n’arrivera pas.",
+      "vaultNote": "Ce coffre n’existe que sur {network}. N’y envoyez rien sur un autre réseau : ces fonds pourraient être perdus."
+    }
   },
   "auth": {
     "title": "Bienvenue sur OZRAN",
@@ -4479,7 +4488,6 @@
       "totalSupply": "Offre totale"
     },
     "dataSource": "Données en direct de sources de marché publiques. Elles peuvent être retardées ou incomplètes.",
-    "teaser": "La page officielle du jeton OZRAN : état du lancement, informations vérifiées, annonces et comment éviter les contrefaçons.",
     "comingSoon": "Bientôt",
     "symbol": "Symbole",
     "network": "Réseau",
@@ -4651,7 +4659,9 @@
         "fees": "pump.fun prélève ses propres frais sur chaque échange, et une partie peut revenir au créateur du jeton. Vérifiez le montant là-bas avant de confirmer.",
         "service": "pump.fun est un service distinct, avec ses propres conditions, et n’est pas ouvert à tous les pays. OZRAN ne le gère pas et ne peut pas rembourser un achat fait là-bas."
       }
-    }
+    },
+    "share": "Partager cette page",
+    "officialPage": "Page officielle"
   },
   "receipts": {
     "title": "Reçus",

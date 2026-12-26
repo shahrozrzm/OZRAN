@@ -25,6 +25,19 @@ test.describe("OZRAN Token Hub before launch", () => {
     expect(calls).toEqual([]);
   });
 
+  test("the share button passes on the address of the page, without anything after it", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { out: string[] };
+      w.out = [];
+      Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t: string) => { w.out.push(t); } } });
+    });
+    await page.goto("/fa/ozran?ref=abc");
+    await page.getByTestId("hub-share").click();
+    await expect(page.getByTestId("hub-share")).toContainText("کپی شد");
+    expect((await page.evaluate(() => (window as unknown as { out: string[] }).out)).map((u) => new URL(u).pathname + new URL(u).search)).toEqual(["/fa/ozran"]);
+  });
+
   test("the old address redirects and every menu leads to the hub", async ({ page, request }) => {
     for (const [from, to] of [["/ozrn", "/ozran"], ["/fa/ozrn", "/fa/ozran"]]) {
       const r = await request.get(from, { maxRedirects: 0 });
@@ -33,6 +46,11 @@ test.describe("OZRAN Token Hub before launch", () => {
     }
     await page.goto("/");
     await expect(page.getByTestId("ozrn-teaser")).toHaveAttribute("href", "/ozran");
+    // Near the top, and before launch it warns of fakes and shows no address.
+    const home = page.getByTestId("ozrn-home");
+    await expect(home).toContainText("any token called OZRAN or OZRN is not ours");
+    await expect(page.getByTestId("home-mint")).toHaveCount(0);
+    expect(await home.evaluate((e) => (e.compareDocumentPosition(document.querySelector('[data-testid="roadmap-highlights"]')!) & 4) !== 0)).toBe(true);
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "OZRAN Token" })).toHaveAttribute("href", "/ozran");
     await page.goto("/app");
     await expect(page.locator('a[href="/ozran"]').first()).toBeAttached();

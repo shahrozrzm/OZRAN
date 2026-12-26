@@ -4,13 +4,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState, type WalletName } from "@solana/wallet-adapter-base";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
-import { Wallet as WalletIcon, LogOut, Copy, Repeat, ShieldCheck, ExternalLink, Smartphone, ChevronDown, KeyRound } from "lucide-react";
+import { QrCode, Wallet as WalletIcon, LogOut, Copy, Repeat, ShieldCheck, ExternalLink, Smartphone, ChevronDown, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { useTxText } from "@/components/shell/use-tx-text";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/misc";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
+import { ReceiveDialog } from "@/components/shell/receive-dialog";
 import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
@@ -282,6 +283,7 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
   // Signed in at the last visit: until the session is read, do not say "Connect wallet".
   const expected = useSyncExternalStore(noChange, signedInBefore, () => false);
   const [open, setOpen] = useState(defaultOpen);
+  const [receiving, setReceiving] = useState(false);
   const [balance, setBalance] = useState<number | null>(null);
   const signIn = useWalletSignIn();
   const address = publicKey?.toBase58();
@@ -334,6 +336,7 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
           {connected && user && !linked && (
             <DropdownItem onSelect={() => void signIn.run("link")}><ShieldCheck /> {t("signIn")}</DropdownItem>
           )}
+          <DropdownItem onSelect={() => setReceiving(true)} data-testid="wallet-receive"><QrCode /> {t("receive.title")}</DropdownItem>
           <DropdownItem onSelect={() => { void copyText(address).then((ok) => (ok ? toast.success(tc("copied")) : toast.error(tc("copyFailed")))); }}><Copy /> {t("copyAddress")}</DropdownItem>
           <DropdownItem onSelect={() => setOpen(true)} data-testid="wallet-change">{connected ? <Repeat /> : <WalletIcon />} {t(connected ? "change" : "connectToSign")}</DropdownItem>
           <DropdownSeparator />
@@ -341,7 +344,9 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
           {user && <DropdownItem onSelect={() => void logout()} className="text-negative data-[highlighted]:text-negative"><LogOut /> {tn("signOut")}</DropdownItem>}
         </DropdownContent>
       </Dropdown>
+      {/* Second, as in the return above: connecting swaps the two, and the picker must live on to finish the sign-in. */}
       <WalletPicker open={open} onOpenChange={setOpen} />
+      <ReceiveDialog address={address} network={network} open={receiving} onOpenChange={setReceiving} />
     </>
   );
 }

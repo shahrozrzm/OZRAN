@@ -19,6 +19,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     <>
       <Hero />
       <TrustStrip />
+      <OzrnTeaser mint={OZRN_MINT} />
       <Intro />
       <Features />
       <LiveNetwork />
@@ -27,7 +28,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <Stats />
       <RoadmapSection />
       <FaqSection />
-      <OzrnTeaser live={!!OZRN_MINT} />
       <Community />
     </>
   );

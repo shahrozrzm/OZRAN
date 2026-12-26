@@ -259,7 +259,16 @@
     "accountWalletHint": "您已登录。无需连接即可查看余额；仅在签署交易时需要连接。",
     "connectToSign": "连接以签名",
     "signInsideWallet": "您已登录，余额已显示在此处。要签署交易，请在 {wallet} 中打开此页面并在那里登录一次。",
-    "addAnother": "添加另一个 Phantom 钱包"
+    "addAnother": "添加另一个 Phantom 钱包",
+    "receive": {
+      "title": "收款",
+      "vaultTitle": "存入此金库",
+      "desc": "扫描二维码或复制完整地址。仅限 Solana。",
+      "qr": "地址二维码",
+      "copy": "复制完整地址",
+      "note": "此地址在 Devnet 和主网上相同，请确认发送方使用的网络。OZRAN 当前显示 {network}。通过其他区块链发送的资产不会到账。",
+      "vaultNote": "此金库仅存在于 {network}。请只在 {network} 上向其转账：在其他网络上发送的资产可能会丢失。"
+    }
   },
   "auth": {
     "title": "欢迎来到 OZRAN",
@@ -4479,7 +4488,6 @@
       "totalSupply": "总供应量"
     },
     "dataSource": "实时数据来自公开市场来源，可能有延迟或不完整。",
-    "teaser": "OZRAN 代币官方中心：发行进度、已验证信息、公告以及如何识别假冒。",
     "comingSoon": "即将推出",
     "symbol": "符号",
     "network": "网络",
@@ -4651,7 +4659,9 @@
         "fees": "pump.fun 对每笔交易收取自己的费用，其中一部分可能归代币创建者。确认前请在那里查看金额。",
         "service": "pump.fun 是一项独立服务，有自己的条款，并非对所有国家开放。OZRAN 不运营它，也无法为在那里的购买退款。"
       }
-    }
+    },
+    "share": "分享此页面",
+    "officialPage": "官方页面"
   },
   "receipts": {
     "title": "收据",

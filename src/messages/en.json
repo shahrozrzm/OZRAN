@@ -259,7 +259,16 @@
     "accountWalletHint": "You are signed in. Balances show without a connection; connect only to sign transactions.",
     "connectToSign": "Connect to sign",
     "signInsideWallet": "You are signed in, and your balances already show here. To sign a transaction, open this page inside {wallet} and sign in there once.",
-    "addAnother": "Add another Phantom wallet"
+    "addAnother": "Add another Phantom wallet",
+    "receive": {
+      "title": "Receive",
+      "vaultTitle": "Deposit to this vault",
+      "desc": "Scan the code or copy the whole address. Solana only.",
+      "qr": "QR code of the address",
+      "copy": "Copy the whole address",
+      "note": "This address is the same on Devnet and Mainnet, so check which network the sender uses. OZRAN shows {network} now. Coins sent over another blockchain will not arrive.",
+      "vaultNote": "This vault exists only on {network}. Send to it on {network} only: what is sent on another network may be lost."
+    }
   },
   "auth": {
     "title": "Welcome to OZRAN",
@@ -4479,7 +4488,6 @@
       "totalSupply": "Total supply"
     },
     "dataSource": "Live data from public market sources. It can be delayed or incomplete.",
-    "teaser": "The official hub of the OZRAN token: launch status, verified information, announcements and how to avoid fakes.",
     "comingSoon": "Coming soon",
     "symbol": "Symbol",
     "network": "Network",
@@ -4651,7 +4659,9 @@
         "fees": "pump.fun charges its own fee on every trade, and part of it can go to the token's creator. Check the amount there before you confirm.",
         "service": "pump.fun is a separate service with its own terms, and it is not open to every country. OZRAN does not run it and cannot refund a purchase made there."
       }
-    }
+    },
+    "share": "Share this page",
+    "officialPage": "Official page"
   },
   "receipts": {
     "title": "Receipts",

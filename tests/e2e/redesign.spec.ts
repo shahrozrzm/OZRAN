@@ -204,3 +204,18 @@ test("public pages fit a 320 px phone in every language", async ({ browser, base
   }));
   expect(wide).toEqual([]);
 });
+
+test("the app button in the header is on the screen at every width, in every language (BUG-057)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "sets its own widths");
+  test.setTimeout(90_000);
+  const bad: string[] = [];
+  for (const l of ["en", "fa", "ar", "es", "fr", "ru", "zh"]) {
+    await page.goto(`/${l}/faq`);
+    for (const width of [640, 768, 1023, 1024, 1279, 1280, 1440, 1536]) {
+      await page.setViewportSize({ width, height: 700 });
+      const out = await page.locator('header a[href$="/app"]').first().evaluate((a) => { const b = a.getBoundingClientRect(); return Math.max(b.right - innerWidth, -b.left); });
+      if (out > 0) bad.push(`${l} ${width}: ${Math.round(out)}px`);
+    }
+  }
+  expect(bad).toEqual([]);
+});

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/misc";
 import type { OzrnState } from "@/lib/ozrn";
 import { PumpButton } from "./pump";
+import { SharePageButton } from "./share-button";
 import { LogoMark } from "@/components/brand/logo";
 import { TelegramIcon, XIcon } from "@/components/brand/social-links";
 import { OFFICIAL_LINKS } from "@/lib/site-content";
@@ -50,6 +51,7 @@ export function HubHero({ mint, pump, open, progress }: { mint: string | null; p
             <Button variant={mint && !open && pump !== null ? "secondary" : "metal"} size="lg" asChild><a href="#trade">{open ? t("goTrade") : t("goStatus")} <ArrowDown /></a></Button>
             <Button variant="secondary" size="lg" asChild><a href={OFFICIAL_LINKS.x} target="_blank" rel="noopener noreferrer"><XIcon className="size-4" /> {t("followX")}</a></Button>
             <Button variant="secondary" size="lg" asChild><a href={OFFICIAL_LINKS.telegram} target="_blank" rel="noopener noreferrer"><TelegramIcon className="size-4" /> {t("joinTelegram")}</a></Button>
+            <SharePageButton />
           </div>
         </div>
         <div aria-hidden className="hub-emblem relative mx-auto grid aspect-square w-52 place-items-center sm:w-72 lg:w-80">
