@@ -2,8 +2,8 @@ import { ok, route, clientIp, serialize } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { cached } from "@/lib/market/cache";
-import { readSale } from "@/lib/server/launchpad-sale";
-import { LAUNCHPAD_PROGRAM_ID } from "@/lib/launchpad/program";
+import { readSales } from "@/lib/server/launchpad-sale";
+import { LAUNCHPAD_PROGRAM_ID, type SaleState } from "@/lib/launchpad/program";
 import { unlockView } from "@/lib/intel/unlocks";
 
 /**
@@ -19,8 +19,13 @@ export const GET = route(async (req) => {
       orderBy: { createdAt: "desc" }, take: 50,
     });
     const now = Math.floor(Date.now() / 1000);
-    const rows = await Promise.all(launches.map(async (l) => {
-      const s = await readSale(l.project.network, l.saleAccount!).catch(() => null);
+    // One call per network and 100 sales, not one per sale: a request may make 50 outside calls (BUG-056).
+    const sales = new Map<string, SaleState>();
+    for (const network of new Set(launches.map((l) => l.project.network))) {
+      for (const [address, s] of await readSales(network, launches.filter((l) => l.project.network === network).map((l) => l.saleAccount!))) sales.set(`${network}:${address}`, s);
+    }
+    const rows = launches.map((l) => {
+      const s = sales.get(`${l.project.network}:${l.saleAccount!}`);
       if (!s) return null;
       return {
         project: l.project, sale: l.saleAccount!, tokenMint: s.tokenMint.toBase58(),
@@ -28,7 +33,7 @@ export const GET = route(async (req) => {
         totalEntitled: s.totalEntitled, totalClaimed: s.totalClaimed,
         view: unlockView(s, now),
       };
-    }));
+    });
     return serialize({ now, items: rows.filter(Boolean) });
   });
   return ok(data);

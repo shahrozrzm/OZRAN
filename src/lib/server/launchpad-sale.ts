@@ -37,3 +37,21 @@ export async function readSale(network: NetworkId, address: string): Promise<Sal
   if (!r.value || r.value.owner !== LAUNCHPAD_PROGRAM_ID) return null;
   return decodeSale(new PublicKey(address), Buffer.from(r.value.data[0], "base64"));
 }
+
+/** `getMultipleAccounts` takes at most 100 addresses. */
+export const ACCOUNTS_PER_CALL = 100;
+
+/** Many sale accounts with one call per 100 addresses. An address that is not a readable sale is left out. */
+export async function readSales(network: NetworkId, addresses: string[]): Promise<Map<string, SaleState>> {
+  const out = new Map<string, SaleState>();
+  for (let i = 0; i < addresses.length; i += ACCOUNTS_PER_CALL) {
+    const part = addresses.slice(i, i + ACCOUNTS_PER_CALL);
+    const r = await rpc<{ value: RawAcc["value"][] }>(network, "getMultipleAccounts", [part, { encoding: "base64", commitment: "confirmed" }]);
+    part.forEach((address, k) => {
+      const a = r.value[k];
+      const s = a && a.owner === LAUNCHPAD_PROGRAM_ID ? decodeSale(new PublicKey(address), Buffer.from(a.data[0], "base64")) : null;
+      if (s) out.set(address, s);
+    });
+  }
+  return out;
+}

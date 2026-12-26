@@ -46,6 +46,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-053 | P3 | Trade history, Creator Studio | Amounts of known tokens were shown in base units | Corrected on `claude/consistency-fixes`, not deployed |
 | BUG-054 | P3 | Trade orders, all languages | Limit and DCA orders gave no way to cancel when no wallet was connected in the browser; order states, some labels and digits stayed English | Corrected on `claude/consistency-fixes`, not deployed |
 | BUG-055 | P2 | Launchpad sale (Devnet) | When the contribution could not be read, the page looked as if the visitor had not taken part, without claim or refund | Corrected on `claude/consistency-fixes`, not deployed |
+| BUG-056 | P3 | Launchpad, list of sales (Devnet) | The list of sales made one network call plus six per sale. With nine sales that is 55, above the 50 calls a Worker on the Free plan may make in one request: the last two sales had no grade, and an unreadable vault counted as an empty one | Corrected on `claude/sales-list-fix`, not deployed |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -287,3 +288,16 @@ things; simultaneous requests. No page of the live site failed, and no access to
   second try (`account-wallet.spec.ts`, opening `/app/launchpad/curves` ended with the browser's "unknown error"; cause not proven).
 - **Not covered:** a real phone; a sale, orders and vaults with real chain data (the browser tests use prepared answers); reasons
   that the network gives in English inside a refused transaction are shown as they come.
+
+## BUG-056 — the last sales of the list without a grade
+- **Found:** 2026-12-26, in the check after the deploy of `3a5a012`: `/api/health?ready=1` showed 12 and 8 failed Devnet calls while
+  Devnet itself was healthy. Older than that release: the code dates from the Integrity Passport.
+- **Cause:** see the table. The exact text of the refusal was not seen in the logs; the count (55 against 50), the two sales at the
+  end of the list and the test below agree with it.
+- **Fix:** all sales with one call, mints and vaults of the listed sales with one, contributions with one per listed sale: 14 at
+  most, however many sales there are. A read that fails is an error, not an empty vault. The unlock tracker read one sale per call
+  (up to 50) and now reads 100 per call.
+- **Tests:** `tests/unit/sales-list.test.ts` (5; three fail on the former code) refuses every call after the 50th. Real Devnet, local
+  build: all nine sales graded, the seven that had a grade kept it.
+- **Same limit, not yet measured:** portfolio risk (up to 12 tokens) and copy signals (up to 10 wallets) may need more than 50
+  calls for one request on Mainnet. Both catch the failure and show less, without saying so.
