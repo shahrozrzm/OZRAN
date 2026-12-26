@@ -150,3 +150,9 @@ To close trading again, remove `OZRN_TRADING_ENABLED` and deploy.
 - The live mode has never run with a real $OZRN token.
 - Holders, volume and trades depend on third parties and may lag or be missing.
 - The seven translations were written with AI help; native speakers have not reviewed them.
+
+## Since 2026-12-26
+
+- The home page has a $OZRN part near the top: "not launched yet" and a warning about fakes; with a token address set, the whole
+  address with a copy button.
+- `/ozran` has a share button for the official page.

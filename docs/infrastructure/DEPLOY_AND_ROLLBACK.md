@@ -2,7 +2,7 @@
 
 ## Pipeline (`.github/workflows/deploy-cloudflare.yml`, every push to the deploy branch)
 1. `npm ci`
-2. Checks: TypeScript, ESLint, translation completeness, unit and integration tests (Postgres service). **A failure stops the deploy.**
+2. Checks: TypeScript, ESLint, translation completeness, unit and integration tests (the runner's own PostgreSQL, no image download). **A failure stops the deploy.**
 3. `prisma migrate deploy` on production (only if `PRODUCTION_DATABASE_URL` is set), before the new code.
 4. OpenNext build, `wrangler deploy` with `NEXT_PUBLIC_BUILD_SHA` = commit.
 5. Optional Worker secrets synced from GitHub secrets; Hyperdrive query caching kept off.

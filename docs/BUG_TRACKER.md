@@ -49,6 +49,9 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-056 | P3 | Launchpad, list of sales (Devnet) | The list of sales made one network call plus six per sale. With nine sales that is 55, above the 50 calls a Worker on the Free plan may make in one request: the last two sales had no grade, and an unreadable vault counted as an empty one | Corrected, live since 2026-12-26 (`6c57a80`) |
 | BUG-058 | P1 | Vaults (Devnet; the same code would serve Mainnet) | A transfer accepted a recipient that is not a wallet: the token's own address, a program, a token account, the multisig account. What is sent there cannot be moved again | Corrected, live since 2026-12-26 (`6c57a80`) |
 | BUG-059 | P3 | Wallet menu, copy buttons | "Copy address" reported success even when the browser refused, and then showed the button's own text instead of "Copied" | Corrected, live since 2026-12-26 (`6c57a80`) |
+| BUG-057 | P3 | Site header, 640 to 1440 px | The button that opens the app stood partly outside the screen; then X and Telegram were missing between 1024 and 1279 px | Corrected, live since 2026-12-26 (`cb47b7b`) |
+| BUG-060 | P3 | Persian and Arabic pages, phone tab bar | `$OZRN` read as `OZRN$`; some figures in Latin digits; text showed through the bottom bar | Corrected, live since 2026-12-26 (`cb47b7b`) |
+| TEST-5 | P3 | Unit and database tests | 1 failure in 10 full runs on 2026-12-26; the name of the test was not kept, and it did not come back | Open, watched |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -306,7 +309,7 @@ things; simultaneous requests. No page of the live site failed, and no access to
 
 ## BUG-058 and BUG-059 — sending to a wrong address
 - **Found:** 2026-12-26, walking through deposit and withdrawal on a phone screen. No case with a user is known; vaults are open on
-  Devnet only. BUG-057 is on `claude/city-home`.
+  Devnet only. BUG-057 is described below.
 - **BUG-058, cause:** only the form of the address was checked, in the browser and on the server. The program accepts any address.
 - **Fix:** the server looks the recipient up and refuses programs, accounts of the two token programs and Squads multisig
   accounts (`badRecipient` in `src/lib/solana/squads.ts`); if the lookup fails, no transaction is built. The form refuses the
@@ -315,3 +318,16 @@ things; simultaneous requests. No page of the live site failed, and no access to
   recipients. A new, wrongly typed wallet address cannot be recognised.
 - **BUG-059, fix:** one copy function that reports failure; the wallet menu shows the whole address, so it can be copied by hand.
 - **Tests:** `tests/unit/vault-recipient.test.ts`, two in `tests/e2e/account-wallet.spec.ts`.
+
+## BUG-057 and BUG-060 — tidy header, Persian and Arabic text
+
+- **BUG-057, found** in pictures on 2026-12-26. Outside the screen: English 163 px at 768; Russian 316 px at 768 and 163 at 1280;
+  Spanish 69 at 1280. With the install button also English 23 px at 1024 and French 6 at 1280.
+- **Fix:** the links replace the menu button by the length of the language's words. A first form dropped X and Telegram from the
+  bar between 1024 and 1279 px; Safari's engine showed it. Now they stay, and the community page's link comes in at 1280 px.
+- **Test:** `redesign.spec.ts` measures nine widths in seven languages, with and without the install button, and asks for a way
+  to X and Telegram at each. It fails on the former builds.
+- **BUG-060, cause:** a "$" before Latin letters takes the direction of the text around it; some figures were not formatted for the
+  language; on phones the bar was 95 % opaque.
+- **Fix:** the ticker is isolated in the messages and in project cards, figures use the language's digits, the bar is solid.
+- **Test:** `redesign.spec.ts` measures where the "$" is drawn on three pages, the digits of the market summary and the bar's colour.
