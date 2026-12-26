@@ -631,3 +631,11 @@ Earliest finish: 2027-01-01 00:29 UTC. The owner approved this deploy (BUG-036, 
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
 | 1 | 2026-12-25 04:41 | **Yes**, 0 kills (run 51726250904); 4.2 h of this release | **Not yet**: today's run had not started; the last scheduled one (12-24 08:50) passed | **Yes**, live build `0c4dd2bd1573` |
+
+### Finish countdown (from the `fb7fee3` deploy, 2026-12-26 03:57 UTC)
+
+Earliest finish: 2027-01-02 03:57 UTC. The owner approved this deploy (BUG-049) and the four between it and `0c4dd2b`; each ended the count before it.
+
+| Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
+|---|---|---|---|---|
+| 1 | 2026-12-26 04:41 | **Yes**, 0 kills (run 51898164398); 0.7 h of this release | **Not yet**: today's run had not started; the last scheduled one (12-25 08:59) passed | **Yes**, live build `fb7fee3a98ab` |
