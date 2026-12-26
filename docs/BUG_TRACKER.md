@@ -40,12 +40,12 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-047 | P4 | Pages | The API guide was wider than a small phone | Corrected, live since 2026-12-26 (`3f7084e`) |
 | BUG-048 | P4 | API | Changing something that is deleted in the same instant answered 500 | Corrected, live since 2026-12-26 (`3f7084e`) |
 | BUG-049 | P2 | Wallet, all pages | Signed in through the Phantom app, a phone showed the balance in the portfolio and "Connect wallet" everywhere else | Corrected, live since 2026-12-26 (`fb7fee3`) |
-| BUG-050 | P3 | Vaults | The overview counted no vaults while the vault page listed one (member wallet linked later) | Corrected on `claude/consistency-fixes`, not deployed |
-| BUG-051 | P3 | Overview | An account with several wallets saw one wallet's balance next to a portfolio that adds them all up, without a word about it | Corrected on `claude/consistency-fixes`, not deployed |
-| BUG-052 | P3 | Transactions | Failed or refused transactions showed internal codes such as WALLET_REQUIRED, in English | Corrected on `claude/consistency-fixes`, not deployed |
-| BUG-053 | P3 | Trade history, Creator Studio | Amounts of known tokens were shown in base units | Corrected on `claude/consistency-fixes`, not deployed |
-| BUG-054 | P3 | Trade orders, all languages | Limit and DCA orders gave no way to cancel when no wallet was connected in the browser; order states, some labels and digits stayed English | Corrected on `claude/consistency-fixes`, not deployed |
-| BUG-055 | P2 | Launchpad sale (Devnet) | When the contribution could not be read, the page looked as if the visitor had not taken part, without claim or refund | Corrected on `claude/consistency-fixes`, not deployed |
+| BUG-050 | P3 | Vaults | The overview counted no vaults while the vault page listed one (member wallet linked later) | Corrected, live since 2026-12-26 (`3a5a012`) |
+| BUG-051 | P3 | Overview | An account with several wallets saw one wallet's balance next to a portfolio that adds them all up, without a word about it | Corrected, live since 2026-12-26 (`3a5a012`) |
+| BUG-052 | P3 | Transactions | Failed or refused transactions showed internal codes such as WALLET_REQUIRED, in English | Corrected, live since 2026-12-26 (`3a5a012`) |
+| BUG-053 | P3 | Trade history, Creator Studio | Amounts of known tokens were shown in base units | Corrected, live since 2026-12-26 (`3a5a012`) |
+| BUG-054 | P3 | Trade orders, all languages | Limit and DCA orders gave no way to cancel when no wallet was connected in the browser; order states, some labels and digits stayed English | Corrected, live since 2026-12-26 (`3a5a012`) |
+| BUG-055 | P2 | Launchpad sale (Devnet) | When the contribution could not be read, the page looked as if the visitor had not taken part, without claim or refund | Corrected, live since 2026-12-26 (`3a5a012`) |
 | BUG-056 | P3 | Launchpad, list of sales (Devnet) | The list of sales made one network call plus six per sale. With nine sales that is 55, above the 50 calls a Worker on the Free plan may make in one request: the last two sales had no grade, and an unreadable vault counted as an empty one | Corrected on `claude/sales-list-fix`, not deployed |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
