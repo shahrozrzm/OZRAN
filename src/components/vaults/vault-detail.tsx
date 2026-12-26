@@ -22,6 +22,7 @@ import { sendSerializedWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { txCommonKey } from "@/lib/client/tx-errors";
 import { verifyVaultExecute, verifyVaultProposal, verifyVaultVote } from "@/lib/client/verify-vault-tx";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
+import { useAuth } from "@/components/providers/auth-provider";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { explorerUrl, NATIVE_MINT } from "@/lib/solana/constants";
@@ -47,6 +48,7 @@ export function VaultDetail({ id }: { id: string }) {
   const { connection } = useConnection();
   const wallet = useWallet();
   const { ensureLinked } = useLinkedWallet();
+  const { user } = useAuth();
   const { data, error, loading, refresh } = useApi<Res>(`/api/vaults/${id}`, { refreshMs: 30_000 });
   const [proposing, setProposing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -54,19 +56,21 @@ export function VaultDetail({ id }: { id: string }) {
   if (error) return <ErrorState error={error} message={error.message} onRetry={refresh} />;
   if (loading || !data) return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-80" /></div>;
   const { vault, onchain, holdings, proposals } = data;
-  const me = wallet.publicKey?.toBase58();
-  const meMember = onchain?.members.find((m) => m.key === me);
+  const signer = wallet.publicKey?.toBase58();
+  // Without a wallet connected here, the account's own wallet that is a member still marks "you" and your votes.
+  const me = signer ?? user?.wallets.find((w) => onchain?.members.some((m) => m.key === w.address))?.address;
+  const meMember = onchain?.members.find((m) => m.key === signer);
   const wrongNet = network !== vault.network;
   const pending = proposals.filter((p) => ["Active", "Approved"].includes(p.status) && !p.stale).length;
 
   async function act(action: "approve" | "reject" | "execute", index: string) {
-    if (!me || !vault.multisig) return;
+    if (!signer || !vault.multisig) return;
     setBusy(`${action}:${index}`);
     try {
       await ensureLinked();
-      const r = await api<{ transaction: string; lastValidBlockHeight: number }>("/api/vaults/build", { method: "POST", json: { action, network: vault.network, multisig: vault.multisig, member: me, index } });
+      const r = await api<{ transaction: string; lastValidBlockHeight: number }>("/api/vaults/build", { method: "POST", json: { action, network: vault.network, multisig: vault.multisig, member: signer, index } });
       // Checked in this browser: exactly this vote (or execution) on this proposal, nothing else.
-      const target = { multisig: new PublicKey(vault.multisig), member: new PublicKey(me), transactionIndex: BigInt(index) };
+      const target = { multisig: new PublicKey(vault.multisig), member: new PublicKey(signer), transactionIndex: BigInt(index) };
       if (action === "execute") verifyVaultExecute(r.transaction, target);
       else verifyVaultVote(r.transaction, { ...target, decision: action });
       const sig = await sendSerializedWithWallet(connection, wallet, r.transaction);
@@ -89,8 +93,8 @@ export function VaultDetail({ id }: { id: string }) {
       {vault.custody === "WATCH_ONLY" && <Notice tone="warning" className="mb-6">{t("watchNote")}</Notice>}
       {vault.custody === "SQUADS_V4" && !onchain && <Notice tone="negative" className="mb-6">{t("notFoundOnchain")}</Notice>}
       {wrongNet && <Notice tone="warning" className="mb-6">{t("wrongNetwork", { network: vault.network })} <Button size="sm" variant="secondary" className="ms-2" onClick={() => setNetwork(vault.network)}>{t("switch")}</Button></Notice>}
-      {vault.custody === "SQUADS_V4" && onchain && !me && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border p-4 text-sm"><span className="text-fg-muted">{t("connectMember")}</span><WalletButton variant="secondary" /></div>}
-      {me && onchain && !meMember && <Notice tone="neutral" className="mb-6">{t("notMember")}</Notice>}
+      {vault.custody === "SQUADS_V4" && onchain && !signer && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border p-4 text-sm"><span className="text-fg-muted">{t("connectMember")}</span><WalletButton variant="secondary" /></div>}
+      {signer && onchain && !meMember && <Notice tone="neutral" className="mb-6">{t("notMember")}</Notice>}
 
       <Card className="mb-6 grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t("balance")} value={holdings?.totalValueUsd != null ? usd(holdings.totalValueUsd) : holdings ? `${formatNumber(holdings.sol, locale, { maxFrac: 4 })} SOL` : "—"} sub={holdings?.totalValueUsd != null ? `${formatNumber(holdings.sol, locale, { maxFrac: 4 })} SOL` : undefined} />

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useNetwork } from "@/components/providers/network-provider";
 import { MainnetClosed } from "@/components/shell/mainnet-closed";
 import { isServiceOpen } from "@/lib/mainnet-services";
@@ -46,7 +47,8 @@ export function LimitPanel() {
   const [tab, setTab] = useState<"active" | "history">("active");
   const bal = useTokenBalance(sell.mint);
   const owner = wallet.publicKey?.toBase58();
-  const orders = useApi<{ orders: Order[] }>(owner && network === "mainnet" ? `/api/trade/limit/orders?wallet=${owner}&status=${tab}` : null, { refreshMs: 30_000 });
+  const mine = useMyWallet().address;
+  const orders = useApi<{ orders: Order[] }>(mine && network === "mainnet" ? `/api/trade/limit/orders?wallet=${mine}&status=${tab}` : null, { refreshMs: 30_000 });
 
   // Market reference price from a live 1-unit quote (shown as context, never used as the order price).
   useEffect(() => {
@@ -145,7 +147,7 @@ export function LimitPanel() {
           <CardTitle>{t("orders")}</CardTitle>
           <Tabs value={tab} onValueChange={(v) => setTab(v as "active" | "history")}><TabsList><TabsTrigger value="active">{t("open")}</TabsTrigger><TabsTrigger value="history">{t("pastOrders")}</TabsTrigger></TabsList></Tabs>
         </CardHeader>
-        {!owner ? <div className="p-5"><EmptyState title={tc("walletRequired")} /></div> : orders.error ? <div className="p-5"><ErrorState message={orders.error.message} onRetry={orders.refresh} /></div> : !orders.data ? <div className="p-5"><Skeleton className="h-40" /></div> : !orders.data.orders.length ? <div className="p-5"><EmptyState title={tab === "active" ? t("noOpenOrders") : t("noPastOrders")} /></div> : (
+        {!mine ? <div className="p-5"><EmptyState title={tc("walletRequired")} /></div> : orders.error ? <div className="p-5"><ErrorState message={orders.error.message} onRetry={orders.refresh} /></div> : !orders.data ? <div className="p-5"><Skeleton className="h-40" /></div> : !orders.data.orders.length ? <div className="p-5"><EmptyState title={tab === "active" ? t("noOpenOrders") : t("noPastOrders")} /></div> : (
           <div className="divide-y divide-border">
             {orders.data.orders.map((o) => {
               const p = ratio(o.makingAmount, o.takingAmount);
@@ -157,7 +159,7 @@ export function LimitPanel() {
                   </div>
                   <Badge tone={o.status === "Completed" ? "positive" : o.status === "Cancelled" ? "neutral" : "signal"}>{o.status}</Badge>
                   {(o.closeTx || o.openTx) && <a href={explorerUrl("tx", (o.closeTx || o.openTx)!, "mainnet")} target="_blank" rel="noreferrer" className="text-fg-subtle hover:text-accent" aria-label={t("view")}><ExternalLink className="size-4" /></a>}
-                  {tab === "active" && <Button size="sm" variant="ghost" onClick={() => cancel(o)}><X /> {tc("cancel")}</Button>}
+                  {tab === "active" && owner && <Button size="sm" variant="ghost" onClick={() => cancel(o)}><X /> {tc("cancel")}</Button>}
                 </div>
               );
             })}

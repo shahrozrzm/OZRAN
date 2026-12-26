@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState, type WalletName } from "@solana/wallet-adapter-base";
@@ -7,8 +7,10 @@ import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { Wallet as WalletIcon, LogOut, Copy, Repeat, ShieldCheck, ExternalLink, Smartphone, ChevronDown, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/misc";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { cn, shortAddress } from "@/lib/utils";
@@ -82,6 +84,8 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
   // Adding a wallet to an account that is signed in needs that session in Safari too: only the wallet's own browser works.
   const linkFromApp = homeScreen && !!user;
   const offerOpenIn = mobile && injected.length === 0 && !insideWallet;
+  // Signed in with a wallet: signing in again changes nothing here. What is missing is a wallet that can sign on this page.
+  const hasWallet = !!user?.wallets.length;
   const [primary, ...others] = missing;
   const rest = insideWallet ? [] : offerOpenIn ? others : missing;
   const shown = showAll ? rest : rest.slice(0, SHOW_FIRST);
@@ -142,25 +146,32 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
           {/* Phones: no extension exists, so the wallet's own in-app browser is the way in. */}
           {offerOpenIn && primary?.deepLink && (
             <div className="space-y-3 rounded-xl border border-accent/30 bg-accent/5 p-4">
+              {hasWallet && !linkFromApp && (
+                <>
+                  <p className="text-sm text-fg-muted" data-testid="sign-in-wallet-app">{t("signInsideWallet", { wallet: primary.name })}</p>
+                  {openInApp(primary, true)}
+                  {phantomConnect && <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest text-fg-subtle"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>}
+                </>
+              )}
               {phantomConnect && (
                 <>
-                  <Button size="lg" variant="metal" className="w-full" asChild>
+                  <Button size="lg" variant={hasWallet ? "secondary" : "metal"} className="w-full" asChild>
                     <a href={phantomConnect.href} onClick={() => {
                       if (!phantomConnect.appSecret) return rememberConnect(phantomConnect, returnTo());
                       leftForSafari.current = true;
                       rememberAppLink(phantomConnect.appSecret);
                     }} data-testid="phantom-connect">
-                      <Smartphone /> {t("connectPhantom")}
+                      <Smartphone /> {t(hasWallet ? "addAnother" : "connectPhantom")}
                     </a>
                   </Button>
-                  <p className="text-xs text-fg-muted" data-testid={homeScreen ? "home-screen-steps" : undefined}>{t(homeScreen ? "homeScreenSteps" : "connectPhantomHint")}</p>
-                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest text-fg-subtle"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
+                  {!hasWallet && <><p className="text-xs text-fg-muted" data-testid={homeScreen ? "home-screen-steps" : undefined}>{t(homeScreen ? "homeScreenSteps" : "connectPhantomHint")}</p>
+                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest text-fg-subtle"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div></>}
                 </>
               )}
-              {linkFromApp
+              {hasWallet && !linkFromApp ? null : linkFromApp
                 ? <p className="text-sm text-fg-muted" data-testid="home-screen-hint">{t("homeScreenHint")}</p>
                 : <p className="text-sm text-fg-muted">{t("mobileHint")}</p>}
-              {openInApp(primary, true, !!phantomConnect)}
+              {(!hasWallet || linkFromApp) && openInApp(primary, true, !!phantomConnect)}
             </div>
           )}
           {detected.map((w) => (
@@ -243,13 +254,28 @@ export function useWalletSignIn() {
   return { run, busy };
 }
 
-export function WalletButton({ className, fullWidth, variant = "metal", defaultOpen = false }: { className?: string; fullWidth?: boolean; variant?: "metal" | "secondary" | "outline"; defaultOpen?: boolean }) {
+const noChange = () => () => {};
+function signedInBefore() {
+  try { return !!localStorage.getItem("ozran.signedIn"); } catch { return false; }
+}
+
+/**
+ * `account`: for the header and the menu, which say who is here. Someone signed in without a wallet connected in this
+ * browser then sees their account's wallet and its balance (BUG-049). Elsewhere the button stands where something is
+ * signed, and stays "Connect wallet".
+ */
+export function WalletButton({ className, fullWidth, variant = "metal", defaultOpen = false, account = false }: { className?: string; fullWidth?: boolean; variant?: "metal" | "secondary" | "outline"; defaultOpen?: boolean; account?: boolean }) {
   const t = useTranslations("wallet");
   const tn = useTranslations("nav");
-  const { publicKey, disconnect, wallet, connected } = useWallet();
+  const { publicKey: signer, disconnect, wallet, connected: ready } = useWallet();
+  const mine = useMyWallet();
+  const connected = ready && !!signer;
+  const publicKey = connected ? signer : account ? mine.key : null;
   const { connection } = useConnection();
   const { network } = useNetwork();
-  const { user, logout } = useAuth();
+  const { user, logout, loading } = useAuth();
+  // Signed in at the last visit: until the session is read, do not say "Connect wallet".
+  const expected = useSyncExternalStore(noChange, signedInBefore, () => false);
   const [open, setOpen] = useState(defaultOpen);
   const [balance, setBalance] = useState<number | null>(null);
   const signIn = useWalletSignIn();
@@ -264,7 +290,8 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
     return () => { cancelled = true; };
   }, [publicKey, connection, network]);
 
-  if (!connected || !address) {
+  if (account && loading && expected && !address) return <Skeleton className={cn("h-9 w-28 rounded-xl", fullWidth && "w-full", className)} />;
+  if (!address) {
     return (
       <>
         <Button variant={variant} size="sm" className={cn(fullWidth && "w-full", className)} onClick={() => setOpen(true)} data-testid="connect-wallet">
@@ -279,8 +306,8 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
     <>
       <Dropdown>
         <DropdownTrigger asChild>
-          <Button variant="secondary" size="sm" className={cn("font-mono", fullWidth && "w-full", className)}>
-            {wallet?.adapter.icon && (
+          <Button variant="secondary" size="sm" className={cn("font-mono", fullWidth && "w-full", className)} data-testid="wallet-menu">
+            {!connected ? <WalletIcon /> : wallet?.adapter.icon && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={wallet.adapter.icon} alt="" className="size-4 rounded" />
             )}
@@ -289,22 +316,23 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
           </Button>
         </DropdownTrigger>
         <DropdownContent className="w-64">
-          <DropdownLabel>{wallet?.adapter.name} · {t("connected")}</DropdownLabel>
+          <DropdownLabel>{connected ? <>{wallet?.adapter.name} · {t("connected")}</> : t("accountWallet")}</DropdownLabel>
           <div className="px-2.5 pb-2">
             <p className="font-mono text-xs text-fg-muted" dir="ltr">{shortAddress(address, 8, 8)}</p>
             <p className="sensitive mt-1 text-sm tabular">{t("balance")}: {balance == null ? "—" : `${balance.toLocaleString(undefined, { maximumFractionDigits: 4 })} SOL`}</p>
+            {!connected && <p className="mt-2 text-xs text-fg-subtle" data-testid="wallet-not-connected">{t("accountWalletHint")}</p>}
           </div>
           <DropdownSeparator />
           {!user && (
             <DropdownItem onSelect={() => void signIn.run("login")}><ShieldCheck /> {t("signIn")}</DropdownItem>
           )}
-          {user && !linked && (
+          {connected && user && !linked && (
             <DropdownItem onSelect={() => void signIn.run("link")}><ShieldCheck /> {t("signIn")}</DropdownItem>
           )}
           <DropdownItem onSelect={() => { void navigator.clipboard.writeText(address); toast.success(t("copyAddress")); }}><Copy /> {t("copyAddress")}</DropdownItem>
-          <DropdownItem onSelect={() => setOpen(true)}><Repeat /> {t("change")}</DropdownItem>
+          <DropdownItem onSelect={() => setOpen(true)} data-testid="wallet-change">{connected ? <Repeat /> : <WalletIcon />} {t(connected ? "change" : "connectToSign")}</DropdownItem>
           <DropdownSeparator />
-          <DropdownItem onSelect={() => void disconnect()}><LogOut /> {t("disconnect")}</DropdownItem>
+          {connected && <DropdownItem onSelect={() => void disconnect()}><LogOut /> {t("disconnect")}</DropdownItem>}
           {user && <DropdownItem onSelect={() => void logout()} className="text-negative data-[highlighted]:text-negative"><LogOut /> {tn("signOut")}</DropdownItem>}
         </DropdownContent>
       </Dropdown>

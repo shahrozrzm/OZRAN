@@ -5,6 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { notRateLimited, readWithRetry } from "@/lib/client/read-retry";
 import { Coins, ScanSearch, Wallet, ArrowLeftRight, Landmark, Rocket, ArrowUpRight, Activity, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { PageHeader } from "@/components/shell/page-header";
@@ -21,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { MarketTable } from "@/components/market/market-table";
 import { TokenIcon } from "@/components/market/token-icon";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
@@ -62,44 +64,49 @@ function WalletCard() {
   const t = useTranslations("overview");
   const locale = useLocale();
   const usd = useUsd();
-  const { publicKey } = useWallet();
+  const te = useTranslations("errors.api");
+  const { key: publicKey, canSign } = useMyWallet();
+  const tw = useTranslations("wallet");
   const { connection } = useConnection();
   const { network } = useNetwork();
   const [state, setState] = useState<{ sol: number; accounts: number } | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const { data: prices } = useApi<{ prices: Record<string, { usdPrice: number }> }>(publicKey ? "/api/market/prices?ids=So11111111111111111111111111111111111111112" : null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears wallet data on disconnect; the fetch branch sets state asynchronously
-    if (!publicKey) return setState(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- another wallet or network: the former figures must not stay
+    setState(null);
+    setFailed(false);
+    if (!publicKey) return;
     let off = false;
-    (async () => {
-      try {
-        const [bal, a, b] = await Promise.all([
-          connection.getBalance(publicKey),
-          connection.getTokenAccountsByOwner(publicKey, { programId: new PublicKey(TOKEN_PROGRAM_ID) }),
-          connection.getTokenAccountsByOwner(publicKey, { programId: new PublicKey(TOKEN_2022_PROGRAM_ID) }),
-        ]);
-        if (!off) { setState({ sol: bal / LAMPORTS_PER_SOL, accounts: a.value.length + b.value.length }); setErr(null); }
-      } catch (e) { if (!off) setErr((e as Error).message); }
-    })();
+    void readWithRetry(() => Promise.all([
+      connection.getBalance(publicKey),
+      connection.getTokenAccountsByOwner(publicKey, { programId: new PublicKey(TOKEN_PROGRAM_ID) }),
+      connection.getTokenAccountsByOwner(publicKey, { programId: new PublicKey(TOKEN_2022_PROGRAM_ID) }),
+    ]), { stopped: () => off, retryable: notRateLimited }).then((r) => {
+      if (off) return;
+      if (!r.ok) return setFailed(true);
+      const [bal, a, b] = r.value;
+      setState({ sol: bal / LAMPORTS_PER_SOL, accounts: a.value.length + b.value.length });
+    });
     return () => { off = true; };
-  }, [publicKey, connection, network]);
+  }, [publicKey, connection, network, tries]);
 
   const solPrice = prices?.prices["So11111111111111111111111111111111111111112"]?.usdPrice;
   return (
-    <Card className="h-full">
-      <CardHeader><CardTitle>{t("yourWallet")}</CardTitle>{publicKey && <Badge tone={network === "mainnet" ? "positive" : "warning"}>{network}</Badge>}</CardHeader>
+    <Card className="h-full" data-testid="wallet-card">
+      <CardHeader><CardTitle>{publicKey && !canSign ? tw("accountWallet") : t("yourWallet")}</CardTitle>{publicKey && <Badge tone={network === "mainnet" ? "positive" : "warning"}>{network}</Badge>}</CardHeader>
       <CardContent>
         {!publicKey ? (
           <div className="space-y-4"><p className="text-sm text-fg-muted">{t("connectPrompt")}</p><WalletButton /></div>
-        ) : err ? (
-          <p className="text-sm text-negative">{err}</p>
+        ) : failed ? (
+          <ErrorState message={te("network")} onRetry={() => setTries((n) => n + 1)} />
         ) : !state ? (
           <div className="space-y-3"><Skeleton className="h-6 w-32" /><Skeleton className="h-3 w-24" /></div>
         ) : (
           <div className="space-y-4">
-            <p className="font-mono text-xs text-fg-muted" dir="ltr">{shortAddress(publicKey.toBase58(), 6, 6)}</p>
+            <p className="font-mono text-xs text-fg-muted" dir="ltr" data-testid="wallet-card-address">{shortAddress(publicKey.toBase58(), 6, 6)}</p>
             <div className="grid grid-cols-2 gap-4">
               <Stat label={t("solBalance")} value={<span dir="ltr">{state.sol.toLocaleString(locale, { maximumFractionDigits: 4 })} SOL</span>}
                 sub={network === "mainnet" && solPrice ? <span className="text-fg-muted" dir="ltr">≈ {usd(state.sol * solPrice)}</span> : null} />
@@ -119,15 +126,15 @@ type Summary = { tokens: number; projects: number; vaults: number; trades: numbe
 function GettingStarted({ summary }: { summary: Summary | null }) {
   const t = useTranslations("overview.start");
   const format = useFormatter();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { publicKey } = useWallet();
   const steps = [
     { k: "wallet", done: !!publicKey || !!user?.wallets.length, action: <WalletButton /> },
     { k: "signIn", done: !!user, action: <Button size="sm" variant="secondary" asChild><Link href="/auth">{t("signIn.action")}</Link></Button> },
     { k: "token", done: !!summary?.tokens, action: <Button size="sm" variant="secondary" asChild><Link href="/app/create">{t("token.action")}</Link></Button> },
   ] as const;
-  // Signed in but the counts are still loading: do not flash a step that may be done.
-  if (steps.every((s) => s.done) || (user && !summary)) return null;
+  // Not known yet who is here, or the counts are still loading: do not flash a step that may be done.
+  if (loading || steps.every((s) => s.done) || (user && !summary)) return null;
   const next = steps.findIndex((s) => !s.done);
   return (
     <Card data-testid="getting-started">

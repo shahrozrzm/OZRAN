@@ -247,7 +247,12 @@
       "tryOther": "Se connecter autrement",
       "openInside": "Ouvrir OZRAN dans Phantom",
       "insideHint": "Si cela ne fonctionne pas non plus, ouvrez OZRAN dans Phantom et connectez-vous là. Il n’est pas nécessaire de changer d’application."
-    }
+    },
+    "accountWallet": "Portefeuille de votre compte",
+    "accountWalletHint": "Vous êtes connecté à votre compte. Les soldes s’affichent sans portefeuille connecté ; il n’est nécessaire que pour signer des transactions.",
+    "connectToSign": "Connecter pour signer",
+    "signInsideWallet": "Vous êtes connecté à votre compte et vos soldes s’affichent déjà ici. Pour signer une transaction, ouvrez cette page dans {wallet} et connectez-vous-y une fois.",
+    "addAnother": "Ajouter un autre portefeuille Phantom"
   },
   "auth": {
     "title": "Bienvenue sur OZRAN",

@@ -25,6 +25,12 @@ export type SessionUser = {
   isAdmin: boolean;
 };
 
+/** Only says "ask for the session", for the wallet button of public pages, which loads no account code otherwise. */
+const SIGNED_IN_KEY = "ozran.signedIn";
+function rememberSignedIn(yes: boolean) {
+  try { if (yes) localStorage.setItem(SIGNED_IN_KEY, "1"); else localStorage.removeItem(SIGNED_IN_KEY); } catch { /* storage blocked */ }
+}
+
 type Ctx = {
   user: SessionUser | null;
   loading: boolean;
@@ -55,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const d = await api<{ user: SessionUser | null }>("/api/auth/session", { cache: "no-store" });
         setUser(d.user);
+        rememberSignedIn(!!d.user);
         break;
       } catch {
         if (tries === SESSION_RETRY_MS.length) break;
@@ -128,6 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     await api("/api/auth/logout", { method: "POST", json: {} });
     setUser(null);
+    rememberSignedIn(false);
   }, []);
 
   return <AuthContext.Provider value={{ user, loading, refresh, signInWithWallet, logout }}>{children}</AuthContext.Provider>;

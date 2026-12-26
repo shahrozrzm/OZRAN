@@ -1,19 +1,20 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useConnection } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { NATIVE_MINT } from "@/lib/solana/constants";
 import { notRateLimited, readWithRetry } from "@/lib/client/read-retry";
 
 /**
- * Wallet balance of a mint in base units (native SOL for the wrapped-SOL mint), read from the RPC.
+ * Balance of a mint in the wallet of `useMyWallet`, in base units (native SOL for the wrapped-SOL mint), read from the RPC.
  * A failed read is tried again a few times (BUG-021); if every try fails, the last balance read for the same
  * wallet and mint stays. Only the newest read may set the balance, and a balance never shows for another
  * wallet or mint than the one it was read for.
  */
 export function useTokenBalance(mint: string | null | undefined) {
   const { connection } = useConnection();
-  const { publicKey } = useWallet();
+  const { key: publicKey } = useMyWallet();
   const key = publicKey && mint ? `${publicKey.toBase58()}:${mint}` : null;
   const [read, setRead] = useState<{ key: string; balance: bigint } | null>(null);
   const seq = useRef(0);

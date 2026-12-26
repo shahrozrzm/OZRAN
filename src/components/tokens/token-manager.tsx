@@ -15,6 +15,7 @@ import { Field, Input, Textarea } from "@/components/ui/input";
 import { Address, ErrorState, Notice, Skeleton } from "@/components/ui/misc";
 import { TokenIcon } from "@/components/market/token-icon";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
@@ -38,6 +39,7 @@ export function TokenManager({ id }: { id: string }) {
   const { network, setNetwork } = useNetwork();
   const { connection } = useConnection();
   const wallet = useWallet();
+  const { address: me, canSign } = useMyWallet();
   const { data, error, loading, refresh } = useApi<TokenRes>(`/api/tokens/${id}`);
   const st = useApi<{ state: State; readAt: string }>(`/api/tokens/${id}/state`);
   const [confirm, setConfirm] = useState<Action | null>(null);
@@ -48,7 +50,6 @@ export function TokenManager({ id }: { id: string }) {
   if (loading || !data) return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-72" /></div>;
   const { token, history } = data;
   const s = st.data?.state;
-  const me = wallet.publicKey?.toBase58();
   const wrongNetwork = network !== token.network;
 
   async function run(action: Action) {
@@ -123,11 +124,11 @@ export function TokenManager({ id }: { id: string }) {
                     {r.holder ? <p className="flex items-center gap-1 text-xs text-fg-muted">{t("heldBy")} <Address value={r.holder} className="text-xs" />{r.holder === me && <Badge tone="signal" className="ms-1">{t("you")}</Badge>}</p>
                       : <p className="flex items-center gap-1 text-xs text-positive"><ShieldCheck className="size-3.5" /> {r.revokedLabel}</p>}
                   </div>
-                  {r.holder && (me ? <Button size="sm" variant="secondary" disabled={!canAct} title={!canAct ? t("notHolder") : undefined} onClick={() => setConfirm(r.key)}><Lock /> {r.key === "make_immutable" ? t("lock") : t("revoke")}</Button> : null)}
+                  {r.holder && (canSign ? <Button size="sm" variant="secondary" disabled={!canAct} title={!canAct ? t("notHolder") : undefined} onClick={() => setConfirm(r.key)}><Lock /> {r.key === "make_immutable" ? t("lock") : t("revoke")}</Button> : null)}
                 </div>
               );
             })}
-            {!me && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border p-4 text-sm"><span className="text-fg-muted">{t("connectToManage")}</span><WalletButton variant="secondary" /></div>}
+            {!canSign && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border p-4 text-sm"><span className="text-fg-muted">{t("connectToManage")}</span><WalletButton variant="secondary" /></div>}
           </CardContent>
         </Card>
 

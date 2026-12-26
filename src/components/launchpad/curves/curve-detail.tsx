@@ -10,6 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Address, ErrorState, Notice, Progress, Skeleton, Stat } from "@/components/ui/misc";
+import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
@@ -165,7 +167,7 @@ function MigrationCard({ data, autoMigration, onDone, now }: { data: DetailRes; 
   const c = data.curve;
   const chain = parseCurveJson(data.chain);
   const graduated = chain.status === "graduated";
-  const isCreator = wallet.publicKey?.toBase58() === c.creator;
+  const isCreator = useMyWallet().address === c.creator;
   const unlockAt = c.lpUnlockAt ? Date.parse(c.lpUnlockAt) / 1000 : 0;
   const canWithdraw = c.phase === "MIGRATED" && c.lpMode === "lock" && !c.lpWithdrawn && isCreator && now >= unlockAt;
 
@@ -221,7 +223,7 @@ function MigrationCard({ data, autoMigration, onDone, now }: { data: DetailRes; 
             <Item k={t("lp")} v={c.lpMode === "burn" ? t("lpBurned") : c.lpWithdrawn ? t("lpWithdrawn") : t("lpLockedUntil", { time: new Date(unlockAt * 1000).toLocaleString(locale) })} />
           </dl>
         )}
-        {canWithdraw && <Button variant="secondary" onClick={() => run("withdraw")} loading={busy} data-testid="curve-withdraw-lp">{t("withdrawLp")}</Button>}
+        {canWithdraw && (!wallet.publicKey ? <WalletButton variant="secondary" className="justify-self-start" /> : <Button variant="secondary" onClick={() => run("withdraw")} loading={busy} data-testid="curve-withdraw-lp">{t("withdrawLp")}</Button>)}
         {!!data.migrations.length && (
           <div>
             <p className="mb-1 flex items-center gap-1 text-xs font-medium"><History className="size-3" /> {t("history")}</p>

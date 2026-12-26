@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { AmountPresets } from "@/components/trade/amount-presets";
 import { useTokenBalance } from "@/components/trade/use-balance";
 import { SELL_PRESETS_BPS, sellPreset } from "@/lib/trade/amount-presets";
@@ -34,6 +35,7 @@ export function TradePanel({ curve, decimals, network, now, onTraded }: { curve:
   const locale = useLocale();
   const { connection } = useConnection();
   const wallet = useWallet();
+  const { key: mine } = useMyWallet();
   const mint = curve.mint.toBase58();
   const sol = useTokenBalance(NATIVE_MINT);
   const tok = useTokenBalance(mint);
@@ -47,13 +49,13 @@ export function TradePanel({ curve, decimals, network, now, onTraded }: { curve:
   const { paused } = useEmergency("launchpadContribute");
 
   useEffect(() => {
-    if (!wallet.publicKey) return;
+    if (!mine) return;
     let live = true;
-    connection.getAccountInfo(positionPda(curve.address, wallet.publicKey), "confirmed")
+    connection.getAccountInfo(positionPda(curve.address, mine), "confirmed")
       .then((a) => { if (live) { setPosition(a ? decodePosition(a.data) : null); setFirstBuy(!a); } })
       .catch(() => {});
     return () => { live = false; };
-  }, [connection, wallet.publicKey, curve.address, curve.buys, curve.sells]);
+  }, [connection, mine, curve.address, curve.buys, curve.sells]);
 
   const fees = curve.platformFeeBps + curve.creatorFeeBps;
   const quote = useMemo((): Quote | { error: string } | null => {

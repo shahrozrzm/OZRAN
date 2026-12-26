@@ -14,6 +14,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/input";
 import { Address, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useApi } from "@/lib/client/use-fetch";
@@ -94,7 +95,8 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
   const [confirmOpen, setConfirmOpen] = useState(false);
   const contribPaused = useEmergency("launchpadContribute").paused;
   const [vaults, setVaults] = useState<{ tokens: bigint; quote: bigint } | null>(null);
-  const me = wallet.publicKey;
+  // Whose contribution is shown; every button below signs, so it needs the wallet connected here.
+  const { key: me, canSign } = useMyWallet();
   const sol = (x: bigint) => formatNumber(Number(fromBaseUnits(x, SOL)), locale, { maxFrac: 4 });
   const tok = (x: bigint) => formatNumber(Number(fromBaseUnits(x, dec)), locale, { compact: x > 10n ** BigInt(dec + 6), maxFrac: 2 });
 
@@ -201,6 +203,7 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
               </div>
             )}
 
+            {!canSign ? <div data-testid="sale-connect"><p className="mb-3 text-sm text-fg-muted">{t("connectToJoin")}</p><WalletButton /></div> : <>
             {phase === "live" && s.paused && <Notice tone="warning" title={t("pausedTitle")}>{t("pausedDesc")}</Notice>}
             {phase === "live" && !s.paused && <EmergencyNotice s="launchpadContribute" />}
             {phase === "live" && !s.paused && (
@@ -234,6 +237,7 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
             {canClose && <p className="text-xs text-fg-subtle">{t("closeNote")}</p>}
             {canFinalize(phase) && <p className="text-xs text-fg-subtle">{t("finalizeNote")}</p>}
             {isCreator && s.finalized && <p className="text-xs text-fg-subtle">{t("createPoolNote")}</p>}
+            </>}
           </div>
         )}
       </CardContent>
