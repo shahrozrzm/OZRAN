@@ -247,7 +247,12 @@
       "tryOther": "换一种方式登录",
       "openInside": "在 Phantom 中打开 OZRAN",
       "insideHint": "如果仍然不行，请在 Phantom 中打开 OZRAN 并在那里连接，无需在应用之间切换。"
-    }
+    },
+    "accountWallet": "您账户的钱包",
+    "accountWalletHint": "您已登录。无需连接即可查看余额；仅在签署交易时需要连接。",
+    "connectToSign": "连接以签名",
+    "signInsideWallet": "您已登录，余额已显示在此处。要签署交易，请在 {wallet} 中打开此页面并在那里登录一次。",
+    "addAnother": "添加另一个 Phantom 钱包"
   },
   "auth": {
     "title": "欢迎来到 OZRAN",

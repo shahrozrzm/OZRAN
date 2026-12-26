@@ -21,6 +21,8 @@ import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
+import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
@@ -66,7 +68,13 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
   const wallet = useWallet();
   const { connection } = useConnection();
   const res = useApi<Resp>(`/api/copy-trade/automation?network=${network}`, { refreshMs: 30_000 });
-  const owner = wallet.publicKey;
+  // Whose vault is shown: the wallet connected here, else the account's wallet that the bot runs for, else its default one.
+  // Changing it on chain needs the wallet connected here (`locked`).
+  const { key: mine, canSign } = useMyWallet();
+  const { user } = useAuth();
+  const runsFor = res.data?.vault?.automation?.ownerWallet;
+  const botWallet = !canSign && runsFor && user?.wallets.some((w) => w.address === runsFor) ? runsFor : null;
+  const owner = useMemo(() => (botWallet ? new PublicKey(botWallet) : mine), [botWallet, mine]);
   const c = useMemo(() => (owner ? vaultContext(network, owner) : null), [owner, network]);
   const [vault, setVault] = useState<VaultState | null | undefined>(undefined);
   const [wsol, setWsol] = useState(0n);
@@ -223,6 +231,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
     ...holdings.slice(0, MAX_TOKENS_PER_TX).flatMap((h) => buildWithdraw(c!, owner!, new PublicKey(h.mint), h.amount)),
   ];
 
+  const locked = !!busy || !canSign;
   if (!res.data || !st?.vaultProgram) return null; // not deployed on this network (mainnet): nothing to show
 
   return (
@@ -235,8 +244,8 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
       <Notice tone="warning" icon={<TriangleAlert className="size-4" />} className="mb-3">{t("risk")}</Notice>
       {elsewhere && <div data-testid="vault-elsewhere"><Notice tone="warning" className="mb-3">{t("elsewhere", { wallet: shortAddress(auto!.ownerWallet) })}</Notice></div>}
 
-      {!st.available ? <Notice tone="warning">{ta("unavailable")}</Notice> : !owner ? <WalletButton /> : vault === undefined ? <Loader2 className="size-4 animate-spin" /> : vault === null ? (
-        <Button disabled={!!busy} onClick={() => run("create", () => [buildCreateVault(c!, owner)])} data-testid="vault-create">
+      {!st.available ? <Notice tone="warning">{ta("unavailable")}</Notice> : !owner || (vault === null && !canSign) ? <WalletButton /> : vault === undefined ? <Loader2 className="size-4 animate-spin" /> : vault === null ? (
+        <Button disabled={locked} onClick={() => run("create", () => [buildCreateVault(c!, owner)])} data-testid="vault-create">
           {busy === "create" && <Loader2 className="animate-spin" />} {t("create")}
         </Button>
       ) : (
@@ -259,11 +268,12 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
           </dl>
           {auto?.lastError && <Notice tone="negative">{botError(tr, auto.lastError)}</Notice>}
 
+          {!canSign && <WalletButton />}
           <div className="flex flex-wrap items-end gap-2">
             <Field label={ta("amount")} className="w-32"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
-            <Button variant="secondary" disabled={!!busy || lam(amount) <= 0n} onClick={() => run("deposit", () => buildDepositSol(c!, owner, lam(amount)))}>{busy === "deposit" && <Loader2 className="animate-spin" />} {ta("deposit")}</Button>
-            <Button variant="secondary" disabled={!!busy || lam(amount) <= 0n || lam(amount) > wsol} onClick={() => run("withdraw", () => withdrawSol(lam(amount)))}>{busy === "withdraw" && <Loader2 className="animate-spin" />} {ta("withdraw")}</Button>
-            <Button variant="secondary" disabled={!!busy || (wsol === 0n && holdings.length === 0)} onClick={() => run("all", withdrawAll)} data-testid="vault-withdraw-all">{busy === "all" && <Loader2 className="animate-spin" />} {t("withdrawAll")}</Button>
+            <Button variant="secondary" disabled={locked || lam(amount) <= 0n} onClick={() => run("deposit", () => buildDepositSol(c!, owner, lam(amount)))}>{busy === "deposit" && <Loader2 className="animate-spin" />} {ta("deposit")}</Button>
+            <Button variant="secondary" disabled={locked || lam(amount) <= 0n || lam(amount) > wsol} onClick={() => run("withdraw", () => withdrawSol(lam(amount)))}>{busy === "withdraw" && <Loader2 className="animate-spin" />} {ta("withdraw")}</Button>
+            <Button variant="secondary" disabled={locked || (wsol === 0n && holdings.length === 0)} onClick={() => run("all", withdrawAll)} data-testid="vault-withdraw-all">{busy === "all" && <Loader2 className="animate-spin" />} {t("withdrawAll")}</Button>
           </div>
 
           {!running ? (
@@ -284,15 +294,15 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
               {formErr && <p className="text-xs text-negative">{formErr === "sellsPerDay" || formErr === "floor" ? t(`err.${formErr}`) : ta(`err.${formErr}`)}</p>}
               {!fee && <Notice tone="warning">{t("feeMissing")}</Notice>}
               {fee && <p className="text-xs text-fg-muted" data-testid="vault-fee-note">{t("feeNote", { pct: feePct })}</p>}
-              <Button disabled={!!busy || !!formErr || !executor || !fee} onClick={() => { if (elsewhere && !window.confirm(t("moveConfirm", { wallet: shortAddress(auto!.ownerWallet) }))) return; void run("on", turnOn, enable); }} data-testid="vault-turn-on">
+              <Button disabled={locked || !!formErr || !executor || !fee} onClick={() => { if (elsewhere && !window.confirm(t("moveConfirm", { wallet: shortAddress(auto!.ownerWallet) }))) return; void run("on", turnOn, enable); }} data-testid="vault-turn-on">
                 {busy === "on" && <Loader2 className="animate-spin" />} {ta("turnOn")}
               </Button>
               <p className="text-xs text-fg-muted">{t("turnOnNote", { executor: executor ? shortAddress(executor.toBase58()) : "—" })}</p>
             </div>
           ) : (
             <div className="flex flex-wrap items-end gap-2">
-              <Button variant="secondary" disabled={!!busy} onClick={() => run("pause", () => [buildSetPaused(c!, owner, true)], disable)}>{busy === "pause" && <Loader2 className="animate-spin" />} {ta("pause")}</Button>
-              <Button variant="danger" disabled={!!busy} onClick={() => run("revoke", () => [buildSetExecutor(c!, owner, PublicKey.default)], disable)}>{busy === "revoke" && <Loader2 className="animate-spin" />} {t("revoke")}</Button>
+              <Button variant="secondary" disabled={locked} onClick={() => run("pause", () => [buildSetPaused(c!, owner, true)], disable)}>{busy === "pause" && <Loader2 className="animate-spin" />} {ta("pause")}</Button>
+              <Button variant="danger" disabled={locked} onClick={() => run("revoke", () => [buildSetExecutor(c!, owner, PublicKey.default)], disable)}>{busy === "revoke" && <Loader2 className="animate-spin" />} {t("revoke")}</Button>
             </div>
           )}
 
@@ -303,7 +313,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
               <div className="flex flex-wrap items-end gap-2">
                 <Field label={t("tpLabel")} className="w-32"><Input inputMode="decimal" placeholder={t("off")} value={tp} onChange={(e) => setTp(e.target.value)} /></Field>
                 <Field label={t("slLabel")} className="w-32"><Input inputMode="decimal" placeholder={t("off")} value={sl} onChange={(e) => setSl(e.target.value)} /></Field>
-                <Button variant="secondary" disabled={!!busy || tpBps === undefined || slBps === undefined} onClick={saveExits}>{busy === "exits" && <Loader2 className="animate-spin" />} {t("exitsSave")}</Button>
+                <Button variant="secondary" disabled={!!busy || (!canSign && !!terms && terms.exitFloorBps !== wantFloor) || tpBps === undefined || slBps === undefined} onClick={saveExits}>{busy === "exits" && <Loader2 className="animate-spin" />} {t("exitsSave")}</Button>
               </div>
               {terms && (
                 <label className="flex items-start gap-2 text-sm">
@@ -327,9 +337,9 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
                       {h.cost == null && <span className="text-fg-muted"> · {t("manual")}</span>}
                     </span>
                     <span className="flex gap-2">
-                      {network === "devnet" && <Button size="sm" disabled={!!busy} onClick={() => sellNow(h)} data-testid="vault-sell-now">{busy === `sell-${h.mint}` && <Loader2 className="animate-spin" />} {t("sellNow")}</Button>}
-                      <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`tok-${h.mint}`, () => buildWithdraw(c!, owner, new PublicKey(h.mint), h.amount))}>{ta("moveToWallet")}</Button>
-                      {h.payer && <Button size="sm" variant="ghost" disabled={!!busy} data-testid="vault-release" onClick={() => { if (window.confirm(t("releaseConfirm"))) void run(`rel-${h.mint}`, () => [buildClosePosition(c!, owner, new PublicKey(h.mint), h.payer!)]); }}>{t("release")}</Button>}
+                      {network === "devnet" && <Button size="sm" disabled={locked} onClick={() => sellNow(h)} data-testid="vault-sell-now">{busy === `sell-${h.mint}` && <Loader2 className="animate-spin" />} {t("sellNow")}</Button>}
+                      <Button size="sm" variant="secondary" disabled={locked} onClick={() => run(`tok-${h.mint}`, () => buildWithdraw(c!, owner, new PublicKey(h.mint), h.amount))}>{ta("moveToWallet")}</Button>
+                      {h.payer && <Button size="sm" variant="ghost" disabled={locked} data-testid="vault-release" onClick={() => { if (window.confirm(t("releaseConfirm"))) void run(`rel-${h.mint}`, () => [buildClosePosition(c!, owner, new PublicKey(h.mint), h.payer!)]); }}>{t("release")}</Button>}
                     </span>
                   </li>
                 ))}

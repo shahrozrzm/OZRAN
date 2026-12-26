@@ -39,6 +39,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-046 | P4 | Admin | Two Super Admins could remove each other in the same instant | Corrected, live since 2026-12-26 (`3f7084e`) |
 | BUG-047 | P4 | Pages | The API guide was wider than a small phone | Corrected, live since 2026-12-26 (`3f7084e`) |
 | BUG-048 | P4 | API | Changing something that is deleted in the same instant answered 500 | Corrected, live since 2026-12-26 (`3f7084e`) |
+| BUG-049 | P2 | Wallet, all pages | Signed in through the Phantom app, a phone showed the balance in the portfolio and "Connect wallet" everywhere else | Corrected on `claude/wallet-state`, not deployed |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -247,3 +248,20 @@ things; simultaneous requests. No page of the live site failed, and no access to
 - **Found:** 2026-12-24, 18 pages at six widths. At 320 px, home, OZRN and community were 4 to 39 px too wide in all seven languages.
 - **Cause:** a grid without a column limit grows with its longest text. **Fix:** `grid-cols-1` on the two grids.
 - **Test:** `tests/e2e/redesign.spec.ts`, 35 pages; names 20 pages on the old build, none on the new one.
+
+## BUG-049 — "Connect wallet" for a visitor whose balance the portfolio shows
+- **Found:** 2026-12-26 by the owner, on the live site.
+- **Reproduce:** sign in with a wallet that is not connected in this browser (Phantom app from a phone's own browser, or a
+  second device), then open the pages. On the code of `3f7084e`, all 37 app pages without an id in their address said "Connect
+  Wallet" in the header; the overview, locks and trade pages also said so in their content.
+- **Cause:** two sources for "my wallet". The portfolio reads the wallets of the account; the other pages asked only the wallet
+  library of the browser. The Phantom app signs the login and returns, so the browser never has a connected wallet.
+- **Fix:** one source for reading, `src/components/shell/use-my-wallet.ts`: the wallet connected here, else the account's default
+  wallet. Used by the overview, header, home page button, balances, limit and DCA orders, locks, curve positions, sale
+  contribution, Devnet trade form, both copy trade bots, vaults and token management. Signing is unchanged: it still needs
+  a wallet connected in this browser, and says so where the button is.
+- **Same family:** on a phone, "Connect" sent a signed-in visitor through the Phantom sign-in again and back to the same page.
+  It now offers to open the page inside the wallet app. A failed balance read showed the raw network error; it now retries, then
+  shows a translated message with a retry button.
+- **Tests:** `tests/e2e/account-wallet.spec.ts` (10).
+- **Not covered:** a real iPhone, and the sale contribution, curve position, order cancel and bot panels with real data: these were read, not run.

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
 import { TokenSelect, toTradeToken, type TradeToken } from "./token-select";
@@ -65,6 +66,7 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
   const open = isServiceOpen("swaps");
   const { user } = useAuth();
   const wallet = useWallet();
+  const mine = useMyWallet().address;
   const { connection } = useConnection();
   const [from, setFrom] = useState<TradeToken>(SOL);
   const [to, setTo] = useState<TradeToken>(fixed ?? USDC);
@@ -202,7 +204,7 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
           <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} placeholder="0" aria-label={t("youPay")} className="h-auto border-0 bg-transparent p-0 text-3xl font-medium tabular shadow-none focus-visible:ring-0" />
           {fixed ? <FixedToken token={from} /> : <TokenSelect value={from} exclude={to.mint} onChange={(tk) => { setFrom(tk); setQuote(null); }} />}
         </div>
-        {wallet.publicKey && <AmountPresets balance={bal.balance} decimals={from.decimals} isSol={paysSol} extraBps={extraBps} onPick={setAmount} testId="swap-presets" />}
+        {mine && <AmountPresets balance={bal.balance} decimals={from.decimals} isSol={paysSol} extraBps={extraBps} onPick={setAmount} testId="swap-presets" />}
       </div>
 
       <div className="relative z-10 -my-3 flex justify-center">

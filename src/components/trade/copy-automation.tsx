@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select } from "@/components/ui/input";
 import { ErrorState, Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
@@ -59,7 +60,8 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const [perTrade, setPerTrade] = useState(fromBaseUnits(DEFAULT_MAX_TRADE_LAMPORTS, 9));
   const [days, setDays] = useState<number>(DEFAULT_AUTOMATION_DAYS);
   const [amount, setAmount] = useState("0.1");
-  const owner = wallet.publicKey;
+  // Whose bot is shown. Changing it on chain needs that wallet connected here (`locked`); pausing it does not.
+  const { key: owner, canSign } = useMyWallet();
   const executor = res.data?.status.executor ? new PublicKey(res.data.status.executor) : null;
 
   const reload = useCallback(async () => {
@@ -115,6 +117,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
     </Field>
   );
   const st = res.data?.status;
+  const locked = !!busy || !canSign;
   const auto = res.data?.automation;
   const hasRole = !!(swig && executor && executorRole(swig, executor) != null);
   const capL = lamportsOf(cap), perL = lamportsOf(perTrade);
@@ -130,7 +133,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
 
       {res.error ? <ErrorState message={res.error.message} onRetry={res.refresh} /> : !res.data ? <Loader2 className="size-4 animate-spin" /> : !st?.available ? (
         <Notice tone="warning">{network === "mainnet" ? t("mainnetOff") : t("unavailable")}</Notice>
-      ) : !owner ? <WalletButton /> : swig === undefined ? <Loader2 className="size-4 animate-spin" /> : swig === null ? (
+      ) : !owner || (swig === null && !canSign) ? <WalletButton /> : swig === undefined ? <Loader2 className="size-4 animate-spin" /> : swig === null ? (
         <Button disabled={!!busy} onClick={() => run("create", async () => (await buildCreateWallet(owner, await automationSwigId(owner))).ixs)}>
           {busy === "create" && <Loader2 className="animate-spin" />} {t("create")}
         </Button>
@@ -147,10 +150,11 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
           </dl>
           {auto?.lastError && <Notice tone="negative">{botError(tr, auto.lastError)}</Notice>}
 
+          {!canSign && <WalletButton />}
           <div className="flex flex-wrap items-end gap-2">
             <Field label={t("amount")} className="w-32"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
-            <Button variant="secondary" disabled={!!busy || lamportsOf(amount) <= 0n} onClick={() => run("deposit", () => buildDeposit(swig, owner, lamportsOf(amount)))}>{busy === "deposit" && <Loader2 className="animate-spin" />} {t("deposit")}</Button>
-            <Button variant="secondary" disabled={!!busy || lamportsOf(amount) <= 0n || lamportsOf(amount) > balance} onClick={() => run("withdraw", () => buildWithdrawSol(swig, owner, lamportsOf(amount)))}>{busy === "withdraw" && <Loader2 className="animate-spin" />} {t("withdraw")}</Button>
+            <Button variant="secondary" disabled={locked || lamportsOf(amount) <= 0n} onClick={() => run("deposit", () => buildDeposit(swig, owner, lamportsOf(amount)))}>{busy === "deposit" && <Loader2 className="animate-spin" />} {t("deposit")}</Button>
+            <Button variant="secondary" disabled={locked || lamportsOf(amount) <= 0n || lamportsOf(amount) > balance} onClick={() => run("withdraw", () => buildWithdrawSol(swig, owner, lamportsOf(amount)))}>{busy === "withdraw" && <Loader2 className="animate-spin" />} {t("withdraw")}</Button>
           </div>
 
           {!hasRole ? (
@@ -161,7 +165,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
                 {daysPicker}
               </div>
               {policyErr && <p className="text-xs text-negative">{t(`err.${policyErr}`)}</p>}
-              <Button disabled={!!busy || !!policyErr} onClick={() => run("grant", () => buildGrantExecutor(swig, owner, executor!, { dailyCapLamports: capL }, network), enable)}>
+              <Button disabled={locked || !!policyErr} onClick={() => run("grant", () => buildGrantExecutor(swig, owner, executor!, { dailyCapLamports: capL }, network), enable)}>
                 {busy === "grant" && <Loader2 className="animate-spin" />} {t("grant")}
               </Button>
               <p className="text-xs text-fg-muted">{t("grantNote", { executor: shortAddress(executor!.toBase58()) })}</p>
@@ -172,7 +176,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
               {auto?.enabled
                 ? <Button variant="secondary" disabled={!!busy} onClick={async () => { setBusy("pause"); await disable().catch((e: Error) => toast.error(e.message)); setBusy(null); res.refresh(); }}>{t("pause")}</Button>
                 : <Button disabled={!!busy} onClick={async () => { setBusy("on"); await enable().then(() => toast.success(t("done"))).catch((e: Error) => toast.error(e.message)); setBusy(null); res.refresh(); }}>{t("turnOn")}</Button>}
-              <Button variant="danger" disabled={!!busy} onClick={() => run("revoke", () => buildRevokeExecutor(swig, owner, executor!), disable)}>{busy === "revoke" && <Loader2 className="animate-spin" />} {t("revoke")}</Button>
+              <Button variant="danger" disabled={locked} onClick={() => run("revoke", () => buildRevokeExecutor(swig, owner, executor!), disable)}>{busy === "revoke" && <Loader2 className="animate-spin" />} {t("revoke")}</Button>
             </div>
           )}
 
@@ -183,7 +187,7 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
                 {holdings.map((h) => (
                   <li key={h.mint} className="flex items-center justify-between gap-2">
                     <span className="tabular">{Number(fromBaseUnits(h.amount, h.decimals)).toLocaleString(locale, { maximumFractionDigits: 4 })} · {shortAddress(h.mint)}</span>
-                    <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`tok-${h.mint}`, () => buildWithdrawToken(swig, owner, new PublicKey(h.mint), h.amount))}>{t("moveToWallet")}</Button>
+                    <Button size="sm" variant="secondary" disabled={locked} onClick={() => run(`tok-${h.mint}`, () => buildWithdrawToken(swig, owner, new PublicKey(h.mint), h.amount))}>{t("moveToWallet")}</Button>
                   </li>
                 ))}
               </ul>

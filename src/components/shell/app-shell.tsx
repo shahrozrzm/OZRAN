@@ -238,7 +238,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <SidebarNav collapsed={false} onNavigate={() => setMobileOpen(false)} />
               <div className="space-y-3 border-t border-border p-4">
-                <WalletButton fullWidth />
+                <WalletButton fullWidth account />
                 <div className="flex items-center justify-between">
                   <NetworkSelector />
                   <div className="flex gap-1"><LanguageSelector compact /><ThemeSelector compact /></div>
@@ -271,7 +271,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <NetworkSelector className="hidden sm:inline-flex" />
             <div className="hidden items-center md:flex"><LanguageSelector /><ThemeSelector compact /></div>
             <NotificationBell />
-            <div className="hidden sm:block"><WalletButton /></div>
+            <div className="hidden sm:block"><WalletButton account /></div>
             <UserMenu />
           </div>
         </header>

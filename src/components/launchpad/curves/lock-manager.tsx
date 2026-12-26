@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Address, ErrorState, Notice, Progress, Skeleton } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useTokenBalance } from "@/components/trade/use-balance";
 import { useApi } from "@/lib/client/use-fetch";
@@ -42,9 +43,8 @@ export function LockManager() {
   const t = useTranslations("curves.lockPage");
   const params = useSearchParams();
   const { network } = useNetwork();
-  const wallet = useWallet();
   const [mint, setMint] = useState(params.get("mint") ?? "");
-  const me = wallet.publicKey?.toBase58() ?? null;
+  const me = useMyWallet().address;
   const query = isValidSolanaAddress(mint) ? `mint=${mint}` : me ? `wallet=${me}` : null;
   const list = useApi<{ items: LockView[] }>(query ? `/api/launchpad/locks?network=${network}&${query}` : null, { refreshMs: 30_000 });
   return (
@@ -106,7 +106,7 @@ function LockRow({ l, me, onChanged }: { l: LockView; me: string | null; onChang
         </div>
         <p className="text-fg-muted">{tl("beneficiary")}: <Address value={l.beneficiary} /> · {t("funder")}: <Address value={l.funder} /></p>
         {!!l.tranches.length && <p className="text-fg-subtle">{t("tranches")}: {l.tranches.map((x) => `${new Date(x.ts * 1000).toLocaleDateString(locale)} (${meta ? fromBaseUnits(BigInt(x.amount), dec) : "…"})`).join(" · ")}</p>}
-        {me === l.beneficiary && <Button size="sm" onClick={claim} loading={busy} disabled={claimable === 0n || !meta} data-testid="lock-claim">{t("claim", { amount: meta ? fromBaseUnits(claimable, dec) : "…" })}</Button>}
+        {me === l.beneficiary && (!wallet.publicKey ? <WalletButton variant="secondary" className="justify-self-start" /> : <Button size="sm" onClick={claim} loading={busy} disabled={claimable === 0n || !meta} data-testid="lock-claim">{t("claim", { amount: meta ? fromBaseUnits(claimable, dec) : "…" })}</Button>)}
       </CardContent>
     </Card>
   );

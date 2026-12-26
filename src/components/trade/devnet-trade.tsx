@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
 import { buildBurnLpIxs, buildCreatePoolIxs, buildSwapIxs, cpmmConfigAddress, decodeConfig, findSolPools, lpStatus, pickCreateConfig, quoteExactIn, type PoolState } from "@/lib/solana/cpmm";
@@ -58,6 +59,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const net = network === "mainnet" ? "mainnet" : "devnet";
   const netName = net === "mainnet" ? "Solana Mainnet" : "Solana Devnet";
   const wallet = useWallet();
+  const { key: mine } = useMyWallet();
   const { connection } = useConnection();
   const [mintInput, setMintInput] = useState(initialMint ?? "");
   const [lp, setLp] = useState<{ burnedPct: number; mine: bigint } | null>(null);
@@ -77,8 +79,8 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const [createTok, setCreateTok] = useState("");
   const [createFee, setCreateFee] = useState<bigint | null>(null);
 
-  const solBal = useTokenBalance(wallet.publicKey ? NATIVE_MINT : null);
-  const tokBal = useTokenBalance(mint && wallet.publicKey ? mint.mint.toBase58() : null);
+  const solBal = useTokenBalance(mine ? NATIVE_MINT : null);
+  const tokBal = useTokenBalance(mint && mine ? mint.mint.toBase58() : null);
   const pool = pools?.[0] ?? null;
   // OZRAN swap fee (rate and treasury come from the server; the same rule as Jupiter swaps). Shown before review and
   // added to the transaction as one separate SOL transfer, so a failed trade never pays it.
@@ -98,9 +100,9 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
   }, [connection, feeCfg]);
 
   const loadWalletTokens = useCallback(async () => {
-    if (!wallet.publicKey) return setWalletTokens([]);
+    if (!mine) return setWalletTokens([]);
     try {
-      const lists = await Promise.all([TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map((programId) => connection.getParsedTokenAccountsByOwner(wallet.publicKey!, { programId }, "confirmed")));
+      const lists = await Promise.all([TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map((programId) => connection.getParsedTokenAccountsByOwner(mine, { programId }, "confirmed")));
       const out: WalletToken[] = [];
       for (const a of lists.flatMap((l) => l.value)) {
         const info = (a.account.data.parsed as { info: { mint: string; tokenAmount: { amount: string; decimals: number } } }).info;
@@ -109,7 +111,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
       }
       setWalletTokens(out.slice(0, 12));
     } catch { setWalletTokens([]); }
-  }, [connection, wallet.publicKey]);
+  }, [connection, mine]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- token list is read from the RPC (external system)
   useEffect(() => { void loadWalletTokens(); }, [loadWalletTokens]);
 
@@ -132,13 +134,13 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
     } finally { setLoading(false); }
   }, [connection, t, net, netName]);
 
-  // A mint passed in the URL (e.g. from the token page) is loaded once the wallet is connected.
+  // A mint passed in the URL (e.g. from the token page) is loaded once a wallet is known.
   const autoLoaded = useRef(false);
   useEffect(() => {
-    if (!initialMint || autoLoaded.current || !wallet.publicKey) return;
+    if (!initialMint || autoLoaded.current || !mine) return;
     autoLoaded.current = true;
     void load(initialMint);
-  }, [initialMint, wallet.publicKey, load]);
+  }, [initialMint, mine, load]);
 
   // Switching network invalidates the loaded pool.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the external network changes
@@ -157,16 +159,16 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
     void (async () => {
       try {
         const st = await lpStatus(connection, pool.pool);
-        let mine = 0n;
-        if (wallet.publicKey) {
-          const r = await connection.getParsedTokenAccountsByOwner(wallet.publicKey, { mint: pool.pool.lpMint }, "confirmed");
-          mine = r.value.reduce((s, a) => s + BigInt((a.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n);
+        let own = 0n;
+        if (mine) {
+          const r = await connection.getParsedTokenAccountsByOwner(mine, { mint: pool.pool.lpMint }, "confirmed");
+          own = r.value.reduce((s, a) => s + BigInt((a.account.data.parsed as { info: { tokenAmount: { amount: string } } }).info.tokenAmount.amount), 0n);
         }
-        if (live) setLp({ burnedPct: st.burnedPct, mine });
+        if (live) setLp({ burnedPct: st.burnedPct, mine: own });
       } catch { if (live) setLp(null); }
     })();
     return () => { live = false; };
-  }, [connection, pool, wallet.publicKey]);
+  }, [connection, pool, mine]);
 
   // Pool creation fee comes from the on-chain AMM config, not a hardcoded value.
   useEffect(() => {
@@ -285,7 +287,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
       </div>
       {net === "devnet" ? <Notice tone="signal" className="mb-4">{t("testOnly")}</Notice> : <Notice tone="warning" className="mb-4">{t("mainnetRisk")}</Notice>}
 
-      {!wallet.publicKey ? <WalletButton fullWidth /> : (
+      {!mine ? <WalletButton fullWidth /> : (
         <>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void load(mintInput); }}>
             <Input value={mintInput} onChange={(e) => setMintInput(e.target.value)} placeholder={t("mintPlaceholderAny")} aria-label={t("mintLabel")} dir="ltr" className="font-mono text-xs" data-testid="devnet-mint-input" />
@@ -322,7 +324,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
                 </span>
                 <span className="flex items-center gap-3">
                   <Link href={`/app/scanner/token?address=${mint.mint.toBase58()}&network=${net}`} className="flex items-center gap-1 text-fg-muted hover:text-accent"><ScanSearch className="size-3.5" /> {t("scan")}</Link>
-                  {lp && lp.mine > 0n && <button type="button" onClick={() => setReview("burn")} className="flex items-center gap-1 text-negative hover:underline" data-testid="burn-lp"><Flame className="size-3.5" /> {t("burnLp")}</button>}
+                  {lp && lp.mine > 0n && wallet.publicKey && <button type="button" onClick={() => setReview("burn")} className="flex items-center gap-1 text-negative hover:underline" data-testid="burn-lp"><Flame className="size-3.5" /> {t("burnLp")}</button>}
                 </span>
               </div>
 
@@ -340,7 +342,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
                   {inBalance != null && <span>{t("balance")}: {fmt(inBalance, inDecimals, locale)}</span>}
                 </div>
                 <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} placeholder="0" aria-label={t("youPay")} className="h-auto border-0 bg-transparent p-0 text-3xl font-medium tabular shadow-none focus-visible:ring-0" data-testid="devnet-amount" />
-                {wallet.publicKey && <AmountPresets key={side} balance={inBalance} decimals={inDecimals} isSol={side === "buy"} extraBps={side === "buy" ? reserveFeeBps(feeCfg) : 0} onPick={setAmount} testId={`devnet-${side}-presets`} />}
+                {mine && <AmountPresets key={side} balance={inBalance} decimals={inDecimals} isSol={side === "buy"} extraBps={side === "buy" ? reserveFeeBps(feeCfg) : 0} onPick={setAmount} testId={`devnet-${side}-presets`} />}
               </div>
 
               {quote && (
@@ -358,9 +360,9 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
               {quote && quote.priceImpactPct > HIGH_IMPACT && <Notice tone="negative" className="mt-3">{t("highImpact", { pct: quote.priceImpactPct.toFixed(1) })}</Notice>}
               {insufficient && <Notice tone="warning" className="mt-3">{t("notEnough")}</Notice>}
               <div className="mt-3"><EmergencyNotice s="trading" /></div>
-              <Button variant="metal" size="lg" className="mt-5 w-full" disabled={!quote || insufficient || busy || tradingPaused} loading={busy} onClick={() => setReview("swap")} data-testid="devnet-review">
+              {!wallet.publicKey ? <div className="mt-5"><WalletButton fullWidth /></div> : <Button variant="metal" size="lg" className="mt-5 w-full" disabled={!quote || insufficient || busy || tradingPaused} loading={busy} onClick={() => setReview("swap")} data-testid="devnet-review">
                 {!amountIn ? t("enterAmount") : side === "buy" ? t("reviewBuy") : t("reviewSell")}
-              </Button>
+              </Button>}
             </div>
           )}
 
@@ -381,7 +383,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
               {initialPrice != null && <p className="text-sm text-fg-muted">{t("initialPrice", { price: initialPrice.toLocaleString(locale, { maximumSignificantDigits: 6 }), token: tokenLabel })}</p>}
               {createFee != null && <p className="text-xs text-fg-subtle">{t("createFee", { fee: fmt(createFee, 9, locale) })}</p>}
               {createInsufficient && <Notice tone="warning">{t("notEnough")}</Notice>}
-              <Button variant="metal" size="lg" className="w-full" disabled={!createSolAmt || !createTokAmt || createInsufficient || busy || tradingPaused} loading={busy} onClick={() => setReview("create")}>{t("reviewCreate")}</Button>
+              {!wallet.publicKey ? <WalletButton fullWidth /> : <Button variant="metal" size="lg" className="w-full" disabled={!createSolAmt || !createTokAmt || createInsufficient || busy || tradingPaused} loading={busy} onClick={() => setReview("create")}>{t("reviewCreate")}</Button>}
             </div>
           )}
 

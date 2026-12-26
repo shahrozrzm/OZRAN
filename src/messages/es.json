@@ -247,7 +247,12 @@
       "tryOther": "Iniciar sesión de otra forma",
       "openInside": "Abrir OZRAN dentro de Phantom",
       "insideHint": "Si tampoco funciona, abre OZRAN dentro de Phantom y conéctate allí. No hace falta cambiar de aplicación."
-    }
+    },
+    "accountWallet": "Wallet de tu cuenta",
+    "accountWalletHint": "Has iniciado sesión. Los saldos se ven sin conexión; conéctate solo para firmar transacciones.",
+    "connectToSign": "Conectar para firmar",
+    "signInsideWallet": "Has iniciado sesión y tus saldos ya se ven aquí. Para firmar una transacción, abre esta página dentro de {wallet} e inicia sesión allí una vez.",
+    "addAnother": "Añadir otra wallet de Phantom"
   },
   "auth": {
     "title": "Bienvenido a OZRAN",

@@ -247,7 +247,12 @@
       "tryOther": "Sign in another way",
       "openInside": "Open OZRAN inside Phantom",
       "insideHint": "If that does not work either, open OZRAN inside Phantom and connect there. No switching between apps is needed."
-    }
+    },
+    "accountWallet": "Your account's wallet",
+    "accountWalletHint": "You are signed in. Balances show without a connection; connect only to sign transactions.",
+    "connectToSign": "Connect to sign",
+    "signInsideWallet": "You are signed in, and your balances already show here. To sign a transaction, open this page inside {wallet} and sign in there once.",
+    "addAnother": "Add another Phantom wallet"
   },
   "auth": {
     "title": "Welcome to OZRAN",

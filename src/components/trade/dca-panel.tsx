@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Progress, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { WalletButton } from "@/components/shell/wallet-button";
+import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useNetwork } from "@/components/providers/network-provider";
 import { MainnetClosed } from "@/components/shell/mainnet-closed";
 import { isServiceOpen } from "@/lib/mainnet-services";
@@ -49,7 +50,8 @@ export function DcaPanel() {
   const [tab, setTab] = useState<"active" | "history">("active");
   const bal = useTokenBalance(sell.mint);
   const owner = wallet.publicKey?.toBase58();
-  const orders = useApi<{ orders: Order[] }>(owner && network === "mainnet" ? `/api/trade/dca/orders?wallet=${owner}&status=${tab}` : null, { refreshMs: 30_000 });
+  const mine = useMyWallet().address;
+  const orders = useApi<{ orders: Order[] }>(mine && network === "mainnet" ? `/api/trade/dca/orders?wallet=${mine}&status=${tab}` : null, { refreshMs: 30_000 });
 
   const total = parseAmount(amount || "0", sell.decimals);
   const n = Math.floor(Number(count));
@@ -158,7 +160,7 @@ export function DcaPanel() {
           <CardTitle>{t("orders")}</CardTitle>
           <Tabs value={tab} onValueChange={(v) => setTab(v as "active" | "history")}><TabsList><TabsTrigger value="active">{tt("open")}</TabsTrigger><TabsTrigger value="history">{tt("pastOrders")}</TabsTrigger></TabsList></Tabs>
         </CardHeader>
-        {!owner ? <div className="p-5"><EmptyState title={tc("walletRequired")} /></div> : orders.error ? <div className="p-5"><ErrorState message={orders.error.message} onRetry={orders.refresh} /></div> : !orders.data ? <div className="p-5"><Skeleton className="h-40" /></div> : !orders.data.orders.length ? <div className="p-5"><EmptyState title={tab === "active" ? t("noActive") : t("noPast")} /></div> : (
+        {!mine ? <div className="p-5"><EmptyState title={tc("walletRequired")} /></div> : orders.error ? <div className="p-5"><ErrorState message={orders.error.message} onRetry={orders.refresh} /></div> : !orders.data ? <div className="p-5"><Skeleton className="h-40" /></div> : !orders.data.orders.length ? <div className="p-5"><EmptyState title={tab === "active" ? t("noActive") : t("noPast")} /></div> : (
           <div className="divide-y divide-border">
             {orders.data.orders.map((o) => {
               const dep = Number(o.inDeposited), used = Number(o.inUsed);
@@ -172,7 +174,7 @@ export function DcaPanel() {
                     </div>
                     {tab === "history" && <Badge tone={o.userClosed ? "neutral" : "positive"}>{o.userClosed ? t("statusCancelled") : t("statusDone")}</Badge>}
                     {(o.closeTx || o.openTx) && <a href={explorerUrl("tx", (o.closeTx || o.openTx)!, "mainnet")} target="_blank" rel="noopener noreferrer" className="hit text-fg-subtle hover:text-accent" aria-label={tt("view")}><ExternalLink className="size-4" /></a>}
-                    {tab === "active" && <Button size="sm" variant="ghost" onClick={() => cancel(o)}><X /> {tc("cancel")}</Button>}
+                    {tab === "active" && owner && <Button size="sm" variant="ghost" onClick={() => cancel(o)}><X /> {tc("cancel")}</Button>}
                   </div>
                   <Progress value={pct} tone="positive" />
                 </div>
