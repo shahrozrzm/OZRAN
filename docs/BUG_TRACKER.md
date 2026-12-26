@@ -283,5 +283,7 @@ things; simultaneous requests. No page of the live site failed, and no access to
 - **Tests:** `tests/e2e/consistency.spec.ts` (7), `tests/unit/tx-text.test.ts`, `tests/integration/vault-wallets.db.test.ts`,
   `tests/integration/tx-center-creator.db.test.ts`.
 - **Checks of the same code:** types, lint, 7 languages, 1050 unit and database tests (1 skipped), 415 browser tests in Chromium.
+  Browser matrix run 51910059463 on `009e8bc`: Safari engine 403 passed, 12 skipped; Firefox 370 passed, 6 skipped, 1 passed on the
+  second try (`account-wallet.spec.ts`, opening `/app/launchpad/curves` ended with the browser's "unknown error"; cause not proven).
 - **Not covered:** a real phone; a sale, orders and vaults with real chain data (the browser tests use prepared answers); reasons
   that the network gives in English inside a refused transaction are shown as they come.
