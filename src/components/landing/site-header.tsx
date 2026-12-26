@@ -24,15 +24,14 @@ const LINKS: { key: string; href: string; wide?: boolean }[] = [
 
 /**
  * How early the links replace the menu button, by the length of the words: the bar must have room for the button that
- * opens the app at every width (tests/e2e/redesign.spec.ts measures it in all languages). `wide` links do not fit at all in
- * the longest two.
+ * opens the app at every width, also with the install button that phones, tablets and Chrome get (tests/e2e/redesign.spec.ts
+ * measures both in all languages). `wide` links do not fit at all in the long ones.
  */
 const ROOM = {
   short: { nav: "lg:flex", menu: "lg:hidden", wide: "hidden xl:block" },
-  long: { nav: "xl:flex", menu: "xl:hidden", wide: "hidden xl:block" },
-  longest: { nav: "xl:flex", menu: "xl:hidden", wide: "hidden" },
+  long: { nav: "xl:flex", menu: "xl:hidden", wide: "hidden" },
 };
-const LENGTH: Record<string, keyof typeof ROOM> = { fr: "long", es: "longest", ru: "longest" };
+const LENGTH: Record<string, keyof typeof ROOM> = { fr: "long", es: "long", ru: "long" };
 
 export function SiteHeader() {
   const t = useTranslations("nav");
@@ -59,7 +58,7 @@ export function SiteHeader() {
         </nav>
         <div className="ms-auto flex items-center gap-1">
           <InstallAppButton compact className="hidden md:inline-flex" />
-          <SocialLinks size="sm" className="me-1 hidden lg:flex" />
+          <SocialLinks size="sm" className="me-1 hidden xl:flex" />
           <div className="hidden sm:flex"><LanguageSelector /><ThemeSelector compact /></div>
           <Button variant="primary" size="sm" asChild className="ms-2 hidden sm:inline-flex">
             <Link href="/app">{t("launchApp")} <ArrowUpRight className="rtl:-scale-x-100" /></Link>
