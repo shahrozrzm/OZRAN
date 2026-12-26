@@ -7,8 +7,6 @@ import { checkSameOrigin } from "@/lib/server/origin";
 
 const NOW = "https://ozran.ir";
 const FORMER = "https://ozran.nova-eb45ca.workers.dev";
-/** What the settings name today: the former address, until ozran.ir is active (docs/DOMAIN.md). */
-const LIVE = FORMER;
 const FOREIGN = "https://evil.example";
 
 vi.mock("@/lib/server/rate-limit", () => ({ enforceRateLimit: vi.fn(async () => {}) }));
@@ -47,12 +45,12 @@ describe("the site's addresses", () => {
   it("every setting names the same address, and the former one stays on", () => {
     const read = (f: string) => readFileSync(f, "utf8");
     const config = JSON.parse(read("wrangler.jsonc").split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n"));
-    expect([config.vars.APP_URL, config.vars.NEXT_PUBLIC_APP_URL, OFFICIAL_LINKS.website]).toEqual([LIVE, LIVE, LIVE]);
+    expect([config.vars.APP_URL, config.vars.NEXT_PUBLIC_APP_URL, OFFICIAL_LINKS.website]).toEqual([NOW, NOW, NOW]);
     expect(config.workers_dev).toBe(true);
     expect(FORMER_SITE_HOSTS).toEqual([new URL(FORMER).host]);
     for (const f of [".github/workflows/deploy-cloudflare.yml", ".github/workflows/db-backup.yml", "scripts/uptime-check.mjs"]) {
-      expect(read(f), f).toContain(LIVE);
-      expect(read(f), f).not.toContain(LIVE === FORMER ? NOW : FORMER);
+      expect(read(f), f).toContain(NOW);
+      expect(read(f), f).not.toContain(FORMER);
     }
   });
 });

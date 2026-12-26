@@ -9,10 +9,11 @@
   // the variable CRON_SPLIT below is "on" (src/lib/server/cron-plan.ts). Strings must match cron-plan.ts exactly.
   // The Free plan allows 5 Cron Triggers per account; this account has one Worker with these 4.
   "triggers": { "crons": ["*/5 * * * *", "1,6,11,16,21,26,31,36,41,46,51,56 * * * *", "2,7,12,17,22,27,32,37,42,47,52,57 * * * *", "* * * * *"] },
-  // This address stays on for good: metadata links of tokens made there, and apps installed from it, depend on it.
-  "workers_dev": true,
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The site's address is ozran.ir, attached to this Worker in the Cloudflare dashboard (docs/DOMAIN.md). The former
+  // workers.dev address stays on: metadata links of tokens made there, and apps installed from it, depend on it.
+  "workers_dev": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
   // Postgres through Hyperdrive (connection pooling near your database).
@@ -26,8 +27,8 @@
     "NODE_ENV": "production",
     // Images are stored in PostgreSQL; switch to "s3" with an R2 bucket (S3_* secrets) for heavier use.
     "STORAGE_DRIVER": "db",
-    "APP_URL": "https://ozran.nova-eb45ca.workers.dev",
-    "NEXT_PUBLIC_APP_URL": "https://ozran.nova-eb45ca.workers.dev",
+    "APP_URL": "https://ozran.ir",
+    "NEXT_PUBLIC_APP_URL": "https://ozran.ir",
     "NEXT_PUBLIC_DEFAULT_NETWORK": "devnet",
     "NEXT_PUBLIC_ENABLE_MAINNET": "false",
     // "on": the 5-minute trigger runs only price alerts; the monitor and the curve upkeep run on their own triggers
