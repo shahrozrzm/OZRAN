@@ -102,7 +102,8 @@ test.describe("home page city", () => {
       await count(page);
       await prefs(page, { fxQuality: "low" });
       await open(page);
-      expect(await frames(page, 1000)).toBeGreaterThan(3);
+      // More than one: a picture that stands still draws none. Safari's engine without a GPU managed 3 a second in CI.
+      expect(await frames(page, 1000)).toBeGreaterThan(1);
       await page.getByTestId("city-pause").click();
       await expect(city(page)).toHaveAttribute("data-moving", "false");
       await page.waitForTimeout(200);
@@ -110,7 +111,7 @@ test.describe("home page city", () => {
       await goTo(page, 1); // scrolling still moves the camera
       expect(await frames(page, 500)).toBeGreaterThan(0);
       await page.getByTestId("city-pause").click();
-      expect(await frames(page, 1000)).toBeGreaterThan(3);
+      expect(await frames(page, 1000)).toBeGreaterThan(1);
     });
 
     test("draws nothing once it is scrolled away, and a lost graphics context gives the light version", async ({ page }) => {
