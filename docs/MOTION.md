@@ -35,7 +35,7 @@ Tokens live in `src/lib/motion.ts` (JS, used by `motion/react`) and as `--motion
 - **Press feedback on touch** (`@media (hover: none)`): linked cards scale to 0.985 and filter
   chips / toggle buttons to 0.96 while pressed. Mouse devices keep the hover lift.
 - **Success pop**: `.success-pop` (used by the copy button's check mark).
-- **Visual effects (Quantum style)**: moving WebGL neon background, hero 3D core and 3D card tilt, with their
+- **Visual effects (Quantum style)**: moving WebGL neon background, the home page's 3D city and 3D card tilt, with their
   own settings; see [VISUAL_EFFECTS.md](VISUAL_EFFECTS.md). All of them follow the Animations setting and OS
   reduced motion (a still frame, no tilt).
 - Existing pieces kept: card rise and stagger, dialog sheet/pop, page header, ticker, progress
@@ -49,7 +49,7 @@ Tokens live in `src/lib/motion.ts` (JS, used by `motion/react`) and as `--motion
 | Animations: Subtle | fades only, no movement (also enforced for `motion/react` via `MotionConfig`) |
 | Animations: Off | no animations (`html[data-motion="off"]`, `data-reduce-motion="true"`) |
 | OS "reduce motion" | same as Off, even when the setting is Full, unless "Keep moving" is on |
-| "Keep moving" (Settings → Visual effects; shown only on a device that asks for reduced motion; off by default) | lifts the OS request for the whole site: background, hero core, CSS animations, scroll reveal, tilt, number rolls. The site's own Off still wins |
+| "Keep moving" (Settings → Visual effects; shown only on a device that asks for reduced motion; off by default) | lifts the OS request for the whole site: background, 3D city, CSS animations, scroll reveal, tilt, number rolls. The site's own Off still wins |
 
 Scroll-driven animations ignore durations, so Off / reduced motion set `animation: none` on them
 explicitly.

@@ -665,7 +665,9 @@
         "custody": "Hold your funds. Assets stay in your wallet or your own multisig.",
         "invent": "Show invented prices, balances or confirmations. Every figure has a source."
       }
-    }
+    },
+    "cityPause": "Pause the city",
+    "cityPlay": "Play the city"
   },
   "roadmap": {
     "title": "Roadmap",
@@ -1363,7 +1365,7 @@
         "minimal": "The Minimal style has no background effects. Choose another style to use them.",
         "deviceReduced": "Your device asks for reduced motion, so the background and the site's animations are still. To keep them moving anyway, turn on “Keep moving” below.",
         "forceMotion": "Keep moving",
-        "forceMotionHint": "Keeps the background, the 3D core and every other animation on the site moving, even though your device asks for reduced motion."
+        "forceMotionHint": "Keeps the background, the 3D city and every other animation on the site moving, even though your device asks for reduced motion."
       }
     },
     "language": {

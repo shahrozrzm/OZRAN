@@ -665,7 +665,9 @@
         "custody": "Custodiar tus fondos. Los activos permanecen en tu wallet o en tu propia multifirma.",
         "invent": "Mostrar precios, saldos o confirmaciones inventados. Cada cifra tiene una fuente."
       }
-    }
+    },
+    "cityPause": "Pausar la ciudad",
+    "cityPlay": "Reanudar la ciudad"
   },
   "roadmap": {
     "title": "Hoja de ruta",
@@ -1363,7 +1365,7 @@
         "minimal": "El estilo Minimalista no tiene efectos de fondo. Elige otro estilo para usarlos.",
         "deviceReduced": "Tu dispositivo pide reducir el movimiento, así que el fondo y las animaciones del sitio están quietos. Para que sigan moviéndose, activa «Mantener movimiento» abajo.",
         "forceMotion": "Mantener movimiento",
-        "forceMotionHint": "El fondo, el núcleo 3D y todas las demás animaciones del sitio se mueven aunque tu dispositivo pida reducir el movimiento."
+        "forceMotionHint": "El fondo, la ciudad 3D y todas las demás animaciones del sitio se mueven aunque tu dispositivo pida reducir el movimiento."
       }
     },
     "language": {

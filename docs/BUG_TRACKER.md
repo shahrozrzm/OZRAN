@@ -46,6 +46,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-053 | P3 | Trade history, Creator Studio | Amounts of known tokens were shown in base units | Corrected on `claude/consistency-fixes`, not deployed |
 | BUG-054 | P3 | Trade orders, all languages | Limit and DCA orders gave no way to cancel when no wallet was connected in the browser; order states, some labels and digits stayed English | Corrected on `claude/consistency-fixes`, not deployed |
 | BUG-055 | P2 | Launchpad sale (Devnet) | When the contribution could not be read, the page looked as if the visitor had not taken part, without claim or refund | Corrected on `claude/consistency-fixes`, not deployed |
+| BUG-057 | P2 | Header | The button that opens the app was cut off or off the screen on tablets, and on laptops in Russian and Spanish | Corrected on `claude/city-home`, not deployed |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -287,3 +288,13 @@ things; simultaneous requests. No page of the live site failed, and no access to
   second try (`account-wallet.spec.ts`, opening `/app/launchpad/curves` ended with the browser's "unknown error"; cause not proven).
 - **Not covered:** a real phone; a sale, orders and vaults with real chain data (the browser tests use prepared answers); reasons
   that the network gives in English inside a refused transaction are shown as they come.
+
+## BUG-057 — the app button in the header is off the screen
+(BUG-056 is recorded on the branch `claude/sales-list-fix`.)
+- **Found:** 2026-12-26, in pictures of the new home page at several widths. It is in the live version too: the header code was the same.
+- **Measured** (part of the button past the screen edge): English 163 px at 768, 31 px at 900; Russian 316 px at 768, 163 px at 1280,
+  83 px at 1440; Spanish 69 px at 1280; French, Arabic and Persian at some tablet widths.
+- **Cause:** the links replaced the menu button from 768 px in every language, and never wrap.
+- **Fix:** they replace it from 1024 px, and from 1280 px in French, Spanish and Russian; the two least used links are left to the
+  footer in Spanish and Russian (`src/components/landing/site-header.tsx`).
+- **Test:** `tests/e2e/city.spec.ts`, 8 widths in 7 languages.

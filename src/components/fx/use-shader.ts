@@ -1,6 +1,6 @@
 "use client";
 /**
- * A small WebGL1 runner for full-canvas fragment shaders (the neon background and the hero's 3D core).
+ * A small WebGL1 runner for full-canvas fragment shaders (the neon background).
  *
  * Cost rules, because these run on every page:
  *  - The canvas is drawn at a fraction of its CSS size (`scale`) and capped at `fps` frames a second.
@@ -34,6 +34,8 @@ export type ShaderOptions = {
   transparent?: boolean;
   /** Skip drawing while the page scrolls (see scrollingUntil). */
   pauseOnScroll?: boolean;
+  /** This canvas is the page background: skip drawing while it is covered (see setBackdropCovered). */
+  backdrop?: boolean;
   /** Called before every draw: set uniforms here. `dt` is seconds since the last frame (0 for a still frame). */
   draw: (gl: WebGLRenderingContext, u: Uniforms, dt: number, size: { w: number; h: number }) => void;
 };
@@ -68,6 +70,10 @@ export function scrollingUntil(): number {
   return scrollEnd;
 }
 
+/** Whether something opaque hides the whole page background (the home page's city), so drawing it would be wasted. */
+let covered = false;
+export const setBackdropCovered = (v: boolean) => { covered = v; };
+
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 
 function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {
@@ -83,7 +89,7 @@ function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLSha
   return s;
 }
 
-function isSoftwareRenderer(gl: WebGLRenderingContext): boolean {
+export function isSoftwareRenderer(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
   try {
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
     const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
@@ -189,7 +195,7 @@ export function useShader(canvasRef: RefObject<HTMLCanvasElement | null>, opts: 
       raf = 0;
       if (disposed || gl!.isContextLost()) return;
       const o = optsRef.current;
-      const paused = !!o.pauseOnScroll && now < scrollingUntil();
+      const paused = (!!o.pauseOnScroll && now < scrollingUntil()) || (!!o.backdrop && covered);
       const step = frameStep({ now, lastDraw, animate: o.animate, fps: o.fps, force, paused });
       if (step.action === "wait") {
         // While paused, hold the clock still so it resumes where it stopped.

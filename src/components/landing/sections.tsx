@@ -2,13 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { motion, useInView, animate } from "motion/react";
-import { Coins, Rocket, ScanSearch, ArrowLeftRight, Landmark, PieChart, ShieldCheck, Eye, KeyRound, Check, ChevronDown, Send, ArrowUpRight } from "lucide-react";
+import { Coins, Rocket, ScanSearch, ArrowLeftRight, Landmark, PieChart, ShieldCheck, Eye, KeyRound, Check, ChevronDown, Send, ArrowUpRight, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/lib/client/use-fetch";
 import { ROADMAP, ROADMAP_HIGHLIGHTS, SOCIAL } from "@/lib/roadmap";
 import { STATUS_META } from "@/components/roadmap/status";
+import { MarketPreview } from "./market-preview";
 import { cn } from "@/lib/utils";
 import { DURATION, EASE_STANDARD, RISE_PX } from "@/lib/motion";
 
@@ -41,7 +42,13 @@ export function Intro() {
   return (
     <section className="border-t border-border py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionTitle eyebrow={t("introEyebrow")} title={t("introTitle")} body={t("introBody")} />
+        <div className="mb-12 grid grid-cols-[minmax(0,1fr)] items-center gap-x-14 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
+            <SectionTitle eyebrow={t("introEyebrow")} title={t("introTitle")} body={t("introBody")} />
+            <p className="-mt-6 mb-10 flex items-center gap-2 text-sm text-fg-subtle"><Wallet className="size-4 shrink-0" /> {t("philosophy")}</p>
+          </div>
+          <MarketPreview />
+        </div>
         <div className="grid gap-4 md:grid-cols-3">
           {pillars.map((p, i) => (
             <Reveal key={p.k} delay={i * 0.08}>

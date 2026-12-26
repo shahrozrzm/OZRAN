@@ -1,5 +1,8 @@
 # Quantum style and visual effects
 
+> **2026-12-26, branch `claude/city-home`, not deployed:** the 3D core on the landing hero was replaced by the 3D city; see
+> [Home page city](#home-page-city) at the end. What this page says about the core describes the version before it.
+
 Added 2026-12-18 on branch `claude/ui-neon-overhaul`. Not deployed until the owner approves.
 
 ## What changed
@@ -154,3 +157,33 @@ without the guard, Tailwind's built-in `motion-reduce` variant, and the provider
 - A development-only React hydration warning appears on the Settings page: the existing scroll reveal adds a
   class to cards before React hydrates them. It shows now because the Appearance tab grew past the first
   screen. It does not change behaviour and is not shown in production builds; not fixed in this change.
+
+## Home page city
+
+`src/components/landing/city/`. Scrolling flies the camera through a small town with one stop per word of the headline: square,
+token works, launch site, market at night, vault. The words, texts and links are ordinary page content in the server's HTML.
+
+| File | What |
+|---|---|
+| `story.ts` | stops, scroll position to story position, sky and text colour, speed keeper. No DOM, unit tested |
+| `world.ts` | the town as triangles built in code. The candle towers follow a sine and stand for no market data |
+| `renderer.ts` | two small WebGL 2 shaders (shadow map, picture). No 3D library and no downloaded models |
+| `engine.ts` | loop, canvas size, pointer, pausing. Loaded with `import()` after the page is usable |
+| `light.tsx` | the version without WebGL: one shape per stop in CSS 3D |
+| `city-hero.tsx` | text, links, settings, pause button |
+
+Rules:
+- Nothing is drawn when it is scrolled away, in a hidden tab, or stopped with the pause button. The neon background is not drawn
+  while the city covers it.
+- A slow device first gets fewer pixels (down to 0.42 of the normal size), then the light version. No WebGL 2, software rendering on
+  "auto", a lost graphics context or a file that does not load also give the light version.
+- Animations off, speed 0, or a device that asks for reduced motion without "Keep moving": a still picture that changes from stop to
+  stop, without a flight. Effects off or the minimal style: the light version, still.
+- On a tall screen the place sits above the text, on a wide one beside it, mirrored in Persian and Arabic.
+
+Checks (2026-12-26, Chromium with software rendering): 12 tests in `tests/unit/city-story.test.ts` and 10 in
+`tests/e2e/city.spec.ts`. With the processor slowed 4 times and quality "low": about 43 frames a second at rest, 30 while scrolling.
+**Not tested on a real phone.**
+
+A black band at the bottom of the screen appeared while the city was leaving it: Chromium left out part of the fixed neon canvas
+behind the opaque picture. The picture is 0.999 opaque during that time, which avoids it.

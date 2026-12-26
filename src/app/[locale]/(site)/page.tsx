@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/page-meta";
-import { Hero } from "@/components/landing/hero";
+import { CityHero } from "@/components/landing/city/city-hero";
 import { Intro, Features, Showcases, Stats, RoadmapSection, FaqSection, Community, OzrnTeaser } from "@/components/landing/sections";
 import { LiveNetwork, TrustStrip, VerifySection } from "@/components/landing/trust";
 import { OZRN_MINT } from "@/lib/ozrn";
@@ -17,7 +17,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   return (
     <>
-      <Hero />
+      <CityHero />
       <TrustStrip />
       <Intro />
       <Features />

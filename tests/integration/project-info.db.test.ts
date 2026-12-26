@@ -49,7 +49,8 @@ describe.skipIf(!url)("project information and administrator security", async ()
     return r.id;
   }
   async function person(roleId?: string, data: object = {}) {
-    const u = await db.user.create({ data: { ...(roleId ? { adminRoleId: roleId } : {}), ...data } });
+    // Among the oldest accounts: news goes to the first 5000, and a much used test database holds more than that.
+    const u = await db.user.create({ data: { createdAt: new Date("2020-01-01"), ...(roleId ? { adminRoleId: roleId } : {}), ...data } });
     users.push(u.id);
     return { id: u.id, token: await signIn(u.id) };
   }

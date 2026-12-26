@@ -202,6 +202,7 @@ export default function NeonField() {
     animate,
     allowSoftware: prefs.fxQuality !== "auto",
     pauseOnScroll: env.coarse,
+    backdrop: true,
     draw: (gl, u, dt, size) => {
       const l = look!;
       clock.current += dt * speedFactor(prefs.fxSpeed) * 0.6;

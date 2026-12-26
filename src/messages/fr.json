@@ -665,7 +665,9 @@
         "custody": "Détenir vos fonds. Les actifs restent dans votre portefeuille ou votre propre multisig.",
         "invent": "Afficher des prix, soldes ou confirmations inventés. Chaque chiffre a une source."
       }
-    }
+    },
+    "cityPause": "Mettre la ville en pause",
+    "cityPlay": "Relancer la ville"
   },
   "roadmap": {
     "title": "Feuille de route",
@@ -1363,7 +1365,7 @@
         "minimal": "Le style Minimal n’a pas d’effets de fond. Choisissez un autre style pour les utiliser.",
         "deviceReduced": "Votre appareil demande moins de mouvement : le fond et les animations du site sont donc figés. Pour les garder animés, activez « Garder en mouvement » ci-dessous.",
         "forceMotion": "Garder en mouvement",
-        "forceMotionHint": "Garde le fond, le noyau 3D et toutes les autres animations du site en mouvement, même si votre appareil demande moins de mouvement."
+        "forceMotionHint": "Garde le fond, la ville 3D et toutes les autres animations du site en mouvement, même si votre appareil demande moins de mouvement."
       }
     },
     "language": {

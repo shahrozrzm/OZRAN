@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_FX, PALETTE_COLORS, clampPercent, coreSettings, hexToRgb, motionReduced, qualitySettings, resolvePalette, sanitizeFx,
+  DEFAULT_FX, PALETTE_COLORS, clampPercent, hexToRgb, motionReduced, qualitySettings, resolvePalette, sanitizeFx,
   shouldAnimate, speedFactor, tiltFor,
 } from "@/lib/fx-prefs";
 import { frameStep } from "@/components/fx/use-shader";
@@ -75,16 +75,7 @@ describe("render quality", () => {
   });
 });
 
-describe("phones: the hero core and when the shaders move", () => {
-  const desktop = { dpr: 2, coarse: false, cores: 8 };
-  const phone = { dpr: 3, coarse: true, cores: 8 };
-  it("on auto, a phone draws the core at the background's resolution with fewer ray-march steps", () => {
-    expect(coreSettings("auto", phone)).toEqual({ scale: 0.4, fps: 30, steps: 40 });
-    expect(coreSettings("auto", desktop)).toEqual({ scale: 0.935, fps: 45, steps: 64 });
-    // A quality picked by hand is respected on phones too.
-    expect(coreSettings("high", phone).steps).toBe(64);
-    expect(coreSettings("low", phone)).toEqual({ scale: 0.561, fps: 24, steps: 64 });
-  });
+describe("when the shaders move", () => {
   it("the device's reduced-motion flag stops the shaders unless the user chose to keep them moving", () => {
     const p = { motion: "full", fxSpeed: 50, fxForceMotion: false };
     expect(shouldAnimate(p, false)).toBe(true);

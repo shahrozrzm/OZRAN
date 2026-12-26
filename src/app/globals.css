@@ -762,19 +762,95 @@ html[data-style="quantum"] .route-progress { height: 3px; box-shadow: 0 0 14px v
 .neon-field:is([data-state="running"], [data-state="static"]) { opacity: 1; }
 /* The film grain sits above the page; the shader adds its own dither, so drop it while the field is showing. */
 html:is([data-fx-state="running"], [data-fx-state="static"]) body::after { display: none; }
-/* The hero's 3D core (components/fx/quantum-core.tsx). */
-.quantum-core { opacity: 0; transition: opacity 1.2s ease; }
-.quantum-core:is([data-state="running"], [data-state="static"]) { opacity: 1; }
-@media print { .neon-field, .quantum-core { display: none !important; } }
+@media print { .neon-field { display: none !important; } }
+
+/* The home page's city (components/landing/city). The stage stays on the screen while the chapters scroll over it.
+   Its colours follow the scene (day or night), not the light or dark theme, so the tokens are set again here. */
+.city {
+  position: relative; isolation: isolate; background: var(--city-sky); color: var(--fg);
+  --fg: #1b1030; --bg: #ffffff; --fg-muted: #1b1030; --border: rgb(27 16 48 / 0.2); --border-strong: rgb(27 16 48 / 0.45);
+  --surface: rgb(255 255 255 / 0.72); --surface-2: rgb(255 255 255 / 0.9); --accent: #1b1030; --accent-fg: #ffffff; --ring: rgb(27 16 48 / 0.55); --q-halo: transparent;
+}
+.city[data-tone="night"] {
+  --fg: #ffffff; --bg: #141b4d; --fg-muted: #ffffff; --border: rgb(255 255 255 / 0.25); --border-strong: rgb(255 255 255 / 0.5);
+  --surface: rgb(20 27 77 / 0.7); --surface-2: rgb(20 27 77 / 0.9); --accent: #ffffff; --accent-fg: #141b4d; --ring: rgb(255 255 255 / 0.7);
+}
+.city-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: var(--city-sky); }
+.city-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s ease; }
+.city-canvas[data-on] { opacity: 1; }
+.city-chapters { position: relative; margin-top: -100vh; margin-top: -100lvh; }
+.city-chapter {
+  position: relative; display: flex; align-items: flex-end; min-height: 165vh; max-width: 80rem; margin-inline: auto;
+  padding: 0 max(1.25rem, env(safe-area-inset-right)) max(4.5rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+.city-first { min-height: 100vh; min-height: 100svh; padding-top: 40vh; padding-top: 40svh; }
+.city-text { width: 100%; }
+.city-text :is(h1, h2) { font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+/* --fit makes the letters smaller in Russian, whose words are the longest: every word stays on one line at 320 px. */
+.city-text h1 { font-size: calc(var(--fit, 1) * clamp(1.7rem, 9.4vw, 4.6rem)); }
+.city-text h2 { font-size: calc(var(--fit, 1) * clamp(2.4rem, 13vw, 6rem)); }
+[lang="ru"] .city-text { --fit: 0.78; }
+.city-text p { margin-top: 0.9rem; max-width: 34rem; font-size: 1.0625rem; line-height: 1.6; }
+:is([lang="fa"], [lang="ar"]) .city-text :is(h1, h2) { letter-spacing: 0; line-height: 1.25; }
+.city-controls { position: absolute; inset: 0; pointer-events: none; }
+.city-controls button {
+  position: sticky; top: calc(100svh - 3.5rem); margin-inline: auto max(1.25rem, env(safe-area-inset-right)); display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); pointer-events: auto; cursor: pointer;
+}
+/* A screen wider than tall: text beside the place instead of under it (the renderer uses the same rule). */
+@media (min-aspect-ratio: 1/1) {
+  .city-chapter { padding-inline: max(2rem, env(safe-area-inset-left)); padding-bottom: 16vh; }
+  .city-first { padding-top: 5.5rem; }
+  .city-text { width: 47%; }
+  .city-text h1 { font-size: calc(var(--fit, 1) * clamp(1.6rem, min(5.4vw, 11vh), 5.4rem)); }
+  .city-text h2 { font-size: calc(var(--fit, 1) * clamp(2rem, min(6.4vw, 14vh), 7rem)); }
+  .city-text p { font-size: clamp(1rem, 2.4vh, 1.25rem); }
+}
+/* Without WebGL: one shape per stop. */
+.city-light { position: absolute; inset: 0; perspective: 900px; background: var(--city-sky); }
+.city-shape {
+  position: absolute; left: 50%; top: 30%; width: min(230px, 52vw); aspect-ratio: 1; translate: -50% -50%; transform-style: preserve-3d;
+  opacity: 0; scale: 0.5; animation: citySway 4s ease-in-out infinite alternate paused; transition: opacity 0.5s, scale 0.5s;
+}
+.city-shape[data-on] { opacity: 1; scale: 1; animation-play-state: running; }
+.city-light-still .city-shape { animation-play-state: paused; }
+.city-shape svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+@keyframes citySway { from { transform: rotateY(-42deg) rotateX(8deg); } to { transform: rotateY(42deg) rotateX(-6deg); } }
+@media (min-aspect-ratio: 1/1) { .city-shape { left: 74%; top: 50%; width: min(340px, 40vh); } [dir="rtl"] .city-shape { left: 26%; } }
+@media print { .city-chapter { min-height: 0; padding-block: 1rem; } .city-chapters { margin-top: 0; } }
+/* While the city's opaque picture covers part of the screen, Chromium leaves the same height of the neon canvas (fixed,
+   behind the page) undrawn at the other end: a black band. A picture that is not fully opaque is not used for that. */
+.city[data-leaving] .city-stage { opacity: 0.999; }
+/* The header sits on the city's sky and takes its colours until the city is scrolled past. Without :has() it is the
+   theme's own solid bar. */
+.site-header-home { background: color-mix(in oklab, var(--bg) 88%, transparent) !important; }
+@supports selector(:has(a)) {
+  html:has(.city:not([data-past])) .site-header-home {
+    background: rgb(255 255 255 / 0.55) !important; color: var(--fg); transition: background-color 0.4s, color 0.4s;
+    --fg: #1b1030; --fg-muted: #1b1030; --fg-subtle: #1b1030; --bg: #ffffff; --border: rgb(27 16 48 / 0.12); --border-strong: rgb(27 16 48 / 0.35);
+    --surface: rgb(255 255 255 / 0.7); --surface-2: rgb(27 16 48 / 0.08); --surface-3: rgb(27 16 48 / 0.14); --glass: rgb(255 255 255 / 0.97);
+    --metal-1: #1b1030; --metal-2: #1b1030; --metal-3: #1b1030; --accent: #1b1030; --accent-fg: #ffffff; --q-halo: transparent;
+  }
+  html:has(.city[data-tone="night"]:not([data-past])) .site-header-home {
+    background: rgb(20 27 77 / 0.6) !important;
+    --fg: #ffffff; --fg-muted: #ffffff; --fg-subtle: #ffffff; --bg: #141b4d; --border: rgb(255 255 255 / 0.16); --border-strong: rgb(255 255 255 / 0.4);
+    --surface: rgb(20 27 77 / 0.7); --surface-2: rgb(255 255 255 / 0.12); --surface-3: rgb(255 255 255 / 0.2); --glass: rgb(20 27 77 / 0.97);
+    --metal-1: #ffffff; --metal-2: #ffffff; --metal-3: #ffffff; --accent: #ffffff; --accent-fg: #141b4d;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  html:has(.city:not([data-past])) .site-header-home { background: rgb(255 255 255 / 0.86) !important; }
+  html:has(.city[data-tone="night"]:not([data-past])) .site-header-home { background: rgb(20 27 77 / 0.9) !important; }
+}
 
 /* Phones and tablets (no hover, coarse pointer). Measured on an emulated phone with the CPU slowed 4x: frosted glass
-   on every card is the second-largest cost after the hero core, because each blurred panel has to re-blur whenever
+   on every card is the largest cost, because each blurred panel has to re-blur whenever
    the moving background under it changes, and while the page scrolls. So on touch screens:
    - panels are solid instead of blurred (a touch more opaque so text stays as readable);
    - the body backdrop is not background-attachment: fixed (which makes Android Chrome repaint on the main thread
      during every scroll);
    - the shimmering headline and the rotating ring around the live card stop repainting every frame.
-   The moving neon field and the 3D core keep animating; they pause only while the page scrolls (use-shader.ts). */
+   The moving neon field keeps animating; it pauses only while the page scrolls (use-shader.ts). */
 @media (hover: none), (pointer: coarse) {
   html[data-style="quantum"] :is(.card, .glass, .dialog-content, [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *, aside, header, nav, .btn-secondary, .btn-outline, [class*="backdrop-blur"]) {
     -webkit-backdrop-filter: none; backdrop-filter: none;
