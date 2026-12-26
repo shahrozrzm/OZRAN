@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { TokenIcon } from "@/components/market/token-icon";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
-import { formatUsd, fromBaseUnits, shortAddress, timeAgo } from "@/lib/utils";
+import { formatNumber, formatUsd, fromBaseUnits, shortAddress, timeAgo } from "@/lib/utils";
 
 type Item = { id: string; signature: string; wallet: string; inputMint: string; outputMint: string; inAmount: string; outAmount: string; usdValue: string | null; createdAt: string };
 type Info = Record<string, { symbol: string; decimals: number | null; icon: string | null }>;
@@ -21,7 +21,7 @@ export function TradeHistory() {
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
   if (loading && !data) return <Skeleton className="h-64" />;
   if (!data?.items.length) return <EmptyState icon={<History className="size-5" />} title={t("noHistory")} description={t("noHistoryDesc")} />;
-  const amt = (mint: string, v: string) => { const i = data.tokens[mint]; return i?.decimals != null ? `${Number(fromBaseUnits(v, i.decimals)).toLocaleString(locale, { maximumFractionDigits: 6 })} ${i.symbol}` : `${v} ${t("baseUnits")} ${shortAddress(mint, 3, 3)}`; };
+  const amt = (mint: string, v: string) => { const i = data.tokens[mint]; return i?.decimals != null ? `${Number(fromBaseUnits(v, i.decimals)).toLocaleString(locale, { maximumFractionDigits: 6 })} ${i.symbol ?? shortAddress(mint, 4, 4)}` : `${v} ${t("baseUnits")} ${shortAddress(mint, 3, 3)}`; };
   const pages = Math.ceil(data.total / data.pageSize);
   return (
     <>
@@ -44,7 +44,7 @@ export function TradeHistory() {
           </tbody>
         </table>
       </Card>
-      {pages > 1 && <div className="mt-4 flex justify-center gap-2"><Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>‹</Button><span className="px-2 py-1.5 text-sm text-fg-muted">{page} / {pages}</span><Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>›</Button></div>}
+      {pages > 1 && <div className="mt-4 flex justify-center gap-2"><Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>‹</Button><span className="px-2 py-1.5 text-sm text-fg-muted">{formatNumber(page, locale)} / {formatNumber(pages, locale)}</span><Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>›</Button></div>}
       <p className="mt-4 text-xs text-fg-subtle">{t("historyNote")}</p>
     </>
   );

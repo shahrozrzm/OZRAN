@@ -85,7 +85,7 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
   const t = useTranslations("nav");
   const items = useVisibleNav();
   return (
-    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2 scrollbar-thin" aria-label="Main">
+    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2 scrollbar-thin" aria-label={t("mainMenu")}>
       {NAV_GROUPS.map((g) => {
         const list = items.filter((i) => i.group === g);
         if (!list.length) return null;
@@ -297,7 +297,7 @@ function MobileTabBar() {
   const pathname = usePathname();
   const tabs = TABS;
   return (
-    <nav className="glass fixed inset-x-0 bottom-0 z-30 border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Mobile">
+    <nav className="glass fixed inset-x-0 bottom-0 z-30 border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label={t("quickMenu")}>
       <div className="grid grid-cols-5">
         {tabs.map((tab) => {
           const Icon = tab.icon;

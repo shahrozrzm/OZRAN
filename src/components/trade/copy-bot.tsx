@@ -6,6 +6,7 @@ import { PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
 import { Bell, Bot, Check, ExternalLink, FlaskConical, Loader2, Power, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -67,7 +68,7 @@ const bookKey = (network: string) => `ozran.copyBot.paper.${network}`;
  */
 export function CopyBot({ signals, network, running, onRunningChange }: { signals: BotSignalIn[] | undefined; network: "devnet" | "mainnet"; running: boolean; onRunningChange: (on: boolean) => void }) {
   const t = useTranslations("copyTrade.bot");
-  const tt = useTranslations("trade");
+  const txText = useTxText();
   const locale = useLocale();
   const wallet = useWallet();
   const { connection } = useConnection();
@@ -211,14 +212,14 @@ export function CopyBot({ signals, network, running, onRunningChange }: { signal
           patchItem(it.s.signature, { status: "ready", preview, error: undefined });
           toast.warning(t("requoted"));
         } catch {
-          patchItem(it.s.signature, { status: "failed", error: m.replace(/^TX_REJECTED: /, "") });
+          patchItem(it.s.signature, { status: "failed", error: txText(m) });
         }
         return;
       }
       // The user declining in the wallet leaves the order ready; OZRAN's own check refusing it marks it failed with the reason.
       const declined = !m.startsWith("TX_REJECTED: ") && /reject/i.test(m);
-      patchItem(it.s.signature, { status: declined ? "ready" : "failed", error: declined ? undefined : m.replace(/^TX_REJECTED: /, "") });
-      toast.error(m.startsWith("TX_REJECTED: ") ? tt("txRejected", { reason: m.slice(13) }) : declined ? t("rejected") : m);
+      patchItem(it.s.signature, { status: declined ? "ready" : "failed", error: declined ? undefined : txText(m) });
+      toast.error(declined ? t("rejected") : txText(m));
     }
   }
 

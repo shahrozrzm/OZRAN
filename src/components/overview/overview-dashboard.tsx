@@ -30,7 +30,7 @@ import { useFavorites } from "@/lib/client/use-favorites";
 import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@/lib/solana/constants";
 import { useTxKind } from "@/components/transactions/tx-kind";
 import { NotificationText, type NotificationRow } from "@/components/notifications/notification-text";
-import { cn, shortAddress, timeAgo } from "@/lib/utils";
+import { formatNumber, cn, shortAddress, timeAgo } from "@/lib/utils";
 import type { MarketToken, ProviderHealth } from "@/lib/market/types";
 
 type ListRes = { items: MarketToken[]; degraded?: boolean };
@@ -66,6 +66,7 @@ function WalletCard() {
   const usd = useUsd();
   const te = useTranslations("errors.api");
   const { key: publicKey, canSign } = useMyWallet();
+  const wallets = useAuth().user?.wallets.length ?? 0;
   const tw = useTranslations("wallet");
   const { connection } = useConnection();
   const { network } = useNetwork();
@@ -96,7 +97,7 @@ function WalletCard() {
   const solPrice = prices?.prices["So11111111111111111111111111111111111111112"]?.usdPrice;
   return (
     <Card className="h-full" data-testid="wallet-card">
-      <CardHeader><CardTitle>{publicKey && !canSign ? tw("accountWallet") : t("yourWallet")}</CardTitle>{publicKey && <Badge tone={network === "mainnet" ? "positive" : "warning"}>{network}</Badge>}</CardHeader>
+      <CardHeader><CardTitle>{publicKey && !canSign ? tw("accountWallet") : t("yourWallet")}</CardTitle>{publicKey && <Badge tone={network === "mainnet" ? "positive" : "warning"}>{network === "mainnet" ? "Mainnet" : "Devnet"}</Badge>}</CardHeader>
       <CardContent>
         {!publicKey ? (
           <div className="space-y-4"><p className="text-sm text-fg-muted">{t("connectPrompt")}</p><WalletButton /></div>
@@ -110,8 +111,9 @@ function WalletCard() {
             <div className="grid grid-cols-2 gap-4">
               <Stat label={t("solBalance")} value={<span dir="ltr">{state.sol.toLocaleString(locale, { maximumFractionDigits: 4 })} SOL</span>}
                 sub={network === "mainnet" && solPrice ? <span className="text-fg-muted" dir="ltr">≈ {usd(state.sol * solPrice)}</span> : null} />
-              <Stat label={t("tokenAccounts")} value={state.accounts} />
+              <Stat label={t("tokenAccounts")} value={formatNumber(state.accounts, locale)} />
             </div>
+            {wallets > 1 && <p className="text-xs text-fg-subtle" data-testid="wallet-card-others">{t("oneOfWallets", { n: formatNumber(wallets, locale) })}</p>}
             <Button variant="secondary" size="sm" asChild><Link href="/app/portfolio">{t("viewPortfolio")} <ArrowUpRight className="rtl:-scale-x-100" /></Link></Button>
           </div>
         )}
@@ -253,7 +255,7 @@ function Providers() {
       <CardHeader><CardTitle className="flex items-center gap-2"><Activity className="size-4 text-fg-muted" />{t("providers")}</CardTitle></CardHeader>
       <CardContent className="space-y-2 pt-3">
         {data?.providers.map((p) => (
-          <div key={p.id} className="flex items-center justify-between gap-3 text-sm" title={p.note ?? p.lastError ?? undefined}>
+          <div key={p.id} className="flex items-center justify-between gap-3 text-sm">
             <span className="capitalize text-fg-muted">{p.id.replace("-", " ")}</span>
             {!p.configured ? <Badge>{t("providerOff")}</Badge> : p.ok === null ? <Badge>{t("providerUnknown")}</Badge> : p.ok ? <Badge tone="positive">{t("providerOk")}</Badge> : <Badge tone="warning">{t("providerDegraded")}</Badge>}
           </div>

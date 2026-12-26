@@ -90,7 +90,10 @@
     "serviceClosed": {
       "title": "Pas encore ouvert sur Mainnet",
       "text": "OZRAN ouvre ses services Mainnet un par un, chacun après ses propres tests. Celui-ci est encore fermé. Les ordres existants peuvent toujours être annulés et les coffres existants restent utilisables."
-    }
+    },
+    "other": "Autres",
+    "shareChart": "Part de chaque élément",
+    "barChart": "Graphique en barres"
   },
   "nav": {
     "overview": "Vue d’ensemble",
@@ -177,7 +180,10 @@
     },
     "tradingPrefs": "Préférences de trading",
     "security": "Sécurité",
-    "breadcrumbs": "Vous êtes ici"
+    "breadcrumbs": "Vous êtes ici",
+    "mainMenu": "Menu principal",
+    "quickMenu": "Menu rapide",
+    "siteMenu": "Menu du site"
   },
   "network": {
     "title": "Réseau",
@@ -989,7 +995,8 @@
         "body": "Essayez tout le parcours sur Devnet. Les jetons de test n’ont aucune valeur.",
         "action": "Créer un jeton"
       }
-    }
+    },
+    "oneOfWallets": "C’est l’un de vos {n} portefeuilles liés. Le portefeuille global les additionne tous."
   },
   "market": {
     "title": "Données de marché",
@@ -1083,7 +1090,8 @@
       "busy": "Le fournisseur du graphique est occupé. Nouvelle tentative…",
       "area": "Aire",
       "averages": "Moyennes mobiles",
-      "averageOf": "Moyenne de {n} bougies"
+      "averageOf": "Moyenne de {n} bougies",
+      "timeframe": "Période"
     },
     "traders24h": "Traders",
     "volShort": "Vol",
@@ -1582,7 +1590,9 @@
       "createdHighActivity": "Non déterminé (forte activité on-chain)",
       "introChecks": "Ce que vérifie chaque analyse",
       "introTry": "Essayez un jeton connu",
-      "introNote": "Chaque résultat est lu en direct sur la blockchain et indique sa provenance. Les indicateurs décrivent des faits sur le jeton ; ce ne sont ni une note de sécurité ni un conseil."
+      "introNote": "Chaque résultat est lu en direct sur la blockchain et indique sa provenance. Les indicateurs décrivent des faits sur le jeton ; ce ne sont ni une note de sécurité ni un conseil.",
+      "buysSells24h": "Achats / ventes 24 h",
+      "top10": "10 premiers : {value} %"
     },
     "wallet": {
       "title": "Scanner de portefeuilles",
@@ -2560,7 +2570,8 @@
       "sweepNote": "Déplace uniquement les jetons dus à personne (restes d’arrondi ou jetons envoyés au coffre par erreur) : jetons de la vente vers le créateur, SOL vers la trésorerie de la vente.",
       "closeRecord": "Fermer mon enregistrement",
       "closeNote": "Votre contribution est réglée. Fermer son enregistrement on-chain rend le loyer (un petit montant de SOL) à votre portefeuille.",
-      "cancelLocked": "Le soft cap a été atteint : cette vente ne peut plus être annulée. Elle ira jusqu’à son terme et pourra ensuite être finalisée."
+      "cancelLocked": "Le soft cap a été atteint : cette vente ne peut plus être annulée. Elle ira jusqu’à son terme et pourra ensuite être finalisée.",
+      "mineFailed": "Votre contribution n’a pas pu être lue sur le réseau. Si vous avez participé à cette vente, votre enregistrement est toujours sur la chaîne."
     },
     "tradeOrPool": "Trader · état du pool et des LP",
     "how": {
@@ -6449,5 +6460,25 @@
     "send": "Envoyer le signalement",
     "sentTitle": "Merci",
     "sent": "L’équipe OZRAN va vérifier. Si vous êtes connecté, vous recevrez une notification avec le résultat."
+  },
+  "tx": {
+    "failed": "La transaction a échoué on-chain. Seuls les frais de réseau ont été débités.",
+    "expired": "La transaction a expiré avant d’être confirmée. Rien n’a changé.",
+    "unconfirmed": "Envoyée, mais pas encore confirmée. Elle peut encore aboutir ou expirer : vérifiez dans l’explorateur avant de réessayer.",
+    "walletRequired": "Connectez un portefeuille pour continuer",
+    "rejected": "Vous avez refusé la demande dans votre portefeuille.",
+    "stopped": "OZRAN a bloqué cette transaction avant la signature, car elle ne correspondait pas à ce que vous avez confirmé : {reason}. Rien n’a été signé.",
+    "cannotSign": "Ce portefeuille ne peut pas signer de messages.",
+    "noDevnetPool": "Aucun pool Devnet n’existe pour ce jeton : il ne peut pas être copié sur Devnet.",
+    "noQuote": "Aucune cotation n’est disponible pour ce montant.",
+    "network": "Erreur réseau. Vérifiez votre connexion et réessayez.",
+    "priceMoved": "Le prix a changé après votre confirmation. Rien n’a été signé. Vérifiez les nouveaux montants et réessayez.",
+    "insufficientFunds": "Pas assez de SOL dans votre portefeuille pour cette transaction et ses frais.",
+    "simulationFailed": "Le réseau a refusé un essai de cette transaction ; rien n’a été envoyé. Vérifiez les montants et réessayez.",
+    "otherWallet": "Cette transaction a été préparée pour un autre portefeuille. Passez à ce portefeuille ou recommencez."
+  },
+  "ui": {
+    "close": "Fermer",
+    "notices": "Notifications"
   }
 }

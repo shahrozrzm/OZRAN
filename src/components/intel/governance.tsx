@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import bs58 from "bs58";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { CheckCircle2, Plus, Vote } from "lucide-react";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ type Poll = { id: string; title: string; description: string; options: string[];
 /** Wallet-based, non-binding community polls: each linked wallet signs one vote (no transaction, no token weighting). */
 export function Governance() {
   const t = useTranslations("governance");
+  const txText = useTxText();
   const locale = useLocale();
   const { user } = useAuth();
   const { publicKey, signMessage } = useWallet();
@@ -39,7 +41,7 @@ export function Governance() {
       await api(`/api/governance/${p.id}/vote`, { method: "POST", json: { option, wallet: linked, signature: bs58.encode(sig) } });
       toast.success(t("voted"));
       refresh();
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+    } catch (e) { toast.error(txText(e)); } finally { setBusy(null); }
   }
 
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
@@ -85,6 +87,7 @@ export function Governance() {
 
 function NewPoll({ onDone }: { onDone: () => void }) {
   const t = useTranslations("governance");
+  const txText = useTxText();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ title: "", description: "", options: "", days: "7" });
   const [busy, setBusy] = useState(false);
@@ -94,7 +97,7 @@ function NewPoll({ onDone }: { onDone: () => void }) {
       const start = new Date();
       await api("/api/admin/governance", { method: "POST", json: { title: f.title, description: f.description, options: f.options.split("\n").map((s) => s.trim()).filter(Boolean), startsAt: start.toISOString(), endsAt: new Date(start.getTime() + Number(f.days) * 86_400_000).toISOString() } });
       toast.success(t("created")); setOpen(false); setF({ title: "", description: "", options: "", days: "7" }); onDone();
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    } catch (e) { toast.error(txText(e)); } finally { setBusy(false); }
   }
   if (!open) return <div><Button variant="secondary" onClick={() => setOpen(true)} data-testid="poll-new"><Plus /> {t("newPoll")}</Button></div>;
   return (

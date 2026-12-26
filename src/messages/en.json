@@ -90,7 +90,10 @@
     "serviceClosed": {
       "title": "Not open on Mainnet yet",
       "text": "OZRAN opens its Mainnet services one at a time, each after its own tests. This one is still closed. Existing orders can still be cancelled and existing vaults can still be used."
-    }
+    },
+    "other": "Other",
+    "shareChart": "Share of each part",
+    "barChart": "Bar chart"
   },
   "nav": {
     "overview": "Overview",
@@ -177,7 +180,10 @@
     },
     "tradingPrefs": "Trading preferences",
     "security": "Security",
-    "breadcrumbs": "You are here"
+    "breadcrumbs": "You are here",
+    "mainMenu": "Main menu",
+    "quickMenu": "Quick menu",
+    "siteMenu": "Site menu"
   },
   "network": {
     "title": "Network",
@@ -989,7 +995,8 @@
         "body": "Try the whole flow on Devnet. Test tokens have no value.",
         "action": "Create a token"
       }
-    }
+    },
+    "oneOfWallets": "This is one of your {n} linked wallets. The portfolio adds them all up."
   },
   "market": {
     "title": "Market Data",
@@ -1083,7 +1090,8 @@
       "busy": "The chart provider is busy. Retrying…",
       "area": "Area",
       "averages": "Moving averages",
-      "averageOf": "Average of {n} bars"
+      "averageOf": "Average of {n} bars",
+      "timeframe": "Timeframe"
     },
     "traders24h": "Traders",
     "volShort": "Vol",
@@ -1582,7 +1590,9 @@
       "createdHighActivity": "Not determined (high on-chain activity)",
       "introChecks": "What every scan checks",
       "introTry": "Try a well-known token",
-      "introNote": "Every result is read live from the chain and shows where it came from. Indicators describe facts about the token; they are not a safety rating or advice."
+      "introNote": "Every result is read live from the chain and shows where it came from. Indicators describe facts about the token; they are not a safety rating or advice.",
+      "buysSells24h": "Buys / sells 24h",
+      "top10": "Top 10: {value}%"
     },
     "wallet": {
       "title": "Wallet Scanner",
@@ -2560,7 +2570,8 @@
       "sweepNote": "Moves only tokens nobody is owed (rounding dust or tokens sent to the vault by mistake): sale tokens to the creator, SOL to the sale's treasury.",
       "closeRecord": "Close my record",
       "closeNote": "Your contribution is settled. Closing its on-chain record returns the rent (a small amount of SOL) to your wallet.",
-      "cancelLocked": "The soft cap has been reached, so this sale can no longer be cancelled. It will run to the end and can then be finalized."
+      "cancelLocked": "The soft cap has been reached, so this sale can no longer be cancelled. It will run to the end and can then be finalized.",
+      "mineFailed": "Your contribution could not be read from the network. If you took part in this sale, your record is still on the chain."
     },
     "tradeOrPool": "Trade · pool and LP status",
     "how": {
@@ -6449,5 +6460,25 @@
     "send": "Send report",
     "sentTitle": "Thank you",
     "sent": "OZRAN staff will check it. If you are signed in, you get a notification with the result."
+  },
+  "tx": {
+    "failed": "The transaction failed on-chain. Only the network fee was charged.",
+    "expired": "The transaction expired before it was confirmed. Nothing changed.",
+    "unconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again.",
+    "walletRequired": "Connect a wallet to continue",
+    "rejected": "You rejected the request in your wallet.",
+    "stopped": "OZRAN stopped this transaction before signing because it did not match what you confirmed: {reason}. Nothing was signed.",
+    "cannotSign": "This wallet cannot sign messages.",
+    "noDevnetPool": "No Devnet pool exists for this token, so it cannot be copied on Devnet.",
+    "noQuote": "No quote is available for this amount.",
+    "network": "Network error. Check your connection and try again.",
+    "priceMoved": "The price moved after you confirmed. Nothing was signed. Check the new amounts and try again.",
+    "insufficientFunds": "Not enough SOL in your wallet for this transaction and its fees.",
+    "simulationFailed": "The network refused a trial run of this transaction, so nothing was sent. Check the amounts and try again.",
+    "otherWallet": "This transaction was prepared for another wallet. Switch to that wallet or start again."
+  },
+  "ui": {
+    "close": "Close",
+    "notices": "Notifications"
   }
 }

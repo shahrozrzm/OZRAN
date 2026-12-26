@@ -7,6 +7,7 @@ import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-tok
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { Ban, Brush, Coins, Flag, Gift, Layers, Pause, Play, Rocket, ShieldAlert, Trash2, Undo2, Wallet as WalletIcon } from "lucide-react";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,8 +20,8 @@ import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency"
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
-import { txCommonKey } from "@/lib/client/tx-errors";
 import { sendWithWallet, waitForConfirmation } from "@/lib/client/send-tx";
+import { notRateLimited, readWithRetry } from "@/lib/client/read-retry";
 import { explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import {
@@ -81,7 +82,7 @@ export function OnchainSale({ project, isOwner, tokenDecimals }: { project: Proj
 
 function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJson; network: "devnet" | "mainnet"; symbol: string; decimals: number | null; onChanged: () => void }) {
   const t = useTranslations("launchpad.sale");
-  const tc = useTranslations("common");
+  const txText = useTxText();
   const locale = useLocale();
   const { connection } = useConnection();
   const wallet = useWallet();
@@ -94,6 +95,8 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
   const [amount, setAmount] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const contribPaused = useEmergency("launchpadContribute").paused;
+  const [mineFailed, setMineFailed] = useState(false);
+  const [mineTries, setMineTries] = useState(0);
   const [vaults, setVaults] = useState<{ tokens: bigint; quote: bigint } | null>(null);
   // Whose contribution is shown; every button below signs, so it needs the wallet connected here.
   const { key: me, canSign } = useMyWallet();
@@ -103,10 +106,16 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
   useEffect(() => {
     let off = false;
     if (!me) { Promise.resolve().then(() => { if (!off) setMine(null); }); return () => { off = true; }; }
-    connection.getAccountInfo(contributionPda(s.address, me), "confirmed").then((a) => { if (!off) setMine(a ? decodeContribution(a.data) : null); }).catch(() => {});
+    // A read that fails must not look like "you did not take part": the claim and refund buttons depend on it (BUG-055).
+    void readWithRetry(() => connection.getAccountInfo(contributionPda(s.address, me), "confirmed"), { stopped: () => off, retryable: notRateLimited }).then((r) => {
+      if (off) return;
+      setMineFailed(!r.ok);
+      const c = r.ok && r.value ? decodeContribution(r.value.data) : null;
+      setMine((last) => (r.ok ? c : last?.contributor.equals(me) ? last : null));
+    });
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch when the sale's raised total changes (after any action)
-  }, [me?.toBase58(), json.totalRaised, json.finalized, json.cancelled, connection]);
+  }, [me?.toBase58(), json.totalRaised, json.finalized, json.cancelled, connection, mineTries]);
 
   // Vault balances, only to offer "sweep surplus" when there is any. The program recomputes everything itself.
   const settled = s.finalized || phase === "failed" || phase === "cancelled";
@@ -154,8 +163,7 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
     } catch (e) {
       const m = (e as Error).message;
       const k = errKey(m);
-      const c = txCommonKey(m);
-      toast.error(c ? tc(c) : k ? t(`err.${k}`) : m.slice(0, 240));
+      toast.error(k ? t(`err.${k}`) : txText(m));
     } finally { setBusy(null); }
   }
 
@@ -194,6 +202,7 @@ function SaleCard({ json, network, symbol, decimals, onChanged }: { json: SaleJs
           <div className="rounded-2xl border border-border p-4"><p className="mb-3 text-sm text-fg-muted">{t("connectToJoin")}</p><WalletButton /></div>
         ) : (
           <div className="space-y-4 rounded-2xl border border-border p-4">
+            {me && mineFailed && <div data-testid="sale-mine-failed"><ErrorState message={t("mineFailed")} onRetry={() => setMineTries((n) => n + 1)} /></div>}
             {mine && mine.amount > 0n && (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <Stat label={t("yourContribution")} value={<span className="text-base tabular" dir="ltr">{sol(mine.amount)} SOL</span>} />
@@ -267,7 +276,7 @@ const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6
 
 function CreateSale({ project, decimals, network, onDone }: { project: ProjectView; decimals: number; network: "devnet" | "mainnet"; onDone: () => void }) {
   const t = useTranslations("launchpad.sale");
-  const tc = useTranslations("common");
+  const txText = useTxText();
   const { connection } = useConnection();
   const wallet = useWallet();
   const { ensureLinked } = useLinkedWallet();
@@ -337,8 +346,7 @@ function CreateSale({ project, decimals, network, onDone }: { project: ProjectVi
     } catch (e) {
       const m = (e as Error).message;
       const k = errKey(m);
-      const c = txCommonKey(m);
-      toast.error(c ? tc(c) : k ? t(`err.${k}`) : m.slice(0, 260));
+      toast.error(k ? t(`err.${k}`) : txText(m));
     } finally { setBusy(false); }
   }
 

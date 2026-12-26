@@ -6,6 +6,7 @@ import { Keypair, PublicKey } from "@solana/web3.js";
 import { toast } from "sonner";
 import { Eye, Landmark, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +70,7 @@ export function VaultList() {
 function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
   const t = useTranslations("vaults");
   const tc = useTranslations("common");
+  const txText = useTxText();
   const router = useRouter();
   const { network } = useNetwork();
   const { connection } = useConnection();
@@ -86,7 +88,7 @@ function AddVaultDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenC
   const invalid = members.some((m) => m.trim() && !isValidSolanaAddress(m.trim()));
 
   const finish = (id: string) => { onOpenChange(false); onDone(); router.push(`/app/vaults/${id}`); };
-  const err = (e: unknown) => { const m = (e as Error).message; toast.error(m === "TX_FAILED" ? tc("txFailed") : m === "TX_EXPIRED" ? tc("txExpired") : m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : /linked to your account/i.test(m) ? t("linkFirst") : m); };
+  const err = (e: unknown) => { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : /linked to your account/i.test(m) ? t("linkFirst") : txText(m)); };
 
   async function create() {
     if (!me) return;

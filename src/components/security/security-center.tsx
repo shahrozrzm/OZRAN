@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/misc";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
-import { cn } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 
 type Program = { key: string; id: string; network: "devnet" | "mainnet"; checked: boolean; executable: boolean | null; upgradeAuthority: string | null; lastDeploySlot: number | null };
 type Security = {
@@ -41,9 +41,9 @@ export function SecurityCenter() {
         {!s ? [0, 1, 2, 3].map((k) => <Skeleton key={k} className="h-28" />) : (
           <>
             <Fact icon={s.externalAudit ? ShieldCheck : ShieldOff} tone={s.externalAudit ? "positive" : "warning"} label={t("externalAudit")} value={s.externalAudit ? t("auditDone") : t("auditNone")} note={t("auditNoneNote")} testid="fact-audit" />
-            <Fact icon={CircleSlash} tone={s.mainnetEnabled ? "warning" : "neutral"} label={t("mainnet")} value={s.mainnetEnabled ? t("mainnetOn", { n: s.mainnetServices.length }) : t("mainnetOff")} note={t("mainnetNote")} testid="fact-mainnet" />
+            <Fact icon={CircleSlash} tone={s.mainnetEnabled ? "warning" : "neutral"} label={t("mainnet")} value={s.mainnetEnabled ? t("mainnetOn", { n: formatNumber(s.mainnetServices.length, locale) }) : t("mainnetOff")} note={t("mainnetNote")} testid="fact-mainnet" />
             <Fact icon={s.auditChain.ok ? CheckCircle2 : AlertTriangle} tone={!s.auditChain.checked ? "neutral" : s.auditChain.ok ? "positive" : "negative"} label={t("auditLog")}
-              value={!s.auditChain.checked ? t("notChecked") : s.auditChain.ok ? t("chainOk", { rows: s.auditChain.rows ?? 0 }) : t("chainBroken", { seq: s.auditChain.firstBreak ?? 0 })} note={t("auditLogNote")} testid="fact-chain" />
+              value={!s.auditChain.checked ? t("notChecked") : s.auditChain.ok ? t("chainOk", { rows: formatNumber(s.auditChain.rows ?? 0, locale) }) : t("chainBroken", { seq: s.auditChain.firstBreak ?? 0 })} note={t("auditLogNote")} testid="fact-chain" />
             <Fact icon={paused.length ? AlertTriangle : CheckCircle2} tone={paused.length ? "warning" : "positive"} label={t("emergency")} value={paused.length ? t("pausedCount", { n: paused.length }) : t("nothingPaused")} note={t("emergencyNote")} testid="fact-emergency" />
           </>
         )}

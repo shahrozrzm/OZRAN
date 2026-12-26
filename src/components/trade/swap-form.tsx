@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
 import { AlertTriangle, ArrowDownUp, ExternalLink, RefreshCw, Settings2 } from "lucide-react";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,6 +61,7 @@ function FixedToken({ token }: { token: TradeToken }) {
 export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken; output?: string | null; onPair?: (from: string, to: string) => void }) {
   const tradingPaused = useEmergency("trading").paused;
   const t = useTranslations("trade");
+  const txText = useTxText();
   const tc = useTranslations("common");
   const locale = useLocale();
   const { network, setNetwork } = useNetwork();
@@ -156,8 +158,7 @@ export function SwapForm({ fixed, output: linked, onPair }: { fixed?: TradeToken
       toast.success(t("swapDone"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", sig, "mainnet"), "_blank") } });
       setAmount(""); setConfirming(false); void bal.refresh();
     } catch (e) {
-      const m = (e as Error).message;
-      toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "TX_FAILED" ? t("txFailed") : m === "TX_EXPIRED" ? t("txExpired") : m);
+      toast.error(txText(e));
     } finally { setBusy(null); }
   }
 

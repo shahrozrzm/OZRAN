@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, Star, Trash2, Wallet, ScanSearch } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Address, EmptyState, ErrorState, Notice, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { MarketTable } from "@/components/market/market-table";
+import { formatNumber } from "@/lib/utils";
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
@@ -40,6 +41,7 @@ function NameDialog({ open, onOpenChange, title, onSubmit, placeholder }: { open
 
 function TokenLists() {
   const t = useTranslations("watchlists");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const { data, error, loading, refresh, setData } = useApi<{ lists: List[] }>("/api/watchlists");
   const [active, setActive] = useState<string | null>(null);
@@ -74,7 +76,7 @@ function TokenLists() {
         <Tabs value={list.id} onValueChange={setActive}>
           <TabsList className="flex-wrap">
             {data.lists.map((l) => (
-              <TabsTrigger key={l.id} value={l.id}>{l.name === "Favorites" ? <><Star className="size-3.5" /> {t("favorites")}</> : l.name} <span className="ms-1 text-fg-subtle">{l.items.length}</span></TabsTrigger>
+              <TabsTrigger key={l.id} value={l.id}>{l.name === "Favorites" ? <><Star className="size-3.5" /> {t("favorites")}</> : l.name} <span className="ms-1 text-fg-subtle">{formatNumber(l.items.length, locale)}</span></TabsTrigger>
             ))}
           </TabsList>
         </Tabs>

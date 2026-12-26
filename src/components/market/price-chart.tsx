@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { createChart, CandlestickSeries, HistogramSeries, AreaSeries, LineSeries, createSeriesMarkers, type IChartApi, type ISeriesApi, type UTCTimestamp } from "lightweight-charts";
 import { Skeleton } from "@/components/ui/misc";
@@ -20,6 +20,7 @@ const AVERAGES = [{ period: 20, color: "--signal" }, { period: 50, color: "--war
 export function PriceChart({ assetId, timeframes, height = 380, marks }: { assetId: string; timeframes: Timeframe[]; height?: number; marks?: TradeMark[] }) {
   const [averages, setAverages] = useState(false);
   const t = useTranslations("market.chart");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const { chartTimeframe, chartMode } = usePrefsOptional();
   // The saved default applies until the visitor picks something on this chart.
@@ -71,7 +72,7 @@ export function PriceChart({ assetId, timeframes, height = 380, marks }: { asset
       rightPriceScale: { borderColor: cssVar("--border") },
       timeScale: { borderColor: cssVar("--border"), timeVisible: !["1d", "1w", "1M"].includes(tf) },
       crosshair: { mode: 1 },
-      localization: { priceFormatter: (p: number) => (p < 0.01 ? p.toPrecision(4) : p.toLocaleString(undefined, { maximumFractionDigits: p < 1 ? 6 : 2 })) },
+      localization: { priceFormatter: (p: number) => (p < 0.01 ? p.toPrecision(4) : p.toLocaleString(locale, { maximumFractionDigits: p < 1 ? 6 : 2 })) },
     });
     const pos = cssVar("--positive");
     const neg = cssVar("--negative");
@@ -102,12 +103,12 @@ export function PriceChart({ assetId, timeframes, height = 380, marks }: { asset
     c.timeScale().fitContent();
     chart.current = c;
     return () => { c.remove(); chart.current = null; };
-  }, [candles, mode, height, themeKey, tf, averages, marks]);
+  }, [candles, mode, height, themeKey, tf, averages, marks, locale]);
 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1 rounded-xl border border-border p-1" role="group" aria-label="Timeframe">
+        <div className="flex flex-wrap gap-1 rounded-xl border border-border p-1" role="group" aria-label={t("timeframe")}>
           {timeframes.map((x) => (
             <button key={x} onClick={() => setTf(x)} aria-pressed={x === tf} className={cn("rounded-lg px-2.5 py-1 text-xs font-medium tabular", x === tf ? "bg-surface-3 text-fg" : "text-fg-muted hover:text-fg")}>{x}</button>
           ))}

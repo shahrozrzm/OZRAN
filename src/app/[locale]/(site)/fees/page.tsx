@@ -24,7 +24,8 @@ const COST = ["ozran", "metaplex", "rent", "network", "shown"] as const;
 
 /** Reads the same fee configuration the transaction builders use, so this page cannot drift from what is charged. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  setRequestLocale((await params).locale);
+  const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations("site.fees");
   const rows = await db.platformFee.findMany();
   const fee = (key: FeeKey, network: (typeof NETWORKS)[number]) => feeFromRows(rows, key, network);
@@ -57,7 +58,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </tbody>
         </table>
       </div>
-      {lastChange && <p className="mt-3 text-xs text-fg-subtle">{t("lastChanged", { date: lastChange.toISOString().slice(0, 10) })}</p>}
+      {lastChange && <p className="mt-3 text-xs text-fg-subtle">{t("lastChanged", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(lastChange) })}</p>}
       {recipients.map(({ network, addresses }) => (
         <div key={network} className="mt-4 rounded-2xl border border-border p-5 text-sm">
           <p className="font-medium">{t("recipientTitle", { network: t(network) })}</p>

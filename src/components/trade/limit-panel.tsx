@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
 import { ExternalLink, X } from "lucide-react";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,8 @@ const ratio = (a: string, b: string) => { const x = Number(a), y = Number(b); re
 
 export function LimitPanel() {
   const t = useTranslations("trade");
+  const txText = useTxText();
+  const td = useTranslations("trade.dca");
   const tc = useTranslations("common");
   const locale = useLocale();
   const { network, setNetwork } = useNetwork();
@@ -86,8 +89,7 @@ export function LimitPanel() {
       toast.success(t("orderPlaced"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, "mainnet"), "_blank") } });
       setAmount(""); void orders.refresh(); void bal.refresh();
     } catch (e) {
-      const m = (e as Error).message;
-      toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m);
+      toast.error(txText(e));
     } finally { setBusy(false); }
   }
 
@@ -97,7 +99,7 @@ export function LimitPanel() {
       const r = await api<{ transaction: string; requestId: string }>("/api/trade/limit/cancel", { method: "POST", json: { wallet: owner, order: o.orderKey } });
       await signAndExecute(r.transaction, r.requestId, "cancel", o.orderKey);
       toast.success(t("orderCancelled")); void orders.refresh();
-    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m); }
+    } catch (e) { toast.error(txText(e)); }
   }
 
   if (network !== "mainnet") {
@@ -149,6 +151,7 @@ export function LimitPanel() {
         </CardHeader>
         {!mine ? <div className="p-5"><EmptyState title={tc("walletRequired")} /></div> : orders.error ? <div className="p-5"><ErrorState message={orders.error.message} onRetry={orders.refresh} /></div> : !orders.data ? <div className="p-5"><Skeleton className="h-40" /></div> : !orders.data.orders.length ? <div className="p-5"><EmptyState title={tab === "active" ? t("noOpenOrders") : t("noPastOrders")} /></div> : (
           <div className="divide-y divide-border">
+            {tab === "active" && !owner && <div className="px-5 py-3" data-testid="orders-connect"><WalletButton /></div>}
             {orders.data.orders.map((o) => {
               const p = ratio(o.makingAmount, o.takingAmount);
               return (
@@ -157,7 +160,7 @@ export function LimitPanel() {
                     <p className="font-medium tabular">{Number(o.makingAmount).toLocaleString(locale)} {shortAddress(o.inputMint, 3, 3)} → {Number(o.takingAmount).toLocaleString(locale)} {shortAddress(o.outputMint, 3, 3)}</p>
                     <p className="text-xs text-fg-muted">{p != null && `${t("price")}: ${p.toLocaleString(locale, { maximumSignificantDigits: 6 })} · `}{timeAgo(o.createdAt, locale)}{o.expiredAt && ` · ${t("expires")} ${new Date(o.expiredAt).toLocaleDateString(locale)}`}</p>
                   </div>
-                  <Badge tone={o.status === "Completed" ? "positive" : o.status === "Cancelled" ? "neutral" : "signal"}>{o.status}</Badge>
+                  <Badge tone={o.status === "Completed" ? "positive" : o.status === "Cancelled" ? "neutral" : "signal"}>{o.status === "Completed" ? td("statusDone") : o.status === "Cancelled" ? td("statusCancelled") : o.status === "Open" ? t("open") : o.status}</Badge>
                   {(o.closeTx || o.openTx) && <a href={explorerUrl("tx", (o.closeTx || o.openTx)!, "mainnet")} target="_blank" rel="noreferrer" className="text-fg-subtle hover:text-accent" aria-label={t("view")}><ExternalLink className="size-4" /></a>}
                   {tab === "active" && owner && <Button size="sm" variant="ghost" onClick={() => cancel(o)}><X /> {tc("cancel")}</Button>}
                 </div>

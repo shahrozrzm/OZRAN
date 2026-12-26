@@ -31,6 +31,7 @@ export function AnalyticsView() {
 /** Derived only from the live provider snapshot of top Solana tokens. Nothing is stored or extrapolated. */
 function MarketAnalytics() {
   const t = useTranslations("analytics");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const usd = useUsd();
   const { data, error, refresh } = useApi<{ items: MarketToken[]; degraded?: boolean }>("/api/market/tokens?category=top&pageSize=100", { refreshMs: 120_000 });
@@ -39,10 +40,11 @@ function MarketAnalytics() {
   const items = data.items.filter((x) => x.marketCap != null);
   if (!items.length) return <EmptyState icon={<BarChart3 className="size-5" />} title={t("noData")} />;
   const sorted = [...items].sort((a, b) => b.marketCap! - a.marketCap!);
-  const mcap = [...sorted.slice(0, 7).map((x) => ({ label: x.symbol, value: x.marketCap! })), { label: "Other", value: sorted.slice(7).reduce((s, x) => s + x.marketCap!, 0) }].filter((x) => x.value > 0);
+  const mcap = [...sorted.slice(0, 7).map((x) => ({ label: x.symbol, value: x.marketCap! })), { label: tc("other"), value: sorted.slice(7).reduce((s, x) => s + x.marketCap!, 0) }].filter((x) => x.value > 0);
   const withChange = items.filter((x) => x.change24h != null);
+  const n = (v: number) => formatNumber(v, locale);
   const BINS = [[-Infinity, -20], [-20, -10], [-10, -5], [-5, 0], [0, 5], [5, 10], [10, 20], [20, Infinity]] as const;
-  const hist = BINS.map(([lo, hi]) => ({ label: lo === -Infinity ? `< ${hi}%` : hi === Infinity ? `> ${lo}%` : `${lo}…${hi}%`, value: withChange.filter((x) => x.change24h! >= lo && x.change24h! < hi).length }));
+  const hist = BINS.map(([lo, hi]) => ({ label: lo === -Infinity ? `< ${n(hi)}%` : hi === Infinity ? `> ${n(lo)}%` : `${n(lo)}…${n(hi)}%`, value: withChange.filter((x) => x.change24h! >= lo && x.change24h! < hi).length }));
   const up = withChange.filter((x) => x.change24h! > 0).length;
   const totalVol = items.reduce((s, x) => s + (x.volume24h ?? 0), 0);
   const totalMcap = items.reduce((s, x) => s + x.marketCap!, 0);

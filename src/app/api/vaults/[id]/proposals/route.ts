@@ -10,7 +10,7 @@ import { notify } from "@/lib/server/notify";
 import { proposalPda } from "@/lib/solana/squads";
 import { zAddress, zSignature, zText } from "@/lib/server/validators";
 import { zBaseAmount } from "@/lib/trade/validate";
-import { loadVaultFor } from "@/lib/server/vaults";
+import { loadVaultFor, vaultMemberAccounts } from "@/lib/server/vaults";
 
 /**
  * Attach OZRAN notes (category, memo, decoded transfer) to a proposal after its creation transaction
@@ -31,8 +31,7 @@ export const POST = route<{ params: Promise<{ id: string }> }>(async (req, { par
     create: { vaultId: vault.id, transactionIndex: BigInt(b.transactionIndex), proposerId: user.id, kind: b.mint ? "spl_transfer" : "sol_transfer", recipient: b.recipient, mint: b.mint, amount: b.amount, category: b.category, memo: b.memo, createSignature: b.signature },
   }));
   await onceMore(() => db.transaction.upsert({ where: { signature_network: { signature: b.signature, network: vault.network } }, update: {}, create: { userId: user.id, network: vault.network, signature: b.signature, kind: "vault_propose", status: "CONFIRMED", wallet: tx.transaction.message.accountKeys[0].pubkey, meta: { vault: vault.id, index: b.transactionIndex } } }));
-  const members = await db.vaultMember.findMany({ where: { vaultId: vault.id, userId: { not: null } } });
-  for (const m of members) if (m.userId && m.userId !== user.id) await notify(m.userId, "WALLET_ACTIVITY", { title: "notifications.vaultProposal.title", body: "notifications.vaultProposal.body", data: { vault: vault.name }, href: `/app/vaults/${vault.id}` });
+  for (const member of await vaultMemberAccounts(vault.members)) if (member !== user.id) await notify(member, "WALLET_ACTIVITY", { title: "notifications.vaultProposal.title", body: "notifications.vaultProposal.body", data: { vault: vault.name }, href: `/app/vaults/${vault.id}` });
   await audit({ action: "vault.proposal_created", category: "tx", actorId: user.id, targetType: "Vault", targetId: vault.id, meta: { index: b.transactionIndex, signature: b.signature } });
   return ok({ note: serialize(row) });
 });

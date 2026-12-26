@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
 import { ExternalLink, X } from "lucide-react";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,7 @@ const MIN_USD_PER_ORDER = 50;
 export function DcaPanel() {
   const t = useTranslations("trade.dca");
   const tt = useTranslations("trade");
+  const txText = useTxText();
   const tc = useTranslations("common");
   const locale = useLocale();
   const { network, setNetwork } = useNetwork();
@@ -96,8 +98,7 @@ export function DcaPanel() {
       toast.success(t("created"), { action: { label: tt("view"), onClick: () => window.open(explorerUrl("tx", signature, "mainnet"), "_blank") } });
       setAmount(""); void orders.refresh(); void bal.refresh();
     } catch (e) {
-      const m = (e as Error).message;
-      toast.error(m.startsWith("TX_REJECTED: ") ? tt("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? tt("rejected") : m);
+      toast.error(txText(e));
     } finally { setBusy(false); }
   }
 
@@ -107,7 +108,7 @@ export function DcaPanel() {
       const r = await api<{ transaction: string; requestId: string }>("/api/trade/dca/cancel", { method: "POST", json: { wallet: owner, order: o.orderKey } });
       await signAndExecute(r.transaction, r.requestId, "cancel", o.orderKey);
       toast.success(t("cancelled")); void orders.refresh(); void bal.refresh();
-    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? tt("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? tt("rejected") : m); }
+    } catch (e) { toast.error(txText(e)); }
   }
 
   if (network !== "mainnet") {
@@ -162,6 +163,7 @@ export function DcaPanel() {
         </CardHeader>
         {!mine ? <div className="p-5"><EmptyState title={tc("walletRequired")} /></div> : orders.error ? <div className="p-5"><ErrorState message={orders.error.message} onRetry={orders.refresh} /></div> : !orders.data ? <div className="p-5"><Skeleton className="h-40" /></div> : !orders.data.orders.length ? <div className="p-5"><EmptyState title={tab === "active" ? t("noActive") : t("noPast")} /></div> : (
           <div className="divide-y divide-border">
+            {tab === "active" && !owner && <div className="px-5 py-3" data-testid="orders-connect"><WalletButton /></div>}
             {orders.data.orders.map((o) => {
               const dep = Number(o.inDeposited), used = Number(o.inUsed);
               const pct = dep > 0 && Number.isFinite(used) ? Math.min(100, (used / dep) * 100) : 0;

@@ -30,6 +30,7 @@ export function TokenScanner() {
   // Captured once per mount: rendering stays pure while "age" reflects when the page was opened.
   const [nowSec] = useState(() => Math.floor(Date.now() / 1000));
   const t = useTranslations("scanner.token");
+  const tm = useTranslations("market");
   const tc = useTranslations("common");
   const locale = useLocale();
   const usd = useUsd();
@@ -133,7 +134,7 @@ export function TokenScanner() {
 
           {/* Holders */}
           <Card className="overflow-hidden">
-            <CardHeader><CardTitle>{t("holders")}</CardTitle>{data.top10Percent != null && <Badge>Top 10: {formatNumber(data.top10Percent, locale)}%</Badge>}</CardHeader>
+            <CardHeader><CardTitle>{t("holders")}</CardTitle>{data.top10Percent != null && <Badge>{t("top10", { value: formatNumber(data.top10Percent, locale) })}</Badge>}</CardHeader>
             {data.holders.length === 0 ? <p className="px-5 pb-5 pt-3 text-sm text-fg-muted">{t("lim.holders")}</p> : (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[560px] text-sm">
@@ -141,7 +142,7 @@ export function TokenScanner() {
                   <tbody>
                     {data.holders.slice(0, 20).map((h, i) => (
                       <tr key={h.address} className="border-b border-border last:border-0">
-                        <td className="px-5 py-2.5 text-fg-subtle">{i + 1}</td>
+                        <td className="px-5 py-2.5 text-fg-subtle">{formatNumber(i + 1, locale)}</td>
                         <td className="px-3 py-2.5"><div className="flex flex-wrap items-center gap-2">{h.owner ? <Link href={`/app/scanner/wallet?address=${h.owner}&network=${data.network}`} className="hover:text-accent"><Address value={h.owner} /></Link> : <Address value={h.address} />}{h.ownerIsProgram && <Badge tone="signal"><Layers />{t("programOwned")}</Badge>}</div></td>
                         <td className="px-3 py-2.5 text-end tabular" dir="ltr">{formatNumber(Number(fromBaseUnits(h.amount, data.decimals)), locale, { compact: true })}</td>
                         <td className="px-5 py-2.5 text-end">
@@ -161,12 +162,12 @@ export function TokenScanner() {
             <CardContent>
               {!data.market ? <p className="text-sm text-fg-muted">{data.network === "devnet" ? t("lim.devnetMarket") : t("noMarket")}</p> : (
                 <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-                  <Stat label="Price" value={<span dir="ltr">{usd(data.market.priceUsd)}</span>} />
-                  <Stat label="Market cap" value={<span dir="ltr">{usd(data.market.marketCap, { compact: true })}</span>} />
-                  <Stat label="FDV" value={<span dir="ltr">{usd(data.market.fdv, { compact: true })}</span>} />
-                  <Stat label="Liquidity" value={<span dir="ltr">{usd(data.market.liquidity, { compact: true })}</span>} />
-                  <Stat label="Volume 24h" value={<span dir="ltr">{usd(data.market.volume24h, { compact: true })}</span>} />
-                  <Stat label="Buys / Sells 24h" value={<span className="text-base"><span className="text-positive">{formatNumber(data.market.buys24h, locale, { compact: true })}</span> / <span className="text-negative">{formatNumber(data.market.sells24h, locale, { compact: true })}</span></span>} />
+                  <Stat label={tm("price")} value={<span dir="ltr">{usd(data.market.priceUsd)}</span>} />
+                  <Stat label={tm("marketCap")} value={<span dir="ltr">{usd(data.market.marketCap, { compact: true })}</span>} />
+                  <Stat label={tm("fdv")} value={<span dir="ltr">{usd(data.market.fdv, { compact: true })}</span>} />
+                  <Stat label={tm("liquidity")} value={<span dir="ltr">{usd(data.market.liquidity, { compact: true })}</span>} />
+                  <Stat label={tm("volume24h")} value={<span dir="ltr">{usd(data.market.volume24h, { compact: true })}</span>} />
+                  <Stat label={t("buysSells24h")} value={<span className="text-base"><span className="text-positive">{formatNumber(data.market.buys24h, locale, { compact: true })}</span> / <span className="text-negative">{formatNumber(data.market.sells24h, locale, { compact: true })}</span></span>} />
                 </div>
               )}
               {data.pairs.length > 0 && (

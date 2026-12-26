@@ -90,7 +90,10 @@
     "serviceClosed": {
       "title": "Aún no está abierto en Mainnet",
       "text": "OZRAN abre sus servicios en Mainnet de uno en uno, cada uno después de sus propias pruebas. Este sigue cerrado. Las órdenes existentes se pueden cancelar y las bóvedas existentes se pueden seguir usando."
-    }
+    },
+    "other": "Otros",
+    "shareChart": "Proporción de cada parte",
+    "barChart": "Gráfico de barras"
   },
   "nav": {
     "overview": "Resumen",
@@ -177,7 +180,10 @@
     },
     "tradingPrefs": "Preferencias de trading",
     "security": "Seguridad",
-    "breadcrumbs": "Estás aquí"
+    "breadcrumbs": "Estás aquí",
+    "mainMenu": "Menú principal",
+    "quickMenu": "Menú rápido",
+    "siteMenu": "Menú del sitio"
   },
   "network": {
     "title": "Red",
@@ -989,7 +995,8 @@
         "body": "Pruebe todo el proceso en Devnet. Los tokens de prueba no tienen valor.",
         "action": "Crear un token"
       }
-    }
+    },
+    "oneOfWallets": "Esta es una de tus {n} wallets vinculadas. El portafolio las suma todas."
   },
   "market": {
     "title": "Datos de mercado",
@@ -1083,7 +1090,8 @@
       "busy": "El proveedor del gráfico está ocupado. Reintentando…",
       "area": "Área",
       "averages": "Medias móviles",
-      "averageOf": "Media de {n} velas"
+      "averageOf": "Media de {n} velas",
+      "timeframe": "Intervalo"
     },
     "traders24h": "Operadores",
     "volShort": "Vol",
@@ -1582,7 +1590,9 @@
       "createdHighActivity": "No determinado (mucha actividad on-chain)",
       "introChecks": "Qué revisa cada escaneo",
       "introTry": "Prueba con un token conocido",
-      "introNote": "Cada resultado se lee en vivo de la cadena e indica su fuente. Los indicadores describen hechos sobre el token; no son una calificación de seguridad ni un consejo."
+      "introNote": "Cada resultado se lee en vivo de la cadena e indica su fuente. Los indicadores describen hechos sobre el token; no son una calificación de seguridad ni un consejo.",
+      "buysSells24h": "Compras / ventas 24 h",
+      "top10": "10 mayores: {value} %"
     },
     "wallet": {
       "title": "Escáner de wallets",
@@ -2560,7 +2570,8 @@
       "sweepNote": "Mueve solo tokens que no se deben a nadie (restos de redondeo o tokens enviados al vault por error): tokens de venta al creador, SOL a la tesorería de la venta.",
       "closeRecord": "Cerrar mi registro",
       "closeNote": "Tu contribución está liquidada. Cerrar su registro on-chain devuelve la renta (un poco de SOL) a tu wallet.",
-      "cancelLocked": "Se alcanzó el soft cap, así que esta venta ya no se puede cancelar. Seguirá hasta el final y luego se podrá finalizar."
+      "cancelLocked": "Se alcanzó el soft cap, así que esta venta ya no se puede cancelar. Seguirá hasta el final y luego se podrá finalizar.",
+      "mineFailed": "No se pudo leer tu contribución en la red. Si participaste en esta venta, tu registro sigue en la cadena."
     },
     "tradeOrPool": "Operar · pool y estado de LP",
     "how": {
@@ -4261,7 +4272,7 @@
       "history": "Actividad reciente",
       "done": "Hecho",
       "view": "Ver",
-      "noFunds": "No hay suficiente SOL en tu billetera para esta transacción.",
+      "noFunds": "No hay suficiente SOL en tu wallet para esta transacción.",
       "err": {
         "capZero": "Fija un límite diario mayor que cero.",
         "capTooHigh": "El límite diario puede ser como máximo 5 SOL.",
@@ -6449,5 +6460,25 @@
     "send": "Enviar denuncia",
     "sentTitle": "Gracias",
     "sent": "El equipo de OZRAN lo revisará. Si has iniciado sesión, recibirás una notificación con el resultado."
+  },
+  "tx": {
+    "failed": "La transacción falló on-chain. Solo se cobró la comisión de red.",
+    "expired": "La transacción caducó antes de confirmarse. No cambió nada.",
+    "unconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo.",
+    "walletRequired": "Conecta una wallet para continuar",
+    "rejected": "Rechazaste la solicitud en tu wallet.",
+    "stopped": "OZRAN detuvo esta transacción antes de firmarla porque no coincidía con lo que confirmaste: {reason}. No se firmó nada.",
+    "cannotSign": "Esta wallet no puede firmar mensajes.",
+    "noDevnetPool": "No existe un pool en Devnet para este token, así que no se puede copiar en Devnet.",
+    "noQuote": "No hay cotización para esta cantidad.",
+    "network": "Error de red. Revisa tu conexión e inténtalo de nuevo.",
+    "priceMoved": "El precio cambió después de tu confirmación. No se firmó nada. Revisa los nuevos importes e inténtalo de nuevo.",
+    "insufficientFunds": "No hay suficiente SOL en tu wallet para esta transacción y sus comisiones.",
+    "simulationFailed": "La red rechazó una prueba de esta transacción, así que no se envió nada. Revisa los importes e inténtalo de nuevo.",
+    "otherWallet": "Esta transacción se preparó para otra wallet. Cambia a esa wallet o empieza de nuevo."
+  },
+  "ui": {
+    "close": "Cerrar",
+    "notices": "Notificaciones"
   }
 }

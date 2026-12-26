@@ -1,4 +1,5 @@
 "use client";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { assertBakedTreasury } from "@/lib/fee-treasuries";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -53,6 +54,7 @@ const HIGH_IMPACT = 15;
 export function PoolTrade({ initialMint }: { initialMint?: string }) {
   const tradingPaused = useEmergency("trading").paused;
   const t = useTranslations("devnetTrade");
+  const txText = useTxText();
   const tTrade = useTranslations("trade");
   const locale = useLocale();
   const { network } = useNetwork();
@@ -195,9 +197,7 @@ export function PoolTrade({ initialMint }: { initialMint?: string }) {
   function errorText(m: string) {
     if (/reject/i.test(m)) return t("rejected");
     if (m === "INSUFFICIENT_FUNDS") return t("insufficientFunds");
-    if (m === "TX_FAILED") return t("txFailed");
-    if (m === "TX_EXPIRED") return t("txExpired");
-    return m.length > 240 ? `${m.slice(0, 240)}…` : m;
+    return txText(m);
   }
 
   async function executeSwap() {

@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { botError } from "@/lib/notification-text";
 import { PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
@@ -24,7 +25,6 @@ import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
-import { txCommonKey } from "@/lib/client/tx-errors";
 import { explorerUrl } from "@/lib/solana/constants";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { fromBaseUnits, shortAddress } from "@/lib/utils";
@@ -44,7 +44,7 @@ const STATUS_TONE: Record<Exec["status"], "positive" | "negative" | "neutral" | 
 
 export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const t = useTranslations("copyTrade.auto");
-  const tcm = useTranslations("common");
+  const txText = useTxText();
   const tr = useTranslations();
   const tsk = useTranslations("copyTrade.bot.skip");
   const locale = useLocale();
@@ -96,8 +96,8 @@ export function CopyAutomation({ network }: { network: "devnet" | "mainnet" }) {
       if (after) await after();
       toast.success(t("done"), { action: { label: t("view"), onClick: () => window.open(explorerUrl("tx", signature, network), "_blank", "noopener") } });
     } catch (e) {
-      const m = (e as Error).message; const c = txCommonKey(m);
-      toast.error(m === "INSUFFICIENT_FUNDS" ? t("noFunds") : c ? tcm(c) : m);
+      const m = (e as Error).message;
+      toast.error(m === "INSUFFICIENT_FUNDS" ? t("noFunds") : txText(m));
     } finally {
       setBusy(null);
       await reload().catch(() => {});

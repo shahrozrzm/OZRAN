@@ -40,6 +40,12 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-047 | P4 | Pages | The API guide was wider than a small phone | Corrected, live since 2026-12-26 (`3f7084e`) |
 | BUG-048 | P4 | API | Changing something that is deleted in the same instant answered 500 | Corrected, live since 2026-12-26 (`3f7084e`) |
 | BUG-049 | P2 | Wallet, all pages | Signed in through the Phantom app, a phone showed the balance in the portfolio and "Connect wallet" everywhere else | Corrected, live since 2026-12-26 (`fb7fee3`) |
+| BUG-050 | P3 | Vaults | The overview counted no vaults while the vault page listed one (member wallet linked later) | Corrected on `claude/consistency-fixes`, not deployed |
+| BUG-051 | P3 | Overview | An account with several wallets saw one wallet's balance next to a portfolio that adds them all up, without a word about it | Corrected on `claude/consistency-fixes`, not deployed |
+| BUG-052 | P3 | Transactions | Failed or refused transactions showed internal codes such as WALLET_REQUIRED, in English | Corrected on `claude/consistency-fixes`, not deployed |
+| BUG-053 | P3 | Trade history, Creator Studio | Amounts of known tokens were shown in base units | Corrected on `claude/consistency-fixes`, not deployed |
+| BUG-054 | P3 | Trade orders, all languages | Limit and DCA orders gave no way to cancel when no wallet was connected in the browser; order states, some labels and digits stayed English | Corrected on `claude/consistency-fixes`, not deployed |
+| BUG-055 | P2 | Launchpad sale (Devnet) | When the contribution could not be read, the page looked as if the visitor had not taken part, without claim or refund | Corrected on `claude/consistency-fixes`, not deployed |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -265,3 +271,17 @@ things; simultaneous requests. No page of the live site failed, and no access to
   shows a translated message with a retry button.
 - **Tests:** `tests/e2e/account-wallet.spec.ts` (10).
 - **Not covered:** a real iPhone, and the sale contribution, curve position, order cancel and bot panels with real data: these were read, not run.
+
+## BUG-050 to BUG-055 — pages that disagree with each other or hide a failure
+- **Found:** 2026-12-26, by looking for the family of BUG-049: two pages with different answers to the same question.
+- **BUG-050:** The overview counted no vaults while the vault page listed one (member wallet linked later). *Evidence:* Integration test: count 0, list 1 on the former code. *Fix:* One query for the count, the list and the notifications, `src/lib/server/vaults.ts`.
+- **BUG-051:** An account with several wallets saw one wallet's balance next to a portfolio that adds them all up, without a word about it. *Evidence:* Read in the code, then in the browser. *Fix:* The card says that it shows one of several wallets.
+- **BUG-052:** Failed or refused transactions showed internal codes such as WALLET_REQUIRED, in English. *Evidence:* Unit test over every code thrown by the client. *Fix:* One translation place, `src/components/shell/use-tx-text.ts`, 7 languages.
+- **BUG-053:** Amounts of known tokens were shown in base units. *Evidence:* Integration test. *Fix:* Symbol and decimals of tokens OZRAN knows are sent with the row.
+- **BUG-054:** Limit and DCA orders gave no way to cancel when no wallet was connected in the browser; order states, some labels and digits stayed English. *Evidence:* Crawl of all pages in Persian. *Fix:* A connect button beside the orders; labels and digits follow the language.
+- **BUG-055:** When the contribution could not be read, the page looked as if the visitor had not taken part, without claim or refund. *Evidence:* Browser test with a failing network. *Fix:* Bounded retries, then a message with a retry button; the same retries for the curve position and lock pages.
+- **Tests:** `tests/e2e/consistency.spec.ts` (7), `tests/unit/tx-text.test.ts`, `tests/integration/vault-wallets.db.test.ts`,
+  `tests/integration/tx-center-creator.db.test.ts`.
+- **Checks of the same code:** types, lint, 7 languages, 1050 unit and database tests (1 skipped), 415 browser tests in Chromium.
+- **Not covered:** a real phone; a sale, orders and vaults with real chain data (the browser tests use prepared answers); reasons
+  that the network gives in English inside a refused transaction are shown as they come.

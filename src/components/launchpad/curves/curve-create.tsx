@@ -271,7 +271,7 @@ export function CurveCreate() {
         {cfg.data?.deployed === null && <Notice tone="warning" title={t("statusUnknownTitle")}>{t("statusUnknown")}</Notice>}
 
         <nav aria-label={tw("stepsLabel")} className="min-w-0">
-          <p className="mb-2 text-xs text-fg-subtle">{tw("stepOf", { n: stepIndex + 1, total: WIZARD_STEPS.length })}</p>
+          <p className="mb-2 text-xs text-fg-subtle">{tw("stepOf", { n: formatNumber(stepIndex + 1, locale), total: formatNumber(WIZARD_STEPS.length, locale) })}</p>
           <ol className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]" data-testid="cc-steps">
             {WIZARD_STEPS.map((s, i) => {
               const reachable = visited.has(s) && (s !== "mechanics" && s !== "protection" && s !== "liquidity" && s !== "review" ? true : mintOk);
@@ -282,7 +282,7 @@ export function CurveCreate() {
                     className={cn("flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:opacity-50",
                       s === step ? "border-signal bg-signal/15 text-fg" : "border-border text-fg-muted enabled:hover:bg-surface-2")}
                   >
-                    <span className="grid size-5 place-items-center rounded-full bg-surface-2 text-[11px] tabular">{i + 1}</span>{stepTitle(s)}
+                    <span className="grid size-5 place-items-center rounded-full bg-surface-2 text-[11px] tabular">{formatNumber(i + 1, locale)}</span>{stepTitle(s)}
                   </button>
                 </li>
               );

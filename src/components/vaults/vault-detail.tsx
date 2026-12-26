@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { useUsd } from "@/lib/client/use-usd";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
@@ -19,7 +20,6 @@ import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { PublicKey } from "@solana/web3.js";
 import { sendSerializedWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
-import { txCommonKey } from "@/lib/client/tx-errors";
 import { verifyVaultExecute, verifyVaultProposal, verifyVaultVote } from "@/lib/client/verify-vault-tx";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -41,6 +41,7 @@ type Res = {
 
 export function VaultDetail({ id }: { id: string }) {
   const t = useTranslations("vaults");
+  const txText = useTxText();
   const tc = useTranslations("common");
   const locale = useLocale();
   const usd = useUsd();
@@ -77,7 +78,7 @@ export function VaultDetail({ id }: { id: string }) {
       await confirmOrThrow(connection, sig, r.lastValidBlockHeight);
       toast.success(t(`done.${action}`));
       void refresh();
-    } catch (e) { const m = (e as Error).message; const c = txCommonKey(m); toast.error(c ? tc(c) : m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m); } finally { setBusy(null); }
+    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : txText(m)); } finally { setBusy(null); }
   }
 
   return (
@@ -169,6 +170,7 @@ export function VaultDetail({ id }: { id: string }) {
 
 function ProposeDialog({ vault, holdings, onClose, onDone }: { vault: Res["vault"] & { multisig: string }; holdings: Res["holdings"]; onClose: () => void; onDone: () => void }) {
   const t = useTranslations("vaults");
+  const txText = useTxText();
   const tc = useTranslations("common");
   const { connection } = useConnection();
   const wallet = useWallet();
@@ -201,7 +203,7 @@ function ProposeDialog({ vault, holdings, onClose, onDone }: { vault: Res["vault
       await api(`/api/vaults/${vault.id}/proposals`, { method: "POST", json: { signature: sig, transactionIndex: r.transactionIndex, recipient: recipient.trim(), mint, amount: base.toString(), category: category || undefined, memo: memo || undefined } }).catch(() => {});
       toast.success(t("proposalCreated"));
       onDone();
-    } catch (e) { const m = (e as Error).message; const c = txCommonKey(m); toast.error(c ? tc(c) : m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m); } finally { setBusy(false); }
+    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : txText(m)); } finally { setBusy(false); }
   }
 
   return (

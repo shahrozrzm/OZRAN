@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { botError } from "@/lib/notification-text";
 import { runsElsewhere } from "@/lib/copy-trade/vault-owner";
 import { PublicKey, type TransactionInstruction } from "@solana/web3.js";
@@ -26,7 +27,6 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
-import { txCommonKey } from "@/lib/client/tx-errors";
 import { explorerUrl } from "@/lib/solana/constants";
 import { parseAmount } from "@/lib/solana/token-builder";
 import { fromBaseUnits, shortAddress } from "@/lib/utils";
@@ -60,8 +60,8 @@ const pctToBps = (v: string, range: { min: number; max: number }): number | null
 
 export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) {
   const t = useTranslations("copyTrade.vault");
+  const txText = useTxText();
   const ta = useTranslations("copyTrade.auto");
-  const tcm = useTranslations("common");
   const tr = useTranslations();
   const tsk = useTranslations("copyTrade.bot.skip");
   const locale = useLocale();
@@ -135,8 +135,8 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
       if (after) await after();
       toast.success(ta("done"), { action: { label: ta("view"), onClick: () => window.open(explorerUrl("tx", signature, network), "_blank", "noopener") } });
     } catch (e) {
-      const m = (e as Error).message; const c = txCommonKey(m);
-      toast.error(m === "INSUFFICIENT_FUNDS" ? ta("noFunds") : c ? tcm(c) : m);
+      const m = (e as Error).message;
+      toast.error(m === "INSUFFICIENT_FUNDS" ? ta("noFunds") : txText(m));
     } finally {
       setBusy(null);
       await reload().catch(() => {});
@@ -167,7 +167,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
       await api("/api/copy-trade/automation", { method: "PATCH", json: { network, takeProfitBps: tpBps, stopLossBps: slBps } });
       exitsLoaded.current = `${tpBps}:${slBps}`;
       res.refresh();
-    } catch (e) { toast.error((e as Error).message); setBusy(null); return; }
+    } catch (e) { toast.error(txText(e)); setBusy(null); return; }
     // A changed self-exit floor needs the owner's signature (the fee ceiling they accepted stays as it is).
     if (owner && c && terms && terms.exitFloorBps !== wantFloor) {
       await run("exits", () => [buildSetTerms(c, owner, terms.maxFeeBps, wantFloor)]);
@@ -191,7 +191,7 @@ export function VaultAutomation({ network }: { network: "devnet" | "mainnet" }) 
       const ok = window.confirm(t("sellConfirm", { amount: Number(fromBaseUnits(h.amount, h.decimals)).toLocaleString(locale, { maximumFractionDigits: 4 }), sol: sol(q.out, locale), min: sol(q.minOut, locale) }));
       if (!ok) { setBusy(null); return; }
       ixs = [...buildWithdraw(c, owner, new PublicKey(h.mint), h.amount), ...buildSwapIxs({ owner, state, side: "sell", amountIn: h.amount, minOut: q.minOut })];
-    } catch (e) { toast.error((e as Error).message); setBusy(null); return; }
+    } catch (e) { toast.error(txText(e)); setBusy(null); return; }
     await run(`sell-${h.mint}`, () => ixs);
   };
   const executor = st?.executor ? new PublicKey(st.executor) : null;
