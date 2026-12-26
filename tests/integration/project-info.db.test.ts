@@ -227,9 +227,11 @@ describe.skipIf(!url)("project information and administrator security", async ()
   });
 
   it("abuse signals point at shared addresses without showing them", async () => {
-    const ip = `203.0.113.${Math.floor(Math.random() * 250) + 1}`;
-    const host = await person();
-    const guests = await Promise.all(Array.from({ length: 5 }, () => person()));
+    const ip = `2001:db8::${randomUUID().slice(0, 4)}:${randomUUID().slice(0, 4)}`;
+    // New accounts: only those of the last 30 days are looked at.
+    const fresh = () => person(undefined, { createdAt: new Date() });
+    const host = await fresh();
+    const guests = await Promise.all(Array.from({ length: 5 }, fresh));
     for (const g of guests) {
       await db.referral.create({ data: { referrerId: host.id, referredId: g.id, code: tag } });
       await db.loginEvent.create({ data: { userId: g.id, method: "wallet", success: true, ipAddress: ip } });
@@ -239,9 +241,9 @@ describe.skipIf(!url)("project information and administrator security", async ()
     expect((await signals.GET(req(), none)).status).toBe(403);
     jar.token = manager.token;
     const text = await (await signals.GET(req(), none)).text();
-    const { data } = JSON.parse(text) as { data: { referrals: { userId: string; total: number; sameAsReferrer: number; largestGroup: number }[]; signUps: { accounts: number }[] } };
+    const { data } = JSON.parse(text) as { data: { referrals: { userId: string; total: number; sameAsReferrer: number; largestGroup: number }[]; signUps: { accounts: number; userIds: string[] }[] } };
     expect(data.referrals.find((r) => r.userId === host.id)).toMatchObject({ total: 5, sameAsReferrer: 5, largestGroup: 5 });
-    expect(data.signUps.some((s) => s.accounts >= 6)).toBe(true);
+    expect(data.signUps.find((s) => s.userIds.includes(host.id))).toMatchObject({ accounts: 6 });
     expect(text).not.toContain(ip);
     expect((await db.user.findUniqueOrThrow({ where: { id: host.id } })).status).toBe("ACTIVE");
   });
