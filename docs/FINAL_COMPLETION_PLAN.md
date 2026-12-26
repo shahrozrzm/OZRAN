@@ -639,3 +639,10 @@ Earliest finish: 2027-01-02 03:57 UTC. The owner approved this deploy (BUG-049) 
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
 | 1 | 2026-12-26 04:41 | **Yes**, 0 kills (run 51898164398); 0.7 h of this release | **Not yet**: today's run had not started; the last scheduled one (12-25 08:59) passed | **Yes**, live build `fb7fee3a98ab` |
+
+### Finish countdown (from the `3a5a012` deploy, 2026-12-26 07:59 UTC)
+
+Earliest finish: 2027-01-02 07:59 UTC. The owner approved this deploy (BUG-050 to 055), which ended the count from `fb7fee3` after 4.0 hours.
+
+| Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
+|---|---|---|---|---|
