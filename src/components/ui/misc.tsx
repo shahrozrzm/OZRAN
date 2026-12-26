@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Switch as S, Tabs as T, Progress as P } from "radix-ui";
 import { Check, Copy, ExternalLink, AlertTriangle, Inbox, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { cn, shortAddress } from "@/lib/utils";
+import { cn, copyText, shortAddress } from "@/lib/utils";
 import { Button } from "./button";
 
 export function Switch({ className, ...p }: React.ComponentProps<typeof S.Root>) {
@@ -93,20 +93,19 @@ export function Notice({ tone = "neutral", title, children, icon, className }: {
 }
 
 export function CopyButton({ value, className, label }: { value: string; className?: string; label?: string }) {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"copied" | "copyFailed" | null>(null);
   const t = useTranslations("common");
   return (
     <button
       type="button"
       onClick={async () => {
-        await navigator.clipboard.writeText(value);
-        setDone(true);
-        setTimeout(() => setDone(false), 1400);
+        setDone((await copyText(value)) ? "copied" : "copyFailed");
+        setTimeout(() => setDone(null), 1400);
       }}
       className={cn("hit inline-flex items-center rounded-md p-[5px] text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg", className)}
-      aria-label={label ?? t("copy")}
+      aria-label={done ? t(done) : label ?? t("copy")}
     >
-      {done ? <Check className="success-pop size-3.5 text-positive" data-copied /> : <Copy className="size-3.5" />}
+      {done === "copied" ? <Check className="success-pop size-3.5 text-positive" data-copied /> : done ? <AlertTriangle className="size-3.5 text-negative" data-copy-failed /> : <Copy className="size-3.5" />}
     </button>
   );
 }

@@ -1,18 +1,21 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowDown, Clock3, ShieldAlert } from "lucide-react";
+import { ArrowDown, Clock3, ExternalLink, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Address } from "@/components/ui/misc";
+import { CopyButton } from "@/components/ui/misc";
+import type { OzrnState } from "@/lib/ozrn";
+import { PumpButton } from "./pump";
 import { LogoMark } from "@/components/brand/logo";
 import { TelegramIcon, XIcon } from "@/components/brand/social-links";
 import { OFFICIAL_LINKS } from "@/lib/site-content";
 import type { HubProgress } from "@/lib/token-hub";
 import { explorerUrl } from "@/lib/solana/constants";
 
-export function HubHero({ mint, open, progress }: { mint: string | null; /** A short note by the team; plain text. */ progress: HubProgress | null; /** The server confirmed every launch check. */ open: boolean }) {
+export function HubHero({ mint, pump, open, progress }: { mint: string | null; pump: OzrnState["pump"]; /** A short note by the team; plain text. */ progress: HubProgress | null; /** The server confirmed every launch check. */ open: boolean }) {
   const t = useTranslations("ozrn");
   const o = useTranslations("official");
+  const tc = useTranslations("common");
   const locale = useLocale();
   return (
     <header id="overview" className="hub-hero relative isolate overflow-hidden rounded-[2rem] border border-border bg-surface">
@@ -37,12 +40,14 @@ export function HubHero({ mint, open, progress }: { mint: string | null; /** A s
           <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
             <div><dt className="text-xs text-fg-subtle">{t("symbol")}</dt><dd className="mt-0.5 font-mono font-medium" dir="ltr">$OZRN</dd></div>
             <div><dt className="text-xs text-fg-subtle">{t("network")}</dt><dd className="mt-0.5 font-medium">{mint ? "Solana Mainnet" : t("networkPlanned")}</dd></div>
-            <div><dt className="text-xs text-fg-subtle">{t("mintTitle")}</dt><dd className="mt-0.5">{mint
-              ? <Address value={mint} head={6} tail={6} href={explorerUrl("token", mint, "mainnet")} />
+            <div className={mint ? "w-full" : undefined}><dt className="text-xs text-fg-subtle">{t("mintTitle")}</dt><dd className="mt-0.5">{mint
+              // In full: a shortened address cannot be compared, and fakes copy its first and last letters.
+              ? <span dir="ltr" className="mt-1 flex max-w-xl items-center gap-1 rounded-xl border border-border bg-surface-2/60 py-2 pe-2 ps-3"><span data-testid="ozrn-mint" className="min-w-0 flex-1 select-all break-all font-mono text-[13px]">{mint}</span><CopyButton value={mint} /><a href={explorerUrl("token", mint, "mainnet")} target="_blank" rel="noopener noreferrer" className="hit rounded-md p-[5px] text-fg-subtle hover:bg-surface-2 hover:text-fg" aria-label={tc("openExplorer")}><ExternalLink className="size-3.5" aria-hidden /></a></span>
               : <span className="font-medium" data-testid="ozrn-no-mint">{t("notPublished")}</span>}</dd></div>
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button variant="metal" size="lg" asChild><a href="#trade">{open ? t("goTrade") : t("goStatus")} <ArrowDown /></a></Button>
+            {mint && !open && pump !== null && <PumpButton mint={mint} variant="metal" />}
+            <Button variant={mint && !open && pump !== null ? "secondary" : "metal"} size="lg" asChild><a href="#trade">{open ? t("goTrade") : t("goStatus")} <ArrowDown /></a></Button>
             <Button variant="secondary" size="lg" asChild><a href={OFFICIAL_LINKS.x} target="_blank" rel="noopener noreferrer"><XIcon className="size-4" /> {t("followX")}</a></Button>
             <Button variant="secondary" size="lg" asChild><a href={OFFICIAL_LINKS.telegram} target="_blank" rel="noopener noreferrer"><TelegramIcon className="size-4" /> {t("joinTelegram")}</a></Button>
           </div>

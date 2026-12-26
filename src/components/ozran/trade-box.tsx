@@ -11,6 +11,7 @@ import { ErrorState, Skeleton } from "@/components/ui/misc";
 import { LazyWalletButton } from "@/components/shell/lazy-wallet";
 import { LogoMark } from "@/components/brand/logo";
 import { OZRN_CHECKS, PRE_LAUNCH_CHECKS, type OzrnState } from "@/lib/ozrn";
+import { PumpButton } from "./pump";
 import { cn } from "@/lib/utils";
 
 // Only loaded once trading is open: the pre-launch page needs none of the swap and wallet code.
@@ -26,10 +27,11 @@ export function HubTrade({ mint, state, error, onRetry }: Props) {
   if (mint && state?.tradingOpen && state.mint === mint && oc) {
     return <div data-testid="hub-trade-open"><HubSwap fixed={{ mint, symbol: "OZRN", name: "OZRAN", decimals: oc.decimals, icon: null, verified: true }} /></div>;
   }
-  return <LockedTrade launched={!!mint} />;
+  return <LockedTrade mint={mint} pump={state?.pump} />;
 }
 
-function LockedTrade({ launched }: { launched: boolean }) {
+function LockedTrade({ mint, pump }: { mint: string | null; pump: OzrnState["pump"] }) {
+  const launched = !!mint;
   const t = useTranslations("ozrn");
   const tt = useTranslations("trade");
   const [side, setSide] = useState<"buy" | "sell">("buy");
@@ -61,7 +63,7 @@ function LockedTrade({ launched }: { launched: boolean }) {
       <p className="mt-4 text-sm leading-relaxed text-fg-muted" id="hub-trade-why">{launched ? t("tradeLockedWhy") : t("tradePre")}</p>
       <div className="mt-auto space-y-3 pt-5">
         <Button variant="metal" size="lg" className="w-full" disabled aria-describedby="hub-trade-why" data-testid="hub-trade-button"><Lock /> {side === "buy" ? t("buyDisabled") : t("sellDisabled")}</Button>
-        <LazyWalletButton fullWidth />
+        {mint && pump !== null ? <PumpButton mint={mint} className="w-full" /> : <LazyWalletButton fullWidth />}
       </div>
     </Card>
   );

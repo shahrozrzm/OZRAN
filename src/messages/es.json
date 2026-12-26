@@ -93,7 +93,8 @@
     },
     "other": "Otros",
     "shareChart": "Proporción de cada parte",
-    "barChart": "Gráfico de barras"
+    "barChart": "Gráfico de barras",
+    "copyFailed": "No se pudo copiar. Selecciona la dirección y cópiala a mano."
   },
   "nav": {
     "overview": "Resumen",
@@ -861,10 +862,10 @@
         "remaining": "Sin servicio de logs o trazas de pago, por coste. GitHub ejecuta la comprobación programada de disponibilidad mucho menos de lo configurado; un monitor externo es decisión del propietario."
       },
       "mainnet": {
-        "title": "Lanzamiento en Mainnet y $OZRN",
-        "description": "Desplegar los programas en Mainnet y crear el token oficial $OZRN.",
+        "title": "Lanzamiento de la plataforma en Mainnet",
+        "description": "Desplegar los programas de OZRAN en Mainnet y abrir allí sus servicios.",
         "done": "Mainnet está desactivada por defecto; informe de preparación y ensayo de Squads 2 de 3 en Devnet.",
-        "remaining": "Necesita la auditoría externa, copias nocturnas que hayan demostrado funcionar según lo programado y la aprobación explícita del propietario, incluida la asignación final de tokens."
+        "remaining": "Necesita la auditoría externa, copias nocturnas que hayan demostrado funcionar según lo programado y la aprobación explícita del propietario."
       },
       "tokenHub": {
         "title": "Centro del token OZRAN y comunidad",
@@ -877,6 +878,12 @@
         "description": "OZRAN en el móvil: app web instalable, diseño táctil, página sin conexión y notificaciones push.",
         "done": "App instalable con página sin conexión, diseños comprobados a tamaño móvil en todos los idiomas y pruebas automáticas en tres motores de navegador.",
         "remaining": "Falta probar a mano la firma con una app de billetera real en iPhone y Android reales. No hay versión en tiendas de apps."
+      },
+      "tokenLaunch": {
+        "title": "Lanzamiento de $OZRN en pump.fun",
+        "description": "Crear el token oficial $OZRN en pump.fun y publicar su dirección.",
+        "done": "La página del token está lista para los dos casos: el plan antes del lanzamiento, y la dirección, la curva y el mercado después.",
+        "remaining": "El propietario crea el token con su propia wallet. Después su dirección se publica aquí, en X y en Telegram."
       }
     },
     "filterArea": "Filtrar por área",
@@ -2231,7 +2238,8 @@
     "linkNote": "Esta wallet aún no está vinculada a tu cuenta. Al continuar, tu wallet te pedirá primero firmar un breve mensaje de vinculación (no es una transacción).",
     "stillConfirming": "La red va lenta; seguimos esperando la confirmación…",
     "registerLater": "La bóveda se creó on-chain en {address}, pero no se pudo guardar en tu lista. Añádela más tarde con Importar usando esta dirección.",
-    "txRejected": "OZRAN detuvo esta transacción de la bóveda antes de firmarla porque no coincidía con lo que introdujiste: {reason}. No se firmó nada."
+    "txRejected": "OZRAN detuvo esta transacción de la bóveda antes de firmarla porque no coincidía con lo que introdujiste: {reason}. No se firmó nada.",
+    "recipientNotWallet": "No es la dirección de una wallet (es un token, un programa o la propia bóveda). Lo que se envíe ahí se pierde. Pega la dirección de la wallet del destinatario."
   },
   "launchpad": {
     "pages": {
@@ -4445,7 +4453,7 @@
     "statusLive": "Disponible",
     "onPump": "Se lanza en pump.fun",
     "tagline": "Más que un token",
-    "intro": "$OZRN es un activo digital en desarrollo dentro del ecosistema OZRAN, pensado para conectar la plataforma, su comunidad y usos futuros. Todavía no existe en Mainnet. Aquí se anunciará, se verificará y, tras el lanzamiento, se negociará.",
+    "intro": "$OZRN es un activo digital en desarrollo dentro del ecosistema OZRAN, pensado para conectar la plataforma, su comunidad y usos futuros. Todavía no existe en Mainnet. Aquí se anunciará y se verificará su dirección, y tras el lanzamiento se verán los datos del mercado en vivo.",
     "followX": "Seguir en X",
     "joinTelegram": "Unirse a Telegram",
     "mintTitle": "Dirección mint oficial",
@@ -4493,7 +4501,7 @@
     "tradeTitle": "Comprar y vender $OZRN",
     "tradeLocked": "Bloqueado",
     "tradeLockedWhy": "La negociación sigue cerrada hasta que se superen todas las comprobaciones de lanzamiento de abajo.",
-    "tradePre": "$OZRN no se ha lanzado, así que no se puede comprar ni vender en ningún sitio. Este panel se abrirá tras el lanzamiento oficial.",
+    "tradePre": "$OZRN no se ha lanzado, así que no se puede comprar ni vender en ningún sitio. Tras el lanzamiento oficial, este panel mostrará dónde negociarlo.",
     "buyDisabled": "Compra no disponible",
     "sellDisabled": "Venta no disponible",
     "checks": {
@@ -4513,7 +4521,6 @@
     "checksTitle": "Qué debe cumplirse antes de abrir el trading",
     "checksIntro": "Comprar y vender se activan solo cuando el servidor confirma las nueve. Si una falla o no se puede leer, la negociación sigue cerrada.",
     "seeRoadmap": "Ver la hoja de ruta",
-    "venuePlan": "El lugar previsto para el lanzamiento es pump.fun: una curva pública sin preventa, ronda privada ni lista blanca. Los tokens creados allí tienen un suministro fijo y carecen de autoridad de emisión o congelación. Es un plan, no un hecho, hasta que el token exista.",
     "revoked": "Ninguna (revocada)",
     "info": {
       "name": "Nombre",
@@ -4602,12 +4609,49 @@
       "activity": "Actividad",
       "utility": "Utilidad",
       "updates": "Novedades",
-      "links": "Enlaces"
+      "links": "Enlaces",
+      "pump": "pump.fun"
     },
     "statusPublished": "Dirección publicada, comprobaciones en curso",
     "introLive": "$OZRN es el token del ecosistema OZRAN, pensado para conectar la plataforma, su comunidad y usos futuros. Esta página muestra su dirección oficial, datos verificados en la cadena y el mercado en vivo. Compara siempre la dirección antes de operar.",
     "metaDescriptionLive": "La página oficial de $OZRN: dirección oficial, información verificada en la cadena, mercado en vivo, anuncios y enlaces oficiales.",
-    "progressTitle": "Estado del desarrollo"
+    "progressTitle": "Estado del desarrollo",
+    "pump": {
+      "titleLive": "$OZRN en pump.fun",
+      "introPre": "El plan es que $OZRN empiece en pump.fun, un sitio público de lanzamientos en Solana que no pertenece a OZRAN. Es un plan hasta que el token exista; el día se anunciará aquí, en X y en Telegram.",
+      "introLive": "$OZRN empezó en pump.fun, un sitio público de lanzamientos en Solana que no pertenece a OZRAN.",
+      "open": "Abrir en pump.fun",
+      "sold": "Vendido en la curva",
+      "soldNote": "Al llegar al 100 %, la negociación pasa a un pool en PumpSwap. Puede que la curva nunca llegue, y el porcentaje baja cuando la gente vende.",
+      "completeTitle": "La curva se ha vendido entera",
+      "completeNote": "La negociación sigue en el pool de PumpSwap, que aparece en Liquidez cuando lo muestra el proveedor de datos de mercado.",
+      "unread": "Ahora no se pudo leer el estado de la curva.",
+      "compare": "Antes de comprar, compara la dirección completa de pump.fun con la de la parte superior de esta página.",
+      "noPool": "$OZRN todavía se negocia en la curva de pump.fun. El pool solo se crea cuando la curva se vende entera.",
+      "steps": {
+        "create": {
+          "h": "Se crea el token",
+          "body": "El equipo crea $OZRN en pump.fun: 1.000.000.000 de tokens. Nadie puede crear más ni congelar los tuyos."
+        },
+        "address": {
+          "h": "Se publica la dirección",
+          "body": "La dirección oficial aparece en esta página, en X y en Telegram. Hasta entonces, todo $OZRN es falso."
+        },
+        "curve": {
+          "h": "Negociación en una curva pública",
+          "body": "Todos compran y venden en la misma curva: cada compra sube el precio y cada venta lo baja. Sin preventa, ronda privada ni lista blanca."
+        },
+        "pool": {
+          "h": "Un pool, si la curva se vende entera",
+          "body": "Entonces la negociación pasa a un pool en PumpSwap. Muchos tokens nunca llegan ahí."
+        }
+      },
+      "facts": {
+        "reserve": "pump.fun no reserva tokens para el creador. El equipo también los consigue solo comprándolos en la curva.",
+        "fees": "pump.fun cobra su propia comisión en cada operación, y una parte puede ir al creador del token. Comprueba el importe allí antes de confirmar.",
+        "service": "pump.fun es un servicio aparte con sus propias condiciones y no está disponible en todos los países. OZRAN no lo gestiona y no puede devolver una compra hecha allí."
+      }
+    }
   },
   "receipts": {
     "title": "Recibos",

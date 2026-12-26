@@ -17,8 +17,9 @@ import { HubChart, HubLiquidity, HubStats, type HubMarket } from "./market";
 import { HubLaunchChecks, HubTrade } from "./trade-box";
 import { HubTokenInfo, HubTokenomics, HubUtility } from "./info";
 import { HubActivity } from "./activity";
+import { HubPump } from "./pump";
 
-const SECTIONS = ["trade", "launch", "token", "activity", "utility", "updates", "links"] as const;
+const SECTIONS = ["trade", "pump", "launch", "token", "activity", "utility", "updates", "links"] as const;
 
 /**
  * The official $OZRN page. `mint` (NEXT_PUBLIC_OZRN_MINT) selects the mode: null = before launch, nothing is fetched
@@ -34,7 +35,7 @@ export function OzranHub({ mint }: { mint: string | null }) {
   const shown = (s: HubOptional) => !settings?.hidden.includes(s);
   return (
     <div className="mx-auto max-w-7xl px-5 pb-24 pt-24 sm:px-8 sm:pt-28">
-      <HubHero mint={mint} open={!!mint && !!launch.data?.tradingOpen} progress={settings?.progress ?? null} />
+      <HubHero mint={mint} pump={launch.data?.pump} open={!!mint && !!launch.data?.tradingOpen} progress={settings?.progress ?? null} />
       <SectionNav hidden={settings?.hidden ?? []} />
       <div className="mt-8 grid grid-cols-1 gap-16">
         <HubSection id="trade" title={t("marketTitle")} intro={mint ? undefined : t("marketPre")}>
@@ -46,10 +47,12 @@ export function OzranHub({ mint }: { mint: string | null }) {
             </div>
           </div>
         </HubSection>
+        {launch.data?.pump !== null && <HubSection id="pump" title={t(mint ? "pump.titleLive" : "onPump")} intro={t(mint ? "pump.introLive" : "pump.introPre")}>
+          <HubPump mint={mint} pump={launch.data?.pump} waiting={!launch.data && !launch.error} />
+        </HubSection>}
         <HubSection id="launch" title={t("checksTitle")} intro={t("checksIntro")}
           aside={<Button variant="secondary" asChild><Link href="/roadmap#mainnet"><MapIcon /> {t("seeRoadmap")}</Link></Button>}>
           <HubLaunchChecks state={launch.data} />
-          {!mint && <p className="mt-4 text-sm leading-relaxed text-fg-muted">{t("venuePlan")}</p>}
         </HubSection>
         <div id="token" className="grid scroll-mt-36 grid-cols-1 gap-x-6 gap-y-16 lg:grid-cols-2">
           <HubSection id="info" title={t("infoTitle")}><HubTokenInfo mint={mint} state={launch.data} poolCreatedAt={market.data?.token.createdAt} /></HubSection>
@@ -57,7 +60,7 @@ export function OzranHub({ mint }: { mint: string | null }) {
         </div>
         {shown("activity") && <div id="activity" className="grid scroll-mt-36 grid-cols-1 gap-16">
           <HubSection id="trades" title={t("activityTitle")}><HubActivity mint={mint} /></HubSection>
-          <HubSection id="liquidity" title={t("liquidityTitle")}><HubLiquidity mint={mint} feed={market} /></HubSection>
+          <HubSection id="liquidity" title={t("liquidityTitle")}><HubLiquidity mint={mint} feed={market} onCurve={launch.data?.pump?.complete === false} /></HubSection>
         </div>}
         {shown("utility") && <HubSection id="utility" title={t("utilityTitle")} intro={t("utilityIntro")}><HubUtility /></HubSection>}
         {shown("updates") && <HubSection id="updates" title={t("updatesTitle")} intro={t("updatesIntro")}

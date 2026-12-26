@@ -14,7 +14,7 @@ import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparat
 import { useMyWallet } from "@/components/shell/use-my-wallet";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useNetwork } from "@/components/providers/network-provider";
-import { cn, shortAddress } from "@/lib/utils";
+import { cn, copyText, shortAddress } from "@/lib/utils";
 import { usePathname } from "@/i18n/navigation";
 import { newConnectRequest, rememberConnect } from "@/lib/client/phantom-deeplink";
 import { rememberAppLink } from "@/lib/client/app-link";
@@ -271,6 +271,7 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
   const t = useTranslations("wallet");
   const locale = useLocale();
   const tn = useTranslations("nav");
+  const tc = useTranslations("common");
   const { publicKey: signer, disconnect, wallet, connected: ready } = useWallet();
   const mine = useMyWallet();
   const connected = ready && !!signer;
@@ -322,7 +323,7 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
         <DropdownContent className="w-64">
           <DropdownLabel>{connected ? <>{wallet?.adapter.name} · {t("connected")}</> : t("accountWallet")}</DropdownLabel>
           <div className="px-2.5 pb-2">
-            <p className="font-mono text-xs text-fg-muted" dir="ltr">{shortAddress(address, 8, 8)}</p>
+            <p className="select-all break-all font-mono text-xs text-fg-muted" dir="ltr" data-testid="wallet-address">{address}</p>
             <p className="sensitive mt-1 text-sm tabular">{t("balance")}: {balance == null ? "—" : `${balance.toLocaleString(locale, { maximumFractionDigits: 4 })} SOL`}</p>
             {!connected && <p className="mt-2 text-xs text-fg-subtle" data-testid="wallet-not-connected">{t("accountWalletHint")}</p>}
           </div>
@@ -333,7 +334,7 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
           {connected && user && !linked && (
             <DropdownItem onSelect={() => void signIn.run("link")}><ShieldCheck /> {t("signIn")}</DropdownItem>
           )}
-          <DropdownItem onSelect={() => { void navigator.clipboard.writeText(address); toast.success(t("copyAddress")); }}><Copy /> {t("copyAddress")}</DropdownItem>
+          <DropdownItem onSelect={() => { void copyText(address).then((ok) => (ok ? toast.success(tc("copied")) : toast.error(tc("copyFailed")))); }}><Copy /> {t("copyAddress")}</DropdownItem>
           <DropdownItem onSelect={() => setOpen(true)} data-testid="wallet-change">{connected ? <Repeat /> : <WalletIcon />} {t(connected ? "change" : "connectToSign")}</DropdownItem>
           <DropdownSeparator />
           {connected && <DropdownItem onSelect={() => void disconnect()}><LogOut /> {t("disconnect")}</DropdownItem>}

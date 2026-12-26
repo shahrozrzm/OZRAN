@@ -93,7 +93,8 @@
     },
     "other": "Other",
     "shareChart": "Share of each part",
-    "barChart": "Bar chart"
+    "barChart": "Bar chart",
+    "copyFailed": "Could not copy. Select the address and copy it by hand."
   },
   "nav": {
     "overview": "Overview",
@@ -861,10 +862,10 @@
         "remaining": "No paid log or tracing service, by cost choice. GitHub runs the scheduled uptime check far less often than set; an external uptime monitor is an owner decision."
       },
       "mainnet": {
-        "title": "Mainnet launch and $OZRN",
-        "description": "Deploying the programs to Mainnet and creating the official $OZRN token.",
+        "title": "Mainnet launch of the platform",
+        "description": "Deploying OZRAN's programs to Mainnet and opening its services there.",
         "done": "Mainnet is switched off by default; readiness report and a Squads 2-of-3 rehearsal on Devnet.",
-        "remaining": "Needs the external audit, nightly backups proven to run on schedule, and the owner's explicit approval, including the final token allocation."
+        "remaining": "Needs the external audit, nightly backups proven to run on schedule, and the owner's explicit approval."
       },
       "tokenHub": {
         "title": "OZRAN Token Hub and community",
@@ -877,6 +878,12 @@
         "description": "OZRAN on phones: installable web app, touch layouts, offline page and push notifications.",
         "done": "Installable app with an offline page, layouts checked at phone size in every language, and automated tests in three browser engines.",
         "remaining": "Signing with a real wallet app on real iPhone and Android phones still needs a manual test. There is no app store version."
+      },
+      "tokenLaunch": {
+        "title": "$OZRN launch on pump.fun",
+        "description": "Creating the official $OZRN token on pump.fun and publishing its address.",
+        "done": "The token page is ready for both cases: the plan before launch, and the address, curve and market after it.",
+        "remaining": "The owner creates the token with their own wallet. Then its address is published here, on X and in Telegram."
       }
     },
     "filterArea": "Filter by area",
@@ -2231,7 +2238,8 @@
     "linkNote": "This wallet is not linked to your account yet. When you continue, your wallet first asks you to sign a short link message (not a transaction).",
     "stillConfirming": "The network is slow; still waiting for confirmation…",
     "registerLater": "The vault was created on-chain at {address}, but saving it to your list failed. Add it later with Import using this address.",
-    "txRejected": "OZRAN stopped this vault transaction before signing because it did not match what you entered: {reason}. Nothing was signed."
+    "txRejected": "OZRAN stopped this vault transaction before signing because it did not match what you entered: {reason}. Nothing was signed.",
+    "recipientNotWallet": "This is not a wallet address (it is a token, a program or the vault itself). What is sent there is lost. Paste the recipient's wallet address."
   },
   "launchpad": {
     "pages": {
@@ -4445,7 +4453,7 @@
     "statusLive": "Live",
     "onPump": "Launching on pump.fun",
     "tagline": "Beyond a Token",
-    "intro": "$OZRN is a digital asset in development within the OZRAN ecosystem, meant to connect the platform, its community and future uses. It does not exist on Mainnet yet. This is where it will be announced, verified and, after launch, traded.",
+    "intro": "$OZRN is a digital asset in development within the OZRAN ecosystem, meant to connect the platform, its community and future uses. It does not exist on Mainnet yet. This is where it will be announced and its address verified, with live market data after launch.",
     "followX": "Follow on X",
     "joinTelegram": "Join Telegram",
     "mintTitle": "Official mint address",
@@ -4493,7 +4501,7 @@
     "tradeTitle": "Buy and sell $OZRN",
     "tradeLocked": "Locked",
     "tradeLockedWhy": "Trading stays closed until every launch check below has passed.",
-    "tradePre": "$OZRN has not been launched, so it cannot be bought or sold anywhere. This panel opens after the official launch.",
+    "tradePre": "$OZRN has not been launched, so it cannot be bought or sold anywhere. After the official launch this panel shows where to trade it.",
     "buyDisabled": "Buying is not open",
     "sellDisabled": "Selling is not open",
     "checks": {
@@ -4513,7 +4521,6 @@
     "checksTitle": "What must be true before trading opens",
     "checksIntro": "Buy and Sell unlock only when the server confirms all nine. If one fails or cannot be read, trading stays closed.",
     "seeRoadmap": "See the roadmap",
-    "venuePlan": "The planned launch venue is pump.fun: a public curve with no presale, private round or whitelist. Tokens created there have a fixed supply and no mint or freeze authority. This is a plan, not a fact, until the token exists.",
     "revoked": "None (revoked)",
     "info": {
       "name": "Name",
@@ -4602,12 +4609,49 @@
       "activity": "Activity",
       "utility": "Utility",
       "updates": "Updates",
-      "links": "Links"
+      "links": "Links",
+      "pump": "pump.fun"
     },
     "statusPublished": "Address published, checks running",
     "introLive": "$OZRN is the token of the OZRAN ecosystem, meant to connect the platform, its community and future uses. This page shows its official address, verified on-chain data and live market. Always compare the address before you trade.",
     "metaDescriptionLive": "The official page of $OZRN: the official mint address, verified on-chain information, live market data, announcements and official links.",
-    "progressTitle": "Development status"
+    "progressTitle": "Development status",
+    "pump": {
+      "titleLive": "$OZRN on pump.fun",
+      "introPre": "The plan is to start $OZRN on pump.fun, a public launch site on Solana that does not belong to OZRAN. This is a plan until the token exists; the day will be announced here, on X and in Telegram.",
+      "introLive": "$OZRN started on pump.fun, a public launch site on Solana that does not belong to OZRAN.",
+      "open": "Open on pump.fun",
+      "sold": "Sold on the curve",
+      "soldNote": "At 100% trading moves to a pool on PumpSwap. The curve may never get there, and the share falls when people sell.",
+      "completeTitle": "The curve is sold out",
+      "completeNote": "Trading continues in the PumpSwap pool, listed under Liquidity once the market data provider shows it.",
+      "unread": "The state of the curve could not be read now.",
+      "compare": "Compare the whole address on pump.fun with the one at the top of this page before you buy.",
+      "noPool": "$OZRN is still traded on the pump.fun curve. A pool is created only when the curve is sold out.",
+      "steps": {
+        "create": {
+          "h": "The token is created",
+          "body": "The team creates $OZRN on pump.fun: 1,000,000,000 tokens. Nobody can create more or freeze yours."
+        },
+        "address": {
+          "h": "The address is published",
+          "body": "The official address appears on this page, on X and in Telegram. Until then every $OZRN is a fake."
+        },
+        "curve": {
+          "h": "Trading on a public curve",
+          "body": "Everyone buys and sells on the same curve: each purchase raises the price, each sale lowers it. No presale, no private round, no whitelist."
+        },
+        "pool": {
+          "h": "A pool, if the curve sells out",
+          "body": "Then trading moves to a pool on PumpSwap. Many tokens never get that far."
+        }
+      },
+      "facts": {
+        "reserve": "pump.fun sets no tokens aside for the creator. The team, too, gets tokens only by buying them on the curve.",
+        "fees": "pump.fun charges its own fee on every trade, and part of it can go to the token's creator. Check the amount there before you confirm.",
+        "service": "pump.fun is a separate service with its own terms, and it is not open to every country. OZRAN does not run it and cannot refund a purchase made there."
+      }
+    }
   },
   "receipts": {
     "title": "Receipts",

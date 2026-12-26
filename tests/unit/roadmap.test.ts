@@ -5,15 +5,15 @@ import { RELEASES, ROADMAP, ROADMAP_CATEGORIES, ROADMAP_HIGHLIGHTS, ROADMAP_HIST
 import { locales as LOCALES } from "@/i18n/routing";
 
 describe("roadmap data", () => {
-  it("has 26 unique items, each with an area, a date and one of the known statuses", () => {
+  it("has 27 unique items, each with an area, a date and one of the known statuses", () => {
     // A status may have no items (none is "blocked" since backups started working); the filter then shows its empty text.
-    expect(ROADMAP).toHaveLength(26);
-    expect(new Set(ROADMAP.map((i) => i.key)).size).toBe(26);
+    expect(ROADMAP).toHaveLength(27);
+    expect(new Set(ROADMAP.map((i) => i.key)).size).toBe(27);
     for (const i of ROADMAP) { expect(ROADMAP_STATUSES, i.key).toContain(i.status); expect(i.since <= ROADMAP_REVIEWED, i.key).toBe(true); }
     for (const c of ROADMAP_CATEGORIES) expect(ROADMAP.some((i) => i.category === c), c).toBe(true);
     const counts = roadmapCounts();
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(26);
-    expect(counts.completed).toBeLessThan(26);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(27);
+    expect(counts.completed).toBeLessThan(27);
   });
 
   it("only depends on existing items, never on itself, and links docs that exist", () => {

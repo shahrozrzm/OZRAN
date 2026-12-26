@@ -25,6 +25,7 @@ More pictures: [desktop, trading](images/token-hub/desktop-en-trade.jpg), [phone
 |---|---|---|
 | Address | "Not published yet" | The address, with copy and explorer links |
 | Statistics, chart, trades, liquidity | "Not yet launched"; nothing is requested | Real data, each part with its own loading and error state |
+| pump.fun | The plan in four steps | Link, share of the curve sold, or sold out: `OZRN_PUMPFUN_LAUNCH.md` (not deployed yet) |
 | Tokenomics | "Under development" until `TOKENOMICS` in `src/lib/ozrn.ts` is filled in | The same rule |
 | Buy and Sell | Locked | Locked until all nine checks pass |
 
@@ -132,6 +133,8 @@ An admin cannot edit the mint, the checks, tokenomics, the official accounts, or
 - Known limit: `pool` accepts any liquidity above zero. Before launch, agree on a minimum with the owner.
 
 ## 9. Launch steps (each needs the owner's approval)
+
+For a launch on pump.fun follow `OZRN_PUMPFUN_LAUNCH.md`. The steps below also open Buy and Sell on this page.
 
 1. Finish the Mainnet blockers in `MASTER_REPORT.md`.
 2. Launch the token; publish the address on the official channels.

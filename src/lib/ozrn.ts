@@ -29,7 +29,11 @@ export type OzrnOnChain = {
   program: "SPL_TOKEN" | "TOKEN_2022"; decimals: number; supply: string; mintAuthority: string | null; freezeAuthority: string | null;
   updateAuthority: string | null; name: string | null; symbol: string | null; uri: string | null;
 };
-export type OzrnState = { mint: string | null; checks: OzrnChecks; tradingOpen: boolean; onChain: OzrnOnChain | null; checkedAt: string };
+/** The token's curve on pump.fun: sold out or not, and the share sold (null = cannot be worked out). */
+export type PumpState = { complete: boolean; soldPct: number | null };
+export const pumpUrl = (mint: string) => `https://pump.fun/coin/${mint}`;
+/** `pump`: null = not created on pump.fun, undefined = could not be read now. */
+export type OzrnState = { mint: string | null; pump?: PumpState | null; checks: OzrnChecks; tradingOpen: boolean; onChain: OzrnOnChain | null; checkedAt: string };
 
 /**
  * Approved tokenomics. null = not approved: the page then says "under development" and shows no numbers. Only the owner

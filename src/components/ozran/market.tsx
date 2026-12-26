@@ -69,18 +69,21 @@ export function HubChart({ mint, feed }: { mint: string | null; feed: Feed }) {
   );
 }
 
-export function HubLiquidity({ mint, feed }: { mint: string | null; feed: Feed }) {
+export function HubLiquidity({ mint, feed, onCurve }: { mint: string | null; feed: Feed; /** Still sold on the pump.fun curve, so there is no pool yet. */ onCurve: boolean }) {
   const t = useTranslations("ozrn");
   const locale = useLocale();
   const usd = useUsd();
   if (!mint) return <EmptyState icon={<Droplets className="size-5" />} title={t("poolsPreTitle")} description={t("poolsPre")} />;
+  // The market service lists the curve as a "pair" without liquidity: that is not a pool.
+  if (onCurve) return <EmptyState icon={<Droplets className="size-5" />} title={t("poolsPreTitle")} description={t("pump.noPool")} />;
   if (feed.error && !feed.data) return <ErrorState message={feed.error.message} onRetry={feed.refresh} />;
   if (!feed.data) return <Skeleton className="h-40" />;
-  if (!feed.data.pairsAvailable || !feed.data.pairs.length) return <EmptyState icon={<Droplets className="size-5" />} title={feed.data.pairsAvailable ? t("noPools") : t("notAvailable")} />;
+  const pools = feed.data.pairs.filter((p) => p.dex !== "pumpfun");
+  if (!feed.data.pairsAvailable || !pools.length) return <EmptyState icon={<Droplets className="size-5" />} title={feed.data.pairsAvailable ? t("noPools") : t("notAvailable")} />;
   return (
     <div>
       <ul className="grid gap-3">
-        {feed.data.pairs.slice(0, 5).map((p) => (
+        {pools.slice(0, 5).map((p) => (
           <li key={p.pairAddress} className="card grid grid-cols-2 gap-4 p-4 sm:grid-cols-5 sm:items-center">
             <div className="col-span-2 sm:col-span-1"><a href={safeHref(p.url) ?? undefined} target="_blank" rel="noopener noreferrer" className="font-medium capitalize hover:text-accent">{p.dex}</a><p className="text-xs text-fg-muted" dir="ltr">{p.baseSymbol}/{p.quoteSymbol}</p></div>
             <Stat label={t("stats.liquidity")} value={usd(p.liquidityUsd, { compact: true })} />

@@ -76,3 +76,8 @@ export function safeHref(u: string | null | undefined): string | null {
     return null;
   }
 }
+
+/** Copies a text. false = the browser refused (no permission, an embedded page): never say "copied" then (BUG-059). */
+export async function copyText(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}

@@ -7,7 +7,7 @@ import { requireActiveUser } from "@/lib/server/session";
 import { db } from "@/lib/server/db";
 import { rpc } from "@/lib/server/rpc";
 import { readMultisig, readProgramConfig, unsignedTx } from "@/lib/server/vaults";
-import { buildCreateMultisig, buildTransferProposal, buildVote, MEMBER_PERMISSIONS, pdas } from "@/lib/solana/squads";
+import { badRecipient, buildCreateMultisig, buildTransferProposal, buildVote, MEMBER_PERMISSIONS, pdas } from "@/lib/solana/squads";
 import { TOKEN_2022_PROGRAM_ID } from "@/lib/solana/constants";
 import { rpcUrlFor, publicEnv } from "@/lib/env";
 import { assertServiceOpen } from "@/lib/server/mainnet-gate";
@@ -52,6 +52,8 @@ export const POST = route(async (req) => {
 
   if (b.action === "propose") {
     if (!(me.mask & MEMBER_PERMISSIONS.initiate)) throw Errors.forbidden("This member cannot create proposals");
+    const to = await rpc<{ value: { owner: string; executable: boolean } | null }>(b.network, "getAccountInfo", [b.recipient, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }]);
+    if (badRecipient(to.value)) throw Errors.badRequest("The recipient is not a wallet", { reason: "recipient" });
     const index = ms.transactionIndex + 1n;
     let transfer;
     if (b.mint) {

@@ -93,7 +93,8 @@
     },
     "other": "Autres",
     "shareChart": "Part de chaque élément",
-    "barChart": "Graphique en barres"
+    "barChart": "Graphique en barres",
+    "copyFailed": "Copie impossible. Sélectionnez l’adresse et copiez-la à la main."
   },
   "nav": {
     "overview": "Vue d’ensemble",
@@ -861,10 +862,10 @@
         "remaining": "Aucun service payant de journaux ou de traçage, par choix de coût. GitHub exécute le contrôle de disponibilité bien moins souvent que prévu ; une surveillance externe relève du propriétaire."
       },
       "mainnet": {
-        "title": "Lancement sur Mainnet et $OZRN",
-        "description": "Déploiement des programmes sur Mainnet et création du jeton officiel $OZRN.",
+        "title": "Lancement de la plateforme sur Mainnet",
+        "description": "Déployer les programmes d’OZRAN sur Mainnet et y ouvrir ses services.",
         "done": "Mainnet est désactivé par défaut ; rapport de préparation et répétition Squads 2 sur 3 sur Devnet.",
-        "remaining": "Nécessite l’audit externe, des sauvegardes nocturnes prouvées, et l’accord explicite du propriétaire, y compris sur la répartition finale du jeton."
+        "remaining": "Nécessite l’audit externe, des sauvegardes nocturnes prouvées et l’accord explicite du propriétaire."
       },
       "tokenHub": {
         "title": "Page du jeton OZRAN et communauté",
@@ -877,6 +878,12 @@
         "description": "OZRAN sur téléphone : application web installable, mises en page tactiles, page hors ligne et notifications push.",
         "done": "Application installable avec page hors ligne, mises en page vérifiées à la taille d’un téléphone dans toutes les langues et tests automatiques sur trois moteurs de navigateur.",
         "remaining": "La signature avec une vraie application de portefeuille sur de vrais iPhone et Android reste à tester à la main. Il n’y a pas de version en boutique d’applications."
+      },
+      "tokenLaunch": {
+        "title": "Lancement de $OZRN sur pump.fun",
+        "description": "Créer le jeton officiel $OZRN sur pump.fun et publier son adresse.",
+        "done": "La page du jeton est prête pour les deux cas : le plan avant le lancement, puis l’adresse, la courbe et le marché.",
+        "remaining": "Le propriétaire crée le jeton avec son propre portefeuille. Son adresse est ensuite publiée ici, sur X et sur Telegram."
       }
     },
     "filterArea": "Filtrer par domaine",
@@ -2231,7 +2238,8 @@
     "linkNote": "Ce portefeuille n’est pas encore lié à votre compte. Quand vous continuez, il vous demande d’abord de signer un court message de liaison (pas une transaction).",
     "stillConfirming": "Le réseau est lent ; toujours en attente de confirmation…",
     "registerLater": "Le coffre a été créé on-chain à l’adresse {address}, mais son ajout à votre liste a échoué. Ajoutez-le plus tard via Importer avec cette adresse.",
-    "txRejected": "OZRAN a bloqué cette transaction de coffre avant la signature, car elle ne correspondait pas à votre saisie : {reason}. Rien n’a été signé."
+    "txRejected": "OZRAN a bloqué cette transaction de coffre avant la signature, car elle ne correspondait pas à votre saisie : {reason}. Rien n’a été signé.",
+    "recipientNotWallet": "Ce n’est pas l’adresse d’un portefeuille (c’est un jeton, un programme ou le coffre lui-même). Ce qui y est envoyé est perdu. Collez l’adresse du portefeuille du destinataire."
   },
   "launchpad": {
     "pages": {
@@ -4445,7 +4453,7 @@
     "statusLive": "En direct",
     "onPump": "Lancement sur pump.fun",
     "tagline": "Plus qu’un jeton",
-    "intro": "$OZRN est un actif numérique en développement dans l’écosystème OZRAN, destiné à relier la plateforme, sa communauté et de futurs usages. Il n’existe pas encore sur le Mainnet. C’est ici qu’il sera annoncé, vérifié puis, après le lancement, échangé.",
+    "intro": "$OZRN est un actif numérique en développement dans l’écosystème OZRAN, destiné à relier la plateforme, sa communauté et de futurs usages. Il n’existe pas encore sur le Mainnet. C’est ici qu’il sera annoncé et son adresse vérifiée, avec les données du marché en direct après le lancement.",
     "followX": "Suivre sur X",
     "joinTelegram": "Rejoindre Telegram",
     "mintTitle": "Adresse officielle du jeton",
@@ -4493,7 +4501,7 @@
     "tradeTitle": "Acheter et vendre $OZRN",
     "tradeLocked": "Verrouillé",
     "tradeLockedWhy": "Les échanges restent fermés tant que toutes les vérifications ci-dessous ne sont pas validées.",
-    "tradePre": "$OZRN n’est pas lancé : il ne peut être acheté ni vendu nulle part. Ce panneau s’ouvrira après le lancement officiel.",
+    "tradePre": "$OZRN n’est pas lancé : il ne peut être acheté ni vendu nulle part. Après le lancement officiel, ce panneau indiquera où l’échanger.",
     "buyDisabled": "Achat fermé",
     "sellDisabled": "Vente fermée",
     "checks": {
@@ -4513,7 +4521,6 @@
     "checksTitle": "Ce qui doit être vrai avant l’ouverture des échanges",
     "checksIntro": "L’achat et la vente ne s’ouvrent que si le serveur confirme les neuf points. Si l’un échoue ou ne peut être lu, les échanges restent fermés.",
     "seeRoadmap": "Voir la feuille de route",
-    "venuePlan": "Le lieu de lancement prévu est pump.fun : une courbe publique sans prévente, tour privé ni liste blanche. Les jetons créés là-bas ont une offre fixe et aucune autorité d’émission ou de gel. C’est un plan, pas un fait, tant que le jeton n’existe pas.",
     "revoked": "Aucune (révoquée)",
     "info": {
       "name": "Nom",
@@ -4602,12 +4609,49 @@
       "activity": "Activité",
       "utility": "Utilité",
       "updates": "Actualités",
-      "links": "Liens"
+      "links": "Liens",
+      "pump": "pump.fun"
     },
     "statusPublished": "Adresse publiée, vérifications en cours",
     "introLive": "$OZRN est le jeton de l’écosystème OZRAN, destiné à relier la plateforme, sa communauté et ses usages futurs. Cette page affiche son adresse officielle, des données vérifiées sur la blockchain et le marché en direct. Comparez toujours l’adresse avant de trader.",
     "metaDescriptionLive": "La page officielle de $OZRN : adresse officielle, informations vérifiées sur la blockchain, marché en direct, annonces et liens officiels.",
-    "progressTitle": "État du développement"
+    "progressTitle": "État du développement",
+    "pump": {
+      "titleLive": "$OZRN sur pump.fun",
+      "introPre": "Le plan est de lancer $OZRN sur pump.fun, un site public de lancement sur Solana qui n’appartient pas à OZRAN. C’est un plan tant que le jeton n’existe pas ; le jour sera annoncé ici, sur X et sur Telegram.",
+      "introLive": "$OZRN a démarré sur pump.fun, un site public de lancement sur Solana qui n’appartient pas à OZRAN.",
+      "open": "Ouvrir sur pump.fun",
+      "sold": "Vendu sur la courbe",
+      "soldNote": "À 100 %, les échanges passent dans un pool sur PumpSwap. La courbe peut ne jamais y arriver, et la part baisse quand des personnes vendent.",
+      "completeTitle": "La courbe est entièrement vendue",
+      "completeNote": "Les échanges continuent dans le pool PumpSwap, affiché sous Liquidité dès que le fournisseur de données de marché le montre.",
+      "unread": "L’état de la courbe n’a pas pu être lu pour le moment.",
+      "compare": "Avant d’acheter, comparez l’adresse complète sur pump.fun avec celle en haut de cette page.",
+      "noPool": "$OZRN s’échange encore sur la courbe de pump.fun. Un pool n’est créé que lorsque la courbe est entièrement vendue.",
+      "steps": {
+        "create": {
+          "h": "Le jeton est créé",
+          "body": "L’équipe crée $OZRN sur pump.fun : 1 000 000 000 de jetons. Personne ne peut en créer davantage ni geler les vôtres."
+        },
+        "address": {
+          "h": "L’adresse est publiée",
+          "body": "L’adresse officielle apparaît sur cette page, sur X et sur Telegram. D’ici là, tout $OZRN est un faux."
+        },
+        "curve": {
+          "h": "Échanges sur une courbe publique",
+          "body": "Tout le monde achète et vend sur la même courbe : chaque achat fait monter le prix, chaque vente le fait baisser. Ni prévente, ni tour privé, ni liste blanche."
+        },
+        "pool": {
+          "h": "Un pool, si la courbe est vendue",
+          "body": "Les échanges passent alors dans un pool sur PumpSwap. Beaucoup de jetons n’y arrivent jamais."
+        }
+      },
+      "facts": {
+        "reserve": "pump.fun ne réserve aucun jeton au créateur. L’équipe aussi n’obtient des jetons qu’en les achetant sur la courbe.",
+        "fees": "pump.fun prélève ses propres frais sur chaque échange, et une partie peut revenir au créateur du jeton. Vérifiez le montant là-bas avant de confirmer.",
+        "service": "pump.fun est un service distinct, avec ses propres conditions, et n’est pas ouvert à tous les pays. OZRAN ne le gère pas et ne peut pas rembourser un achat fait là-bas."
+      }
+    }
   },
   "receipts": {
     "title": "Reçus",

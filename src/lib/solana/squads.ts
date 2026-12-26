@@ -39,6 +39,14 @@ export function buildCreateMultisig(p: { creator: PublicKey; createKey: PublicKe
   return { instructions: [ix], multisigPda, vaultPda: pdas(multisigPda).vault };
 }
 
+/**
+ * Why an existing account cannot be the recipient of a transfer. Funds sent to a program, a token's mint, a token account
+ * or a multisig account (instead of its vault) cannot be moved again (BUG-058). An address without an account is a new wallet.
+ */
+export function badRecipient(acc: { owner: string; executable: boolean } | null): boolean {
+  return !!acc && (acc.executable || [TOKEN_PROGRAM_ID.toBase58(), TOKEN_2022_PROGRAM_ID.toBase58(), SQUADS_PROGRAM_ID.toBase58()].includes(acc.owner));
+}
+
 export type TransferSpec = { recipient: PublicKey; amount: bigint } & ({ kind: "sol" } | { kind: "spl"; mint: PublicKey; decimals: number; tokenProgram: "SPL_TOKEN" | "TOKEN_2022" });
 
 export function transferInstructions(vault: PublicKey, t: TransferSpec): TransactionInstruction[] {

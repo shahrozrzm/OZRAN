@@ -5,6 +5,7 @@ import { ProviderError } from "@/lib/market/http";
 import { jupQuote } from "@/lib/trade/jupiter";
 import { NATIVE_MINT } from "@/lib/solana/constants";
 import { readMint } from "./mint-facts";
+import { readPumpCurve } from "./pump";
 import { OZRN_MINT, OZRN_SYMBOL, PRE_LAUNCH_CHECKS, tradingOpen, type OzrnChecks, type OzrnOnChain, type OzrnState } from "@/lib/ozrn";
 
 /** The checks from what was read; `undefined` = that read failed. Pure, exported for tests. */
@@ -47,7 +48,7 @@ export async function ozrnState(mint: string | null = OZRN_MINT): Promise<OzrnSt
     const checks = evaluateOzrn({ ...config, onChain: null, poolLiquidityUsd: null, route: false });
     return { mint: null, checks, tradingOpen: tradingOpen(checks), onChain: null, checkedAt };
   }
-  const [onChain, pairs, route] = await Promise.all([orUndefined(readMint(mint)), orUndefined(getPairs(mint)), orUndefined(hasRoute(mint))]);
+  const [onChain, pairs, route, pump] = await Promise.all([orUndefined(readMint(mint)), orUndefined(getPairs(mint)), orUndefined(hasRoute(mint)), orUndefined(readPumpCurve(mint))]);
   const checks = evaluateOzrn({ ...config, onChain, poolLiquidityUsd: pairs ? Math.max(0, ...pairs.pairs.map((x) => x.liquidityUsd ?? 0)) : undefined, route });
-  return { mint, checks, tradingOpen: tradingOpen(checks), onChain: onChain ?? null, checkedAt };
+  return { mint, pump, checks, tradingOpen: tradingOpen(checks), onChain: onChain ?? null, checkedAt };
 }

@@ -93,6 +93,62 @@ test("a vault marks the member that belongs to the account, and voting still nee
   await expect(page.locator('main [data-testid="connect-wallet"]')).toHaveCount(1);
 });
 
+test("a vault transfer refuses addresses that are not a wallet, and says so (BUG-058)", async ({ page, context, request, baseURL }) => {
+  await signIn(request, context, baseURL!);
+  const { address: here } = await installFakePhantom(context);
+  await balances(page);
+  const [vault, multisig, mint, elsewhere] = ["8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR", "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8", "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU", "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq"];
+  await page.route("**/api/vaults/test-vault", (r) => r.fulfill({ json: { ok: true, data: {
+    vault: { id: "test-vault", name: "Test vault", kind: "PERSONAL", custody: "SQUADS_V4", network: "devnet", address: vault, multisig, verifiedAt: null },
+    myWallets: [here],
+    onchain: { threshold: 1, timeLock: 0, transactionIndex: "0", members: [{ key: here, mask: 7 }] },
+    holdings: { sol: 2, solValueUsd: null, totalValueUsd: null, holdings: [{ mint, symbol: "TEST", name: "Test", amount: "5000000", decimals: 6, uiAmount: 5, valueUsd: null, icon: null }], pricing: "none" },
+    proposals: [], readAt: new Date().toISOString(),
+  } } }));
+  let built = 0;
+  await page.route("**/api/vaults/build", (r) => { built++; return r.fulfill({ status: 400, json: { ok: false, error: { code: "BAD_REQUEST", message: "The recipient is not a wallet", details: { reason: "recipient" } } } }); });
+  await page.goto("/app/vaults/test-vault");
+  await page.locator('main [data-testid="connect-wallet"]').first().click();
+  await page.getByTestId("wallet-picker").getByRole("button", { name: /phantom/i }).click();
+  await page.getByRole("button", { name: "New transfer" }).click();
+  const form = page.getByRole("dialog"), send = form.getByRole("button", { name: "Create proposal" });
+  await form.locator("#p-amt").fill("0.5");
+  for (const wrong of [vault, multisig, mint]) {
+    await form.locator("#p-to").fill(wrong);
+    await expect(form, wrong).toContainText("This is not a wallet address");
+    await expect(send, wrong).toBeDisabled();
+  }
+  // Only the network knows this one: the server's refusal is shown in the visitor's language.
+  await form.locator("#p-to").fill(elsewhere);
+  await expect(form).not.toContainText("This is not a wallet address");
+  await send.click();
+  await expect(page.getByText("This is not a wallet address").first()).toBeVisible();
+  expect(built).toBe(1);
+});
+
+test("copying the wallet address says what happened (BUG-059)", async ({ page, context, request, baseURL }) => {
+  const { address } = await signIn(request, context, baseURL!);
+  await balances(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { copied: string[]; refuse: boolean };
+    w.copied = [];
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t: string) => { if (w.refuse) throw new Error("denied"); w.copied.push(t); } } });
+  });
+  await page.goto("/app");
+  if (await page.getByTestId("mobile-menu").isVisible()) await page.getByTestId("mobile-menu").click();
+  const menu = page.getByTestId("wallet-menu").filter({ visible: true }).first();
+  await menu.click();
+  await expect(page.getByTestId("wallet-address")).toHaveText(address);
+  await page.getByRole("menuitem", { name: "Copy address" }).click();
+  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([address]);
+  await page.evaluate(() => { (window as unknown as { refuse: boolean }).refuse = true; });
+  if (!(await menu.isVisible())) await page.getByTestId("mobile-menu").click();
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Copy address" }).click();
+  await expect(page.getByText("Could not copy.", { exact: false })).toBeVisible();
+});
+
 test("a wallet connected in the browser comes first, and signing buttons still ask for one", async ({ page, context, request, baseURL }) => {
   const { address: account } = await signIn(request, context, baseURL!);
   const { address: here } = await installFakePhantom(context);

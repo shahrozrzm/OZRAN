@@ -14,6 +14,9 @@ test.describe("OZRAN Token Hub before launch", () => {
     await expect(page.getByTestId("hub-stats")).not.toContainText(/[$€]\s?\d/);
     await expect(page.getByTestId("hub-chart-pre")).toBeVisible();
     await expect(page.getByTestId("hub-tokenomics-pre")).toContainText("Tokenomics under development");
+    // The plan for pump.fun, without a link to a token there: any such link would be to a fake.
+    await expect(page.getByTestId("hub-pump").locator("ol > li")).toHaveCount(4);
+    await expect(page.locator('a[href*="pump.fun"]')).toHaveCount(0);
     await expect(page.getByTestId("hub-trade-button")).toBeDisabled();
     await expect(page.getByTestId("hub-trade-button")).toHaveText("Buying is not open");
     await page.getByTestId("hub-trade-locked").getByRole("button", { name: "Sell", exact: true }).click();

@@ -47,6 +47,8 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-054 | P3 | Trade orders, all languages | Limit and DCA orders gave no way to cancel when no wallet was connected in the browser; order states, some labels and digits stayed English | Corrected, live since 2026-12-26 (`3a5a012`) |
 | BUG-055 | P2 | Launchpad sale (Devnet) | When the contribution could not be read, the page looked as if the visitor had not taken part, without claim or refund | Corrected, live since 2026-12-26 (`3a5a012`) |
 | BUG-056 | P3 | Launchpad, list of sales (Devnet) | The list of sales made one network call plus six per sale. With nine sales that is 55, above the 50 calls a Worker on the Free plan may make in one request: the last two sales had no grade, and an unreadable vault counted as an empty one | Corrected on `claude/sales-list-fix`, not deployed |
+| BUG-058 | P1 | Vaults (Devnet; the same code would serve Mainnet) | A transfer accepted a recipient that is not a wallet: the token's own address, a program, a token account, the multisig account. What is sent there cannot be moved again | Corrected on `claude/pump-launch`, not deployed |
+| BUG-059 | P3 | Wallet menu, copy buttons | "Copy address" reported success even when the browser refused, and then showed the button's own text instead of "Copied" | Corrected on `claude/pump-launch`, not deployed |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
@@ -301,3 +303,15 @@ things; simultaneous requests. No page of the live site failed, and no access to
   build: all nine sales graded, the seven that had a grade kept it.
 - **Same limit, not yet measured:** portfolio risk (up to 12 tokens) and copy signals (up to 10 wallets) may need more than 50
   calls for one request on Mainnet. Both catch the failure and show less, without saying so.
+
+## BUG-058 and BUG-059 — sending to a wrong address
+- **Found:** 2026-12-26, walking through deposit and withdrawal on a phone screen. No case with a user is known; vaults are open on
+  Devnet only. BUG-057 is on `claude/city-home`.
+- **BUG-058, cause:** only the form of the address was checked, in the browser and on the server. The program accepts any address.
+- **Fix:** the server looks the recipient up and refuses programs, accounts of the two token programs and Squads multisig
+  accounts (`badRecipient` in `src/lib/solana/squads.ts`); if the lookup fails, no transaction is built. The form refuses the
+  vault itself, its multisig and the vault's tokens at once. One text in 7 languages.
+- **Not covered:** an account of any other program is accepted, because program-owned wallets (other vaults) are valid
+  recipients. A new, wrongly typed wallet address cannot be recognised.
+- **BUG-059, fix:** one copy function that reports failure; the wallet menu shows the whole address, so it can be copied by hand.
+- **Tests:** `tests/unit/vault-recipient.test.ts`, two in `tests/e2e/account-wallet.spec.ts`.

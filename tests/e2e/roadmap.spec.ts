@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Roadmap", () => {
-  test("shows 26 items with status, work done and left, dependencies, verification and docs", async ({ page }) => {
+  test("shows 27 items with status, work done and left, dependencies, verification and docs", async ({ page }) => {
     await page.goto("/roadmap");
     await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
     await expect(page.getByTestId("roadmap-honesty")).toContainText("No external security audit has taken place yet");
     const items = page.getByTestId("roadmap-item");
-    await expect(items).toHaveCount(26);
+    await expect(items).toHaveCount(27);
     const mainnet = page.locator('[data-key="mainnet"]');
     await expect(mainnet).toContainText("Awaiting owner approval");
     await expect(mainnet).toContainText("Independent security audit"); // dependency, by name
@@ -42,7 +42,7 @@ test.describe("Roadmap", () => {
     await expect(page.getByText("No items with this status.")).toBeVisible();
     await expect(page.locator('button[data-status="blocked"]')).toContainText("0");
     await page.goto("/roadmap?status=<script>");
-    await expect(items).toHaveCount(26);
+    await expect(items).toHaveCount(27);
   });
 
   test("filters by area, and lists releases and status changes with dates", async ({ page }) => {

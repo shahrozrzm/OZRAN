@@ -93,7 +93,8 @@
     },
     "other": "其他",
     "shareChart": "各部分占比",
-    "barChart": "柱状图"
+    "barChart": "柱状图",
+    "copyFailed": "无法复制。请选中地址并手动复制。"
   },
   "nav": {
     "overview": "概览",
@@ -861,10 +862,10 @@
         "remaining": "出于成本考虑，不使用付费日志或追踪服务。GitHub 运行定时可用性检查的频率远低于设定；是否使用外部监控由所有者决定。"
       },
       "mainnet": {
-        "title": "Mainnet 上线与 $OZRN",
-        "description": "将程序部署到 Mainnet 并创建官方 $OZRN 代币。",
+        "title": "平台上线 Mainnet",
+        "description": "将 OZRAN 的程序部署到 Mainnet 并在那里开放服务。",
         "done": "Mainnet 默认关闭；就绪报告以及 Devnet 上的 Squads 2/3 演练。",
-        "remaining": "需要外部审计、已证明能按计划运行的夜间备份，以及所有者的明确批准，包括最终代币分配。"
+        "remaining": "需要外部审计、已证明能按计划运行的夜间备份，以及所有者的明确批准。"
       },
       "tokenHub": {
         "title": "OZRAN 代币中心与社区",
@@ -877,6 +878,12 @@
         "description": "手机上的 OZRAN：可安装的网页应用、触控布局、离线页面与推送通知。",
         "done": "带离线页面的可安装应用；每种语言均在手机尺寸下检查布局；在三种浏览器引擎中进行自动化测试。",
         "remaining": "仍需在真实的 iPhone 和 Android 手机上用真实钱包应用进行人工签名测试。没有应用商店版本。"
+      },
+      "tokenLaunch": {
+        "title": "在 pump.fun 发行 $OZRN",
+        "description": "在 pump.fun 创建官方 $OZRN 代币并公布其地址。",
+        "done": "代币页面已为两种情况准备好：发行前显示计划，发行后显示地址、曲线和市场。",
+        "remaining": "所有者用自己的钱包创建代币。随后在本页、X 和 Telegram 公布地址。"
       }
     },
     "filterArea": "按领域筛选",
@@ -2231,7 +2238,8 @@
     "linkNote": "此钱包尚未关联到你的账户。继续后，钱包会先请你签署一条简短的关联消息（不是交易）。",
     "stillConfirming": "网络较慢，仍在等待确认…",
     "registerLater": "金库已在链上创建，地址为 {address}，但保存到列表失败。稍后可通过“导入”使用此地址添加。",
-    "txRejected": "OZRAN 在签名前拦截了此金库交易，因为它与您输入的内容不符：{reason}。未签署任何内容。"
+    "txRejected": "OZRAN 在签名前拦截了此金库交易，因为它与您输入的内容不符：{reason}。未签署任何内容。",
+    "recipientNotWallet": "这不是钱包地址（而是代币、程序或金库本身）。发送到那里的资产会丢失。请粘贴收款方的钱包地址。"
   },
   "launchpad": {
     "pages": {
@@ -4445,7 +4453,7 @@
     "statusLive": "已上线",
     "onPump": "将在 pump.fun 发行",
     "tagline": "不止是代币",
-    "intro": "$OZRN 是 OZRAN 生态中正在开发的数字资产，旨在连接平台、社区与未来用途。它目前尚未存在于主网。公告、验证以及发行后的交易都会在这里进行。",
+    "intro": "$OZRN 是 OZRAN 生态中正在开发的数字资产，旨在连接平台、社区与未来用途。它目前尚未存在于主网。公告、官方地址以及发行后的实时市场数据都会在这里显示。",
     "followX": "关注 X",
     "joinTelegram": "加入 Telegram",
     "mintTitle": "官方 mint 地址",
@@ -4493,7 +4501,7 @@
     "tradeTitle": "买卖 $OZRN",
     "tradeLocked": "已锁定",
     "tradeLockedWhy": "在下方所有发行检查通过之前，交易保持关闭。",
-    "tradePre": "$OZRN 尚未发行，因此在任何地方都无法买卖。官方发行后此面板才会开放。",
+    "tradePre": "$OZRN 尚未发行，因此在任何地方都无法买卖。官方发行后，此面板会显示在哪里交易。",
     "buyDisabled": "买入未开放",
     "sellDisabled": "卖出未开放",
     "checks": {
@@ -4513,7 +4521,6 @@
     "checksTitle": "开放交易前必须满足的条件",
     "checksIntro": "只有服务器确认全部九项后，买卖才会开放。任何一项失败或无法读取，交易都保持关闭。",
     "seeRoadmap": "查看路线图",
-    "venuePlan": "计划在 pump.fun 发行：公开曲线，没有预售、私募或白名单。在那里创建的代币供应量固定，且没有增发或冻结权限。在代币存在之前，这只是计划，而非事实。",
     "revoked": "无（已撤销）",
     "info": {
       "name": "名称",
@@ -4602,12 +4609,49 @@
       "activity": "活动",
       "utility": "用途",
       "updates": "动态",
-      "links": "链接"
+      "links": "链接",
+      "pump": "pump.fun"
     },
     "statusPublished": "地址已公布，检查进行中",
     "introLive": "$OZRN 是 OZRAN 生态的代币，旨在连接平台、社区与未来用途。本页显示其官方地址、已验证的链上数据与实时行情。交易前请务必核对地址。",
     "metaDescriptionLive": "$OZRN 官方页面：官方铸币地址、已验证的链上信息、实时行情、公告与官方链接。",
-    "progressTitle": "开发状态"
+    "progressTitle": "开发状态",
+    "pump": {
+      "titleLive": "pump.fun 上的 $OZRN",
+      "introPre": "计划在 pump.fun 发行 $OZRN。pump.fun 是 Solana 上的公开发行网站，不属于 OZRAN。在代币存在之前，这只是计划；发行日期将在本页、X 和 Telegram 公布。",
+      "introLive": "$OZRN 已在 pump.fun 发行。pump.fun 是 Solana 上的公开发行网站，不属于 OZRAN。",
+      "open": "在 pump.fun 打开",
+      "sold": "曲线已售出",
+      "soldNote": "达到 100% 后，交易会转到 PumpSwap 上的资金池。曲线可能永远达不到，有人卖出时比例也会下降。",
+      "completeTitle": "曲线已售罄",
+      "completeNote": "交易在 PumpSwap 资金池中继续；市场数据提供方显示后，会出现在“流动性”部分。",
+      "unread": "目前无法读取曲线状态。",
+      "compare": "购买前，请将 pump.fun 上的完整地址与本页顶部的地址进行比对。",
+      "noPool": "$OZRN 仍在 pump.fun 曲线上交易。只有曲线售罄后才会创建资金池。",
+      "steps": {
+        "create": {
+          "h": "创建代币",
+          "body": "团队在 pump.fun 创建 $OZRN：共 1,000,000,000 枚。任何人都不能增发，也不能冻结您的代币。"
+        },
+        "address": {
+          "h": "公布地址",
+          "body": "官方地址会出现在本页、X 和 Telegram。在此之前，任何 $OZRN 都是假的。"
+        },
+        "curve": {
+          "h": "在公开曲线上交易",
+          "body": "所有人在同一条曲线上买卖：每次买入推高价格，每次卖出压低价格。没有预售、私募或白名单。"
+        },
+        "pool": {
+          "h": "曲线售罄后才有资金池",
+          "body": "届时交易转到 PumpSwap 上的资金池。许多代币永远走不到这一步。"
+        }
+      },
+      "facts": {
+        "reserve": "pump.fun 不会为创建者预留代币。团队也只能在曲线上购买才能获得代币。",
+        "fees": "pump.fun 对每笔交易收取自己的费用，其中一部分可能归代币创建者。确认前请在那里查看金额。",
+        "service": "pump.fun 是一项独立服务，有自己的条款，并非对所有国家开放。OZRAN 不运营它，也无法为在那里的购买退款。"
+      }
+    }
   },
   "receipts": {
     "title": "收据",

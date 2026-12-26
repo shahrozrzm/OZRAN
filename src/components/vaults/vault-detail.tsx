@@ -17,7 +17,7 @@ import { TokenIcon } from "@/components/market/token-icon";
 import { WalletButton } from "@/components/shell/wallet-button";
 import { useNetwork } from "@/components/providers/network-provider";
 import { useApi } from "@/lib/client/use-fetch";
-import { api } from "@/lib/client/api";
+import { api, ClientApiError } from "@/lib/client/api";
 import { PublicKey } from "@solana/web3.js";
 import { sendSerializedWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { verifyVaultExecute, verifyVaultProposal, verifyVaultVote } from "@/lib/client/verify-vault-tx";
@@ -186,7 +186,10 @@ function ProposeDialog({ vault, holdings, onClose, onDone }: { vault: Res["vault
   const decimals = asset === NATIVE_MINT ? 9 : tok?.decimals ?? 0;
   const base = parseAmount(amount || "0", decimals);
   const available = asset === NATIVE_MINT ? holdings?.sol ?? 0 : tok?.uiAmount ?? 0;
-  const valid = isValidSolanaAddress(recipient.trim()) && !!base && base > 0n && Number(amount) <= available;
+  const to = recipient.trim();
+  // Known without asking the network; the server checks every other address (BUG-058).
+  const notWallet = to === asset || to === vault.address || to === vault.multisig || !!holdings?.holdings.some((h) => h.mint === to);
+  const valid = isValidSolanaAddress(to) && !notWallet && !!base && base > 0n && Number(amount) <= available;
 
   async function submit() {
     const me = wallet.publicKey?.toBase58();
@@ -203,7 +206,11 @@ function ProposeDialog({ vault, holdings, onClose, onDone }: { vault: Res["vault
       await api(`/api/vaults/${vault.id}/proposals`, { method: "POST", json: { signature: sig, transactionIndex: r.transactionIndex, recipient: recipient.trim(), mint, amount: base.toString(), category: category || undefined, memo: memo || undefined } }).catch(() => {});
       toast.success(t("proposalCreated"));
       onDone();
-    } catch (e) { const m = (e as Error).message; toast.error(m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : txText(m)); } finally { setBusy(false); }
+    } catch (e) {
+      const m = (e as Error).message;
+      const wrongTo = e instanceof ClientApiError && (e.details as { reason?: string } | undefined)?.reason === "recipient";
+      toast.error(wrongTo ? t("recipientNotWallet") : m.startsWith("TX_REJECTED: ") ? t("txRejected", { reason: m.slice(13) }) : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : txText(m));
+    } finally { setBusy(false); }
   }
 
   return (
@@ -216,7 +223,7 @@ function ProposeDialog({ vault, holdings, onClose, onDone }: { vault: Res["vault
               {holdings?.holdings.filter((h) => !h.likelyNft).map((h) => <option key={h.mint} value={h.mint}>{h.symbol ?? shortAddress(h.mint, 4, 4)} ({formatNumber(h.uiAmount, "en", { maxFrac: 6 })})</option>)}
             </Select>
           </Field>
-          <Field label={t("recipient")} htmlFor="p-to" error={recipient && !isValidSolanaAddress(recipient.trim()) ? tc("invalidAddress") : undefined}><Input id="p-to" value={recipient} onChange={(e) => setRecipient(e.target.value)} className="font-mono text-xs" /></Field>
+          <Field label={t("recipient")} htmlFor="p-to" error={recipient && !isValidSolanaAddress(recipient.trim()) ? tc("invalidAddress") : notWallet ? t("recipientNotWallet") : undefined}><Input id="p-to" value={recipient} onChange={(e) => setRecipient(e.target.value)} className="font-mono text-xs" /></Field>
           <Field label={tc("amount")} htmlFor="p-amt" error={Number(amount) > available ? t("exceeds") : undefined}><Input id="p-amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} className="tabular" /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={`${t("category")} (${tc("optional")})`} htmlFor="p-cat"><Input id="p-cat" value={category} maxLength={32} onChange={(e) => setCategory(e.target.value)} placeholder={t("categoryPh")} /></Field>

@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { OZRN_CHECKS, PRE_LAUNCH_CHECKS, TOKENOMICS, UTILITIES, tradingOpen, type OzrnOnChain } from "@/lib/ozrn";
+import { createElement } from "react";
+import { HubLiquidity } from "@/components/ozran/market";
+import { HubPump } from "@/components/ozran/pump";
+import { render } from "../stubs/render";
+import { OZRN_CHECKS, PRE_LAUNCH_CHECKS, TOKENOMICS, UTILITIES, tradingOpen, type OzrnOnChain, type OzrnState } from "@/lib/ozrn";
 import { evaluateOzrn, ozrnState } from "@/lib/server/ozrn";
+import { decodePumpCurve, readPumpCurve } from "@/lib/server/pump";
 import { parseTrades } from "@/lib/server/token-trades";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -46,6 +51,70 @@ describe("$OZRN launch checks", () => {
     const s = await ozrnState(MINT);
     expect(s.tradingOpen).toBe(false);
     expect(s.checks).toMatchObject({ mintSet: true, mintOnChain: null, route: null });
+  });
+});
+
+/** First 49 bytes of two real curve accounts, read from Mainnet on 2026-12-26: one still selling, one sold out. */
+const SELLING = "F7f4N2DYrGC9takvL28BAJ0JcpASAAAAvR2X451wAACdXU6UCwAAAACAxqR+jQMAAA==", SOLD_OUT = "F7f4N2DYrGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAxqR+jQMAAQ==";
+const PUMP = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+
+describe("$OZRN on pump.fun", () => {
+  it("reads the share sold and the end of the curve from real accounts", () => {
+    expect(decodePumpCurve(Buffer.from(SELLING, "base64"))).toEqual({ complete: false, soldPct: 84.3 });
+    expect(decodePumpCurve(Buffer.from(SOLD_OUT, "base64"))).toEqual({ complete: true, soldPct: 100 });
+  });
+
+  it("gives no share for another kind of curve and nothing for a short account", () => {
+    const odd = Buffer.from(SELLING, "base64");
+    odd.writeBigUInt64LE(900_000_000_000_000n, 24);
+    expect(decodePumpCurve(odd)).toEqual({ complete: false, soldPct: null });
+    expect(decodePumpCurve(odd.subarray(0, 48))).toBeNull();
+  });
+
+  it("asks for the curve address of the mint and accepts only an account of pump.fun", async () => {
+    const asked: string[] = [];
+    let value: unknown = { owner: PUMP, data: [SELLING, "base64"] };
+    vi.stubGlobal("fetch", vi.fn(async (_u: string, init: RequestInit) => { asked.push(JSON.parse(String(init.body)).params[0]); return Response.json({ jsonrpc: "2.0", id: 1, result: { value } }); }));
+    expect(await readPumpCurve("5H9oGHsMbsKN7SNUsYLCdBKYHzbAcN2VNd699SF9pump")).toMatchObject({ complete: false });
+    expect(asked).toEqual(["8tL2MX1f46r211p1bbNyz2BkhZcXdUtNohxZqieyC8VT"]);
+    value = { owner: "11111111111111111111111111111111", data: [SELLING, "base64"] };
+    expect(await readPumpCurve(MINT)).toBeNull();
+    value = null;
+    expect(await readPumpCurve(MINT)).toBeNull();
+  });
+
+  it("tells 'not on pump.fun' apart from 'could not be read'", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+    expect((await ozrnState(MINT)).pump).toBeUndefined();
+    expect((await ozrnState(null)).pump).toBeUndefined();
+  });
+
+  it("shows the plan before launch, and the link and the state after it", () => {
+    const show = (mint: string | null, pump: OzrnState["pump"], waiting = false) => render(createElement(HubPump, { mint, pump, waiting }));
+    const before = show(null, undefined);
+    expect(before.html).not.toContain("pump.fun/coin/");
+    expect(before.html.match(/<li class="card/g)).toHaveLength(4);
+    const selling = show(MINT, { complete: false, soldPct: 84.3 });
+    expect(selling.html).toContain(`href="https://pump.fun/coin/${MINT}"`);
+    expect(selling.cell("pump-sold")).toBe("84.3%");
+    expect(show(MINT, { complete: true, soldPct: 100 }).html).toContain("The curve is sold out");
+    const odd = show(MINT, { complete: false, soldPct: null });
+    expect(odd.cell("pump-sold")).toBeUndefined();
+    expect(odd.html).not.toContain("progressbar");
+    // Down or loading: never a made-up state; the way to the token stays when it is down.
+    const down = show(MINT, undefined);
+    expect(down.html).toContain("could not be read now");
+    expect(down.html).toContain("pump.fun/coin/");
+    expect(show(MINT, undefined, true).html).not.toContain("could not be read now");
+  });
+
+  it("does not call the curve a pool", () => {
+    const pair = { dex: "pumpfun", pairAddress: MINT, url: "https://dexscreener.com/solana/x", baseSymbol: "OZRN", quoteSymbol: "SOL", quoteAddress: MINT, priceUsd: 1, liquidityUsd: null, volume24h: 5, buys24h: 1, sells24h: 1, createdAt: null, labels: [] };
+    const feed = { data: { pairs: [pair, { ...pair, dex: "pumpswap", liquidityUsd: 5000 }], pairsAvailable: true }, error: null, refresh: () => {} } as unknown as Parameters<typeof HubLiquidity>[0]["feed"];
+    const after = render(createElement(HubLiquidity, { mint: MINT, feed, onCurve: false })).html;
+    expect(after).toContain("pumpswap");
+    expect(after).not.toContain(">pumpfun<");
+    expect(render(createElement(HubLiquidity, { mint: MINT, feed, onCurve: true })).html).toContain("only when the curve is sold out");
   });
 });
 

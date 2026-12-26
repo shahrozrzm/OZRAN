@@ -38,7 +38,7 @@ export type RoadmapItem = {
   docs: string[];
 };
 
-export const ROADMAP_REVIEWED = "2026-12-23";
+export const ROADMAP_REVIEWED = "2026-12-26";
 
 export const ROADMAP: RoadmapItem[] = [
   { key: "foundation", category: "foundation", since: "2026-12-18", status: "partial", deps: [], verify: ["integration", "e2e", "live"], docs: ["ARCHITECTURE.md", "SECURITY.md"] },
@@ -66,6 +66,7 @@ export const ROADMAP: RoadmapItem[] = [
   { key: "observability", category: "foundation", since: "2026-12-16", status: "partial", deps: [], verify: ["e2e", "ci", "live"], docs: ["OPERATIONS.md"] },
   { key: "tokenHub", category: "community", since: "2026-12-23", status: "partial", deps: ["mainnet"], verify: ["unit", "e2e"], docs: ["OZRAN_TOKEN_HUB.md"] },
   { key: "mobileApp", category: "mobile", since: "2026-12-23", status: "partial", deps: [], verify: ["e2e", "ci"], docs: ["ACCESSIBILITY.md", "PERFORMANCE_REPORT.md"] },
+  { key: "tokenLaunch", category: "community", since: "2026-12-26", status: "awaitingOwner", deps: ["tokenHub"], verify: ["owner", "live"], docs: ["OZRN_PUMPFUN_LAUNCH.md", "OZRAN_TOKEN_HUB.md"] },
   { key: "mainnet", category: "mainnet", since: "2026-12-16", status: "awaitingOwner", deps: ["externalAudit", "backups", "curveProgram", "tradingVault"], verify: ["audit", "owner"], docs: ["MAINNET_READINESS_REPORT.md", "OZRN_TOKENOMICS_SCENARIOS.md", "SQUADS_OWNER_REHEARSAL.md"] },
 ];
 
@@ -129,7 +130,7 @@ export const RELEASES: { date: string; commit: string; key: string }[] = [
 export const commitUrl = (sha: string) => `${OFFICIAL_LINKS.github}/commit/${sha}`;
 
 /** Shown on the home page: a cross-section of done, waiting and blocked work, never only the good news. */
-export const ROADMAP_HIGHLIGHTS = ["launchWizard", "securityCenter", "curveProgram", "backups", "mainnet"];
+export const ROADMAP_HIGHLIGHTS = ["tokenLaunch", "securityCenter", "curveProgram", "backups", "mainnet"];
 
 export const DOCS_BASE = "https://github.com/shahrozrzm/OZRAN/blob/HEAD/docs/";
 

@@ -109,7 +109,7 @@ Reviewed: `src/lib/solana/token-builder.ts`, `src/app/api/tokens/prepare`, the T
 5. ⚠ Revoke the mint authority, then the freeze authority, and make the metadata immutable. Verify each on the explorer.
 6. ⚠ Send each allocation to its vesting or lock contract, publish the addresses, and verify the schedules.
 7. ⚠ Create the Raydium CPMM pool. Burn or lock the LP and publish the transaction.
-8. Set the GitHub variable `NEXT_PUBLIC_OZRN_MINT` and redeploy. Check `/ozrn` and the Trust Score of the mint.
+8. Set the GitHub variable `OZRN_MINT` and redeploy. Check `/ozran` and the Trust Score of the mint.
 9. Announce only through official channels, together with the addresses above. Never say "listed on an exchange" before it is.
 
 Legal (not a conclusion): token sales and allocations may be regulated in the owner's and users' jurisdictions. Get

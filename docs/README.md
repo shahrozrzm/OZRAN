@@ -39,6 +39,7 @@ The reports in the last group describe the project on their date. Where they dif
 ## OZRN token
 
 - [OZRAN Token Hub](OZRAN_TOKEN_HUB.md)
+- [$OZRN on pump.fun: launch day](OZRN_PUMPFUN_LAUNCH.md)
 - [$OZRN: Token Creator review, tokenomics scenarios and mint checklist](OZRN_TOKENOMICS_SCENARIOS.md)
 - [$OZRN launch roadmap: liquidity, exchanges, Mainnet gates, legal issues, execution order](LAUNCH_ROADMAP.md)
 - [چک‌لیست انتشار رسمی OZRAN](LAUNCH.fa.md)
