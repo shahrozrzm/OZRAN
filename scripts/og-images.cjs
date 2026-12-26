@@ -19,7 +19,7 @@ const page = (title, sub, small) => `<!doctype html><style>*{margin:0;box-sizing
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
   for (const [name, ...c] of [
-    ["ozran", "Build. Launch.<br>Trade. Manage.", "Non-custodial tools for Solana.", "ozran.ir"],
+    ["ozran", "Build. Launch.<br>Trade. Manage.", "Non-custodial tools for Solana.", "ozran.nova-eb45ca.workers.dev"],
     ["ozran-token", "OZRAN Token", "The official hub of $OZRN: verified information, announcements and official links.", "Check the official address here first"],
   ]) {
     await p.setContent(page(...c));

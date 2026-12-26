@@ -17,7 +17,7 @@ export type PublicAnnouncement = {
  * Administrators can add further links, but only to these kinds and only on the listed hosts.
  */
 export const OFFICIAL_LINKS = {
-  website: "https://ozran.ir",
+  website: "https://ozran.nova-eb45ca.workers.dev",
   x: "https://x.com/THEOZRAN",
   telegram: "https://t.me/OZRANOfficial",
   github: "https://github.com/shahrozrzm/OZRAN",
