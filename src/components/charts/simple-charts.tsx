@@ -19,6 +19,7 @@ export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; forma
   const total = data.reduce((s, d) => s + d.value, 0);
   const big = total >= 1e6;
   const fmt = (v: number) => (format === "usd" ? formatUsd(v, locale, { compact: big }) : format === "pct" ? `${formatNumber(v, locale, { maxFrac: 2 })}%` : formatNumber(v, locale));
+  const share = (v: number) => `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format((v / total) * 100)}%`;
   const R = 70, r = 48, C = 90;
   const ends = data.map((_, i) => data.slice(0, i + 1).reduce((sum, x) => sum + x.value, 0));
   const arcs = data.map((d, i) => {
@@ -35,14 +36,14 @@ export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; forma
   const active = hover != null ? data[hover] : null;
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row">
-      <svg viewBox="0 0 180 180" className="size-44 shrink-0" role="img" aria-label="Allocation">
+      <svg viewBox="0 0 180 180" className="size-44 shrink-0" role="img" aria-label={tc("shareChart")}>
         {arcs.map((a, i) => (
           <motion.path key={a.label} d={a.d} fill={a.color} initial={{ opacity: 0 }} animate={{ opacity: hover == null || hover === i ? 1 : 0.35 }} transition={{ duration: 0.3, delay: hover == null ? i * 0.05 : 0 }}
             onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0} className="outline-none">
-            <title>{`${a.label}: ${fmt(a.value)} (${((a.value / total) * 100).toFixed(1)}%)`}</title>
+            <title>{`${a.label}: ${fmt(a.value)} (${share(a.value)})`}</title>
           </motion.path>
         ))}
-        <text x={C} y={C - 4} textAnchor="middle" className="fill-[var(--fg)] font-display text-[13px] font-semibold">{active ? `${((active.value / total) * 100).toFixed(1)}%` : fmt(total)}</text>
+        <text x={C} y={C - 4} textAnchor="middle" className="fill-[var(--fg)] font-display text-[13px] font-semibold">{active ? share(active.value) : fmt(total)}</text>
         <text x={C} y={C + 13} textAnchor="middle" className="fill-[var(--fg-muted)] text-[9px]">{active ? active.label : tc("total")}</text>
       </svg>
       <ul className="w-full space-y-1.5 text-sm">
@@ -51,7 +52,7 @@ export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; forma
             <span className="size-2.5 shrink-0 rounded-sm" style={{ background: a.color }} />
             <span className="min-w-0 flex-1 truncate text-fg">{a.label}</span>
             <span className="tabular text-fg-muted" dir="ltr">{fmt(a.value)}</span>
-            {format !== "pct" && <span className="w-14 text-end tabular text-fg-subtle">{((a.value / total) * 100).toFixed(1)}%</span>}
+            {format !== "pct" && <span className="w-14 text-end tabular text-fg-subtle">{share(a.value)}</span>}
           </li>
         ))}
       </ul>
@@ -63,13 +64,14 @@ export function AllocationDonut({ data, format = "usd" }: { data: Slice[]; forma
 /** Single-series magnitude bars with hover tooltip. Bars anchored to the baseline, 2px gaps. */
 export function BarSeries({ data, height = 160, format }: { data: { label: string; value: number }[]; height?: number; format?: (v: number) => string }) {
   const locale = useLocale();
+  const tc = useTranslations("common");
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(...data.map((d) => d.value), 1);
   const fmt = format ?? ((v: number) => formatNumber(v, locale));
   const w = 100 / data.length;
   return (
     <div className="relative">
-      <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="w-full" style={{ height }} role="img" aria-label="Bar chart">
+      <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="w-full" style={{ height }} role="img" aria-label={tc("barChart")}>
         <line x1="0" x2="100" y1={height - 0.5} y2={height - 0.5} stroke="var(--border-strong)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         {data.map((d, i) => {
           const h = (d.value / max) * (height - 8);

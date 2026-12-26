@@ -6,6 +6,7 @@ import { PublicKey } from "@solana/web3.js";
 import { toast } from "sonner";
 import { ExternalLink, KeyRound, Layers, Lock, Plus, ScanSearch, ShieldCheck, Snowflake, FileLock2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ type Action = "revoke_mint" | "revoke_freeze" | "make_immutable";
 export function TokenManager({ id }: { id: string }) {
   const t = useTranslations("tokens");
   const tc = useTranslations("common");
+  const txText = useTxText();
   const locale = useLocale();
   const { network, setNetwork } = useNetwork();
   const { connection } = useConnection();
@@ -70,7 +72,7 @@ export function TokenManager({ id }: { id: string }) {
       void refresh();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(m === "TX_FAILED" ? tc("txFailed") : m === "TX_EXPIRED" ? tc("txExpired") : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m);
+      toast.error(m === "INSUFFICIENT_FUNDS" ? t("insufficient") : txText(m));
     } finally {
       setBusy(false);
     }
@@ -194,6 +196,7 @@ export function TokenManager({ id }: { id: string }) {
 function MintMore({ token, supply, onDone }: { token: TokenRes["token"]; supply: bigint; onDone: () => void }) {
   const t = useTranslations("tokens");
   const tc = useTranslations("common");
+  const txText = useTxText();
   const locale = useLocale();
   const { connection } = useConnection();
   const wallet = useWallet();
@@ -216,7 +219,7 @@ function MintMore({ token, supply, onDone }: { token: TokenRes["token"]; supply:
       setOpen(false); setAmount(""); onDone();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(m === "TX_FAILED" ? tc("txFailed") : m === "TX_EXPIRED" ? tc("txExpired") : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m);
+      toast.error(m === "INSUFFICIENT_FUNDS" ? t("insufficient") : txText(m));
     } finally { setBusy(false); }
   }
 

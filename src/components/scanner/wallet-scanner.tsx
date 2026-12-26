@@ -130,8 +130,8 @@ export function WalletScanner() {
     const rows = [{ label: "SOL", value: data.solValueUsd ?? 0 }, ...data.holdings.filter((h) => h.valueUsd).map((h) => ({ label: h.symbol ?? shortAddress(h.mint), value: h.valueUsd! }))].filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
     const top = rows.slice(0, 6);
     const rest = rows.slice(6).reduce((s, r) => s + r.value, 0);
-    return rest > 0 ? [...top, { label: "Other", value: rest }] : top;
-  }, [data]);
+    return rest > 0 ? [...top, { label: tc("other"), value: rest }] : top;
+  }, [data, tc]);
 
   const perDay = useMemo(() => {
     const times = data?.activity?.recentTimes ?? [];
@@ -160,8 +160,8 @@ export function WalletScanner() {
             <div className="grid grid-cols-2 gap-5 border-t border-border p-5 sm:grid-cols-4">
               <Stat label={t("totalValue")} value={<span dir="ltr">{data.totalValueUsd != null ? usd(data.totalValueUsd) : "—"}</span>} />
               <Stat label={t("solBalance")} value={<span dir="ltr">{formatNumber(data.sol, locale, { maxFrac: 4 })}</span>} sub={data.solValueUsd != null ? <span className="text-fg-muted" dir="ltr">{usd(data.solValueUsd)}</span> : null} />
-              <Stat label={t("tokens")} value={data.holdings.filter((h) => !h.likelyNft).length} />
-              <Stat label={t("nfts")} value={data.nftCount} />
+              <Stat label={t("tokens")} value={formatNumber(data.holdings.filter((h) => !h.likelyNft).length, locale)} />
+              <Stat label={t("nfts")} value={formatNumber(data.nftCount, locale)} />
             </div>
           </Card>
 

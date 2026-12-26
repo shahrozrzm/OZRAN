@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Plus, Rocket, Search, TrendingUp } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { EmptyState, ErrorState, Notice, Skeleton } from "@/components/ui/misc";
+import { formatNumber } from "@/lib/utils";
 import { useApi } from "@/lib/client/use-fetch";
 import { ProjectCard } from "./project-card";
 import { LaunchpadHero } from "./launchpad-hero";
@@ -14,6 +15,7 @@ import type { ProjectView } from "./types";
 
 export function ProjectList() {
   const t = useTranslations("launchpad");
+  const locale = useLocale();
   const n = useTranslations("nav");
   const [q, setQ] = useState("");
   const [network, setNetwork] = useState("");
@@ -48,7 +50,7 @@ export function ProjectList() {
           {pages > 1 && (
             <div className="flex items-center justify-center gap-3 text-sm">
               <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("prev")}</Button>
-              <span className="tabular text-fg-muted">{page} / {pages}</span>
+              <span className="tabular text-fg-muted">{formatNumber(page, locale)} / {formatNumber(pages, locale)}</span>
               <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>{t("next")}</Button>
             </div>
           )}

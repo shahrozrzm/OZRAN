@@ -1,11 +1,13 @@
 "use client";
 import { Dialog as D } from "radix-ui";
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Dialog = D.Root;
 
 export function DialogContent({ className, children, title, description, hideClose, ...p }: React.ComponentProps<typeof D.Content> & { title: React.ReactNode; description?: React.ReactNode; hideClose?: boolean }) {
+  const tc = useTranslations("ui");
   return (
     <D.Portal>
       <D.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-[fadeIn_.2s_ease] data-[state=closed]:animate-[fadeOut_.15s_ease_forwards]" />
@@ -22,7 +24,7 @@ export function DialogContent({ className, children, title, description, hideClo
         </div>
         {children}
         {!hideClose && (
-          <D.Close className="absolute end-4 top-4 rounded-lg p-1.5 text-fg-muted hover:bg-surface-2 hover:text-fg" aria-label="Close">
+          <D.Close className="absolute end-4 top-4 rounded-lg p-1.5 text-fg-muted hover:bg-surface-2 hover:text-fg" aria-label={tc("close")}>
             <X className="size-4" />
           </D.Close>
         )}

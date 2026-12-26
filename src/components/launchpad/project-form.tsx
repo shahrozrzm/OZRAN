@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ImagePlus, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Notice } from "@/components/ui/misc";
+import { formatNumber } from "@/lib/utils";
 import { api, ClientApiError } from "@/lib/client/api";
 import { useApi } from "@/lib/client/use-fetch";
 import type { ProjectView } from "./types";
@@ -31,6 +32,7 @@ type MyToken = { id: string; mint: string; network: "devnet" | "mainnet"; name: 
 
 export function ProjectForm({ project }: { project?: ProjectView }) {
   const t = useTranslations("launchpad");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const router = useRouter();
   const [f, setF] = useState<Form>(() => fromProject(project));
@@ -97,7 +99,7 @@ export function ProjectForm({ project }: { project?: ProjectView }) {
               )}
             </div>
           </Field>
-          <Field label={t("fields.description")} htmlFor="pf-description" error={errors.description} hint={`${f.description.length}/5000`} className="md:col-span-2">
+          <Field label={t("fields.description")} htmlFor="pf-description" error={errors.description} hint={`${formatNumber(f.description.length, locale)} / ${formatNumber(5000, locale)}`} className="md:col-span-2">
             <Textarea id="pf-description" rows={6} value={f.description} onChange={(e) => set("description", e.target.value)} />
           </Field>
         </CardContent>

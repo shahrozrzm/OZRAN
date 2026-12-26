@@ -19,6 +19,7 @@ import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
+import { notRateLimited, readWithRetry } from "@/lib/client/read-retry";
 import { fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import { LOCK_CATEGORIES, MAX_TRANCHES, buildClaimLock, buildCreateLock, validateLockArgs, vestedAt, type CreateLockArgs, type LockCategory } from "@/lib/launchpad/curve";
 import { txErrorKey, useNowSec, type LockView } from "./shared";
@@ -30,10 +31,12 @@ function useMintMeta(mint: string | null) {
   useEffect(() => {
     if (!mint || !isValidSolanaAddress(mint)) return;
     let live = true;
-    connection.getParsedAccountInfo(new PublicKey(mint)).then((r) => {
+    void readWithRetry(() => connection.getParsedAccountInfo(new PublicKey(mint)), { stopped: () => !live, retryable: notRateLimited }).then((x) => {
+      if (!x.ok) return;
+      const r = x.value;
       const dec = (r.value?.data as { parsed?: { info?: { decimals?: number } } } | undefined)?.parsed?.info?.decimals;
       if (live && r.value && dec != null) setM({ decimals: dec, program: r.value.owner });
-    }).catch(() => {});
+    });
     return () => { live = false; };
   }, [connection, mint]);
   return mint && isValidSolanaAddress(mint) ? m : null;

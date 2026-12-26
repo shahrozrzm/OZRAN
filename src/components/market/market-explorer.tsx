@@ -17,7 +17,7 @@ import { useApi } from "@/lib/client/use-fetch";
 import { useFavorites } from "@/lib/client/use-favorites";
 import { useAuth } from "@/components/providers/auth-provider";
 import { api } from "@/lib/client/api";
-import { cn } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import type { MarketToken } from "@/lib/market/types";
 
 const CATEGORIES = ["top", "trending", "majors", "new", "verified", "organic", "boosted", "favorites"] as const;
@@ -209,6 +209,7 @@ function Ago({ at }: { at?: string }) {
 
 export function MarketExplorer() {
   const t = useTranslations("market");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const params = useSearchParams();
   const router = useRouter();
@@ -268,7 +269,7 @@ export function MarketExplorer() {
   const thresholds = (v: string, set: (v: string) => void, label: string, values: string[]) => (
     <Select value={v} onChange={(e) => set(e.target.value)} aria-label={label} className="w-full">
       <option value="0">{label}: —</option>
-      {values.map((x) => <option key={x} value={x}>≥ ${Number(x).toLocaleString()}</option>)}
+      {values.map((x) => <option key={x} value={x}>≥ ${formatNumber(Number(x), locale)}</option>)}
     </Select>
   );
   const views: { v: View; icon: React.ReactNode }[] = [{ v: "table", icon: <LayoutList /> }, { v: "cards", icon: <LayoutGrid /> }, { v: "heatmap", icon: <Grid3x3 /> }];
@@ -374,15 +375,15 @@ export function MarketExplorer() {
 
       {category !== "favorites" && data && data.total > 0 && (
         <div className="flex flex-col items-center justify-between gap-3 text-sm text-fg-muted sm:flex-row">
-          <p>{t("showing", { from: (data.page - 1) * data.pageSize + 1, to: Math.min(data.page * data.pageSize, data.total), total: data.total })} · {category === "majors"
+          <p>{t("showing", { from: formatNumber((data.page - 1) * data.pageSize + 1, locale), to: formatNumber(Math.min(data.page * data.pageSize, data.total), locale), total: formatNumber(data.total, locale) })} · {category === "majors"
             ? <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg">{t("source", { source: "CoinGecko" })}</a>
             : t("source", { source: category === "boosted" ? "DexScreener + Jupiter" : "Jupiter" })}</p>
           <div className="flex items-center gap-2">
             <Select value={opts.pageSize} onChange={(e) => setOpts({ pageSize: Number(e.target.value) })} className="h-8 w-32 text-xs" aria-label={t("perPage")}>
-              {[25, 50, 100].map((n) => <option key={n} value={n}>{t("perPageN", { n })}</option>)}
+              {[25, 50, 100].map((n) => <option key={n} value={n}>{t("perPageN", { n: formatNumber(n, locale) })}</option>)}
             </Select>
             <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label={tc("previous")}><ChevronLeft className="rtl:rotate-180" /></Button>
-            <span className="tabular">{page} / {pages}</span>
+            <span className="tabular">{formatNumber(page, locale)} / {formatNumber(pages, locale)}</span>
             <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} aria-label={tc("next")}><ChevronRight className="rtl:rotate-180" /></Button>
           </div>
         </div>

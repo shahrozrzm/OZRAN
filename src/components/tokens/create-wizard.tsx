@@ -1,4 +1,5 @@
 "use client";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { useLinkedWallet } from "@/components/shell/use-linked-wallet";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -65,6 +66,7 @@ function stepErrors(step: number, f: Form): Partial<Record<keyof Form, string>> 
 export function CreateWizard() {
   const t = useTranslations("creator");
   const tc = useTranslations("common");
+  const txText = useTxText();
   const locale = useLocale();
   const reduce = useDeviceReducedMotion();
   const { user, refresh } = useAuth();
@@ -197,7 +199,7 @@ export function CreateWizard() {
         setPhase("error");
         return;
       }
-      setErr(/reject/i.test(m) ? t("errors.rejected") : m === "INSUFFICIENT_FUNDS" ? t("errors.insufficient", { network: network === "mainnet" ? "Mainnet" : "Devnet" }) : m);
+      setErr(/reject/i.test(m) ? t("errors.rejected") : m === "INSUFFICIENT_FUNDS" ? t("errors.insufficient", { network: network === "mainnet" ? "Mainnet" : "Devnet" }) : txText(m));
       setPhase("error");
     }
   }
@@ -222,7 +224,7 @@ export function CreateWizard() {
             <li key={s}>
               <button disabled={i > step || busy} onClick={() => setStep(i)} aria-current={i === step ? "step" : undefined}
                 className={cn("flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-start text-sm transition-colors", i === step ? "bg-surface-2 text-fg" : i < step ? "text-fg-muted hover:text-fg" : "text-fg-subtle")}>
-                <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border text-xs tabular", i < step ? "border-accent bg-accent text-accent-fg" : i === step ? "border-accent text-accent" : "border-border-strong")}>{i < step ? <Check className="size-3.5" /> : i + 1}</span>
+                <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border text-xs tabular", i < step ? "border-accent bg-accent text-accent-fg" : i === step ? "border-accent text-accent" : "border-border-strong")}>{i < step ? <Check className="size-3.5" /> : formatNumber(i + 1, locale)}</span>
                 {t(`steps.${s}`)}
               </button>
             </li>
@@ -252,8 +254,8 @@ export function CreateWizard() {
                   </div>
                 </fieldset>
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label={t("name")} htmlFor="tk-name" error={errMsg("name")} hint={`${bytes(form.name)}/${LIMITS.name}`}><Input id="tk-name" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("namePh")} /></Field>
-                  <Field label={t("symbol")} htmlFor="tk-symbol" error={errMsg("symbol")} hint={`${bytes(form.symbol)}/${LIMITS.symbol}`}><Input id="tk-symbol" value={form.symbol} onChange={(e) => set("symbol", e.target.value.toUpperCase())} placeholder="OZRN" className="font-mono uppercase" /></Field>
+                  <Field label={t("name")} htmlFor="tk-name" error={errMsg("name")} hint={`${formatNumber(bytes(form.name), locale)} / ${formatNumber(LIMITS.name, locale)}`}><Input id="tk-name" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("namePh")} /></Field>
+                  <Field label={t("symbol")} htmlFor="tk-symbol" error={errMsg("symbol")} hint={`${formatNumber(bytes(form.symbol), locale)} / ${formatNumber(LIMITS.symbol, locale)}`}><Input id="tk-symbol" value={form.symbol} onChange={(e) => set("symbol", e.target.value.toUpperCase())} placeholder="OZRN" className="font-mono uppercase" /></Field>
                 </div>
                 <LookalikeCheck name={form.name} symbol={form.symbol} network={network} />
                 <Field label={t("decimals")} htmlFor="tk-dec" hint={t("decimalsHint")}>
@@ -296,7 +298,7 @@ export function CreateWizard() {
                     <Field label={t("imageUrl")} htmlFor="tk-img" error={errMsg("image")} hint={t("imageHint")}><Input id="tk-img" value={form.image.startsWith("/api/") ? "" : form.image} onChange={(e) => set("image", e.target.value)} placeholder="https://…" /></Field>
                   </div>
                 </div>
-                <Field label={t("descriptionLabel")} htmlFor="tk-desc" error={errMsg("description")} hint={`${form.description.length}/1000`}><Textarea id="tk-desc" rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} /></Field>
+                <Field label={t("descriptionLabel")} htmlFor="tk-desc" error={errMsg("description")} hint={`${formatNumber(form.description.length, locale)} / ${formatNumber(1000, locale)}`}><Textarea id="tk-desc" rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} /></Field>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {(["website", "twitter", "telegram", "discord"] as const).map((k) => (
                     <Field key={k} label={t(k)} htmlFor={`tk-${k}`} error={errMsg(k)}><Input id={`tk-${k}`} value={form[k]} onChange={(e) => set(k, e.target.value)} placeholder="https://…" /></Field>
@@ -360,7 +362,7 @@ export function CreateWizard() {
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm" data-testid="fee-consent">
                     <input type="checkbox" checked={feeOk} onChange={(e) => setFeeOkFor(e.target.checked ? feeKey : null)} className="mt-0.5 size-4 accent-[var(--accent)]" />
                     <span>
-                      {t("fee.consent", { amount: (Number(feeLamports) / LAMPORTS_PER_SOL).toLocaleString(undefined, { maximumFractionDigits: 9 }) })}{" "}
+                      {t("fee.consent", { amount: (Number(feeLamports) / LAMPORTS_PER_SOL).toLocaleString(locale, { maximumFractionDigits: 9 }) })}{" "}
                       <Link href="/legal/terms#fees" className="text-accent underline" target="_blank">{t("fee.terms")}</Link>
                     </span>
                   </label>

@@ -6,6 +6,7 @@ import { WalletReadyState, type WalletName } from "@solana/wallet-adapter-base";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { Wallet as WalletIcon, LogOut, Copy, Repeat, ShieldCheck, ExternalLink, Smartphone, ChevronDown, KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/misc";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -63,6 +64,7 @@ function onIosHomeScreen() {
 
 export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: { open: boolean; onOpenChange: (v: boolean) => void; signInAfterConnect?: boolean }) {
   const t = useTranslations("wallet");
+  const txText = useTxText();
   const { wallets, select, wallet, connecting, connected, publicKey } = useWallet();
   const { user } = useAuth();
   const signIn = useWalletSignIn();
@@ -186,7 +188,7 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
                 } catch (e) {
                   setPending(null);
                   const m = (e as Error).message;
-                  if (!/reject/i.test(m)) toast.error(m || t("connectFailed"));
+                  if (!/reject/i.test(m)) toast.error(m ? txText(m) : t("connectFailed"));
                 }
               }}
               className="flex w-full items-center gap-3 rounded-xl border border-border bg-surface-2/50 p-3 text-start transition-colors hover:border-border-strong hover:bg-surface-2 active:scale-[0.99] disabled:opacity-60"
@@ -233,6 +235,7 @@ export function WalletPicker({ open, onOpenChange, signInAfterConnect = true }: 
 
 export function useWalletSignIn() {
   const t = useTranslations("wallet");
+  const txText = useTxText();
   const { signInWithWallet } = useAuth();
   const [busy, setBusy] = useState(false);
   const run = async (purpose: "login" | "link" = "login") => {
@@ -245,7 +248,7 @@ export function useWalletSignIn() {
       const msg = (e as Error).message;
       if (msg === "WALLET_CANNOT_SIGN") toast.error(t("cannotSign"));
       else if (/reject/i.test(msg)) toast.error(t("rejected"));
-      else toast.error(msg);
+      else toast.error(txText(msg));
       return false;
     } finally {
       setBusy(false);
@@ -266,6 +269,7 @@ function signedInBefore() {
  */
 export function WalletButton({ className, fullWidth, variant = "metal", defaultOpen = false, account = false }: { className?: string; fullWidth?: boolean; variant?: "metal" | "secondary" | "outline"; defaultOpen?: boolean; account?: boolean }) {
   const t = useTranslations("wallet");
+  const locale = useLocale();
   const tn = useTranslations("nav");
   const { publicKey: signer, disconnect, wallet, connected: ready } = useWallet();
   const mine = useMyWallet();
@@ -319,7 +323,7 @@ export function WalletButton({ className, fullWidth, variant = "metal", defaultO
           <DropdownLabel>{connected ? <>{wallet?.adapter.name} · {t("connected")}</> : t("accountWallet")}</DropdownLabel>
           <div className="px-2.5 pb-2">
             <p className="font-mono text-xs text-fg-muted" dir="ltr">{shortAddress(address, 8, 8)}</p>
-            <p className="sensitive mt-1 text-sm tabular">{t("balance")}: {balance == null ? "—" : `${balance.toLocaleString(undefined, { maximumFractionDigits: 4 })} SOL`}</p>
+            <p className="sensitive mt-1 text-sm tabular">{t("balance")}: {balance == null ? "—" : `${balance.toLocaleString(locale, { maximumFractionDigits: 4 })} SOL`}</p>
             {!connected && <p className="mt-2 text-xs text-fg-subtle" data-testid="wallet-not-connected">{t("accountWalletHint")}</p>}
           </div>
           <DropdownSeparator />

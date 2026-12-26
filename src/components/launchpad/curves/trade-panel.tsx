@@ -16,6 +16,7 @@ import { SELL_PRESETS_BPS, sellPreset } from "@/lib/trade/amount-presets";
 import { EmergencyNotice, useEmergency } from "@/components/shell/use-emergency";
 import { api } from "@/lib/client/api";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
+import { notRateLimited, readWithRetry } from "@/lib/client/read-retry";
 import { NATIVE_MINT, explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber, fromBaseUnits, toBaseUnits } from "@/lib/utils";
 import {
@@ -51,9 +52,9 @@ export function TradePanel({ curve, decimals, network, now, onTraded }: { curve:
   useEffect(() => {
     if (!mine) return;
     let live = true;
-    connection.getAccountInfo(positionPda(curve.address, mine), "confirmed")
-      .then((a) => { if (live) { setPosition(a ? decodePosition(a.data) : null); setFirstBuy(!a); } })
-      .catch(() => {});
+    void readWithRetry(() => connection.getAccountInfo(positionPda(curve.address, mine), "confirmed"), { stopped: () => !live, retryable: notRateLimited }).then((r) => {
+      if (live && r.ok) { setPosition(r.value ? decodePosition(r.value.data) : null); setFirstBuy(!r.value); }
+    });
     return () => { live = false; };
   }, [connection, mine, curve.address, curve.buys, curve.sells]);
 

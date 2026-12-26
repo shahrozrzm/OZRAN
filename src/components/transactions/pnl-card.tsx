@@ -46,6 +46,7 @@ async function poolUnrealized(row: Row): Promise<string | null> {
 
 export function PnlCard() {
   const t = useTranslations("txCenter.pnl");
+  const tt = useTranslations("trade");
   const locale = useLocale();
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,7 +83,7 @@ export function PnlCard() {
     r.price?.source === "curve" ? t("priceCurve", { time: new Date(r.price.at).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) })
       : r.price?.source === "pool" ? (u == null ? t("pricePoolFailed") : t("pricePool"))
       : t("priceNone");
-  const tokens = (r: Row) => (r.decimals == null ? r.held : formatNumber(Number(fromBaseUnits(r.held, r.decimals)), locale, { maxFrac: 4 }));
+  const tokens = (r: Row) => (r.decimals == null ? `${r.held} ${tt("baseUnits")}` : formatNumber(Number(fromBaseUnits(r.held, r.decimals)), locale, { maxFrac: 4 }));
 
   if (error && !data) return <ErrorState message={error} onRetry={() => void load()} />;
 

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { toast } from "sonner";
 import { ArrowDownRight, ArrowUpRight, BarChart3, Copy, ExternalLink, Pause, Play, Plus, Radio, Settings2, Trash2, Users } from "lucide-react";
+import { useTxText } from "@/components/shell/use-tx-text";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -218,6 +219,7 @@ function FollowDialog({ value, onClose, onSaved, network }: { value: Follow | "n
 function CopyDialog({ signal, network, onClose }: { signal: Signal | null; network: "devnet" | "mainnet"; onClose: () => void }) {
   const t = useTranslations("copyTrade");
   const tt = useTranslations("trade");
+  const txText = useTxText();
   const locale = useLocale();
   const wallet = useWallet();
   const { connection } = useConnection();
@@ -245,7 +247,7 @@ function CopyDialog({ signal, network, onClose }: { signal: Signal | null; netwo
     let live = true;
     const id = setTimeout(() => {
       setBusy("quote"); setErr(null);
-      previewCopy(connection, plan).then((p) => live && setPreview(p)).catch((e: Error) => { if (live) { setPreview(null); setErr(e.message === "NO_DEVNET_POOL" ? t("noDevnetPool") : e.message === "NO_QUOTE" ? t("noQuote") : e.message); } }).finally(() => live && setBusy(null));
+      previewCopy(connection, plan).then((p) => live && setPreview(p)).catch((e: Error) => { if (live) { setPreview(null); setErr(txText(e)); } }).finally(() => live && setBusy(null));
     }, 400);
     return () => { live = false; clearTimeout(id); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-quote when the plan's values change, not its object identity
@@ -260,7 +262,7 @@ function CopyDialog({ signal, network, onClose }: { signal: Signal | null; netwo
       onClose();
     } catch (e) {
       const m = (e as Error).message;
-      toast.error(m.startsWith("TX_REJECTED: ") ? tt("txRejected", { reason: m.slice(13) }) : /reject/i.test(m) ? t("rejected") : m === "INSUFFICIENT_FUNDS" ? t("insufficient") : m === "NO_DEVNET_POOL" ? t("noDevnetPool") : m);
+      toast.error(m === "INSUFFICIENT_FUNDS" ? t("insufficient") : txText(m));
     } finally { setBusy(null); }
   }
 

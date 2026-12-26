@@ -39,8 +39,8 @@ export function PortfolioView() {
     const r = rows.filter((p) => (p.valueUsd ?? 0) > 0).map((p) => ({ label: p.symbol ?? shortAddress(p.mint), value: p.valueUsd! }));
     const top = r.slice(0, 7);
     const rest = r.slice(7).reduce((s, x) => s + x.value, 0);
-    return rest > 0 ? [...top, { label: "Other", value: rest }] : top;
-  }, [rows]);
+    return rest > 0 ? [...top, { label: tc("other"), value: rest }] : top;
+  }, [rows, tc]);
 
   if (error) return <ErrorState message={error.message} onRetry={refresh} />;
   if (loading && !data) return <div className="space-y-4"><Skeleton className="h-28" /><Skeleton className="h-80" /></div>;
@@ -56,7 +56,7 @@ export function PortfolioView() {
         <Stat label={t("totalValue")} value={<span className="sensitive">{network === "mainnet" && total != null ? <AnimatedNumber value={total} from={0} format={(v) => usd(v)} /> : "—"}</span>} sub={data.totals?.unpriced ? t("unpriced", { n: data.totals.unpriced }) : undefined} />
         <Stat label={t("change24h")} value={data.totals?.change24hUsd != null && wallet === "all" ? <span className="sensitive flex items-center gap-2">{usd(data.totals.change24hUsd)} <ChangePill value={data.totals.change24hPct} locale={locale} /></span> : "—"} />
         <Stat label={t("assets")} value={<AnimatedNumber value={rows.length} from={0} format={(v) => formatNumber(Math.round(v), locale)} />} />
-        <Stat label={t("wallets")} value={data.wallets.length} sub={data.readAt ? t("readAt", { time: timeAgo(data.readAt, locale) }) : undefined} />
+        <Stat label={t("wallets")} value={formatNumber(data.wallets.length, locale)} sub={data.readAt ? t("readAt", { time: timeAgo(data.readAt, locale) }) : undefined} />
       </Card>
 
       {data.positions.length > 0 && <PortfolioRisk network={network} positions={data.positions} />}

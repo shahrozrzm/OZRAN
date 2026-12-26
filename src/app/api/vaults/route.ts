@@ -5,7 +5,7 @@ import { withUserLock } from "@/lib/server/user-lock";
 import { requireActiveUser, requireUser } from "@/lib/server/session";
 import { hasStaffAccess } from "@/lib/server/second-factor";
 import { audit } from "@/lib/server/audit";
-import { readMultisig } from "@/lib/server/vaults";
+import { readMultisig, vaultsOf } from "@/lib/server/vaults";
 import { pdas } from "@/lib/solana/squads";
 import { PublicKey } from "@solana/web3.js";
 import { zAddress, zNetwork, zText } from "@/lib/server/validators";
@@ -13,9 +13,8 @@ import { zAddress, zNetwork, zText } from "@/lib/server/validators";
 /** Vaults the user created or is a member of (via a linked wallet). */
 export const GET = route(async () => {
   const { user } = await requireUser();
-  const wallets = (await db.wallet.findMany({ where: { userId: user.id }, select: { address: true } })).map((w) => w.address);
   const vaults = await db.vault.findMany({
-    where: { OR: [{ createdById: user.id }, { members: { some: { address: { in: wallets } } } }] },
+    where: (await vaultsOf(user.id)).where,
     include: { members: true, _count: { select: { transactions: true } } },
     orderBy: { createdAt: "desc" },
   });

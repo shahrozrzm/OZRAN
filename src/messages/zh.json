@@ -90,7 +90,10 @@
     "serviceClosed": {
       "title": "尚未在主网开放",
       "text": "OZRAN 会在各项服务分别通过测试后，逐一在主网开放。此服务目前仍未开放。已有订单仍可取消，已有金库仍可使用。"
-    }
+    },
+    "other": "其他",
+    "shareChart": "各部分占比",
+    "barChart": "柱状图"
   },
   "nav": {
     "overview": "概览",
@@ -177,7 +180,10 @@
     },
     "tradingPrefs": "交易偏好",
     "security": "安全",
-    "breadcrumbs": "当前位置"
+    "breadcrumbs": "当前位置",
+    "mainMenu": "主菜单",
+    "quickMenu": "快捷菜单",
+    "siteMenu": "网站菜单"
   },
   "network": {
     "title": "网络",
@@ -989,7 +995,8 @@
         "body": "在 Devnet 上体验完整流程。测试代币没有价值。",
         "action": "创建代币"
       }
-    }
+    },
+    "oneOfWallets": "这是您已关联的 {n} 个钱包之一。投资组合会汇总所有钱包。"
   },
   "market": {
     "title": "市场数据",
@@ -1083,7 +1090,8 @@
       "busy": "图表数据源繁忙，正在重试…",
       "area": "面积",
       "averages": "移动平均线",
-      "averageOf": "{n} 根K线均值"
+      "averageOf": "{n} 根K线均值",
+      "timeframe": "时间周期"
     },
     "traders24h": "交易者",
     "volShort": "量",
@@ -1582,7 +1590,9 @@
       "createdHighActivity": "未确定（链上活动频繁）",
       "introChecks": "每次扫描检查的内容",
       "introTry": "试试知名代币",
-      "introNote": "所有结果都实时读取自链上并注明来源。指标只描述代币的事实，不是安全评级或投资建议。"
+      "introNote": "所有结果都实时读取自链上并注明来源。指标只描述代币的事实，不是安全评级或投资建议。",
+      "buysSells24h": "24 小时买入 / 卖出",
+      "top10": "前 10 名：{value}%"
     },
     "wallet": {
       "title": "钱包扫描",
@@ -2560,7 +2570,8 @@
       "sweepNote": "只转移不欠任何人的代币（取整余数或误转入金库的代币）：发售代币给创建者，SOL 给发售的资金库。",
       "closeRecord": "关闭我的记录",
       "closeNote": "您的认购已结清。关闭链上记录会将租金（少量 SOL）退回您的钱包。",
-      "cancelLocked": "已达到软顶，此发售不能再取消。它将持续到结束，然后可以结算。"
+      "cancelLocked": "已达到软顶，此发售不能再取消。它将持续到结束，然后可以结算。",
+      "mineFailed": "无法从网络读取您的认购记录。如果您参与了此次发售，您的记录仍在链上。"
     },
     "tradeOrPool": "交易 · 池与 LP 状态",
     "how": {
@@ -6449,5 +6460,25 @@
     "send": "提交举报",
     "sentTitle": "谢谢",
     "sent": "OZRAN 工作人员会进行核查。如果你已登录，会收到结果通知。"
+  },
+  "tx": {
+    "failed": "交易在链上失败。仅收取了网络费用。",
+    "expired": "交易在确认前已过期，没有任何更改。",
+    "unconfirmed": "已发送，但尚未确认。它可能仍会成功或过期——重试前请先在浏览器中查看。",
+    "walletRequired": "请连接钱包以继续",
+    "rejected": "你在钱包中拒绝了请求。",
+    "stopped": "OZRAN 在签名前拦截了此交易，因为它与您确认的内容不符：{reason}。未签署任何内容。",
+    "cannotSign": "此钱包无法签署消息。",
+    "noDevnetPool": "该代币在 Devnet 上没有交易池，无法在 Devnet 上跟单。",
+    "noQuote": "该数量无法报价。",
+    "network": "网络错误，请检查连接后重试。",
+    "priceMoved": "您确认后价格发生了变化。没有签署任何内容。请查看新的数额后重试。",
+    "insufficientFunds": "钱包中的 SOL 不足以支付此交易及其费用。",
+    "simulationFailed": "网络拒绝了此交易的模拟运行，因此未发送任何内容。请检查数额后重试。",
+    "otherWallet": "此交易是为另一个钱包准备的。请切换到该钱包或重新开始。"
+  },
+  "ui": {
+    "close": "关闭",
+    "notices": "通知"
   }
 }

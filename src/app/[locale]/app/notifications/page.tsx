@@ -13,7 +13,7 @@ import { NotificationText, type NotificationRow } from "@/components/notificatio
 import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { attempt } from "@/lib/client/attempt";
-import { timeAgo } from "@/lib/utils";
+import { formatNumber, timeAgo } from "@/lib/utils";
 
 function List() {
   const t = useTranslations("notifications");
@@ -24,7 +24,7 @@ function List() {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs value={filter} onValueChange={setFilter}>
-          <TabsList><TabsTrigger value="all">{t("filterAll")}</TabsTrigger><TabsTrigger value="unread">{t("filterUnread")}{data?.unread ? ` · ${data.unread}` : ""}</TabsTrigger></TabsList>
+          <TabsList><TabsTrigger value="all">{t("filterAll")}</TabsTrigger><TabsTrigger value="unread">{t("filterUnread")}{data?.unread ? ` · ${formatNumber(data.unread, locale)}` : ""}</TabsTrigger></TabsList>
         </Tabs>
         <Button variant="secondary" size="sm" disabled={!data?.unread} onClick={() => attempt(async () => { await api("/api/notifications", { method: "PATCH", json: { all: true } }); void refresh(); })}>
           <CheckCheck /> {t("markAllRead")}

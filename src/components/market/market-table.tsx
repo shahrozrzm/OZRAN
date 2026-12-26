@@ -108,7 +108,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
             ))}
             {items?.map((tk, i) => (
               <tr key={tk.id} className="group border-b border-border transition-colors last:border-0 hover:bg-surface-2/60">
-                <td className="px-3 py-3 text-xs text-fg-subtle tabular">{tk.rank ?? i + 1}</td>
+                <td className="px-3 py-3 text-xs text-fg-subtle tabular">{formatNumber(tk.rank ?? i + 1, locale)}</td>
                 <td className="px-3 py-3">
                   <Link href={`/app/market/${tk.id}`} className="flex min-w-0 items-center gap-3">
                     <TokenIcon src={tk.icon} symbol={tk.symbol} />

@@ -15,6 +15,8 @@ vi.mock("@/lib/server/session", () => ({
     return { user: { id: session.userId } };
   }),
 }));
+// The providers know no Devnet token, and may not answer at all.
+vi.mock("@/lib/market", () => ({ getTokensByIds: vi.fn(async () => { throw new Error("down"); }) }));
 vi.mock("@/lib/server/rate-limit", () => ({ enforceRateLimit: vi.fn(async () => {}) }));
 
 const fromEnvFile = existsSync(".env") ? /^DATABASE_URL="?([^"\n]+)"?/m.exec(readFileSync(".env", "utf8"))?.[1] : undefined;
@@ -24,6 +26,7 @@ if (url) process.env.DATABASE_URL = url;
 describe.skipIf(!url)("transaction center and creator studio", async () => {
   const { db } = await import("@/lib/server/db");
   const txRoute = await import("@/app/api/me/transactions/route");
+  const historyRoute = await import("@/app/api/trade/history/route");
   const creatorRoute = await import("@/app/api/me/creator/route");
   const k = () => Keypair.generate().publicKey.toBase58();
   const users: string[] = [], curves: string[] = [], metas: string[] = [];
@@ -143,6 +146,27 @@ describe.skipIf(!url)("transaction center and creator studio", async () => {
     expect(d.curves[0]).toMatchObject({ address: mine.address, creatorFeesLamports: "500000", indexedTrades: 2, progressBps: 2500 });
     expect(d.summary).toMatchObject({ activeCurves: 1, creatorFeesLamports: { devnet: "500000", mainnet: "0" } });
     expect(d.wallets).toEqual([carol.wallet]);
+  });
+
+  it("BUG-053: amounts of Devnet tokens come with their decimals, in the trade history and for locks", async () => {
+    const gina = await seedUser();
+    const mint = k(), unknown = k(), lock = k(), other = k();
+    const token = await db.token.create({ data: { mint, network: "devnet", program: "SPL_TOKEN", decimals: 6, name: "Known", symbol: "KNW", creatorId: gina.id, creatorWallet: gina.wallet, createSignature: `sig-${k()}`, verifiedAt: new Date() } });
+    await db.tradingHistory.create({ data: { userId: gina.id, network: "devnet", wallet: gina.wallet, signature: `sig-${k()}`, inputMint: "So11111111111111111111111111111111111111112", outputMint: mint, inAmount: "1000000000", outAmount: "2500000" } });
+    const row = (address: string, m: string) => ({ address, network: "devnet" as const, mint: m, funder: gina.wallet, beneficiary: k(), category: "team", total: "1000000000", claimed: "250000000", startAt: new Date(), cliffAt: new Date(), endAt: new Date(Date.now() + 86_400_000) });
+    await db.tokenLockRecord.createMany({ data: [row(lock, mint), row(other, unknown)] });
+    try {
+      session.userId = gina.id;
+      const { tokens } = (await get(historyRoute, "/api/trade/history")).body.data;
+      expect(tokens[mint]).toMatchObject({ symbol: "KNW", decimals: 6 });
+      expect(tokens.So11111111111111111111111111111111111111112).toMatchObject({ symbol: "SOL", decimals: 9 });
+      const locks = (await get(creatorRoute, "/api/me/creator")).body.data.locks as { address: string }[];
+      expect(locks.find((l) => l.address === lock)).toMatchObject({ symbol: "KNW", decimals: 6, total: "1000000000", claimed: "250000000" });
+      expect(locks.find((l) => l.address === other)).toMatchObject({ symbol: null, decimals: null });
+    } finally {
+      await db.tokenLockRecord.deleteMany({ where: { funder: gina.wallet } });
+      await db.token.delete({ where: { id: token.id } });
+    }
   });
 
   it("a user with no wallets gets empty lists, not other users' data", async () => {

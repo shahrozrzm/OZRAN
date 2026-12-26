@@ -14,7 +14,7 @@ import { EmptyState, ErrorState, Notice, Skeleton } from "@/components/ui/misc";
 import { AnimatedNumber } from "@/components/ui/live";
 import { useApi } from "@/lib/client/use-fetch";
 import { explorerUrl } from "@/lib/solana/constants";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber, fromBaseUnits } from "@/lib/utils";
 
 type Net = "devnet" | "mainnet";
 const NET: Record<Net, string> = { devnet: "Devnet", mainnet: "Mainnet" };
@@ -29,7 +29,7 @@ type Data = {
   tokens: { id: string; mint: string; network: Net; name: string; symbol: string; createdAt: string; createSignature: string }[];
   curves: Curve[];
   projects: { id: string; slug: string; name: string; tokenSymbol: string; network: Net; status: string; updatedAt: string }[];
-  locks: { address: string; network: Net; mint: string; category: string; total: string; claimed: string; cliffAt: string; endAt: string; beneficiary: string }[];
+  locks: { address: string; network: Net; mint: string; category: string; total: string; claimed: string; symbol: string | null; decimals: number | null; cliffAt: string; endAt: string; beneficiary: string }[];
 };
 
 const phaseTone: Record<string, "positive" | "signal" | "warning" | "negative" | "neutral"> = {
@@ -49,6 +49,13 @@ export function CreatorStudio() {
   const s = data.summary;
   const sol = (l: string) => formatNumber(Number(l) / 1e9, locale, { maxFrac: 4 });
   const date = (d: string) => new Date(d).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
+  // Claimed of locked. Without the token's decimals only the share can be told, never raw base units.
+  const lockAmount = (l: Data["locks"][number]) => {
+    const total = BigInt(l.total), claimed = BigInt(l.claimed);
+    if (l.decimals == null) return `${formatNumber(total > 0n ? Number((claimed * 10_000n) / total) / 100 : 0, locale)}%`;
+    const amount = (v: bigint) => formatNumber(Number(fromBaseUnits(v, l.decimals!)), locale, { maxFrac: 4 });
+    return `${amount(claimed)} / ${amount(total)}`;
+  };
   const empty = !data.tokens.length && !data.curves.length && !data.projects.length && !data.locks.length;
 
   return (
@@ -82,13 +89,13 @@ export function CreatorStudio() {
                     <div className="flex flex-wrap gap-1.5"><Badge>{NET[c.network]}</Badge><Badge tone={phaseTone[c.phase] ?? "neutral"}>{t(`phase.${c.phase}`)}</Badge></div>
                   </div>
                   <div className="grid gap-1">
-                    <div className="flex justify-between text-xs text-fg-muted"><span>{t("progress")}</span><span className="tabular" dir="ltr">{(c.progressBps / 100).toFixed(1)}%</span></div>
+                    <div className="flex justify-between text-xs text-fg-muted"><span>{t("progress")}</span><span className="tabular" dir="ltr">{formatNumber(c.progressBps / 100, locale, { maxFrac: 1 })}%</span></div>
                     <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(c.progressBps / 100)} aria-label={t("progress")}>
                       <motion.div className="h-full origin-left rounded-full bg-signal rtl:origin-right" initial={{ scaleX: 0 }} animate={{ scaleX: c.progressBps / 10_000 }} transition={{ duration: 0.6, ease: "easeOut" }} />
                     </div>
                   </div>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
-                    <Stat k={t("trades")} v={`${c.buys + c.sells}`} />
+                    <Stat k={t("trades")} v={formatNumber(c.buys + c.sells, locale)} />
                     <Stat k={t("volume")} v={`${sol(c.volumeSol)} SOL`} />
                     <Stat k={t("creatorFees")} v={`${sol(c.creatorFeesLamports)} SOL`} />
                     <Stat k={t("lp")} v={c.lpMode === "burn" ? t("lpBurn") : c.lpUnlockAt ? t("lpLockUntil", { date: date(c.lpUnlockAt) }) : t("lpLock")} />
@@ -135,9 +142,9 @@ export function CreatorStudio() {
             <CardContent className="grid gap-2 text-xs">
               {!data.locks.length ? <p className="text-sm text-fg-muted">{t("noLocks")} <Link href="/app/launchpad/locks" className="underline">{t("createLock")}</Link></p> : data.locks.map((l) => (
                 <div key={l.address} className="grid gap-1 border-b border-border/60 py-1.5 last:border-0 sm:grid-cols-4 sm:items-center">
-                  <span className="font-mono" dir="ltr">{short(l.mint)}</span>
+                  <span dir="ltr">{l.symbol && <span className="font-medium">{l.symbol} </span>}<span className="font-mono">{short(l.mint)}</span></span>
                   <span>{tl.has(l.category as "team") ? tl(l.category as "team") : l.category} · <Badge>{NET[l.network]}</Badge></span>
-                  <span className="tabular" dir="ltr">{l.claimed} / {l.total}</span>
+                  <span className="tabular" dir="ltr">{lockAmount(l)}</span>
                   <span className="text-fg-muted">{t("lockEnds", { date: date(l.endAt) })}</span>
                 </div>
               ))}
@@ -150,10 +157,11 @@ export function CreatorStudio() {
 }
 
 function Tile({ label, value, format, warn, sub }: { label: string; value: number; format?: (v: number) => string; warn?: boolean; sub?: string }) {
+  const locale = useLocale();
   return (
     <div className={cn("rounded-xl border border-border bg-surface/60 p-3", warn && "border-negative/40")}>
       <div className="text-xs text-fg-muted">{label}</div>
-      <AnimatedNumber value={value} format={format ?? ((v) => String(Math.round(v)))} className={cn("mt-1 block font-display text-xl font-semibold tabular", warn && "text-negative")} />
+      <AnimatedNumber value={value} format={format ?? ((v) => formatNumber(Math.round(v), locale))} className={cn("mt-1 block font-display text-xl font-semibold tabular", warn && "text-negative")} />
       {sub && <div className="mt-0.5 text-xs text-fg-subtle">{sub}</div>}
     </div>
   );

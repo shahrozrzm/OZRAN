@@ -39,7 +39,7 @@ export function SiteHeader() {
     <header className={cn("fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-300", scrolled ? "glass border-b border-border" : "border-b border-transparent")}>
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] sm:px-8">
         <Link href="/" aria-label="OZRAN"><Logo /></Link>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Site">
+        <nav className="hidden items-center gap-1 md:flex" aria-label={t("siteMenu")}>
           {LINKS.map((l) => (
             <Link key={l.key} href={l.href} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:text-fg", l.wide && "hidden xl:block")}>{t(l.key)}</Link>
           ))}

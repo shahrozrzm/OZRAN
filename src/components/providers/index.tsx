@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { noDecoration } from "@/lib/client/no-decoration";
+import { useTranslations } from "next-intl";
 import { ThemeProvider } from "next-themes";
 import { Direction } from "radix-ui";
 import { Toaster } from "sonner";
@@ -40,7 +41,8 @@ export function Providers({ children, dir }: { children: React.ReactNode; dir: "
 
 function PrefToaster({ dir }: { dir: "ltr" | "rtl" }) {
   const { toastPosition } = usePrefsOptional();
+  const t = useTranslations("ui");
   const side = dir === "rtl" ? "left" : "right";
   // On phones a top toast is easier to see above the bottom navigation.
-  return <Toaster position={`${toastPosition}-${side}`} theme="system" richColors closeButton dir={dir} />;
+  return <Toaster position={`${toastPosition}-${side}`} theme="system" richColors closeButton dir={dir} containerAriaLabel={t("notices")} toastOptions={{ closeButtonAriaLabel: t("close") }} />;
 }

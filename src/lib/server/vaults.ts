@@ -40,11 +40,25 @@ export async function unsignedTx(network: NetworkId, feePayer: PublicKey, ixs: T
   return { transaction: tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64"), lastValidBlockHeight: value.lastValidBlockHeight };
 }
 
-/** A vault visible to the user: created by them or with one of their linked wallets as a member. */
-export async function loadVaultFor(userId: string, id: string) {
+/**
+ * The vaults a user may see: created by them, or with one of their linked wallets as a member. Decided by the wallets
+ * linked now: `VaultMember.userId` is only what was known when the vault was added (BUG-050).
+ */
+export async function vaultsOf(userId: string) {
   const wallets = (await db.wallet.findMany({ where: { userId }, select: { address: true } })).map((w) => w.address);
-  const vault = await db.vault.findFirst({ where: { id, OR: [{ createdById: userId }, { members: { some: { address: { in: wallets } } } }] }, include: { members: true } });
+  return { wallets, where: { OR: [{ createdById: userId }, { members: { some: { address: { in: wallets } } } }] } };
+}
+
+export async function loadVaultFor(userId: string, id: string) {
+  const { wallets, where } = await vaultsOf(userId);
+  const vault = await db.vault.findFirst({ where: { id, ...where }, include: { members: true } });
   if (!vault) throw Errors.notFound("Vault");
   return { vault, wallets };
+}
+
+/** Accounts that own a member wallet of the vault now, each once. */
+export async function vaultMemberAccounts(members: { address: string }[]) {
+  const owners = await db.wallet.findMany({ where: { address: { in: members.map((m) => m.address) } }, select: { userId: true } });
+  return [...new Set(owners.map((o) => o.userId))];
 }
 

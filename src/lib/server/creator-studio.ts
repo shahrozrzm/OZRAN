@@ -8,6 +8,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
 import { receiptsOf } from "./fee-receipts";
+import { knownMints } from "./known-mints";
 import { verifiedWallets } from "./tx-center";
 
 export async function creatorStudio(userId: string) {
@@ -37,6 +38,7 @@ export async function creatorStudio(userId: string) {
   const fees = curves.length
     ? await db.curveTrade.groupBy({ by: ["curveId"], where: { curveId: { in: curves.map((c) => c.id) } }, _sum: { creatorFee: true, platformFee: true }, _count: true })
     : [];
+  const known = await knownMints(locks.map((l) => l.mint));
   const byCurve = new Map(fees.map((f) => [f.curveId, f]));
   const zero = new Prisma.Decimal(0);
   const curveRows = curves.map((c) => {
@@ -61,6 +63,7 @@ export async function creatorStudio(userId: string) {
       creatorFeesLamports: { devnet: sum("devnet"), mainnet: sum("mainnet") },
       platformFeesPaidLamports: { devnet: paid("devnet"), mainnet: paid("mainnet") },
     },
-    tokens, curves: curveRows, projects, locks,
+    tokens, curves: curveRows, projects,
+    locks: locks.map((l) => ({ ...l, total: l.total.toFixed(0), claimed: l.claimed.toFixed(0), symbol: known.get(l.mint)?.symbol ?? null, decimals: known.get(l.mint)?.decimals ?? null })),
   };
 }

@@ -6,17 +6,17 @@
  */
 
 /** Used by the root providers and the error / not-found pages, which render outside any route-group layout. */
-export const SHELL_NAMESPACES = ["errors", "pwa"] as const;
+export const SHELL_NAMESPACES = ["errors", "pwa", "ui"] as const;
 
 /** Public site: landing, legal, docs, fees, status and the other (site) pages. */
 export const SITE_NAMESPACES = [
   ...SHELL_NAMESPACES,
   "common", "creator", "emergency", "faq", "help", "landing", "launchpad", "market.chart", "market.detail", "nav", "network", "official", "ozrn", "roadmap",
-  "scanner.token", "securityCenter", "site.status", "tokens", "trade", "transparency", "vaults", "wallet",
+  "scanner.token", "securityCenter", "site.status", "tokens", "trade", "transparency", "tx", "vaults", "wallet",
 ] as const;
 
 /** Sign-in pages. */
-export const AUTH_NAMESPACES = [...SHELL_NAMESPACES, "auth", "common", "nav", "network", "wallet"] as const;
+export const AUTH_NAMESPACES = [...SHELL_NAMESPACES, "auth", "common", "nav", "network", "tx", "wallet"] as const;
 
 /** Never needed in the browser: long legal/docs texts and page metadata are rendered on the server. */
 const SERVER_ONLY = new Set(["site", "meta"]);
