@@ -118,8 +118,10 @@ export function dbStore(): UploadStore {
     },
     async get(name) {
       assertName(name);
-      const row = await (await db()).upload.findUnique({ where: { name }, select: { data: true } });
-      return row ? Buffer.from(row.data) : null;
+      // As text, decoded natively: Prisma's own way through hex and JSON took over a second of CPU for a large picture on
+      // Workers, where such a request is stopped (error 1102, BUG-061).
+      const [row] = await (await db()).$queryRaw<{ data: string }[]>`SELECT replace(encode("data", 'base64'), chr(10), '') AS "data" FROM "Upload" WHERE "name" = ${name}`;
+      return row ? Buffer.from(row.data, "base64") : null;
     },
     async has(name) {
       assertName(name);

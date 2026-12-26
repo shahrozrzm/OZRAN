@@ -4,6 +4,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { PrismaClient } from "@/generated/prisma/client";
 import { requestScopedAdapterFactory } from "./db-adapter";
 import { scopeQueues } from "./request-loader";
+import { sharedStart } from "./shared-start";
 
 /**
  * Database client.
@@ -30,21 +31,20 @@ function createClient() {
   return new PrismaClient({ adapter: new PrismaPg({ connectionString: connectionString() }) });
 }
 
-let workerClient: PrismaClient | undefined;
-function cloudflareClient(): PrismaClient {
-  if (workerClient) return workerClient;
-  const scope = () => getCloudflareContext().ctx;
-  workerClient = new PrismaClient({
+const requestScope = () => getCloudflareContext().ctx;
+/** The first query that reaches the adapter shows that the client and its query compiler have started. */
+const cloudflareClient = sharedStart<PrismaClient>((ready) => {
+  const client = new PrismaClient({
     adapter: requestScopedAdapterFactory({
       provider: "postgres",
       adapterName: "@prisma/adapter-pg",
-      scope,
-      open: () => new PrismaPg({ connectionString: connectionString() }).connect(),
+      scope: requestScope,
+      open: () => { ready(); return new PrismaPg({ connectionString: connectionString() }).connect(); },
     }) as unknown as PrismaPg,
   });
-  scopeQueues(workerClient, scope);
-  return workerClient;
-}
+  scopeQueues(client, requestScope);
+  return client;
+}, requestScope);
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
