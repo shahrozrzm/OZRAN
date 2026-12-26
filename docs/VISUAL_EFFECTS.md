@@ -183,7 +183,9 @@ Rules:
 
 Checks (2026-12-26, Chromium with software rendering): 12 tests in `tests/unit/city-story.test.ts` and 10 in
 `tests/e2e/city.spec.ts`. With the processor slowed 4 times and quality "low": about 43 frames a second at rest, 30 while scrolling.
-**Not tested on a real phone.**
+Browser matrix run 51940014665 on `f95c89c`: Firefox 379 passed, 8 skipped; Safari's engine 412 passed, 13 skipped (its first
+attempt did not start, the runner could not download the database image). Without a GPU that machine is slow enough to get the
+light version, so tests of the drawn city can be skipped there. **Not tested on a real phone.**
 
 A black band at the bottom of the screen appeared while the city was leaving it: Chromium left out part of the fixed neon canvas
 behind the opaque picture. The picture is 0.999 opaque during that time, which avoids it.
