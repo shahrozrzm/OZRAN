@@ -85,12 +85,18 @@ test.describe("home page city", () => {
       const clear = WebGL2RenderingContext.prototype.clearColor;
       WebGL2RenderingContext.prototype.clearColor = function (...a) { w.__city++; return clear.apply(this, a); };
     });
-    const frames = async (page: Page, ms: number) => {
-      const n = () => page.evaluate(() => (window as unknown as { __city: number }).__city);
-      const before = await n();
-      await page.waitForTimeout(ms);
-      return (await n()) - before;
+    const drawn = (page: Page) => page.evaluate(() => (window as unknown as { __city: number }).__city);
+    // Safari's engine without a GPU needs over 300 ms for one frame in CI, so these wait for frames, not for a set time.
+    const moves = async (page: Page, atLeast: number) => {
+      const before = await drawn(page);
+      await expect.poll(async () => (await drawn(page)) - before, { timeout: 10_000 }).toBeGreaterThanOrEqual(atLeast);
     };
+    /** No frame for 800 ms, once the last one that was already on its way is out. */
+    const rests = (page: Page) => expect(async () => {
+      const before = await drawn(page);
+      await page.waitForTimeout(800);
+      expect(await drawn(page)).toBe(before);
+    }).toPass({ timeout: 10_000 });
     const open = async (page: Page) => {
       await page.goto("/");
       test.skip(!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))), "this browser has no WebGL 2");
@@ -102,16 +108,17 @@ test.describe("home page city", () => {
       await count(page);
       await prefs(page, { fxQuality: "low" });
       await open(page);
-      // More than one: a picture that stands still draws none. Safari's engine without a GPU managed 3 a second in CI.
-      expect(await frames(page, 1000)).toBeGreaterThan(1);
+      await moves(page, 2);
       await page.getByTestId("city-pause").click();
       await expect(city(page)).toHaveAttribute("data-moving", "false");
-      await page.waitForTimeout(200);
-      expect(await frames(page, 800)).toBe(0);
+      await rests(page);
+      test.skip((await city(page).getAttribute("data-mode")) !== "city", "this computer is too slow to draw it in software");
+      const before = await drawn(page);
       await goTo(page, 1); // scrolling still moves the camera
-      expect(await frames(page, 500)).toBeGreaterThan(0);
+      await expect.poll(() => drawn(page)).toBeGreaterThan(before);
+      await rests(page);
       await page.getByTestId("city-pause").click();
-      expect(await frames(page, 1000)).toBeGreaterThan(1);
+      await moves(page, 2);
     });
 
     test("draws nothing once it is scrolled away, and a lost graphics context gives the light version", async ({ page }) => {
@@ -119,10 +126,10 @@ test.describe("home page city", () => {
       await prefs(page, { fxQuality: "low" });
       await open(page);
       await page.getByTestId("live-network").scrollIntoViewIfNeeded();
-      await page.waitForTimeout(400);
-      expect(await frames(page, 800)).toBe(0);
+      await rests(page);
+      test.skip((await city(page).getAttribute("data-mode")) !== "city", "this computer is too slow to draw it in software");
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-      await page.locator(".city-canvas").evaluate((c) => (c as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+      await page.evaluate(() => document.querySelector<HTMLCanvasElement>(".city-canvas")?.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
       await expect(city(page)).toHaveAttribute("data-mode", "light");
       await expect(page.locator(".city-canvas")).toHaveCount(0);
     });
