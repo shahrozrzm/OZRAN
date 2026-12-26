@@ -25,7 +25,7 @@ More pictures: [desktop, trading](images/token-hub/desktop-en-trade.jpg), [phone
 |---|---|---|
 | Address | "Not published yet" | The address, with copy and explorer links |
 | Statistics, chart, trades, liquidity | "Not yet launched"; nothing is requested | Real data, each part with its own loading and error state |
-| pump.fun | The plan in four steps | Link, share of the curve sold, or sold out: `OZRN_PUMPFUN_LAUNCH.md` (not deployed yet) |
+| pump.fun | The plan in four steps | Link, share of the curve sold, or sold out: `OZRN_PUMPFUN_LAUNCH.md` |
 | Tokenomics | "Under development" until `TOKENOMICS` in `src/lib/ozrn.ts` is filled in | The same rule |
 | Buy and Sell | Locked | Locked until all nine checks pass |
 

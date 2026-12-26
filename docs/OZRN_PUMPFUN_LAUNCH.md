@@ -1,6 +1,6 @@
 # $OZRN on pump.fun: what is ready, and the launch day
 
-Status on 2026-12-26: **prepared on `claude/pump-launch`, not deployed. The token does not exist.** Only the owner creates it,
+Status on 2026-12-26: **live since 15:03 UTC (`6c57a80`), showing the plan. The token does not exist.** Only the owner creates it,
 with their own wallet. No part of OZRAN creates, buys or sells $OZRN.
 
 This launch does not depend on OZRAN's own Mainnet programs. They stay off, and so do Buy and Sell on `/ozran`: the page links
@@ -40,7 +40,7 @@ Fees, the SOL needed to sell out a curve and pump.fun's screens change. Read the
 3. Use a wallet that holds only what the launch needs, with its recovery phrase stored offline.
 4. Decide the website link for the token. It can never be changed: use `ozran.ir` only if it already opens the site; the
    present address keeps working either way.
-5. Approve the deploy of `claude/pump-launch`. It restarts the seven-day observation; do it before the token exists.
+5. Done on 2026-12-26: the pages of this guide are live, before the token exists.
 
 ## 4. The day
 
@@ -48,7 +48,8 @@ Fees, the SOL needed to sell out a curve and pump.fun's screens change. Read the
    description, website, X, Telegram. Check every letter: nothing can be changed later.
 2. Copy the token's address from pump.fun and compare it with the one in the wallet.
 3. GitHub → repository → Settings → Secrets and variables → Actions → Variables: `OZRN_MINT` = the address.
-4. Approve the deploy. It takes about 7-10 minutes; if the image download of its test database fails, start it again.
+4. Approve the deploy. It takes about 7-10 minutes; if the image download of its test database fails
+   ("Data limit exceeded", seen on 2026-12-26), start it again.
 5. On `/ozran`, compare the whole address with the wallet and open the pump.fun button.
 6. Only now post the announcement on the site (Admin → Content, topic Token), X and Telegram, all with the same address.
 

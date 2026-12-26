@@ -46,9 +46,9 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-053 | P3 | Trade history, Creator Studio | Amounts of known tokens were shown in base units | Corrected, live since 2026-12-26 (`3a5a012`) |
 | BUG-054 | P3 | Trade orders, all languages | Limit and DCA orders gave no way to cancel when no wallet was connected in the browser; order states, some labels and digits stayed English | Corrected, live since 2026-12-26 (`3a5a012`) |
 | BUG-055 | P2 | Launchpad sale (Devnet) | When the contribution could not be read, the page looked as if the visitor had not taken part, without claim or refund | Corrected, live since 2026-12-26 (`3a5a012`) |
-| BUG-056 | P3 | Launchpad, list of sales (Devnet) | The list of sales made one network call plus six per sale. With nine sales that is 55, above the 50 calls a Worker on the Free plan may make in one request: the last two sales had no grade, and an unreadable vault counted as an empty one | Corrected on `claude/sales-list-fix`, not deployed |
-| BUG-058 | P1 | Vaults (Devnet; the same code would serve Mainnet) | A transfer accepted a recipient that is not a wallet: the token's own address, a program, a token account, the multisig account. What is sent there cannot be moved again | Corrected on `claude/pump-launch`, not deployed |
-| BUG-059 | P3 | Wallet menu, copy buttons | "Copy address" reported success even when the browser refused, and then showed the button's own text instead of "Copied" | Corrected on `claude/pump-launch`, not deployed |
+| BUG-056 | P3 | Launchpad, list of sales (Devnet) | The list of sales made one network call plus six per sale. With nine sales that is 55, above the 50 calls a Worker on the Free plan may make in one request: the last two sales had no grade, and an unreadable vault counted as an empty one | Corrected, live since 2026-12-26 (`6c57a80`) |
+| BUG-058 | P1 | Vaults (Devnet; the same code would serve Mainnet) | A transfer accepted a recipient that is not a wallet: the token's own address, a program, a token account, the multisig account. What is sent there cannot be moved again | Corrected, live since 2026-12-26 (`6c57a80`) |
+| BUG-059 | P3 | Wallet menu, copy buttons | "Copy address" reported success even when the browser refused, and then showed the button's own text instead of "Copied" | Corrected, live since 2026-12-26 (`6c57a80`) |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`
