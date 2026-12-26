@@ -17,19 +17,8 @@ jobs:
     # Only deploy once the Cloudflare token secret exists.
     env:
       HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
-      # Build-time database (the throwaway service below); `npm ci` runs `prisma generate`, which reads it.
+      # Build-time database (started by the step below); `npm ci` runs `prisma generate`, which reads it.
       DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
-    services:
-      # Throwaway database for the build step only. Production uses Hyperdrive (wrangler.jsonc).
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:16 # official image via AWS mirror (Docker Hub rate-limits shared runners)
-        env:
-          POSTGRES_USER: ozran
-          POSTGRES_PASSWORD: ozran
-          POSTGRES_DB: ozran
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U ozran" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
         if: env.HAS_TOKEN == 'true'
@@ -38,6 +27,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Throwaway database
+        if: env.HAS_TOKEN == 'true'
+        uses: ./.github/actions/throwaway-postgres
       - name: Install
         if: env.HAS_TOKEN == 'true'
         run: npm ci

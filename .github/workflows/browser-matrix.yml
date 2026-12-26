@@ -36,22 +36,14 @@ jobs:
       NEXT_PUBLIC_DEFAULT_NETWORK: devnet
       NEXT_PUBLIC_ENABLE_MAINNET: "true"
       NEXT_PUBLIC_MAINNET_SERVICES: token-creation,swaps,limit-orders,recurring-buys,vaults,copy-following
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:16 # official image via AWS mirror (Docker Hub rate-limits shared runners)
-        env:
-          POSTGRES_USER: ozran
-          POSTGRES_PASSWORD: ozran
-          POSTGRES_DB: ozran
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U ozran" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: Throwaway database
+        uses: ./.github/actions/throwaway-postgres
       - name: Install
         run: npm ci
       - name: Database
