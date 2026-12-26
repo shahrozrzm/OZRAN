@@ -24,7 +24,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-031 | P2 | All live pages | One failed background refresh replaces a working page (a half-filled trade form too) with an error box | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-032 | P2 | Settings, security, copy trading | Some buttons fail without a word; some lists say "none" or load for ever when their data did not arrive | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-033 | P3 | API | Unreadable characters in an address, or two equal first requests at once, answer "server error" (500) | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
-| BUG-034 | P4 | API | Many requests at the same moment can pass a "how many" limit by a few (29 followed wallets instead of 25) | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
+| BUG-034 | P4 | API | Many requests at the same moment can pass a "how many" limit by a few (29 followed wallets instead of 25) | Corrected, live since 2026-12-26 (`3f7084e`) |
 | BUG-035 | P4 | Languages | "Default" and "Wallet" were English in every language on the settings and profile pages | FIXED and DEPLOYED (`d277ac3`, 2026-12-24 17:32 UTC) |
 | BUG-036 | P2 | API on Cloudflare | Several requests of a signed-in page at the same moment answer 500 | FIXED and DEPLOYED (`0c4dd2b`, 2026-12-25 00:29 UTC); effect on the live site not yet measured |
 | BUG-037 | P2 | Backups | One refused image download could lose the nightly backup | FIXED, on the live branch since 2026-12-25; real run passed |
@@ -32,13 +32,13 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-039 | P2 | Sign-in | Phantom sign-in stops after the connection when the site was opened from the iPhone's home screen | Corrected on `claude/final-stabilization` (`8dd8dbb`): the app is signed in when it is opened again. Closed: live since 2026-12-25 08:22 UTC, confirmed on the owner's iPhone ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
 | BUG-040 | P3 | Notifications | A news item reached nobody when an account was deleted at the same moment | Corrected (`0423b38`), live since 2026-12-25 08:22 UTC |
 | BUG-041 | P3 | Deploys | A page saved before 2026-12-24 opens once without its files after a deploy (tail of BUG-029) | Cause live since d277ac3; extra safeguard live since 2026-12-25 10:36 UTC ([OPEN_ISSUES_REGISTER.md](OPEN_ISSUES_REGISTER.md)) |
-| BUG-042 | P2 | Accounts | Removing all wallets in the same instant left an account without any way to sign in | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
-| BUG-043 | P2 | Launchpad | A decision about a project could meet a text that had changed meanwhile | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
-| BUG-044 | P3 | Launchpad | A sale plan saved twice at once became two plans | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
-| BUG-045 | P3 | Admin | Recovery codes used in the same instant | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
-| BUG-046 | P4 | Admin | Two Super Admins could remove each other in the same instant | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
-| BUG-047 | P4 | Pages | The API guide was wider than a small phone | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
-| BUG-048 | P4 | API | Changing something that is deleted in the same instant answered 500 | Corrected on `claude/domain-ozran-ir` (2026-12-25), not live yet |
+| BUG-042 | P2 | Accounts | Removing all wallets in the same instant left an account without any way to sign in | Corrected, live since 2026-12-26 (`3f7084e`) |
+| BUG-043 | P2 | Launchpad | A decision about a project could meet a text that had changed meanwhile | Corrected, live since 2026-12-26 (`3f7084e`) |
+| BUG-044 | P3 | Launchpad | A sale plan saved twice at once became two plans | Corrected, live since 2026-12-26 (`3f7084e`) |
+| BUG-045 | P3 | Admin | Recovery codes used in the same instant | Corrected, live since 2026-12-26 (`3f7084e`) |
+| BUG-046 | P4 | Admin | Two Super Admins could remove each other in the same instant | Corrected, live since 2026-12-26 (`3f7084e`) |
+| BUG-047 | P4 | Pages | The API guide was wider than a small phone | Corrected, live since 2026-12-26 (`3f7084e`) |
+| BUG-048 | P4 | API | Changing something that is deleted in the same instant answered 500 | Corrected, live since 2026-12-26 (`3f7084e`) |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
 - **Found:** Phase A, 2026-12-16 ~22:00 UTC. Live `/api/status` reported `rpcDevnet: down` and `rpcMainnet: down`

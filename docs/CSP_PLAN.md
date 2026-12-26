@@ -54,7 +54,7 @@ A failed chunk load makes React re-render the root layout. That would report `Tr
   - Scripts can only come from OZRAN's own origin. No third-party scripts, and no `data:` or `blob:` scripts.
   - The site cannot be framed (no clickjacking).
   - Uploaded images are served with `default-src 'none'; sandbox`.
-- **The weak point:** `'unsafe-inline'`. If an attacker ever got HTML into a page, an inline `<script>` in the served HTML would run. Since 2026-12-25 (`claude/domain-ozran-ir`) scripts in attributes (`onerror=`), the usual way in through injected HTML, are refused.
+- **The weak point:** `'unsafe-inline'`. If an attacker ever got HTML into a page, an inline `<script>` in the served HTML would run. Since 2026-12-26 (`3f7084e`) scripts in attributes (`onerror=`), the usual way in through injected HTML, are refused.
 - **Why it is there:** Next.js puts its own inline bootstrap scripts into every page. Almost all OZRAN pages are pre-built (static, `generateStaticParams`), so they cannot carry a fresh per-request nonce.
 - **How exposed the code is today:**
   - React escapes all user text.

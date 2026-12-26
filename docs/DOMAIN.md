@@ -1,8 +1,8 @@
 # The site's address: ozran.ir
 
-State on 2026-12-25: bought by the owner; code prepared on `claude/domain-ozran-ir` (kept apart, so that an urgent fix can be released without it); **not deployed**, and the domain is not attached yet.
+State on 2026-12-26: bought by the owner, not active yet and not attached. The code that serves both addresses is live since 2026-12-26 (`3f7084e`), still with the former address in the settings. The change of the settings to `ozran.ir` is one commit on `claude/domain-ozran-ir`, **not deployed**.
 
-The branch holds the live code of 9a93155, the address change, the Telegram message about a failed backup (TG-2) and the corrections UX-1, TEST-3, BUG-034, BUG-042 to BUG-048, S-5, S-6 and a part of M-5 (see the issues register). Checked on 2026-12-25: types, lint, 1027 unit and database tests (1 skipped), 398 browser tests in Chromium; 83 browser tests on a local Worker, before BUG-048. Firefox and the Safari engine with BUG-048: run 51860110406, 354 and 385 passed, one of the Safari engine at the second try (TEST-3); only that test and documents changed after it. Chain reads were not testable on the local Worker: it has no way to the Solana network from there.
+Checked before the release of `3f7084e`: types, lint, 1027 unit and database tests (1 skipped), 398 browser tests in Chromium; before BUG-048, 83 browser tests on a local Worker with `ozran.ir` in the settings. Firefox and the Safari engine with `ozran.ir` in the settings: run 51860110406, 354 and 385 passed, one of the Safari engine at the second try (TEST-3).
 
 ## Order (each step only after the one before)
 
