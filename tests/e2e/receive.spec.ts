@@ -41,7 +41,7 @@ test("a vault says on which network it exists; a watched address offers no depos
   const [vault, multisig] = ["8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR", "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8"];
   let custody = "SQUADS_V4";
   await page.route("**/api/vaults/test-vault", (r) => r.fulfill({ json: { ok: true, data: {
-    vault: { id: "test-vault", name: "Test vault", kind: "TREASURY", custody, network: "devnet", address: vault, multisig: custody === "SQUADS_V4" ? multisig : null, verifiedAt: null },
+    vault: { id: "test-vault", name: "Test vault", kind: "PROJECT", custody, network: "devnet", address: vault, multisig: custody === "SQUADS_V4" ? multisig : null, verifiedAt: null },
     myWallets: [address],
     onchain: custody === "SQUADS_V4" ? { threshold: 1, timeLock: 0, transactionIndex: "0", members: [{ key: address, mask: 7 }] } : null,
     holdings: { sol: 0, solValueUsd: null, totalValueUsd: null, holdings: [], pricing: "none" }, proposals: [], readAt: new Date().toISOString(),

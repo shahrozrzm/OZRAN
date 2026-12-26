@@ -221,6 +221,9 @@ for (const install of [false, true]) {
           await page.setViewportSize({ width, height: 700 });
           const out = await page.locator('header a[href$="/app"]').first().evaluate((a) => { const b = a.getBoundingClientRect(); return Math.max(b.right - innerWidth, -b.left); });
           if (out > 0) bad.push(`${l} ${width}: ${Math.round(out)}px`);
+          // X and Telegram: in the bar itself, or behind the menu button.
+          const header = page.locator("header"), shown = (s: string) => header.locator(s).filter({ visible: true }).count();
+          if (!(await shown('[data-testid="social-x"]')) && !(await shown("button[aria-expanded]:not([aria-haspopup])"))) bad.push(`${l} ${width}: no way to X and Telegram`);
         }
       }
       expect(bad).toEqual([]);

@@ -80,7 +80,7 @@ test("a vault marks the member that belongs to the account, and voting still nee
   await balances(page);
   const other = "So11111111111111111111111111111111111111112";
   await page.route("**/api/vaults/test-vault", (r) => r.fulfill({ json: { ok: true, data: {
-    vault: { id: "test-vault", name: "Test vault", kind: "TREASURY", custody: "SQUADS_V4", network: "devnet", address: other, multisig: other, verifiedAt: null },
+    vault: { id: "test-vault", name: "Test vault", kind: "PROJECT", custody: "SQUADS_V4", network: "devnet", address: other, multisig: other, verifiedAt: null },
     myWallets: [address],
     onchain: { threshold: 1, timeLock: 0, transactionIndex: "1", members: [{ key: other, mask: 7 }, { key: address, mask: 7 }] },
     holdings: { sol: 0, solValueUsd: null, totalValueUsd: null, holdings: [], pricing: "none" },

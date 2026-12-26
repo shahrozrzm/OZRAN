@@ -11,13 +11,13 @@ import { InstallAppButton } from "@/components/pwa/pwa";
 import { SocialLinks } from "@/components/brand/social-links";
 import { cn } from "@/lib/utils";
 
-/** `wide`: only on wide screens. All of them are in the menu button's list and in the footer. */
-const LINKS: { key: string; href: string; wide?: boolean }[] = [
+/** `mid` and `wide`: only on wide screens. All of them are in the menu button's list and in the footer. */
+const LINKS: { key: string; href: string; mid?: boolean; wide?: boolean }[] = [
   { key: "about", href: "/about" },
   { key: "ozrn", href: "/ozran" },
   { key: "documentation", href: "/docs" },
   { key: "roadmap", href: "/roadmap" },
-  { key: "community", href: "/community" },
+  { key: "community", href: "/community", mid: true },
   { key: "transparency", href: "/transparency", wide: true },
   { key: "faq", href: "/faq", wide: true },
 ];
@@ -53,12 +53,12 @@ export function SiteHeader() {
         <Link href="/" aria-label="OZRAN"><Logo /></Link>
         <nav className={cn("hidden items-center gap-1", room.nav)} aria-label={t("siteMenu")}>
           {LINKS.map((l) => (
-            <Link key={l.key} href={l.href} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:text-fg", l.wide && room.wide)}>{t(l.key)}</Link>
+            <Link key={l.key} href={l.href} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:text-fg", l.mid && "hidden xl:block", l.wide && room.wide)}>{t(l.key)}</Link>
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1">
           <InstallAppButton compact className="hidden md:inline-flex" />
-          <SocialLinks size="sm" className="me-1 hidden xl:flex" />
+          <SocialLinks size="sm" className="me-1 hidden lg:flex" />
           <div className="hidden sm:flex"><LanguageSelector /><ThemeSelector compact /></div>
           <Button variant="primary" size="sm" asChild className="ms-2 hidden sm:inline-flex">
             <Link href="/app">{t("launchApp")} <ArrowUpRight className="rtl:-scale-x-100" /></Link>
