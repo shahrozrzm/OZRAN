@@ -28,6 +28,7 @@ commit on that day; the owner keeps the earlier history in an archive file.
 - [OZRAN — System Architecture](ARCHITECTURE.md)
 - [Technology and font evaluation (2026-12-23)](TECHNOLOGY_EVALUATION.md)
 - [Environment variables](ENVIRONMENT.md)
+- [Telegram scan bot](TELEGRAM_SCAN_BOT.md)
 - [Letting the database sleep (BUG-022)](DATABASE_SLEEP.md)
 - [Developer API, webhooks and referral tracking](DEVELOPER_API.md)
 - [Route inventory and page check](ROUTE_VERIFICATION.md)

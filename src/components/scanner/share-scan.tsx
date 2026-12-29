@@ -5,10 +5,10 @@ import { Check, Copy, Download, Share2 } from "lucide-react";
 import { TelegramIcon, XIcon } from "@/components/brand/social-links";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { CARD, drawScanCard, scanUrl, shareIndicators, shareText, shareToken, telegramShare, xShare, type ScanCard } from "@/lib/client/scan-card";
+import { CARD, drawScanCard, scanCard, scanUrl, shareText, telegramShare, xShare } from "@/lib/client/scan-card";
 import { saveFile } from "@/lib/client/save-file";
-import type { Indicator, TokenScan } from "@/lib/solana/scan-token";
-import { copyText, formatNumber } from "@/lib/utils";
+import type { TokenScan } from "@/lib/solana/scan-token";
+import { copyText } from "@/lib/utils";
 
 /** Passes a finished scan on: picture and text through the phone's share sheet, or Telegram, X, a copy, a saved picture. */
 export function ShareScan({ data }: { data: TokenScan }) {
@@ -29,28 +29,11 @@ function Body({ data }: { data: TokenScan }) {
   const tk = useTranslations("creator");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const rtl = locale === "fa" || locale === "ar";
   const canvas = useRef<HTMLCanvasElement>(null);
   const [picture, setPicture] = useState<File | null>(null);
   const [copied, setCopied] = useState<"copied" | "copyFailed" | null>(null);
 
-  const card = useMemo<ScanCard>(() => {
-    const token = shareToken(data);
-    const value = (i: Indicator) => {
-      if (i.key === "metadataMutable") return i.level === "ok" ? tk("immutable") : tk("mutable");
-      if (i.key === "mintAuthority" || i.key === "freezeAuthority" || i.key.startsWith("ext_")) return i.level === "ok" ? tk("revoked") : t("shareActive");
-      if (typeof i.value !== "number") return t(`levels.${i.level}`);
-      if (i.key === "liquidity") return rtl ? `\u2066$${formatNumber(i.value, "en", { compact: true })}\u2069` : `$${formatNumber(i.value, locale, { compact: true })}`;
-      return i.key === "concentration" || i.key === "singleHolder" ? `${formatNumber(i.value, locale)}%` : t(`levels.${i.level}`);
-    };
-    return {
-      title: t("shareLead", { token }), token, mint: data.mint, note: t("shareNote"),
-      // Isolated: without that, "Mainnet" and the day change places in Arabic.
-      date: [data.network === "mainnet" ? tc("mainnet") : tc("devnet"), new Date(data.scannedAt).toLocaleDateString(locale, { dateStyle: "long" })].map((x) => `\u2068${x}\u2069`).join(" · "),
-      dir: rtl ? "rtl" : "ltr",
-      rows: shareIndicators(data.indicators).map((i) => ({ key: i.key, level: i.level, label: t.has(`ind.${i.key}.title`) ? t(`ind.${i.key}.title`) : i.key, value: value(i) })),
-    };
-  }, [data, locale, rtl, t, tk, tc]);
+  const card = useMemo(() => scanCard(data, locale, { scanner: t, creator: tk, common: tc }), [data, locale, t, tk, tc]);
   const text = shareText(card);
   const url = scanUrl(locale, data.mint, data.network);
 

@@ -73,8 +73,8 @@ export function automationsIn(body: string): number {
   }
 }
 
-/** POSTs that say nothing about a user's data: reports, RPC and quotes, the jobs themselves, the copy webhook. */
-const QUIET = /^\/api\/(cron|rpc|csp-report|errors|copy-trade\/hook|trade\/quote)(\/|$)/;
+/** POSTs that say nothing about a user's data: reports, RPC and quotes, the jobs themselves, the copy webhook, the scan bot. */
+const QUIET = /^\/api\/(cron|rpc|csp-report|errors|copy-trade\/hook|telegram|trade\/quote)(\/|$)/;
 export const isUserChange = (method: string, pathname: string, status: number) =>
   !["GET", "HEAD", "OPTIONS"].includes(method) && pathname.startsWith("/api/") && status < 400 && !QUIET.test(pathname);
 

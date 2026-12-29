@@ -6628,5 +6628,16 @@
     "confirmTitle": "Voulez-vous continuer ?",
     "confirm": "Confirmer",
     "cancel": "Annuler"
+  },
+  "scanBot": {
+    "start": "Envoyez-moi l’adresse d’un jeton Solana ou un lien qui la contient. Je montre qui peut en émettre davantage, qui peut le geler, quelle part détiennent les plus gros détenteurs et combien de liquidité il a.\n\nDans un groupe : /scan suivi de l’adresse, ou répondez /scan à un message qui la contient.\n\nGratuit. Je ne demande jamais de portefeuille, de mot de passe ni de phrase de récupération.",
+    "ask": "Envoyez l’adresse après la commande : /scan '<address>'",
+    "notToken": "Aucun jeton n’a cette adresse sur le Mainnet de Solana. Vérifiez qu’il s’agit bien de l’adresse du jeton, et non d’un portefeuille ou d’un pool.",
+    "failed": "L’analyse n’a pas fonctionné. Réessayez dans une minute.",
+    "wait": "Trop d’analyses à la fois. Réessayez dans une minute.",
+    "open": "Analyse complète sur OZRAN",
+    "addGroup": "Ajoutez-moi à un groupe",
+    "command": "Analyser un jeton Solana",
+    "about": "Vérifie un jeton Solana : qui peut émettre ou geler, gros détenteurs, liquidité. Gratuit, sans portefeuille."
   }
 }

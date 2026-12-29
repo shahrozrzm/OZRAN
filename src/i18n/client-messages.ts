@@ -18,8 +18,8 @@ export const SITE_NAMESPACES = [
 /** Sign-in pages. */
 export const AUTH_NAMESPACES = [...SHELL_NAMESPACES, "auth", "common", "nav", "network", "tx", "wallet"] as const;
 
-/** Never needed in the browser: long legal/docs texts and page metadata are rendered on the server. */
-const SERVER_ONLY = new Set(["site", "meta"]);
+/** Never needed in the browser: long legal/docs texts and page metadata are rendered on the server, and the Telegram bot answers from there. */
+const SERVER_ONLY = new Set(["site", "meta", "scanBot"]);
 
 type Messages = Record<string, unknown>;
 

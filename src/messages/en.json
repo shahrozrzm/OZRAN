@@ -6628,5 +6628,16 @@
     "confirmTitle": "Are you sure?",
     "confirm": "Confirm",
     "cancel": "Cancel"
+  },
+  "scanBot": {
+    "start": "Send me the address of a Solana token, or a link with it. I show who can mint more, who can freeze it, how much the largest holders own and how much liquidity it has.\n\nIn a group: /scan and the address, or answer a message that holds one with /scan.\n\nFree. I never ask for a wallet, a password or a recovery phrase.",
+    "ask": "Send the address after the command: /scan '<address>'",
+    "notToken": "There is no token with this address on Solana Mainnet. Check that it is the token's address, not a wallet's or a pool's.",
+    "failed": "The scan did not work just now. Please try again in a minute.",
+    "wait": "Too many scans at once. Please try again in a minute.",
+    "open": "Full scan on OZRAN",
+    "addGroup": "Add me to a group",
+    "command": "Scan a Solana token",
+    "about": "Checks a Solana token: who can mint, who can freeze, top holders and liquidity. Free, no wallet."
   }
 }

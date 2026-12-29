@@ -1,34 +1,8 @@
-import type { Indicator, IndicatorLevel, TokenScan } from "@/lib/solana/scan-token";
+import type { ScanCard } from "@/lib/scan-share";
+import type { IndicatorLevel } from "@/lib/solana/scan-token";
 import { OFFICIAL_LINKS } from "@/lib/site-content";
 
-/**
- * What a visitor passes on from a token scan: a short text, a link to the same scan and a picture drawn in the browser.
- * It states facts only, never "safe" or "unsafe", and names the token by its address too: anyone can copy a symbol.
- */
-export interface ShareRow { key: string; level: IndicatorLevel; label: string; value: string }
-export interface ScanCard { title: string; token: string; mint: string; rows: ShareRow[]; note: string; date: string; dir: "ltr" | "rtl" }
-
-const ORDER: Record<IndicatorLevel, number> = { warning: 0, caution: 1, ok: 2, info: 3, unknown: 4 };
-const FIRST = ["mintAuthority", "freezeAuthority"];
-
-/** Minting and freezing always; then the most serious of the others. What could not be read is not passed on. */
-export function shareIndicators(all: Indicator[], max = 5): Indicator[] {
-  const first = FIRST.flatMap((k) => all.filter((i) => i.key === k));
-  const rest = all.filter((i) => !FIRST.includes(i.key) && ORDER[i.level] <= 2).sort((a, b) => ORDER[a.level] - ORDER[b.level]);
-  return [...first, ...rest].slice(0, max);
-}
-
-/** The symbol is written by a stranger: no dots, slashes, spaces or direction marks, so it can carry neither a link nor a sentence. */
-export function shareToken(scan: Pick<TokenScan, "mint" | "metadata" | "market">): string {
-  const symbol = (scan.metadata?.symbol || scan.market?.symbol || "").replace(/[^\p{L}\p{N}$_-]/gu, "").slice(0, 12);
-  const short = `${scan.mint.slice(0, 4)}…${scan.mint.slice(-4)}`;
-  return symbol ? `${symbol} (${short})` : short;
-}
-
-/** Always the main address, also for a visitor on the former one. */
-export function scanUrl(locale: string, mint: string, network: string): string {
-  return `${new URL(OFFICIAL_LINKS.website).origin}/${locale}/app/scanner/token?address=${encodeURIComponent(mint)}&network=${network}`;
-}
+export * from "@/lib/scan-share";
 
 /** The length as X counts it: Chinese characters, emoji and direction isolates are 2. */
 export const xLength = (s: string) => [...s].reduce((n, c) => n + (c <= "\u10ff" || (c >= "\u2010" && c <= "\u201f") ? 1 : 2), 0);

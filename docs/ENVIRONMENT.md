@@ -38,6 +38,7 @@ Checked at commit `da0e780` (2026-12-10).
 | `RATE_LIMIT_STORE` | var | unset (shared DB limiter) | `memory` turns the shared limiter off |
 | `SWIG_EXECUTOR_KEY` | secret | **no** | Copy-trading executor key; automation is off. A JSON array of 64 numbers or the base58 string a wallet exports. `/api/status` shows the executor as down if it does not parse. |
 | `HELIUS_WEBHOOK_SECRET` | secret | **no** | Copy-trading webhook (`/api/copy-trade/hook`) answers 404; the one-minute cron alone picks up leader trades. At least 32 random characters. |
+| `TELEGRAM_SCAN_BOT_TOKEN` | GitHub secret only | **no** | The Telegram scan bot stays off. The deployment derives `TELEGRAM_SCAN_SECRET` and `TELEGRAM_SCAN_BOT` for the Worker from it. See [TELEGRAM_SCAN_BOT.md](TELEGRAM_SCAN_BOT.md). |
 | `COPY_AUTOMATION_NETWORKS` | var | **no** | Which networks may run automation; Mainnet is refused in code regardless |
 | `SUPPORT_EMAIL`, `SECURITY_EMAIL`, `LEGAL_ENTITY_NAME`, `LEGAL_ENTITY_ADDRESS`, `LEGAL_ENTITY_REGISTRATION` | var | **no** | Legal pages and contact |
 | `NODE_ENV`, `DEBUG` | runtime | — | Standard |

@@ -1,0 +1,69 @@
+import { z } from "zod";
+import { addressIn } from "@/lib/address-in";
+import { scanUrl, type ScanCard } from "@/lib/scan-share";
+import type { IndicatorLevel } from "@/lib/solana/scan-token";
+import { routing } from "@/i18n/routing";
+
+/**
+ * The Telegram bot that scans tokens: what a message asks for, and the answer. Pure; the route does the scan.
+ * Only the fields used here are read from an update. Nothing about the person or the chat is stored.
+ */
+const zText = z.object({ text: z.string().max(8192).optional(), caption: z.string().max(8192).optional() });
+export const zUpdate = z.object({
+  message: zText.extend({
+    message_id: z.number().int(),
+    chat: z.object({ id: z.number().int(), type: z.string() }),
+    from: z.object({ id: z.number().int(), is_bot: z.boolean().optional(), language_code: z.string().max(35).optional() }).optional(),
+    reply_to_message: zText.optional(),
+  }).optional(),
+});
+export type BotMessage = NonNullable<z.infer<typeof zUpdate>["message"]>;
+
+export type BotAsk = { kind: "scan"; address: string; asked: boolean } | { kind: "start" } | { kind: "ask" } | null;
+
+const words = (m?: { text?: string; caption?: string }) => m?.text ?? m?.caption ?? "";
+
+/** null = no answer. In a group the bot speaks only when it is called, or when somebody posts an address. */
+export function readMessage(m: BotMessage, bot: string): BotAsk {
+  if (m.from?.is_bot) return null;
+  const text = words(m).trim();
+  const alone = m.chat.type === "private";
+  const command = /^\/([a-z_]+)(?:@([A-Za-z0-9_]+))?(?=\s|$)/i.exec(text);
+  if (command?.[2] && command[2].toLowerCase() !== bot.toLowerCase()) return null; // another bot in the same group
+  const name = command?.[1].toLowerCase();
+  if (name === "scan") {
+    const address = addressIn(text) ?? addressIn(words(m.reply_to_message));
+    return address ? { kind: "scan", address, asked: true } : { kind: "ask" };
+  }
+  if (name === "start" || name === "help") return alone || command?.[2] ? { kind: "start" } : null;
+  if (command) return alone ? { kind: "start" } : null;
+  const address = addressIn(text);
+  if (address) return { kind: "scan", address, asked: alone };
+  return alone && text ? { kind: "start" } : null;
+}
+
+/** Telegram says "pt-br" or "zh-hans"; the site has seven languages. */
+export function botLocale(code?: string): string {
+  const short = (code ?? "").toLowerCase().split("-")[0];
+  return (routing.locales as readonly string[]).includes(short) ? short : routing.defaultLocale;
+}
+
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const MARK: Record<IndicatorLevel, string> = { ok: "🟢", info: "🔵", caution: "🟡", warning: "🔴", unknown: "⚪" };
+
+export function scanText(card: ScanCard): string {
+  return [`<b>${escape(card.title)}</b>`, `<code>${escape(card.mint)}</code>`, "", ...card.rows.map((r) => `${MARK[r.level]} ${escape(r.label)}: <b>${escape(r.value)}</b>`), "", `<i>${escape(card.note)}</i>`].join("\n");
+}
+
+export const scanButton = (locale: string, mint: string, label: string) => ({ text: label, url: scanUrl(locale, mint, "mainnet") });
+export const groupButton = (bot: string, label: string) => ({ text: label, url: `https://t.me/${bot}?startgroup=scan` });
+
+/** The answer goes back in the reply to Telegram's own request, so this server never needs the bot's key. */
+export function answer(m: BotMessage, html: string, buttons: { text: string; url: string }[] = []) {
+  return {
+    method: "sendMessage", chat_id: m.chat.id, text: html, parse_mode: "HTML", link_preview_options: { is_disabled: true },
+    ...(m.chat.type === "private" ? {} : { reply_parameters: { message_id: m.message_id, allow_sending_without_reply: true } }),
+    ...(buttons.length ? { reply_markup: { inline_keyboard: buttons.map((b) => [b]) } } : {}),
+  };
+}
+export const plain = escape;

@@ -186,6 +186,22 @@ jobs:
             sleep 15
           done
           echo "::error::Post-deploy smoke test failed: live build '$build' (expected ${SHA:0:12}), database/rpcDevnet '$states'"; exit 1
+      # The Telegram scan bot (docs/TELEGRAM_SCAN_BOT.md). Its key stays in GitHub: the Worker only gets the bot's public
+      # name and a value derived from the key, which Telegram sends back so that nobody else can call the webhook.
+      - name: Connect the Telegram scan bot
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+          TELEGRAM_SCAN_BOT_TOKEN: ${{ secrets.TELEGRAM_SCAN_BOT_TOKEN }}
+        run: |
+          if [ -z "$TELEGRAM_SCAN_BOT_TOKEN" ]; then echo "::notice::No TELEGRAM_SCAN_BOT_TOKEN secret: the scan bot stays off"; exit 0; fi
+          TELEGRAM_SCAN_SECRET="$(printf 'ozran-scan-bot:%s' "$TELEGRAM_SCAN_BOT_TOKEN" | sha256sum | cut -d' ' -f1)"
+          echo "::add-mask::$TELEGRAM_SCAN_SECRET"
+          TELEGRAM_SCAN_BOT="$(node scripts/telegram-scan-bot.mjs name)"
+          export TELEGRAM_SCAN_SECRET TELEGRAM_SCAN_BOT
+          for name in TELEGRAM_SCAN_SECRET TELEGRAM_SCAN_BOT; do printf '%s' "${!name}" | npx wrangler secret put "$name" > /dev/null && echo "set $name"; done
+          node scripts/telegram-scan-bot.mjs connect https://ozran.ir
       - name: Token missing
         if: env.HAS_TOKEN != 'true'
         run: echo "Add the CLOUDFLARE_API_TOKEN secret in GitHub → Settings → Secrets and variables → Actions, then re-run."

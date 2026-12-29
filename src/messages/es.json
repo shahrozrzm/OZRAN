@@ -6628,5 +6628,16 @@
     "confirmTitle": "¿Quieres continuar?",
     "confirm": "Confirmar",
     "cancel": "Cancelar"
+  },
+  "scanBot": {
+    "start": "Envíame la dirección de un token de Solana o un enlace que la contenga. Te muestro quién puede acuñar más, quién puede congelarlo, cuánto tienen los mayores tenedores y cuánta liquidez hay.\n\nEn un grupo: /scan y la dirección, o responde con /scan a un mensaje que la contenga.\n\nGratis. Nunca pido una billetera, una contraseña ni una frase de recuperación.",
+    "ask": "Envía la dirección después del comando: /scan '<address>'",
+    "notToken": "No hay ningún token con esta dirección en la Mainnet de Solana. Comprueba que sea la dirección del token, no la de una billetera o un pool.",
+    "failed": "El escaneo no ha funcionado ahora mismo. Inténtalo de nuevo en un minuto.",
+    "wait": "Demasiados escaneos a la vez. Inténtalo de nuevo en un minuto.",
+    "open": "Escaneo completo en OZRAN",
+    "addGroup": "Añádeme a un grupo",
+    "command": "Escanear un token de Solana",
+    "about": "Revisa un token de Solana: quién puede acuñar o congelar, mayores tenedores y liquidez. Gratis, sin billetera."
   }
 }
