@@ -11,7 +11,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
     ...pageMetadata({ locale, path: "", shareTitle: t("title"), description: t("description") }),
-    // Proves to SideProjectors who runs this site. Public by design: it is read from the page's <head>.
+    // Both prove who runs this site, to Google Search Console and to SideProjectors. Public by design: read from the page's <head>.
+    verification: { google: "iPZLMmaUemWU348LPWJ11--BNSJfBiFWQWtVPSk0X6A" },
     other: { "sideprojectors-verification": "2bfab98144dbab9d5d6628eb8fb477c4" },
   };
 }
