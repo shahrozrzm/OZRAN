@@ -139,6 +139,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-146 | P2 | Token management, pools | Changes to a token, pools and pool swaps carried no priority fee on Mainnet | Corrected, live since 2026-12-28 07:57 UTC (`8e9a8e2`), `mainnet-signing.test.ts` |
 | BUG-147 | P3 | Pools | The review of a new pool left out about 0.0156 SOL of account deposits, showed no total, and no pool fee at all when that could not be read | Corrected, live since 2026-12-28 07:57 UTC (`8e9a8e2`), `mainnet-signing.test.ts` |
 | BUG-148 | P3 | Database, scheduled jobs | On 2026-12-28 the database took more than 15 seconds to wake at ten full hours; the jobs of those minutes failed, and the answer was 500 instead of the clear 503 | The answer is corrected on `final-stabilization`, **not released**; the slow waking itself is watched, `db-unavailable.test.ts` |
+| BUG-149 | P2 | Telegram scan bot | In a group the bot received the messages but did not scan | Released 2026-12-29 20:59 UTC (`0af0df5`), `scan-bot.test.ts`; **a real group scan is not confirmed yet** |
 | TEST-5 | P3 | Unit and database tests | 1 failure in 10 full runs on 2026-12-26; the name of the test was not kept, and it did not come back | Open, watched |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
@@ -813,3 +814,10 @@ sent and the new amount is shown.
 - **Effect:** no request of a visitor failed (0 of 1,289). No alert, webhook or automation was waiting, so nothing was late. With alerts in use, one could have come up to 30 minutes later than usual. A visitor in such a minute would have waited about 15 seconds and read "Unexpected server error".
 - **Correction:** code 58000 is now known as "database not reachable": status 503, a clear message, "try again in 60 seconds", and no attempt to write the error into the same database.
 - **If it comes back:** move the jobs' slots away from the full hour (`db-wake.ts`). The hourly part of the monitor and the privacy clean-up of 03:31 depend on the present minutes and must move with them.
+
+## BUG-149 — the Telegram bot in groups
+
+- **Seen:** 2026-12-29, minutes after the first release: the owner's scans in a private chat worked, those in a group did not. The log shows that Telegram delivered the group messages (three calls, all 200) and that no scan was started.
+- **Two faults that fit, which of them it was is not proven** (the log of that release did not say what kind of message came): an administrator who writes anonymously, or a person who writes as a channel, is sent by Telegram as a stand-in bot, and the bot ignores other bots; and `/scan` picked from the command menu is sent without an address, after which the address alone is a message that a bot in a group never receives.
+- **Correction:** stand-ins with `sender_chat` are answered; the question for the address opens a reply, and a reply to the bot is scanned; direction marks copied with a command and a forgotten space no longer break it. The log now names the kind of chat and question, never a person, a chat or an address.
+- **Look at it:** production analytics, mode `bot`.
