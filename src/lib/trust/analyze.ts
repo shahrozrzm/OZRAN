@@ -83,7 +83,7 @@ export async function analyzeToken(mint: string, network: NetworkId, nowSec = Ma
     : null;
   const holdersKnown = !s.limitations.includes("holders");
   const result = trustScore({
-    network, program: s.program, mintAuthority: s.mintAuthority, freezeAuthority: s.freezeAuthority, extensions: s.extensions,
+    network, program: s.program, mintAuthority: s.mintAuthority, freezeAuthority: s.freezeAuthority, extensions: s.extensions, extensionUse: s.extensionUse,
     metadata: s.metadata ? { source: s.metadata.source, isMutable: s.metadata.isMutable } : null,
     holders: holdersKnown ? s.holders : null, creation: s.creation, creator, market, lp: lp ? { pools: lp.pools, burnedPct: lp.burnedPct } : null, ozran, nowSec,
   });

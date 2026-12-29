@@ -15,6 +15,9 @@ export const SITE_NAMESPACES = [
   "scanner.token", "securityCenter", "site.status", "tokens", "trade", "transparency", "tx", "vaults", "wallet",
 ] as const;
 
+/** The public token pages (header, footer and a copy button): there are hundreds, so each carries as little as possible. */
+export const TOKEN_PAGE_NAMESPACES = [...SHELL_NAMESPACES, "common", "landing", "nav", "network"] as const;
+
 /** Sign-in pages. */
 export const AUTH_NAMESPACES = [...SHELL_NAMESPACES, "auth", "common", "nav", "network", "tx", "wallet"] as const;
 

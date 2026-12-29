@@ -203,8 +203,8 @@ function alternateLinks(origin: string, rest: string) {
  * (OpenNext cache hit + next-intl middleware headers). Returns null to let the app handle the request; that is
  * the case for anything this does not reproduce exactly:
  * - other methods, a query string (e.g. ?ref= sets a cookie in the middleware), client navigations/prefetches;
- * - English URLs (no prefix) unless the visitor's locale cookie is already "en": otherwise the middleware may
- *   redirect by cookie or Accept-Language;
+ * - English URLs (no prefix) unless the visitor's locale cookie is already "en", or there is neither a cookie nor an
+ *   Accept-Language to choose another language by (search engines): otherwise the middleware may redirect;
  * - pages that are not prerendered, or a missing asset.
  */
 export async function fastPage(request: Request, url: URL, pages: Record<string, PageEntry>, assets: Assets): Promise<Response | null> {
@@ -213,7 +213,8 @@ export async function fastPage(request: Request, url: URL, pages: Record<string,
   if (!page) return null;
   for (const h of NEXT_ROUTER_HEADERS) if (request.headers.has(h)) return null;
   const cookieLocale = cookieValue(request.headers.get("cookie"), LOCALE_COOKIE);
-  if (page.l === DEFAULT_LOCALE && cookieLocale !== DEFAULT_LOCALE) return null;
+  const noChoice = cookieLocale === undefined && !request.headers.get("accept-language");
+  if (page.l === DEFAULT_LOCALE && cookieLocale !== DEFAULT_LOCALE && !noChoice) return null;
 
   const asset = await assets.fetch(new Request(`${url.origin}/__ozran/pages/${page.a}`));
   if (!asset.ok || !asset.body) return null;

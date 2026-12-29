@@ -29,6 +29,8 @@ export interface TokenScan {
   freezeAuthority: string | null;
   metadata: (Partial<DecodedMetadata> & { source: "metaplex" | "token2022" | "none" }) | null;
   extensions: string[];
+  /** Extensions the mint has but that do nothing today (see extensionUse). Not named here: in use. */
+  extensionUse?: Record<string, ExtensionUse>;
   creation: { signature: string; blockTime: number | null; exact: boolean } | null;
   holders: { address: string; owner: string | null; amount: string; percent: number; ownerIsProgram: boolean }[];
   top10Percent: number | null;
@@ -40,6 +42,30 @@ export interface TokenScan {
   scannedAt: string;
 }
 
+/** "idle": does nothing today, somebody can still turn it on. "off": nobody can. */
+export type ExtensionUse = "active" | "idle" | "off";
+
+/**
+ * Having an extension is not the same as using it: many dollar tokens carry a transfer hook without a program and a
+ * transfer fee of zero. A state that cannot be read counts as in use, never as harmless.
+ */
+export function extensionUse(name: string, state: Record<string, unknown> | undefined, freezeAuthority: string | null): ExtensionUse {
+  if (!state) return "active";
+  const rest = (authority: unknown): ExtensionUse => (authority ? "idle" : "off");
+  if (name === "transferHook" && "programId" in state) return state.programId ? "active" : rest(state.authority);
+  if (name === "transferFeeConfig" && state.newerTransferFee && state.olderTransferFee) {
+    const charges = [state.newerTransferFee, state.olderTransferFee].some((f) => {
+      const { transferFeeBasisPoints: bps, maximumFee: max } = f as { transferFeeBasisPoints?: unknown; maximumFee?: unknown };
+      return Number(bps) !== 0 && Number(max) !== 0;
+    });
+    return charges ? "active" : rest(state.transferFeeConfigAuthority);
+  }
+  if (name === "defaultAccountState" && state.accountState === "initialized") return rest(freezeAuthority);
+  if (name === "permanentDelegate" && "delegate" in state) return state.delegate ? "active" : "off";
+  if (name === "mintCloseAuthority" && "closeAuthority" in state) return state.closeAuthority ? "active" : "off";
+  return "active";
+}
+
 export class NotAMintError extends Error {}
 
 /** Pure risk evaluation — unit-tested. Never returns a "safe" verdict, only indicators. */
@@ -48,11 +74,17 @@ export function evaluateIndicators(s: Omit<TokenScan, "indicators" | "summary" |
   ind.push({ key: "mintAuthority", level: s.mintAuthority ? "warning" : "ok", value: s.mintAuthority });
   ind.push({ key: "freezeAuthority", level: s.freezeAuthority ? "warning" : "ok", value: s.freezeAuthority });
 
-  if (!s.metadata || s.metadata.source === "none") ind.push({ key: "metadata", level: "caution", value: null });
+  // null: the request failed. That says nothing about the token.
+  if (!s.metadata) ind.push({ key: "metadata", level: "unknown" });
+  else if (s.metadata.source === "none") ind.push({ key: "metadata", level: "caution", value: null });
   else ind.push({ key: "metadataMutable", level: s.metadata.isMutable ? "caution" : "ok", value: s.metadata.updateAuthority ?? null });
 
   const risky: Record<string, IndicatorLevel> = { permanentDelegate: "warning", transferHook: "warning", transferFeeConfig: "caution", defaultAccountState: "caution", nonTransferable: "caution", mintCloseAuthority: "caution", confidentialTransferMint: "info", interestBearingConfig: "info" };
-  for (const e of s.extensions) if (risky[e]) ind.push({ key: `ext_${e}`, level: risky[e] });
+  const idle: Record<string, IndicatorLevel> = { transferHook: "caution", transferFeeConfig: "info", defaultAccountState: "info" };
+  for (const e of s.extensions) {
+    const use = s.extensionUse?.[e] ?? "active";
+    if (risky[e] && use !== "off") ind.push({ key: `ext_${e}`, level: (use === "idle" && idle[e]) || risky[e] });
+  }
 
   if (s.top10Percent == null) ind.push({ key: "concentration", level: "unknown" });
   else ind.push({ key: "concentration", level: s.top10Percent > 50 ? "warning" : s.top10Percent > 25 ? "caution" : "ok", value: Number(s.top10Percent.toFixed(2)) });
@@ -86,6 +118,7 @@ export async function scanToken(mintStr: string, network: NetworkId): Promise<To
   const info = v.data.parsed.info;
   const program = v.owner === TOKEN_2022_PROGRAM_ID ? "TOKEN_2022" : "SPL_TOKEN";
   const extensions = (info.extensions ?? []).map((e) => e.extension);
+  const use = Object.fromEntries((info.extensions ?? []).map((e) => [e.extension, extensionUse(e.extension, e.state, info.freezeAuthority)] as const).filter(([, u]) => u !== "active"));
   const limitations: string[] = [];
 
   // Metadata: Token-2022 metadata extension, else Metaplex PDA
@@ -95,7 +128,8 @@ export async function scanToken(mintStr: string, network: NetworkId): Promise<To
     metadata = { source: "token2022", name: ext.name, symbol: ext.symbol, uri: ext.uri, updateAuthority: ext.updateAuthority ?? undefined, isMutable: !!ext.updateAuthority };
   } else {
     const md = await rpc<{ value: { data: [string, string] } | null }>(network, "getAccountInfo", [metadataPda(mint).toBase58(), { encoding: "base64" }]).catch(() => null);
-    if (md?.value) {
+    if (!md) metadata = null;
+    else if (md.value) {
       try { metadata = { source: "metaplex", ...decodeMetadata(decodeBase64(md.value.data[0])) }; } catch { metadata = { source: "none" }; }
     } else metadata = { source: "none" };
   }
@@ -138,7 +172,7 @@ export async function scanToken(mintStr: string, network: NetworkId): Promise<To
   } else limitations.push("devnetMarket");
   limitations.push("programOwned", "general");
 
-  const base = { network, mint: mintStr, program, decimals: info.decimals, supply: info.supply, mintAuthority: info.mintAuthority, freezeAuthority: info.freezeAuthority, metadata, extensions, creation, holders, top10Percent, market, pairs } as const;
+  const base = { network, mint: mintStr, program, decimals: info.decimals, supply: info.supply, mintAuthority: info.mintAuthority, freezeAuthority: info.freezeAuthority, metadata, extensions, extensionUse: use, creation, holders, top10Percent, market, pairs } as const;
   const indicators = evaluateIndicators(base);
   return {
     ...base,

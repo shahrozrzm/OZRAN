@@ -8,7 +8,7 @@ export function SiteFooter() {
   const n = useTranslations("nav");
   const cols: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
     { title: t("footerProduct"), links: [
-      { label: n("market"), href: "/app/market" }, { label: n("tokenCreator"), href: "/app/create" }, { label: n("launchpad"), href: "/app/launchpad" },
+      { label: n("market"), href: "/app/market" }, { label: n("tokenChecks"), href: "/token" }, { label: n("tokenCreator"), href: "/app/create" }, { label: n("launchpad"), href: "/app/launchpad" },
       { label: n("trading"), href: "/app/trade" }, { label: n("vaults"), href: "/app/vaults" },
     ] },
     { title: t("footerResources"), links: [

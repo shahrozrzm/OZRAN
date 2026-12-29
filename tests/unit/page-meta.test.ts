@@ -5,7 +5,7 @@ import sitemap from "@/app/sitemap";
 import { pageMetadata } from "@/lib/page-meta";
 import { locales } from "@/i18n/routing";
 
-const SITE = join(process.cwd(), "src/app/[locale]/(site)");
+const GROUPS = ["(site)", "(tokens)"].map((g) => join(process.cwd(), "src/app/[locale]", g));
 const pages = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? pages(p) : n === "page.tsx" ? [p] : []; });
 
 describe("public page metadata", () => {
@@ -18,9 +18,9 @@ describe("public page metadata", () => {
 
   it("is used by every public page, and every public page is in the sitemap", () => {
     const listed = sitemap().map((e) => new URL(e.url).pathname);
-    for (const f of pages(SITE)) {
+    for (const dir of GROUPS) for (const f of pages(dir)) {
       expect(readFileSync(f, "utf8"), f).toContain("pageMetadata(");
-      const path = f.slice(SITE.length).replace(/\/page\.tsx$/, "") || "/";
+      const path = f.slice(dir.length).replace(/\/page\.tsx$/, "") || "/";
       if (!path.includes("[")) expect(listed, path).toContain(path);
     }
   });

@@ -140,6 +140,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-147 | P3 | Pools | The review of a new pool left out about 0.0156 SOL of account deposits, showed no total, and no pool fee at all when that could not be read | Corrected, live since 2026-12-28 07:57 UTC (`8e9a8e2`), `mainnet-signing.test.ts` |
 | BUG-148 | P3 | Database, scheduled jobs | On 2026-12-28 the database took more than 15 seconds to wake at ten full hours; the jobs of those minutes failed, and the answer was 500 instead of the clear 503 | The answer is corrected on `final-stabilization`, **not released**; the slow waking itself is watched, `db-unavailable.test.ts` |
 | BUG-149 | P2 | Telegram scan bot | In a group the bot received the messages but did not scan | Released 2026-12-29 20:59 UTC (`0af0df5`), `scan-bot.test.ts`; confirmed in a real group at 21:01 UTC |
+| BUG-150 | P2 | Token scanner, Trust Score | An extension that does nothing today was reported as in use; a failed metadata request was reported as "no metadata" | Fixed 2026-12-29, `extension-use.test.ts` |
 | TEST-5 | P3 | Unit and database tests | 1 failure in 10 full runs on 2026-12-26; the name of the test was not kept, and it did not come back | Open, watched |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
@@ -822,3 +823,10 @@ sent and the new amount is shown.
 - **Correction:** stand-ins with `sender_chat` are answered; the question for the address opens a reply, and a reply to the bot is scanned; direction marks copied with a command and a forgotten space no longer break it. The log now names the kind of chat and question, never a person, a chat or an address.
 - **Confirmed:** 2026-12-29 21:01 UTC. A scan in the owner's group was answered. The log line says `"chat":"supergroup","ask":"scan","as":"chat"`: the message came from an administrator who writes anonymously, so the first fault was the one met. The second (the address sent as a reply to the bot's question) is covered by tests only.
 - **Look at it:** production analytics, mode `bot`.
+
+## BUG-150 — the scanner stated things the chain does not say
+
+- **Seen:** 2026-12-29, while the public token pages were being made. For PYUSD and USDG the scanner said that a fee is withheld on every transfer and that every transfer calls an external program. The chain says: fee 0, no program set. For five tokens, among them SPX and PSOL, it said "no on-chain metadata found" although only the request had failed (rate limit of the public RPC).
+- **Cause:** the scanner looked at the names of a mint's extensions, not at their state, and a failed metadata request was handled like an empty answer. The same lists went into the Trust Score (−15 for a hook without a program, −5 for missing metadata). Affected: scanner page, share picture, Telegram bot and Trust Score.
+- **Correction:** `extensionUse()` tells in use, idle (an authority can turn it on) and off (nobody can). Idle ones have texts of their own in seven languages; a state that cannot be read still counts as in use. Metadata that could not be read is "unknown" and takes no points.
+- **Tests:** `tests/unit/extension-use.test.ts`, with the states the chain returned; `trust-score.test.ts` corrected, because it expected the wrong −5.

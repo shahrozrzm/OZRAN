@@ -187,7 +187,8 @@
     "breadcrumbs": "Vous êtes ici",
     "mainMenu": "Menu principal",
     "quickMenu": "Menu rapide",
-    "siteMenu": "Menu du site"
+    "siteMenu": "Menu du site",
+    "tokenChecks": "Analyses de jetons"
   },
   "network": {
     "title": "Réseau",
@@ -1573,7 +1574,8 @@
         },
         "metadata": {
           "title": "Métadonnées",
-          "caution": "Aucune métadonnée on-chain trouvée. Le nom et le symbole ne peuvent pas être vérifiés."
+          "caution": "Aucune métadonnée on-chain trouvée. Le nom et le symbole ne peuvent pas être vérifiés.",
+          "unknown": "L’enregistrement du nom et du symbole n’a pas pu être lu à l’instant. Cela ne dit rien du jeton."
         },
         "metadataMutable": {
           "title": "Modification des métadonnées",
@@ -1586,15 +1588,18 @@
         },
         "ext_transferHook": {
           "title": "Hook de transfert",
-          "warning": "Chaque transfert appelle un programme externe, qui pourrait restreindre ou bloquer la vente."
+          "warning": "Chaque transfert appelle un programme externe, qui pourrait restreindre ou bloquer la vente.",
+          "caution": "Aucun programme n’est rattaché aujourd’hui : les transferts fonctionnent normalement. Le détenteur de cette autorité peut en rattacher un plus tard."
         },
         "ext_transferFeeConfig": {
           "title": "Frais de transfert",
-          "caution": "Des frais sont retenus à chaque transfert."
+          "caution": "Des frais sont retenus à chaque transfert.",
+          "info": "Les frais sont nuls aujourd’hui. Le détenteur de cette autorité peut les augmenter plus tard."
         },
         "ext_defaultAccountState": {
           "title": "État par défaut des comptes",
-          "caution": "Les nouveaux comptes de jetons peuvent être gelés dès le départ."
+          "caution": "Les nouveaux comptes de jetons peuvent être gelés dès le départ.",
+          "info": "Aujourd’hui, les nouveaux comptes de jetons ne sont pas gelés au départ. L’autorité de gel peut changer cela."
         },
         "ext_nonTransferable": {
           "title": "Non transférable",
@@ -4076,7 +4081,55 @@
         "developers": "Pour les développeurs"
       }
     },
-    "legalTranslationNote": "Ceci est une traduction. En cas de différence avec la version anglaise, c’est la version anglaise qui s’applique."
+    "legalTranslationNote": "Ceci est une traduction. En cas de différence avec la version anglaise, c’est la version anglaise qui s’applique.",
+    "tokenPages": {
+      "title": "Analyses de jetons",
+      "metaTitle": "Analyses de jetons Solana : qui peut les créer, les geler ou les modifier",
+      "description": "Ce que la blockchain Solana montre sur des jetons connus : peut-on en créer d’autres, peuvent-ils être gelés dans un wallet, et combien possèdent les plus gros détenteurs.",
+      "intro": "Chaque page montre ce que le scanner d’OZRAN a lu on-chain, avec la date de l’analyse. La liste est choisie à la main parmi des jetons vérifiés. Ce n’est pas une recommandation, et personne ne peut payer pour y figurer.",
+      "any": "Tout autre jeton peut être analysé grâce à son adresse.",
+      "anyCta": "Analyser un autre jeton",
+      "kinds": {
+        "token": "Projets et memecoins",
+        "stable": "Jetons en dollar et en euro",
+        "staked": "SOL en staking",
+        "bridged": "Bitcoin, Ether et autres cryptos sur Solana"
+      },
+      "h1": "{token} : analyse du jeton",
+      "pageTitle": "{token} est-il sûr ? Analyse on-chain",
+      "pageDescription": "Peut-on créer d’autres {symbol} ? Peuvent-ils être gelés dans votre wallet ? Ce que Solana montrait sur {name} le {date}. Des faits, sans verdict.",
+      "lead": "Ce que la blockchain Solana montre sur {name}. Des faits relevés par le scanner d’OZRAN, ni verdict ni conseil.",
+      "checked": "Analysé le {date}",
+      "again": "Relancer l’analyse",
+      "market": "Prix et pools",
+      "address": "Adresse du jeton",
+      "facts": "Résultat de l’analyse",
+      "q": {
+        "safe": "{name} est-il sûr ou une arnaque ?",
+        "mint": "Peut-on créer d’autres {symbol} ?",
+        "freeze": "Mes {symbol} peuvent-ils être gelés dans mon wallet ?",
+        "real": "Comment savoir si c’est le vrai {symbol} ?"
+      },
+      "a": {
+        "safe": "Aucune analyse ne peut répondre par oui ou par non, et OZRAN ne le prétend pas. La blockchain montre qui peut encore modifier le jeton et comment il est réparti. Elle ne montre ni qui est l’équipe, ni ses projets, ni l’évolution du prix.",
+        "mintYes": "Oui. L’autorité de création est toujours active : son détenteur peut créer de nouveaux jetons. Cherchez qui la détient et quelles règles l’encadrent.",
+        "mintNo": "Non. L’autorité de création a été abandonnée définitivement : personne ne peut en créer d’autres.",
+        "freezeYes": "Oui. L’autorité de gel est active : son détenteur peut geler n’importe quel compte contenant ce jeton.",
+        "freezeNo": "Non. L’autorité de gel a été abandonnée définitivement : personne ne peut le geler dans votre wallet.",
+        "delegate": "Il existe aussi un délégué permanent : une adresse peut déplacer ou brûler des jetons dans n’importe quel wallet.",
+        "real": "Comparez l’adresse. N’importe qui peut créer un jeton avec le même nom, le même symbole et la même image, mais pas avec la même adresse. Celui analysé ici est :"
+      },
+      "why": {
+        "stable": "Pour ce type de jeton, l’émetteur garde en général ces droits : des jetons sont créés quand l’argent entre et supprimés quand il est rendu. Vous dépendez donc de l’émetteur.",
+        "staked": "Avec le SOL en staking, de nouveaux jetons sont créés à chaque dépôt : une autorité de création active est donc normale. L’important est de savoir qui, ou quel programme, la détient.",
+        "bridged": "Ce jeton représente une crypto d’une autre blockchain. De nouveaux jetons sont créés quand des fonds y sont déposés : vous dépendez donc aussi du pont ou de l’émetteur."
+      },
+      "supply": "Offre",
+      "decimals": "Décimales",
+      "others": "Autres analyses de jetons",
+      "all": "Toutes les analyses",
+      "note": "OZRAN n’a aucun lien avec {name}. Cette page n’est pas une recommandation, et personne n’a payé pour elle."
+    }
   },
   "pwa": {
     "install": "Installer l’app",
@@ -4941,7 +4994,7 @@
     "rule": {
       "mintAuthority": "−25 si une autorité d’émission peut encore créer de nouveaux jetons.",
       "freezeAuthority": "−20 si une autorité de gel peut geler les comptes des détenteurs.",
-      "extensions": "−25 délégué permanent, −15 transfer hook ; −5 pour chacun des éléments suivants : frais de transfert, état de compte par défaut, non transférable ou autorité de fermeture du jeton (au plus −15 pour ceux-ci).",
+      "extensions": "−25 délégué permanent, −15 transfer hook (−5 tant qu’aucun programme n’est rattaché ; rien pour une extension que personne ne peut utiliser) ; −5 pour chacun des éléments suivants : frais de transfert, état de compte par défaut, non transférable ou autorité de fermeture du jeton (au plus −15 pour ceux-ci).",
       "topHolders": "10 premiers portefeuilles (comptes de programmes exclus) : −20 au-dessus de 50 %, −10 au-dessus de 30 %, −5 au-dessus de 15 %.",
       "largestHolder": "Plus gros portefeuille : −15 au-dessus de 20 %, −7 au-dessus de 10 %, −3 au-dessus de 5 %.",
       "creatorHolding": "Portefeuille du créateur parmi les plus gros détenteurs : −10 au-dessus de 10 %, −5 au-dessus de 5 %.",
@@ -4970,7 +5023,7 @@
       "extensions": {
         "title": "Extensions Token-2022",
         "risky": "Une extension permet à quelqu’un de déplacer ou bloquer des jetons sans l’accord du détenteur.",
-        "caution": "Une extension change le fonctionnement des transferts (frais, état par défaut ou fermeture).",
+        "caution": "Une extension change, ou peut changer plus tard, le fonctionnement des transferts (frais, hook, état par défaut ou fermeture).",
         "none": "Aucune extension à risque.",
         "classic": "Jeton SPL classique : aucune extension."
       },
@@ -5046,7 +5099,8 @@
         "title": "Métadonnées",
         "missing": "Pas de métadonnées : le nom et le symbole ne sont pas inscrits on-chain.",
         "mutable": "Les métadonnées peuvent encore être modifiées par leur autorité de mise à jour.",
-        "immutable": "Les métadonnées sont immuables."
+        "immutable": "Les métadonnées sont immuables.",
+        "unavailable": "Les métadonnées n’ont pas pu être lues à l’instant."
       },
       "age": {
         "title": "Âge du jeton",

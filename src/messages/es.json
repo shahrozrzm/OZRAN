@@ -187,7 +187,8 @@
     "breadcrumbs": "Estás aquí",
     "mainMenu": "Menú principal",
     "quickMenu": "Menú rápido",
-    "siteMenu": "Menú del sitio"
+    "siteMenu": "Menú del sitio",
+    "tokenChecks": "Análisis de tokens"
   },
   "network": {
     "title": "Red",
@@ -1573,7 +1574,8 @@
         },
         "metadata": {
           "title": "Metadatos",
-          "caution": "No se encontraron metadatos on-chain. No se pueden verificar el nombre ni el símbolo."
+          "caution": "No se encontraron metadatos on-chain. No se pueden verificar el nombre ni el símbolo.",
+          "unknown": "No se pudo leer ahora el registro del nombre y el símbolo. Eso no dice nada sobre el token."
         },
         "metadataMutable": {
           "title": "Mutabilidad de los metadatos",
@@ -1586,15 +1588,18 @@
         },
         "ext_transferHook": {
           "title": "Hook de transferencia",
-          "warning": "Cada transferencia llama a un programa externo, que podría restringir o bloquear la venta."
+          "warning": "Cada transferencia llama a un programa externo, que podría restringir o bloquear la venta.",
+          "caution": "Hoy no hay ningún programa conectado, así que las transferencias funcionan con normalidad. Quien tiene esta autoridad puede conectar uno más adelante."
         },
         "ext_transferFeeConfig": {
           "title": "Comisión de transferencia",
-          "caution": "Se retiene una comisión en cada transferencia."
+          "caution": "Se retiene una comisión en cada transferencia.",
+          "info": "La comisión hoy es cero. Quien tiene esta autoridad puede subirla más adelante."
         },
         "ext_defaultAccountState": {
           "title": "Estado predeterminado de cuenta",
-          "caution": "Las cuentas de token nuevas pueden empezar congeladas."
+          "caution": "Las cuentas de token nuevas pueden empezar congeladas.",
+          "info": "Hoy las cuentas de token nuevas empiezan sin congelar. La autoridad de congelación puede cambiarlo."
         },
         "ext_nonTransferable": {
           "title": "No transferible",
@@ -4076,7 +4081,55 @@
         "developers": "Para desarrolladores"
       }
     },
-    "legalTranslationNote": "Esta es una traducción. Si difiere de la versión en inglés, prevalece la versión en inglés."
+    "legalTranslationNote": "Esta es una traducción. Si difiere de la versión en inglés, prevalece la versión en inglés.",
+    "tokenPages": {
+      "title": "Análisis de tokens",
+      "metaTitle": "Análisis de tokens de Solana: quién puede acuñar, congelar o cambiarlos",
+      "description": "Lo que muestra la cadena de Solana sobre tokens conocidos: si se pueden crear más, si se pueden congelar en una wallet y cuánto tienen los mayores holders.",
+      "intro": "Cada página muestra lo que el escáner de OZRAN leyó en la cadena, con la fecha del análisis. La lista se elige a mano entre tokens verificados. No es una recomendación y nadie puede pagar por aparecer.",
+      "any": "Cualquier otro token se puede analizar con su dirección.",
+      "anyCta": "Analizar otro token",
+      "kinds": {
+        "token": "Proyectos y memecoins",
+        "stable": "Tokens de dólar y euro",
+        "staked": "SOL en staking",
+        "bridged": "Bitcoin, Ether y otras monedas en Solana"
+      },
+      "h1": "{token}: análisis del token",
+      "pageTitle": "¿Es seguro {token}? Análisis on-chain",
+      "pageDescription": "¿Se puede crear más {symbol}? ¿Se puede congelar en tu wallet? Lo que Solana mostró sobre {name} el {date}. Hechos, sin veredicto.",
+      "lead": "Lo que muestra la cadena de Solana sobre {name}. Hechos del escáner de OZRAN, no un veredicto ni un consejo.",
+      "checked": "Analizado el {date}",
+      "again": "Analizar de nuevo ahora",
+      "market": "Precio y pools",
+      "address": "Dirección del token",
+      "facts": "Lo que encontró el análisis",
+      "q": {
+        "safe": "¿{name} es seguro o una estafa?",
+        "mint": "¿Se puede crear más {symbol}?",
+        "freeze": "¿Se puede congelar {symbol} en mi wallet?",
+        "real": "¿Cómo sé que es el {symbol} real?"
+      },
+      "a": {
+        "safe": "Ningún análisis puede responder a eso con un sí o un no, y OZRAN no lo pretende. La cadena muestra quién puede cambiar todavía el token y cómo está repartido. No muestra quién es el equipo, qué planea ni hacia dónde irá el precio.",
+        "mintYes": "Sí. La autoridad de acuñación sigue activa, así que quien la tiene puede crear tokens nuevos. Averigua quién la tiene y qué reglas lo limitan.",
+        "mintNo": "No. Se renunció para siempre a la autoridad de acuñación, así que nadie puede crear más.",
+        "freezeYes": "Sí. La autoridad de congelación está activa, así que quien la tiene puede congelar cualquier cuenta con este token.",
+        "freezeNo": "No. Se renunció para siempre a la autoridad de congelación, así que nadie puede congelarlo en tu wallet.",
+        "delegate": "También hay un delegado permanente: una dirección puede mover o quemar tokens en cualquier wallet.",
+        "real": "Compara la dirección. Cualquiera puede crear un token con el mismo nombre, símbolo e imagen, pero no con la misma dirección. El analizado aquí es:"
+      },
+      "why": {
+        "stable": "En tokens como este, el emisor suele conservar estos derechos: se crean tokens cuando entra dinero y se eliminan cuando se devuelve. Por eso dependes del emisor.",
+        "staked": "Con SOL en staking se crean tokens nuevos cada vez que alguien hace staking, así que una autoridad de acuñación activa es normal. Importa quién o qué programa la tiene.",
+        "bridged": "Este token representa una moneda de otra cadena. Se crean nuevos cuando se depositan monedas allí, así que también dependes del puente o del emisor."
+      },
+      "supply": "Suministro",
+      "decimals": "Decimales",
+      "others": "Más análisis de tokens",
+      "all": "Todos los análisis",
+      "note": "OZRAN no tiene ninguna relación con {name}. Esta página no es una recomendación y nadie ha pagado por ella."
+    }
   },
   "pwa": {
     "install": "Instalar app",
@@ -4941,7 +4994,7 @@
     "rule": {
       "mintAuthority": "−25 si la autoridad de mint aún puede emitir nuevos tokens.",
       "freezeAuthority": "−20 si la autoridad de congelación puede congelar cuentas de titulares.",
-      "extensions": "−25 delegado permanente, −15 hook de transferencia; −5 cada una por comisión de transferencia, estado de cuenta por defecto, no transferible o autoridad de cierre del mint (máximo −15 por estas).",
+      "extensions": "−25 delegado permanente, −15 hook de transferencia (−5 mientras no haya un programa conectado; nada por una extensión que nadie puede usar); −5 cada una por comisión de transferencia, estado de cuenta por defecto, no transferible o autoridad de cierre del mint (máximo −15 por estas).",
       "topHolders": "Top 10 wallets (sin cuentas de programa): −20 por encima del 50%, −10 por encima del 30%, −5 por encima del 15%.",
       "largestHolder": "Wallet más grande: −15 por encima del 20%, −7 por encima del 10%, −3 por encima del 5%.",
       "creatorHolding": "Wallet del creador entre los mayores titulares: −10 por encima del 10%, −5 por encima del 5%.",
@@ -4970,7 +5023,7 @@
       "extensions": {
         "title": "Extensiones Token-2022",
         "risky": "Una extensión permite mover o bloquear tokens sin el consentimiento del titular.",
-        "caution": "Una extensión cambia cómo funcionan las transferencias (comisiones, estado por defecto o cierre).",
+        "caution": "Una extensión cambia, o puede cambiar más adelante, cómo funcionan las transferencias (comisión, hook, estado por defecto o cierre).",
         "none": "Sin extensiones de riesgo.",
         "classic": "Token SPL clásico: sin extensiones."
       },
@@ -5046,7 +5099,8 @@
         "title": "Metadatos",
         "missing": "Sin metadatos: el nombre y el símbolo no están registrados on-chain.",
         "mutable": "El titular de la autoridad de actualización aún puede cambiar los metadatos.",
-        "immutable": "Los metadatos son inmutables."
+        "immutable": "Los metadatos son inmutables.",
+        "unavailable": "No se pudieron leer los metadatos ahora."
       },
       "age": {
         "title": "Antigüedad del token",

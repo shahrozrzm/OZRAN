@@ -36,6 +36,8 @@ export interface TrustInput {
   mintAuthority: string | null;
   freezeAuthority: string | null;
   extensions: string[];
+  /** Extensions that do nothing today: "idle" can still be turned on, "off" cannot (see extensionUse in scan-token.ts). */
+  extensionUse?: Record<string, "active" | "idle" | "off">;
   metadata: { source: "metaplex" | "token2022" | "none"; isMutable?: boolean } | null;
   /** Largest token accounts (up to 20, from getTokenLargestAccounts) or null if they could not be read. */
   holders: { owner: string | null; percent: number; ownerIsProgram: boolean }[] | null;
@@ -68,6 +70,8 @@ export interface OzranFacts {
 
 export const RISKY_EXTENSIONS: Record<string, number> = { permanentDelegate: -25, transferHook: -15 };
 export const CAUTION_EXTENSIONS: Record<string, number> = { transferFeeConfig: -5, defaultAccountState: -5, nonTransferable: -5, mintCloseAuthority: -5 };
+/** A transfer hook without a program: nothing happens today, but it can be attached. */
+const IDLE_IMPACT = -5;
 
 /** Step rule: the first threshold that `v` exceeds gives the penalty. Thresholds in descending order. */
 const step = (v: number, rules: [number, number][]) => rules.find(([t]) => v > t)?.[1] ?? 0;
@@ -88,9 +92,11 @@ export function computeFactors(i: TrustInput): Factor[] {
   add({ key: "freezeAuthority", outcome: i.freezeAuthority ? "present" : "revoked", value: i.freezeAuthority, impact: i.freezeAuthority ? -20 : 0, status: "verified", source: "solana-rpc", critical: true });
 
   if (i.program === "TOKEN_2022") {
-    const risky = i.extensions.filter((e) => e in RISKY_EXTENSIONS);
-    const caution = i.extensions.filter((e) => e in CAUTION_EXTENSIONS);
-    const impact = risky.reduce((a, e) => a + RISKY_EXTENSIONS[e], 0) + Math.max(-15, caution.reduce((a, e) => a + CAUTION_EXTENSIONS[e], 0));
+    const present = i.extensions.filter((e) => i.extensionUse?.[e] !== "off");
+    const isIdle = (e: string) => i.extensionUse?.[e] === "idle";
+    const risky = present.filter((e) => e in RISKY_EXTENSIONS && !isIdle(e));
+    const caution = present.filter((e) => e in CAUTION_EXTENSIONS || (e in RISKY_EXTENSIONS && isIdle(e)));
+    const impact = risky.reduce((a, e) => a + RISKY_EXTENSIONS[e], 0) + Math.max(-15, caution.reduce((a, e) => a + (CAUTION_EXTENSIONS[e] ?? IDLE_IMPACT), 0));
     add({ key: "extensions", outcome: risky.length ? "risky" : caution.length ? "caution" : "none", value: [...risky, ...caution].join(", ") || null, impact, status: "verified", source: "token-2022", critical: false });
   } else {
     add({ key: "extensions", outcome: "classic", value: null, impact: 0, status: "verified", source: "solana-rpc", critical: false });
@@ -165,7 +171,8 @@ export function computeFactors(i: TrustInput): Factor[] {
   }
 
   const md = i.metadata;
-  if (!md || md.source === "none") add({ key: "metadata", outcome: "missing", value: null, impact: -5, status: "verified", source: "metaplex", critical: false });
+  if (!md) add({ key: "metadata", outcome: "unavailable", value: null, impact: 0, status: "unavailable", source: "metaplex", critical: false });
+  else if (md.source === "none") add({ key: "metadata", outcome: "missing", value: null, impact: -5, status: "verified", source: "metaplex", critical: false });
   else add({ key: "metadata", outcome: md.isMutable ? "mutable" : "immutable", value: null, impact: md.isMutable ? -5 : 0, status: "verified", source: md.source === "token2022" ? "token-2022" : "metaplex", critical: false });
 
   if (!i.creation?.blockTime) {

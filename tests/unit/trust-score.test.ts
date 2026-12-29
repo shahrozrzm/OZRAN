@@ -97,7 +97,7 @@ describe("Trust Score rules", () => {
     expect([0, 1, 6, 7].map((d) => age(d).impact)).toEqual([-10, -5, -5, 0]);
     expect(age(0, false)).toMatchObject({ impact: 0, outcome: "atLeast", status: "estimated" });
     expect(factor(clean({ metadata: { source: "none" } }), "metadata").impact).toBe(-5);
-    expect(factor(clean({ metadata: null }), "metadata").impact).toBe(-5);
+    expect(factor(clean({ metadata: null }), "metadata")).toMatchObject({ impact: 0, status: "unavailable" }); // the record could not be read (BUG-150)
     expect(factor(clean({ metadata: { source: "metaplex", isMutable: true } }), "metadata").impact).toBe(-5);
     const trade = (buys: number, sells: number, organic: number | null = 80) => factor(clean({ market: { ...clean().market!, buys24h: buys, sells24h: sells, organicScore: organic } }), "tradePattern");
     expect(trade(50, 0)).toMatchObject({ impact: -20, outcome: "noSells" });
@@ -144,7 +144,7 @@ describe("Trust Score rules", () => {
       clean(), clean({ mintAuthority: "a", freezeAuthority: "b", program: "TOKEN_2022", extensions: ["permanentDelegate", "transferFeeConfig"], holders: [W(60, "creator1")], metadata: { source: "token2022", isMutable: true } }),
       clean({ program: "TOKEN_2022", extensions: ["transferFeeConfig"] }), clean({ program: "TOKEN_2022", extensions: [] }),
       clean({ holders: [W(35, "creator1")] }), clean({ holders: [W(8, "creator1"), W(12)] }), clean({ holders: [W(18), W(2, "creator1")] }),
-      clean({ holders: null, market: null, lp: null, creation: null, creator: null, metadata: null }), clean({ network: "devnet", market: null }),
+      clean({ holders: null, market: null, lp: null, creation: null, creator: null, metadata: null }), clean({ network: "devnet", market: null }), clean({ metadata: { source: "none" } }),
       ...[5_000, 20_000, 100_000].map((l) => clean({ market: { liquidityUsd: l, marketCapUsd: l * 30, holders: 50, buys24h: 60, sells24h: 0, organicScore: null } })),
       clean({ market: { liquidityUsd: 1e6, marketCapUsd: 1e6 * 25, holders: 500, buys24h: 10, sells24h: 5, organicScore: 5 } }),
       clean({ market: { liquidityUsd: null, marketCapUsd: null, holders: null, buys24h: null, sells24h: null, organicScore: null } }),

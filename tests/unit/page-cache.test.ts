@@ -14,6 +14,19 @@ describe("pages are never reused without asking the server", () => {
     expect(res?.headers.get("etag")).toBe('"abc"');
   });
 
+  it("English pages take the shortcut only when nothing asks for another language", async () => {
+    const url = new URL("https://ozran.test/about");
+    const en: Record<string, PageEntry> = { "/about": { a: "x.html", e: "abc", l: "en", r: "/about", h: {} } };
+    const ask = (headers: Record<string, string>) => fastPage(new Request(url, { headers }), url, en, { fetch: async () => new Response("<html></html>") });
+    const crawler = await ask({});
+    expect(crawler?.status).toBe(200);
+    expect(crawler?.headers.get("set-cookie")).toMatch(/^NEXT_LOCALE=en; Path=\/; /); // as the app answers it
+    expect((await ask({ cookie: "NEXT_LOCALE=en", "accept-language": "fa" }))?.status).toBe(200);
+    expect(await ask({ "accept-language": "fa" })).toBeNull();
+    expect(await ask({ "accept-language": "en" })).toBeNull();
+    expect(await ask({ cookie: "NEXT_LOCALE=fa" })).toBeNull();
+  });
+
   it("on pages answered by the app, also when their headers cannot be changed", async () => {
     const plain = freshPage(new Response("page", { headers: { "cache-control": OPENNEXT, etag: '"1"' } }));
     expect(plain.headers.get("cache-control")).toBe(PAGE_CACHE_CONTROL);

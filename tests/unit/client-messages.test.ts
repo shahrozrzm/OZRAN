@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { describe, expect, it } from "vitest";
-import { AUTH_NAMESPACES, SHELL_NAMESPACES, SITE_NAMESPACES, appMessages, pickMessages } from "@/i18n/client-messages";
+import { AUTH_NAMESPACES, SHELL_NAMESPACES, SITE_NAMESPACES, TOKEN_PAGE_NAMESPACES, appMessages, pickMessages } from "@/i18n/client-messages";
 import en from "@/messages/en.json";
 
 const ROOT = process.cwd();
@@ -51,6 +51,7 @@ describe("client message subsets", () => {
   it.each([
     ["shell (root layout, error and not-found pages)", [join(LOCALE_DIR, "layout.tsx"), join(LOCALE_DIR, "error.tsx"), join(LOCALE_DIR, "not-found.tsx"), ...files(join(LOCALE_DIR, "[...rest]"))], SHELL_NAMESPACES],
     ["public site", files(join(LOCALE_DIR, "(site)")), SITE_NAMESPACES],
+    ["public token pages", files(join(LOCALE_DIR, "(tokens)")), TOKEN_PAGE_NAMESPACES],
     ["sign-in pages", files(join(LOCALE_DIR, "auth")), AUTH_NAMESPACES],
   ] as const)("%s: every namespace a client component uses is sent", (_name, entries, list) => {
     const { ns, rootUsers } = clientNamespaces([...entries]);
@@ -66,7 +67,7 @@ describe("client message subsets", () => {
   });
 
   it("every listed path exists in the English messages", () => {
-    for (const p of new Set([...SHELL_NAMESPACES, ...SITE_NAMESPACES, ...AUTH_NAMESPACES])) {
+    for (const p of new Set([...SHELL_NAMESPACES, ...SITE_NAMESPACES, ...TOKEN_PAGE_NAMESPACES, ...AUTH_NAMESPACES])) {
       expect(Object.keys(pickMessages(en as Record<string, unknown>, [p])), p).not.toHaveLength(0);
     }
   });

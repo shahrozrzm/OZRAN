@@ -187,7 +187,8 @@
     "breadcrumbs": "You are here",
     "mainMenu": "Main menu",
     "quickMenu": "Quick menu",
-    "siteMenu": "Site menu"
+    "siteMenu": "Site menu",
+    "tokenChecks": "Token checks"
   },
   "network": {
     "title": "Network",
@@ -1573,7 +1574,8 @@
         },
         "metadata": {
           "title": "Metadata",
-          "caution": "No on-chain metadata found. Name and symbol cannot be verified."
+          "caution": "No on-chain metadata found. Name and symbol cannot be verified.",
+          "unknown": "The name and symbol record could not be read just now. That says nothing about the token."
         },
         "metadataMutable": {
           "title": "Metadata mutability",
@@ -1586,15 +1588,18 @@
         },
         "ext_transferHook": {
           "title": "Transfer hook",
-          "warning": "Every transfer calls an external program, which could restrict or block selling."
+          "warning": "Every transfer calls an external program, which could restrict or block selling.",
+          "caution": "No program is attached today, so transfers work normally. The holder of this authority can attach one later."
         },
         "ext_transferFeeConfig": {
           "title": "Transfer fee",
-          "caution": "A fee is withheld on every transfer."
+          "caution": "A fee is withheld on every transfer.",
+          "info": "The fee is zero today. The holder of this authority can raise it later."
         },
         "ext_defaultAccountState": {
           "title": "Default account state",
-          "caution": "New token accounts may start frozen."
+          "caution": "New token accounts may start frozen.",
+          "info": "New token accounts start usable today. The freeze authority can change that."
         },
         "ext_nonTransferable": {
           "title": "Non-transferable",
@@ -4076,7 +4081,55 @@
         "developers": "For developers"
       }
     },
-    "legalTranslationNote": "This is a translation. If it differs from the English version, the English version applies."
+    "legalTranslationNote": "This is a translation. If it differs from the English version, the English version applies.",
+    "tokenPages": {
+      "title": "Token checks",
+      "metaTitle": "Solana token checks: who can mint, freeze or change them",
+      "description": "What the Solana chain shows about well-known tokens: whether more can be made, whether a wallet can be frozen, and how much the largest holders own.",
+      "intro": "Each page shows what OZRAN’s scanner read on the chain, with the date of the check. The list is chosen by hand among verified tokens. It is no recommendation, and nobody can pay to be on it.",
+      "any": "Any other token can be checked by its address.",
+      "anyCta": "Check another token",
+      "kinds": {
+        "token": "Projects and memecoins",
+        "stable": "Dollar and euro tokens",
+        "staked": "Staked SOL",
+        "bridged": "Bitcoin, Ether and other coins on Solana"
+      },
+      "h1": "{token}: token check",
+      "pageTitle": "Is {token} safe? On-chain check",
+      "pageDescription": "Can more {symbol} be made? Can it be frozen in your wallet? What Solana showed about {name} on {date}. Facts, no verdict.",
+      "lead": "What the Solana chain shows about {name}. Facts from OZRAN’s scanner, not a verdict and not advice.",
+      "checked": "Checked on {date}",
+      "again": "Check again now",
+      "market": "Price and pools",
+      "address": "Token address",
+      "facts": "What the check found",
+      "q": {
+        "safe": "Is {name} safe or a scam?",
+        "mint": "Can more {symbol} be made?",
+        "freeze": "Can {symbol} in my wallet be frozen?",
+        "real": "How do I know it is the real {symbol}?"
+      },
+      "a": {
+        "safe": "No check can answer that with yes or no, and OZRAN does not try to. The chain shows who can still change the token and how it is spread. It does not show who the team is, what they plan or where the price goes.",
+        "mintYes": "Yes. The mint authority is still active, so its holder can create new tokens. Find out who holds it and which rules bind them.",
+        "mintNo": "No. The mint authority was given up for good, so nobody can create more.",
+        "freezeYes": "Yes. The freeze authority is active, so its holder can freeze any account with this token.",
+        "freezeNo": "No. The freeze authority was given up for good, so nobody can freeze it in your wallet.",
+        "delegate": "There is also a permanent delegate: one address can move or burn tokens in any wallet.",
+        "real": "Compare the address. Anyone can make a token with the same name, symbol and picture, but not with the same address. The one checked here is:"
+      },
+      "why": {
+        "stable": "With tokens like this the issuer usually keeps these rights: tokens are created when money comes in and removed when it is paid out. So you depend on the issuer.",
+        "staked": "With staked SOL new tokens are created whenever someone stakes, so an active mint authority is normal. It matters who or which program holds it.",
+        "bridged": "This token stands for a coin from another chain. New ones are created when coins are deposited there, so you also depend on the bridge or the issuer."
+      },
+      "supply": "Supply",
+      "decimals": "Decimals",
+      "others": "More token checks",
+      "all": "All token checks",
+      "note": "OZRAN has no connection with {name}. This page is no recommendation, and nobody paid for it."
+    }
   },
   "pwa": {
     "install": "Install app",
@@ -4941,7 +4994,7 @@
     "rule": {
       "mintAuthority": "−25 if a mint authority can still create new tokens.",
       "freezeAuthority": "−20 if a freeze authority can freeze holders' accounts.",
-      "extensions": "−25 permanent delegate, −15 transfer hook; −5 each for transfer fee, default account state, non-transferable or mint close authority (at most −15 for these).",
+      "extensions": "−25 permanent delegate, −15 transfer hook (−5 while no program is attached; nothing for an extension nobody can use); −5 each for transfer fee, default account state, non-transferable or mint close authority (at most −15 for these).",
       "topHolders": "Top 10 wallets (program accounts excluded): −20 above 50%, −10 above 30%, −5 above 15%.",
       "largestHolder": "Largest wallet: −15 above 20%, −7 above 10%, −3 above 5%.",
       "creatorHolding": "Creator's wallet among the largest holders: −10 above 10%, −5 above 5%.",
@@ -4970,7 +5023,7 @@
       "extensions": {
         "title": "Token-2022 extensions",
         "risky": "An extension lets someone move or block tokens without the holder's consent.",
-        "caution": "An extension changes how transfers work (fees, default state or closing).",
+        "caution": "An extension changes, or can later change, how transfers work (fee, hook, default state or closing).",
         "none": "No risky extensions.",
         "classic": "Classic SPL token: no extensions."
       },
@@ -5046,7 +5099,8 @@
         "title": "Metadata",
         "missing": "No metadata: the name and symbol are not recorded on chain.",
         "mutable": "Metadata can still be changed by its update authority.",
-        "immutable": "Metadata is immutable."
+        "immutable": "Metadata is immutable.",
+        "unavailable": "The metadata record could not be read just now."
       },
       "age": {
         "title": "Token age",

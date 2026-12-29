@@ -57,6 +57,16 @@ jobs:
         run: |
           if [ -z "$PRODUCTION_DATABASE_URL" ]; then echo "PRODUCTION_DATABASE_URL not set; skipping."; exit 0; fi
           DATABASE_URL="${PRODUCTION_DATABASE_URL/-pooler./.}" npx prisma migrate deploy
+      - name: Refresh the token checks (public token pages)
+        # Reads the listed tokens from the chain, so /token/<address> shows a check of today (docs/TOKEN_PAGES.md).
+        # Whatever cannot be read keeps the check in the repository with its own date; it never stops a deployment.
+        if: env.HAS_TOKEN == 'true'
+        timeout-minutes: 6
+        continue-on-error: true
+        env:
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          NODE_OPTIONS: --conditions=react-server
+        run: npx tsx scripts/refresh-token-checks.mts
       - name: Build and deploy
         if: env.HAS_TOKEN == 'true'
         env:
