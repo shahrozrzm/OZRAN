@@ -1658,7 +1658,16 @@
       "introTry": "Prueba con un token conocido",
       "introNote": "Cada resultado se lee en vivo de la cadena e indica su fuente. Los indicadores describen hechos sobre el token; no son una calificación de seguridad ni un consejo.",
       "buysSells24h": "Compras / ventas 24 h",
-      "top10": "10 mayores: {value} %"
+      "top10": "10 mayores: {value} %",
+      "shareButton": "Compartir",
+      "shareTitle": "Compartir este resultado",
+      "shareIntro": "Envía a otros la imagen y el texto de este análisis.",
+      "shareNow": "Enviar imagen y texto",
+      "shareCopy": "Copiar texto",
+      "shareSave": "Guardar imagen",
+      "shareLead": "Análisis del token {token}",
+      "shareActive": "Activa",
+      "shareNote": "No es una calificación de seguridad ni asesoramiento financiero."
     },
     "wallet": {
       "title": "Escáner de wallets",

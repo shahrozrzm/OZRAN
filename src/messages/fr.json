@@ -1658,7 +1658,16 @@
       "introTry": "Essayez un jeton connu",
       "introNote": "Chaque résultat est lu en direct sur la blockchain et indique sa provenance. Les indicateurs décrivent des faits sur le jeton ; ce ne sont ni une note de sécurité ni un conseil.",
       "buysSells24h": "Achats / ventes 24 h",
-      "top10": "10 premiers : {value} %"
+      "top10": "10 premiers : {value} %",
+      "shareButton": "Partager",
+      "shareTitle": "Partager ce résultat",
+      "shareIntro": "Envoyez l’image et le texte de cette analyse à d’autres personnes.",
+      "shareNow": "Envoyer l’image et le texte",
+      "shareCopy": "Copier le texte",
+      "shareSave": "Enregistrer l’image",
+      "shareLead": "Analyse du jeton {token}",
+      "shareActive": "Active",
+      "shareNote": "Ni note de sécurité, ni conseil financier."
     },
     "wallet": {
       "title": "Scanner de portefeuilles",

@@ -1658,7 +1658,16 @@
       "introTry": "试试知名代币",
       "introNote": "所有结果都实时读取自链上并注明来源。指标只描述代币的事实，不是安全评级或投资建议。",
       "buysSells24h": "24 小时买入 / 卖出",
-      "top10": "前 10 名：{value}%"
+      "top10": "前 10 名：{value}%",
+      "shareButton": "分享",
+      "shareTitle": "分享此结果",
+      "shareIntro": "将本次扫描的图片和文字发送给他人。",
+      "shareNow": "发送图片和文字",
+      "shareCopy": "复制文字",
+      "shareSave": "保存图片",
+      "shareLead": "代币检查：{token}",
+      "shareActive": "有效",
+      "shareNote": "这不是安全评级，也不构成投资建议。"
     },
     "wallet": {
       "title": "钱包扫描",

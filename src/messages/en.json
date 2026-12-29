@@ -1658,7 +1658,16 @@
       "introTry": "Try a well-known token",
       "introNote": "Every result is read live from the chain and shows where it came from. Indicators describe facts about the token; they are not a safety rating or advice.",
       "buysSells24h": "Buys / sells 24h",
-      "top10": "Top 10: {value}%"
+      "top10": "Top 10: {value}%",
+      "shareButton": "Share",
+      "shareTitle": "Share this result",
+      "shareIntro": "Send the picture and the text of this scan to others.",
+      "shareNow": "Send picture and text",
+      "shareCopy": "Copy text",
+      "shareSave": "Save picture",
+      "shareLead": "Token check: {token}",
+      "shareActive": "Active",
+      "shareNote": "Not a safety rating and not financial advice."
     },
     "wallet": {
       "title": "Wallet Scanner",

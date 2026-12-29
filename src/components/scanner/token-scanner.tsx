@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Address, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
 import { TokenIcon } from "@/components/market/token-icon";
 import { ScanInput } from "./scan-input";
+import { ShareScan } from "./share-scan";
 import { useScanNetwork } from "./use-scan-network";
 import { useApi } from "@/lib/client/use-fetch";
 import { useNetwork } from "@/components/providers/network-provider";
@@ -82,6 +83,7 @@ export function TokenScanner() {
                   : <Badge tone="positive" className="px-3 py-1 text-xs"><ShieldCheck />{t("summaryNone")}</Badge>}
                 {data.summary.cautions > 0 && <Badge tone="warning" className="px-3 py-1 text-xs">{t("summaryCaution", { count: data.summary.cautions })}</Badge>}
                 {data.network === "mainnet" && data.market && <Button size="sm" variant="secondary" asChild><Link href={`/app/market/${data.mint}`}>{t("viewMarket")}</Link></Button>}
+                <ShareScan data={data} />
               </div>
             </CardContent>
             <div className="border-t border-border px-5 py-3"><p className="text-xs leading-relaxed text-fg-muted">{t("disclaimer")}</p></div>
