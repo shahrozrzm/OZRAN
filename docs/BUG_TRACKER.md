@@ -140,7 +140,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-147 | P3 | Pools | The review of a new pool left out about 0.0156 SOL of account deposits, showed no total, and no pool fee at all when that could not be read | Corrected, live since 2026-12-28 07:57 UTC (`8e9a8e2`), `mainnet-signing.test.ts` |
 | BUG-148 | P3 | Database, scheduled jobs | On 2026-12-28 the database took more than 15 seconds to wake at ten full hours; the jobs of those minutes failed, and the answer was 500 instead of the clear 503 | The answer is corrected on `final-stabilization`, **not released**; the slow waking itself is watched, `db-unavailable.test.ts` |
 | BUG-149 | P2 | Telegram scan bot | In a group the bot received the messages but did not scan | Released 2026-12-29 20:59 UTC (`0af0df5`), `scan-bot.test.ts`; confirmed in a real group at 21:01 UTC |
-| BUG-150 | P2 | Token scanner, Trust Score | An extension that does nothing today was reported as in use; a failed metadata request was reported as "no metadata" | Fixed 2026-12-29, `extension-use.test.ts` |
+| BUG-150 | P2 | Token scanner, Trust Score | An extension that does nothing today was reported as in use; a failed metadata request was reported as "no metadata" | Released 2026-12-29 21:34 UTC (`eddb895`), `extension-use.test.ts`; seen right on the live scanner for PYUSD |
 | TEST-5 | P3 | Unit and database tests | 1 failure in 10 full runs on 2026-12-26; the name of the test was not kept, and it did not come back | Open, watched |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
