@@ -1,13 +1,20 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { ApiError, Errors, fail, logEvent } from "@/lib/server/api";
+import { ApiError, Errors, fail, logEvent, route } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { readBody } from "@/lib/server/read-body";
 import { cached } from "@/lib/market/cache";
 import { scanCard } from "@/lib/scan-share";
+import { OFFICIAL_LINKS } from "@/lib/site-content";
 import { NotAMintError, scanToken } from "@/lib/solana/scan-token";
 import { answer, botLocale, groupButton, plain, readMessage, scanButton, scanText, zUpdate } from "@/lib/telegram/scan-bot";
+
+/** The site's link to the bot. Its name comes from the deployment; without a bot, OZRAN's own Telegram channel opens. */
+export const GET = route(async () => {
+  const bot = process.env.TELEGRAM_SCAN_BOT ?? "";
+  return NextResponse.redirect(/^[A-Za-z0-9_]{5,32}$/.test(bot) ? `https://t.me/${bot}` : OFFICIAL_LINKS.telegram, 302);
+});
 
 const MIN_SECRET = 32, MAX_BYTES = 256 * 1024, MAX_WAIT_MS = 25_000;
 const late = () => new Promise<never>((_, no) => setTimeout(() => no(new Error("scan took too long")), MAX_WAIT_MS));

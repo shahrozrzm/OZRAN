@@ -1669,7 +1669,8 @@
       "shareSave": "保存图片",
       "shareLead": "代币检查：{token}",
       "shareActive": "有效",
-      "shareNote": "这不是安全评级，也不构成投资建议。"
+      "shareNote": "这不是安全评级，也不构成投资建议。",
+      "telegramBot": "Telegram 也能用：把机器人加入你的群组"
     },
     "wallet": {
       "title": "钱包扫描",

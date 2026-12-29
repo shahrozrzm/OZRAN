@@ -12,12 +12,16 @@ const LOCALES = ["en", "fa", "ar", "es", "fr", "ru", "zh"];
 const stop = (msg) => { console.error(`::error::Telegram scan bot: ${msg}`); process.exit(1); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function api(method, body = {}) {
+/** Three tries: a connection to Telegram that breaks once is common. What Telegram itself refuses is not repeated. */
+async function api(method, body = {}, needed = true) {
+  const failed = (msg) => (needed ? stop(msg) : console.log(`::warning::Telegram scan bot: ${msg}`));
   let r;
-  try {
-    r = await fetch(`https://api.telegram.org/bot${key.trim()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) }).then((x) => x.json());
-  } catch { stop(`${method}: no answer from Telegram`); }
-  if (!r.ok) stop(`${method}: ${r.error_code} ${r.description}`);
+  for (let i = 0; i < 3 && !r; i++) {
+    if (i) await sleep(3_000);
+    r = await fetch(`https://api.telegram.org/bot${key.trim()}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) }).then((x) => x.json()).catch(() => null);
+  }
+  if (!r) return failed(`${method}: no answer from Telegram`);
+  if (!r.ok) return failed(`${method}: ${r.error_code} ${r.description}`);
   return r.result;
 }
 
@@ -43,9 +47,9 @@ if (mode === "name") {
   for (const l of LOCALES) {
     const t = JSON.parse(readFileSync(new URL(`../src/messages/${l}.json`, import.meta.url), "utf8")).scanBot;
     const lang = l === "en" ? {} : { language_code: l }; // English is what every other language sees
-    await api("setMyCommands", { commands: [{ command: "scan", description: t.command }], ...lang });
-    await api("setMyShortDescription", { short_description: t.about, ...lang });
-    await api("setMyDescription", { description: t.start.split("\n\n")[0].slice(0, 512), ...lang });
+    await api("setMyCommands", { commands: [{ command: "scan", description: t.command }], ...lang }, false);
+    await api("setMyShortDescription", { short_description: t.about, ...lang }, false);
+    await api("setMyDescription", { description: t.start.split("\n\n")[0].slice(0, 512), ...lang }, false);
   }
   const info = await api("getWebhookInfo");
   console.log(`@${bot} connected: ${info.url}, waiting ${info.pending_update_count}, last error: ${info.last_error_message ?? "none"}`);

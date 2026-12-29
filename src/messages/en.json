@@ -1669,7 +1669,8 @@
       "shareSave": "Save picture",
       "shareLead": "Token check: {token}",
       "shareActive": "Active",
-      "shareNote": "Not a safety rating and not financial advice."
+      "shareNote": "Not a safety rating and not financial advice.",
+      "telegramBot": "Also in Telegram: add the bot to your group"
     },
     "wallet": {
       "title": "Wallet Scanner",

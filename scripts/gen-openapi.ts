@@ -138,6 +138,7 @@ const SUMMARIES: Record<string, string> = {
   "POST /push/subscriptions": "Subscribe this device to push notifications", "DELETE /push/subscriptions": "Unsubscribe a device",
   "GET /push/latest": "Newest unread notification, rendered for the service worker", "POST /push/test": "Send myself a test notification",
   "GET /price-alerts": "My price alerts", "POST /price-alerts": "Create a price alert (price and direction read on the server)", "DELETE /price-alerts/{id}": "Delete a price alert",
+  "GET /telegram/scan-bot": "Opens the Telegram scan bot (redirect)",
   "POST /telegram/scan-bot": "Messages to the Telegram scan bot (Telegram only; requires the webhook secret)",
   "POST /cron/price-alerts": "Scheduled price-alert check (internal; requires the cron key)",
   "GET /watchlists": "My watchlists", "POST /watchlists": "Create a watchlist", "DELETE /watchlists/{id}": "Delete a watchlist",

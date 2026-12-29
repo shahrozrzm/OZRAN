@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Address, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
+import { TelegramIcon } from "@/components/brand/social-links";
 import { TokenIcon } from "@/components/market/token-icon";
 import { ScanInput } from "./scan-input";
 import { ShareScan } from "./share-scan";
@@ -55,6 +56,7 @@ export function TokenScanner() {
   return (
     <div className="space-y-6">
       <ScanInput initial={address ?? ""} network={network} onNetwork={changeNet} onScan={scan} placeholder={t("placeholder")} busy={loading} label={t("scan")} />
+      <a href="/api/telegram/scan-bot" target="_blank" rel="noopener noreferrer" data-testid="scan-telegram-bot" className="-mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-fg-muted underline-offset-4 hover:text-fg hover:underline"><TelegramIcon className="size-4 shrink-0" />{t("telegramBot")}</a>
 
       {!address && <ScannerIntro onTry={(mint) => { setNetwork("mainnet"); router.replace(`${pathname}?address=${mint}&network=mainnet`); }} />}
 

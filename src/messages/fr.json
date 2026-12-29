@@ -1669,7 +1669,8 @@
       "shareSave": "Enregistrer l’image",
       "shareLead": "Analyse du jeton {token}",
       "shareActive": "Active",
-      "shareNote": "Ni note de sécurité, ni conseil financier."
+      "shareNote": "Ni note de sécurité, ni conseil financier.",
+      "telegramBot": "Aussi sur Telegram : ajoutez le bot à votre groupe"
     },
     "wallet": {
       "title": "Scanner de portefeuilles",

@@ -34,3 +34,12 @@ test("it also works before the page's scripts run, and fits a phone", async ({ b
   }
   await context.close();
 });
+
+test("the token scanner leads to the Telegram bot", async ({ page, request }) => {
+  await page.goto("/fa/app/scanner/token");
+  const link = page.getByTestId("scan-telegram-bot");
+  await expect(link).toBeVisible();
+  const r = await request.get((await link.getAttribute("href"))!, { maxRedirects: 0 });
+  expect(r.status()).toBe(302);
+  expect(r.headers().location).toMatch(/^https:\/\/t\.me\/[A-Za-z0-9_]+$/);
+});

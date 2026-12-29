@@ -1669,7 +1669,8 @@
       "shareSave": "Guardar imagen",
       "shareLead": "Análisis del token {token}",
       "shareActive": "Activa",
-      "shareNote": "No es una calificación de seguridad ni asesoramiento financiero."
+      "shareNote": "No es una calificación de seguridad ni asesoramiento financiero.",
+      "telegramBot": "También en Telegram: añade el bot a tu grupo"
     },
     "wallet": {
       "title": "Escáner de wallets",

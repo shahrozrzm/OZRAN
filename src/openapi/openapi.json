@@ -6766,6 +6766,32 @@
         }
       }
     },
+    "/telegram/scan-bot": {
+      "get": {
+        "summary": "Opens the Telegram scan bot (redirect)",
+        "tags": [
+          "telegram"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/tokens/{id}/actions": {
       "post": {
         "summary": "Record an authority change after on-chain verification",

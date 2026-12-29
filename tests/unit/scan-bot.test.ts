@@ -17,7 +17,7 @@ vi.mock("next-intl/server", () => ({ getTranslations: async ({ locale, namespace
 const scan = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/solana/scan-token", () => ({ scanToken: scan, NotAMintError: class NotAMintError extends Error {} }));
 import { NotAMintError } from "@/lib/solana/scan-token";
-import { POST } from "@/app/api/telegram/scan-bot/route";
+import { GET, POST } from "@/app/api/telegram/scan-bot/route";
 
 const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const SECRET = "s".repeat(64);
@@ -110,6 +110,12 @@ describe("POST /api/telegram/scan-bot", () => {
     const from = { id: 999_001, language_code: "en" };
     for (let i = 0; i < 10; i++) expect((await say(msg("/start", { from }))).text).toContain("Send me");
     expect((await say(msg("/start", { from }))).text).toContain("Too many");
+  });
+
+  it("opens the bot from the site, or the channel when there is no usable bot name", async () => {
+    const to = async () => (await GET(new NextRequest("https://ozran.ir/api/telegram/scan-bot"), { params: Promise.resolve({}) })).headers.get("location");
+    expect(await to()).toBe("https://t.me/OZRANScanBot");
+    for (const bad of ["", "x/../evil", "a b"]) { vi.stubEnv("TELEGRAM_SCAN_BOT", bad); expect(await to()).toBe("https://t.me/OZRANOfficial"); }
   });
 
   it("does not wake the database", () => expect(isUserChange("POST", "/api/telegram/scan-bot", 200)).toBe(false));
