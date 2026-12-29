@@ -107,7 +107,7 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 | 2026-12-29 19:52 | Release `c00cbca` (Cloudflare version `5c862023`): a scan box on the home page, and a finished token scan can be passed on as picture, text and link. No migration, no setting changed. Live check 19:52 to 19:55: right build on both addresses, one scan from the home page to the share window in phone form, no page error | The count starts again: 19:52 UTC |
 | 2026-12-29 20:28 | Release `415d355` (Cloudflare version `b4c28009`): the Telegram scan bot. The site was live and answered a test scan; the run ended red because one connection to Telegram broke while the bot's descriptions were being set | The count starts again |
 | 2026-12-29 20:42 | Release `baa1e30` (Cloudflare version `c578ca23`): link to the bot on the token scanner; calls to Telegram are tried three times. No migration, no setting of the site changed. The bot is connected, no message waiting, no error reported by Telegram; the link opens the bot | The count starts again: 20:42 UTC |
-| 2026-12-29 20:59 | Release `0af0df5` (Cloudflare version `558fc035`): BUG-149, the bot in groups. No migration, no setting changed. The bot is connected, no error reported by Telegram; a scan in a real group is not confirmed yet | The count starts again: 20:59 UTC |
+| 2026-12-29 20:59 | Release `0af0df5` (Cloudflare version `558fc035`): BUG-149, the bot in groups. No migration, no setting changed. The bot is connected, no error reported by Telegram; a scan in a real group was answered at 21:01 UTC | The count starts again: 20:59 UTC |
 
 ## How each point is measured
 
