@@ -109,6 +109,7 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 | 2026-12-29 20:42 | Release `baa1e30` (Cloudflare version `c578ca23`): link to the bot on the token scanner; calls to Telegram are tried three times. No migration, no setting of the site changed. The bot is connected, no message waiting, no error reported by Telegram; the link opens the bot | The count starts again: 20:42 UTC |
 | 2026-12-29 20:59 | Release `0af0df5` (Cloudflare version `558fc035`): BUG-149, the bot in groups. No migration, no setting changed. The bot is connected, no error reported by Telegram; a scan in a real group was answered at 21:01 UTC | The count starts again: 20:59 UTC |
 | 2026-12-29 21:34 | Release `eddb895` (Cloudflare version `c62f6e8a`): 60 public token pages in seven languages with their list, crawlers get English pages without starting the app, BUG-150 (idle token extensions, unread metadata). No migration, no setting changed. Worker 7,631 KiB compressed (7,510 before), 1,813 changed files. Live: a page answered from the static files with the holder share read by the deployment, an unlisted address 404, the scanner shows the new texts, no page errors | The count starts again: 21:34 UTC |
+| 2026-12-29 21:52 | The owner made `main` the default branch. The daily backup (with its restore test) and the uptime monitor were started by hand from `main`: both passed (runs 52621264893 and 52621270738). The first scheduled runs from `main` are still to be seen | Nothing deployed; the count goes on |
 
 ## How each point is measured
 
