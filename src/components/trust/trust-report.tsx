@@ -155,7 +155,7 @@ export function TrustReport({ mint, network: initialNetwork }: { mint: string; n
 
           <Card>
             <CardHeader><CardTitle>{t("factorsTitle")}</CardTitle><CardDescription>{t("factorsNote")}</CardDescription></CardHeader>
-            <CardContent className="overflow-x-auto">
+            <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("factorsTitle")}>
               <table className="w-full min-w-[640px] text-sm" data-testid="trust-factors">
                 <thead><tr className="border-b border-border text-start text-xs text-fg-subtle">
                   <th className="py-2 pe-3 text-start font-medium">{t("colFactor")}</th><th className="py-2 pe-3 text-start font-medium">{t("colValue")}</th>

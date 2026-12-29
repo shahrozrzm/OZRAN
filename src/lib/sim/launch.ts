@@ -26,11 +26,11 @@ export const simInputSchema = z.object({
   communityPct: num(100),
   marketingPct: num(100),
   teamPct: num(100),
-  vestingMonths: z.number().int("integer").min(0, "negative").max(LIMITS.maxVestingMonths, "tooLarge"),
+  vestingMonths: z.number({ error: "number" }).int("integer").min(0, "negative").max(LIMITS.maxVestingMonths, "tooLarge"),
   buyVolumeSol: num(LIMITS.maxSol),
   sellVolumeSol: num(LIMITS.maxSol),
-  buyers: z.number().int("integer").min(1, "atLeastOne").max(LIMITS.maxBuyers, "tooLarge"),
-  feeBps: z.number().int("integer").min(0, "negative").max(LIMITS.maxFeeBps, "tooLarge"),
+  buyers: z.number({ error: "number" }).int("integer").min(1, "atLeastOne").max(LIMITS.maxBuyers, "tooLarge"),
+  feeBps: z.number({ error: "number" }).int("integer").min(0, "negative").max(LIMITS.maxFeeBps, "tooLarge"),
   solUsd: num(1e6),
 });
 export type SimInput = z.infer<typeof simInputSchema>;

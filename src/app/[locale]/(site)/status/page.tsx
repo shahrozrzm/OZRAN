@@ -5,7 +5,7 @@ import { StatusBoard } from "@/components/site/status-board";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "site.status" });
-  return pageMetadata({ locale, path: "/status", title: t("title"), shareTitle: t("title") });
+  return pageMetadata({ locale, path: "/status", title: t("title"), shareTitle: t("title"), description: t("description") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

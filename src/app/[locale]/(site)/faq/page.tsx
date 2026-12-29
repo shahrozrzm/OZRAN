@@ -6,7 +6,7 @@ import { sectionKeys } from "@/components/site/prose";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "faq" });
-  return pageMetadata({ locale, path: "/faq", title: t("title"), shareTitle: t("title") });
+  return pageMetadata({ locale, path: "/faq", title: t("title"), shareTitle: t("title"), description: t("metaDescription") });
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

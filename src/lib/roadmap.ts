@@ -120,22 +120,28 @@ export const ROADMAP_HISTORY: { date: string; key: string; from: RoadmapStatus; 
   { date: "2026-12-18", key: "foundation", from: "completed", to: "partial" },
 ];
 
-/** Releases to the live site, newest first: the day and commit of a successful production deployment. Never list one before it is live. */
-export const RELEASES: { date: string; commit: string; key: string }[] = [
-  { date: "2026-12-27", commit: "f53617e", key: "mainnetOpen" },
-  { date: "2026-12-27", commit: "62f336d", key: "safeRepeat" },
-  { date: "2026-12-27", commit: "a91de36", key: "tokenPlan" },
-  { date: "2026-12-27", commit: "7664551", key: "ownAddress" },
-  { date: "2026-12-27", commit: "0713ecd", key: "stricterChecks" },
-  { date: "2026-12-26", commit: "b7c1795", key: "receive" },
-  { date: "2026-12-25", commit: "9a93155", key: "fullPrice" },
-  { date: "2026-12-24", commit: "f81eb8e", key: "phantomPhone" },
-  { date: "2026-12-23", commit: "50440c6", key: "tokenHub" },
-  { date: "2026-12-19", commit: "03a8fbf", key: "busyProvider" },
-  { date: "2026-12-18", commit: "4b7be67", key: "pnl" },
-  { date: "2026-12-18", commit: "ab59d7b", key: "visuals" },
-  { date: "2026-12-17", commit: "27d920d", key: "backups" },
-  { date: "2026-12-16", commit: "ea7b068", key: "creatorTools" },
+/**
+ * Releases to the live site, newest first: the day of a successful production deployment, and its commit where the
+ * history of `main` has it (it starts on 2026-12-29). Never list one before it is live.
+ */
+export const RELEASES: { date: string; commit?: string; key: string }[] = [
+  { date: "2026-12-29", commit: "eddb895", key: "tokenPages" },
+  { date: "2026-12-29", commit: "415d355", key: "scanBot" },
+  { date: "2026-12-29", commit: "c00cbca", key: "homeScan" },
+  { date: "2026-12-27", key: "mainnetOpen" },
+  { date: "2026-12-27", key: "safeRepeat" },
+  { date: "2026-12-27", key: "tokenPlan" },
+  { date: "2026-12-27", key: "ownAddress" },
+  { date: "2026-12-27", key: "stricterChecks" },
+  { date: "2026-12-26", key: "receive" },
+  { date: "2026-12-25", key: "fullPrice" },
+  { date: "2026-12-24", key: "phantomPhone" },
+  { date: "2026-12-23", key: "tokenHub" },
+  { date: "2026-12-19", key: "busyProvider" },
+  { date: "2026-12-18", key: "pnl" },
+  { date: "2026-12-18", key: "visuals" },
+  { date: "2026-12-17", key: "backups" },
+  { date: "2026-12-16", key: "creatorTools" },
 ];
 export const commitUrl = (sha: string) => `${OFFICIAL_LINKS.github}/commit/${sha}`;
 

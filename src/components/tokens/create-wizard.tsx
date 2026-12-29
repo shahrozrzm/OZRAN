@@ -249,7 +249,7 @@ export function CreateWizard() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr_300px] [&>*]:min-w-0">
       <nav aria-label={t("stepsLabel")} className="lg:sticky lg:top-24 lg:self-start">
-        <ol className="flex justify-between gap-1 overflow-x-auto pb-1 lg:justify-start lg:flex-col lg:gap-1 scrollbar-thin">
+        <ol className="relative flex justify-between gap-1 overflow-x-auto pb-1 lg:justify-start lg:flex-col lg:gap-1 scrollbar-thin">
           {STEPS.map((s, i) => (
             <li key={s}>
               <button disabled={i > step || busy} onClick={() => setStep(i)} aria-current={i === step ? "step" : undefined}
@@ -420,7 +420,7 @@ export function CreateWizard() {
         </div>
       </Card>
 
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+      <aside aria-label={t("preview")} className="lg:sticky lg:top-24 lg:self-start">
         <Card className="p-5">
           <p className="mb-4 text-xs font-medium uppercase tracking-[0.16em] text-fg-subtle">{t("preview")}</p>
           <div className="flex items-center gap-3">

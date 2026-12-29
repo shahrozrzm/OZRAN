@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props) {
   if (!c) return {};
   const t = await getTranslations({ locale, namespace: "site.tokenPages" });
   const v = { token: label(c, locale), name: c.name, symbol: c.symbol, date: dateOf(c.checkedAt, locale) };
-  return pageMetadata({ locale, path: `/token/${mint}`, title: t("pageTitle", v), shareTitle: t("pageTitle", v), description: t("pageDescription", v) });
+  return pageMetadata({ locale, path: `/token/${mint}`, title: t("pageTitle", v), shareTitle: t("pageTitle", v), description: t("pageDescription", v), image: `/og/token/${mint}.jpg` });
 }
 
 /** One token: what the scanner read, when, and what it means. Facts only, never a verdict (see src/lib/token-pages.ts). */

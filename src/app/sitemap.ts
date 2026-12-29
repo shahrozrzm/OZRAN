@@ -13,11 +13,11 @@ const CHECKED = new Map(TOKEN_CHECKS.map((c) => [`/token/${c.mint}`, new Date(c.
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = publicEnv.appUrl.replace(/\/$/, "");
   const url = (l: string, p: string) => `${base}${l === "en" ? "" : `/${l}`}${p}` || base;
-  const now = new Date();
   return [...PAGES, ...CHECKED.keys()].flatMap((p) =>
     locales.map((l) => ({
       url: url(l, p) || `${base}/`,
-      lastModified: CHECKED.get(p) ?? now,
+      // Only where the date is known: "changed today" on every page after every deployment teaches crawlers to ignore it.
+      ...(CHECKED.has(p) ? { lastModified: CHECKED.get(p) } : {}),
       changeFrequency: p === "" || p === "/status" ? ("daily" as const) : ("weekly" as const),
       priority: p === "" ? 1 : p.startsWith("/legal") ? 0.3 : CHECKED.has(p) ? 0.5 : 0.7,
       alternates: { languages: Object.fromEntries(locales.map((x) => [x, url(x, p) || `${base}/`])) },

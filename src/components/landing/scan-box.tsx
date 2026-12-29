@@ -32,7 +32,7 @@ export function ScanBox() {
       <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
-          <Input id="home-scan-address" name="address" required placeholder={ts("placeholder")} dir="auto" className="h-12 ps-10 font-mono text-[13px] placeholder:font-sans" aria-invalid={wrong} aria-describedby={wrong ? "home-scan-error" : "home-scan-note"} spellCheck={false} autoComplete="off" autoCapitalize="none" onChange={() => setWrong(false)} />
+          <Input id="home-scan-address" name="address" required placeholder={ts("placeholder")} dir="auto" className="h-12 px-10 font-mono text-[13px] placeholder:font-sans" aria-invalid={wrong} aria-describedby={wrong ? "home-scan-error" : "home-scan-note"} spellCheck={false} autoComplete="off" autoCapitalize="none" onChange={() => setWrong(false)} />
         </div>
         <input type="hidden" name="network" value="mainnet" />
         <Button type="submit" size="lg" variant="metal">{ts("scan")}</Button>

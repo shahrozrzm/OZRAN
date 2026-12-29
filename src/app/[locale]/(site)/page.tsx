@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/page-meta";
 import { Hero } from "@/components/landing/hero";
 import { Intro, Features, Showcases, Stats, RoadmapSection, FaqSection, Community, OzrnTeaser } from "@/components/landing/sections";
 import { LiveNetwork, TrustStrip, VerifySection } from "@/components/landing/trust";
+import { publicEnv } from "@/lib/env";
 import { OZRN_MINT } from "@/lib/ozrn";
 import { LAUNCHPAD_PROGRAM_ID } from "@/lib/launchpad/program";
 
@@ -22,6 +23,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   return (
     <>
+      {/* The name search engines show for this site. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "OZRAN", url: `${publicEnv.appUrl.replace(/\/$/, "")}/` }) }} />
       <Hero />
       <TrustStrip />
       <OzrnTeaser mint={OZRN_MINT} />

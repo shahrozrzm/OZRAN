@@ -951,8 +951,11 @@
       "mainnet": "Mainnet"
     },
     "releasesTitle": "Release history",
-    "releasesIntro": "Successful deployments to the live site. Each one links to its code.",
+    "releasesIntro": "Successful deployments to the live site. The newer ones link to their code.",
     "releases": {
+      "tokenPages": "Public pages with the check of well-known tokens in seven languages, and a scanner that tells unused token extensions from active ones.",
+      "scanBot": "A Telegram bot that checks a token by its address, in a private chat and in groups.",
+      "homeScan": "You can check any token on the first page, without a wallet, and pass the result on as a picture, a text and a link.",
       "mainnetOpen": "Mainnet is open: token creation, swaps, limit orders, recurring buys, shared vaults and following trades by hand. The launchpad's own programs stay on Devnet until an independent audit.",
       "safeRepeat": "Forms no longer invite you to repeat a transaction whose confirmation is late, and copy and save buttons work in wallet browsers and on iPhone.",
       "tokenPlan": "The planned supply and allocation of $OZRN on its page.",
@@ -1003,7 +1006,8 @@
         "q": "Can I contribute to launches today?",
         "a": "Project discovery and launch information are live. On-chain sales (contribute, claim, refund) work on Devnet for testing. On Mainnet they stay closed until the sale program has been independently audited."
       }
-    }
+    },
+    "metaDescription": "Answers about OZRAN: which wallets work, who holds your keys, what it costs, and how to try everything on Devnet first."
   },
   "overview": {
     "title": "Overview",
@@ -3450,7 +3454,8 @@
       "openTicket": "Open a support ticket",
       "operator": "Operator of this site",
       "report": "Report content",
-      "reportBody": "To report a project, a launch or a token, use the Report button on its page. You do not need an account. If it uses your name or work without permission, say what is yours and where we can check it."
+      "reportBody": "To report a project, a launch or a token, use the Report button on its page. You do not need an account. If it uses your name or work without permission, say what is yours and where we can check it.",
+      "metaDescription": "How to reach the OZRAN team: community channels, support tickets, security reports and reporting a token or project."
     },
     "fees": {
       "title": "Platform fees",
@@ -4128,7 +4133,10 @@
       "decimals": "Decimals",
       "others": "More token checks",
       "all": "All token checks",
-      "note": "OZRAN has no connection with {name}. This page is no recommendation, and nobody paid for it."
+      "note": "OZRAN has no connection with {name}. This page is no recommendation, and nobody paid for it.",
+      "search": "Search the list or paste an address",
+      "none": "No token in the list matches. Paste its address to check it.",
+      "checkThis": "Check this address"
     }
   },
   "pwa": {

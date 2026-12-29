@@ -124,7 +124,7 @@ export function RoadmapBoard() {
           <p className="mt-2 text-sm text-fg-muted">{t("releasesIntro")}</p>
           <ol className="mt-5 grid gap-5 border-s border-border ps-5" data-testid="roadmap-releases">
             {RELEASES.map((r) => (
-              <li key={r.commit}><p className="text-xs text-fg-subtle">{date(r.date)} · <a href={commitUrl(r.commit)} target="_blank" rel="noopener noreferrer" className="font-mono text-accent hover:underline" dir="ltr">{r.commit}</a></p><p className="mt-1">{t(`releases.${r.key}`)}</p></li>
+              <li key={r.key}><p className="text-xs text-fg-subtle">{date(r.date)}{r.commit && <> · <a href={commitUrl(r.commit)} target="_blank" rel="noopener noreferrer" className="font-mono text-accent hover:underline" dir="ltr">{r.commit}</a></>}</p><p className="mt-1">{t(`releases.${r.key}`)}</p></li>
             ))}
           </ol>
         </section>

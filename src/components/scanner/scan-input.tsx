@@ -27,7 +27,7 @@ export function ScanInput({ initial, network, onNetwork, onScan, placeholder, bu
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
-          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} className="h-12 ps-10 font-mono text-[13px] placeholder:font-sans" dir="ltr" aria-label={placeholder} aria-invalid={!!err} spellCheck={false} autoComplete="off" data-testid="scan-input" />
+          <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} className="h-12 px-10 font-mono text-[13px] placeholder:font-sans" dir="ltr" aria-label={placeholder} aria-invalid={!!err} spellCheck={false} autoComplete="off" data-testid="scan-input" />
         </div>
         <Select value={network} onChange={(e) => onNetwork(e.target.value as NetworkId)} className="h-12 sm:w-36" aria-label={tc("network")}>
           <option value="mainnet">{tc("mainnet")}</option>

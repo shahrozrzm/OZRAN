@@ -53,7 +53,7 @@ test.describe("Roadmap", () => {
     await expect(page.getByTestId("roadmap-item")).toHaveCount(3);
     await page.locator('button[data-status="completed"]').click();
     await expect(page.getByTestId("roadmap-item")).toHaveCount(1);
-    await expect(page.getByTestId("roadmap-releases").getByRole("link", { name: "03a8fbf" })).toHaveAttribute("href", /github\.com\/shahrozrzm\/OZRAN\/commit\/03a8fbf$/);
+    await expect(page.getByTestId("roadmap-releases").getByRole("link", { name: "c00cbca" })).toHaveAttribute("href", /github\.com\/shahrozrzm\/OZRAN\/commit\/c00cbca$/);
     await expect(page.getByTestId("roadmap-history")).toContainText("Platform foundation: Completed");
   });
 

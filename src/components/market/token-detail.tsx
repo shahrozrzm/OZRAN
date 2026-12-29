@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { partMissing } from "@/components/ui/part-missing";
 import { useLocale, useTranslations } from "next-intl";
@@ -32,6 +33,9 @@ export function TokenDetail({ id }: { id: string }) {
   const usd = useUsd();
   const { data, error, loading, refresh } = useApi<Res>(`/api/market/token/${encodeURIComponent(id)}`, { refreshMs: 30_000 });
   const { favorites, toggle } = useFavorites();
+  const name = data?.token.name;
+  // The server only knows the names of the listed tokens; several open tabs should still be told apart.
+  useEffect(() => { if (name) document.title = `${name} · OZRAN`; }, [name]);
 
   if (loading && !data) return <div className="space-y-4"><Skeleton className="h-20" /><Skeleton className="h-96" /></div>;
   if ((error as { status?: number } | null)?.status === 404) return <EmptyState title={td("notFound")} description={td("notFoundDesc")} action={<Button variant="secondary" asChild><Link href={`/app/scanner/token?address=${id}`}><ScanSearch /> {td("openScanner")}</Link></Button>} />;

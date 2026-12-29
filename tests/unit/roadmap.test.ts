@@ -43,7 +43,16 @@ describe("roadmap data", () => {
       if (!latest.has(h.key)) expect(h).toMatchObject({ to: byKey[h.key].status, date: byKey[h.key].since });
       latest.add(h.key);
     }
-    for (const r of RELEASES) expect(r.commit).toMatch(/^[0-9a-f]{7}$/);
+  });
+
+  it("lists releases newest first and links only commits that the public history has (BUG-151)", () => {
+    // `main` begins on 2026-12-29: a link to an older commit would lead out of the repository's history.
+    for (const [n, r] of RELEASES.entries()) {
+      if (n) expect(r.date <= RELEASES[n - 1].date, r.key).toBe(true);
+      if (r.date < "2026-12-29") expect(r.commit, r.key).toBeUndefined();
+      else expect(r.commit, r.key).toMatch(/^[0-9a-f]{7}$/);
+    }
+    expect(new Set(RELEASES.map((r) => r.key)).size).toBe(RELEASES.length);
   });
 
   it("has every text in every locale", () => {

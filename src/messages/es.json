@@ -951,8 +951,11 @@
       "mainnet": "Mainnet"
     },
     "releasesTitle": "Historial de versiones",
-    "releasesIntro": "Despliegues correctos en el sitio en producción. Cada uno enlaza a su código.",
+    "releasesIntro": "Despliegues correctos en el sitio en producción. Los más recientes enlazan a su código.",
     "releases": {
+      "tokenPages": "Páginas públicas con el análisis de tokens conocidos en siete idiomas, y un escáner que distingue las extensiones sin uso de las activas.",
+      "scanBot": "Un bot de Telegram que analiza un token por su dirección, en chat privado y en grupos.",
+      "homeScan": "Puedes analizar cualquier token desde la primera página, sin billetera, y compartir el resultado como imagen, texto y enlace.",
       "mainnetOpen": "Mainnet está abierta: creación de tokens, swaps, órdenes límite, compras recurrentes, bóvedas compartidas y seguimiento manual de operaciones. Los programas propios del launchpad siguen en Devnet hasta una auditoría independiente.",
       "safeRepeat": "Los formularios ya no invitan a repetir una transacción cuya confirmación tarda, y los botones de copiar y guardar funcionan en los navegadores de las wallets y en iPhone.",
       "tokenPlan": "El suministro y la distribución previstos de $OZRN en su página.",
@@ -1003,7 +1006,8 @@
         "q": "¿Puedo contribuir hoy en los lanzamientos?",
         "a": "El descubrimiento de proyectos y la información de lanzamiento ya están activos. Las ventas on-chain (aportar, reclamar, reembolsar) funcionan en Devnet para pruebas. En Mainnet siguen cerradas hasta que el programa de venta tenga una auditoría independiente."
       }
-    }
+    },
+    "metaDescription": "Respuestas sobre OZRAN: qué billeteras funcionan, quién tiene tus claves, cuánto cuesta y cómo probarlo todo antes en Devnet."
   },
   "overview": {
     "title": "Resumen",
@@ -3450,7 +3454,8 @@
       "openTicket": "Abrir un ticket de soporte",
       "operator": "Operador de este sitio",
       "report": "Denunciar contenido",
-      "reportBody": "Para denunciar un proyecto, un lanzamiento o un token, usa el botón Denunciar de su página. No necesitas una cuenta. Si usa tu nombre o tu obra sin permiso, di qué es tuyo y dónde podemos comprobarlo."
+      "reportBody": "Para denunciar un proyecto, un lanzamiento o un token, usa el botón Denunciar de su página. No necesitas una cuenta. Si usa tu nombre o tu obra sin permiso, di qué es tuyo y dónde podemos comprobarlo.",
+      "metaDescription": "Cómo contactar con el equipo de OZRAN: canales de la comunidad, tickets de soporte, avisos de seguridad y denuncias de un token o proyecto."
     },
     "fees": {
       "title": "Comisiones de la plataforma",
@@ -4128,7 +4133,10 @@
       "decimals": "Decimales",
       "others": "Más análisis de tokens",
       "all": "Todos los análisis",
-      "note": "OZRAN no tiene ninguna relación con {name}. Esta página no es una recomendación y nadie ha pagado por ella."
+      "note": "OZRAN no tiene ninguna relación con {name}. Esta página no es una recomendación y nadie ha pagado por ella.",
+      "search": "Busca en la lista o pega una dirección",
+      "none": "Ningún token de la lista coincide. Pega su dirección para analizarlo.",
+      "checkThis": "Analizar esta dirección"
     }
   },
   "pwa": {

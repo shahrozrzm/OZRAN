@@ -951,8 +951,11 @@
       "mainnet": "Mainnet"
     },
     "releasesTitle": "Historique des versions",
-    "releasesIntro": "Déploiements réussis sur le site en ligne. Chacun renvoie à son code.",
+    "releasesIntro": "Déploiements réussis sur le site en ligne. Les plus récents renvoient à leur code.",
     "releases": {
+      "tokenPages": "Des pages publiques avec l’analyse de jetons connus en sept langues, et un scanner qui distingue les extensions inutilisées des extensions actives.",
+      "scanBot": "Un bot Telegram qui analyse un jeton à partir de son adresse, en privé et dans les groupes.",
+      "homeScan": "Vous pouvez analyser n’importe quel jeton dès la première page, sans portefeuille, et partager le résultat sous forme d’image, de texte et de lien.",
       "mainnetOpen": "Mainnet est ouvert : création de jetons, swaps, ordres limités, achats récurrents, coffres partagés et suivi manuel des transactions. Les programmes propres au launchpad restent sur Devnet jusqu’à un audit indépendant.",
       "safeRepeat": "Les formulaires n’invitent plus à répéter une transaction dont la confirmation tarde, et les boutons de copie et d’enregistrement fonctionnent dans les navigateurs des portefeuilles et sur iPhone.",
       "tokenPlan": "L’offre et la répartition prévues de $OZRN sur sa page.",
@@ -1003,7 +1006,8 @@
         "q": "Puis-je contribuer à des lancements aujourd’hui ?",
         "a": "La découverte des projets et les informations de lancement sont en ligne. Les ventes on-chain (contribuer, réclamer, se faire rembourser) fonctionnent sur Devnet pour les tests. Sur Mainnet, elles restent fermées jusqu’à l’audit indépendant du programme de vente."
       }
-    }
+    },
+    "metaDescription": "Réponses sur OZRAN : quels portefeuilles fonctionnent, qui détient vos clés, combien cela coûte et comment tout essayer d’abord sur Devnet."
   },
   "overview": {
     "title": "Vue d’ensemble",
@@ -3450,7 +3454,8 @@
       "openTicket": "Ouvrir un ticket d’assistance",
       "operator": "Exploitant de ce site",
       "report": "Signaler un contenu",
-      "reportBody": "Pour signaler un projet, un lancement ou un jeton, utilisez le bouton Signaler sur sa page. Aucun compte n’est nécessaire. S’il utilise votre nom ou votre œuvre sans autorisation, dites ce qui est à vous et où nous pouvons le vérifier."
+      "reportBody": "Pour signaler un projet, un lancement ou un jeton, utilisez le bouton Signaler sur sa page. Aucun compte n’est nécessaire. S’il utilise votre nom ou votre œuvre sans autorisation, dites ce qui est à vous et où nous pouvons le vérifier.",
+      "metaDescription": "Comment joindre l’équipe OZRAN : canaux de la communauté, tickets d’assistance, alertes de sécurité et signalement d’un jeton ou d’un projet."
     },
     "fees": {
       "title": "Frais de la plateforme",
@@ -4128,7 +4133,10 @@
       "decimals": "Décimales",
       "others": "Autres analyses de jetons",
       "all": "Toutes les analyses",
-      "note": "OZRAN n’a aucun lien avec {name}. Cette page n’est pas une recommandation, et personne n’a payé pour elle."
+      "note": "OZRAN n’a aucun lien avec {name}. Cette page n’est pas une recommandation, et personne n’a payé pour elle.",
+      "search": "Cherchez dans la liste ou collez une adresse",
+      "none": "Aucun jeton de la liste ne correspond. Collez son adresse pour l’analyser.",
+      "checkThis": "Analyser cette adresse"
     }
   },
   "pwa": {

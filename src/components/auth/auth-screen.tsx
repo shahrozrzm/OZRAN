@@ -46,7 +46,7 @@ export function AuthScreen({ error, next, googleEnabled, tagline }: { error?: st
   return (
     <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
       {/* Cinematic side panel */}
-      <div className="relative hidden overflow-hidden border-e border-border bg-bg-elevated lg:block">
+      <aside className="relative hidden overflow-hidden border-e border-border bg-bg-elevated lg:block">
         <div className="absolute inset-0 grid-bg" />
         <motion.div className="absolute -start-40 top-1/4 size-[640px] rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--accent)_16%,transparent),transparent_60%)]" animate={{ x: [0, 40, 0], y: [0, -30, 0] }} transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }} />
         <div className="relative flex h-full flex-col justify-between p-12">
@@ -60,9 +60,9 @@ export function AuthScreen({ error, next, googleEnabled, tagline }: { error?: st
           </div>
           <p className="flex items-center gap-2 text-sm text-fg-subtle"><KeyRound className="size-4" /> {t("securityNote")}</p>
         </div>
-      </div>
+      </aside>
 
-      <div className="flex flex-col">
+      <main className="flex flex-col">
         <div className="flex items-center justify-between p-5">
           <Link href="/" className="lg:invisible"><Logo /></Link>
           <div className="flex"><LanguageSelector /><ThemeSelector compact /></div>
@@ -135,7 +135,7 @@ export function AuthScreen({ error, next, googleEnabled, tagline }: { error?: st
             </p>
           </div>
         </div>
-      </div>
+      </main>
       <WalletPicker open={pickerOpen} onOpenChange={setPickerOpen} />
     </div>
   );

@@ -39,6 +39,16 @@ describe("Launch Simulator: validation", () => {
     expect(codes(null)).not.toEqual([]);
   });
 
+  it("an empty or unreadable field has an error with a text, whichever field it is (BUG-151)", () => {
+    const err = en.launchSim.error as Record<string, string>;
+    for (const k of Object.keys(DEFAULT_INPUT) as (keyof SimInput)[]) for (const bad of [Number.NaN, Infinity, undefined, null, {}]) {
+      if ((k === "name" || k === "symbol")) continue; // the form always sends text for these
+      const c = codes({ ...DEFAULT_INPUT, [k]: bad });
+      expect(c.length, `${k} ${bad}`).toBeGreaterThan(0);
+      for (const code of c) expect(err[code], `${k} ${bad}: ${code}`).toBeTruthy();
+    }
+  });
+
   it("zero supply, price or liquidity are refused with their own codes", () => {
     expect(codes(input({ totalSupply: 0 }))).toContain("zeroSupply");
     expect(codes(input({ initialPriceSol: 0 }))).toContain("zeroPrice");

@@ -1,5 +1,6 @@
-import { ArrowRight, ScanSearch } from "lucide-react";
+import { ScanSearch } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { TokenPageList } from "@/components/tokens/token-page-list";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/page-meta";
@@ -27,22 +28,10 @@ export default async function Page({ params }: Props) {
         <Button asChild><Link href="/app/scanner/token" prefetch={false}><ScanSearch aria-hidden />{t("anyCta")}</Link></Button>
         <p className="text-sm text-fg-muted">{t("any")}</p>
       </div>
-      {ORDER.map((kind) => {
-        const list = TOKEN_CHECKS.filter((c) => kindOf(c.mint) === kind);
-        return list.length > 0 && (
-          <section key={kind} className="mt-12" aria-labelledby={`kind-${kind}`}>
-            <h2 id={`kind-${kind}`} className="font-display text-2xl font-semibold">{t(`kinds.${kind}`)}</h2>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {list.map((c) => (
-                <li key={c.mint}><Link href={`/token/${c.mint}`} prefetch={false} className="card group flex h-full items-center gap-3 px-4 py-3.5" data-testid="token-page-link">
-                  <span className="min-w-0 flex-1"><bdi className="block truncate font-medium">{c.name}</bdi><bdi className="mt-0.5 block text-xs text-fg-muted">{c.symbol}</bdi></span>
-                  <ArrowRight className="size-4 shrink-0 text-fg-subtle group-hover:text-fg rtl:-scale-x-100" aria-hidden />
-                </Link></li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      <TokenPageList
+        groups={ORDER.map((kind) => ({ kind, title: t(`kinds.${kind}`), items: TOKEN_CHECKS.filter((c) => kindOf(c.mint) === kind).map(({ mint, name, symbol }) => ({ mint, name, symbol })) }))}
+        texts={{ search: t("search"), none: t("none"), checkThis: t("checkThis") }}
+      />
     </div>
   );
 }

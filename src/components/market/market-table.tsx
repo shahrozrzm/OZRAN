@@ -94,7 +94,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
               <th scope="col" className="w-10 px-3 py-3 text-start text-xs font-medium text-fg-subtle">#</th>
               <th scope="col" className="px-3 py-3 text-start text-xs font-medium text-fg-subtle">{t("token")}</th>
               {visible.map(head)}
-              {onToggleFavorite && <th className="w-10" />}
+              {onToggleFavorite && <th scope="col" className="w-10"><span className="sr-only">{t("favorite")}</span></th>}
             </tr>
           </thead>
           <tbody>

@@ -141,6 +141,11 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-148 | P3 | Database, scheduled jobs | On 2026-12-28 the database took more than 15 seconds to wake at ten full hours; the jobs of those minutes failed, and the answer was 500 instead of the clear 503 | The answer is corrected on `final-stabilization`, **not released**; the slow waking itself is watched, `db-unavailable.test.ts` |
 | BUG-149 | P2 | Telegram scan bot | In a group the bot received the messages but did not scan | Released 2026-12-29 20:59 UTC (`0af0df5`), `scan-bot.test.ts`; confirmed in a real group at 21:01 UTC |
 | BUG-150 | P2 | Token scanner, Trust Score | An extension that does nothing today was reported as in use; a failed metadata request was reported as "no metadata" | Released 2026-12-29 21:34 UTC (`eddb895`), `extension-use.test.ts`; seen right on the live scanner for PYUSD |
+| BUG-151 | P2 | Roadmap, search engines | The list of releases linked to 14 commits that the public history no longer has; `/faq`, `/contact` and `/status` carried the description of the home page; every page claimed in the sitemap to have changed at the last deployment | Corrected on `site-polish`, not released yet |
+| BUG-152 | P3 | Launch simulator | An emptied field for buyers, fee or vesting showed the name of a missing text instead of "Enter a number" | Corrected on `site-polish`, not released yet |
+| BUG-153 | P3 | Accessibility, narrow phones | `/auth` had no main part, the network notice belonged to no part, two tables had a column without a name, the trust table could not be scrolled by keyboard; the Russian token form was 2 px wider than a 320 px screen | Corrected on `site-polish`, not released yet |
+| BUG-154 | P3 | Titles, search | The 404 page, notifications, profile, token management and market token pages had the general title; a token search with signs such as `<` ended with "HTTP 403"; `/favicon.ico` was missing | Corrected on `site-polish`, not released yet |
+| BUG-155 | P2 | Token and wallet scanner, home page | In Persian and Arabic the search icon lay on the first characters of the pasted address | Corrected on `site-polish`, not released yet |
 | TEST-5 | P3 | Unit and database tests | 1 failure in 10 full runs on 2026-12-26; the name of the test was not kept, and it did not come back | Open, watched |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
@@ -830,3 +835,11 @@ sent and the new amount is shown.
 - **Cause:** the scanner looked at the names of a mint's extensions, not at their state, and a failed metadata request was handled like an empty answer. The same lists went into the Trust Score (−15 for a hook without a program, −5 for missing metadata). Affected: scanner page, share picture, Telegram bot and Trust Score.
 - **Correction:** `extensionUse()` tells in use, idle (an authority can turn it on) and off (nobody can). Idle ones have texts of their own in seven languages; a state that cannot be read still counts as in use. Metadata that could not be read is "unknown" and takes no points.
 - **Tests:** `tests/unit/extension-use.test.ts`, with the states the chain returned; `trust-score.test.ts` corrected, because it expected the wrong −5.
+
+## BUG-151 to BUG-155 — the guest test round of 2026-12-29
+
+- **How:** 60 pages in five languages at 320 to 1280 px with axe-core; all 644 addresses of the sitemap; hostile input to the public routes; random taps and input on 27 pages; keyboard, back button, landscape, offline, blocked storage, no JavaScript, doubled text size; a slow phone (4x CPU, 1.6 Mbit/s). Nobody signed in: account pages were seen only as a guest sees them, and only in Chromium.
+- **Causes:** the release list still held commits from before 2026-12-29, when the history of `main` began; `pageMetadata()` without a description inherits the layout's; three number rules of the simulator had no message of their own, so the library's English sentence was used as the name of a text; an address runs left to right inside a right-to-left page, so its field kept the room for the icon on the wrong side.
+- **Added with it:** a picture of its own for each token page when it is shared (`scripts/og-token-images.cjs`), a search in the list of token pages, and the site's name for search engines.
+- **Tests:** `tests/e2e/site-polish.spec.ts`, and new cases in `roadmap.test.ts`, `page-meta.test.ts` and `launch-sim.test.ts`.
+- **Seen and left:** heading levels skip from 1 to 3 in some cards of the app; the first load of the market moves the page a little (0.07, below the limit of 0.1).
