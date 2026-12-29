@@ -14,19 +14,22 @@ export const zUpdate = z.object({
     message_id: z.number().int(),
     chat: z.object({ id: z.number().int(), type: z.string() }),
     from: z.object({ id: z.number().int(), is_bot: z.boolean().optional(), language_code: z.string().max(35).optional() }).optional(),
-    reply_to_message: zText.optional(),
+    /** Set when an administrator writes anonymously or somebody writes as a channel: `from` is then a stand-in bot. */
+    sender_chat: z.object({ id: z.number().int() }).optional(),
+    reply_to_message: zText.extend({ from: z.object({ username: z.string().optional() }).optional() }).optional(),
   }).optional(),
 });
 export type BotMessage = NonNullable<z.infer<typeof zUpdate>["message"]>;
 
 export type BotAsk = { kind: "scan"; address: string; asked: boolean } | { kind: "start" } | { kind: "ask" } | null;
 
-const words = (m?: { text?: string; caption?: string }) => m?.text ?? m?.caption ?? "";
+/** Without the invisible direction marks that Persian and Arabic texts carry: a command copied with them is still a command. */
+const words = (m?: { text?: string; caption?: string }) => (m?.text ?? m?.caption ?? "").replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
 
 /** null = no answer. In a group the bot speaks only when it is called, or when somebody posts an address. */
 export function readMessage(m: BotMessage, bot: string): BotAsk {
-  if (m.from?.is_bot) return null;
-  const text = words(m).trim();
+  if (m.from?.is_bot && !m.sender_chat) return null;
+  const text = words(m).replace(/^\/scan(?=[1-9A-HJ-NP-Za-km-z]{32,44}(?![A-Za-z0-9]))/i, "/scan "); // the space forgotten
   const alone = m.chat.type === "private";
   const command = /^\/([a-z_]+)(?:@([A-Za-z0-9_]+))?(?=\s|$)/i.exec(text);
   if (command?.[2] && command[2].toLowerCase() !== bot.toLowerCase()) return null; // another bot in the same group
@@ -38,7 +41,8 @@ export function readMessage(m: BotMessage, bot: string): BotAsk {
   if (name === "start" || name === "help") return alone || command?.[2] ? { kind: "start" } : null;
   if (command) return alone ? { kind: "start" } : null;
   const address = addressIn(text);
-  if (address) return { kind: "scan", address, asked: alone };
+  // An answer to the bot's own question ("send the address") is meant for it, in a group too.
+  if (address) return { kind: "scan", address, asked: alone || m.reply_to_message?.from?.username?.toLowerCase() === bot.toLowerCase() };
   return alone && text ? { kind: "start" } : null;
 }
 
@@ -59,10 +63,12 @@ export const scanButton = (locale: string, mint: string, label: string) => ({ te
 export const groupButton = (bot: string, label: string) => ({ text: label, url: `https://t.me/${bot}?startgroup=scan` });
 
 /** The answer goes back in the reply to Telegram's own request, so this server never needs the bot's key. */
-export function answer(m: BotMessage, html: string, buttons: { text: string; url: string }[] = []) {
+export function answer(m: BotMessage, html: string, buttons: { text: string; url: string }[] = [], question = false) {
   return {
     method: "sendMessage", chat_id: m.chat.id, text: html, parse_mode: "HTML", link_preview_options: { is_disabled: true },
     ...(m.chat.type === "private" ? {} : { reply_parameters: { message_id: m.message_id, allow_sending_without_reply: true } }),
+    // In a group the bot sees commands and replies to itself only, so the person's next message must be a reply.
+    ...(question ? { reply_markup: { force_reply: true, selective: true } } : {}),
     ...(buttons.length ? { reply_markup: { inline_keyboard: buttons.map((b) => [b]) } } : {}),
   };
 }

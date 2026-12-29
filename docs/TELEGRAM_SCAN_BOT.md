@@ -14,6 +14,8 @@ button to the full scan. In a group it answers `/scan <address>`, and `/scan` as
 - Nothing about the person or the chat is stored. The number in the rate limit (10 messages a minute for each person)
   stays in memory, per Worker instance.
 - It answers in the language of the person's Telegram when the site has it, else in English.
+- `/scan` alone asks for the address; the person's reply to that question is scanned. Administrators who write
+  anonymously and people who write as a channel are answered too; other bots are not.
 - In a group an address without a command gets an answer only when it is a token. With Telegram's default privacy mode
   the bot does not see such messages at all.
 

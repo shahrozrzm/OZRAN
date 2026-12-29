@@ -45,6 +45,15 @@ describe("what a message asks for", () => {
     expect(read(msg("/start@OZRANScanBot", group))).toEqual({ kind: "start" });
     expect(read(msg(BONK, { from: { id: 1, is_bot: true } }))).toBeNull();
   });
+  it("hears an anonymous administrator and somebody who writes as a channel, not other bots", () => {
+    const stand = { id: 1087968824, is_bot: true };
+    expect(read(msg(`/scan ${BONK}`, { ...group, from: stand, sender_chat: { id: -9 } }))).toEqual({ kind: "scan", address: BONK, asked: true });
+    expect(read(msg(`/scan ${BONK}`, { ...group, from: stand }))).toBeNull();
+  });
+  it("takes the address in a reply to its own question, a copied command with direction marks, and a forgotten space", () => {
+    expect(read(msg(BONK, { ...group, reply_to_message: { text: "Send the address", from: { username: "OZRANScanBot" } } }))).toEqual({ kind: "scan", address: BONK, asked: true });
+    for (const t of [`\u2066/scan\u2069 ${BONK}`, `/scan${BONK}`, `/scan\n${BONK}`, `/SCAN  ${BONK}`]) expect(read(msg(t, group)), t).toEqual({ kind: "scan", address: BONK, asked: true });
+  });
   it("explains itself in a private chat", () => { for (const t of ["/start", "/help", "/other", "hi"]) expect(read(msg(t)), t).toEqual({ kind: "start" }); });
   it("knows the site's languages", () => expect(["fa", "pt-br", "zh-hans", undefined, "__proto__"].map(botLocale)).toEqual(["fa", "en", "zh", "en", "en"]));
 });
@@ -104,6 +113,22 @@ describe("POST /api/telegram/scan-bot", () => {
       expect(await r.json()).toEqual({});
     }
     log.mockRestore(); log2.mockRestore();
+  });
+
+  it("asks for the address so that the person's next message reaches it in a group", async () => {
+    expect((await say(msg("/scan@OZRANScanBot", group))).reply_markup).toEqual({ force_reply: true, selective: true });
+  });
+
+  it("answers an anonymous administrator, and writes no name, number or address to the log", async () => {
+    const lines: string[] = [];
+    const spies = (["log", "info", "warn", "error"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...a) => { lines.push(a.map(String).join(" ")); }));
+    const mint = BONK.slice(0, -1) + "8";
+    scan.mockResolvedValue(data(mint));
+    const r = await say(msg(`/scan ${mint}`, { ...group, chat: { id: -100777, type: "supergroup" }, from: { id: 1087968824, is_bot: true }, sender_chat: { id: -100777 } }));
+    spies.forEach((s) => s.mockRestore());
+    expect(r.text).toContain(mint);
+    expect(lines.join()).toContain('"chat":"supergroup"');
+    expect(lines.join()).not.toMatch(new RegExp(`${mint}|100777|1087968824`));
   });
 
   it("limits one person to ten messages a minute", async () => {

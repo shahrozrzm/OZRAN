@@ -37,14 +37,16 @@ export async function POST(req: NextRequest) {
     try { update = JSON.parse(await readBody(req, MAX_BYTES, "Payload too large")); } catch { /* answered with nothing below */ }
     const m = zUpdate.safeParse(update).data?.message;
     const ask = m && readMessage(m, bot);
+    // What kind of message and nothing about who or what: enough to see why the bot stayed quiet.
+    if (m) logEvent("info", "scan bot", { chat: m.chat.type, ask: ask?.kind ?? "none", command: /^\//.test(m.text ?? ""), as: m.sender_chat ? "chat" : m.from?.is_bot ? "bot" : "person" });
     if (!m || !ask) return NextResponse.json({});
 
     const locale = botLocale(m.from?.language_code);
     const t = await getTranslations({ locale, namespace: "scanBot" });
     try {
-      await enforceRateLimit(`scan-bot:${m.from?.id ?? m.chat.id}`, 10, 60_000);
+      await enforceRateLimit(`scan-bot:${m.sender_chat?.id ?? m.from?.id ?? m.chat.id}`, 10, 60_000);
       if (ask.kind === "start") return NextResponse.json(answer(m, plain(t("start")), [groupButton(bot, t("addGroup"))]));
-      if (ask.kind === "ask") return NextResponse.json(answer(m, plain(t("ask"))));
+      if (ask.kind === "ask") return NextResponse.json(answer(m, plain(t("ask")), [], true));
       const { address } = ask;
       const data = await Promise.race([cached(`scan:token:mainnet:${address}`, 30_000, () => scanToken(address, "mainnet"), { staleOnError: false }), late()]);
       const [scanner, creator, common] = await Promise.all((["scanner.token", "creator", "common"] as const).map((namespace) => getTranslations({ locale, namespace })));
