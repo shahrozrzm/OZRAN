@@ -1,0 +1,229 @@
+
+ RUN  v5.1.2 /home/user/ozran
+
+stderr | tests/integration/swig-automation.svm.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+stderr | tests/integration/trading-vault.svm.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+stderr | tests/integration/token-builder.svm.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+ ✓ tests/integration/token-builder.svm.test.ts > Token creation in LiteSVM — SPL Token + Metaplex > creates a mint, metadata and mints the full supply, keeping authorities by default 33ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token creation in LiteSVM — SPL Token + Metaplex > revokes mint and freeze authorities and makes metadata immutable only when opted in 11ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token creation in LiteSVM — SPL Token + Metaplex > charges the platform fee to the configured treasury 14ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token creation in LiteSVM — SPL Token + Metaplex > supports later management: metadata update and authority revocation 14ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token creation in LiteSVM — Token-2022 with metadata extension > creates a Token-2022 mint with embedded metadata 10ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token creation in LiteSVM — Token-2022 with metadata extension > removes the metadata update authority when immutability is requested 9ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token-2022 sizing, metadata pointer and minting more > funds exactly the final account size for maximum-length name, symbol and URI 8ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token-2022 sizing, metadata pointer and minting more > funds exactly the final account size for a multi-byte Unicode name 7ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token-2022 sizing, metadata pointer and minting more > keeps the pointer on the mint, with the creator as authority unless metadata is immutable 19ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token-2022 sizing, metadata pointer and minting more > locks a token made before this fix (pointer authority still held) by removing both authorities 10ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token-2022 sizing, metadata pointer and minting more > mints more SPL_TOKEN supply to the creator, and refuses once the authority is revoked 281ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token-2022 sizing, metadata pointer and minting more > mints more TOKEN_2022 supply to the creator, and refuses once the authority is revoked 19ms
+ ✓ tests/integration/token-builder.svm.test.ts > Token-2022 sizing, metadata pointer and minting more > refuses wrong decimals and a supply overflow before anything is sent 11ms
+ ✓ tests/integration/swig-automation.svm.test.ts > automation policy > rejects caps that are zero or above the app's ceiling 1ms
+ ✓ tests/integration/trading-vault.svm.test.ts > trading vault (deployed devnet binary) with a real CPMM pool (LiteSVM) > buys and sells for the vault within its limits; the owner keeps control 632ms
+ ✓ tests/integration/swig-automation.svm.test.ts > Swig executor role in LiteSVM (real Swig program) > lets the executor spend SOL only up to the recurring cap, and the cap resets after the window 587ms
+ ✓ tests/integration/swig-automation.svm.test.ts > Swig executor role in LiteSVM (real Swig program) > never lets the executor lower a token balance 87ms
+ ✓ tests/integration/swig-automation.svm.test.ts > Swig executor role in LiteSVM (real Swig program) > lets the executor do a buy's SOL side (wrap SOL, spend WSOL) only up to the cap 65ms
+ ✓ tests/integration/swig-automation.svm.test.ts > Swig executor role in LiteSVM (real Swig program) > refuses SetAuthority, Approve and CloseAccount on the wallet's token accounts 64ms
+ ✓ tests/integration/swig-automation.svm.test.ts > Swig executor role in LiteSVM (real Swig program) > verifies the on-chain roles: the app's grant passes, a hand-made all-powerful role does not 43ms
+ ✓ tests/integration/swig-automation.svm.test.ts > Swig executor role in LiteSVM (real Swig program) > refuses a program outside the executor's list 40ms
+ ✓ tests/integration/swig-automation.svm.test.ts > Swig executor role in LiteSVM (real Swig program) > lets the owner withdraw at any time, and revoking stops the executor at once 39ms
+stderr | tests/integration/swig-cpmm.svm.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+ ✓ tests/integration/swig-cpmm.svm.test.ts > copy-trading executor buys through a real CPMM pool for a Swig wallet (LiteSVM) > buys within the role, delivers to the wallet, and stops at the cap 172ms
+stderr | tests/integration/copy-automation.db.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+ ✓ tests/unit/i18n.test.ts > locale messages > every locale has the English keys, matching placeholders and valid ICU 66ms
+ ✓ tests/unit/inject-fee.test.ts > addFeeTransfer > appends exactly one payer → treasury transfer and leaves the route, blockhash and lookups intact 18ms
+ ✓ tests/unit/inject-fee.test.ts > addFeeTransfer > raises the compute limit Jupiter set by 1,000 units for the transfer 7ms
+ ✓ tests/unit/inject-fee.test.ts > addFeeTransfer > refuses a transaction paid by someone else 8ms
+ ✓ tests/unit/inject-fee.test.ts > addFeeTransfer > fails closed when a lookup table cannot be read 7ms
+ ✓ tests/unit/inject-fee.test.ts > addFeeTransfer > returns null instead of an oversized transaction, so the swap can go out without the fee 29ms
+ ✓ tests/unit/inject-fee.test.ts > canReceiveLamports > lets an empty treasury take a fee at or above the rent-exempt minimum, but not below 0ms
+ ✓ tests/unit/inject-fee.test.ts > canReceiveLamports > lets a funded treasury take any fee 0ms
+stderr | tests/unit/inspect-tx.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+stderr | tests/integration/squads.svm.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+ ✓ tests/integration/squads.svm.test.ts > Squads v4 vault flow in LiteSVM > creates a 2-of-3 multisig, proposes, approves and executes a SOL transfer 129ms
+ ✓ tests/integration/squads.svm.test.ts > Squads v4 vault flow in LiteSVM > rejects invalid configurations before building 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > accepts a normal Jupiter swap shape and prices the priority fee 2ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > accepts exactly the disclosed fee, once 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects another fee payer 0ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects a hidden SOL transfer 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects an undisclosed fee 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects a token approval 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects a token transfer 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects handing over account ownership 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects closing into another wallet 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects assigning the wallet to a program 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects allocating data on the wallet 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects an account owned by another program 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects an unknown program 1ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects a huge priority fee 0ms
+ ✓ tests/unit/inspect-tx.test.ts > inspectInstructions > rejects a fee that differs from what was shown, or appears twice 1ms
+ ✓ tests/unit/inspect-tx.test.ts > one trade instruction > rejects a second hidden Jupiter route when only one is allowed 1ms
+ ✓ tests/unit/inspect-tx.test.ts > checkDeltas: other tokens > rejects a transaction that lowers a token the user did not choose 1ms
+ ✓ tests/unit/inspect-tx.test.ts > checkDeltas > passes when the trade does what was shown 0ms
+ ✓ tests/unit/inspect-tx.test.ts > checkDeltas > fails when the output does not arrive in the wallet 0ms
+ ✓ tests/unit/inspect-tx.test.ts > checkDeltas > fails when more than the amount leaves the wallet 0ms
+ ✓ tests/unit/inspect-tx.test.ts > checkDeltas > fails when SOL leaves a token-only trade beyond its fees 0ms
+ ✓ tests/unit/inspect-tx.test.ts > checkQuoteThreshold > accepts the user's slippage and rejects a looser one 0ms
+ ✓ tests/unit/inspect-tx.test.ts > verifyRebuilt (vault transactions) > accepts the exact multisig the user asked for and rejects a changed member or threshold 15ms
+ ✓ tests/unit/inspect-tx.test.ts > verifyRebuilt (vault transactions) > rejects a proposal paying someone else or a different amount, and a vote on another proposal 13ms
+ ✓ tests/unit/storage.test.ts > storage config > defaults to local disk 2ms
+ ✓ tests/unit/storage.test.ts > storage config > refuses an incomplete S3 configuration instead of silently using disk 1ms
+ ✓ tests/unit/storage.test.ts > storage config > reads a complete S3 configuration; region defaults to auto (R2) 0ms
+ ✓ tests/unit/storage.test.ts > local store > round-trips a file and returns null for a missing one 2ms
+ ✓ tests/unit/storage.test.ts > local store > rejects names that could escape the upload folder 1ms
+ ✓ tests/unit/storage.test.ts > s3 store against a fake S3 endpoint > signs requests, uses path-style keys with the prefix, and round-trips the object 48ms
+ ✓ tests/unit/storage.test.ts > s3 store against a fake S3 endpoint > returns null for a missing object 8ms
+ ✓ tests/unit/storage.test.ts > s3 store against a fake S3 endpoint > uses a virtual-hosted bucket hostname unless path style is forced 4ms
+ ✓ tests/unit/storage.test.ts > s3 store against a fake S3 endpoint > surfaces server errors instead of pretending the object is missing 2ms
+ ↓ tests/unit/storage.test.ts > s3 store against a real S3-compatible server > round-trips an object
+ ✓ tests/unit/storage.test.ts > db storage driver > is selected by STORAGE_DRIVER=db without any S3 settings 0ms
+stderr | tests/unit/launchpad-program.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+ ✓ tests/unit/launchpad-program.test.ts > launchpad program client matches the on-chain layout > decodes a Sale account exactly 3ms
+ ✓ tests/unit/launchpad-program.test.ts > launchpad program client matches the on-chain layout > refuses sales from the first program layout instead of misreading them 0ms
+ ✓ tests/unit/launchpad-program.test.ts > launchpad program client matches the on-chain layout > decodes a Contribution account exactly and rejects other accounts 0ms
+ ✓ tests/unit/launchpad-program.test.ts > launchpad program client matches the on-chain layout > encodes initialize_sale and contribute data exactly 7ms
+ ✓ tests/unit/launchpad-program.test.ts > launchpad program client matches the on-chain layout > encodes set_paused, sweep and close_contribution exactly 5ms
+ ✓ tests/unit/launchpad-program.test.ts > launchpad program client matches the on-chain layout > mirrors the program's cancel and sweep rules 0ms
+ ✓ tests/unit/launchpad-program.test.ts > launchpad program client matches the on-chain layout > mirrors the program's math and validation 0ms
+ ✓ tests/unit/launchpad-program.test.ts > launchpad program client matches the on-chain layout > derives the sale phase from on-chain state 0ms
+ ✓ tests/unit/cache.test.ts > market cache > de-duplicates and serves the local value within the TTL 2ms
+ ✓ tests/unit/cache.test.ts > market cache > shared: a second instance (empty local cache) reads the edge copy instead of the upstream 17ms
+ ✓ tests/unit/cache.test.ts > market cache > shared: when the upstream fails after expiry, the last good edge value is served 3ms
+ ✓ tests/unit/cache.test.ts > market cache > shared: without a platform cache it behaves like the local cache and still throws with nothing stale 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > confirms a transaction whose on-chain state matches the request 4ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > reports pending when the transaction is not visible yet 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > rejects a failed transaction 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > rejects when a requested revocation did not happen 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > rejects when the freeze authority was revoked although the user kept it 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > rejects a supply mismatch 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > rejects metadata pointing to another URI 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > rejects a transaction signed by another wallet 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > requires the platform fee to reach the treasury 2ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > checks Token-2022 embedded metadata and immutability 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > rejects Token-2022 metadata pointing elsewhere, missing, or still re-pointable when immutable 1ms
+ ✓ tests/unit/verify-token.test.ts > verifyTokenCreation > rejects an account owned by the wrong program 1ms
+stderr | tests/unit/swig-plan.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+stderr | tests/unit/vault-plan.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+ ✓ tests/unit/vault-plan.test.ts > trading vault client > uses Anchor discriminators 3ms
+ ✓ tests/unit/vault-plan.test.ts > trading vault client > encodes a policy and decodes a vault the way the program lays them out 3ms
+ ✓ tests/unit/vault-plan.test.ts > trading vault client > lists executor accounts in the program's order and keeps the vault from signing the outer transaction 9ms
+ ✓ tests/unit/vault-plan.test.ts > vault automation rules > accepts only a vault set up for OZRAN's executor 1ms
+ ✓ tests/unit/vault-plan.test.ts > vault automation rules > plans sells from the leader's sold share 0ms
+ ✓ tests/unit/vault-plan.test.ts > vault automation rules > sizes sells exactly like the program 0ms
+ ✓ tests/unit/swig-plan.test.ts > planBuy > sizes by the follow, then the per-trade size, then what is left of the cap 2ms
+ ✓ tests/unit/swig-plan.test.ts > planBuy > skips sells, stale and pre-start signals, used-up caps and dust 1ms
+ ✓ tests/unit/swig-plan.test.ts > checkBuyInstructions on a devnet CPMM buy for a Swig wallet > accepts the app's own buy, with compute budget and the WSOL close stripped 4ms
+ ✓ tests/unit/swig-plan.test.ts > checkBuyInstructions on a devnet CPMM buy for a Swig wallet > refuses a SOL transfer to anyone but the wallet's WSOL account 7ms
+ ✓ tests/unit/swig-plan.test.ts > checkBuyInstructions on a devnet CPMM buy for a Swig wallet > refuses token accounts for someone else, token transfers, other programs and other signers 5ms
+ ✓ tests/unit/swig-plan.test.ts > checkBuyInstructions on a devnet CPMM buy for a Swig wallet > refuses a swap that delivers to an account other than the wallet's own 2ms
+ ✓ tests/unit/swig-plan.test.ts > checkSimulatedBuy > accepts a buy that delivers at least the minimum and spends the planned SOL plus rent 0ms
+ ✓ tests/unit/swig-plan.test.ts > checkSimulatedBuy > refuses less than the minimum, nothing received, or more SOL spent 0ms
+ ✓ tests/unit/swig-plan.test.ts > automation switches > are off by default, and mainnet is refused in code 1ms
+ ✓ tests/unit/swig-plan.test.ts > automation switches > reads only a well-formed executor key 2ms
+ ✓ tests/unit/swig-plan.test.ts > automation switches > expiry: 1, 7 or 30 days, 7 by default 0ms
+ ✓ tests/unit/swig-plan.test.ts > automation switches > policy ceilings 0ms
+ ✓ tests/unit/openapi.test.ts > OpenAPI document > is in sync with the route files (run scripts/gen-openapi.ts) 7ms
+ ✓ tests/unit/openapi.test.ts > OpenAPI document > documents every operation with a real summary 1ms
+ ✓ tests/unit/openapi.test.ts > OpenAPI document > marks every admin route with its permission 0ms
+ ✓ tests/unit/web-push.test.ts > push endpoint allowlist (no SSRF) > accepts the major browser push services 2ms
+ ✓ tests/unit/web-push.test.ts > push endpoint allowlist (no SSRF) > rejects anything else 0ms
+ ✓ tests/unit/web-push.test.ts > VAPID > signs a JWT the public key verifies, scoped to the push service origin 127ms
+ ✓ tests/unit/web-push.test.ts > VAPID > rejects a malformed public key 1ms
+stderr | tests/unit/cpmm.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+ ✓ tests/unit/cpmm.test.ts > Raydium CPMM (devnet) > derives Raydium's published devnet authority 2ms
+ ✓ tests/unit/cpmm.test.ts > Raydium CPMM (devnet) > derives Raydium's published mainnet authority and fee config 1ms
+ ✓ tests/unit/cpmm.test.ts > Raydium CPMM (devnet) > burns LP from the owner's associated account with the LP decimals 1ms
+ ✓ tests/unit/cpmm.test.ts > Raydium CPMM (devnet) > sorts mints byte-wise as the program requires 1ms
+ ✓ tests/unit/cpmm.test.ts > Raydium CPMM (devnet) > quotes constant-product output after the 0.25% trade fee 0ms
+ ✓ tests/unit/cpmm.test.ts > Raydium CPMM (devnet) > never overstates output when a creator fee applies 0ms
+ ✓ tests/unit/cpmm.test.ts > Raydium CPMM (devnet) > returns null for empty pools or zero input 0ms
+ ✓ tests/unit/price-alerts.test.ts > price alert rules > derives direction from the live price and refuses no-op targets 1ms
+ ✓ tests/unit/price-alerts.test.ts > price alert rules > fires only when the target is crossed, never on missing prices 0ms
+ ✓ tests/unit/price-alerts.test.ts > price alert rules > derives a stable, secret-dependent cron key 3ms
+ ✓ tests/unit/copy-paper-stats.test.ts > paper ledger > averages cost across buys and realizes against it on sells 2ms
+ ✓ tests/unit/copy-paper-stats.test.ts > paper ledger > caps a sell at the paper position and closes it 1ms
+ ✓ tests/unit/copy-paper-stats.test.ts > paper ledger > ignores sells of tokens it never bought 0ms
+ ✓ tests/unit/copy-paper-stats.test.ts > paper ledger > summarizes, and reports no value when a position cannot be priced 0ms
+ ✓ tests/unit/copy-paper-stats.test.ts > paper ledger > round-trips through storage, including labels that look numeric 0ms
+ ✓ tests/unit/copy-paper-stats.test.ts > leader stats > scores only positions opened inside the window 0ms
+ ✓ tests/unit/copy-paper-stats.test.ts > leader stats > handles an empty history 0ms
+ ✓ tests/unit/swap-deltas.test.ts > swapDeltas > token → token, ignoring a small SOL rent change 2ms
+ ✓ tests/unit/swap-deltas.test.ts > swapDeltas > SOL → token excludes the network fee from the SOL spent 0ms
+ ✓ tests/unit/swap-deltas.test.ts > swapDeltas > token → SOL 0ms
+ ✓ tests/unit/swap-deltas.test.ts > swapDeltas > ignores balances of other owners and returns null without both legs 0ms
+ ✓ tests/unit/swap-deltas.test.ts > swapDeltas > derives both legs from a real mainnet Jupiter swap (USDC → SOL) 1ms
+ ✓ tests/unit/swap-deltas.test.ts > swapDeltas > returns null for a real arbitrage tx where the payer has no spent leg 0ms
+ ✓ tests/unit/mint-more.test.ts > checkMintMore > accepts one mint of the recorded amount by the user's authority (checked or plain, either token program) 1ms
+ ✓ tests/unit/mint-more.test.ts > checkMintMore > rejects no mint 0ms
+ ✓ tests/unit/mint-more.test.ts > checkMintMore > rejects two mints (one hidden extra) 0ms
+ ✓ tests/unit/mint-more.test.ts > checkMintMore > rejects a mint of another token alongside 0ms
+ ✓ tests/unit/mint-more.test.ts > checkMintMore > rejects only another token 0ms
+ ✓ tests/unit/mint-more.test.ts > checkMintMore > rejects a different amount 0ms
+ ✓ tests/unit/mint-more.test.ts > checkMintMore > rejects someone else's authority 0ms
+ ✓ tests/unit/mint-more.test.ts > checkMintMore > rejects a non-token program faking the shape 0ms
+ ✓ tests/unit/scrub.test.ts > scrub > removes wallet addresses, signatures, keys and emails 2ms
+ ✓ tests/unit/scrub.test.ts > scrub > removes byte-array secret keys and URL query strings 0ms
+ ✓ tests/unit/scrub.test.ts > scrub > keeps ordinary messages and caps length 1ms
+ ✓ tests/unit/scrub.test.ts > scrub > strips query and ids from paths 0ms
+stderr | tests/unit/token-builder.test.ts
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+
+ ✓ tests/unit/token-builder.test.ts > parseAmount > converts decimal strings to base units without floating point 1ms
+ ✓ tests/unit/token-builder.test.ts > parseAmount > rejects malformed input or excess precision 0ms
+ ✓ tests/unit/token-builder.test.ts > validatePlan > accepts a valid plan 0ms
+ ✓ tests/unit/token-builder.test.ts > validatePlan > enforces Metaplex byte limits, not character counts 1ms
+ ✓ tests/unit/token-builder.test.ts > validatePlan > rejects zero supply, bad decimals and non-https URIs 0ms
+ ✓ tests/integration/copy-automation.db.test.ts > copy automation database guards > switches off an expired automation and does nothing else 3230ms
+ ✓ tests/unit/swap-fee.test.ts > swap fee > takes bps of the SOL spent on a buy 1ms
+ ✓ tests/unit/swap-fee.test.ts > swap fee > takes bps of the SOL quoted on a sell 0ms
+ ✓ tests/unit/swap-fee.test.ts > swap fee > charges nothing on token-to-token swaps, zero bps or dust 0ms
+ ✓ tests/unit/swap-fee.test.ts > fee detection from the chain > counts only transfers from the payer to the treasury 6ms
+ ✓ tests/unit/moderation.test.ts > isOffensiveName > flags slurs, including spaced and leet spellings 2ms
+ ✓ tests/unit/moderation.test.ts > isOffensiveName > leaves ordinary names alone 0ms
+ ✓ tests/unit/moderation.test.ts > safeHref > keeps http(s) and drops everything else 0ms
+ ✓ tests/integration/copy-automation.db.test.ts > copy automation database guards > is off without configuration 0ms
+ ✓ tests/integration/copy-automation.db.test.ts > copy automation database guards > claims a leader signal at most once (replay guard) 28ms
+ ✓ tests/unit/copy-trade.test.ts > copy-trade signals > detects a buy paid in native SOL (fee excluded) 2ms
+ ✓ tests/unit/copy-trade.test.ts > copy-trade signals > detects a sell received as wrapped SOL and the share of the position sold 0ms
+ ✓ tests/unit/copy-trade.test.ts > copy-trade signals > ignores failed txs, transfers, dust and multi-token swaps 0ms
+ ✓ tests/unit/copy-trade.test.ts > copy-trade signals > sizes buys from the follower's settings, capped by the maximum 0ms
+ ✓ tests/unit/copy-bot.test.ts > copy bot rules > passes a fresh buy 1ms
+ ✓ tests/unit/copy-bot.test.ts > copy bot rules > ignores duplicates and history from before the start 0ms
+ ✓ tests/unit/copy-bot.test.ts > copy bot rules > skips sells in buy-only mode and stale trades 0ms
+ ✓ tests/unit/copy-bot.test.ts > copy bot rules > checks mint and freeze authorities 0ms
+ ✓ tests/unit/copy-bot.test.ts > copy bot rules > treats an unknown price impact as unsafe 0ms
+ ✓ tests/unit/copy-bot.test.ts > copy bot rules > caps buys at what is left of the daily limit 0ms
+ ✓ tests/unit/copy-bot.test.ts > copy bot rules > resets the cap by UTC day 0ms
+ ✓ tests/unit/send-tx-errors.test.ts > isFundsError > treats a wallet with no SOL on the network as a funds problem 2ms
+ ✓ tests/unit/send-tx-errors.test.ts > isFundsError > leaves other failures alone 0ms
+
+ Test Files  29 passed (29)
+      Tests  179 passed | 1 skipped (180)
+   Start at  03:53:35
+   Duration  10.79s (import 43%, tests 33%, transform 24%)
+
+    Isolate  29 workers spawned · ~71ms startup each (spawn + environment, per file)
+             at least ~617ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0

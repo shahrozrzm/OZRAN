@@ -1,0 +1,144 @@
+name: Trading vault program (Devnet)
+
+# Builds the ozran-trading-vault program reproducibly (solana-verify, pinned toolchain) and deploys it to Solana DEVNET
+# only (Phase 5b, docs/AUTO_SELL_PLAN.md). After the deploy the on-chain hash must equal the build's hash.
+# Not audited: there is no mainnet workflow for this program, on purpose.
+# Uses the launchpad's devnet deployer (secret LAUNCHPAD_DEPLOYER_KEYPAIR), which becomes the upgrade authority and
+# the config admin (stop-only powers).
+#   mode=first-deploy : generates a one-off program key inside this job, deploys under it, and prints the program ID.
+#                       Put that ID in declare_id! afterwards. The key is discarded; upgrades need only the deployer.
+#   mode=upgrade      : upgrades the program at the ID in declare_id!.
+#   mode=smoke        : no build; a live devnet buy and sell through the deployed program (scripts/vault-devnet-smoke.ts),
+#                       with a throwaway token, pool and executor key. Devnet SOL only.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: first-deploy or upgrade
+        required: true
+        default: upgrade
+        type: choice
+        options: [upgrade, first-deploy, smoke]
+
+concurrency: { group: trading-vault-devnet, cancel-in-progress: false }
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYS: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR != '' }}
+      RPC: https://api.devnet.solana.com
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22, cache: npm }
+      - name: Deployer key missing
+        if: env.HAS_KEYS != 'true'
+        run: |
+          echo "::error::LAUNCHPAD_DEPLOYER_KEYPAIR is not set"
+          exit 1
+      - name: Tests (host, with the real CPMM binary)
+        if: inputs.mode != 'smoke'
+        run: |
+          npx --yes tsx scripts/fetch-programs.ts
+          cargo test -p ozran-trading-vault
+      - name: Install Solana CLI
+        if: inputs.mode != 'smoke'
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Program ID
+        if: inputs.mode != 'smoke'
+        id: pid
+        run: |
+          umask 077
+          if [ "${{ inputs.mode }}" = "first-deploy" ]; then
+            solana-keygen new --no-bip39-passphrase --silent --force -o /tmp/vault-program.json >/dev/null
+            ID=$(solana-keygen pubkey /tmp/vault-program.json)
+            sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$ID\")/" programs/ozran-trading-vault/src/lib.rs
+          else
+            ID=$(grep -oP 'declare_id!\("\K[^"]+' programs/ozran-trading-vault/src/lib.rs)
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+      - name: Build (verifiable, pinned toolchain)
+        if: inputs.mode != 'smoke'
+        run: |
+          cargo install solana-verify --locked
+          IMAGE="solanafoundation/solana-verifiable-build:$(grep -oP '^solana = "\K[^"]+' Cargo.toml)"
+          solana-verify build --library-name ozran_trading_vault --base-image "$IMAGE"
+          echo "BUILT_HASH=$(solana-verify get-executable-hash target/deploy/ozran_trading_vault.so)" >> "$GITHUB_ENV"
+      - name: Deploy to Devnet
+        if: inputs.mode != 'smoke'
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
+          solana config set --url "$RPC" --keypair /tmp/deployer.json >/dev/null
+          echo "Deployer: $(solana address)  balance: $(solana balance)"
+          if [ "${{ inputs.mode }}" = "first-deploy" ]; then TARGET=/tmp/vault-program.json; else TARGET=${{ steps.pid.outputs.id }}; fi
+          if [ "${{ inputs.mode }}" = "upgrade" ]; then
+            # Make room first if the new binary is larger than the space the program has on chain.
+            HAVE=$(solana program show ${{ steps.pid.outputs.id }} --output json 2>/dev/null | jq -r '.dataLen // 0')
+            NEED=$(stat -c%s target/deploy/ozran_trading_vault.so)
+            if [ "$HAVE" -gt 0 ] && [ "$NEED" -gt "$HAVE" ]; then EXTRA=$((NEED - HAVE + 1024)); [ "$EXTRA" -lt 10240 ] && EXTRA=10240; solana program extend ${{ steps.pid.outputs.id }} "$EXTRA"; sleep 15; fi
+          fi
+          # A buffer key file made here, so a failed deploy never prints a recovery phrase to the log.
+          solana-keygen new --no-bip39-passphrase --silent --force -o /tmp/buffer.json >/dev/null
+          solana program deploy target/deploy/ozran_trading_vault.so --buffer /tmp/buffer.json --program-id "$TARGET" --max-sign-attempts 30 --with-compute-unit-price 1000
+          solana program show ${{ steps.pid.outputs.id }}
+          rm -f /tmp/vault-program.json
+      - name: Deployed program equals this build
+        if: inputs.mode != 'smoke'
+        run: |
+          ID=${{ steps.pid.outputs.id }}
+          for i in 1 2 3 4 5 6; do ONCHAIN=$(solana-verify get-program-hash -u "$RPC" "$ID" 2>/dev/null) && [ "$ONCHAIN" = "$BUILT_HASH" ] && break; sleep 10; done
+          echo "### ozran_trading_vault (devnet)" >> "$GITHUB_STEP_SUMMARY"
+          echo "commit \`${GITHUB_SHA}\`: build \`${BUILT_HASH}\`, on chain \`${ONCHAIN}\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ONCHAIN" != "$BUILT_HASH" ]; then echo "::error::on-chain hash ${ONCHAIN} != build hash ${BUILT_HASH}"; exit 1; fi
+          echo "MATCH: ${BUILT_HASH}"
+      - name: Create config (once) and set the OZRAN fee (stage C)
+        if: inputs.mode != 'smoke'
+        env:
+          FEE_TREASURY: ${{ vars.PLATFORM_FEE_TREASURY }}
+          FEE_BPS: "30"
+        run: |
+          set -o pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx tsx scripts/vault-init-config.ts "$RPC" /tmp/deployer.json ${{ steps.pid.outputs.id }} | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f /tmp/deployer.json
+      - name: Summary
+        if: inputs.mode != 'smoke'
+        run: |
+          echo "### Trading vault (devnet)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Program ID: \`${{ steps.pid.outputs.id }}\` ([explorer](https://explorer.solana.com/address/${{ steps.pid.outputs.id }}?cluster=devnet))" >> "$GITHUB_STEP_SUMMARY"
+          echo "Program ID: ${{ steps.pid.outputs.id }}"
+      - name: Live devnet buy and sell (smoke)
+        if: inputs.mode == 'smoke'
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          set -o pipefail  # a failing smoke must fail the step, not be hidden by tee
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx tsx scripts/vault-devnet-smoke.ts "$RPC" /tmp/deployer.json | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f /tmp/deployer.json
+      - name: Close leftover buffers (returns their Devnet SOL to the deployer)
+        if: always() && env.HAS_KEYS == 'true'
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          command -v solana >/dev/null || exit 0
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer-close.json
+          solana program close --buffers --keypair /tmp/deployer-close.json --url https://api.devnet.solana.com || true
+          rm -f /tmp/deployer-close.json
+      - name: Remove keys
+        if: always()
+        run: rm -f /tmp/buffer.json /tmp/deployer.json /tmp/vault-program.json

@@ -1,0 +1,11 @@
+verifiable-build run 48493597599 (commit 35cf092, image 4.4.2 override):
+  trading vault built 0551b1f586318b2b2163bcf87913c369f9eb485289272de95ba77f7f71862f48 = devnet  MATCH
+  launchpad     built 24d540fd90daeceea8a37dc07359902ba397edd6660fa116502e0e027a25a3f8 = devnet  MATCH
+  "Stack offset" warnings in job logs: 0 / 0 / 0
+Redeploy (commit 866feaa, Cargo.toml solana = 4.4.2):
+  launchpad run 48495606450  sig 2AXRS5sSvyaqBP1E42KiiqKDqKsECkqzR7tZsJVVdmVEeNabsBQn5tN6YeZQCCDzx92GkK4ja6yGamKMA86JxQ8u  slot 531468939 finalized err=null  MATCH 24d540fd...a3f8
+  vault     run 48495604638  sig LC9rykgtMjedKtDjDn2KLgdUi1HCdC5TRo8KumC8r2Hbmm1c1vi2M4UhXgL5jVi8sCeNjH8QjN2b2sczFqTnjx7  slot 531469023 finalized err=null  MATCH 0551b1f5...2f48
+  verifiable-build run 48495608583: both MATCH
+Earlier failed attempts (3.1.14 image): 48490612867, 48491987632 -> "invalid account data for instruction"
+Leftover buffer 5Sxg8Kc7vcuCFom1xrarvmnmBt6HvhXkgTeWNBQjaVjB: getAccountInfo = null (closed)
+Deployer balance before redeploy: 7.031158792 SOL (devnet)

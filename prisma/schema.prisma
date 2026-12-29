@@ -1,0 +1,1492 @@
+// OZRAN database schema
+// Rules: no private keys or seed phrases; on-chain amounts stored as base-unit Decimals;
+// anything "verified" is set by the server only after reading the chain.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Same client built for Cloudflare Workers (loads the query compiler as a WebAssembly module import,
+// which Workers require). Selected at build time for `npm run cf:build`; see next.config.ts.
+generator workerd {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-workerd"
+  runtime  = "workerd"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Network {
+  devnet
+  mainnet
+}
+
+enum UserStatus {
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+  DELETED
+}
+
+enum TokenProgramKind {
+  SPL_TOKEN
+  TOKEN_2022
+}
+
+enum CreationStatus {
+  PREPARED
+  SUBMITTED
+  CONFIRMED
+  FAILED
+  EXPIRED
+}
+
+enum ProjectStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum LaunchModel {
+  FIXED_PRICE
+  WHITELIST
+  PUBLIC
+  FAIR_LAUNCH
+  POOL
+}
+
+enum LaunchStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+  CANCELLED
+  FINALIZED
+}
+
+enum VaultKind {
+  PERSONAL
+  PROJECT
+  COMMUNITY
+  ADMINISTRATIVE
+}
+
+enum VaultCustody {
+  SQUADS_V4
+  WATCH_ONLY
+}
+
+enum TxStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum ProposalStatus {
+  DRAFT
+  ACTIVE
+  APPROVED
+  REJECTED
+  EXECUTED
+  CANCELLED
+}
+
+enum NotificationType {
+  WALLET_CONNECTED
+  TOKEN_CREATED
+  TX_CONFIRMED
+  TX_FAILED
+  NEW_LAUNCH
+  LAUNCH_ENDING
+  CLAIM_AVAILABLE
+  PRICE_ALERT
+  WALLET_ACTIVITY
+  SECURITY_ALERT
+  ACCOUNT_UPDATE
+  PROJECT_UPDATE
+  COPY_TRADE
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String?    @unique
+  emailVerified DateTime?
+  username      String?    @unique
+  status        UserStatus @default(ACTIVE)
+  adminRoleId   String?
+  adminRole     AdminRole? @relation(fields: [adminRoleId], references: [id], onDelete: SetNull)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  lastLoginAt   DateTime?
+
+  profile           UserProfile?
+  settings          UserSettings?
+  accounts          Account[]
+  sessions          Session[]
+  wallets           Wallet[]
+  loginEvents       LoginEvent[]
+  notifications     Notification[]
+  tokenCreations    TokenCreation[]
+  feeReceipts       FeeReceipt[]
+  tokens            Token[]
+  projects          Project[]
+  participations    LaunchParticipant[]
+  contributions     Contribution[]
+  claims            Claim[]
+  transactions      Transaction[]
+  trades            TradingHistory[]
+  watchlists        Watchlist[]
+  watchedWallets    WatchedWallet[]
+  priceAlerts       PriceAlert[]
+  copyFollows       CopyFollow[]
+  copyAutomations   CopyAutomation[]
+  vaultsCreated     Vault[]             @relation("VaultCreator")
+  vaultMemberships  VaultMember[]
+  vaultProposals    VaultTransaction[]
+  vaultApprovals    VaultApproval[]
+  secondFactor      AdminSecondFactor?
+  auditLogs         AuditLog[]          @relation("AuditActor")
+  apiKeys           ApiKey[]
+  pushSubscriptions PushSubscription[]
+  supportTickets    SupportTicket[]     @relation("SupportTickets")
+  webhookEndpoints  WebhookEndpoint[]
+  referralCode      ReferralCode?
+  referralsMade     Referral[]          @relation("ReferralsMade")
+  referredBy        Referral?           @relation("ReferredBy")
+  contentReports    ContentReport[]     @relation("ContentReports")
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([adminRoleId])
+}
+
+model UserProfile {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName String?  @db.VarChar(64)
+  avatarUrl   String?
+  bio         String?  @db.VarChar(280)
+  verified    Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+// OAuth identities (Google)
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String
+  providerAccountId String
+  email             String?
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id               String                 @id @default(cuid())
+  tokenHash        String                 @unique
+  userId           String
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method           String // "wallet" | "google"
+  userAgent        String?
+  ipAddress        String?
+  deviceHash       String?
+  createdAt        DateTime               @default(now())
+  lastSeenAt       DateTime               @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  secondFactorPass AdminSecondFactorPass?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LoginEvent {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method     String
+  success    Boolean
+  reason     String?
+  identifier String? // wallet address or email, for failed attempts
+  ipAddress  String?
+  userAgent  String?
+  newDevice  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([success, createdAt])
+}
+
+model Wallet {
+  id         String    @id @default(cuid())
+  address    String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String?   @db.VarChar(48)
+  isDefault  Boolean   @default(false)
+  verifiedAt DateTime
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// Single-use sign-in challenges (nonce). Holds no key material.
+model WalletSignature {
+  id        String    @id @default(cuid())
+  address   String
+  nonce     String    @unique
+  message   String
+  purpose   String // "login" | "link"
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([address, createdAt])
+}
+
+model UserSettings {
+  userId               String   @id
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locale               String   @default("en")
+  theme                String   @default("system")
+  density              String   @default("comfortable")
+  reduceMotion         Boolean  @default(false)
+  defaultNetwork       Network  @default(devnet)
+  defaultSlippageBps   Int      @default(50)
+  priorityFee          String   @default("auto") // auto | low | medium | high | custom:<lamports>
+  confirmTransactions  Boolean  @default(true)
+  notifyPriceAlerts    Boolean  @default(true)
+  notifyWalletActivity Boolean  @default(true)
+  notifyProjectUpdates Boolean  @default(true)
+  notifyLaunchpad      Boolean  @default(true)
+  notifyTxStatus       Boolean  @default(true)
+  notifySecurity       Boolean  @default(true)
+  emailNotifications   Boolean  @default(false)
+  updatedAt            DateTime @updatedAt
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String
+  href      String?
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+// ---------- Tokens ----------
+
+model Token {
+  id              String           @id @default(cuid())
+  mint            String
+  network         Network
+  program         TokenProgramKind
+  decimals        Int
+  name            String
+  symbol          String
+  creatorId       String?
+  creator         User?            @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  creatorWallet   String
+  createSignature String
+  metadata        TokenMetadata?
+  creation        TokenCreation?
+  projects        Project[]
+  createdAt       DateTime         @default(now())
+  verifiedAt      DateTime
+
+  @@unique([mint, network])
+  @@index([creatorId])
+}
+
+// Off-chain JSON metadata served at /api/tokens/metadata/:id (the on-chain URI)
+model TokenMetadata {
+  id             String         @id @default(cuid())
+  tokenId        String?        @unique
+  token          Token?         @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  name           String
+  symbol         String
+  description    String?        @db.VarChar(1000)
+  image          String?
+  banner         String?
+  website        String?
+  twitter        String?
+  telegram       String?
+  discord        String?
+  category       String?
+  creation       TokenCreation?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  /// Set when staff removed the text, links and pictures: the columns above are then empty, and `removedContent` keeps
+  /// what they held for 30 days so that a wrong removal can be undone.
+  removedAt      DateTime?
+  removedContent Json?
+
+  @@index([removedAt])
+}
+
+model TokenCreation {
+  id            String           @id @default(cuid())
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  network       Network
+  program       TokenProgramKind
+  wallet        String
+  mint          String?
+  decimals      Int
+  totalSupply   Decimal          @db.Decimal(40, 0)
+  initialMint   Decimal          @db.Decimal(40, 0)
+  revokeMint    Boolean          @default(false)
+  revokeFreeze  Boolean          @default(false)
+  immutableMeta Boolean          @default(false)
+  feeLamports   BigInt
+  feeTreasury   String?
+  /// When the user explicitly agreed to the exact fee above, and the Terms version in force at that moment.
+  feeAcceptedAt DateTime?
+  termsVersion  String?
+  receipt       FeeReceipt?
+  metadataId    String           @unique
+  metadata      TokenMetadata    @relation(fields: [metadataId], references: [id])
+  status        CreationStatus   @default(PREPARED)
+  signature     String?
+  error         String?
+  tokenId       String?          @unique
+  token         Token?           @relation(fields: [tokenId], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+// ---------- Launchpad ----------
+
+model Project {
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  ownerId         String
+  owner           User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name            String
+  tokenName       String
+  tokenSymbol     String
+  tokenMint       String?
+  network         Network         @default(devnet)
+  tokenId         String?
+  token           Token?          @relation(fields: [tokenId], references: [id], onDelete: SetNull)
+  description     String          @db.VarChar(5000)
+  logoUrl         String?
+  bannerUrl       String?
+  website         String?
+  twitter         String?
+  telegram        String?
+  discord         String?
+  whitepaper      String?
+  roadmap         Json? // [{title, description, quarter}]
+  team            Json? // [{name, role, link}]
+  tokenomics      Json? // [{label, percent}]
+  status          ProjectStatus   @default(DRAFT)
+  featured        Boolean         @default(false)
+  reviewNote      String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  /// Version of the Launchpad Project Terms the owner accepted at their latest submission, and when.
+  termsVersion    String?
+  termsAcceptedAt DateTime?
+  launches        Launch[]
+  pools           LiquidityPool[]
+  /// What the team says about its own allocations, vesting and locks ([{category, wallet?, amount, cliffDays, vestingDays, lockAddress?}]).
+  /// Shown as "declared" next to what the chain proves; never as verified on its own.
+  disclosures     Json?
+  curves          BondingCurve[]
+  reviews         ProjectReview[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([status, featured])
+  @@index([ownerId])
+  @@index([tokenId])
+}
+
+model Launch {
+  id               String              @id @default(cuid())
+  projectId        String
+  project          Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  model            LaunchModel
+  status           LaunchStatus        @default(SCHEDULED)
+  acceptedMint     String // SOL = native mint, or USDC mint
+  hardCap          Decimal             @db.Decimal(40, 0)
+  softCap          Decimal?            @db.Decimal(40, 0)
+  minContribution  Decimal             @db.Decimal(40, 0)
+  maxContribution  Decimal             @db.Decimal(40, 0)
+  tokenAllocation  Decimal             @db.Decimal(40, 0)
+  priceNumerator   Decimal?            @db.Decimal(40, 0) // accepted base units per ...
+  priceDenominator Decimal?            @db.Decimal(40, 0) // ... token base units
+  liquidityPercent Int                 @default(0)
+  startsAt         DateTime
+  endsAt           DateTime
+  whitelist        String[]            @default([])
+  vesting          Json? // {tgePercent, cliffDays, durationDays}
+  claimStartsAt    DateTime?
+  refundPolicy     String?             @db.VarChar(1000)
+  saleProgramId    String? // set only when an audited on-chain sale program is deployed
+  saleAccount      String?
+  totalRaised      Decimal             @default(0) @db.Decimal(40, 0) // derived from verified contributions only
+  participants     LaunchParticipant[]
+  contributions    Contribution[]
+  claims           Claim[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([status, startsAt])
+  @@index([projectId])
+}
+
+model LaunchParticipant {
+  id        String   @id @default(cuid())
+  launchId  String
+  launch    Launch   @relation(fields: [launchId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet    String
+  total     Decimal  @default(0) @db.Decimal(40, 0)
+  createdAt DateTime @default(now())
+
+  @@unique([launchId, wallet])
+  @@index([userId])
+}
+
+model Contribution {
+  id         String   @id @default(cuid())
+  launchId   String
+  launch     Launch   @relation(fields: [launchId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet     String
+  amount     Decimal  @db.Decimal(40, 0)
+  signature  String   @unique
+  verifiedAt DateTime
+  refunded   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([launchId])
+  @@index([userId])
+}
+
+model Claim {
+  id         String   @id @default(cuid())
+  launchId   String
+  launch     Launch   @relation(fields: [launchId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet     String
+  amount     Decimal  @db.Decimal(40, 0)
+  signature  String   @unique
+  verifiedAt DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([launchId])
+  @@index([userId])
+}
+
+model LiquidityPool {
+  id          String   @id @default(cuid())
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  network     Network
+  dex         String
+  poolAddress String
+  baseMint    String
+  quoteMint   String
+  lockInfo    Json? // only populated with verifiable on-chain evidence
+  createdAt   DateTime @default(now())
+
+  @@unique([poolAddress, network])
+  @@index([projectId])
+}
+
+// ---------- Transactions & trading ----------
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  network     Network
+  signature   String
+  kind        String // token_create | swap | vault_* | metadata_update | authority_update | limit_order | dca_order
+  status      TxStatus
+  wallet      String
+  feeLamports BigInt?
+  error       String?
+  meta        Json?
+  createdAt   DateTime @default(now())
+
+  @@unique([signature, network])
+  @@index([userId, createdAt])
+  @@index([kind, status])
+}
+
+model TradingHistory {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  network    Network
+  wallet     String
+  signature  String   @unique
+  inputMint  String
+  outputMint String
+  inAmount   Decimal  @db.Decimal(40, 0)
+  outAmount  Decimal  @db.Decimal(40, 0)
+  route      String?
+  usdValue   Decimal? @db.Decimal(24, 6)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Watchlist {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String          @db.VarChar(48)
+  items     WatchlistItem[]
+  createdAt DateTime        @default(now())
+
+  @@unique([userId, name])
+}
+
+model WatchlistItem {
+  id          String    @id @default(cuid())
+  watchlistId String
+  watchlist   Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  assetId     String // Solana mint or "cg:<coingecko id>"
+  createdAt   DateTime  @default(now())
+
+  @@unique([watchlistId, assetId])
+}
+
+// ---------- Web push ----------
+
+/// A browser's push subscription (Web Push standard). Holds no secret of ours: the endpoint and keys belong to the
+/// browser's push service. Pushes carry no payload; the device fetches the notification text over the signed-in session.
+model PushSubscription {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String    @unique
+  p256dh    String
+  auth      String
+  userAgent String?   @db.VarChar(200)
+  createdAt DateTime  @default(now())
+  lastOkAt  DateTime?
+
+  @@index([userId])
+}
+
+model WatchedWallet {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address       String
+  label         String    @db.VarChar(48)
+  notify        Boolean   @default(false)
+  lastSignature String?
+  lastCheckedAt DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@unique([userId, address])
+}
+
+// ---------- Copy trading ----------
+// A wallet the user follows. Signals are read from the chain; copies are always signed by the user.
+model CopyFollow {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address       String
+  label         String   @db.VarChar(48)
+  network       String   @default("mainnet") @db.VarChar(8)
+  // "fixed": buy a fixed SOL amount per signal. "ratio": a share of the leader's SOL size.
+  sizing        String   @default("fixed") @db.VarChar(8)
+  fixedLamports BigInt   @default(100000000)
+  ratioBps      Int      @default(1000)
+  maxLamports   BigInt   @default(1000000000)
+  slippageBps   Int      @default(100)
+  copySells     Boolean  @default(true)
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, address, network])
+  @@index([userId])
+}
+
+enum CopyAutomationKind {
+  SWIG // option 5a: buys only, through the user's Swig wallet
+  VAULT // option 5b: buys and sells, through the user's ozran-trading-vault (devnet)
+}
+
+/// Automated copy trading. SWIG: buys through a Swig smart wallet (docs/TRADING_VAULT_DESIGN.md, option 5a).
+/// VAULT: buys and sells through the user's trading vault (docs/AUTO_SELL_PLAN.md, 5b).
+/// The on-chain limits are the real limit; this row only says the server may act on them, and with which smaller per-trade size.
+model CopyAutomation {
+  id               String             @id @default(cuid())
+  userId           String
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  network          Network
+  kind             CopyAutomationKind @default(SWIG)
+  ownerWallet      String // the user's own wallet: root authority of the Swig wallet, or owner of the vault
+  swigAddress      String // SWIG: the Swig account. VAULT: the vault PDA
+  walletAddress    String // where SOL and tokens are held (SWIG: the Swig wallet; VAULT: the vault PDA)
+  executor         String // OZRAN's executor public key granted the limited role
+  dailyCapLamports BigInt // read back from the on-chain role when verified
+  maxTradeLamports BigInt
+  maxImpactBps     Int                @default(300)
+  enabled          Boolean            @default(false)
+  enabledAt        DateTime? // signals older than this are never copied
+  expiresAt        DateTime? // the server stops on its own after this (the user turns it on again to continue)
+  verifiedAt       DateTime?
+  lastRunAt        DateTime?
+  lastError        String?            @db.VarChar(300)
+  /// Exit alerts (stage A3, option b): notify the owner, who sells with one signature. Null = off. Basis points of cost.
+  takeProfitBps    Int?
+  stopLossBps      Int?
+  exitsCheckedAt   DateTime?
+  executions       CopyExecution[]
+  alerts           CopyAlert[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@unique([userId, network, kind])
+  @@unique([swigAddress, network])
+  @@index([enabled, network])
+}
+
+/// One take-profit or stop-loss notice per position: `openedTs` is the on-chain position's open time, so a position that
+/// is closed and opened again can alert again.
+model CopyAlert {
+  id           String         @id @default(cuid())
+  automationId String
+  automation   CopyAutomation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  mint         String
+  kind         String         @db.VarChar(2) // "tp" | "sl"
+  openedTs     BigInt
+  createdAt    DateTime       @default(now())
+
+  @@unique([automationId, mint, kind, openedTs])
+}
+
+/// Short-lived lock so one job (e.g. the copy-trading executor for one network) never runs twice at the same time.
+/// A holder that crashes is replaced once expiresAt passes.
+model JobLease {
+  name      String   @id @db.VarChar(64)
+  holder    String   @db.VarChar(40)
+  expiresAt DateTime
+}
+
+/// Admin block-list for automated copy trading: a listed leader or token is never bought by the executor
+/// (sells are never blocked). network null = all networks.
+model CopyBlock {
+  id          String   @id @default(cuid())
+  kind        String   @db.VarChar(8) // "leader" | "mint"
+  value       String   @db.VarChar(64)
+  network     String?  @db.VarChar(8)
+  reason      String   @db.VarChar(200)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@unique([kind, value])
+}
+
+enum CopyExecutionStatus {
+  PENDING
+  SKIPPED
+  SENT
+  CONFIRMED
+  FAILED
+}
+
+/// One row per (automation, leader signal): the unique key is the replay guard, so a signal is acted on at most once.
+model CopyExecution {
+  id              String              @id @default(cuid())
+  automationId    String
+  automation      CopyAutomation      @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  leader          String
+  signalSignature String
+  side            String              @default("buy") @db.VarChar(4)
+  mint            String
+  lamports        BigInt              @default(0)
+  status          CopyExecutionStatus @default(PENDING)
+  reason          String?             @db.VarChar(300)
+  signature       String?
+  /// Vault sells only: SOL the sale returned (from the pre-send simulation) minus the on-chain cost of the tokens sold.
+  /// Used for the 24 h loss limit. Cleared when the transaction fails.
+  pnlLamports     BigInt?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([automationId, signalSignature])
+  @@index([automationId, createdAt])
+}
+
+// ---------- Vaults ----------
+
+model Vault {
+  id                    String             @id @default(cuid())
+  name                  String             @db.VarChar(64)
+  kind                  VaultKind
+  custody               VaultCustody
+  network               Network
+  multisig              String? // Squads multisig PDA (SQUADS_V4)
+  vaultIndex            Int                @default(0)
+  address               String // vault PDA (SQUADS_V4) or watched address
+  threshold             Int?
+  createdById           String
+  createdBy             User               @relation("VaultCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  monthlyBudgetLamports BigInt?
+  spendingLimitLamports BigInt?
+  verifiedAt            DateTime?
+  members               VaultMember[]
+  transactions          VaultTransaction[]
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  @@unique([address, network])
+  @@index([createdById])
+}
+
+model VaultMember {
+  id         String   @id @default(cuid())
+  vaultId    String
+  vault      Vault    @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  address    String
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  label      String?
+  canPropose Boolean  @default(true)
+  canVote    Boolean  @default(true)
+  canExecute Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@unique([vaultId, address])
+  @@index([userId])
+}
+
+model VaultTransaction {
+  id               String          @id @default(cuid())
+  vaultId          String
+  vault            Vault           @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+  transactionIndex BigInt
+  proposerId       String?
+  proposer         User?           @relation(fields: [proposerId], references: [id], onDelete: SetNull)
+  kind             String // sol_transfer | spl_transfer
+  recipient        String
+  mint             String?
+  amount           Decimal         @db.Decimal(40, 0)
+  category         String?         @db.VarChar(32)
+  memo             String?         @db.VarChar(200)
+  status           ProposalStatus  @default(ACTIVE)
+  createSignature  String?
+  executeSignature String?
+  approvals        VaultApproval[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([vaultId, transactionIndex])
+  @@index([proposerId])
+}
+
+model VaultApproval {
+  id        String           @id @default(cuid())
+  vaultTxId String
+  vaultTx   VaultTransaction @relation(fields: [vaultTxId], references: [id], onDelete: Cascade)
+  member    String
+  userId    String?
+  user      User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  decision  String // approve | reject
+  signature String?
+  createdAt DateTime         @default(now())
+
+  @@unique([vaultTxId, member])
+  @@index([userId])
+}
+
+// ---------- Platform / admin ----------
+
+model PlatformFee {
+  id          String   @id @default(cuid())
+  key         String   @unique // token_creation | launchpad_listing | launchpad_raise_bps | trading_bps | treasury_service_bps | curve_trade_bps
+  network     Network?
+  lamports    BigInt?
+  bps         Int?
+  treasury    String?
+  enabled     Boolean  @default(true)
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+/// One row per platform fee actually received, written only after the payment is verified on-chain.
+/// This is the revenue ledger: user funds (swaps, sale contributions, vault balances) never appear here.
+model FeeReceipt {
+  id            String          @id @default(cuid())
+  /// Sequential receipt number shown to the payer (per database, gap-free under normal operation).
+  number        Int             @unique @default(autoincrement())
+  feeKey        String // token_creation | trading_bps | curve_trade_bps
+  network       Network
+  userId        String?
+  user          User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  payerWallet   String
+  treasury      String
+  lamports      BigInt
+  signature     String
+  /// Block time of the paying transaction (from the chain), not the server clock.
+  paidAt        DateTime
+  description   String
+  mint          String?
+  creationId    String?         @unique
+  creation      TokenCreation?  @relation(fields: [creationId], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+  /// The real (Mainnet) receipts' own series, without gaps: set by the database trigger fee_receipt_number, never by code.
+  /// Null for test SOL.
+  mainnetNumber Int?            @unique
+  /// Dollars per SOL and the fee in dollars at the time of payment. Null for test SOL, and when no live price was known then.
+  solUsd        Decimal?        @db.Decimal(24, 6)
+  usdValue      Decimal?        @db.Decimal(24, 6)
+  /// Version of the Terms in force when the fee was paid (null for payments before the version now in the code).
+  termsVersion  String?
+  refunds       FeeRefund[]
+  tickets       SupportTicket[]
+
+  @@unique([signature, network, feeKey])
+  @@index([network, paidAt])
+  @@index([userId, paidAt])
+  @@index([payerWallet])
+}
+
+/// Money sent back to a customer from an OZRAN fee wallet. The owner signs that transfer in their own wallet; staff enter
+/// only its transaction, and the amount, the sender and the recipient are read from the chain.
+model FeeRefund {
+  id          String         @id @default(cuid())
+  receiptId   String
+  receipt     FeeReceipt     @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  ticketId    String?
+  ticket      SupportTicket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  signature   String         @unique
+  fromWallet  String
+  toWallet    String
+  lamports    BigInt
+  reason      String         @db.VarChar(500)
+  /// Block time of the transfer.
+  refundedAt  DateTime
+  createdById String?
+  createdAt   DateTime       @default(now())
+
+  @@index([receiptId])
+  @@index([ticketId])
+}
+
+/// Grouped error reports (server and browser). Messages are scrubbed before storage: no keys, signatures,
+/// addresses, emails or query strings. One row per distinct error; `count` grows on repeats.
+model ErrorEvent {
+  id          String    @id @default(cuid())
+  fingerprint String    @unique
+  source      String // server | client
+  message     String
+  stack       String?
+  path        String?
+  count       Int       @default(1)
+  firstSeen   DateTime  @default(now())
+  lastSeen    DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  @@index([resolvedAt, lastSeen])
+}
+
+model AdminRole {
+  id          String            @id @default(cuid())
+  name        String            @unique
+  description String?
+  permissions AdminPermission[]
+  users       User[]
+  createdAt   DateTime          @default(now())
+}
+
+model AdminPermission {
+  id         String    @id @default(cuid())
+  roleId     String
+  role       AdminRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission String
+
+  @@unique([roleId, permission])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  category   String // auth | admin | config | security | tx | user
+  severity   String   @default("info") // info | warning | critical
+  targetType String?
+  targetId   String?
+  ipAddress  String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+  /// Actor at write time, kept even if the user is later deleted (actorId is then set to null). Part of the hash.
+  actorRef   String?
+  /// Tamper evidence: hash = SHA-256(prevHash + canonical record). A database trigger refuses UPDATE (except the
+  /// actorId → null that a user deletion makes) and DELETE, so the table is append-only.
+  seq        Int?     @unique
+  prevHash   String?
+  hash       String?
+
+  @@index([createdAt])
+  @@index([category, createdAt])
+  @@index([actorId, createdAt])
+}
+
+/// Operational alert raised by the monitor (RPC, database, jobs, treasury, programs, copy trading, errors).
+/// One row per fingerprint while open: repeats only bump count/lastSeen, so notifications are not duplicated.
+model OpsAlert {
+  id               String    @id @default(cuid())
+  fingerprint      String    @unique
+  severity         String // info | warning | critical
+  category         String // rpc | database | job | treasury | program | copy | errors | security | liquidity
+  title            String
+  detail           String?
+  reference        String? // tx signature, program id, URL or request id
+  count            Int       @default(1)
+  firstSeen        DateTime  @default(now())
+  lastSeen         DateTime  @default(now())
+  status           String    @default("open") // open | acknowledged | resolved
+  acknowledgedById String?
+  acknowledgedAt   DateTime?
+  resolvedById     String?
+  resolvedAt       DateTime?
+  notifiedAt       DateTime?
+
+  @@index([status, lastSeen])
+  @@index([category, lastSeen])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String
+  keyHash    String    @unique
+  /// Read-only scopes (see src/lib/server/api-keys.ts). Keys never sign or move funds.
+  scopes     String[]  @default([])
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+/// A user's price alert. Checked on the server against live provider prices; fires once, then deactivates.
+model PriceAlert {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assetId     String // Solana mint or "cg:<coingecko id>"
+  symbol      String    @db.VarChar(24)
+  direction   String    @db.VarChar(5) // "above" | "below" (derived on the server from the price at creation)
+  targetUsd   Float
+  basePrice   Float // provider price when the alert was created
+  active      Boolean   @default(true)
+  triggeredAt DateTime?
+  firedPrice  Float?
+  createdAt   DateTime  @default(now())
+
+  @@index([active, assetId])
+  @@index([userId, createdAt])
+}
+
+/// Uploaded images when STORAGE_DRIVER=db (no object storage needed). Served at /api/uploads/{name}.
+model Upload {
+  name        String   @id
+  contentType String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+}
+
+/// A hosted picture that staff took down: it is gone from the picture store, so its address answers "not found". The
+/// picture is kept here for 30 days so that a wrong removal can be undone, then only the record stays.
+model RemovedUpload {
+  name        String   @id
+  contentType String
+  data        Bytes?
+  removedById String?
+  removedAt   DateTime @default(now())
+
+  @@index([removedAt])
+}
+
+/// A visitor's report about content OZRAN shows. No contact field: a signed-in reporter is told in the app.
+model ContentReport {
+  id          String    @id @default(cuid())
+  targetType  String // project | curve | token
+  targetId    String
+  network     Network?
+  reason      String // scam | impersonation | copyright | illegal | offensive | other
+  details     String?   @db.VarChar(1000)
+  reporterId  String?
+  reporter    User?     @relation("ContentReports", fields: [reporterId], references: [id], onDelete: SetNull)
+  status      String    @default("open") // open | removed | rejected
+  handledById String?
+  handledAt   DateTime?
+  decision    String?   @db.VarChar(500)
+  createdAt   DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId])
+}
+
+/// Shared fixed-window rate-limit counters (src/lib/server/rate-limit.ts), so every Worker instance enforces the same
+/// limit. One row per key; a row past resetAt starts a new window on the next hit. Expired rows are pruned on the fly.
+model RateLimitBucket {
+  key     String   @id @db.VarChar(200)
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+/// Operating expenses entered by admins (hosting, RPC, audits, legal...). Never deleted: a wrong entry is voided
+/// with a reason, so the ledger stays auditable. Amounts keep their own currency; nothing is converted.
+model Expense {
+  id          String    @id @default(cuid())
+  incurredAt  DateTime
+  category    String // hosting | rpc | data | security_audit | legal | marketing | salaries | other
+  description String
+  currency    String // USD | SOL
+  /// USD in cents, SOL in lamports.
+  amount      BigInt
+  reference   String?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  voidedAt    DateTime?
+  voidedById  String?
+  voidReason  String?
+
+  @@index([incurredAt])
+}
+
+/// Support tickets. Messages that look like a seed phrase or private key are refused before storage.
+model SupportTicket {
+  id            String           @id @default(cuid())
+  number        Int              @unique @default(autoincrement())
+  userId        String
+  user          User             @relation("SupportTickets", fields: [userId], references: [id], onDelete: Cascade)
+  subject       String
+  category      String // account | wallet | trading | token | launchpad | copy | fees | security | other
+  status        String           @default("open") // open | waiting_user | resolved | closed
+  priority      String           @default("normal") // normal | high | urgent
+  assignedToId  String?
+  lastMessageAt DateTime         @default(now())
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  messages      SupportMessage[]
+  /// The payment the ticket is about, chosen by the customer.
+  receiptId     String?
+  receipt       FeeReceipt?      @relation(fields: [receiptId], references: [id], onDelete: SetNull)
+  refunds       FeeRefund[]
+
+  @@index([userId, lastMessageAt])
+  @@index([status, lastMessageAt])
+  @@index([receiptId])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String?
+  fromStaff Boolean       @default(false)
+  /// Staff-only note, never shown to the user.
+  internal  Boolean       @default(false)
+  body      String
+  createdAt DateTime      @default(now())
+
+  @@index([ticketId, createdAt])
+}
+
+/// Community polls. Wallet-based and NON-BINDING: one linked, signing wallet = one vote, no token weighting
+/// (token governance needs the owner's approval). Admin-created; results are public.
+model GovProposal {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  options     String[]
+  startsAt    DateTime
+  endsAt      DateTime
+  createdById String?
+  closedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  votes       GovVote[]
+
+  @@index([endsAt])
+}
+
+model GovVote {
+  id         String      @id @default(cuid())
+  proposalId String
+  proposal   GovProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  userId     String
+  wallet     String
+  option     Int
+  /// The exact message the wallet signed, and the signature, so anyone can re-verify the vote.
+  message    String
+  signature  String
+  createdAt  DateTime    @default(now())
+
+  @@unique([proposalId, userId])
+  @@unique([proposalId, wallet])
+}
+
+// ---------- Bonding-curve launches (program: ozran-launchpad curve.rs) ----------
+
+/// Where a curve is in its life. The on-chain account is the source of truth for trading/graduated/migrated; the
+/// migration states record the app's attempts to run the permissionless `migrate` instruction.
+enum CurvePhase {
+  ACTIVE
+  THRESHOLD_REACHED
+  MIGRATION_PENDING
+  MIGRATED
+  MIGRATION_FAILED
+  MANUAL_INTERVENTION
+}
+
+/// Index of a curve account. Every number is copied from the chain by the indexer; nothing here is user input.
+model BondingCurve {
+  id                 String           @id @default(cuid())
+  address            String
+  network            Network
+  mint               String
+  creator            String
+  platformTreasury   String
+  projectId          String?
+  project            Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  tokenName          String?
+  tokenSymbol        String?
+  imageUrl           String?
+  decimals           Int              @default(6)
+  phase              CurvePhase       @default(ACTIVE)
+  virtualSol         Decimal          @db.Decimal(40, 0)
+  virtualToken       Decimal          @db.Decimal(40, 0)
+  vs                 Decimal          @db.Decimal(40, 0)
+  vt                 Decimal          @db.Decimal(40, 0)
+  realSol            Decimal          @db.Decimal(40, 0)
+  realToken          Decimal          @db.Decimal(40, 0)
+  curveSupply        Decimal          @db.Decimal(40, 0)
+  migrationTokens    Decimal          @db.Decimal(40, 0)
+  graduationSol      Decimal          @db.Decimal(40, 0)
+  migrationReserve   Decimal          @db.Decimal(40, 0)
+  platformFeeBps     Int
+  creatorFeeBps      Int
+  /// Launch protection exactly as stored on chain ({maxBuySol, maxSellTokens, maxWalletTokens, protectionMaxBuySol, noSell, oneBuyPerSlot}).
+  protection         Json
+  startAt            DateTime
+  protectionEndAt    DateTime
+  lpMode             String // burn | lock
+  lpLockSeconds      Int              @default(0)
+  buys               Int              @default(0)
+  sells              Int              @default(0)
+  volumeSol          Decimal          @default(0) @db.Decimal(40, 0)
+  createdAtChain     DateTime
+  graduatedAt        DateTime?
+  migratedAt         DateTime?
+  pool               String?
+  lpMint             String?
+  lpAmount           Decimal?         @db.Decimal(40, 0)
+  lpUnlockAt         DateTime?
+  lpWithdrawn        Boolean          @default(false)
+  poolSol            Decimal?         @db.Decimal(40, 0)
+  poolTokens         Decimal?         @db.Decimal(40, 0)
+  burnedTokens       Decimal?         @db.Decimal(40, 0)
+  migrationAttempts  Int              @default(0)
+  nextMigrationAt    DateTime?
+  lastMigrationError String?          @db.VarChar(500)
+  /// Newest transaction signature the indexer has processed for this curve.
+  lastSignature      String?
+  indexedAt          DateTime         @default(now())
+  hidden             Boolean          @default(false)
+  trades             CurveTrade[]
+  migrations         CurveMigration[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([address, network])
+  @@unique([mint, network])
+  @@index([network, phase])
+  @@index([creator])
+  @@index([projectId])
+}
+
+/// One `Traded` event, parsed from the program's own log lines of a confirmed transaction.
+model CurveTrade {
+  id          String       @id @default(cuid())
+  curveId     String
+  curve       BondingCurve @relation(fields: [curveId], references: [id], onDelete: Cascade)
+  signature   String
+  eventIndex  Int
+  slot        BigInt?
+  trader      String
+  isBuy       Boolean
+  solAmount   Decimal      @db.Decimal(40, 0)
+  tokenAmount Decimal      @db.Decimal(40, 0)
+  platformFee Decimal      @db.Decimal(40, 0)
+  creatorFee  Decimal      @db.Decimal(40, 0)
+  vs          Decimal      @db.Decimal(40, 0)
+  vt          Decimal      @db.Decimal(40, 0)
+  realSol     Decimal      @db.Decimal(40, 0)
+  realToken   Decimal      @db.Decimal(40, 0)
+  ts          DateTime
+  createdAt   DateTime     @default(now())
+
+  @@unique([signature, eventIndex])
+  @@index([curveId, ts])
+  @@index([trader])
+}
+
+/// Every attempt to migrate a graduated curve, kept as public history (successes and failures).
+model CurveMigration {
+  id         String       @id @default(cuid())
+  curveId    String
+  curve      BondingCurve @relation(fields: [curveId], references: [id], onDelete: Cascade)
+  attempt    Int
+  status     String // pending | succeeded | failed | observed
+  /// cron | user | admin | chain (done by someone else, seen on chain)
+  trigger    String
+  signature  String?
+  error      String?      @db.VarChar(500)
+  startedAt  DateTime     @default(now())
+  finishedAt DateTime?
+
+  @@index([curveId, startedAt])
+}
+
+/// Index of a TokenLock account of the OZRAN locker. Only locks read from the program's own accounts are recorded,
+/// so a row here is on-chain evidence; locks in other lockers are shown as "not verified by OZRAN".
+model TokenLockRecord {
+  id          String   @id @default(cuid())
+  address     String
+  network     Network
+  mint        String
+  funder      String
+  beneficiary String
+  category    String
+  total       Decimal  @db.Decimal(40, 0)
+  claimed     Decimal  @db.Decimal(40, 0)
+  startAt     DateTime
+  cliffAt     DateTime
+  endAt       DateTime
+  tranches    Json?
+  indexedAt   DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([address, network])
+  @@index([mint, network])
+  @@index([funder])
+  @@index([beneficiary])
+}
+
+/// Each change of a project's review status, with who made it and why. An approval is a listing decision, never an audit.
+model ProjectReview {
+  id         String        @id @default(cuid())
+  projectId  String
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fromStatus ProjectStatus
+  toStatus   ProjectStatus
+  note       String?       @db.VarChar(2000)
+  /// Checklist the reviewer ticked ({website, socials, team, tokenomics, contractRisk, ...}) — what was looked at, not a guarantee.
+  checklist  Json?
+  reviewerId String?
+  createdAt  DateTime      @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+/// A paid or promotional placement. Always shown with a "Sponsored" label and never mixed into the ranked lists.
+model SponsoredPlacement {
+  id          String   @id @default(cuid())
+  targetType  String // curve | project
+  targetId    String
+  network     Network
+  startsAt    DateTime
+  endsAt      DateTime
+  note        String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([network, endsAt])
+}
+
+/// Public incident history (Security Center). Written by operators with admin.settings.manage; every change is
+/// audit-logged. Shown to everyone, so text must not contain secrets or personal data.
+model Incident {
+  id          String           @id @default(cuid())
+  title       String           @db.VarChar(140)
+  severity    String           @db.VarChar(16) // minor | major | critical
+  status      String           @db.VarChar(16) // investigating | identified | monitoring | resolved
+  components  String[] // e.g. web, api, database, rpc, launchpad, trading, token-creator
+  startedAt   DateTime
+  resolvedAt  DateTime?
+  createdById String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  updates     IncidentUpdate[]
+
+  @@index([startedAt])
+}
+
+model IncidentUpdate {
+  id         String   @id @default(cuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  status     String   @db.VarChar(16)
+  message    String   @db.VarChar(2000)
+  authorId   String?
+  createdAt  DateTime @default(now())
+
+  @@index([incidentId, createdAt])
+}
+
+/// Announcement written by an administrator (OZRAN Token Hub, community page, dashboard). Public only while published.
+model Announcement {
+  id          String    @id @default(cuid())
+  topic       String    @db.VarChar(16) // platform | token
+  category    String    @db.VarChar(16) // see ANNOUNCEMENT_CATEGORIES in src/lib/site-content.ts
+  stage       String?   @db.VarChar(16) // planned | inProgress | completed: the state of the work described, if any
+  title       String    @db.VarChar(140)
+  body        String    @db.VarChar(4000)
+  sourceUrl   String?   @db.VarChar(300)
+  state       String    @default("draft") @db.VarChar(16) // draft | published | archived
+  publishedAt DateTime? // set by the server the first time it is published
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([state, topic, publishedAt])
+}
+
+/// A status change of a roadmap item made by an administrator, with its reason and evidence. Rows are never edited or
+/// deleted. The items themselves live in src/lib/roadmap.ts; a later reviewed commit wins over an older row.
+model RoadmapChange {
+  id          String   @id @default(cuid())
+  itemKey     String   @db.VarChar(40)
+  fromStatus  String   @db.VarChar(16)
+  toStatus    String   @db.VarChar(16)
+  note        String   @db.VarChar(500)
+  evidenceUrl String?  @db.VarChar(300)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// An administrator's authenticator app (TOTP). The secret is encrypted with a key derived from SESSION_SECRET;
+/// recovery codes are stored as hashes. Not in use until confirmedAt is set.
+model AdminSecondFactor {
+  userId      String    @id
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret      String    @db.VarChar(200)
+  recovery    String[]
+  lastStep    Int       @default(0) // the last accepted 30-second step: a code works once
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+/// A session in which the second factor was given, and when. Kept apart from Session so signing in never depends on it.
+model AdminSecondFactorPass {
+  sessionId String   @id
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  at        DateTime
+}
+
+/// Outbound webhook endpoint. The signing secret is not stored: it is derived from SESSION_SECRET, the endpoint id
+/// and secretVersion (rotation bumps the version). See src/lib/server/webhooks.ts.
+model WebhookEndpoint {
+  id             String            @id @default(cuid())
+  userId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url            String            @db.VarChar(500)
+  description    String?           @db.VarChar(120)
+  events         String[]
+  active         Boolean           @default(true)
+  secretVersion  Int               @default(1)
+  /// Consecutive failed deliveries; the endpoint is switched off at the limit and the owner re-enables it.
+  failureStreak  Int               @default(0)
+  disabledReason String?           @db.VarChar(200)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  deliveries     WebhookDelivery[]
+
+  @@index([userId])
+}
+
+/// One event for one endpoint. (endpointId, eventId) is unique, so the same event is never queued twice.
+model WebhookDelivery {
+  id            String          @id @default(cuid())
+  endpointId    String
+  endpoint      WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  eventId       String          @db.VarChar(80)
+  event         String          @db.VarChar(40)
+  payload       Json
+  status        String          @default("pending") @db.VarChar(12) // pending | delivered | failed
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime        @default(now())
+  lastStatus    Int?
+  lastError     String?         @db.VarChar(300)
+  deliveredAt   DateTime?
+  createdAt     DateTime        @default(now())
+
+  @@unique([endpointId, eventId])
+  @@index([status, nextAttemptAt])
+  @@index([endpointId, createdAt])
+}
+
+/// Referral tracking only: who invited whom. No rewards are paid; any reward needs the owner's approval first.
+model ReferralCode {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String   @unique @db.VarChar(16)
+  createdAt DateTime @default(now())
+}
+
+model Referral {
+  id         String   @id @default(cuid())
+  referrerId String
+  referrer   User     @relation("ReferralsMade", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredId String   @unique
+  referred   User     @relation("ReferredBy", fields: [referredId], references: [id], onDelete: Cascade)
+  code       String   @db.VarChar(16)
+  createdAt  DateTime @default(now())
+
+  @@index([referrerId, createdAt])
+}

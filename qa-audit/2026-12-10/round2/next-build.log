@@ -1,0 +1,330 @@
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local, .env
+✓ Running next.config.ts took 36ms
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.8s
+  Running TypeScript ...
+  Finished TypeScript in 17.8s ...
+  Collecting page data using 3 workers ...
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+  Generating static pages using 3 workers (0/389) ...
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+  Generating static pages using 3 workers (97/389) 
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+  Generating static pages using 3 workers (194/389) 
+  Generating static pages using 3 workers (291/389) 
+✓ Generating static pages using 3 workers (389/389) in 6.1s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /_not-found
+├   /[locale]
+│ ├ ● /en
+│ ├ ● /zh
+│ ├ ● /es
+│ └ ● [+3 more paths]
+├ ƒ /[locale]/[...rest]
+├   /[locale]/about
+│ ├ ● /en/about
+│ ├ ● /zh/about
+│ ├ ● /es/about
+│ └ ● [+3 more paths]
+├   /[locale]/app
+│ ├ ● /en/app
+│ ├ ● /zh/app
+│ ├ ● /es/app
+│ └ ● [+3 more paths]
+├   /[locale]/app/admin
+│ ├ ● /en/app/admin
+│ ├ ● /zh/app/admin
+│ ├ ● /es/app/admin
+│ └ ● [+3 more paths]
+├   /[locale]/app/analytics
+│ ├ ● /en/app/analytics
+│ ├ ● /zh/app/analytics
+│ ├ ● /es/app/analytics
+│ └ ● [+3 more paths]
+├   /[locale]/app/create
+│ ├ ● /en/app/create
+│ ├ ● /zh/app/create
+│ ├ ● /es/app/create
+│ └ ● [+3 more paths]
+├   /[locale]/app/launchpad
+│ ├ ● /en/app/launchpad
+│ ├ ● /zh/app/launchpad
+│ ├ ● /es/app/launchpad
+│ └ ● [+3 more paths]
+├ ƒ /[locale]/app/launchpad/[id]
+├ ƒ /[locale]/app/launchpad/[id]/edit
+├   /[locale]/app/launchpad/liquidity
+│ ├ ● /en/app/launchpad/liquidity
+│ ├ ● /zh/app/launchpad/liquidity
+│ ├ ● /es/app/launchpad/liquidity
+│ └ ● [+3 more paths]
+├   /[locale]/app/launchpad/mine
+│ ├ ● /en/app/launchpad/mine
+│ ├ ● /zh/app/launchpad/mine
+│ ├ ● /es/app/launchpad/mine
+│ └ ● [+3 more paths]
+├   /[locale]/app/launchpad/new
+│ ├ ● /en/app/launchpad/new
+│ ├ ● /zh/app/launchpad/new
+│ ├ ● /es/app/launchpad/new
+│ └ ● [+3 more paths]
+├   /[locale]/app/market
+│ ├ ● /en/app/market
+│ ├ ● /zh/app/market
+│ ├ ● /es/app/market
+│ └ ● [+3 more paths]
+├ ƒ /[locale]/app/market/[id]
+├   /[locale]/app/notifications
+│ ├ ● /en/app/notifications
+│ ├ ● /zh/app/notifications
+│ ├ ● /es/app/notifications
+│ └ ● [+3 more paths]
+├   /[locale]/app/portfolio
+│ ├ ● /en/app/portfolio
+│ ├ ● /zh/app/portfolio
+│ ├ ● /es/app/portfolio
+│ └ ● [+3 more paths]
+├   /[locale]/app/profile
+│ ├ ● /en/app/profile
+│ ├ ● /zh/app/profile
+│ ├ ● /es/app/profile
+│ └ ● [+3 more paths]
+├   /[locale]/app/receipts
+│ ├ ● /en/app/receipts
+│ ├ ● /zh/app/receipts
+│ ├ ● /es/app/receipts
+│ └ ● [+3 more paths]
+├ ƒ /[locale]/app/receipts/[id]
+├   /[locale]/app/scanner/token
+│ ├ ● /en/app/scanner/token
+│ ├ ● /zh/app/scanner/token
+│ ├ ● /es/app/scanner/token
+│ └ ● [+3 more paths]
+├   /[locale]/app/scanner/wallet
+│ ├ ● /en/app/scanner/wallet
+│ ├ ● /zh/app/scanner/wallet
+│ ├ ● /es/app/scanner/wallet
+│ └ ● [+3 more paths]
+├   /[locale]/app/settings
+│ ├ ● /en/app/settings
+│ ├ ● /zh/app/settings
+│ ├ ● /es/app/settings
+│ └ ● [+3 more paths]
+├   /[locale]/app/tokens
+│ ├ ● /en/app/tokens
+│ ├ ● /zh/app/tokens
+│ ├ ● /es/app/tokens
+│ └ ● [+3 more paths]
+├ ƒ /[locale]/app/tokens/[id]
+├   /[locale]/app/trade
+│ ├ ● /en/app/trade
+│ ├ ● /zh/app/trade
+│ ├ ● /es/app/trade
+│ └ ● [+3 more paths]
+├   /[locale]/app/trade/copy
+│ ├ ● /en/app/trade/copy
+│ ├ ● /zh/app/trade/copy
+│ ├ ● /es/app/trade/copy
+│ └ ● [+3 more paths]
+├   /[locale]/app/trade/dca
+│ ├ ● /en/app/trade/dca
+│ ├ ● /zh/app/trade/dca
+│ ├ ● /es/app/trade/dca
+│ └ ● [+3 more paths]
+├   /[locale]/app/trade/history
+│ ├ ● /en/app/trade/history
+│ ├ ● /zh/app/trade/history
+│ ├ ● /es/app/trade/history
+│ └ ● [+3 more paths]
+├   /[locale]/app/trade/limit
+│ ├ ● /en/app/trade/limit
+│ ├ ● /zh/app/trade/limit
+│ ├ ● /es/app/trade/limit
+│ └ ● [+3 more paths]
+├   /[locale]/app/vaults
+│ ├ ● /en/app/vaults
+│ ├ ● /zh/app/vaults
+│ ├ ● /es/app/vaults
+│ └ ● [+3 more paths]
+├ ƒ /[locale]/app/vaults/[id]
+├   /[locale]/app/watchlists
+│ ├ ● /en/app/watchlists
+│ ├ ● /zh/app/watchlists
+│ ├ ● /es/app/watchlists
+│ └ ● [+3 more paths]
+├ ƒ /[locale]/auth
+├ ƒ /[locale]/auth/phantom
+├   /[locale]/contact
+│ ├ ● /en/contact
+│ ├ ● /zh/contact
+│ ├ ● /es/contact
+│ └ ● [+3 more paths]
+├   /[locale]/docs
+│ ├ ● /en/docs
+│ ├ ● /zh/docs
+│ ├ ● /es/docs
+│ └ ● [+3 more paths]
+├   /[locale]/docs/[slug]
+│ ├ ● /en/docs/getting-started
+│ ├ ● /en/docs/wallets-security
+│ ├ ● /en/docs/market
+│ └ ● [+57 more paths]
+├   /[locale]/faq
+│ ├ ● /en/faq
+│ ├ ● /zh/faq
+│ ├ ● /es/faq
+│ └ ● [+3 more paths]
+├ ƒ /[locale]/fees
+├   /[locale]/legal/[doc]
+│ ├ ● /en/legal/terms
+│ ├ ● /en/legal/privacy
+│ ├ ● /en/legal/risk
+│ └ ● [+33 more paths]
+├   /[locale]/ozrn
+│ ├ ● /en/ozrn
+│ ├ ● /zh/ozrn
+│ ├ ● /es/ozrn
+│ └ ● [+3 more paths]
+├   /[locale]/roadmap
+│ ├ ● /en/roadmap
+│ ├ ● /zh/roadmap
+│ ├ ● /es/roadmap
+│ └ ● [+3 more paths]
+├   /[locale]/status
+│ ├ ● /en/status
+│ ├ ● /zh/status
+│ ├ ● /es/status
+│ └ ● [+3 more paths]
+├   /[locale]/transparency
+│ ├ ● /en/transparency
+│ ├ ● /zh/transparency
+│ ├ ● /es/transparency
+│ └ ● [+3 more paths]
+├ ƒ /api/admin/audit
+├ ƒ /api/admin/errors
+├ ƒ /api/admin/errors/[id]
+├ ƒ /api/admin/fees
+├ ƒ /api/admin/fees/history
+├ ƒ /api/admin/overview
+├ ƒ /api/admin/projects
+├ ƒ /api/admin/projects/[id]/review
+├ ƒ /api/admin/reports
+├ ƒ /api/admin/revenue
+├ ƒ /api/admin/roles
+├ ƒ /api/admin/roles/[id]
+├ ƒ /api/admin/users
+├ ƒ /api/admin/users/[id]
+├ ƒ /api/analytics/me
+├ ƒ /api/auth/google
+├ ƒ /api/auth/google/callback
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/session
+├ ƒ /api/auth/wallet/challenge
+├ ƒ /api/auth/wallet/verify
+├ ƒ /api/copy-trade/automation
+├ ƒ /api/copy-trade/follows
+├ ƒ /api/copy-trade/follows/[id]
+├ ƒ /api/copy-trade/leader
+├ ƒ /api/copy-trade/signals
+├ ƒ /api/cron/copy-automation
+├ ƒ /api/cron/price-alerts
+├ ƒ /api/errors
+├ ƒ /api/fees/receipts
+├ ƒ /api/fees/receipts/[id]
+├ ƒ /api/market/batch
+├ ƒ /api/market/chart/[id]
+├ ƒ /api/market/prices
+├ ƒ /api/market/search
+├ ƒ /api/market/status
+├ ƒ /api/market/token/[id]
+├ ƒ /api/market/tokens
+├ ƒ /api/market/trending
+├ ƒ /api/me
+├ ƒ /api/me/activity
+├ ƒ /api/me/login-history
+├ ƒ /api/me/profile
+├ ƒ /api/me/sessions
+├ ƒ /api/me/sessions/[id]
+├ ƒ /api/me/settings
+├ ƒ /api/me/summary
+├ ƒ /api/me/wallets/[id]
+├ ƒ /api/notifications
+├ ○ /api/openapi.json
+├ ƒ /api/platform/network
+├ ƒ /api/platform/stats
+├ ƒ /api/platform/transparency
+├ ƒ /api/portfolio
+├ ƒ /api/price-alerts
+├ ƒ /api/price-alerts/[id]
+├ ƒ /api/projects
+├ ƒ /api/projects/[id]
+├ ƒ /api/projects/[id]/launch
+├ ƒ /api/projects/[id]/sale
+├ ƒ /api/projects/[id]/submit
+├ ƒ /api/projects/mine
+├ ƒ /api/push/key
+├ ƒ /api/push/latest
+├ ƒ /api/push/subscriptions
+├ ƒ /api/push/test
+├ ƒ /api/rpc/[network]
+├ ƒ /api/scanner/token/[address]
+├ ƒ /api/scanner/wallet/[address]
+├ ƒ /api/scanner/wallet/[address]/transactions
+├ ƒ /api/status
+├ ƒ /api/tokens
+├ ƒ /api/tokens/[id]
+├ ƒ /api/tokens/[id]/actions
+├ ƒ /api/tokens/[id]/metadata
+├ ƒ /api/tokens/[id]/state
+├ ƒ /api/tokens/creations/[id]
+├ ƒ /api/tokens/creations/[id]/submit
+├ ƒ /api/tokens/fees
+├ ƒ /api/tokens/metadata/[id]
+├ ƒ /api/tokens/prepare
+├ ƒ /api/tokens/similar
+├ ƒ /api/trade/dca/cancel
+├ ƒ /api/trade/dca/create
+├ ƒ /api/trade/dca/execute
+├ ƒ /api/trade/dca/orders
+├ ƒ /api/trade/history
+├ ƒ /api/trade/limit/cancel
+├ ƒ /api/trade/limit/create
+├ ƒ /api/trade/limit/execute
+├ ƒ /api/trade/limit/orders
+├ ƒ /api/trade/quote
+├ ƒ /api/trade/record
+├ ƒ /api/trade/swap
+├ ƒ /api/uploads
+├ ƒ /api/uploads/[name]
+├ ƒ /api/vaults
+├ ƒ /api/vaults/[id]
+├ ƒ /api/vaults/[id]/proposals
+├ ƒ /api/vaults/build
+├ ƒ /api/watched-wallets
+├ ƒ /api/watched-wallets/[id]
+├ ƒ /api/watchlists
+├ ƒ /api/watchlists/[id]
+├ ƒ /api/watchlists/[id]/items
+├ ○ /manifest.webmanifest
+├ ○ /robots.txt
+└ ○ /sitemap.xml
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

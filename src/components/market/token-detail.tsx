@@ -1,0 +1,128 @@
+"use client";
+import dynamic from "next/dynamic";
+import { partMissing } from "@/components/ui/part-missing";
+import { useLocale, useTranslations } from "next-intl";
+import { useUsd } from "@/lib/client/use-usd";
+import { BadgeCheck, Star, ArrowLeftRight, ScanSearch, Globe, ExternalLink } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Address, ChangePill, EmptyState, ErrorState, Notice, Skeleton, Stat } from "@/components/ui/misc";
+import { TokenIcon } from "./token-icon";
+import { PriceAlertButton } from "@/components/alerts/price-alerts";
+import { ChainFacts, PROVIDER_NAMES } from "./chain-facts";
+import { PoolsTable } from "./pools-table";
+import { RecentTrades } from "./trades-table";
+import { useApi } from "@/lib/client/use-fetch";
+import { useFavorites } from "@/lib/client/use-favorites";
+import { explorerUrl, solscanUrl, TOKEN_2022_PROGRAM_ID } from "@/lib/solana/constants";
+import { cn, formatNumber, safeHref, timeAgo } from "@/lib/utils";
+import type { MarketPair, MarketToken, Timeframe } from "@/lib/market/types";
+
+// The chart library is large: it loads after the page itself.
+const PriceChart = dynamic(() => import("./price-chart").then((m) => m.PriceChart).catch(partMissing), { ssr: false, loading: () => <Skeleton className="h-[28rem]" /> });
+
+type Res = { token: MarketToken; pairs: MarketPair[]; pairsAvailable: boolean; links: { websites?: { url: string }[]; socials?: { type: string; url: string }[] } | null; timeframes: Timeframe[] };
+
+export function TokenDetail({ id }: { id: string }) {
+  const t = useTranslations("market");
+  const td = useTranslations("market.detail");
+  const locale = useLocale();
+  const usd = useUsd();
+  const { data, error, loading, refresh } = useApi<Res>(`/api/market/token/${encodeURIComponent(id)}`, { refreshMs: 30_000 });
+  const { favorites, toggle } = useFavorites();
+
+  if (loading && !data) return <div className="space-y-4"><Skeleton className="h-20" /><Skeleton className="h-96" /></div>;
+  if ((error as { status?: number } | null)?.status === 404) return <EmptyState title={td("notFound")} description={td("notFoundDesc")} action={<Button variant="secondary" asChild><Link href={`/app/scanner/token?address=${id}`}><ScanSearch /> {td("openScanner")}</Link></Button>} />;
+  if (error || !data) return <ErrorState message={error?.message} onRetry={refresh} />;
+  const { token: tk, pairs } = data;
+  const sol = tk.chain === "solana";
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-4">
+          <TokenIcon src={tk.icon} symbol={tk.symbol} size={56} />
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-tight">{tk.name}{tk.verified && <BadgeCheck className="size-5 text-signal" />}</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-fg-muted">
+              <span className="font-medium text-fg">{tk.symbol}</span>
+              {sol && <Address value={tk.id} href={explorerUrl("token", tk.id, "mainnet")} />}
+              {sol && <Badge>Solana Mainnet</Badge>}
+              {tk.tokenProgram && <Badge tone={tk.tokenProgram === TOKEN_2022_PROGRAM_ID ? "signal" : "neutral"}>{tk.tokenProgram === TOKEN_2022_PROGRAM_ID ? "Token-2022" : "SPL Token"}</Badge>}
+              {tk.launchpad && <Badge>{td("launchpad")}: {tk.launchpad}</Badge>}
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-end gap-6">
+          <div><p className="font-display text-3xl font-semibold tabular" dir="ltr">{usd(tk.priceUsd)}</p><p className="text-sm"><ChangePill value={tk.change24h} locale={locale} /> <span className="text-fg-subtle">24h</span></p></div>
+          <div className="flex min-w-0 flex-wrap gap-2">
+            <Button variant="secondary" size="icon" onClick={() => toggle(tk.id)} aria-label={t("favorite")} aria-pressed={favorites.has(tk.id)}><Star className={cn(favorites.has(tk.id) && "fill-accent text-accent")} /></Button>
+            <PriceAlertButton assetId={tk.id} symbol={tk.symbol} priceUsd={tk.priceUsd} />
+            {sol && <Button variant="secondary" asChild><Link href={`/app/scanner/token?address=${tk.id}`}><ScanSearch /> {td("openScanner")}</Link></Button>}
+            {sol && <Button variant="metal" asChild><Link href={`/app/trade?output=${tk.id}`}><ArrowLeftRight /> {td("trade")}</Link></Button>}
+          </div>
+        </div>
+      </div>
+
+      {!sol && <Notice tone="signal">{td("external")}</Notice>}
+
+      <Card><CardContent className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+        <Stat label={t("marketCap")} value={<span dir="ltr">{usd(tk.marketCap, { compact: true })}</span>} />
+        <Stat label={t("fdv")} value={<span dir="ltr">{usd(tk.fdv, { compact: true })}</span>} />
+        <Stat label={t("volume24h")} value={<span dir="ltr">{usd(tk.volume24h, { compact: true })}</span>} />
+        <Stat label={t("liquidity")} value={<span dir="ltr">{usd(tk.liquidity, { compact: true })}</span>} />
+        <Stat label={t("holders")} value={formatNumber(tk.holders, locale, { compact: true })} />
+        <Stat label={t("circulating")} value={formatNumber(tk.circulatingSupply, locale, { compact: true })} sub={<span className="text-fg-subtle">{t("totalSupply")}: {formatNumber(tk.totalSupply, locale, { compact: true })}</span>} />
+        <p className="col-span-full text-xs leading-relaxed text-fg-muted" data-testid="market-source">{td("marketSource", { name: PROVIDER_NAMES[tk.source] ?? tk.source })}</p>
+      </CardContent></Card>
+
+      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
+        <Card className="self-start"><CardHeader><CardTitle>{td("chart")}</CardTitle></CardHeader><CardContent><PriceChart assetId={tk.id} timeframes={data.timeframes} /></CardContent></Card>
+        <div className="space-y-4">
+          {sol && <ChainFacts key={tk.id} token={tk} />}
+          {sol && (
+            <Card>
+              <CardHeader><CardTitle>{td("security")}</CardTitle></CardHeader>
+              <CardContent className="space-y-2">
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <Stat label={td("buys")} value={formatNumber(tk.buys24h, locale, { compact: true })} />
+                  <Stat label={td("sells")} value={formatNumber(tk.sells24h, locale, { compact: true })} />
+                  <Stat label={td("traders")} value={formatNumber(tk.traders24h, locale, { compact: true })} />
+                </div>
+                {tk.organicScore != null && <p className="pt-1 text-xs text-fg-muted">{td("organicScore")}: {formatNumber(tk.organicScore, locale, { maxFrac: 1 })} / {formatNumber(100, locale)}</p>}
+                {tk.createdAt && <p className="text-xs text-fg-muted">{td("created")}: {timeAgo(tk.createdAt, locale)}</p>}
+                <Button variant="secondary" size="sm" className="mt-2 w-full" asChild><Link href={`/app/scanner/token?address=${tk.id}`}>{td("openScanner")}</Link></Button>
+              </CardContent>
+            </Card>
+          )}
+          {(data.links?.websites?.length || data.links?.socials?.length || sol) && (
+            <Card>
+              <CardHeader><CardTitle>{td("links")}</CardTitle></CardHeader>
+              <CardContent className="flex flex-wrap gap-2">
+                {data.links?.websites?.map((w) => { const href = safeHref(w.url); return href ? <Button key={w.url} size="sm" variant="secondary" asChild><a href={href} target="_blank" rel="noopener noreferrer nofollow"><Globe /> {new URL(href).hostname}</a></Button> : null; })}
+                {data.links?.socials?.map((s) => { const href = safeHref(s.url); return href ? <Button key={s.url} size="sm" variant="secondary" asChild><a href={href} target="_blank" rel="noopener noreferrer nofollow">{s.type}</a></Button> : null; })}
+                {sol && <Button size="sm" variant="ghost" asChild><a href={solscanUrl("token", tk.id, "mainnet")} target="_blank" rel="noopener noreferrer">Solscan <ExternalLink /></a></Button>}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      {sol && (
+        <Card className="overflow-hidden" data-testid="token-trades">
+          <CardHeader><CardTitle>{td("recentTrades")}</CardTitle><span className="text-xs text-fg-subtle">GeckoTerminal</span></CardHeader>
+          <div className="mt-3"><RecentTrades mint={tk.id} /></div>
+        </Card>
+      )}
+
+      {sol && (
+        <Card className="overflow-hidden">
+          <CardHeader><CardTitle>{td("pairs")}</CardTitle><span className="text-xs text-fg-subtle">DexScreener</span></CardHeader>
+          <div className="mt-3"><PoolsTable pairs={pairs} available={data.pairsAvailable} /></div>
+        </Card>
+      )}
+    </div>
+  );
+}

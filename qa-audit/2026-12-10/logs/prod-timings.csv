@@ -1,0 +1,15 @@
+url,samples,status_set,ttfb_median_ms,total_median_ms,total_max_ms,bytes
+/,5,200,293,336,877,299619
+/fa,5,200,1365,1431,2747,377874
+/fa/app,5,200,208,254,1129,288140
+/fa/app/market,5,200,251,296,1453,273872
+/fa/app/create,5,200,181,243,770,283139
+/fa/app/launchpad,5,200,228,272,490,282727
+/fa/docs,5,200,179,228,989,284703
+/fa/fees,5,200,471,526,1273,284045
+/api/status,5,200,607,607,838,515
+/api/platform/network,5,200,141,141,242,176
+/api/market/tokens?category=top&pageSize=50,5,200,200,202,507,46774
+/api/market/search?q=bonk,5,200,175,177,377,16543
+/api/platform/stats,5,200,231,233,323,65
+/api/tokens/fees,5,200,222,223,325,137

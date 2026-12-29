@@ -1,0 +1,138 @@
+desktop en/ 200 
+desktop en/about 200 
+desktop en/contact 200 
+desktop en/docs 200 
+desktop en/docs/getting-started 200 
+desktop en/faq 200 
+desktop en/fees 200 
+desktop en/legal/terms 200 
+desktop en/legal/privacy 200 
+desktop en/ozrn 200 
+desktop en/roadmap 200 
+desktop en/status 200 
+desktop en/transparency 200 
+desktop en/no-such-page 404 HTTPFAIL 
+desktop en/auth 200 
+desktop en/auth/phantom 200 
+desktop en/app 200 
+desktop en/app/admin 200 
+desktop en/app/analytics 200 
+desktop en/app/create 200 
+desktop en/app/launchpad 200 
+desktop en/app/launchpad/new 200 
+desktop en/app/launchpad/mine 200 
+desktop en/app/launchpad/liquidity 200 
+desktop en/app/launchpad/nonexistent-id 200 HTTPFAIL 
+desktop en/app/launchpad/nonexistent-id/edit 200 HTTPFAIL 
+desktop en/app/market 200 
+desktop en/app/market/So11111111111111111111111111111111111111112 200 
+desktop en/app/notifications 200 
+desktop en/app/portfolio 200 
+desktop en/app/profile 200 
+desktop en/app/receipts 200 
+desktop en/app/receipts/nonexistent-id 200 HTTPFAIL 
+desktop en/app/scanner/token 200 
+desktop en/app/scanner/wallet 200 
+desktop en/app/settings 200 
+desktop en/app/tokens 200 
+desktop en/app/tokens/nonexistent-id 200 HTTPFAIL 
+desktop en/app/trade 200 
+desktop en/app/trade/copy 200 
+desktop en/app/trade/dca 200 
+desktop en/app/trade/history 200 
+desktop en/app/trade/limit 200 
+desktop en/app/vaults 200 
+desktop en/app/vaults/nonexistent-id 200 HTTPFAIL 
+desktop en/app/watchlists 200 
+tablet en/ 200 
+tablet en/about 200 
+tablet en/contact 200 
+tablet en/docs 200 
+tablet en/docs/getting-started 200 
+tablet en/faq 200 
+tablet en/fees 200 
+tablet en/legal/terms 200 
+tablet en/legal/privacy 200 
+tablet en/ozrn 200 
+tablet en/roadmap 200 
+tablet en/status 200 
+tablet en/transparency 200 
+tablet en/no-such-page 404 HTTPFAIL 
+tablet en/auth 200 
+tablet en/auth/phantom 200 
+tablet en/app 200 
+tablet en/app/admin 200 
+tablet en/app/analytics 200 
+tablet en/app/create 200 
+tablet en/app/launchpad 200 
+tablet en/app/launchpad/new 200 
+tablet en/app/launchpad/mine 200 
+tablet en/app/launchpad/liquidity 200 
+tablet en/app/launchpad/nonexistent-id 200 HTTPFAIL 
+tablet en/app/launchpad/nonexistent-id/edit 200 HTTPFAIL 
+tablet en/app/market 200 
+tablet en/app/market/So11111111111111111111111111111111111111112 200 
+tablet en/app/notifications 200 
+tablet en/app/portfolio 200 
+tablet en/app/profile 200 
+tablet en/app/receipts 200 
+tablet en/app/receipts/nonexistent-id 200 HTTPFAIL 
+tablet en/app/scanner/token 200 
+tablet en/app/scanner/wallet 200 
+tablet en/app/settings 200 
+tablet en/app/tokens 200 
+tablet en/app/tokens/nonexistent-id 200 HTTPFAIL 
+tablet en/app/trade 200 
+tablet en/app/trade/copy 200 
+tablet en/app/trade/dca 200 
+tablet en/app/trade/history 200 
+tablet en/app/trade/limit 200 
+tablet en/app/vaults 200 
+tablet en/app/vaults/nonexistent-id 200 HTTPFAIL 
+tablet en/app/watchlists 200 
+mobile en/ 200 
+mobile en/about 200 
+mobile en/contact 200 
+mobile en/docs 200 
+mobile en/docs/getting-started 200 
+mobile en/faq 200 
+mobile en/fees 200 
+mobile en/legal/terms 200 
+mobile en/legal/privacy 200 
+mobile en/ozrn 200 
+mobile en/roadmap 200 
+mobile en/status 200 
+mobile en/transparency 200 
+mobile en/no-such-page 404 HTTPFAIL 
+mobile en/auth 200 
+mobile en/auth/phantom 200 
+mobile en/app 200 
+mobile en/app/admin 200 
+mobile en/app/analytics 200 
+mobile en/app/create 200 
+mobile en/app/launchpad 200 
+mobile en/app/launchpad/new 200 
+mobile en/app/launchpad/mine 200 
+mobile en/app/launchpad/liquidity 200 
+mobile en/app/launchpad/nonexistent-id 200 HTTPFAIL 
+mobile en/app/launchpad/nonexistent-id/edit 200 HTTPFAIL 
+mobile en/app/market 200 
+mobile en/app/market/So11111111111111111111111111111111111111112 200 
+mobile en/app/notifications 200 
+mobile en/app/portfolio 200 
+mobile en/app/profile 200 
+mobile en/app/receipts 200 
+mobile en/app/receipts/nonexistent-id 200 HTTPFAIL 
+mobile en/app/scanner/token 200 
+mobile en/app/scanner/wallet 200 
+mobile en/app/settings 200 
+mobile en/app/tokens 200 
+mobile en/app/tokens/nonexistent-id 200 HTTPFAIL 
+mobile en/app/trade 200 
+mobile en/app/trade/copy 200 
+mobile en/app/trade/dca 200 
+mobile en/app/trade/history 200 
+mobile en/app/trade/limit 200 
+mobile en/app/vaults 200 
+mobile en/app/vaults/nonexistent-id 200 HTTPFAIL 
+mobile en/app/watchlists 200 

@@ -1,0 +1,386 @@
+[
+ {
+  "id": "ADM-001",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/overview",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-002",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/users",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-003",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/projects",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-004",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/fees",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-005",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/fees/history",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-006",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/revenue",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-007",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/reports?kind=trades",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-008",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/audit",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-009",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/errors",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-010",
+  "area": "admin",
+  "action": "Super Admin: GET /api/admin/roles",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-011",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/overview",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-012",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/users",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-013",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/projects",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-014",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/fees",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-015",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/fees/history",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-016",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/revenue",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-017",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/reports?kind=trades",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-018",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/audit",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-019",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/errors",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-020",
+  "area": "admin",
+  "action": "Moderator: GET /api/admin/roles",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-021",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/overview",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-022",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/users",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-023",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/projects",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-024",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/fees",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-025",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/fees/history",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-026",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/revenue",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-027",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/reports?kind=trades",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-028",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/audit",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-029",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/errors",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-030",
+  "area": "admin",
+  "action": "Finance: GET /api/admin/roles",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-031",
+  "area": "admin",
+  "action": "User: GET /api/admin/overview",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-032",
+  "area": "admin",
+  "action": "User: GET /api/admin/users",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-033",
+  "area": "admin",
+  "action": "User: GET /api/admin/projects",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-034",
+  "area": "admin",
+  "action": "User: GET /api/admin/fees",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-035",
+  "area": "admin",
+  "action": "User: GET /api/admin/fees/history",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-036",
+  "area": "admin",
+  "action": "User: GET /api/admin/revenue",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-037",
+  "area": "admin",
+  "action": "User: GET /api/admin/reports?kind=trades",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-038",
+  "area": "admin",
+  "action": "User: GET /api/admin/audit",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-039",
+  "area": "admin",
+  "action": "User: GET /api/admin/errors",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-040",
+  "area": "admin",
+  "action": "User: GET /api/admin/roles",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-W01",
+  "area": "admin",
+  "action": "Moderator suspends a user (needs admin.users.manage)",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-W02",
+  "area": "admin",
+  "action": "Super Admin restricts a user",
+  "expected": "200",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-W03",
+  "area": "admin",
+  "action": "Restricted user edits own profile",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-W04",
+  "area": "admin",
+  "action": "Suspended user's existing session",
+  "expected": "401/403 (session no longer usable)",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-W05",
+  "area": "admin",
+  "action": "Moderator changes a fee",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-W06",
+  "area": "admin",
+  "action": "Finance grants itself Super Admin",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-W07",
+  "area": "admin",
+  "action": "Super Admin user-status changes are audited",
+  "expected": ">= 2 AuditLog rows",
+  "actual": "2",
+  "status": "PASS"
+ },
+ {
+  "id": "ADM-W08",
+  "area": "admin",
+  "action": "Denied admin attempts are audited",
+  "expected": ">= 1 admin.permission_denied rows",
+  "actual": "22",
+  "status": "PASS"
+ }
+]

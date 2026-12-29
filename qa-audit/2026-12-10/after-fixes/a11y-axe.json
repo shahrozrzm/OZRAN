@@ -1,0 +1,46 @@
+[
+ {
+  "route": "/en",
+  "violations": []
+ },
+ {
+  "route": "/fa",
+  "violations": []
+ },
+ {
+  "route": "/en/app",
+  "violations": []
+ },
+ {
+  "route": "/fa/app",
+  "violations": []
+ },
+ {
+  "route": "/en/app/create",
+  "violations": []
+ },
+ {
+  "route": "/en/app/trade",
+  "violations": []
+ },
+ {
+  "route": "/en/app/market",
+  "violations": []
+ },
+ {
+  "route": "/en/app/launchpad",
+  "violations": []
+ },
+ {
+  "route": "/en/app/settings",
+  "violations": []
+ },
+ {
+  "route": "/en/fees",
+  "violations": []
+ },
+ {
+  "route": "/en/docs",
+  "violations": []
+ }
+]

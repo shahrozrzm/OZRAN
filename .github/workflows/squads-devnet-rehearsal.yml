@@ -1,0 +1,56 @@
+name: Squads multisig rehearsal (Devnet)
+
+# R-5 (docs/MAINNET_DEPLOYMENT.md §3a): rehearses moving a program's upgrade authority to a Squads v4 2-of-3 multisig
+# with a time lock, and upgrading it through a proposal, on DEVNET only. It uses a THROWAWAY program (scripts/rehearsal-program,
+# built here in two versions, under a new program ID) and throwaway member keys that exist only inside this job; OZRAN's own
+# programs and their authorities are not touched. The throwaway program is closed at the end through the multisig,
+# so its rent returns to the payer. Paid by the launchpad's devnet deployer (secret LAUNCHPAD_DEPLOYER_KEYPAIR).
+on:
+  workflow_dispatch:
+
+concurrency: { group: trading-vault-devnet, cancel-in-progress: false }
+
+permissions:
+  contents: read
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYS: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR != '' }}
+      RPC: https://api.devnet.solana.com
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22, cache: npm }
+      - name: Deployer key missing
+        if: env.HAS_KEYS != 'true'
+        run: |
+          echo "::error::LAUNCHPAD_DEPLOYER_KEYPAIR is not set"
+          exit 1
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build the throwaway program (v1 and v2)
+        working-directory: scripts/rehearsal-program
+        run: |
+          cargo-build-sbf --arch v3 --sbf-out-dir /tmp/reh-v1
+          cargo-build-sbf --arch v3 --features v2 --sbf-out-dir /tmp/reh-v2
+      - run: npm ci --ignore-scripts
+      - name: Rehearsal (2-of-3, time lock, upgrade through a proposal)
+        env:
+          DEPLOYER_KEYPAIR: ${{ secrets.LAUNCHPAD_DEPLOYER_KEYPAIR }}
+        run: |
+          umask 077
+          printf '%s' "$DEPLOYER_KEYPAIR" > /tmp/deployer.json
+          npx tsx scripts/squads-devnet-rehearsal.ts "$RPC" /tmp/deployer.json /tmp/reh-v1/ozran_rehearsal.so /tmp/reh-v2/ozran_rehearsal.so
+      - name: Close leftover buffers (returns their Devnet SOL to the deployer)
+        if: always() && env.HAS_KEYS == 'true'
+        run: |
+          [ -f /tmp/deployer.json ] || exit 0
+          solana program close --buffers -u "$RPC" -k /tmp/deployer.json || true
+      - name: Remove key
+        if: always()
+        run: rm -f /tmp/deployer.json

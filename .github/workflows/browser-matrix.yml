@@ -1,0 +1,66 @@
+name: Browser matrix (Firefox, WebKit)
+
+# Runs the Playwright end-to-end suite in Firefox and in WebKit (the Safari engine, desktop and iPhone) against a
+# production build with a throwaway database. No secrets, no deployment, no blockchain transactions. It does not gate
+# the deploy; it reports cross-browser regressions.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: browser-matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            server: npm run build && npm run start
+          # The dev server, because production sets the session cookie Secure (correct on https), and WebKit, unlike
+          # Chromium and Firefox, does not keep Secure cookies on http://localhost. The script starts it again if it
+          # stops by itself (TEST-2).
+          - browser: webkit
+            server: node scripts/e2e-dev-server.mjs
+    env:
+      CI: "true"
+      DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
+      APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      SESSION_SECRET: ci-only-not-a-real-secret-0123456789abcdef
+      NEXT_PUBLIC_DEFAULT_NETWORK: devnet
+      NEXT_PUBLIC_ENABLE_MAINNET: "true"
+      NEXT_PUBLIC_MAINNET_SERVICES: token-creation,swaps,limit-orders,recurring-buys,vaults,copy-following
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Throwaway database
+        uses: ./.github/actions/throwaway-postgres
+      - name: Install
+        run: npm ci
+      - name: Database
+        run: npx prisma migrate deploy
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: End-to-end tests (${{ matrix.browser }})
+        env:
+          E2E_BROWSERS: ${{ matrix.browser }}
+          E2E_SERVER_COMMAND: ${{ matrix.server }}
+        run: npx playwright test --trace off
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 14

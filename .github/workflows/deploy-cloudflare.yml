@@ -1,0 +1,191 @@
+name: Deploy to Cloudflare
+
+# Runs when you press "Run workflow" in the Actions tab, or on every push to the deploy branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: cloudflare-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Only deploy once the Cloudflare token secret exists.
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      # Build-time database (started by the step below); `npm ci` runs `prisma generate`, which reads it.
+      DATABASE_URL: postgresql://ozran:ozran@localhost:5432/ozran
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Throwaway database
+        if: env.HAS_TOKEN == 'true'
+        uses: ./.github/actions/throwaway-postgres
+      - name: Install
+        if: env.HAS_TOKEN == 'true'
+        run: npm ci
+      - name: Checks (types, lint, translations, unit and integration tests)
+        # Nothing reaches production, and no production migration runs, unless every check passes.
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          npx prisma migrate deploy
+          npx tsc --noEmit
+          npx eslint .
+          npx tsx scripts/check-i18n.ts
+          # Real program binaries (Swig, Squads, Raydium CPMM, Token Metadata) for the LiteSVM tests; read-only public RPC.
+          # If the fetch fails those tests are skipped, so say so loudly rather than pass quietly.
+          npx tsx scripts/fetch-programs.ts || echo "::warning::Program binaries could not be fetched; LiteSVM tests on real programs were skipped"
+          npx vitest run
+      - name: Migrate production database (optional)
+        # Applies pending Prisma migrations to the live database before the new code goes out.
+        # Set the PRODUCTION_DATABASE_URL secret to the direct (non-pooler) connection string to enable.
+        if: env.HAS_TOKEN == 'true'
+        env:
+          PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          if [ -z "$PRODUCTION_DATABASE_URL" ]; then echo "PRODUCTION_DATABASE_URL not set; skipping."; exit 0; fi
+          DATABASE_URL="${PRODUCTION_DATABASE_URL/-pooler./.}" npx prisma migrate deploy
+      - name: Build and deploy
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://ozran:ozran@localhost:5432/ozran
+          APP_URL: https://ozran.ir
+          NEXT_PUBLIC_APP_URL: https://ozran.ir
+          # Visitors start on Mainnet (owner, 2026-12-27) while ENABLE_MAINNET is true, otherwise on Devnet (src/lib/env.ts).
+          NEXT_PUBLIC_DEFAULT_NETWORK: mainnet
+          # Public commit id of this build (the repository is public), reported by /api/health.
+          NEXT_PUBLIC_BUILD_SHA: ${{ github.sha }}
+          # Mainnet switch, read strictly by scripts/resolve-mainnet-flags.mjs: unset or empty = Mainnet OFF (safe
+          # default), "true" = on, anything else stops the deploy. Never give this a 'true' fallback.
+          RAW_ENABLE_MAINNET: ${{ vars.ENABLE_MAINNET }}
+          # Set the repository variable OZRN_MINT to the official $OZRN mint once it is launched; empty = pre-launch.
+          NEXT_PUBLIC_OZRN_MINT: ${{ vars.OZRN_MINT }}
+          RAW_LAUNCHPAD_MAINNET: ${{ vars.LAUNCHPAD_MAINNET }}
+          # Services open on Mainnet, by name (docs/DEPLOYMENT.md). Unset or empty = none. Never give this a fallback.
+          RAW_MAINNET_SERVICES: ${{ vars.MAINNET_SERVICES }}
+          # Baked into the browser bundle: it refuses to sign a fee transfer to any other address (see src/lib/fee-treasuries.ts).
+          NEXT_PUBLIC_FEE_TREASURIES: ${{ vars.PLATFORM_FEE_TREASURY }},${{ vars.FEE_TREASURY_ALLOWLIST }}
+          SESSION_SECRET: build-only-not-used-at-runtime
+        run: |
+          flags="$(node scripts/resolve-mainnet-flags.mjs)"
+          eval "$flags"
+          sed -i -E "s/(\"NEXT_PUBLIC_ENABLE_MAINNET\": )\"[a-z]+\"/\1\"$NEXT_PUBLIC_ENABLE_MAINNET\"/" wrangler.jsonc
+          grep -q "\"NEXT_PUBLIC_ENABLE_MAINNET\": \"$NEXT_PUBLIC_ENABLE_MAINNET\"" wrangler.jsonc
+          echo "Mainnet enabled: $NEXT_PUBLIC_ENABLE_MAINNET · Launchpad Mainnet: $NEXT_PUBLIC_LAUNCHPAD_MAINNET · Services: ${NEXT_PUBLIC_MAINNET_SERVICES:-none}"
+          echo "### Network selection: Mainnet **$NEXT_PUBLIC_ENABLE_MAINNET**, Launchpad Mainnet **$NEXT_PUBLIC_LAUNCHPAD_MAINNET**, services open **${NEXT_PUBLIC_MAINNET_SERVICES:-none}**" >> "$GITHUB_STEP_SUMMARY"
+          # DB_WAKE (Workers KV, free): remembers whether the scheduled jobs have a reason to wake the database
+          # (docs/DATABASE_SLEEP.md). Created once and reused. Without it the site still works; the jobs then keep to
+          # their 30-minute slots, so a token without KV permission is a warning, not a failed deploy.
+          kv_id() { npx wrangler kv namespace list 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s.slice(s.indexOf("["))).find(n=>n.title==="ozran-db-wake")?.id??"")}catch{console.log("")}})'; }
+          id="$(kv_id)"
+          if [ -z "$id" ]; then npx wrangler kv namespace create ozran-db-wake > /dev/null 2>&1 || true; id="$(kv_id)"; fi
+          if [[ "$id" =~ ^[a-f0-9]{32}$ ]]; then
+            sed -i -E "s#^  // DB_WAKE_BINDING.*#  \"kv_namespaces\": [{ \"binding\": \"DB_WAKE\", \"id\": \"$id\" }],#" wrangler.jsonc
+            grep -q '"binding": "DB_WAKE"' wrangler.jsonc && echo "DB_WAKE bound"
+          else
+            echo "::warning::No DB_WAKE namespace (the API token may lack Workers KV edit permission): scheduled jobs keep to their 30-minute slots, so copy automations miss most signals"
+          fi
+          npx prisma migrate deploy
+          npm run cf:deploy
+      - name: Sync optional secrets to the Worker
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          JUPITER_API_KEY: ${{ secrets.JUPITER_API_KEY }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          # Public, non-secret settings live in repository *variables*; emails are personal data, so ADMIN_EMAILS is a secret.
+          ADMIN_WALLETS: ${{ vars.ADMIN_WALLETS }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          PLATFORM_FEE_TREASURY: ${{ vars.PLATFORM_FEE_TREASURY }}
+          LEGAL_ENTITY_NAME: ${{ vars.LEGAL_ENTITY_NAME }}
+          LEGAL_ENTITY_ADDRESS: ${{ vars.LEGAL_ENTITY_ADDRESS }}
+          LEGAL_ENTITY_REGISTRATION: ${{ vars.LEGAL_ENTITY_REGISTRATION }}
+          # Email (Resend). Without RESEND_API_KEY, emails are skipped and logged as not sent.
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          SECURITY_EMAIL: ${{ vars.SECURITY_EMAIL }}
+          # Treasury lock: extra addresses (comma-separated) that fee rows may use besides PLATFORM_FEE_TREASURY.
+          FEE_TREASURY_ALLOWLIST: ${{ vars.FEE_TREASURY_ALLOWLIST }}
+          # Automated copy-trading (off unless both are set; mainnet is refused in code). See docs/TRADING_VAULT_DESIGN.md.
+          COPY_AUTOMATION_NETWORKS: ${{ vars.COPY_AUTOMATION_NETWORKS }}
+          SWIG_EXECUTOR_KEY: ${{ secrets.SWIG_EXECUTOR_KEY }}
+          # Helius webhook (copy bot stage A2): at least 32 random characters; the same value goes in the webhook's
+          # "Authentication Header" on Helius. Without it, /api/copy-trade/hook answers 404 and the cron alone runs.
+          HELIUS_WEBHOOK_SECRET: ${{ secrets.HELIUS_WEBHOOK_SECRET }}
+          # Optional: a small key that only pays transaction fees (~0.00001 SOL) to run the permissionless curve migration
+          # from the cron. Without it, anyone can press "Complete migration" on the curve page. See docs/LIQUIDITY_MIGRATION.md.
+          CURVE_CRANK_KEY: ${{ secrets.CURVE_CRANK_KEY }}
+          # Operations alerts (docs/INCIDENT_RESPONSE.md). Without them, alerts are only recorded in Admin → Monitoring.
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        # Only secrets that are set in GitHub are pushed; values never appear in the log.
+        run: |
+          for name in HELIUS_API_KEY JUPITER_API_KEY COINGECKO_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY ADMIN_WALLETS ADMIN_EMAILS PLATFORM_FEE_TREASURY LEGAL_ENTITY_NAME LEGAL_ENTITY_ADDRESS LEGAL_ENTITY_REGISTRATION FEE_TREASURY_ALLOWLIST RESEND_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY EMAIL_FROM SUPPORT_EMAIL SECURITY_EMAIL COPY_AUTOMATION_NETWORKS SWIG_EXECUTOR_KEY HELIUS_WEBHOOK_SECRET CURVE_CRANK_KEY TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
+            if [ -n "${!name}" ]; then
+              printf '%s' "${!name}" | npx wrangler secret put "$name" > /dev/null && echo "set $name"
+            fi
+          done
+      # Session revocation, user restrictions, roles and fee rows are plain SELECTs. With Hyperdrive's query cache on,
+      # they could be served up to ~75 s stale, so caching is kept off (approved by the owner on 2026-12-10).
+      - name: Keep Hyperdrive query caching off
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '3720c9433ba8c9da6f36092f9c14c180' }}
+        run: |
+          id=$(node -e "const s=require('fs').readFileSync('wrangler.jsonc','utf8');console.log(/\"hyperdrive\":\s*\[\{[^}]*\"id\":\s*\"([a-f0-9]+)\"/.exec(s)[1])")
+          # wrangler output is not printed: it can include origin details. Only the caching state is shown.
+          if ! npx wrangler hyperdrive update "$id" --caching-disabled true > /tmp/hd-update.log 2>&1; then
+            grep -iE "error|permission|auth" /tmp/hd-update.log | grep -viE "password|postgres(ql)?://" | head -5
+            echo "::error::Could not turn off Hyperdrive caching (the API token may lack Hyperdrive edit permission)"; exit 1
+          fi
+          npx wrangler hyperdrive get "$id" 2>/dev/null | node -e '
+            let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
+              let o;try{o=JSON.parse(s.slice(s.indexOf("{")))}catch{console.log("could not parse wrangler output");process.exit(1)}
+              console.log("caching:", JSON.stringify(o.caching ?? null));
+              if (!(o.caching && o.caching.disabled === true)) { console.log("::error::caching is still on"); process.exit(1) }})'
+      # Post-deploy smoke test against the live Worker. Unit tests run on Node; this proves the Workers runtime itself can
+      # reach the database and Solana RPC (BUG-001: a fetch option Node accepts broke every server-side RPC call).
+      - name: Post-deploy smoke test (live)
+        if: env.HAS_TOKEN == 'true'
+        env:
+          SITE: https://ozran.ir
+          SHA: ${{ github.sha }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            build=$(curl -fsS "$SITE/api/health" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).build??"")}catch{console.log("")}})')
+            status=$(curl -fsS "$SITE/api/status" || echo '{}')
+            states=$(printf '%s' "$status" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const c=Object.fromEntries(JSON.parse(s).data.checks.map(x=>[x.key,x.state]));console.log(`${c.database} ${c.rpcDevnet}`)}catch{console.log("unknown unknown")}})')
+            echo "attempt $i: build=$build database/rpcDevnet=$states"
+            if [ "${SHA:0:12}" = "$build" ] && [ "$states" = "operational operational" ]; then echo "Live Worker is on this commit and reaches the database and Devnet RPC."; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Post-deploy smoke test failed: live build '$build' (expected ${SHA:0:12}), database/rpcDevnet '$states'"; exit 1
+      - name: Token missing
+        if: env.HAS_TOKEN != 'true'
+        run: echo "Add the CLOUDFLARE_API_TOKEN secret in GitHub → Settings → Secrets and variables → Actions, then re-run."

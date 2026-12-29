@@ -1,0 +1,1234 @@
+[
+ {
+  "id": "AUTH-01",
+  "area": "auth",
+  "action": "wallet challenge + valid signature",
+  "expected": "200 and session cookie",
+  "actual": "200 cookie=set",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-02",
+  "area": "auth",
+  "action": "session cookie attributes",
+  "expected": "HttpOnly; SameSite=Lax/Strict; Secure in production",
+  "actual": "ozran_session=I8RMuE…; Path=/; Expires=Sat, 09 Jan 2027 10:30:28 GMT; Max-Age=2592000; Secure; HttpOnly; SameSite=lax",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-03",
+  "area": "auth",
+  "action": "replay the same signed challenge",
+  "expected": "rejected (4xx)",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-04",
+  "area": "auth",
+  "action": "signature over a different message",
+  "expected": "401/400",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-05",
+  "area": "auth",
+  "action": "signature by another key for this address",
+  "expected": "401/400",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-06",
+  "area": "auth",
+  "action": "challenge for an invalid address",
+  "expected": "400",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-07",
+  "area": "auth",
+  "action": "GET /api/auth/session with cookie",
+  "expected": "200, user present, no token hash or secrets",
+  "actual": "200 keys=user,method",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-08",
+  "area": "auth",
+  "action": "GET /api/me without cookie",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-09",
+  "area": "auth",
+  "action": "GET /api/me with a forged cookie",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-10",
+  "area": "auth",
+  "action": "reuse cookie after logout",
+  "expected": "401 (session revoked server-side)",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "AUTH-11",
+  "area": "auth",
+  "action": "GET /api/auth/google (start OAuth)",
+  "expected": "redirect to Google if configured, otherwise a clear error",
+  "actual": "307 http://localhost:3000/auth?error=google_not_configured",
+  "status": "INFO"
+ },
+ {
+  "id": "AUTH-12",
+  "area": "auth",
+  "action": "Google callback with forged state",
+  "expected": "rejected / redirected with error, no session",
+  "actual": "307 set-cookie=yes loc=http://localhost:3000/auth?error=oauth_state",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-001",
+  "area": "access",
+  "action": "GET /api/admin/audit without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-002",
+  "area": "access",
+  "action": "PATCH /api/admin/errors/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-003",
+  "area": "access",
+  "action": "GET /api/admin/errors without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-004",
+  "area": "access",
+  "action": "GET /api/admin/fees/history without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-005",
+  "area": "access",
+  "action": "GET /api/admin/fees without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-006",
+  "area": "access",
+  "action": "PUT /api/admin/fees without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-007",
+  "area": "access",
+  "action": "GET /api/admin/overview without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-008",
+  "area": "access",
+  "action": "POST /api/admin/projects/[id]/review without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-009",
+  "area": "access",
+  "action": "GET /api/admin/projects without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-010",
+  "area": "access",
+  "action": "GET /api/admin/reports without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-011",
+  "area": "access",
+  "action": "GET /api/admin/revenue without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-012",
+  "area": "access",
+  "action": "PATCH /api/admin/roles/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-013",
+  "area": "access",
+  "action": "DELETE /api/admin/roles/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-014",
+  "area": "access",
+  "action": "GET /api/admin/roles without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-015",
+  "area": "access",
+  "action": "POST /api/admin/roles without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-016",
+  "area": "access",
+  "action": "GET /api/admin/users/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-017",
+  "area": "access",
+  "action": "PATCH /api/admin/users/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-018",
+  "area": "access",
+  "action": "GET /api/admin/users without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-019",
+  "area": "access",
+  "action": "GET /api/analytics/me without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-020",
+  "area": "access",
+  "action": "GET /api/copy-trade/automation without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-021",
+  "area": "access",
+  "action": "POST /api/copy-trade/automation without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-022",
+  "area": "access",
+  "action": "DELETE /api/copy-trade/automation without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-023",
+  "area": "access",
+  "action": "PATCH /api/copy-trade/follows/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-024",
+  "area": "access",
+  "action": "DELETE /api/copy-trade/follows/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-025",
+  "area": "access",
+  "action": "GET /api/copy-trade/follows without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-026",
+  "area": "access",
+  "action": "POST /api/copy-trade/follows without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-027",
+  "area": "access",
+  "action": "GET /api/copy-trade/leader without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-028",
+  "area": "access",
+  "action": "GET /api/copy-trade/signals without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-029",
+  "area": "access",
+  "action": "GET /api/fees/receipts/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-030",
+  "area": "access",
+  "action": "GET /api/fees/receipts without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-031",
+  "area": "access",
+  "action": "GET /api/me/activity without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-032",
+  "area": "access",
+  "action": "GET /api/me/login-history without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-033",
+  "area": "access",
+  "action": "PATCH /api/me/profile without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-034",
+  "area": "access",
+  "action": "GET /api/me without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-035",
+  "area": "access",
+  "action": "DELETE /api/me without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-036",
+  "area": "access",
+  "action": "DELETE /api/me/sessions/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-037",
+  "area": "access",
+  "action": "GET /api/me/sessions without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-038",
+  "area": "access",
+  "action": "DELETE /api/me/sessions without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-039",
+  "area": "access",
+  "action": "GET /api/me/settings without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-040",
+  "area": "access",
+  "action": "PATCH /api/me/settings without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-041",
+  "area": "access",
+  "action": "GET /api/me/summary without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-042",
+  "area": "access",
+  "action": "PATCH /api/me/wallets/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-043",
+  "area": "access",
+  "action": "DELETE /api/me/wallets/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-044",
+  "area": "access",
+  "action": "GET /api/notifications without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-045",
+  "area": "access",
+  "action": "PATCH /api/notifications without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-046",
+  "area": "access",
+  "action": "GET /api/portfolio without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-047",
+  "area": "access",
+  "action": "DELETE /api/price-alerts/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-048",
+  "area": "access",
+  "action": "GET /api/price-alerts without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-049",
+  "area": "access",
+  "action": "POST /api/price-alerts without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-050",
+  "area": "access",
+  "action": "GET /api/projects/mine without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-051",
+  "area": "access",
+  "action": "GET /api/projects without session",
+  "expected": "401",
+  "actual": "200",
+  "status": "FAIL"
+ },
+ {
+  "id": "UNAUTH-052",
+  "area": "access",
+  "action": "POST /api/projects without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-053",
+  "area": "access",
+  "action": "GET /api/push/latest without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-054",
+  "area": "access",
+  "action": "POST /api/push/subscriptions without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-055",
+  "area": "access",
+  "action": "DELETE /api/push/subscriptions without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-056",
+  "area": "access",
+  "action": "GET /api/push/subscriptions without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-057",
+  "area": "access",
+  "action": "POST /api/push/test without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-058",
+  "area": "access",
+  "action": "POST /api/tokens/[id]/actions without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-059",
+  "area": "access",
+  "action": "PATCH /api/tokens/[id]/metadata without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-060",
+  "area": "access",
+  "action": "GET /api/tokens/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-061",
+  "area": "access",
+  "action": "GET /api/tokens/[id]/state without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-062",
+  "area": "access",
+  "action": "GET /api/tokens/creations/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-063",
+  "area": "access",
+  "action": "POST /api/tokens/creations/[id]/submit without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-064",
+  "area": "access",
+  "action": "POST /api/tokens/prepare without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-065",
+  "area": "access",
+  "action": "GET /api/tokens without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-066",
+  "area": "access",
+  "action": "GET /api/trade/history without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-067",
+  "area": "access",
+  "action": "POST /api/trade/record without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-068",
+  "area": "access",
+  "action": "POST /api/uploads without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-069",
+  "area": "access",
+  "action": "POST /api/vaults/[id]/proposals without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-070",
+  "area": "access",
+  "action": "GET /api/vaults/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-071",
+  "area": "access",
+  "action": "POST /api/vaults/build without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-072",
+  "area": "access",
+  "action": "GET /api/vaults without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-073",
+  "area": "access",
+  "action": "POST /api/vaults without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-074",
+  "area": "access",
+  "action": "PATCH /api/watched-wallets/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-075",
+  "area": "access",
+  "action": "DELETE /api/watched-wallets/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-076",
+  "area": "access",
+  "action": "GET /api/watched-wallets without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-077",
+  "area": "access",
+  "action": "POST /api/watched-wallets without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-078",
+  "area": "access",
+  "action": "POST /api/watchlists/[id]/items without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-079",
+  "area": "access",
+  "action": "DELETE /api/watchlists/[id]/items without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-080",
+  "area": "access",
+  "action": "DELETE /api/watchlists/[id] without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-081",
+  "area": "access",
+  "action": "GET /api/watchlists without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UNAUTH-082",
+  "area": "access",
+  "action": "POST /api/watchlists without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-001",
+  "area": "authorization",
+  "action": "GET /api/admin/audit as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-002",
+  "area": "authorization",
+  "action": "PATCH /api/admin/errors/[id] as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-003",
+  "area": "authorization",
+  "action": "GET /api/admin/errors as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-004",
+  "area": "authorization",
+  "action": "GET /api/admin/fees/history as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-005",
+  "area": "authorization",
+  "action": "GET /api/admin/fees as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-006",
+  "area": "authorization",
+  "action": "PUT /api/admin/fees as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-007",
+  "area": "authorization",
+  "action": "GET /api/admin/overview as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-008",
+  "area": "authorization",
+  "action": "POST /api/admin/projects/[id]/review as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-009",
+  "area": "authorization",
+  "action": "GET /api/admin/projects as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-010",
+  "area": "authorization",
+  "action": "GET /api/admin/reports as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-011",
+  "area": "authorization",
+  "action": "GET /api/admin/revenue as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-012",
+  "area": "authorization",
+  "action": "PATCH /api/admin/roles/[id] as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-013",
+  "area": "authorization",
+  "action": "DELETE /api/admin/roles/[id] as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-014",
+  "area": "authorization",
+  "action": "GET /api/admin/roles as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-015",
+  "area": "authorization",
+  "action": "POST /api/admin/roles as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-016",
+  "area": "authorization",
+  "action": "GET /api/admin/users/[id] as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-017",
+  "area": "authorization",
+  "action": "PATCH /api/admin/users/[id] as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "ADMINZ-018",
+  "area": "authorization",
+  "action": "GET /api/admin/users as an ordinary user",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "CSRF-01",
+  "area": "csrf",
+  "action": "PATCH profile with a foreign Origin",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "CSRF-02",
+  "area": "csrf",
+  "action": "PATCH profile, no Origin, Sec-Fetch-Site: cross-site",
+  "expected": "403",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "CSRF-03",
+  "area": "csrf",
+  "action": "PATCH profile with cookie, no Origin, no Sec-Fetch-Site (non-browser client)",
+  "expected": "documented: allowed (browsers always send one of the two on cross-site POST)",
+  "actual": "200",
+  "status": "INFO"
+ },
+ {
+  "id": "VAL-01",
+  "area": "validation",
+  "action": "malformed JSON body",
+  "expected": "400 with a clear message",
+  "actual": "400 {\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Body must be valid JSON\"}}",
+  "status": "PASS"
+ },
+ {
+  "id": "VAL-02",
+  "area": "validation",
+  "action": "displayName of 500 chars (limit 64)",
+  "expected": "400",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "VAL-03",
+  "area": "validation",
+  "action": "username with markup",
+  "expected": "400",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "XSS-01",
+  "area": "xss",
+  "action": "store <img onerror> in displayName",
+  "expected": "rejected, or stored as text and never rendered as HTML (checked in browser separately)",
+  "actual": "200 stored=\"<img src=x onerror=alert(1)>\"",
+  "status": "INFO"
+ },
+ {
+  "id": "VAL-04",
+  "area": "validation",
+  "action": "avatarUrl = javascript: URL",
+  "expected": "400",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "ERR-01",
+  "area": "error hygiene",
+  "action": "GET a missing token as owner-less user",
+  "expected": "404 JSON, no stack trace",
+  "actual": "404 {\"ok\":false,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Token not found\",\"details\":{\"resource\":\"Token\"}}}",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-00",
+  "area": "idor",
+  "action": "A creates a watchlist",
+  "expected": "201/200",
+  "actual": "201 id=yes",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-01",
+  "area": "idor",
+  "action": "B deletes A's watchlist",
+  "expected": "403/404, list survives",
+  "actual": "404",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-02",
+  "area": "idor",
+  "action": "B adds an item to A's watchlist",
+  "expected": "403/404",
+  "actual": "404",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-03",
+  "area": "idor",
+  "action": "A's watchlist still present",
+  "expected": "present",
+  "actual": "present",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-04",
+  "area": "idor",
+  "action": "A creates a price alert",
+  "expected": "2xx",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-05",
+  "area": "idor",
+  "action": "B deletes A's price alert",
+  "expected": "403/404",
+  "actual": "404",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-06",
+  "area": "idor",
+  "action": "B renames A's watched wallet",
+  "expected": "403/404",
+  "actual": "404",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-07",
+  "area": "idor",
+  "action": "A follows a leader (devnet)",
+  "expected": "2xx",
+  "actual": "201 ",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-08",
+  "area": "idor",
+  "action": "B deletes A's follow",
+  "expected": "403/404",
+  "actual": "404",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-09",
+  "area": "idor",
+  "action": "A creates a draft project",
+  "expected": "2xx",
+  "actual": "201 ",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-10",
+  "area": "idor",
+  "action": "B reads A's DRAFT project",
+  "expected": "403/404 (drafts are private)",
+  "actual": "404",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-11",
+  "area": "idor",
+  "action": "B edits A's project",
+  "expected": "403/404",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-12",
+  "area": "idor",
+  "action": "B deletes A's project",
+  "expected": "403/404",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-13",
+  "area": "idor",
+  "action": "B submits A's project for review",
+  "expected": "403/404",
+  "actual": "403",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-14",
+  "area": "idor",
+  "action": "anonymous reads A's DRAFT project",
+  "expected": "401/403/404",
+  "actual": "404",
+  "status": "PASS"
+ },
+ {
+  "id": "VAL-05",
+  "area": "validation",
+  "action": "tokenomics that do not total 100%",
+  "expected": "400",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "IDOR-15",
+  "area": "idor",
+  "action": "B revokes A's session",
+  "expected": "403/404 and A still signed in",
+  "actual": "404, A=200",
+  "status": "PASS"
+ },
+ {
+  "id": "DATA-01",
+  "area": "data exposure",
+  "action": "GET /api/me/sessions content",
+  "expected": "no token or token hash",
+  "actual": "no token fields",
+  "status": "PASS"
+ },
+ {
+  "id": "RPC-01",
+  "area": "rpc proxy",
+  "action": "requestAirdrop through the proxy",
+  "expected": "refused (method allow-list)",
+  "actual": "403 {\"ok\":false,\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"RPC method not allowed: reque",
+  "status": "PASS"
+ },
+ {
+  "id": "SSRF-01",
+  "area": "ssrf",
+  "action": "RPC proxy with a URL as network",
+  "expected": "400/404, no outbound call",
+  "actual": "404",
+  "status": "PASS"
+ },
+ {
+  "id": "RPC-02",
+  "area": "rpc proxy",
+  "action": "getSlot through the proxy (devnet)",
+  "expected": "200 with a slot",
+  "actual": "200 {\"jsonrpc\":\"2.0\",\"result\":531513103,\"id\":1}\n",
+  "status": "PASS"
+ },
+ {
+  "id": "CRON-01",
+  "area": "cron",
+  "action": "cron endpoints without / with a wrong key",
+  "expected": "401/403",
+  "actual": "401, 401",
+  "status": "PASS"
+ },
+ {
+  "id": "UPLOAD-01",
+  "area": "uploads",
+  "action": "upload an SVG containing <script>",
+  "expected": "rejected (SVG not accepted) or served with a safe content type",
+  "actual": "400 {\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Only PNG, JPEG, WebP or GIF images are accepted",
+  "status": "PASS"
+ },
+ {
+  "id": "UPLOAD-02",
+  "area": "uploads",
+  "action": "upload a shell script labelled image/png",
+  "expected": "rejected (content sniffing)",
+  "actual": "400 {\"ok\":false,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Only PNG, JPEG, WebP or GIF images are accepted",
+  "status": "PASS"
+ },
+ {
+  "id": "UPLOAD-03",
+  "area": "uploads",
+  "action": "upload 12 MB",
+  "expected": "413/400",
+  "actual": "400",
+  "status": "PASS"
+ },
+ {
+  "id": "UPLOAD-04",
+  "area": "uploads",
+  "action": "upload without session",
+  "expected": "401",
+  "actual": "401",
+  "status": "PASS"
+ },
+ {
+  "id": "UPLOAD-05",
+  "area": "uploads",
+  "action": "path traversal in upload name",
+  "expected": "400/404, never file content",
+  "actual": "404 no leak",
+  "status": "PASS"
+ },
+ {
+  "id": "SQLI-01",
+  "area": "injection",
+  "action": "search q = ' OR 1=1 --",
+  "expected": "2xx/4xx, no 500, no DB error text",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "SQLI-02",
+  "area": "injection",
+  "action": "projects search with SQL payload",
+  "expected": "no 500, no DB error text",
+  "actual": "200",
+  "status": "PASS"
+ },
+ {
+  "id": "RL-01",
+  "area": "rate limit",
+  "action": "40 challenge requests from one IP",
+  "expected": "429 before 40",
+  "actual": "first 429 at request 11",
+  "status": "PASS"
+ },
+ {
+  "id": "RL-02",
+  "area": "rate limit",
+  "action": "40 error reports from one IP",
+  "expected": "429 before 40",
+  "actual": "first 429 at 21",
+  "status": "PASS"
+ },
+ {
+  "id": "TRADE-01",
+  "area": "trading",
+  "action": "POST /api/trade/swap with empty body",
+  "expected": "4xx/503 with a clear message (no 500)",
+  "actual": "400 {\"ok\":false,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Invalid input\",\"details\":[{\"path\":\"inputMi",
+  "status": "PASS"
+ },
+ {
+  "id": "TRADE-02",
+  "area": "trading",
+  "action": "GET /api/trade/quote SOL→USDC",
+  "expected": "200 from Jupiter or a clear upstream error",
+  "actual": "200 {\"ok\":true,\"data\":{\"quote\":{\"inputMint\":\"So11111111111111111111111111111111111111112\",\"inAmount\":\"10",
+  "status": "INFO"
+ }
+]

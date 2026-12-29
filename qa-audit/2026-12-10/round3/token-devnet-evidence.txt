@@ -1,0 +1,59 @@
+tx    SPL_TOKEN create BTd5uvEegjA7GEQySWQNJXeYe8mF3kMZKFHkDKAwpepu: A9hqzj1prwuNxUuZTstRUXw5EjdZYft2Na2dZssnFefuHyyyqcgteW5UYCTec31yfAYFA6kqLG78hTAeQDVJZwZ
+PASS  SPL_TOKEN: treasury received exactly 0.05 SOL in the creation transaction
+PASS  SPL_TOKEN: treasury balance grew by the fee
+PASS  SPL_TOKEN: server verifier confirms the creation and the 0.05 SOL fee
+PASS  SPL_TOKEN: server verifier rejects the creation claimed with another wallet
+PASS  SPL_TOKEN: server verifier rejects the creation claimed with a different supply
+PASS  SPL_TOKEN: server verifier rejects the creation claimed with a different treasury
+PASS  SPL_TOKEN: server verifier rejects the creation claimed with a higher fee
+PASS  SPL_TOKEN: server verifier rejects the creation claimed with a revoked mint authority it does not have
+PASS  SPL_TOKEN: server verifier rejects the creation claimed with a different metadata URI
+PASS  SPL_TOKEN: owned by the right token program
+PASS  SPL_TOKEN: supply and decimals
+PASS  SPL_TOKEN: mint authority kept, freeze authority revoked
+PASS  SPL_TOKEN: full supply in the creator's account
+PASS  SPL_TOKEN: Metaplex metadata name/symbol/uri
+tx    SPL_TOKEN mint more 500: 3cDvLjLKEse7v6GdzNdhnppVUXuJYKwHsVMDq3NmcDZU8zbswP9vv28KiHRW5FTLMWbZC6yLyf6D44Z8QyYKf2TP
+PASS  SPL_TOKEN: server mint-more check accepts the real transaction
+PASS  SPL_TOKEN: server mint-more check rejects a different amount
+PASS  SPL_TOKEN: server mint-more check rejects someone else's wallets
+PASS  SPL_TOKEN: server mint-more check rejects another token
+PASS  SPL_TOKEN: mint more increased supply by exactly 500
+tx    SPL_TOKEN make metadata immutable: 2VuefzA1WTLdkMrFvEERacyGh6JrTLAZb3uVTsatemZ5MTZcc8ksQxmfDcz6wsLsrdKtrrKPxBfQXdFzjJEpwV6q
+PASS  SPL_TOKEN: metadata immutable
+PASS  SPL_TOKEN: server state reader sees the metadata as immutable
+tx    SPL_TOKEN revoke mint authority: 3TGXdrrtQbjpSpzynXe6i9EyfsLNqrBZRNWeTQxvHd4wN6qpT6e4uWAdNLUU1AHAzZST4qTkuxkpv8sGC3GRU5s7
+PASS  SPL_TOKEN: mint authority revoked
+PASS  SPL_TOKEN: server state reader sees the mint authority revoked
+PASS  SPL_TOKEN: minting after revoke is refused by the chain
+tx    TOKEN_2022 create 6kDv5idHETwYbcqxPcWxUD3aGyM7dHgh3ZkddXBgEhVU: 2B1kbZH46Fd1KoreMqqFhbegX5UvCAZukanDaSPWJtS89bQDt76wFajrFXbeh1d6dvbUajk7KFreZqb8LBUHgvjH
+PASS  TOKEN_2022: treasury received exactly 0.05 SOL in the creation transaction
+PASS  TOKEN_2022: treasury balance grew by the fee
+PASS  TOKEN_2022: server verifier confirms the creation and the 0.05 SOL fee
+PASS  TOKEN_2022: server verifier rejects the creation claimed with another wallet
+PASS  TOKEN_2022: server verifier rejects the creation claimed with a different supply
+PASS  TOKEN_2022: server verifier rejects the creation claimed with a different treasury
+PASS  TOKEN_2022: server verifier rejects the creation claimed with a higher fee
+PASS  TOKEN_2022: server verifier rejects the creation claimed with a revoked mint authority it does not have
+PASS  TOKEN_2022: server verifier rejects the creation claimed with a different metadata URI
+PASS  TOKEN_2022: owned by the right token program
+PASS  TOKEN_2022: supply and decimals
+PASS  TOKEN_2022: mint authority kept, freeze authority revoked
+PASS  TOKEN_2022: full supply in the creator's account
+PASS  TOKEN_2022: account data length equals the funded size
+PASS  TOKEN_2022: rent-exempt
+PASS  TOKEN_2022: metadata pointer points to the mint
+PASS  TOKEN_2022: embedded metadata name/symbol/uri
+tx    TOKEN_2022 mint more 500: oPcxsgcgMmxtYAtYkgAqCWorz9F9KhCJk51BcY19KUMLAhCfxfugm8sUj7qf41Hnxfb2k11H67R3p9T4uXnvMq7
+PASS  TOKEN_2022: server mint-more check accepts the real transaction
+PASS  TOKEN_2022: server mint-more check rejects a different amount
+PASS  TOKEN_2022: server mint-more check rejects someone else's wallets
+PASS  TOKEN_2022: server mint-more check rejects another token
+PASS  TOKEN_2022: mint more increased supply by exactly 500
+tx    TOKEN_2022 make metadata immutable: 54MYan83UxZqEn6FzXeqd2iFyjqzDDA38hZzVUVd2kxQeZz1mCTzs9gRmJnk9KvjNNNStxZ1bCPRP7aygEDFWqag
+PASS  TOKEN_2022: pointer authority removed by make-immutable
+PASS  TOKEN_2022: server state reader sees the metadata as immutable
+tx    TOKEN_2022 revoke mint authority: 3Gw3cReCSEacpKpChnU44SPwgSxTkoLrYuqMqB83Zp21F2Us9QHHfGcdT4f37J5Dxaatn4QDYq8hmrxUdNJHwVbQ
+PASS  TOKEN_2022: mint authority revoked
+PASS  TOKEN_2022: server state reader sees the mint authority revoked
+PASS  TOKEN_2022: minting after revoke is refused by the chain

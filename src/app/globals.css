@@ -1,0 +1,844 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* Tailwind's motion-reduce / motion-safe, with the "Keep moving" override (see the reduced-motion rules below). */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) & { @slot; } }
+}
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) { @slot; }
+  :root[data-force-motion="on"] & { @slot; }
+}
+
+/* ---------- OZRAN design tokens ---------- */
+:root {
+  --bg: #f6f6f3;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f1ed;
+  --surface-3: #e8e8e2;
+  --border: rgb(15 17 21 / 0.09);
+  --border-strong: rgb(15 17 21 / 0.16);
+  --fg: #0c0e12;
+  --fg-muted: #5b6270;
+  --fg-subtle: #8b919c;
+  --metal-1: #8a6a33;
+  --metal-2: #b8935a;
+  --metal-3: #d9bf8c;
+  --accent: #8f6c32;
+  --accent-fg: #ffffff;
+  --signal: #2f6fe0;
+  --positive: #0f9d66;
+  --negative: #d64545;
+  --warning: #b7791f;
+  --ring: rgb(143 108 50 / 0.45);
+  --grid-line: rgb(15 17 21 / 0.05);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(15 17 21 / 0.04), 0 8px 24px -12px rgb(15 17 21 / 0.12);
+  --glass: rgb(255 255 255 / 0.72);
+  --metal-fg: #0b0c0f;
+  --metal-glow: rgb(209 176 122 / 0.6);
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647; --series-other: #9aa0a6;
+}
+
+.dark {
+  --bg: #07080a;
+  --bg-elevated: #0b0c0f;
+  --surface: #0e1014;
+  --surface-2: #14171c;
+  --surface-3: #1b1f26;
+  --border: rgb(255 255 255 / 0.07);
+  --border-strong: rgb(255 255 255 / 0.13);
+  --fg: #eceef2;
+  --fg-muted: #9098a6;
+  --fg-subtle: #626a78;
+  --metal-1: #9c7b45;
+  --metal-2: #d1b07a;
+  --metal-3: #f1dfb6;
+  --accent: #d6b77f;
+  --accent-fg: #0b0c0f;
+  --signal: #6ea8ff;
+  --positive: #34d399;
+  --negative: #f87171;
+  --warning: #fbbf24;
+  --ring: rgb(214 183 127 / 0.45);
+  --grid-line: rgb(255 255 255 / 0.035);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --glass: rgb(14 16 20 / 0.66);
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263; --series-other: #6b7280;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-metal-1: var(--metal-1);
+  --color-metal-2: var(--metal-2);
+  --color-metal-3: var(--metal-3);
+  --color-signal: var(--signal);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--type-sans);
+  --font-display: var(--type-display);
+  --font-mono: var(--type-mono);
+
+  --shadow-card: var(--shadow-card);
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-drift: drift 24s ease-in-out infinite alternate;
+  --animate-spin-slow: spin 18s linear infinite;
+}
+
+/* Radii live outside the inline theme so each visual style can change them. */
+@theme {
+  --radius-lg: 0.5rem;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 1.5rem;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheetDown { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes popIn { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes tick { from { opacity: 0.2; transform: translateY(35%); } to { opacity: 1; transform: none; } }
+@keyframes glowPulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(214 183 127 / 0); } 50% { box-shadow: 0 0 0 6px rgb(214 183 127 / 0.12); } }
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(2%, -3%, 0) rotate(8deg); }
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-text-size-adjust: 100%; }
+  html.theme-transition, html.theme-transition * {
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease !important;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--type-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    /* Nothing may push the page sideways on a phone (a stray 1px element in RTL used to make it wobble). clip, unlike hidden, keeps sticky headers working. */
+    overflow-x: clip;
+  }
+  ::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+  [data-density="compact"] { --density: 0.8; }
+  html[data-font-scale="sm"] { font-size: 93.75%; }
+  html[data-font-scale="lg"] { font-size: 106.25%; }
+  /* Privacy: blur amounts marked .sensitive until hovered/focused. */
+  html[data-hide-balances="true"] .sensitive { filter: blur(7px); transition: filter 0.2s; user-select: none; }
+  html[data-hide-balances="true"] .sensitive:hover, html[data-hide-balances="true"] .sensitive:focus-within { filter: none; }
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+}
+
+@layer components {
+  .text-metal {
+    background: linear-gradient(100deg, var(--metal-1) 0%, var(--metal-3) 45%, var(--metal-2) 70%, var(--metal-1) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* The gradient is painted only inside the box, so tight headings cut the tails of letters (g, y, and most Persian and Arabic ones). */
+    padding-block: 0.18em 0.3em; margin-block: -0.18em -0.3em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .bg-metal {
+    background: linear-gradient(120deg, var(--metal-1), var(--metal-3) 50%, var(--metal-2));
+  }
+  .hairline-top { box-shadow: inset 0 1px 0 0 var(--border); }
+  .card { min-width: 0; /* a wide table scrolls inside its card instead of stretching the grid it sits in */
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-card);
+  }
+  .glass {
+    background: var(--glass);
+    backdrop-filter: saturate(140%) blur(18px);
+    -webkit-backdrop-filter: saturate(140%) blur(18px);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%);
+    background-size: 400% 100%;
+    animation: var(--animate-shimmer);
+    border-radius: 8px;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+}
+
+/* The device asks for reduced motion: hold still, unless the user turned on "Keep moving" (Settings → Visual effects),
+   which puts data-force-motion="on" on <html>. Every prefers-reduced-motion rule in this file carries the same guard. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-force-motion="on"]), :root:not([data-force-motion="on"]) *, :root:not([data-force-motion="on"]) *::before, :root:not([data-force-motion="on"]) *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
+}
+
+/* ---------- Visual styles: glass (default), luxury, cyber, minimal. Each works in dark and light. ---------- */
+html[data-style="cyber"] {
+  --font-grotesk: var(--font-mono-jb);
+  --radius-lg: 0.25rem; --radius-xl: 6px; --radius-2xl: 8px; --radius-3xl: 0.75rem;
+  --bg: #eef2f8; --bg-elevated: #ffffff; --surface: #ffffff; --surface-2: #e8eef7; --surface-3: #dbe4f1;
+  --border: rgb(0 90 180 / 0.14); --border-strong: rgb(0 90 180 / 0.28);
+  --fg: #07111f; --fg-muted: #4a5a72; --fg-subtle: #7a8aa3;
+  --metal-1: #0077ff; --metal-2: #00b8d9; --metal-3: #d4008f; --metal-fg: #ffffff; --metal-glow: rgb(0 140 255 / 0.5);
+  --accent: #0077ff; --accent-fg: #ffffff; --signal: #c4007f; --ring: rgb(0 119 255 / 0.45);
+  --grid-line: rgb(0 90 180 / 0.07);
+  --shadow-card: 0 0 0 1px rgb(0 119 255 / 0.06), 0 8px 24px -14px rgb(0 60 140 / 0.25);
+  --glass: rgb(255 255 255 / 0.7);
+}
+html.dark[data-style="cyber"] {
+  --bg: #04050b; --bg-elevated: #080b16; --surface: #0a0e1c; --surface-2: #0f1528; --surface-3: #161e38;
+  --border: color-mix(in oklab, var(--accent) 12%, transparent); --border-strong: color-mix(in oklab, var(--accent) 26%, transparent);
+  --fg: #e6fbff; --fg-muted: #8aa4c0; --fg-subtle: #5a6f8c;
+  --metal-1: #00f0ff; --metal-2: #7b5cff; --metal-3: #ff2bd6; --metal-fg: #04050b; --metal-glow: rgb(0 240 255 / 0.55);
+  --accent: #00f0ff; --accent-fg: #04050b; --signal: #ff2bd6; --positive: #39ff9e; --negative: #ff3b6b; --warning: #ffd23f;
+  --ring: rgb(0 240 255 / 0.5);
+  --grid-line: color-mix(in oklab, var(--accent) 6%, transparent);
+  --shadow-card: 0 0 0 1px color-mix(in oklab, var(--accent) 5%, transparent), 0 0 28px -12px color-mix(in oklab, var(--accent) 28%, transparent);
+  --glass: rgb(6 9 20 / 0.72);
+}
+html[data-style="cyber"] .font-display { letter-spacing: -0.01em; }
+html[data-style="cyber"] .card { position: relative; }
+html.dark[data-style="cyber"] .card::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 35%, transparent), transparent 30%, transparent 70%, color-mix(in oklab, var(--signal) 30%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+html.dark[data-style="cyber"] .text-metal { text-shadow: 0 0 18px color-mix(in oklab, var(--accent) 25%, transparent); }
+html.dark[data-style="cyber"] body { background-image: radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--accent) 8%, transparent), transparent), radial-gradient(ellipse 60% 40% at 100% 100%, color-mix(in oklab, var(--signal) 6%, transparent), transparent); background-attachment: fixed; }
+
+html[data-style="minimal"] {
+  --font-grotesk: var(--font-inter);
+  --radius-lg: 0.5rem; --radius-xl: 10px; --radius-2xl: 12px; --radius-3xl: 1rem;
+  --bg: #fafafa; --bg-elevated: #ffffff; --surface: #ffffff; --surface-2: #f4f4f5; --surface-3: #e9e9eb;
+  --border: rgb(0 0 0 / 0.08); --border-strong: rgb(0 0 0 / 0.16);
+  --fg: #111113; --fg-muted: #5f6068; --fg-subtle: #8e8f96;
+  --metal-1: #111113; --metal-2: #111113; --metal-3: #2a2a2e; --metal-fg: #ffffff; --metal-glow: rgb(0 0 0 / 0.18);
+  --accent: #111113; --accent-fg: #ffffff; --signal: #2563eb; --ring: rgb(17 17 19 / 0.35);
+  --grid-line: rgb(0 0 0 / 0.035);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --glass: rgb(255 255 255 / 0.8);
+}
+html.dark[data-style="minimal"] {
+  --bg: #0a0a0b; --bg-elevated: #111113; --surface: #111113; --surface-2: #18181b; --surface-3: #222226;
+  --border: rgb(255 255 255 / 0.07); --border-strong: rgb(255 255 255 / 0.14);
+  --fg: #f4f4f5; --fg-muted: #a1a1aa; --fg-subtle: #6b6b74;
+  --metal-1: #f4f4f5; --metal-2: #f4f4f5; --metal-3: #d4d4d8; --metal-fg: #0a0a0b; --metal-glow: rgb(255 255 255 / 0.1);
+  --accent: #f4f4f5; --accent-fg: #0a0a0b; --signal: #60a5fa; --ring: rgb(244 244 245 / 0.35);
+  --grid-line: rgb(255 255 255 / 0.025);
+  --shadow-card: none;
+  --glass: rgb(10 10 11 / 0.8);
+}
+html[data-style="minimal"] .text-metal { background: none; color: var(--fg); -webkit-text-fill-color: currentColor; }
+
+/* ---------- Liquid glass (default): frosted, translucent layers over a soft living backdrop ---------- */
+html[data-style="glass"] {
+  --radius-lg: 0.75rem; --radius-xl: 16px; --radius-2xl: 22px; --radius-3xl: 1.75rem;
+  --bg: #eef1f7; --bg-elevated: rgb(255 255 255 / 0.78);
+  --surface: rgb(255 255 255 / 0.82); --surface-2: rgb(255 255 255 / 0.5); --surface-3: rgb(15 23 42 / 0.07);
+  --border: rgb(15 23 42 / 0.09); --border-strong: rgb(15 23 42 / 0.16);
+  --fg: #0b1020; --fg-muted: #4d5568; --fg-subtle: #7d8597;
+  --metal-1: #3346d6; --metal-2: #5468f2; --metal-3: #8494ff; --metal-fg: #ffffff; --metal-glow: rgb(84 104 242 / 0.4);
+  --accent: #4258e8; --accent-fg: #ffffff; --signal: #d946ef; --ring: rgb(79 107 255 / 0.45);
+  --grid-line: rgb(15 23 42 / 0.04);
+  --glass-fill: rgb(255 255 255 / 0.5);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-shine: rgb(255 255 255 / 0.9);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 -1px 0 0 rgb(15 23 42 / 0.03) inset, 0 10px 30px -12px rgb(30 41 80 / 0.22), 0 2px 6px -2px rgb(30 41 80 / 0.08);
+  --glass: rgb(255 255 255 / 0.55);
+}
+html.dark[data-style="glass"] {
+  --bg: #05060c; --bg-elevated: rgb(20 24 38 / 0.72);
+  --surface: rgb(22 26 42 / 0.8); --surface-2: rgb(255 255 255 / 0.06); --surface-3: rgb(255 255 255 / 0.1);
+  --border: rgb(255 255 255 / 0.1); --border-strong: rgb(255 255 255 / 0.2);
+  --fg: #f2f4fb; --fg-muted: #a3abc2; --fg-subtle: #6d7590;
+  --metal-1: #7c8cff; --metal-2: #a5b1ff; --metal-3: #e0e5ff; --metal-fg: #070914; --metal-glow: rgb(140 156 255 / 0.5);
+  --accent: #8e9cff; --accent-fg: #070914; --signal: #f0abfc; --ring: rgb(142 156 255 / 0.5);
+  --grid-line: rgb(255 255 255 / 0.03);
+  --glass-fill: rgb(255 255 255 / 0.045);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-shine: rgb(255 255 255 / 0.22);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.1) inset, 0 18px 40px -18px rgb(0 0 0 / 0.75), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+  --glass: rgb(10 12 22 / 0.5);
+}
+/* The backdrop: slow-moving colour fields the glass refracts. Fixed, so it costs nothing while scrolling. */
+html[data-style="glass"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(40rem 30rem at 8% -6%, color-mix(in oklab, var(--accent) 28%, transparent), transparent 70%),
+    radial-gradient(34rem 28rem at 100% 12%, color-mix(in oklab, var(--signal) 20%, transparent), transparent 70%),
+    radial-gradient(44rem 34rem at 60% 110%, color-mix(in oklab, #22d3ee 16%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+html[data-style="glass"] :is(.card, .glass, .dialog-content, [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *) {
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+html[data-style="glass"] .card {
+  position: relative;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--glass-fill) 100%, transparent), color-mix(in oklab, var(--glass-fill) 55%, transparent));
+  border-color: var(--glass-edge);
+  isolation: isolate;
+}
+/* Specular highlight along the top edge and a soft sheen: the "liquid" part. */
+html[data-style="glass"] .card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background:
+    linear-gradient(180deg, var(--glass-shine), transparent 18%) top / 100% 100% no-repeat,
+    radial-gradient(120% 60% at 0% 0%, color-mix(in oklab, var(--glass-shine) 35%, transparent), transparent 55%);
+  opacity: 0.55;
+  mask: linear-gradient(#000, transparent 70%);
+}
+html[data-style="glass"] .glass { background: var(--glass); }
+html[data-style="glass"] .text-metal { background: linear-gradient(100deg, var(--metal-1), var(--metal-3) 45%, var(--metal-2) 70%, var(--metal-1)); -webkit-background-clip: text; background-clip: text; }
+/* Inputs and segmented controls read as recessed glass. */
+html[data-style="glass"] :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: color-mix(in oklab, var(--glass-fill) 70%, transparent);
+}
+@media (hover: hover) {
+  html[data-style="glass"] a:hover > .card, html[data-style="glass"] button:hover > .card { box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in oklab, var(--accent) 25%, transparent); }
+}
+/* Without backdrop-filter support (or when animations/effects are off), fall back to solid surfaces for legibility. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-style="glass"] .card { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-style="glass"] .card { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Explicit accent choice (overrides the style's own accent; "auto" keeps it). */
+html[data-accent="gold"] { --accent: #8f6c32; --accent-fg: #fff; --ring: rgb(143 108 50 / 0.45); }
+html.dark[data-accent="gold"] { --accent: #d6b77f; --accent-fg: #0b0c0f; --ring: rgb(214 183 127 / 0.45); }
+html[data-accent="blue"] { --accent: #2f6fe0; --accent-fg: #fff; --ring: rgb(47 111 224 / 0.45); }
+html.dark[data-accent="blue"] { --accent: #6ea8ff; --accent-fg: #0b0c0f; --ring: rgb(110 168 255 / 0.45); }
+html[data-accent="emerald"] { --accent: #0f8a5f; --accent-fg: #fff; --ring: rgb(15 138 95 / 0.45); }
+html.dark[data-accent="emerald"] { --accent: #34d399; --accent-fg: #0b0c0f; --ring: rgb(52 211 153 / 0.45); }
+html[data-accent="violet"] { --accent: #6a4ce2; --accent-fg: #fff; --ring: rgb(106 76 226 / 0.45); }
+html.dark[data-accent="violet"] { --accent: #a996f5; --accent-fg: #0b0c0f; --ring: rgb(169 150 245 / 0.45); }
+
+/* A chosen accent also drives the metal gradient, glows and selection, so buttons, headlines and bars follow it. */
+html[data-accent="blue"] { --metal-1: #1f56c4; --metal-2: #3d7ff0; --metal-3: #8fbaff; --metal-fg: #ffffff; --metal-glow: rgb(47 111 224 / 0.5); }
+html.dark[data-accent="blue"] { --metal-1: #3d7ff0; --metal-2: #6ea8ff; --metal-3: #c4dcff; --metal-fg: #08101f; --metal-glow: rgb(110 168 255 / 0.55); }
+html[data-accent="emerald"] { --metal-1: #0b6e4c; --metal-2: #12a370; --metal-3: #6ee7b7; --metal-fg: #ffffff; --metal-glow: rgb(15 138 95 / 0.5); }
+html.dark[data-accent="emerald"] { --metal-1: #10b981; --metal-2: #34d399; --metal-3: #a7f3d0; --metal-fg: #04140d; --metal-glow: rgb(52 211 153 / 0.55); }
+html[data-accent="violet"] { --metal-1: #5033c9; --metal-2: #7458ec; --metal-3: #b9a8ff; --metal-fg: #ffffff; --metal-glow: rgb(106 76 226 / 0.5); }
+html.dark[data-accent="violet"] { --metal-1: #7c63ee; --metal-2: #a996f5; --metal-3: #ddd4ff; --metal-fg: #0d0820; --metal-glow: rgb(169 150 245 / 0.55); }
+html[data-accent="gold"] { --metal-1: #8a6a33; --metal-2: #b8935a; --metal-3: #d9bf8c; --metal-fg: #0b0c0f; --metal-glow: rgb(209 176 122 / 0.6); }
+html.dark[data-accent="gold"] { --metal-1: #9c7b45; --metal-2: #d1b07a; --metal-3: #f1dfb6; --metal-fg: #0b0c0f; --metal-glow: rgb(209 176 122 / 0.6); }
+
+/* ---------- Motion (respects the Animations setting and the OS reduced-motion flag) ---------- */
+.dialog-content[data-state="open"] { animation: sheetUp 0.32s cubic-bezier(0.2, 0.9, 0.25, 1); }
+.dialog-content[data-state="closed"] { animation: sheetDown 0.2s ease-in forwards; }
+@media (min-width: 640px) {
+  .dialog-content[data-state="open"] { animation: popIn 0.22s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  .dialog-content[data-state="closed"] { animation: fadeOut 0.15s ease forwards; }
+}
+/* Cards rise in, staggered inside grids (first 12 children). */
+main .card { animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(2), main .grid > *:nth-child(2) > .card { animation-delay: 40ms; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(3), main .grid > *:nth-child(3) > .card { animation-delay: 80ms; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(4), main .grid > *:nth-child(4) > .card { animation-delay: 120ms; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(5), main .grid > *:nth-child(5) > .card { animation-delay: 160ms; }
+main :is(.grid, .space-y-4, .space-y-6) > .card:nth-child(n+6), main .grid > *:nth-child(n+6) > .card { animation-delay: 200ms; }
+main tbody tr { animation: fadeIn 0.35s ease both; }
+@keyframes flashUp { from { background-color: rgb(52 211 153 / 0.22); } to { background-color: transparent; } }
+@keyframes flashDown { from { background-color: rgb(248 113 113 / 0.22); } to { background-color: transparent; } }
+.flash-up { animation: flashUp 1.2s ease-out; }
+.flash-down { animation: flashDown 1.2s ease-out; }
+.value-tick { animation: tick 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pulse-glow { animation: glowPulse 2.4s ease-in-out infinite; }
+/* Lift on hover for interactive cards (links/buttons wrapping a card). */
+@media (hover: hover) {
+  a > .card, button > .card { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+  a:hover > .card, button:hover > .card { transform: translateY(-2px); }
+}
+/* Subtle: fades only, no movement. */
+html[data-motion="subtle"] main .card, html[data-motion="subtle"] .value-tick { animation-name: fadeIn; }
+html[data-motion="subtle"] .dialog-content[data-state="open"] { animation: fadeIn 0.2s ease; }
+html[data-motion="subtle"] a:hover > .card { transform: none; }
+
+/* Wallet adapter UI is not used; our own picker is. */
+
+/* Printing (receipts): plain black on white, no app chrome or decorations. */
+@media print {
+  html, body { background: #fff !important; color: #000 !important; background-image: none !important; }
+  .grid-bg, [data-network-banner], [data-print-hide] { display: none !important; }
+  .card { box-shadow: none !important; animation: none !important; }
+  .card::before { display: none !important; }
+  .card { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+
+/* Small icon buttons get a finger-sized (44px) touch area on touch screens, without changing how they look. */
+@media (pointer: coarse) {
+  .hit:not(.absolute):not(.fixed) { position: relative; }
+  .hit::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+}
+
+
+/* iPhone zooms the whole page into any field smaller than 16px when it is tapped, and stays zoomed. Keep fields at 16px on touch screens. */
+@media (pointer: coarse) {
+  input.text-sm, input.text-xs, select.text-sm, select.text-xs, textarea.text-sm, textarea.text-xs { font-size: 16px; }
+}
+
+/* The font lists. The theme above names them (it is inlined into the classes), so a language can change them here. */
+html {
+  --type-sans: var(--font-inter), var(--font-arabic), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --type-display: var(--font-grotesk), var(--font-inter), var(--font-arabic), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --type-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+/*
+ * Persian and Arabic text (BUG-142). The font of the language comes first. Behind Inter it was never used on a phone or
+ * computer that has Arial: next/font puts Arial right after Inter, and Arial has these letters. Latin words and figures
+ * still come from Inter, Space Grotesk and JetBrains Mono, because the file holds the letters of the language only.
+ */
+html:is(:lang(fa), :lang(ar)) {
+  --type-sans: var(--font-arabic), var(--font-inter), system-ui, sans-serif;
+  --type-display: var(--font-arabic), var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+  --type-mono: var(--font-arabic), var(--font-mono-jb), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+/* Estedad's figures of equal width stand far apart; its normal ones are close to it. The features are Inter's names. */
+html:lang(fa) body { font-feature-settings: normal; }
+html:lang(fa) .tabular { font-variant-numeric: normal; }
+
+/* Marks above and below the letters need more room between lines than Latin capitals; tiny text needs a little more size. */
+html:is(:lang(fa), :lang(ar)) :is(h2, h3) { line-height: 1.45; }
+html:is(:lang(fa), :lang(ar)) .text-\[11px\] { font-size: 0.75rem; }
+/* Headings break into lines of similar length, and no paragraph ends with one word alone. */
+:is(h1, h2, h3) { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Letter-spacing breaks the joined letters of Arabic-script text: keep its natural spacing. */
+:is(:lang(fa), :lang(ar))[class*="tracking-"] {
+  letter-spacing: normal;
+}
+
+/* ---------- Premium details (2026-12): spotlight, button sheen, route progress, glow border, grain ---------- */
+/* Spotlight: a soft light under the mouse on cards (set by components/providers/fx.tsx; pointer devices only). */
+@property --spot { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* In the components layer, so a card's own utilities (absolute, sticky, ...) still win. */
+@layer components {
+  @media (hover: hover) and (pointer: fine) {
+    .card { position: relative; isolation: isolate; }
+    .card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) calc(var(--spot) * 12%), transparent), transparent 60%);
+      transition: --spot 0.35s ease;
+    }
+    .card[data-lit] { --spot: 1; }
+    html[data-style="minimal"] .card::after { display: none; }
+  }
+}
+
+/* Primary actions: a light sweep across the button on hover. */
+.btn-sheen { overflow: hidden; isolation: isolate; }
+.btn-sheen::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) {
+  .btn-sheen:hover::after { transform: translateX(120%); transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+
+/* Thin progress line at the very top while a page loads. */
+@keyframes routeGrow { from { transform: scaleX(0); } to { transform: scaleX(0.82); } }
+.route-progress {
+  position: fixed; inset-inline: 0; top: 0; height: 2px; z-index: 100; pointer-events: none;
+  transform-origin: left; background: linear-gradient(90deg, var(--metal-1), var(--metal-3), var(--metal-2));
+  box-shadow: 0 0 10px var(--metal-glow);
+  animation: routeGrow 6s cubic-bezier(0.1, 0.7, 0.1, 1) forwards;
+}
+[dir="rtl"] .route-progress { transform-origin: right; }
+.route-progress[data-state="done"] { animation: none; transform: scaleX(1); opacity: 0; transition: transform 0.2s ease, opacity 0.35s ease 0.15s; }
+
+/* A slowly turning light around featured panels. */
+@property --ring-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ringTurn { to { --ring-angle: 360deg; } }
+.glow-ring { position: relative; }
+/* ::after, because glass and cyber cards already use ::before (this replaces the spotlight on these panels). */
+.glow-ring::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+  background: conic-gradient(from var(--ring-angle), transparent 0deg, color-mix(in oklab, var(--metal-3) 80%, transparent) 40deg, transparent 110deg, transparent 200deg, color-mix(in oklab, var(--signal) 60%, transparent) 250deg, transparent 320deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ringTurn 8s linear infinite; transition: none;
+}
+html[data-style="minimal"] .glow-ring::after { display: none; }
+
+/* Slow colour fields behind the hero. */
+@keyframes aurora { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(4%, -3%, 0) scale(1.08); } }
+.aurora { animation: aurora 18s ease-in-out infinite; will-change: transform; }
+
+/* Fine film grain on dark backgrounds: removes gradient banding and adds depth. Static, painted once. */
+@media (hover: hover) and (pointer: fine) {
+html.dark body::after {
+  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+}
+html[data-style="minimal"] body::after { display: none; }
+@media print { body::after, .route-progress { display: none !important; } }
+
+/* A quiet scrollbar. */
+@media (hover: hover) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--fg-subtle); }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+html[data-motion="subtle"] .aurora, html[data-motion="subtle"] .glow-ring::after { animation: none; }
+
+/* GlowCard: a soft light that follows the pointer over launchpad cards. */
+.glow-card::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; z-index: 1;
+  transition: opacity .3s ease;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in oklab, var(--color-accent) 22%, transparent), transparent 45%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; padding: 1px;
+}
+.glow-card:hover::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) .glow-card::before { display: none; } }
+
+/* Launchpad hero: slow aurora behind the headline. */
+.lp-hero { position: relative; overflow: hidden; isolation: isolate; }
+.lp-hero::before, .lp-hero::after {
+  content: ""; position: absolute; z-index: -1; width: 60%; aspect-ratio: 1; border-radius: 9999px; filter: blur(70px); opacity: .2;
+  animation: aurora 14s ease-in-out infinite;
+}
+.lp-hero::before { inset-inline-start: -10%; top: -40%; background: var(--color-accent); }
+.lp-hero::after { inset-inline-end: -15%; bottom: -55%; background: var(--color-signal); animation-delay: -7s; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) .lp-hero::before, :root:not([data-force-motion="on"]) .lp-hero::after { animation: none; } }
+
+/* Ticker: seamless marquee (content duplicated), edges faded; static scroll row when motion is reduced. */
+.ticker { contain: layout paint; max-width: 100%; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.ticker-track { animation: tickerMove linear infinite; }
+[dir="rtl"] .ticker-track { animation-name: tickerMoveRtl; }
+@keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes tickerMoveRtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) .ticker { overflow-x: auto; } :root:not([data-force-motion="on"]) .ticker-track { animation: none; } }
+html[data-motion="off"] .ticker, html[data-reduce-motion="true"] .ticker { overflow-x: auto; }
+html[data-motion="off"] .ticker-track, html[data-reduce-motion="true"] .ticker-track { animation: none; }
+
+/* Page header: staggered rise, growing accent line, breathing eyebrow dot, faint aurora behind the title. */
+.page-header::before {
+  content: ""; position: absolute; z-index: -1; inset-inline-start: 0; top: -4rem; width: min(22rem, 100%); height: 14rem; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent);
+  filter: blur(20px); animation: aurora 16s ease-in-out infinite;
+}
+.ph-in { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.hero-word { animation: heroWord .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes heroWord { from { opacity: 0; transform: translateY(24px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+html[data-motion="subtle"] .hero-word { animation-name: fadeIn; }
+html:is([data-motion="off"], [data-reduce-motion="true"]) :is(.hero-word, .ph-in) { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) :is(.hero-word, .ph-in) { animation: none; } }
+.ph-line { transform-origin: left; animation: phLine .7s .18s cubic-bezier(.2,.8,.2,1) both; }
+[dir="rtl"] .ph-line { transform-origin: right; }
+.ph-dot { animation: glowPulse 2.4s ease-in-out infinite; box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 40%, transparent); }
+@keyframes phLine { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+html[data-motion="subtle"] .ph-in { animation-name: fadeIn; }
+html[data-motion="subtle"] .page-header::before, html[data-motion="off"] .page-header::before { animation: none; }
+
+/* Bars that fill from zero when they first appear (vote tallies). Width is the real value; only scale animates. */
+.progress-grow { transform-origin: left; animation: progressGrow .9s .15s cubic-bezier(.2,.8,.2,1) both; }
+[dir="rtl"] .progress-grow { transform-origin: right; }
+@keyframes progressGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+html[data-motion="off"] .progress-grow, html[data-reduce-motion="true"] .progress-grow { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) .progress-grow { animation: none; } }
+
+/* ---------- Motion system v2: tokens, page transitions, press feedback, scroll reveal, success pop ----------
+   Tokens mirror src/lib/motion.ts. Only transform and opacity animate. Every rule below is switched
+   off by the Animations setting ("off") and by the OS reduced-motion flag; "subtle" keeps fades only. */
+:root {
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-fast: 0.15s;
+  --motion-base: 0.25s;
+  --motion-enter: 0.42s;
+  --motion-slow: 0.5s;
+  --motion-rise: 12px;
+}
+@keyframes pageEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes revealIn { from { opacity: 0.001; transform: translateY(var(--motion-rise)); } to { opacity: 1; transform: none; } }
+@keyframes successPop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Page transition (client navigations only; see components/motion/page-transition.tsx). */
+.page-enter { animation: pageEnter var(--motion-base) var(--motion-ease) backwards; /* not "both": a filled transform would trap position:fixed children */ }
+html[data-motion="subtle"] .page-enter { animation-name: fadeIn; }
+
+/* Press feedback on touch screens: cards and chips sink slightly while the finger is down. */
+@media (hover: none) {
+  a > .card, button > .card, a.card, .chip, [aria-pressed] { transition: transform var(--motion-fast) var(--motion-ease); }
+  a:active > .card, button:active > .card, a.card:active { transform: scale(0.985); }
+  .chip:active, button[aria-pressed]:active { transform: scale(0.96); }
+  html[data-motion="subtle"] :is(a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active) { transform: none; }
+}
+
+/* Scroll reveal for long lists: items rise in as they enter the viewport. Pure CSS scroll-driven
+   animation, so it costs no JavaScript; browsers without support simply show the items. */
+@supports (animation-timeline: view()) {
+  main .scroll-reveal > * {
+    animation: revealIn linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+    animation-delay: 0s !important; /* the grid stagger is time-based; a scroll timeline has none */
+  }
+  html[data-motion="subtle"] main .scroll-reveal > * { animation-name: fadeIn; }
+}
+
+/* Site-wide scroll reveal (components/motion/use-scroll-reveal.ts). JS adds .rv-pending only to items
+   that start below the screen; .rv-done keeps the load-time card animation from replaying. */
+main .rv-pending, main .rv-in, main .rv-done { animation: none; }
+main .rv-pending { opacity: 0; transform: translateY(calc(var(--motion-rise) * 1.5)); }
+main .rv-in { opacity: 1; transform: none; transition: opacity var(--motion-slow) var(--motion-ease-out), transform var(--motion-slow) var(--motion-ease-out); }
+html[data-motion="subtle"] main .rv-pending { transform: none; }
+html[data-motion="off"] main .rv-pending, html[data-reduce-motion="true"] main .rv-pending { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-force-motion="on"]) main .rv-pending { opacity: 1; transform: none; } }
+@media print { main .rv-pending { opacity: 1 !important; transform: none !important; } }
+
+/* Small "done" pop for confirmations (copied, saved, created). */
+.success-pop { animation: successPop 0.32s var(--motion-ease-out) both; }
+
+/* Off / reduced motion: no movement at all (scroll-driven animations ignore duration, so remove them). */
+html[data-motion="off"] :is(.page-enter, .success-pop, main .scroll-reveal > *),
+html[data-reduce-motion="true"] :is(.page-enter, .success-pop, main .scroll-reveal > *) { animation: none !important; }
+html[data-motion="off"] :is(a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active) { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-force-motion="on"]) :is(.page-enter, .success-pop, main .scroll-reveal > *) { animation: none !important; }
+  :root:not([data-force-motion="on"]) :is(a:active > .card, button:active > .card, a.card:active, .chip:active, button[aria-pressed]:active) { transform: none; }
+}
+
+/* Phones: lighter decorative effects (smaller blur areas) to keep scrolling smooth. */
+@media (max-width: 640px) {
+  .page-header::before { filter: blur(14px); height: 10rem; }
+}
+
+/* ======================================================================================================
+   Quantum (default since 2026-12-18): deep-space glass over a moving neon field, holographic edges, plasma
+   buttons and 3D depth. Light and dark variants; every text colour keeps WCAG AA contrast on its surface.
+   The neon field itself is components/fx/neon-field.tsx; its settings live in Settings → Appearance.
+   ====================================================================================================== */
+html[data-style="quantum"] {
+  --radius-lg: 0.75rem; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 1.6rem;
+  --bg: #f3f5ff; --bg-elevated: rgb(255 255 255 / 0.82);
+  --surface: rgb(255 255 255 / 0.86); --surface-2: rgb(236 240 255 / 0.72); --surface-3: rgb(24 30 90 / 0.08);
+  --border: rgb(40 52 150 / 0.13); --border-strong: rgb(40 52 150 / 0.24);
+  --fg: #0a0c1f; --fg-muted: #474d74; --fg-subtle: #5f668e;
+  --metal-1: #0060df; --metal-2: #7a3cff; --metal-3: #c4168a; --metal-fg: #ffffff; --metal-glow: rgb(122 60 255 / 0.42);
+  --accent: #0057c2; --accent-fg: #ffffff; --signal: #b5158f; --ring: rgb(0 87 194 / 0.5);
+  --positive: #087a4d; --negative: #d0284f; --warning: #965a00;
+  --grid-line: rgb(40 52 150 / 0.05);
+  --q-edge-a: rgb(0 96 223 / 0.5); --q-edge-b: rgb(196 22 138 / 0.4);
+  --q-halo: rgb(0 96 223 / 0.18);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.95) inset, 0 12px 36px -16px rgb(40 30 120 / 0.28), 0 2px 6px -2px rgb(40 30 120 / 0.08);
+  --glass: rgb(255 255 255 / 0.62);
+}
+html.dark[data-style="quantum"] {
+  --bg: #03040a; --bg-elevated: rgb(9 11 28 / 0.8);
+  --surface: rgb(10 13 32 / 0.8); --surface-2: rgb(140 160 255 / 0.07); --surface-3: rgb(140 160 255 / 0.13);
+  --border: rgb(140 160 255 / 0.13); --border-strong: rgb(140 160 255 / 0.25);
+  --fg: #eef3ff; --fg-muted: #a8b2d6; --fg-subtle: #8089b0;
+  --metal-1: #22e3ff; --metal-2: #8b5cff; --metal-3: #ff4fd8; --metal-fg: #04050b; --metal-glow: rgb(34 227 255 / 0.5);
+  --accent: #22e3ff; --accent-fg: #03040a; --signal: #ff3dd8; --ring: rgb(34 227 255 / 0.55);
+  --positive: #3dffa8; --negative: #ff5c86; --warning: #ffd23f;
+  --grid-line: rgb(140 160 255 / 0.04);
+  --q-edge-a: rgb(34 227 255 / 0.55); --q-edge-b: rgb(255 61 216 / 0.45);
+  --q-halo: rgb(34 227 255 / 0.22);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.07) inset, 0 20px 48px -22px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(120 140 255 / 0.04);
+  --glass: rgb(8 10 26 / 0.62);
+}
+/* Static backdrop: what shows when the neon field is off, still loading, or the device has no GPU. */
+html[data-style="quantum"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(46rem 30rem at 10% -8%, color-mix(in oklab, var(--metal-1) 20%, transparent), transparent 70%),
+    radial-gradient(36rem 30rem at 100% 10%, color-mix(in oklab, var(--metal-3) 16%, transparent), transparent 70%),
+    radial-gradient(50rem 36rem at 55% 115%, color-mix(in oklab, var(--metal-2) 18%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+html[data-style="quantum"] ::selection { background: color-mix(in oklab, var(--accent) 32%, transparent); }
+
+/* Holographic glass panels. */
+html[data-style="quantum"] :is(.card, .glass, .dialog-content, [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *, aside) {
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+html[data-style="quantum"] .card {
+  position: relative; isolation: isolate;
+  background: linear-gradient(160deg, var(--surface), color-mix(in oklab, var(--surface) 88%, transparent));
+}
+/* Iridescent edge: cyan in one corner fading to magenta in the other. Hover and the 3D tilt turn it up. */
+html[data-style="quantum"] .card::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, var(--q-edge-a), transparent 34%, transparent 66%, var(--q-edge-b));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0.7; transition: opacity 0.3s ease;
+}
+html[data-style="quantum"] .glass { background: var(--glass); }
+html[data-style="quantum"] .text-metal {
+  background: linear-gradient(100deg, var(--metal-1), var(--metal-2) 30%, var(--metal-3) 55%, var(--metal-2) 75%, var(--metal-1));
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+}
+html.dark[data-style="quantum"] .text-metal { filter: drop-shadow(0 0 22px color-mix(in oklab, var(--metal-1) 28%, transparent)); }
+@keyframes qShimmer { from { background-position: 0% 50%; } to { background-position: -220% 50%; } }
+html[data-style="quantum"][data-motion="full"] .text-metal { animation: qShimmer 9s linear infinite; }
+
+/* Fields: recessed glass with a neon focus glow. */
+html[data-style="quantum"] :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background-color: color-mix(in oklab, var(--surface) 70%, transparent);
+}
+html[data-style="quantum"] :is(input, textarea, select):focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent), 0 0 22px -6px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+html[data-style="quantum"] :focus-visible { outline-color: var(--accent); }
+html[data-style="quantum"] input[type="range"] { accent-color: var(--accent); }
+
+/* Buttons. Primary: a bright core with a neon halo. Metal: shifting plasma. Both press down in 3D. */
+html[data-style="quantum"] .btn-primary {
+  background: var(--fg); color: var(--bg);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 8px 26px -10px var(--q-halo), 0 0 0 1px color-mix(in oklab, var(--accent) 18%, transparent);
+}
+html[data-style="quantum"] .btn-metal {
+  background-image: linear-gradient(115deg, var(--metal-1), var(--metal-2) 45%, var(--metal-3) 75%, var(--metal-1));
+  background-size: 220% 100%; background-position: 0% 50%;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 -2px 0 rgb(0 0 0 / 0.22) inset, 0 10px 30px -10px var(--metal-glow);
+  transition: background-position 0.8s var(--motion-ease-out), box-shadow 0.25s ease, transform 0.2s ease, translate 0.15s ease;
+}
+html[data-style="quantum"] :is(.btn-secondary, .btn-outline) {
+  background-color: color-mix(in oklab, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+@media (hover: hover) {
+  html[data-style="quantum"] .btn-primary:hover { box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 -2px 0 rgb(0 0 0 / 0.18) inset, 0 10px 34px -8px color-mix(in oklab, var(--accent) 55%, transparent), 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+  html[data-style="quantum"] .btn-metal:hover { background-position: 100% 50%; filter: none; box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 -2px 0 rgb(0 0 0 / 0.22) inset, 0 14px 40px -10px var(--metal-glow), 0 0 0 1px color-mix(in oklab, var(--metal-3) 40%, transparent); }
+  html[data-style="quantum"] :is(.btn-secondary, .btn-outline, .btn-ghost):hover { border-color: color-mix(in oklab, var(--accent) 45%, transparent); box-shadow: 0 0 20px -8px color-mix(in oklab, var(--accent) 60%, transparent); }
+}
+html[data-style="quantum"] :is(.btn-primary, .btn-metal):active { translate: 0 1px; box-shadow: 0 1px 0 rgb(255 255 255 / 0.2) inset, 0 3px 10px -6px var(--metal-glow); }
+/* A neon edge that circles the main buttons while hovered. */
+html[data-style="quantum"] :is(.btn-primary, .btn-metal)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--ring-angle), transparent 0deg, var(--metal-1) 60deg, transparent 140deg, transparent 200deg, var(--metal-3) 260deg, transparent 330deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) {
+  html[data-style="quantum"] :is(.btn-primary, .btn-metal):hover::before { opacity: 1; animation: ringTurn 2.4s linear infinite; }
+}
+
+/* Interactive cards (a link or button that is, or wraps, a card): neon edge, glow and lift on hover, and a 3D tilt
+   that follows the mouse (components/providers/fx.tsx sets data-tilt and --tilt-rx/--tilt-ry). */
+@media (hover: hover) {
+  html[data-style="quantum"] :is(:is(a, button):hover > .card, :is(a, button).card:hover, .card[data-tilt])::before { opacity: 1; }
+  html[data-style="quantum"] :is(:is(a, button):hover > .card, :is(a, button).card:hover) { box-shadow: var(--shadow-card), 0 18px 50px -24px color-mix(in oklab, var(--accent) 55%, transparent); }
+  html[data-style="quantum"] :is(:is(a, button) > .card, :is(a, button).card) { transition: transform 0.25s var(--motion-ease-out), box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.2s ease; }
+  html[data-style="quantum"][data-motion="full"] :is(:is(a, button):hover > .card, :is(a, button).card:hover) { transform: translateY(-3px); }
+  html[data-style="quantum"]:not([data-motion="full"]) :is(:is(a, button):hover > .card, :is(a, button).card:hover) { transform: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-style="quantum"][data-tilt="on"][data-motion="full"] .card[data-tilt] {
+    transform: perspective(900px) translateY(-4px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+    transition: transform 0.12s linear, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+}
+
+/* Cards materialise: a short rise with a tilt back to flat (full animations only). */
+@keyframes qMaterialize { from { opacity: 0; transform: perspective(900px) translateY(14px) rotateX(7deg) scale(0.985); } to { opacity: 1; transform: none; } }
+/* backwards, not both: once finished the entrance must not keep holding `transform`, or hover lift and tilt could not apply. */
+html[data-style="quantum"][data-motion="full"] main .card { animation-name: qMaterialize; animation-duration: 0.55s; animation-fill-mode: backwards; }
+
+/* Neon scrollbar and route bar. */
+@media (hover: hover) {
+  html[data-style="quantum"] ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--metal-1), var(--metal-2), var(--metal-3)); background-clip: content-box; border: 3px solid transparent; }
+}
+html[data-style="quantum"] .route-progress { height: 3px; box-shadow: 0 0 14px var(--metal-glow), 0 0 4px var(--metal-1); }
+
+/* The neon field canvas (components/fx/neon-field.tsx): fixed behind everything, fades in after its first frame. */
+.neon-field {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1;
+  pointer-events: none; opacity: 0; transition: opacity 0.9s ease;
+}
+.neon-field:is([data-state="running"], [data-state="static"]) { opacity: 1; }
+/* The film grain sits above the page; the shader adds its own dither, so drop it while the field is showing. */
+html:is([data-fx-state="running"], [data-fx-state="static"]) body::after { display: none; }
+/* The hero's 3D core (components/fx/quantum-core.tsx). */
+.quantum-core { opacity: 0; transition: opacity 1.2s ease; }
+.quantum-core:is([data-state="running"], [data-state="static"]) { opacity: 1; }
+@media print { .neon-field, .quantum-core { display: none !important; } }
+
+/* Phones and tablets (no hover, coarse pointer). Measured on an emulated phone with the CPU slowed 4x: frosted glass
+   on every card is the second-largest cost after the hero core, because each blurred panel has to re-blur whenever
+   the moving background under it changes, and while the page scrolls. So on touch screens:
+   - panels are solid instead of blurred (a touch more opaque so text stays as readable);
+   - the body backdrop is not background-attachment: fixed (which makes Android Chrome repaint on the main thread
+     during every scroll);
+   - the shimmering headline and the rotating ring around the live card stop repainting every frame.
+   The moving neon field and the 3D core keep animating; they pause only while the page scrolls (use-shader.ts). */
+@media (hover: none), (pointer: coarse) {
+  html[data-style="quantum"] :is(.card, .glass, .dialog-content, [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > *, aside, header, nav, .btn-secondary, .btn-outline, [class*="backdrop-blur"]) {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  /* Without blur, text scrolling under the top and bottom bars would show through (at 95 % it still did), so glass is solid. */
+  html[data-style="quantum"] { --surface: rgb(255 255 255 / 0.93); --glass: #ffffff; --bg-elevated: rgb(255 255 255 / 0.95); }
+  html.dark[data-style="quantum"] { --surface: rgb(10 13 32 / 0.9); --glass: #080a1a; --bg-elevated: rgb(9 11 28 / 0.95); }
+  body { background-attachment: scroll !important; }
+  html[data-style="quantum"] .text-metal { animation: none !important; }
+  html[data-style="quantum"] .glow-ring::after { animation: none !important; }
+}
+
+/* ---------- OZRAN Token Hub ---------- */
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+/* Two soft beams that meet behind the emblem. Painted once, no animation. */
+.hub-beams {
+  background:
+    radial-gradient(60% 80% at 82% 40%, color-mix(in oklab, var(--metal-1) 26%, transparent), transparent 70%),
+    linear-gradient(115deg, transparent 52%, color-mix(in oklab, var(--metal-2) 12%, transparent) 60%, transparent 68%),
+    linear-gradient(65deg, transparent 58%, color-mix(in oklab, var(--metal-3) 10%, transparent) 66%, transparent 74%);
+}
+[dir="rtl"] .hub-beams { transform: scaleX(-1); }
+/* Hexagon orbits, the shape of the logo. Only transforms move, so the page is never repainted. */
+@keyframes hubTurn { to { transform: rotate(1turn); } }
+.hub-ring {
+  position: absolute; inset: 0; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%, 50% 0, 50% 1.2%, 7.8% 25.6%, 7.8% 74.4%, 50% 98.8%, 92.2% 74.4%, 92.2% 25.6%, 50% 1.2%);
+  background: linear-gradient(140deg, var(--metal-1), var(--metal-3), var(--metal-2)); animation: hubTurn 60s linear infinite;
+}
+.hub-ring-1 { opacity: 0.55; }
+.hub-ring-2 { inset: 11%; opacity: 0.35; animation-duration: 44s; animation-direction: reverse; }
+.hub-ring-3 { inset: 21%; opacity: 0.22; animation-duration: 32s; }
+html:not([data-motion="full"]) .hub-ring, html[data-reduce-motion="true"] .hub-ring { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:not([data-force-motion="on"]) .hub-ring { animation: none; } }
+/* An empty plot area: grid lines only, nothing that could be read as a price. */
+.hub-chart-empty::before {
+  content: ""; position: absolute; inset: 0; opacity: 0.6;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 100% 4.5rem, 4.5rem 100%;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 35%, #000); mask-image: radial-gradient(closest-side, transparent 35%, #000);
+}

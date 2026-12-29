@@ -1,0 +1,87 @@
+name: Verifiable build
+
+# Builds both on-chain programs reproducibly with solana-verify (Docker, pinned toolchain from
+# [workspace.metadata.cli] in Cargo.toml), prints each executable hash and compares it with the program deployed on
+# Devnet (read-only RPC). No secrets, no deployment, no transactions.
+#
+# A mismatch does not by itself mean tampering: the Devnet deploy workflows build with `cargo build-sbf` and the latest
+# stable Solana CLI, which is not byte-reproducible. A match is only expected once a deploy uses this build's artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      solana:
+        description: "Override the Solana toolchain image tag (default: [workspace.metadata.cli] solana in Cargo.toml)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  toolchain:
+    # Reports the pinned toolchain next to the current stable Solana CLI, so drift between the two is visible.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Pinned vs stable
+        run: |
+          PINNED=$(grep -oP '^solana = "\K[^"]+' Cargo.toml)
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)" >/dev/null
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+          STABLE=$(solana --version)
+          SBF=$(cargo-build-sbf --version 2>/dev/null | tr '\n' ' ')
+          echo "pinned ${PINNED}; stable: ${STABLE}; ${SBF}"
+          { echo "### Toolchain"; echo "- Pinned (Cargo.toml): \`${PINNED}\`"; echo "- Stable CLI: \`${STABLE}\`"; echo "- cargo-build-sbf: \`${SBF}\`"; } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - library: ozran_launchpad
+            program_id: 9Zi8ZDHrFXxxLzW1dYoxrgLT8dCL8FKV9TjtaLULXMW3
+          - library: ozran_trading_vault
+            program_id: 5PTATNYp898XddBJ8n3J5grWobp2vHcjpU7vNSLD2kAg
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Install solana-verify
+        run: cargo install solana-verify --locked
+      - name: Check the program ID in the source
+        run: |
+          SRC=$(grep -rhoP 'declare_id!\("\K[^"]+' programs/*/src/lib.rs | grep -x "${{ matrix.program_id }}" || true)
+          if [ -z "$SRC" ]; then echo "::error::declare_id! for ${{ matrix.library }} is not ${{ matrix.program_id }}"; exit 1; fi
+      - name: Verifiable build
+        env:
+          SOLANA: ${{ inputs.solana }}
+        run: |
+          if [ -n "$SOLANA" ]; then
+            solana-verify build --library-name ${{ matrix.library }} --base-image "solanafoundation/solana-verifiable-build:$SOLANA"
+          else
+            solana-verify build --library-name ${{ matrix.library }} --base-image "solanafoundation/solana-verifiable-build:$(grep -oP '^solana = "\K[^"]+' Cargo.toml)"
+          fi
+      - name: Compare with Devnet
+        run: |
+          BUILT=$(solana-verify get-executable-hash target/deploy/${{ matrix.library }}.so)
+          ONCHAIN=$(solana-verify get-program-hash -u https://api.devnet.solana.com ${{ matrix.program_id }} 2>/dev/null || echo "unavailable")
+          if [ "$BUILT" = "$ONCHAIN" ]; then RESULT="MATCH"; else RESULT="NO MATCH"; fi
+          echo "commit ${GITHUB_SHA}: built ${BUILT}, devnet ${ONCHAIN}: ${RESULT}"
+          {
+            echo "### ${{ matrix.library }}"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Commit | \`${GITHUB_SHA}\` |"
+            echo "| Program (Devnet) | \`${{ matrix.program_id }}\` |"
+            echo "| Verifiable build hash | \`${BUILT}\` |"
+            echo "| Deployed program hash | \`${ONCHAIN}\` |"
+            echo "| Result | **${RESULT}** |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$RESULT" != "MATCH" ]; then
+            echo "::warning::${{ matrix.library }}: the deployed program was not built with this reproducible build (see the workflow header)."
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.library }}-verifiable
+          path: target/deploy/${{ matrix.library }}.so
