@@ -9,7 +9,11 @@ import { LAUNCHPAD_PROGRAM_ID } from "@/lib/launchpad/program";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return pageMetadata({ locale, path: "", shareTitle: t("title"), description: t("description") });
+  return {
+    ...pageMetadata({ locale, path: "", shareTitle: t("title"), description: t("description") }),
+    // Proves to SideProjectors who runs this site. Public by design: it is read from the page's <head>.
+    other: { "sideprojectors-verification": "2bfab98144dbab9d5d6628eb8fb477c4" },
+  };
 }
 
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
