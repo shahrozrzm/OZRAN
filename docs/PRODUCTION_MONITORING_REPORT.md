@@ -102,6 +102,7 @@ Sources of the first row: runs 51673949589 (requests and stops), 51673955621 (er
 | 2026-12-28 07:57 | Release `8e9a8e2` (Cloudflare version `8544a3ba`): token and pool actions reach the wallet on Mainnet, priority fee, full price of a pool (BUG-144 to 147). Live check 07:57 to 07:58: right build on both addresses, all status checks operational, four pages on a phone size without errors; unsigned trials through the live site: 30 of 30 creations with the $OZRN values, pool, swap and authority changes reached the wallet step. No sign-in and no signature was tried; the browser matrix was cancelled | The count starts again |
 | 2026-12-28 11:20 | Release `e40be3b` (Cloudflare version `e9a70a08`): a card with the official Telegram channel on the app overview; on a phone the channel was only at the end of the menu drawer. Live check 11:21: right build, database ok, card visible with the right link, no page error, no overflow. No sign-in; browser matrix 52282671225 cancelled on purpose. | The count started again |
 | 2026-12-28 06:00 to 18:00 | BUG-148, P3: at ten full hours the database took more than 15 seconds to wake; 26 background jobs failed, no request of a visitor. Clear 503 prepared on `final-stabilization`, not released | None: not a P0 or P1, no deploy |
+| 2026-12-29 | The live site is released from the new branch `main`, by the owner's order; with it goes BUG-148 (a clear 503 when the database wakes too slowly). No migration, no setting changed. The seven-day count starts again with this release | –|
 
 ## How each point is measured
 
