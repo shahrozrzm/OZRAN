@@ -536,6 +536,8 @@
     "badge": "Solana infrastructure · $OZRN",
     "headline": "BUILD. LAUNCH. ANALYZE. MANAGE.",
     "sub": "One ecosystem. Everything you need to build, launch, trade, and manage on Solana.",
+    "scanTitle": "Check a token before you buy",
+    "scanNote": "Free, no wallet needed. See who can mint more, who can freeze it and how much the largest holders own.",
     "explore": "Explore Platform",
     "launchToken": "Launch Your Token",
     "connect": "Connect Wallet",

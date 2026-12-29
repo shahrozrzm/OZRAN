@@ -536,6 +536,8 @@
     "badge": "Solana 基础设施 · $OZRN",
     "headline": "构建。发行。分析。管理。",
     "sub": "一个生态，满足你在 Solana 上构建、发行、交易和管理的一切需求。",
+    "scanTitle": "买入前先检查代币",
+    "scanNote": "免费，无需钱包。查看谁能增发、谁能冻结，以及最大持有者占多少。",
     "explore": "探索平台",
     "launchToken": "发行你的代币",
     "connect": "连接钱包",

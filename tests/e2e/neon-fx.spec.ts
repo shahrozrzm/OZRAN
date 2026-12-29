@@ -121,6 +121,7 @@ test.describe("Quantum style and neon background", () => {
     expect(css).toEqual({ pe: "none", z: "-1", pos: "fixed" });
     // The canvas never blocks clicks: the main call to action is still the element under its centre.
     const cta = page.locator('main a[href$="/app"]').first();
+    await cta.scrollIntoViewIfNeeded(); // below the scan box, so past the edge of a low screen
     const box = (await cta.boundingBox())!;
     const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href"), [box.x + box.width / 2, box.y + box.height / 2]);
     expect(hit).toMatch(/\/app$/);

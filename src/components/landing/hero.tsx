@@ -7,6 +7,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from "moti
 import { ArrowUpRight, Rocket, Wallet } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { ScanBox } from "./scan-box";
 import { LazyWalletButton } from "@/components/shell/lazy-wallet";
 import { useApi } from "@/lib/client/use-fetch";
 import { TokenIcon } from "@/components/market/token-icon";
@@ -150,7 +151,8 @@ export function Hero() {
           <p className="ph-in mt-6 max-w-xl text-lg leading-relaxed text-fg-muted" style={{ animationDelay: "200ms" }}>
             {t("sub")}
           </p>
-          <div className="ph-in mt-9 grid gap-3 sm:flex sm:flex-wrap sm:items-center" style={{ animationDelay: "300ms" }}>
+          <div className="ph-in mt-8" style={{ animationDelay: "260ms" }}><ScanBox /></div>
+          <div className="ph-in mt-6 grid gap-3 sm:flex sm:flex-wrap sm:items-center" style={{ animationDelay: "300ms" }}>
             <Button size="lg" variant="primary" asChild><Link href="/app">{t("explore")} <ArrowUpRight className="rtl:-scale-x-100" /></Link></Button>
             <Button size="lg" variant="metal" asChild><Link href="/app/create"><Rocket /> {t("launchToken")}</Link></Button>
             <span className="grid sm:inline-flex"><LazyWalletButton variant="outline" className="h-12 rounded-xl px-5 text-[15px]" /></span>

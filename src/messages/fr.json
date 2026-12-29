@@ -536,6 +536,8 @@
     "badge": "Infrastructure Solana · $OZRN",
     "headline": "CRÉEZ. LANCEZ. ANALYSEZ. GÉREZ.",
     "sub": "Un seul écosystème. Tout ce qu’il faut pour créer, lancer, trader et gérer sur Solana.",
+    "scanTitle": "Vérifiez un jeton avant d’acheter",
+    "scanNote": "Gratuit, sans portefeuille. Voyez qui peut en émettre davantage, qui peut le geler et quelle part détiennent les plus gros détenteurs.",
     "explore": "Explorer la plateforme",
     "launchToken": "Lancer votre jeton",
     "connect": "Connecter un portefeuille",
