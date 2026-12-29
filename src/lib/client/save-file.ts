@@ -2,7 +2,7 @@
  * Gives the person a file made on this page. The browser inside a wallet app on an iPhone ignores such downloads without a
  * word, so there the share sheet ("Save to Files") is used when it takes the file (BUG-107).
  */
-export async function saveFile(name: string, body: string, type: string): Promise<void> {
+export async function saveFile(name: string, body: string | Blob, type: string): Promise<void> {
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (apple && typeof navigator.canShare === "function") {
     const files = [new File([body], name, { type: type.split(";")[0] })];
