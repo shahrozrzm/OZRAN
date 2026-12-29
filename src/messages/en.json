@@ -6086,7 +6086,8 @@
         "tranches": "Each tranche needs a later date than the one before and an amount above zero.",
         "balance": "This is more than your balance."
       },
-      "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again."
+      "txUnconfirmed": "Sent, but not confirmed yet. It may still go through or expire — check the explorer before trying again.",
+      "WrongTreasury": "The platform fee can only go to OZRAN's treasury."
     },
     "wizard": {
       "stepsLabel": "Launch steps",

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import { NATIVE_MINT, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import {
-  CURVE_SIZE, CurveMathError, MIGRATE_COMPUTE_UNITS, buildBuy, buildCreateCurve, buildMigrate, canonicalPool, curveErrorFrom, curvePda, curveSolVaultPda, decodeCurve,
+  CURVE_SIZE, CurveMathError, MIGRATE_COMPUTE_UNITS, PLATFORM_TREASURY, buildBuy, buildCreateCurve, buildMigrate, canonicalPool, curveErrorFrom, curvePda, curveSolVaultPda, decodeCurve,
   decodeEvent, decodeTokenLock, deriveCurve, encodeCreateCurveArgs, encodeCreateLockArgs, graduationProgressBps, parseEventsFromLogs, quoteBuy, quoteSell,
   migrationPoolSigner, requiredMigrationTokens, tokensForSol, validateCurveArgs, lockDays, validateLockArgs, vestedAt, withSlippage, type CreateCurveArgs, type Reserves,
 } from "@/lib/launchpad/curve";
@@ -66,10 +66,12 @@ const ARGS: CreateCurveArgs = {
 describe("instruction data and layouts match the program", () => {
   it("create_curve, buy, sell and create_lock data", () => {
     const creator = Keypair.generate().publicKey, mint = Keypair.generate().publicKey;
-    const { ixs, curve } = buildCreateCurve({ creator, mint, platformTreasury: key(3), network: "devnet", ammConfig: key(5), args: ARGS });
+    const { ixs, curve } = buildCreateCurve({ creator, mint, network: "devnet", ammConfig: key(5), args: ARGS });
     expect(hex(ixs[0].data)).toBe(V.createCurveData);
     expect(curve.equals(curvePda(mint))).toBe(true);
     expect(ixs[0].keys).toHaveLength(11);
+    expect(ixs[0].keys[6].pubkey.equals(PLATFORM_TREASURY)).toBe(true);
+    expect(readFileSync("programs/ozran-launchpad/src/curve.rs", "utf8")).toContain(`PLATFORM_TREASURY: Pubkey = pubkey!("${PLATFORM_TREASURY.toBase58()}")`);
     expect(ixs[0].keys[7].pubkey.equals(CPMM.devnet.programId)).toBe(true);
     const c = { address: curve, mint, platformTreasury: key(3), creator };
     expect(hex(buildBuy({ trader: creator, curve: c, maxSol: 123_456_789n, minTokensOut: 987_654_321n })[0].data)).toBe(V.buyData);

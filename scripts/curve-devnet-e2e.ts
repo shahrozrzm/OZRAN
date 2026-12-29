@@ -27,7 +27,7 @@ import {
   createSetAuthorityInstruction, createTransferInstruction, getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import {
-  buildBuy, buildClaimLock, buildCreateCurve, buildCreateLock, buildMigrate, buildSell, buildWithdrawLp, canonicalPool, curveReserves, curveSolVaultPda, curveTokenVaultPda, decodeCurve,
+  PLATFORM_TREASURY, buildBuy, buildClaimLock, buildCreateCurve, buildCreateLock, buildMigrate, buildSell, buildWithdrawLp, canonicalPool, curveReserves, curveSolVaultPda, curveTokenVaultPda, decodeCurve,
   decodeTokenLock, deriveCurve, migrationAccounts, migrationPoolSigner, poolTokens, quoteBuy, quoteSell, validateCurveArgs, withSlippage, type CreateCurveArgs, type CurveState,
 } from "../src/lib/launchpad/curve";
 import { LAUNCHPAD_PROGRAM_ID } from "../src/lib/launchpad/program";
@@ -56,7 +56,6 @@ async function main() {
   const creator = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(keyFile, "utf8")) as number[]));
   const buyer = Keypair.generate();
   const migrator = Keypair.generate();
-  const treasury = Keypair.generate();
   const ammConfig = cpmmConfigAddress(0, "devnet");
   console.log(`program ${addr(LAUNCHPAD_PROGRAM_ID)}\ncreator ${creator.publicKey.toBase58()} (balance ${(await c.getBalance(creator.publicKey)) / 1e9} SOL)\n`);
 
@@ -84,7 +83,7 @@ async function main() {
     SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: buyer.publicKey, lamports: 150_000_000 + (want("squat") ? 350_000_000 : 0) }),
     SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: migrator.publicKey, lamports: 20_000_000 }),
     // A fee recipient must already hold its rent-exempt minimum: a fee smaller than that cannot open a new account.
-    SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: treasury.publicKey, lamports: 1_000_000 }),
+    SystemProgram.transfer({ fromPubkey: creator.publicKey, toPubkey: PLATFORM_TREASURY, lamports: 1_000_000 }),
   ], [creator]);
 
   /** A fresh 6-decimal SPL mint: 1B tokens to the creator, then the mint authority is revoked (no freeze authority). */
@@ -135,17 +134,17 @@ async function main() {
   const nowA = await slot();
   const argsA = argsFor(nowA, { protectionSeconds: 45, protectionMaxBuySol: 50_000_000n, protectionNoSell: true, protectionOneBuyPerSlot: true });
   check("client validation accepts curve A", validateCurveArgs(argsA, nowA) === null);
-  const a = buildCreateCurve({ creator: creator.publicKey, mint: mintA, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: argsA });
+  const a = buildCreateCurve({ creator: creator.publicKey, mint: mintA, network: "devnet", ammConfig, args: argsA });
   await step("A: create curve (deposit curve supply + migration tokens)", a.ixs, [creator]);
   let A = await readCurve(a.curve);
   console.log(`      curve ${addr(a.curve)}`);
   check("A: status trading, reserves as created", A.status === "trading" && A.vs === VS && A.realToken === SUPPLY && A.protectionNoSell);
 
   const q1 = quoteBuy(curveReserves(A), 30_000_000n, A.platformFeeBps, A.creatorFeeBps, A.graduationSol - A.realSol);
-  const t0 = await c.getBalance(treasury.publicKey).catch(() => 0);
+  const t0 = await c.getBalance(PLATFORM_TREASURY).catch(() => 0);
   await step("A: buyer buys 0.03 SOL inside the protection window", buildBuy({ trader: buyer.publicKey, curve: A, maxSol: 30_000_000n, minTokensOut: withSlippage(q1.tokensOut, 50) }), [buyer]);
   check("A: buyer received exactly the quoted tokens", (await balance(buyer.publicKey, mintA)) === q1.tokensOut);
-  check("A: platform fee reached the treasury", BigInt((await c.getBalance(treasury.publicKey)) - t0) === q1.platformFee);
+  check("A: platform fee reached the treasury", BigInt((await c.getBalance(PLATFORM_TREASURY)) - t0) === q1.platformFee);
   A = await readCurve(a.curve);
   check("A: curve reserves equal the client's quote", A.vs === q1.after.vs && A.vt === q1.after.vt && A.realSol === q1.after.realSol);
   check("A: second 0.03 SOL buy refused (0.06 > 0.05 SOL protection cap)", await refused("over-cap buy", buildBuy({ trader: buyer.publicKey, curve: A, maxSol: 30_000_000n, minTokensOut: 0n }), [buyer], "ProtectionWalletLimit"));
@@ -200,7 +199,7 @@ async function main() {
   console.log("\n## Curve B — LP locked for one day\n");
   const mintB = await newToken("B");
   const nowB = await slot();
-  const bc = buildCreateCurve({ creator: creator.publicKey, mint: mintB, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: argsFor(nowB, { lpMode: "lock", lpLockSeconds: 86_400 }) });
+  const bc = buildCreateCurve({ creator: creator.publicKey, mint: mintB, network: "devnet", ammConfig, args: argsFor(nowB, { lpMode: "lock", lpLockSeconds: 86_400 }) });
   await step("B: create curve (LP lock 1 day)", bc.ixs, [creator]);
   let B = await readCurve(bc.curve);
   console.log(`      curve ${addr(bc.curve)}`);
@@ -220,7 +219,7 @@ async function main() {
   // ------------------------------------------------------------------ Curve S
   console.log("\n## Curve S — someone opens the canonical pool first; migration still works at a fresh address\n");
   const mintS = await newToken("S");
-  const sc = buildCreateCurve({ creator: creator.publicKey, mint: mintS, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: argsFor(await slot(), {}) });
+  const sc = buildCreateCurve({ creator: creator.publicKey, mint: mintS, network: "devnet", ammConfig, args: argsFor(await slot(), {}) });
   await step("S: create curve", sc.ixs, [creator]);
   let S = await readCurve(sc.curve);
   console.log(`      curve ${addr(sc.curve)}`);
@@ -280,7 +279,7 @@ async function main() {
   if (!largest) console.log("      largest holders: not checked (RPC rate limit)");
   console.log(`      findings: ${intelW.findings.map((x) => `${x.level}:${x.id}`).join(", ")}`);
   check("W: Launch Intelligence reports burned LP as good and no mint-authority risk", intelW.findings.some((x) => x.id === "lpBurned" && x.level === "good") && !intelW.findings.some((x) => x.id === "mintAuthority"));
-  const w = buildCreateCurve({ creator: creator.publicKey, mint: mintW, platformTreasury: treasury.publicKey, network: "devnet", ammConfig, args: planW.args });
+  const w = buildCreateCurve({ creator: creator.publicKey, mint: mintW, network: "devnet", ammConfig, args: planW.args });
   const est = await estimateCost(c, creator.publicKey, w.ixs, [w.curve, curveTokenVaultPda(w.curve), curveSolVaultPda(w.curve), ataW]);
   if (!est.ok) throw new Error(`wizard estimate: ${est.detail} ${est.logs.join(" | ")}`);
   console.log(`      estimate: fee ${est.feeLamports} + rent ${est.rentLamports} = ${est.totalLamports} lamports (${est.units} CU)`);
@@ -316,7 +315,7 @@ async function main() {
   }
   } finally {
   // Throwaway keys hand their SOL back even when a step failed.
-  for (const [name, k] of [["buyer", buyer], ["migrator", migrator], ["treasury", treasury]] as const) {
+  for (const [name, k] of [["buyer", buyer], ["migrator", migrator]] as const) {
     const left = await c.getBalance(k.publicKey);
     if (left > 10_000) await step(`return ${name} SOL`, [SystemProgram.transfer({ fromPubkey: k.publicKey, toPubkey: creator.publicKey, lamports: left - 5000 })], [k]).catch(() => console.log("      (some SOL stays as token-account rent)"));
   }

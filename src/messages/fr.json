@@ -6086,7 +6086,8 @@
         "tranches": "Chaque tranche doit avoir une date postérieure à la précédente et un montant supérieur à zéro.",
         "balance": "C’est plus que votre solde."
       },
-      "txUnconfirmed": "Envoyée, mais pas encore confirmée. Elle peut encore aboutir ou expirer : vérifiez dans l’explorateur avant de réessayer."
+      "txUnconfirmed": "Envoyée, mais pas encore confirmée. Elle peut encore aboutir ou expirer : vérifiez dans l’explorateur avant de réessayer.",
+      "WrongTreasury": "Les frais de la plateforme ne peuvent aller qu’à la trésorerie d’OZRAN."
     },
     "wizard": {
       "stepsLabel": "Étapes du lancement",

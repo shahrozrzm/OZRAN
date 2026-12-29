@@ -31,11 +31,10 @@ import { useApi } from "@/lib/client/use-fetch";
 import { api } from "@/lib/client/api";
 import { SigningNotes } from "@/components/shell/signing-notes";
 import { sendWithWallet, confirmOrThrow } from "@/lib/client/send-tx";
-import { assertBakedTreasury } from "@/lib/fee-treasuries";
 import { isValidSolanaAddress } from "@/lib/auth/siws";
 import { explorerUrl } from "@/lib/solana/constants";
 import { cn, formatNumber, fromBaseUnits } from "@/lib/utils";
-import { MAX_FEE_BPS, MIN_MIGRATION_RESERVE, buildCreateCurve, curveSolVaultPda, curveTokenVaultPda } from "@/lib/launchpad/curve";
+import { MAX_FEE_BPS, MIN_MIGRATION_RESERVE, PLATFORM_TREASURY, buildCreateCurve, curveSolVaultPda, curveTokenVaultPda } from "@/lib/launchpad/curve";
 import {
   BEGINNER_FIELDS, STEP_OF_ERROR, TEMPLATES, TEMPLATE_IDS, WIZARD_STEPS, parseSavedWizard, planLaunch,
   type LaunchForm, type TemplateId, type WizardStep,
@@ -188,9 +187,8 @@ export function CurveCreate() {
     if (!wallet.publicKey || !goodPlan || !cfg.data) return;
     setCostBusy(true);
     try {
-      const treasury = new PublicKey(cfg.data.platformTreasury ?? wallet.publicKey.toBase58());
       const mintKey = new PublicKey(mint.trim());
-      const { curve, ixs } = buildCreateCurve({ creator: wallet.publicKey, mint: mintKey, platformTreasury: treasury, network: cfg.data.network, ammConfig: new PublicKey(cfg.data.ammConfig), args: { ...goodPlan.args, startTs: Math.floor(Date.now() / 1000) + Math.max(0, Math.round(Number(f.startDelayMin) || 0)) * 60 } });
+      const { curve, ixs } = buildCreateCurve({ creator: wallet.publicKey, mint: mintKey, network: cfg.data.network, ammConfig: new PublicKey(cfg.data.ammConfig), args: { ...goodPlan.args, startTs: Math.floor(Date.now() / 1000) + Math.max(0, Math.round(Number(f.startDelayMin) || 0)) * 60 } });
       const value = await estimateCost(connection, wallet.publicKey, ixs, [curve, curveTokenVaultPda(curve), curveSolVaultPda(curve), getAssociatedTokenAddressSync(mintKey, wallet.publicKey)]);
       setCost({ key: costKey, value });
     } catch (e) {
@@ -208,12 +206,11 @@ export function CurveCreate() {
     if (!wallet.publicKey || !goodPlan || !cfg.data || !mi) return;
     setBusy(true);
     try {
-      // The curve keeps this address for good and pays the fee of every trade to it.
-      if (cfg.data.platformTreasury) assertBakedTreasury(cfg.data.platformTreasury);
-      const treasury = new PublicKey(cfg.data.platformTreasury ?? wallet.publicKey.toBase58());
+      // The program pays the platform fee to its own fixed address. It must be the one this site shows.
+      if (cfg.data.platformTreasury && cfg.data.platformTreasury !== PLATFORM_TREASURY.toBase58()) throw new Error("The fee address of this site differs from the program's");
       // Re-stamp the start time at signing so a page left open does not send a stale start.
       const args = { ...goodPlan.args, startTs: Math.floor(Date.now() / 1000) + Math.max(0, Math.round(Number(f.startDelayMin) || 0)) * 60 };
-      const { curve, ixs } = buildCreateCurve({ creator: wallet.publicKey, mint: new PublicKey(mint.trim()), platformTreasury: treasury, network: cfg.data.network, ammConfig: new PublicKey(cfg.data.ammConfig), args });
+      const { curve, ixs } = buildCreateCurve({ creator: wallet.publicKey, mint: new PublicKey(mint.trim()), network: cfg.data.network, ammConfig: new PublicKey(cfg.data.ammConfig), args });
       const { signature, lastValidBlockHeight } = await sendWithWallet(connection, wallet, ixs);
       await confirmOrThrow(connection, signature, lastValidBlockHeight);
       await api(`/api/launchpad/curves/${curve.toBase58()}/sync`, { method: "POST", json: { network, signature } }).catch(() => {});

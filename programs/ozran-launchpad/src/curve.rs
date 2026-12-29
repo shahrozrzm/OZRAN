@@ -35,6 +35,10 @@ pub const POSITION_SEED: &[u8] = b"position";
 
 pub const CPMM_DEVNET: Pubkey = pubkey!("DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb");
 pub const CPMM_MAINNET: Pubkey = pubkey!("CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C");
+/// Where the platform fee of every new curve goes; nothing else is accepted (LP-2). This is the test treasury of the
+/// Devnet site. BEFORE A MAINNET BUILD: replace it with the address of the multisig vault, here and in
+/// src/lib/launchpad/curve.ts. Curves that exist already keep the address they were created with.
+pub const PLATFORM_TREASURY: Pubkey = pubkey!("DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5");
 /// sha256("global:initialize")[..8] of the Raydium CPMM program.
 const CPMM_INITIALIZE: [u8; 8] = [175, 175, 109, 31, 13, 152, 155, 237];
 
@@ -601,7 +605,8 @@ pub struct CreateCurve<'info> {
     pub sol_vault: SystemAccount<'info>,
     #[account(mut, token::mint = mint, token::authority = creator)]
     pub creator_token_account: Box<Account<'info, TokenAccount>>,
-    /// CHECK: receives the platform fee in SOL. Fixed at creation; the app lists only curves that name OZRAN's treasury.
+    /// CHECK: receives the platform fee in SOL. Only OZRAN's treasury is accepted (LP-2).
+    #[account(address = PLATFORM_TREASURY @ CurveError::WrongTreasury)]
     pub platform_treasury: UncheckedAccount<'info>,
     /// CHECK: must be Raydium's CPMM program (Devnet or Mainnet id).
     #[account(constraint = cpmm_program.key() == CPMM_DEVNET || cpmm_program.key() == CPMM_MAINNET @ CurveError::WrongAmm)]

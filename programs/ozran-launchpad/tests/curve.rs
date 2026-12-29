@@ -10,7 +10,7 @@ use anchor_spl::token::spl_token;
 use base64::Engine;
 use ozran_launchpad::curve_math as cm;
 use ozran_launchpad::errors::{CurveError as E, LaunchpadError};
-use ozran_launchpad::{accounts as acc, instruction as ix, CreateCurveArgs, CreateLockArgs, Curve, CurveStatus, LockCategory, LpMode, TokenLock, ID};
+use ozran_launchpad::{accounts as acc, instruction as ix, CreateCurveArgs, CreateLockArgs, Curve, CurveStatus, LockCategory, LpMode, TokenLock, ID, PLATFORM_TREASURY};
 use solana_program_test::{processor, BanksClientError, ProgramTest, ProgramTestBanksClientExt, ProgramTestContext};
 use solana_sdk::{
     account::Account, account_info::AccountInfo, clock::Clock, entrypoint::ProgramResult, instruction::Instruction,
@@ -139,7 +139,8 @@ async fn new_mint(ctx: &mut ProgramTestContext, creator: &Keypair, fixed: bool) 
 async fn env(ctx: &mut ProgramTestContext) -> Env {
     let creator = funded(ctx, 20 * SOL).await;
     let mint = new_mint(ctx, &creator, true).await;
-    let treasury = funded(ctx, SOL).await.pubkey();
+    let treasury = PLATFORM_TREASURY;
+    send(ctx, &[system_instruction::transfer(&ctx.payer.pubkey(), &treasury, SOL)], &[]).await.unwrap();
     Env { creator, mint, treasury }
 }
 
@@ -272,6 +273,11 @@ async fn create_checks_mint_fees_amm_and_deposit() {
     let lock = CreateCurveArgs { lp_mode: LpMode::Lock, lp_lock_seconds: 60, ..args() };
     assert_eq!(code(send(&mut ctx, &[create_ix(&e, &e.mint, lock, CPMM)], &[&e.creator]).await), ours(E::InvalidCurveParams), "LP lock under a day");
     assert_eq!(code(send(&mut ctx, &[create_ix(&e, &e.mint, args(), Pubkey::new_unique())], &[&e.creator]).await), ours(E::WrongAmm));
+    // LP-2: a creator with their own client cannot send the platform fee anywhere else, not even to themselves.
+    for other in [e.creator.pubkey(), Pubkey::new_unique()] {
+        let mine = Env { creator: e.creator.insecure_clone(), mint: e.mint, treasury: other };
+        assert_eq!(code(send(&mut ctx, &[create_ix(&mine, &e.mint, args(), CPMM)], &[&e.creator]).await), ours(E::WrongTreasury));
+    }
 
     send(&mut ctx, &[create_ix(&e, &e.mint, args(), CPMM)], &[&e.creator]).await.unwrap();
     let k = keys(&e.mint);

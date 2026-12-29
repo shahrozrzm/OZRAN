@@ -121,6 +121,9 @@ pub enum CurveError {
     TransferFeeNotSupported,
     #[msg("Only the beneficiary may claim")]
     NotBeneficiary,
+    // New errors go last: the numbers of the ones above are used by clients.
+    #[msg("The platform fee can only go to OZRAN's treasury")]
+    WrongTreasury,
 }
 
 impl From<crate::curve_math::MathError> for CurveError {

@@ -108,3 +108,18 @@ One vault per user (PDA `["vault", config, owner]`). Tokens sit in the vault's a
 | `close_receipt` | anyone | After 2 days; rent back to the payer. |
 
 | `execute_sell(signal, signal_ts, share_bps, min_out, route_data)` | executor | Token → WSOL. Same pre and post checks as a buy, plus: sells on and today's sell count not used up; sells `share_bps` of the automated **position only** (never tokens the owner deposited by hand); proceeds ≥ `min_out` and ≥ the owner's optional sell floor (share of the sold part's cost). A full exit closes the position and returns its rent to whoever paid it. | Tests: `cargo test -p ozran-trading-vault`.
+
+## Audit candidate (branch `program-audit-candidate`, not deployed anywhere)
+
+What differs from the program on Devnet, prepared 2026-12-27 for the version that goes to the external audit:
+
+- **LP-2:** `create_curve` accepts only `PLATFORM_TREASURY` (a constant in `curve.rs`) as the address of the platform fee, otherwise
+  `WrongTreasury` (7026). Before, whoever created a curve chose it. Curves that exist keep their address and stay tradable.
+- **Before a Mainnet build** the constant must be replaced with the address of the multisig vault, in `curve.rs` and in
+  `src/lib/launchpad/curve.ts` (a unit test keeps the two equal). Changing it later needs a program upgrade.
+- **Left for the owner and the auditor:** the creator still chooses the *rate* of the platform fee, from 0 to 1 %. With their own client
+  they can choose 0. No user funds are at risk; fixing the rate in the program is a business decision.
+- **L-1:** the withdrawn versions of `serde` are replaced. 18 notices about unmaintained or unsound packages stay; they come with
+  Solana 2.3 and its test tools.
+- The app code of this branch works only with this program. Do not merge it into the site before the program is upgraded.
+- Tests: `cargo test --workspace`, 92 passed. The on-chain build (`solana-verify`) of this branch was not made.

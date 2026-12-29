@@ -6086,7 +6086,8 @@
         "tranches": "Cada tramo necesita una fecha posterior al anterior y una cantidad mayor que cero.",
         "balance": "Supera tu saldo."
       },
-      "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo."
+      "txUnconfirmed": "Enviada, pero aún sin confirmar. Puede completarse o caducar: revisa el explorador antes de volver a intentarlo.",
+      "WrongTreasury": "La comisión de la plataforma solo puede ir a la tesorería de OZRAN."
     },
     "wizard": {
       "stepsLabel": "Pasos del lanzamiento",

@@ -349,13 +349,16 @@ export function encodeCreateLockArgs(a: CreateLockArgs) {
 
 // ------------------------------------------------------------------ instruction builders
 
-export function buildCreateCurve(a: { creator: PublicKey; mint: PublicKey; platformTreasury: PublicKey; network: CpmmNetwork; ammConfig: PublicKey; args: CreateCurveArgs }) {
+/** PLATFORM_TREASURY of the program (curve.rs), the only fee address it accepts. A unit test keeps the two equal. */
+export const PLATFORM_TREASURY = new PublicKey("DrQADoZWc6Ddm5riXuedc8e9AxmBd9CFoMN1MxrVuwe5");
+
+export function buildCreateCurve(a: { creator: PublicKey; mint: PublicKey; network: CpmmNetwork; ammConfig: PublicKey; args: CreateCurveArgs }) {
   const curve = curvePda(a.mint);
   const ix = new TransactionInstruction({
     programId: programId(),
     keys: [
       m(a.creator, true, true), m(curve, true), m(a.mint), m(curveTokenVaultPda(curve), true), m(curveSolVaultPda(curve), true),
-      m(getAssociatedTokenAddressSync(a.mint, a.creator), true), m(a.platformTreasury), m(CPMM[a.network].programId), m(a.ammConfig),
+      m(getAssociatedTokenAddressSync(a.mint, a.creator), true), m(PLATFORM_TREASURY), m(CPMM[a.network].programId), m(a.ammConfig),
       m(TOKEN_PROGRAM_ID), m(SystemProgram.programId),
     ],
     data: data(CURVE_IX.create_curve, encodeCreateCurveArgs(a.args)),
@@ -529,7 +532,7 @@ export const CURVE_ERRORS = [
   "InvalidCurveParams", "FeeTooHigh", "MintNotFixed", "TradingNotStarted", "NotTrading", "ZeroAmount", "Slippage", "MaxBuyExceeded",
   "MaxSellExceeded", "ProtectionWalletLimit", "MaxWalletExceeded", "OneBuyPerSlot", "SellLocked", "InsufficientReserves", "SoldOut",
   "NotGraduated", "AlreadyMigrated", "WrongAmm", "WrongPoolAccounts", "StillLocked", "LiquidityBurned", "CurveMath", "InvalidSchedule",
-  "NothingToClaim", "TransferFeeNotSupported", "NotBeneficiary",
+  "NothingToClaim", "TransferFeeNotSupported", "NotBeneficiary", "WrongTreasury",
 ] as const;
 export type CurveErrorName = (typeof CURVE_ERRORS)[number];
 /** Program error name from a simulation/transaction error message ({"Custom":7006} → "Slippage"). */
