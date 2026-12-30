@@ -668,3 +668,9 @@ Count from 2026-12-28 11:20 UTC (`e40be3b`); earliest finish 2027-01-04 11:20 UT
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
 | 1 | 2026-12-29 04:41 | **Yes**, 0 stopped (run 52450726663); 26 background jobs failed at ten full hours of 12-28, no visitor (BUG-148, P3) | **Not yet**: today's run had not started; the last scheduled one (12-28 09:48) passed | **Yes**, live build `e40be3b40da9` |
+
+Count from 2026-12-29 23:37 UTC (`860b982`); earliest finish 2027-01-05 23:37 UTC. The deploys of 12-29 ended the count above; each is listed with its reason in [PRODUCTION_MONITORING_REPORT.md](PRODUCTION_MONITORING_REPORT.md).
+
+| Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
+|---|---|---|---|---|
+| 1 | 2026-12-30 04:41 | **Yes**, 0 stopped, 0 failed (run 52680946429) | **Not yet**: today's run had not started; the last scheduled one (12-29 09:32) passed | **Yes**, live build `860b98215f82` |
