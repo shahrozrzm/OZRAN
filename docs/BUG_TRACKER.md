@@ -146,6 +146,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-153 | P3 | Accessibility, narrow phones | `/auth` had no main part, the network notice belonged to no part, two tables had a column without a name, the trust table could not be scrolled by keyboard; the Russian token form was 2 px wider than a 320 px screen | Released 2026-12-29 23:37 UTC (`860b982`) |
 | BUG-154 | P3 | Titles, search | The 404 page, notifications, profile, token management and market token pages had the general title; a token search with signs such as `<` ended with "HTTP 403"; `/favicon.ico` was missing | Released 2026-12-29 23:37 UTC (`860b982`) |
 | BUG-155 | P2 | Token and wallet scanner, home page | In Persian and Arabic the search icon lay on the first characters of the pasted address | Released 2026-12-29 23:37 UTC (`860b982`) |
+| BUG-156 | P3 | Languages | A visitor who had seen the site in one language and then opened a link in another (a Persian page from a search, for example) got the old language again at the next plain address, while the service worker is active | Corrected 2026-12-30; found by the Safari run |
 | TEST-5 | P3 | Unit and database tests | 1 failure in 10 full runs on 2026-12-26; the name of the test was not kept, and it did not come back | Open, watched |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
@@ -843,3 +844,13 @@ sent and the new amount is shown.
 - **Added with it:** a picture of its own for each token page when it is shared (`scripts/og-token-images.cjs`), a search in the list of token pages, and the site's name for search engines.
 - **Tests:** `tests/e2e/site-polish.spec.ts`, and new cases in `roadmap.test.ts`, `page-meta.test.ts` and `launch-sim.test.ts`.
 - **Seen and left:** heading levels skip from 1 to 3 in some cards of the app; the first load of the market moves the page a little (0.07, below the limit of 0.1).
+
+## BUG-156 — the language of a link is forgotten
+
+- **Reproduction:** open `/about` (English), wait for the service worker, open `/fa/about`, then `/about`. Expected the Persian page; it was English. With the service worker blocked it was right.
+- **Cause:** next-intl's middleware saves the language only for a request whose `Sec-Fetch-Dest` is `document`. A page load that the service worker passes on is not marked so. BUG-024 corrected the other direction (`/en/...`). The language menu was never affected: it saves the choice itself.
+- **Correction:** the page saves its own language when it differs from the saved one (`src/i18n/remember-locale.ts`).
+- **Test:** `tests/e2e/pwa.spec.ts`; it failed on the build before.
+- **How it was found:** the Safari-engine run of 2026-12-30, where the title test ended on a Persian page. Chromium and Firefox had hidden it.
+
+The other failure of that run was the test's own: Safari's engine reports every request that is cut off when a page is left as an error, and `amount-input.spec.ts` took that for a fault of the page.

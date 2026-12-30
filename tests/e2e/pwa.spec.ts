@@ -168,3 +168,14 @@ test("an English link opens in English for a visitor who uses another language (
   await page.goto("/fa/about");
   await expect(page.locator("html")).toHaveAttribute("lang", "fa");
 });
+
+test("a link in another language is remembered, also when the service worker answers it (BUG-156)", async ({ page }) => {
+  await page.goto("/about");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(() => undefined));
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 15_000 });
+  await page.goto("/fa/about");
+  await expect.poll(async () => (await page.context().cookies()).find((c) => c.name === "NEXT_LOCALE")?.value).toBe("fa");
+  await page.goto("/about"); // an address without a language
+  await expect(page).toHaveURL(/\/fa\/about$/);
+});

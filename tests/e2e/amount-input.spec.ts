@@ -23,7 +23,9 @@ test("0,5 and ۰٫۵ are one half, in the field and in the result", async ({ pag
 
 test("the site works in a browser that blocks storage (BUG-069)", async ({ page }) => {
   const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+  // Safari's engine reports each request that was still under way when the page is left as an error of this form.
+  const leftBehind = /^\/localhost:\d+\/\S+ due to access control checks\.$/;
+  page.on("pageerror", (e) => { if (!leftBehind.test(e.message)) errors.push(e.message); });
   await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new DOMException("The operation is insecure.", "SecurityError"); } }));
   for (const [path, seen] of [["/en/app/create", "#tk-name"], ["/en/app/market", "[data-testid=connect-wallet]"], ["/en/app/copy-trade", "h1"], ["/en/app/launchpad/curves/new", "h1"], ["/en", "h1"]]) {
     const r = await page.goto(path);

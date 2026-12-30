@@ -84,3 +84,20 @@ All on commit `ee60f1f`:
 Earlier: deploy of `d13c370` ([49021374643](https://github.com/shahrozrzm/OZRAN/actions/runs/49021374643)) **failed at the test gate** (B-4) and was not deployed; the browser matrix run for `43aa965` was cancelled by the next push.
 
 Live smoke check after the `ee60f1f` deploy (https://ozran.nova-eb45ca.workers.dev): `/`, `/app/launchpad`, `/fa/app/launchpad/curves`, `/api/launchpad/curves`, `/api/status` all 200 (1–2 s from this sandbox).
+
+## 2026-12-30 — what had not been tried in the round of 2026-12-29
+
+Nobody signed in, nothing was signed or sent, no money moved.
+
+| What | How | Result |
+|---|---|---|
+| Firefox, guest specs | [52707005601](https://github.com/shahrozrzm/OZRAN/actions/runs/52707005601) | 216 passed, 6 skipped (Chromium only), 0 failed |
+| Safari engine (desktop and iPhone size), guest specs | same run | 241 passed, 3 skipped, 2 failed: BUG-156 and a fault of a test |
+| Mainnet swaps: SOL to USDC, USDC to SOL, USDC to BONK, SOL to BONK, SOL to PYUSD (Token-2022) | Built by the site for a public wallet, checked by the site's own browser checks, run on trial against Mainnet's state | 16 of 17 right. One was refused because the price had moved more than the 1 % allowed; the site stops before the wallet is asked and says so |
+| The same on `ozran.ir` | one SOL to USDC swap | right |
+| Limit order, recurring buy on Mainnet | the same way | right, with the terms that were entered |
+| Token creation on Mainnet: SPL and Token-2022, authorities kept and given up | trial run | 4 of 4 right |
+| 2-of-3 vault on Mainnet | trial run | right |
+| Token, vault, copy-trading and trading-vault programs in a local Solana machine, database jobs | 18 files | 72 passed |
+
+Not tried: anything behind a sign-in, a real signature in a wallet, a transaction that is really sent. A trial run shows that the network would accept the transaction, not that a wallet app shows and signs it.

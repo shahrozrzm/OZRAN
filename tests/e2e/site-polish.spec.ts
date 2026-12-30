@@ -20,6 +20,7 @@ test("every page has a title of its own", async ({ page, request }) => {
     await expect(page, path).toHaveTitle(title);
   }
   expect((await request.get("/no-such-page")).status()).toBe(404);
+  await page.context().clearCookies(); // the Persian page before this one is remembered
   await page.goto("/no-such-page");
   await expect(page).toHaveTitle("Page not found · OZRAN");
 });

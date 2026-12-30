@@ -11,6 +11,7 @@ import { Dropdown, DropdownContent, DropdownLabel, DropdownRadioGroup, DropdownR
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { writeLocale } from "@/i18n/remember-locale";
 
 export const LANGUAGE_NAMES: Record<string, string> = { en: "English", zh: "简体中文", es: "Español", ar: "العربية", fa: "فارسی", ru: "Русский", fr: "Français" };
 
@@ -47,7 +48,7 @@ export function useChangeLocale() {
   const router = useRouter();
   const pathname = usePathname();
   return (next: string) => {
-    document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; samesite=lax`;
+    writeLocale(next);
     const qs = typeof window !== "undefined" ? window.location.search : "";
     router.replace(`${pathname}${qs}`, { locale: next as (typeof locales)[number] });
   };

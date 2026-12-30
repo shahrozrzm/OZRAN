@@ -7,7 +7,8 @@
  * Nothing is installed without the user tapping the button and confirming the browser's own dialog.
  */
 import { useEffect, useSyncExternalStore, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { rememberLocale } from "@/i18n/remember-locale";
 import { Download, Share, SquarePlus, Check } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,9 @@ export function useInstallState() {
 
 /** Registers the service worker once, in production builds only (dev assets change on every edit). */
 export function ServiceWorkerRegistrar() {
+  // The server does this for a plain page load, but not for one that comes through the service worker (BUG-156).
+  const locale = useLocale();
+  useEffect(() => rememberLocale(locale), [locale]);
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     if (process.env.NODE_ENV !== "production") {
