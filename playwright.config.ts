@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
@@ -5,8 +7,16 @@ const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 // browser-matrix workflow; this container only has Chromium installed).
 const extra = (process.env.E2E_BROWSERS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
+// E2E_GUEST=1 leaves out every spec that signs in, connects a simulated wallet or writes an account into the database.
+const ACCOUNT = /signIn\(|FakePhantom|INSERT INTO "(User|Session|Wallet)"/;
+const dir = join(__dirname, "tests/e2e");
+const withAccount = process.env.E2E_GUEST === "1"
+  ? readdirSync(dir).filter((f) => f.endsWith(".spec.ts") && ACCOUNT.test(readFileSync(join(dir, f), "utf8"))).map((f) => `**/${f}`)
+  : [];
+
 export default defineConfig({
   testDir: "tests/e2e",
+  testIgnore: withAccount,
   timeout: 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: true,

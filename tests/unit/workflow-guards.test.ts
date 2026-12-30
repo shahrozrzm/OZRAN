@@ -51,4 +51,12 @@ describe("the Safari-engine tests", () => {
     expect(wf).toMatch(/- browser: webkit\n\s+server: node scripts\/e2e-dev-server\.mjs\n/);
     expect(readFileSync("scripts/e2e-dev-server.mjs", "utf8")).toMatch(/\.on\("exit"[\s\S]+setTimeout\(start,/);
   });
+
+  it("run as a guest unless somebody asks for signed-in accounts by hand", () => {
+    const wf = readFileSync(".github/workflows/browser-matrix.yml", "utf8");
+    expect(wf).toContain("E2E_GUEST: ${{ inputs.signed_in && '0' || '1' }}"); // a push has no inputs: guest
+    expect(wf).toMatch(/signed_in:\n[\s\S]*?default: false/);
+    const rule = /const ACCOUNT = \/(.+)\/;/.exec(readFileSync("playwright.config.ts", "utf8"))![1];
+    for (const call of ["await signIn(request, context, baseURL!)", "await installFakePhantom(context)", "await routeFakePhantomDeeplinks(context)", 'INSERT INTO "Session" (id)']) expect(call).toMatch(new RegExp(rule));
+  });
 });
