@@ -19,6 +19,11 @@ button to the full scan. In a group it answers `/scan <address>`, and `/scan` as
 - In a group an address without a command gets an answer only when it is a token. With Telegram's default privacy mode
   the bot does not see such messages at all.
 
+- The address of a wallet, sent in a private chat or with `/scan`: its SOL balance, the value in dollars when the price is
+  known, the date of its last transaction and a button to the wallet scanner. One small look at the chain; the bot never
+  lists the tokens, because the answer for a big wallet can be megabytes. An address that is neither a token nor a wallet
+  (a pool, a program) gets "no token with this address".
+
 ## Setting up
 
 1. Create the bot with @BotFather and store its key as the GitHub Actions secret `TELEGRAM_SCAN_BOT_TOKEN`.

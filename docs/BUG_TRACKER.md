@@ -147,6 +147,11 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-154 | P3 | Titles, search | The 404 page, notifications, profile, token management and market token pages had the general title; a token search with signs such as `<` ended with "HTTP 403"; `/favicon.ico` was missing | Released 2026-12-29 23:37 UTC (`860b982`) |
 | BUG-155 | P2 | Token and wallet scanner, home page | In Persian and Arabic the search icon lay on the first characters of the pasted address | Released 2026-12-29 23:37 UTC (`860b982`) |
 | BUG-156 | P3 | Languages | A visitor who had seen the site in one language and then opened a link in another (a Persian page from a search, for example) got the old language again at the next plain address, while the service worker is active | Released 2026-12-30 08:20 UTC (`47d9b7a`); found by the Safari run |
+| BUG-157 | P2 | Vaults | "New vault" on the overview opened the page of a vault called "new", which ends in an error for a signed-in person | Released 2026-12-30 17:12 UTC (`87a9161`) |
+| BUG-158 | P3 | Overview, market, transparency, security, status | The page jumped while it loaded (overview on a phone: a layout shift of 0.31 to 0.42; up to 0.1 is good) | Released 2026-12-30 17:12 UTC (`87a9161`); the network banner 17:35 UTC (`34079b3`) |
+| BUG-159 | P3 | Accessibility | Eight pages skipped a heading level; the programs table of `/security` could not be scrolled with a keyboard on a phone | Released 2026-12-30 17:12 UTC (`87a9161`) |
+| BUG-160 | P2 | Market list | Going back from a token lost the page number, search and filters, and on a phone the place in the list | Released 2026-12-30 17:12 UTC (`87a9161`) |
+| BUG-161 | P4 | Administrator roles | Two requests that both found a role missing on an empty database: the second failed. It stopped the deployment of `a10eb9b` at its tests | Released 2026-12-30 17:12 UTC (`87a9161`); test `ensure-role.db.test.ts` |
 | TEST-5 | P3 | Unit and database tests | 1 failure in 10 full runs on 2026-12-26; the name of the test was not kept, and it did not come back | Open, watched |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)
@@ -843,7 +848,7 @@ sent and the new amount is shown.
 - **Causes:** the release list still held commits from before 2026-12-29, when the history of `main` began; `pageMetadata()` without a description inherits the layout's; three number rules of the simulator had no message of their own, so the library's English sentence was used as the name of a text; an address runs left to right inside a right-to-left page, so its field kept the room for the icon on the wrong side.
 - **Added with it:** a picture of its own for each token page when it is shared (`scripts/og-token-images.cjs`), a search in the list of token pages, and the site's name for search engines.
 - **Tests:** `tests/e2e/site-polish.spec.ts`, and new cases in `roadmap.test.ts`, `page-meta.test.ts` and `launch-sim.test.ts`.
-- **Seen and left:** heading levels skip from 1 to 3 in some cards of the app; the first load of the market moves the page a little (0.07, below the limit of 0.1).
+- **Seen and left then:** heading levels skip from 1 to 3 in some cards of the app; the first load of the market moves the page a little (0.07, below the limit of 0.1). Both corrected on 2026-12-30 (BUG-158, BUG-159).
 
 ## BUG-156 — the language of a link is forgotten
 
@@ -854,3 +859,11 @@ sent and the new amount is shown.
 - **How it was found:** the Safari-engine run of 2026-12-30, where the title test ended on a Persian page. Chromium and Firefox had hidden it.
 
 The other failure of that run was the test's own: Safari's engine reports every request that is cut off when a page is left as an error, and `amount-input.spec.ts` took that for a fault of the page.
+
+## BUG-157 to BUG-160 — the guest round of 2026-12-30
+
+- **BUG-157:** the link went to `/app/vaults/new`, which only the page for "any vault" answers. It now opens the list with the form for a new vault; the old address leads there too. Guests saw the sign-in card, so no visitor test had noticed. `tests/unit/internal-links.test.ts` reads every fixed address in the code and fails when only an "any id" page, or none, answers it. **Not seen signed in:** the form that opens from the link was checked by types and code only, because nobody signs in with a test account.
+- **BUG-158:** cards appeared only after loading, or their placeholders had another height. The first steps are now drawn at once as a guest gets them, and stay hidden while loading for somebody who was signed in on this device; the other placeholders have the real heights. After it: 0.01 or less on the overview, market and transparency pages in English, up to 0.11 on `/security` before its own correction and 0.08 in Chinese after it. Test: `tests/e2e/layout-shift.spec.ts` (limit 0.1). The live site still showed 0.10 after the first release: its "you are on Mainnet" banner came late, which a local build with Devnet as its first network does not have. It is in the page from the start since `34079b3`; live after it: 0.000 to 0.003 on the overview, market, status and transparency pages. **Left:** on a slow first visit the Persian font arrives after the text and moves it (0.17 once on `/fa/about`, desktop).
+- **BUG-159:** card titles are second-level headings now. Test: `tests/e2e/guest-a11y.spec.ts`.
+- **BUG-160:** the list keeps what was set in the browser's own entry for the page, so only "back" restores it and a new visit starts clean. Its placeholder is as long as the list to come, so the place is kept. Test: `tests/e2e/market-back.spec.ts`. On the live site the place was right in 5 of 6 tries; one ended 472 px too high. It did not come back with four delays locally and two more tries live, and its cause is not proven.
+- **BUG-161:** not a fault visitors could meet, because the roles exist on the live database. It may be the cause of TEST-5; that is not proven, because the name of that test was not kept.

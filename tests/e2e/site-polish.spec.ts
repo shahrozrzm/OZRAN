@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { RELEASES } from "../../src/lib/roadmap";
 
 // Findings of the guest test round of 2026-12-29 (BUG-151 and following). Nobody signs in here.
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -9,9 +10,10 @@ const WSOL = "So11111111111111111111111111111111111111112";
 test("the roadmap links only to commits of the public history", async ({ page }) => {
   await page.goto("/roadmap");
   const list = page.getByTestId("roadmap-releases");
-  await expect(list.locator("li").first()).toContainText("tokens");
+  await expect(list.locator("li")).toHaveCount(RELEASES.length);
   const links = await list.locator("a").evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).textContent));
-  expect(links).toEqual(["eddb895", "415d355", "c00cbca"]);
+  expect(links).toEqual(RELEASES.flatMap((r) => r.commit ?? []));
+  expect(links.length).toBeGreaterThan(3);
 });
 
 test("every page has a title of its own", async ({ page, request }) => {

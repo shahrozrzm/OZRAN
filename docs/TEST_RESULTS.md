@@ -104,3 +104,24 @@ Nobody signed in, nothing was signed or sent, no money moved.
 | Token, vault, copy-trading and trading-vault programs in a local Solana machine, database jobs | 18 files | 72 passed |
 
 Not tried: cancelling a recurring buy (no open order was found among 27 recent transactions of that program), anything behind a sign-in, a real signature in a wallet, a transaction that is really sent. A trial run shows that the network would accept the transaction, not that a wallet app shows and signs it.
+
+## 2026-12-30 — second guest round, releases `87a9161` and `34079b3`
+
+Nobody signed in, nothing was signed or sent.
+
+| What | Result |
+|---|---|
+| 58 pages in seven languages (phone or desktop, dark or light): page errors, console errors, width, own pictures, missing texts, headings, axe | No page error; the four faults BUG-157 to BUG-160, corrected in this release |
+| 612 links of these pages | all right except BUG-157, which a guest's click does not show |
+| 276 requests in the pages' code against 192 routes | every one has a route with the right method |
+| 651 pages of the sitemap: title, description, canonical address, languages, picture, structured data | right; the About page got a real description |
+| Keyboard, landscape phone, 200 % text, offline, blocked storage, no JavaScript | right |
+| 16 pages with random clicks and broken input | no error |
+| Unit tests | 1,111 passed, 1 skipped |
+| Database tests that need no account | 42 passed |
+| Browser tests as a guest, Chromium | 268 passed, 0 failed |
+| Firefox and the Safari engine | `87a9161` ([52798168513](https://github.com/shahrozrzm/OZRAN/actions/runs/52798168513)): Firefox 231 passed, 13 skipped; Safari engine 257 passed, 1 passed on its second try, 10 skipped. `34079b3` ([52801916405](https://github.com/shahrozrzm/OZRAN/actions/runs/52801916405)): one test failed in both, because it named the newest release on the roadmap, which had changed; the test is corrected |
+| A real wallet, a token, a pool and an unused address read from Mainnet by the bot's code | right |
+| Live site after the release | right build, database ok, no page errors, layout shift 0.000 to 0.003, the wrong vault address leads to the list, the bot refuses a call without its secret |
+
+Not tried: the bot's answer about a wallet in Telegram itself, the form for a new vault signed in, a real signature.
