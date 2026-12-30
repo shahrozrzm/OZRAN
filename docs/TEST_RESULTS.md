@@ -98,7 +98,9 @@ Nobody signed in, nothing was signed or sent, no money moved.
 | The same on `ozran.ir` | one SOL to USDC swap | right |
 | Limit order, recurring buy on Mainnet | the same way | right, with the terms that were entered |
 | Token creation on Mainnet: SPL and Token-2022, authorities kept and given up | trial run | 4 of 4 right |
+| Token management on Mainnet: mint more, give up mint, give up freeze, make unchangeable, for SPL and Token-2022 | trial run together with the creation | 8 of 8 right |
+| Cancelling a limit order on Mainnet | built for two open orders of the public, checked and run on trial | 2 of 2 right |
 | 2-of-3 vault on Mainnet | trial run | right |
 | Token, vault, copy-trading and trading-vault programs in a local Solana machine, database jobs | 18 files | 72 passed |
 
-Not tried: anything behind a sign-in, a real signature in a wallet, a transaction that is really sent. A trial run shows that the network would accept the transaction, not that a wallet app shows and signs it.
+Not tried: cancelling a recurring buy (no open order was found among 27 recent transactions of that program), anything behind a sign-in, a real signature in a wallet, a transaction that is really sent. A trial run shows that the network would accept the transaction, not that a wallet app shows and signs it.
