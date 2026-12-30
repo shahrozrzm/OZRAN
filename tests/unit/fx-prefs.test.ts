@@ -176,6 +176,12 @@ describe("boot script (runs before first paint)", () => {
     expect(boot({ "ozran.signedIn": "1" }).dataset.signed).toBe("yes");
   });
 
+  it("says which network this device chose, so that the right banner is there from the start", () => {
+    expect(boot({}).dataset.net).toBeUndefined();
+    expect(boot({ "ozran.network": "devnet" }).dataset.net).toBe("devnet");
+    expect(boot({ "ozran.network": "<b>" }).dataset.net).toBeUndefined();
+  });
+
   it("moves the old default (glass) to quantum once, and leaves other chosen styles alone", () => {
     const moved = boot({ "ozran.prefs": JSON.stringify({ style: "glass", accent: "blue" }), "ozran.glass": "1" });
     expect(moved.dataset.style).toBe("quantum");

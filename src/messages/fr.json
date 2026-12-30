@@ -953,6 +953,7 @@
     "releasesTitle": "Historique des versions",
     "releasesIntro": "Déploiements réussis sur le site en ligne. Les plus récents renvoient à leur code.",
     "releases": {
+      "walletBot": "Le bot Telegram lit aussi l’adresse d’un portefeuille, la liste du marché garde votre place au retour et les pages ne sautent plus au chargement.",
       "tokenPages": "Des pages publiques avec l’analyse de jetons connus en sept langues, et un scanner qui distingue les extensions inutilisées des extensions actives.",
       "scanBot": "Un bot Telegram qui analyse un jeton à partir de son adresse, en privé et dans les groupes.",
       "homeScan": "Vous pouvez analyser n’importe quel jeton dès la première page, sans portefeuille, et partager le résultat sous forme d’image, de texte et de lien.",

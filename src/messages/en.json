@@ -953,6 +953,7 @@
     "releasesTitle": "Release history",
     "releasesIntro": "Successful deployments to the live site. The newer ones link to their code.",
     "releases": {
+      "walletBot": "The Telegram bot also reads a wallet's address, the market list keeps your place when you go back, and pages no longer jump while they load.",
       "tokenPages": "Public pages with the check of well-known tokens in seven languages, and a scanner that tells unused token extensions from active ones.",
       "scanBot": "A Telegram bot that checks a token by its address, in a private chat and in groups.",
       "homeScan": "You can check any token on the first page, without a wallet, and pass the result on as a picture, a text and a link.",

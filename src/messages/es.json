@@ -953,6 +953,7 @@
     "releasesTitle": "Historial de versiones",
     "releasesIntro": "Despliegues correctos en el sitio en producción. Los más recientes enlazan a su código.",
     "releases": {
+      "walletBot": "El bot de Telegram también lee la dirección de una billetera, la lista del mercado conserva tu lugar al volver y las páginas ya no saltan al cargar.",
       "tokenPages": "Páginas públicas con el análisis de tokens conocidos en siete idiomas, y un escáner que distingue las extensiones sin uso de las activas.",
       "scanBot": "Un bot de Telegram que analiza un token por su dirección, en chat privado y en grupos.",
       "homeScan": "Puedes analizar cualquier token desde la primera página, sin billetera, y compartir el resultado como imagen, texto y enlace.",

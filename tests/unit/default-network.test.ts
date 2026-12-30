@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "../stubs/render";
 
-const net = vi.hoisted(() => ({ value: { network: "mainnet", chosen: false, setNetwork: () => {} } }));
+const net = vi.hoisted(() => ({ value: { network: "mainnet", chosen: false, known: true, setNetwork: () => {} } }));
 vi.mock("@/components/providers/network-provider", () => ({ useNetwork: () => net.value }));
 beforeEach(() => { vi.resetModules(); });
 afterEach(() => { vi.unstubAllEnvs(); });
@@ -26,6 +26,15 @@ describe("the network a new visitor starts on", () => {
     expect(render(createElement(NetworkBanner)).html).toBe("");
     net.value = { ...net.value, network: "devnet" };
     expect(render(createElement(NetworkBanner)).html).toContain("You are on Devnet");
+  });
+
+  it("the banner is in the page from the start, and hidden there for a device that chose already", async () => {
+    const { NetworkBanner } = await import("@/components/shell/network-notices");
+    net.value = { ...net.value, network: "mainnet", chosen: true, known: false };
+    const html = render(createElement(NetworkBanner)).html;
+    expect(html).toContain("uses real SOL and cannot be undone");
+    expect(html).toContain("[[data-net]_&amp;]:hidden");
+    net.value = { ...net.value, known: true };
   });
 
   it("pages of the launchpad program do not open on Mainnet, unless its own switch is on", async () => {

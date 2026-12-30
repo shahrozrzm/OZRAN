@@ -125,6 +125,7 @@ export const ROADMAP_HISTORY: { date: string; key: string; from: RoadmapStatus; 
  * history of `main` has it (it starts on 2026-12-29). Never list one before it is live.
  */
 export const RELEASES: { date: string; commit?: string; key: string }[] = [
+  { date: "2026-12-30", commit: "87a9161", key: "walletBot" },
   { date: "2026-12-29", commit: "eddb895", key: "tokenPages" },
   { date: "2026-12-29", commit: "415d355", key: "scanBot" },
   { date: "2026-12-29", commit: "c00cbca", key: "homeScan" },
