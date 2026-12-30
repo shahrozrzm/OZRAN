@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
+import { isDuplicate } from "./db-errors";
 import { db } from "./db";
 import { Errors } from "./api";
 import { audit } from "./audit";
@@ -210,7 +211,17 @@ export async function bootstrapAdmin(userId: string, identity: { wallet?: string
   await audit({ action: "admin.bootstrap_grant", category: "admin", severity: "critical", actorId: userId, targetId: userId });
 }
 
+/** The role by its name, made when it is missing. Two requests at the same instant may both find it missing: the second takes the first one's. */
 export async function ensureRole(name: keyof typeof DEFAULT_ROLES | string) {
+  try {
+    return await findOrMakeRole(name);
+  } catch (e) {
+    if (!isDuplicate(e)) throw e;
+    return findOrMakeRole(name);
+  }
+}
+
+async function findOrMakeRole(name: string) {
   const def = DEFAULT_ROLES[name];
   const existing = await db.adminRole.findUnique({ where: { name }, include: { permissions: true } });
   // The Super Admin role always holds every permission, including ones added in later releases.
