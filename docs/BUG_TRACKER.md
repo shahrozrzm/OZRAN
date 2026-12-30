@@ -146,7 +146,7 @@ FIXED (deployed), WON'T FIX, NOT A BUG. "Deployed" only after the live Worker re
 | BUG-153 | P3 | Accessibility, narrow phones | `/auth` had no main part, the network notice belonged to no part, two tables had a column without a name, the trust table could not be scrolled by keyboard; the Russian token form was 2 px wider than a 320 px screen | Released 2026-12-29 23:37 UTC (`860b982`) |
 | BUG-154 | P3 | Titles, search | The 404 page, notifications, profile, token management and market token pages had the general title; a token search with signs such as `<` ended with "HTTP 403"; `/favicon.ico` was missing | Released 2026-12-29 23:37 UTC (`860b982`) |
 | BUG-155 | P2 | Token and wallet scanner, home page | In Persian and Arabic the search icon lay on the first characters of the pasted address | Released 2026-12-29 23:37 UTC (`860b982`) |
-| BUG-156 | P3 | Languages | A visitor who had seen the site in one language and then opened a link in another (a Persian page from a search, for example) got the old language again at the next plain address, while the service worker is active | Corrected 2026-12-30; found by the Safari run |
+| BUG-156 | P3 | Languages | A visitor who had seen the site in one language and then opened a link in another (a Persian page from a search, for example) got the old language again at the next plain address, while the service worker is active | Released 2026-12-30 08:20 UTC (`47d9b7a`); found by the Safari run |
 | TEST-5 | P3 | Unit and database tests | 1 failure in 10 full runs on 2026-12-26; the name of the test was not kept, and it did not come back | Open, watched |
 
 ## BUG-001 — server-side RPC broken on Workers (regression from ae21aa0)

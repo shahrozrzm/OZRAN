@@ -674,3 +674,5 @@ Count from 2026-12-29 23:37 UTC (`860b982`); earliest finish 2027-01-05 23:37 UT
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
 | 1 | 2026-12-30 04:41 | **Yes**, 0 stopped, 0 failed (run 52680946429) | **Not yet**: today's run had not started; the last scheduled one (12-29 09:32) passed | **Yes**, live build `860b98215f82` |
+
+The release of 2026-12-30 08:20 UTC (`47d9b7a`, BUG-156) ended the count above. Count from 2026-12-30 08:20 UTC; earliest finish 2027-01-06 08:20 UTC.

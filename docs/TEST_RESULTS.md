@@ -93,6 +93,7 @@ Nobody signed in, nothing was signed or sent, no money moved.
 |---|---|---|
 | Firefox, guest specs | [52707005601](https://github.com/shahrozrzm/OZRAN/actions/runs/52707005601) | 216 passed, 6 skipped (Chromium only), 0 failed |
 | Safari engine (desktop and iPhone size), guest specs | same run | 241 passed, 3 skipped, 2 failed: BUG-156 and a fault of a test |
+| Both again after the correction (`47d9b7a`) | [52709145287](https://github.com/shahrozrzm/OZRAN/actions/runs/52709145287) | Firefox 217 passed, 6 skipped; Safari engine 244 passed, 3 skipped; 0 failed |
 | Mainnet swaps: SOL to USDC, USDC to SOL, USDC to BONK, SOL to BONK, SOL to PYUSD (Token-2022) | Built by the site for a public wallet, checked by the site's own browser checks, run on trial against Mainnet's state | 16 of 17 right. One was refused because the price had moved more than the 1 % allowed; the site stops before the wallet is asked and says so |
 | The same on `ozran.ir` | one SOL to USDC swap | right |
 | Limit order, recurring buy on Mainnet | the same way | right, with the terms that were entered |
