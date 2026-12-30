@@ -27,8 +27,8 @@ export function shareToken(scan: Pick<TokenScan, "mint" | "metadata" | "market">
 }
 
 /** Always the main address, also for a visitor on the former one. */
-export function scanUrl(locale: string, mint: string, network: string): string {
-  return `${new URL(OFFICIAL_LINKS.website).origin}/${locale}/app/scanner/token?address=${encodeURIComponent(mint)}&network=${network}`;
+export function scanUrl(locale: string, address: string, network: string, page: "token" | "wallet" = "token"): string {
+  return `${new URL(OFFICIAL_LINKS.website).origin}/${locale}/app/scanner/${page}?address=${encodeURIComponent(address)}&network=${network}`;
 }
 
 type Text = ((key: string, values?: Record<string, string>) => string) & { has(key: string): boolean };

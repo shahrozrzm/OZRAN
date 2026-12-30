@@ -99,7 +99,7 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
           </thead>
           <tbody>
             {loading && !items && Array.from({ length: rows }).map((_, i) => (
-              <tr key={i} className="border-b border-border last:border-0">
+              <tr key={i} className="h-[61px] border-b border-border last:border-0">
                 <td className="px-3 py-3.5"><Skeleton className="h-3 w-4" /></td>
                 <td className="px-3 py-3.5"><div className="flex items-center gap-3"><Skeleton className="size-7 rounded-full" /><Skeleton className="h-3 w-28" /></div></td>
                 {visible.map((c) => <td key={c.key} className="px-3 py-3.5"><Skeleton className="ms-auto h-3 w-14" /></td>)}
@@ -137,8 +137,9 @@ export function MarketTable({ items, loading, favorites, onToggleFavorite, sort,
 
       {/* Mobile list — designed separately rather than a shrunk table */}
       <ul className="divide-y divide-border md:hidden">
-        {loading && !items && Array.from({ length: Math.min(rows, 6) }).map((_, i) => (
-          <li key={i} className="flex items-center gap-3 px-4 py-3"><Skeleton className="size-9 rounded-full" /><Skeleton className="h-3 w-24" /><Skeleton className="ms-auto h-3 w-16" /></li>
+        {/* As many and as high as the rows to come: a shorter list would lose the place of somebody who comes back. */}
+        {loading && !items && Array.from({ length: rows }).map((_, i) => (
+          <li key={i} className="flex h-16 items-center gap-3 px-4 py-3"><Skeleton className="size-9 rounded-full" /><Skeleton className="h-3 w-24" /><Skeleton className="ms-auto h-3 w-16" /></li>
         ))}
         {items?.map((tk) => (
           <li key={tk.id} className="flex items-center gap-3 px-4 py-3">

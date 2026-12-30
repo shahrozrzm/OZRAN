@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Keypair, PublicKey } from "@solana/web3.js";
@@ -38,7 +39,7 @@ export function VaultList() {
   const t = useTranslations("vaults");
   const locale = useLocale();
   const { data, error, loading, refresh } = useApi<{ vaults: Vault[] }>("/api/vaults");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(useSearchParams().get("new") === "1"); // "New vault" on the overview
   // Vaults made here whose page was closed before they reached the list. Looked at once per visit.
   const resumed = useRef(false);
   useEffect(() => {

@@ -8,7 +8,9 @@ import { cached } from "@/lib/market/cache";
 import { scanCard } from "@/lib/scan-share";
 import { OFFICIAL_LINKS } from "@/lib/site-content";
 import { NotAMintError, scanToken } from "@/lib/solana/scan-token";
-import { answer, botLocale, groupButton, plain, readMessage, scanButton, scanText, zUpdate } from "@/lib/telegram/scan-bot";
+import { peekWallet } from "@/lib/solana/scan-wallet";
+import { formatNumber } from "@/lib/utils";
+import { answer, botLocale, groupButton, plain, readMessage, scanButton, scanText, walletButton, walletText, zUpdate } from "@/lib/telegram/scan-bot";
 
 /** The site's link to the bot. Its name comes from the deployment; without a bot, OZRAN's own Telegram channel opens. */
 export const GET = route(async () => {
@@ -55,7 +57,16 @@ export async function POST(req: NextRequest) {
     } catch (e) {
       // Somebody's wallet address in a group is not a question to the bot.
       if (ask.kind === "scan" && !ask.asked) return NextResponse.json({});
-      if (e instanceof NotAMintError) return NextResponse.json(answer(m, plain(t("notToken"))));
+      if (e instanceof NotAMintError && ask.kind === "scan") {
+        const { address } = ask;
+        const w = await Promise.race([cached(`scan:peek:mainnet:${address}`, 30_000, () => peekWallet(address, "mainnet"), { staleOnError: false }), late()]).catch(() => undefined);
+        if (w === undefined) return NextResponse.json(answer(m, plain(t("failed"))));
+        if (!w) return NextResponse.json(answer(m, plain(t("notToken"))));
+        const usd = w.valueUsd === null ? "" : ` (${new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(w.valueUsd)})`;
+        const last = w.lastActivity === null ? t("walletNever") : new Date(w.lastActivity * 1000).toLocaleDateString(locale, { dateStyle: "medium", timeZone: "UTC" });
+        const rows = [{ label: t("walletBalance"), value: `${formatNumber(w.sol, locale)} SOL${usd}` }, { label: t("walletLast"), value: last }];
+        return NextResponse.json(answer(m, walletText({ address, title: t("walletTitle"), note: t("walletNote"), rows }), [walletButton(locale, address, t("walletOpen"))]));
+      }
       if (e instanceof ApiError && e.status === 429) return NextResponse.json(answer(m, plain(t("wait"))));
       logEvent("warn", "scan bot: scan failed", { error: (e as Error).message.slice(0, 200) });
       return NextResponse.json(answer(m, plain(t("failed"))));

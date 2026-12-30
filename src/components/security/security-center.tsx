@@ -38,7 +38,7 @@ export function SecurityCenter() {
   return (
     <div className="grid gap-6" data-testid="security-center">
       <section aria-label={t("postureTitle")} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="security-posture">
-        {!s ? [0, 1, 2, 3].map((k) => <Skeleton key={k} className="h-28" />) : (
+        {!s ? [0, 1, 2, 3].map((k) => <Skeleton key={k} className="h-[112px] lg:h-[156px]" />) : (
           <>
             <Fact icon={s.externalAudit ? ShieldCheck : ShieldOff} tone={s.externalAudit ? "positive" : "warning"} label={t("externalAudit")} value={s.externalAudit ? t("auditDone") : t("auditNone")} note={t("auditNoneNote")} testid="fact-audit" />
             <Fact icon={CircleSlash} tone={s.mainnetEnabled ? "warning" : "neutral"} label={t("mainnet")} value={s.mainnetEnabled ? t("mainnetOn", { n: formatNumber(s.mainnetServices.length, locale) }) : t("mainnetOff")} note={t("mainnetNote")} testid="fact-mainnet" />
@@ -54,13 +54,14 @@ export function SecurityCenter() {
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><FileCode2 className="size-5 text-accent" aria-hidden />{t("programsTitle")}</h2>
           <p className="mt-1 text-xs text-fg-muted">{t("programsNote")}</p>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label={t("programsTitle")} tabIndex={0}>
           <table className="w-full min-w-[560px] text-sm">
             <thead><tr className="border-y border-border text-xs text-fg-subtle">
               <th className="px-5 py-2 text-start font-medium">{t("program")}</th><th className="px-5 py-2 text-start font-medium">{t("address")}</th>
               <th className="px-5 py-2 text-start font-medium">{t("upgradeAuthority")}</th><th className="px-5 py-2 text-start font-medium">{t("lastDeploy")}</th>
             </tr></thead>
             <tbody>
+              {!s && [0, 1].map((k) => <tr key={k} className="border-b border-border/60 last:border-0"><td colSpan={4} className="h-[66px] px-5 sm:h-[47px]"><Skeleton className="h-4" /></td></tr>)}
               {(s?.programs ?? []).map((p) => (
                 <tr key={p.id} className="border-b border-border/60 last:border-0">
                   <td className="px-5 py-3"><span className="font-medium">{t(`programName.${p.key}`)}</span> <Badge tone="warning">{p.network === "mainnet" ? "Mainnet" : "Devnet"}</Badge></td>
@@ -94,7 +95,7 @@ export function SecurityCenter() {
         <p className="mt-1 text-xs text-fg-muted">{t("incidentsNote")}</p>
         <div className="mt-4">
           {inc.error ? <ErrorState message={inc.error.message} onRetry={inc.refresh} />
-            : !inc.data ? <Skeleton className="h-24" />
+            : !inc.data ? <Skeleton className="h-56" />
             : !inc.data.incidents.length ? <EmptyState icon={<CheckCircle2 className="size-5" />} title={t("noIncidentsTitle")} description={t("noIncidents")} />
             : (
               <ol className="grid gap-3">

@@ -16,6 +16,8 @@ const MESSAGES = { en, zh, es, ar, fa, ru, fr } as Record<string, typeof en>;
 vi.mock("next-intl/server", () => ({ getTranslations: async ({ locale, namespace }: { locale: string; namespace: string }) => createTranslator({ locale, messages: MESSAGES[locale] as never, namespace: namespace as never }) }));
 const scan = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/solana/scan-token", () => ({ scanToken: scan, NotAMintError: class NotAMintError extends Error {} }));
+const peek = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/solana/scan-wallet", () => ({ peekWallet: peek }));
 import { NotAMintError } from "@/lib/solana/scan-token";
 import { GET, POST } from "@/app/api/telegram/scan-bot/route";
 
@@ -59,7 +61,7 @@ describe("what a message asks for", () => {
 });
 
 describe("POST /api/telegram/scan-bot", () => {
-  beforeEach(() => { scan.mockReset(); vi.stubEnv("TELEGRAM_SCAN_SECRET", SECRET); vi.stubEnv("TELEGRAM_SCAN_BOT", "OZRANScanBot"); });
+  beforeEach(() => { scan.mockReset(); peek.mockReset().mockResolvedValue(null); vi.stubEnv("TELEGRAM_SCAN_SECRET", SECRET); vi.stubEnv("TELEGRAM_SCAN_BOT", "OZRANScanBot"); });
 
   it("is off without its settings and refuses anybody but Telegram", async () => {
     expect((await post({}, null)).status).toBe(401);
@@ -100,6 +102,30 @@ describe("POST /api/telegram/scan-bot", () => {
     const r = await say(msg(`/scan ${wallet}`, group));
     expect(r.text).toContain("no token with this address");
     expect(r.reply_parameters.message_id).toBe(7);
+  });
+
+  it.each(Object.keys(MESSAGES))("tells what a wallet holds in %s, when it was asked", async (locale) => {
+    scan.mockRejectedValue(new NotAMintError("no"));
+    peek.mockResolvedValue({ sol: 12.5, valueUsd: 2500, lastActivity: 1_798_000_000 });
+    const from = () => ({ id: ++person, language_code: locale });
+    const wallet = BONK.slice(0, -2) + "w" + (Object.keys(MESSAGES).indexOf(locale) + 1);
+    expect(await say(msg(wallet, { ...group, from: from() }))).toEqual({}); // somebody's wallet in a group is no question
+    expect(peek).not.toHaveBeenCalled();
+    const r = await say(msg(wallet, { from: from() }));
+    expect(r.text).toContain(MESSAGES[locale].scanBot.walletTitle);
+    expect(r.text).toMatch(/SOL \(.+\)/);
+    expect(r.text).not.toMatch(/scanBot|undefined|NaN/);
+    expect(r.reply_markup.inline_keyboard[0][0].url).toContain(`/${locale}/app/scanner/wallet?address=${wallet}&network=mainnet`);
+  });
+
+  it("does not call a wallet empty when the chain could not be read, and leaves out what it does not know", async () => {
+    scan.mockRejectedValue(new NotAMintError("no"));
+    peek.mockRejectedValueOnce(new Error("RPC down"));
+    expect((await say(msg(BONK.slice(0, -2) + "x1"))).text).toContain("did not work");
+    peek.mockResolvedValue({ sol: 0.1, valueUsd: null, lastActivity: null });
+    const t = (await say(msg(BONK.slice(0, -2) + "x2"))).text;
+    expect(t).toContain("0.1 SOL</b>");
+    expect(t).toContain("none found");
   });
 
   it("answers 200 to a failed scan, to nonsense and to other kinds of update, so Telegram does not repeat them", async () => {

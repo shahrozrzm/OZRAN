@@ -30,13 +30,14 @@ export function MarketPulse() {
     <Card className="lp-hero overflow-hidden" data-testid="market-pulse">
       <CardContent className="grid gap-6 pt-6 md:grid-cols-[auto_1fr] md:items-center">
         <div className="grid place-items-center">
-          {p ? <PulseGauge value={p.index} label={t(`zone.${p.zone}`)} sub={t("gaugeSub")} /> : top.error ? <p role="alert" className="max-w-56 text-center text-sm text-fg-muted">{top.error.message}</p> : <Skeleton className="h-32 w-56" />}
+          {p ? <PulseGauge value={p.index} label={t(`zone.${p.zone}`)} sub={t("gaugeSub")} /> : top.error ? <p role="alert" className="max-w-56 text-center text-sm text-fg-muted">{top.error.message}</p> : <Skeleton className="h-[192px] w-[220px]" />}
         </div>
         <div className="grid gap-4">
           <div>
             <p className="flex items-center gap-2 text-xs font-medium text-accent"><Gauge className="size-4" />{t("title")}</p>
             <p className="mt-1 text-sm leading-relaxed text-fg-muted">{t("explain", { count: formatNumber(s?.count ?? 100, locale) })}</p>
           </div>
+          {!s && !top.error && <Skeleton className="h-8" />}
           {s && p && (
             <div className="grid gap-1.5">
               <div className="flex justify-between text-xs"><span className="text-positive">{t("gainers", { n: formatNumber(s.gainers, locale) })}</span><span className="text-negative">{t("losers", { n: formatNumber(s.losers, locale) })}</span></div>
@@ -73,9 +74,9 @@ export function MoversTicker({ category = "trending" }: { category?: string }) {
   const t = useTranslations("pulse");
   const locale = useLocale();
   const usd = useUsd();
-  const { data } = useApi<ListRes>(`/api/market/tokens?category=${category}&interval=1h&pageSize=20`, { refreshMs: 60_000 });
+  const { data, loading } = useApi<ListRes>(`/api/market/tokens?category=${category}&interval=1h&pageSize=20`, { refreshMs: 60_000 });
   const items = (data?.items ?? []).filter((x) => x.change24h != null).slice(0, 20);
-  if (!items.length) return null;
+  if (!items.length) return loading && !data ? <Skeleton className="h-11 rounded-2xl" /> : null; // the ticker's own height
   return (
     <div className="flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-border bg-surface/60 py-2 ps-3 backdrop-blur" data-testid="movers-ticker">
       <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-fg-muted"><Activity className="size-4 text-accent" />{t("movers")}</span>

@@ -23,7 +23,7 @@ export function StatusBoard() {
         <span>{data ? t("checkedAt", { time: timeAgo(data.checkedAt, locale) }) : t("checking")}</span>
         <Button size="sm" variant="ghost" onClick={refresh} disabled={loading}><RefreshCw className={loading ? "animate-spin" : ""} /> {t("refresh")}</Button>
       </div>
-      {!data ? <Skeleton className="h-72" /> : (
+      {!data ? <Skeleton className="h-[472px] rounded-2xl sm:h-[400px]" /> : (
         <ul className="divide-y divide-border rounded-2xl border border-border">
           {data.checks.map((c) => {
             const I = ICON[c.state];

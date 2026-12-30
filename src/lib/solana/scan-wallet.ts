@@ -109,6 +109,23 @@ export async function scanWalletHoldings(address: string, network: NetworkId) {
   };
 }
 
+/**
+ * One small look at an address, for the Telegram bot: null when it is no wallet (nothing there, a program, a pool, a token
+ * account). It never lists the tokens: the answer for a big wallet can be megabytes.
+ */
+export async function peekWallet(address: string, network: NetworkId): Promise<{ sol: number; valueUsd: number | null; lastActivity: number | null } | null> {
+  const [account, last, prices] = await Promise.all([
+    rpc<{ value: { lamports: number; owner: string; space?: number } | null }>(network, "getAccountInfo", [address, { encoding: "base64", dataSlice: { offset: 0, length: 0 }, commitment: "confirmed" }]),
+    rpc<{ blockTime: number | null }[]>(network, "getSignaturesForAddress", [address, { limit: 1 }]).catch(() => []),
+    network === "mainnet" ? getPrices([NATIVE_MINT]).catch(() => null) : null,
+  ]);
+  const v = account.value;
+  if (!v || v.owner !== SYSTEM_PROGRAM || v.space) return null;
+  const sol = v.lamports / 1e9, price = prices?.[NATIVE_MINT]?.usdPrice;
+  return { sol, valueUsd: price != null ? sol * price : null, lastActivity: last[0]?.blockTime ?? null };
+}
+const SYSTEM_PROGRAM = "11111111111111111111111111111111";
+
 type RawTx = {
   blockTime: number | null;
   meta: {

@@ -3436,7 +3436,8 @@
           "h": "Comunidad",
           "body": "Sigue los anuncios en X (@THEOZRAN) y únete a la comunidad de Telegram (OZRANOfficial). Son los únicos canales oficiales; el equipo de OZRAN nunca te escribirá primero para pedirte fondos o acceso a tu wallet."
         }
-      }
+      },
+      "metaDescription": "OZRAN es una plataforma de Solana sin custodia: crea y revisa tokens, opera y gestiona bóvedas compartidas desde tu propia billetera. Qué es, sus principios y lo que no hace."
     },
     "contact": {
       "title": "Contacto",
@@ -6693,7 +6694,7 @@
     "cancel": "Cancelar"
   },
   "scanBot": {
-    "start": "Envíame la dirección de un token de Solana o un enlace que la contenga. Te muestro quién puede acuñar más, quién puede congelarlo, cuánto tienen los mayores tenedores y cuánta liquidez hay.\n\nEn un grupo: /scan y la dirección, o responde con /scan a un mensaje que la contenga.\n\nGratis. Nunca pido una billetera, una contraseña ni una frase de recuperación.",
+    "start": "Envíame la dirección de un token de Solana o un enlace que la contenga. Te muestro quién puede acuñar más, quién puede congelarlo, cuánto tienen los mayores tenedores y cuánta liquidez hay. También sirve la dirección de una billetera: te muestro su saldo en SOL y su última transacción.\n\nEn un grupo: /scan y la dirección, o responde con /scan a un mensaje que la contenga.\n\nGratis. Nunca te pido que conectes una billetera, ni una contraseña ni una frase de recuperación.",
     "ask": "Envía la dirección después del comando: /scan '<address>'",
     "notToken": "No hay ningún token con esta dirección en la Mainnet de Solana. Comprueba que sea la dirección del token, no la de una billetera o un pool.",
     "failed": "El escaneo no ha funcionado ahora mismo. Inténtalo de nuevo en un minuto.",
@@ -6701,6 +6702,12 @@
     "open": "Escaneo completo en OZRAN",
     "addGroup": "Añádeme a un grupo",
     "command": "Escanear un token de Solana",
-    "about": "Revisa un token de Solana: quién puede acuñar o congelar, mayores tenedores y liquidez. Gratis, sin billetera."
+    "about": "Revisa un token de Solana: quién puede acuñar o congelar, mayores tenedores y liquidez. Gratis, sin billetera.",
+    "walletTitle": "Billetera de Solana",
+    "walletBalance": "Saldo",
+    "walletLast": "Última transacción",
+    "walletNever": "ninguna",
+    "walletNote": "Es una billetera, no un token. Sus tokens, su valor y su historial están en la revisión completa.",
+    "walletOpen": "Revisión completa en OZRAN"
   }
 }

@@ -171,6 +171,11 @@ describe("boot script (runs before first paint)", () => {
     expect(store.get("ozran.quantum")).toBe("1");
   });
 
+  it("says whether somebody was signed in here, so that a guest's first steps do not flash for them", () => {
+    expect(boot({}).dataset.signed).toBe("no");
+    expect(boot({ "ozran.signedIn": "1" }).dataset.signed).toBe("yes");
+  });
+
   it("moves the old default (glass) to quantum once, and leaves other chosen styles alone", () => {
     const moved = boot({ "ozran.prefs": JSON.stringify({ style: "glass", accent: "blue" }), "ozran.glass": "1" });
     expect(moved.dataset.style).toBe("quantum");

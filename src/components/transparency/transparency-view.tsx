@@ -58,7 +58,7 @@ export function TransparencyView({ launchpadProgram }: { launchpadProgram: strin
   const day = (d: string) => new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(new Date(`${d}T00:00:00Z`));
 
   if (error && !data) return <ErrorState message={error.message} onRetry={refresh} />;
-  if (loading && !data) return <div className="space-y-4"><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}</div><Skeleton className="h-64" /></div>;
+  if (loading && !data) return <div className="min-h-dvh space-y-4"><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}</div><Skeleton className="h-64" /></div>;
   if (!data) return null;
 
   return (

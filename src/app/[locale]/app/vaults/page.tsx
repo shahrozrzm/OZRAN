@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/shell/page-header";
 import { RequireAuth } from "@/components/auth/require-auth";
@@ -15,7 +16,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <PageHeader eyebrow={n("overview")} title={t("title")} description={t("description")} docsHref="/docs/vaults" docsLabel={n("documentation")} />
-      <RequireAuth><VaultList /></RequireAuth>
+      <RequireAuth><Suspense><VaultList /></Suspense></RequireAuth>
     </>
   );
 }

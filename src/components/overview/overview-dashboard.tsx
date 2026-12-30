@@ -48,7 +48,7 @@ function Majors() {
     <div className="space-y-3">
       {data?.degraded && <Notice tone="warning">{t("majorsDegraded")}</Notice>}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {loading && !data && Array.from({ length: 6 }).map((_, i) => <Card key={i} className="p-4"><Skeleton className="h-3 w-12" /><Skeleton className="mt-3 h-5 w-20" /></Card>)}
+        {loading && !data && Array.from({ length: 10 }).map((_, i) => <Card key={i} className="h-[110px] p-4"><Skeleton className="h-3 w-12" /><Skeleton className="mt-3 h-5 w-20" /></Card>)}
         {data?.items.map((tk, i) => (
           <motion.div key={tk.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
             <GlowCard><Link href={`/app/market/${tk.id}`} className="card block h-full p-4 transition-colors hover:border-border-strong">
@@ -142,11 +142,13 @@ function GettingStarted({ summary }: { summary: Summary | null }) {
     { k: "signIn", done: !!user, action: <Button size="sm" variant="secondary" asChild><Link href="/auth">{t("signIn.action")}</Link></Button> },
     { k: "token", done: !!summary?.tokens, action: <Button size="sm" variant="secondary" asChild><Link href="/app/create" onClick={() => { if (!real) setNetwork("devnet"); }}>{t("token.action")}</Link></Button> },
   ] as const;
-  // Not known yet who is here, or the counts are still loading: do not flash a step that may be done.
-  if (loading || steps.every((s) => s.done) || (user && !summary)) return null;
+  // The counts are still loading: do not flash a step that may be done.
+  if (!loading && (steps.every((s) => s.done) || (user && !summary))) return null;
   const next = steps.findIndex((s) => !s.done);
   return (
-    <Card data-testid="getting-started">
+    // Until it is known who is here, the card is drawn as a guest gets it, so that the page does not jump when it appears.
+    // For somebody who was signed in on this device it stays hidden until then (`data-signed`, src/lib/prefs-boot.ts).
+    <Card data-testid="getting-started" className={cn(loading && "[[data-signed=yes]_&]:hidden")}>
       <CardHeader><CardTitle>{t("title")}</CardTitle><span className="text-xs text-fg-muted">{t("progress", { done: format.number(steps.filter((s) => s.done).length), total: format.number(steps.length) })}</span></CardHeader>
       <CardContent>
         <ol className="grid gap-3 md:grid-cols-3">
@@ -323,7 +325,7 @@ export function OverviewDashboard() {
     { k: "scanToken", href: "/app/scanner/token", icon: ScanSearch },
     { k: "scanWallet", href: "/app/scanner/wallet", icon: Wallet },
     { k: "swap", href: "/app/trade", icon: ArrowLeftRight },
-    { k: "newVault", href: "/app/vaults/new", icon: Landmark },
+    { k: "newVault", href: "/app/vaults?new=1", icon: Landmark },
     { k: "submitProject", href: "/app/launchpad/new", icon: Rocket },
   ];
 

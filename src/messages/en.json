@@ -3436,7 +3436,8 @@
           "h": "Community",
           "body": "Follow announcements on X (@THEOZRAN) and join the Telegram community (OZRANOfficial). These are the only official channels; OZRAN staff will never message you first asking for funds or wallet access."
         }
-      }
+      },
+      "metaDescription": "OZRAN is a non-custodial Solana platform: create and check tokens, trade, and run shared vaults from your own wallet. What it is, what it stands for and what it does not do."
     },
     "contact": {
       "title": "Contact",
@@ -6693,7 +6694,7 @@
     "cancel": "Cancel"
   },
   "scanBot": {
-    "start": "Send me the address of a Solana token, or a link with it. I show who can mint more, who can freeze it, how much the largest holders own and how much liquidity it has.\n\nIn a group: /scan and the address, or answer a message that holds one with /scan.\n\nFree. I never ask for a wallet, a password or a recovery phrase.",
+    "start": "Send me the address of a Solana token, or a link with it. I show who can mint more, who can freeze it, how much the largest holders own and how much liquidity it has. The address of a wallet works too: I show its SOL balance and its last transaction.\n\nIn a group: /scan and the address, or answer a message that holds one with /scan.\n\nFree. I never ask you to connect a wallet, or for a password or a recovery phrase.",
     "ask": "Send the address after the command: /scan '<address>'",
     "notToken": "There is no token with this address on Solana Mainnet. Check that it is the token's address, not a wallet's or a pool's.",
     "failed": "The scan did not work just now. Please try again in a minute.",
@@ -6701,6 +6702,12 @@
     "open": "Full scan on OZRAN",
     "addGroup": "Add me to a group",
     "command": "Scan a Solana token",
-    "about": "Checks a Solana token: who can mint, who can freeze, top holders and liquidity. Free, no wallet."
+    "about": "Checks a Solana token: who can mint, who can freeze, top holders and liquidity. Free, no wallet.",
+    "walletTitle": "Solana wallet",
+    "walletBalance": "Balance",
+    "walletLast": "Last transaction",
+    "walletNever": "none found",
+    "walletNote": "This is a wallet, not a token. Its tokens, their value and its history are on the full check.",
+    "walletOpen": "Full wallet check on OZRAN"
   }
 }

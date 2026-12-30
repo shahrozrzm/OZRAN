@@ -59,6 +59,12 @@ export function scanText(card: ScanCard): string {
   return [`<b>${escape(card.title)}</b>`, `<code>${escape(card.mint)}</code>`, "", ...card.rows.map((r) => `${MARK[r.level]} ${escape(r.label)}: <b>${escape(r.value)}</b>`), "", `<i>${escape(card.note)}</i>`].join("\n");
 }
 
+/** A wallet's address: what one look at the chain tells. Its tokens can be thousands, so they are left to the site. */
+export function walletText(w: { address: string; title: string; note: string; rows: { label: string; value: string }[] }): string {
+  return [`<b>${escape(w.title)}</b>`, `<code>${escape(w.address)}</code>`, "", ...w.rows.map((r) => `${escape(r.label)}: <b>${escape(r.value)}</b>`), "", `<i>${escape(w.note)}</i>`].join("\n");
+}
+export const walletButton = (locale: string, address: string, label: string) => ({ text: label, url: scanUrl(locale, address, "mainnet", "wallet") });
+
 export const scanButton = (locale: string, mint: string, label: string) => ({ text: label, url: scanUrl(locale, mint, "mainnet") });
 export const groupButton = (bot: string, label: string) => ({ text: label, url: `https://t.me/${bot}?startgroup=scan` });
 

@@ -86,7 +86,7 @@ function SummaryStrip({ s, loading }: { s?: Summary; loading: boolean }) {
   const t = useTranslations("market.summary");
   const locale = useLocale();
   const usd = useUsd();
-  if (!s) return loading ? <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[84px] rounded-2xl" />)}</div> : null;
+  if (!s) return loading ? <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className={cn("rounded-2xl lg:h-[104px]", i < 2 ? "h-[119px] sm:h-[104px]" : "h-[104px]")} />)}<Skeleton className="col-span-2 -mt-1 h-[33px] sm:h-4 lg:col-span-4" /></div> : null;
   const known = s.gainers + s.losers;
   const upPct = known ? (s.gainers / known) * 100 : 0;
   const mover = (m: Summary["topGainer"], label: string) => (
@@ -218,6 +218,14 @@ function Ago({ at }: { at?: string }) {
   return <span className="tabular">{t("updatedAgo", { s: formatNumber(s, locale) })}</span>;
 }
 
+/**
+ * What was set on the list, kept in the browser's own entry for this page. Somebody who opens a token and goes back finds
+ * the same page, search and filters; a new visit starts clean. Next.js keeps such state when it restores an entry.
+ */
+type Kept = { q: string; interval: string; verifiedOnly: boolean; minLiq: string; minMcap: string; minVol: string; change: "" | "gainers" | "losers"; sort: SortState; at: { of: string; page: number } };
+const KEPT = "ozranMarket";
+const readKept = (): Partial<Kept> => (typeof window === "undefined" ? null : (window.history.state as Record<string, Kept> | null)?.[KEPT]) ?? {};
+
 export function MarketExplorer() {
   const t = useTranslations("market");
   const locale = useLocale();
@@ -226,25 +234,32 @@ export function MarketExplorer() {
   const router = useRouter();
   const pathname = usePathname();
   const category = (CATEGORIES as readonly string[]).includes(params.get("category") ?? "") ? params.get("category")! : "top";
-  const [q, setQ] = useState("");
-  const [debounced, setDebounced] = useState("");
-  const [interval, setInterval_] = useState("24h");
+  const [kept] = useState(readKept);
+  const [q, setQ] = useState(kept.q ?? "");
+  const [debounced, setDebounced] = useState(q);
+  const [interval, setInterval_] = useState(kept.interval ?? "24h");
   const spell = (i: string) => (locale === "en" ? i : new Intl.NumberFormat(locale, { style: "unit", unit: i.endsWith("m") ? "minute" : "hour", unitDisplay: "short" }).format(parseInt(i)));
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
-  const [minLiq, setMinLiq] = useState("0");
-  const [minMcap, setMinMcap] = useState("0");
-  const [minVol, setMinVol] = useState("0");
-  const [change, setChange] = useState<"" | "gainers" | "losers">("");
-  const [sort, setSort] = useState<SortState>(null);
-  const [page, setPage] = useState(1);
+  const [verifiedOnly, setVerifiedOnly] = useState(kept.verifiedOnly ?? false);
+  const [minLiq, setMinLiq] = useState(kept.minLiq ?? "0");
+  const [minMcap, setMinMcap] = useState(kept.minMcap ?? "0");
+  const [minVol, setMinVol] = useState(kept.minVol ?? "0");
+  const [change, setChange] = useState<"" | "gainers" | "losers">(kept.change ?? "");
+  const [sort, setSort] = useState<SortState>(kept.sort ?? null);
   const [showFilters, setShowFilters] = useState(false);
   const [opts, setOpts] = useMarketOpts();
   const { favorites, toggle, failed: favFailed, retry: favRetry } = useFavorites();
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { const id = setTimeout(() => setDebounced(q), 250); return () => clearTimeout(id); }, [q]);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- pagination resets whenever filters change
-  useEffect(() => setPage(1), [category, debounced, interval, verifiedOnly, minLiq, minMcap, minVol, change, sort, opts.pageSize]);
+  // A page number belongs to one set of filters: with any other set the list starts at its first page.
+  const filters = JSON.stringify([category, debounced, interval, verifiedOnly, minLiq, minMcap, minVol, change, sort, opts.pageSize]);
+  const [at, setAt] = useState(kept.at ?? { of: "", page: 1 });
+  const page = at.of === filters ? at.page : 1;
+  const setPage = (n: number) => setAt({ of: filters, page: n });
+  useEffect(() => {
+    const now: Kept = { q: debounced, interval, verifiedOnly, minLiq, minMcap, minVol, change, sort, at };
+    window.history.replaceState({ ...window.history.state, [KEPT]: now }, "");
+  }, [category, debounced, interval, verifiedOnly, minLiq, minMcap, minVol, change, sort, at]);
   // "/" focuses the search box (unless typing somewhere already).
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -379,7 +394,7 @@ export function MarketExplorer() {
           data && data.items.length === 0 ? <EmptyState className="m-5" title={t("empty")} action={<Button variant="secondary" onClick={resetFilters}>{t("reset")}</Button>} /> :
           opts.view === "cards" ? <TokenCards items={data?.items ?? null} loading={loading} favorites={favorites} toggle={toggle} /> :
           opts.view === "heatmap" ? <Heatmap items={data?.items ?? null} loading={loading} /> :
-          <MarketTable items={data?.items ?? null} loading={loading} favorites={favorites} onToggleFavorite={toggle} sort={sort} onSort={onSort} rows={12} columns={opts.columns} />}
+          <MarketTable items={data?.items ?? null} loading={loading} favorites={favorites} onToggleFavorite={toggle} sort={sort} onSort={onSort} rows={opts.pageSize} columns={opts.columns} />}
       </Card>
 
       {category !== "favorites" && data && data.total > 0 && (
@@ -391,9 +406,9 @@ export function MarketExplorer() {
             <Select value={opts.pageSize} onChange={(e) => setOpts({ pageSize: Number(e.target.value) })} className="h-8 w-32 text-xs" aria-label={t("perPage")}>
               {[25, 50, 100].map((n) => <option key={n} value={n}>{t("perPageN", { n: formatNumber(n, locale) })}</option>)}
             </Select>
-            <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label={tc("previous")}><ChevronLeft className="rtl:rotate-180" /></Button>
+            <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label={tc("previous")}><ChevronLeft className="rtl:rotate-180" /></Button>
             <span className="tabular">{formatNumber(page, locale)} / {formatNumber(pages, locale)}</span>
-            <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} aria-label={tc("next")}><ChevronRight className="rtl:rotate-180" /></Button>
+            <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label={tc("next")}><ChevronRight className="rtl:rotate-180" /></Button>
           </div>
         </div>
       )}

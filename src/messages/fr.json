@@ -3436,7 +3436,8 @@
           "h": "Communauté",
           "body": "Suivez les annonces sur X (@THEOZRAN) et rejoignez la communauté Telegram (OZRANOfficial). Ce sont les seuls canaux officiels ; l’équipe OZRAN ne vous écrira jamais en premier pour demander des fonds ou un accès à votre portefeuille."
         }
-      }
+      },
+      "metaDescription": "OZRAN est une plateforme Solana sans garde de fonds : créez et vérifiez des jetons, échangez et gérez des coffres partagés depuis votre portefeuille. Ses principes et ce qu’elle ne fait pas."
     },
     "contact": {
       "title": "Contact",
@@ -6693,7 +6694,7 @@
     "cancel": "Annuler"
   },
   "scanBot": {
-    "start": "Envoyez-moi l’adresse d’un jeton Solana ou un lien qui la contient. Je montre qui peut en émettre davantage, qui peut le geler, quelle part détiennent les plus gros détenteurs et combien de liquidité il a.\n\nDans un groupe : /scan suivi de l’adresse, ou répondez /scan à un message qui la contient.\n\nGratuit. Je ne demande jamais de portefeuille, de mot de passe ni de phrase de récupération.",
+    "start": "Envoyez-moi l’adresse d’un jeton Solana ou un lien qui la contient. Je montre qui peut en émettre davantage, qui peut le geler, quelle part détiennent les plus gros détenteurs et combien de liquidité il a. L’adresse d’un portefeuille fonctionne aussi : je montre son solde en SOL et sa dernière transaction.\n\nDans un groupe : /scan suivi de l’adresse, ou répondez /scan à un message qui la contient.\n\nGratuit. Je ne demande jamais de connecter un portefeuille, ni de mot de passe ni de phrase de récupération.",
     "ask": "Envoyez l’adresse après la commande : /scan '<address>'",
     "notToken": "Aucun jeton n’a cette adresse sur le Mainnet de Solana. Vérifiez qu’il s’agit bien de l’adresse du jeton, et non d’un portefeuille ou d’un pool.",
     "failed": "L’analyse n’a pas fonctionné. Réessayez dans une minute.",
@@ -6701,6 +6702,12 @@
     "open": "Analyse complète sur OZRAN",
     "addGroup": "Ajoutez-moi à un groupe",
     "command": "Analyser un jeton Solana",
-    "about": "Vérifie un jeton Solana : qui peut émettre ou geler, gros détenteurs, liquidité. Gratuit, sans portefeuille."
+    "about": "Vérifie un jeton Solana : qui peut émettre ou geler, gros détenteurs, liquidité. Gratuit, sans portefeuille.",
+    "walletTitle": "Portefeuille Solana",
+    "walletBalance": "Solde",
+    "walletLast": "Dernière transaction",
+    "walletNever": "aucune",
+    "walletNote": "C’est un portefeuille, pas un jeton. Ses jetons, leur valeur et son historique figurent dans l’analyse complète.",
+    "walletOpen": "Analyse complète sur OZRAN"
   }
 }

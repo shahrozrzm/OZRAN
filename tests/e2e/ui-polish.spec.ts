@@ -14,7 +14,7 @@ test("on a phone a card's description sits under its title", async ({ page }) =>
   const card = page.getByTestId("trust-rules");
   await expect(card).toBeVisible();
   // Both read in one step: the card is still sliding in when the page opens.
-  const { title, text } = await card.evaluate((el) => ({ title: el.querySelector("h3")!.getBoundingClientRect().toJSON(), text: el.querySelector("h3 + p")!.getBoundingClientRect().toJSON() }));
+  const { title, text } = await card.evaluate((el) => ({ title: el.querySelector("h2")!.getBoundingClientRect().toJSON(), text: el.querySelector("h2 + p")!.getBoundingClientRect().toJSON() }));
   expect(text.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
   expect(title.height).toBeLessThan(60);
 });
