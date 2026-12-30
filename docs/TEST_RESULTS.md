@@ -120,7 +120,7 @@ Nobody signed in, nothing was signed or sent.
 | Unit tests | 1,111 passed, 1 skipped |
 | Database tests that need no account | 42 passed |
 | Browser tests as a guest, Chromium | 268 passed, 0 failed |
-| Firefox and the Safari engine | `87a9161` ([52798168513](https://github.com/shahrozrzm/OZRAN/actions/runs/52798168513)): Firefox 231 passed, 13 skipped; Safari engine 257 passed, 1 passed on its second try, 10 skipped. `34079b3` ([52801916405](https://github.com/shahrozrzm/OZRAN/actions/runs/52801916405)): one test failed in both, because it named the newest release on the roadmap, which had changed; the test is corrected |
+| Firefox and the Safari engine | `87a9161` ([52798168513](https://github.com/shahrozrzm/OZRAN/actions/runs/52798168513)): Firefox 231 passed, 13 skipped; Safari engine 257 passed, 1 passed on its second try, 10 skipped. `34079b3` ([52801916405](https://github.com/shahrozrzm/OZRAN/actions/runs/52801916405)): one test failed in both, because it named the newest release on the roadmap, which had changed. After the correction of the test ([52804454212](https://github.com/shahrozrzm/OZRAN/actions/runs/52804454212)): Firefox 231 passed, 13 skipped; Safari engine 258 passed, 10 skipped; 0 failed |
 | A real wallet, a token, a pool and an unused address read from Mainnet by the bot's code | right |
 | Live site after the release | right build, database ok, no page errors, layout shift 0.000 to 0.003, the wrong vault address leads to the list, the bot refuses a call without its secret |
 
