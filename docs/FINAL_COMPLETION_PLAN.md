@@ -681,4 +681,5 @@ The releases of 2026-12-30 17:12 UTC (`87a9161`) and 17:35 UTC (`34079b3`), BUG-
 
 | Day | Date (UTC) | Criterion 1: daily check OK? | Criterion 2: scheduled backup green, restore OK? | Criterion 6: no deploy? |
 |---|---|---|---|---|
-| 1 | 2026-12-31 04:41 | **Yes**, 0 stopped, 0 failed (run 52903209532) | **Not yet**: today's run had not started; the last scheduled one (12-30 09:18, before this count) passed | **Yes**, live build `34079b3f77c8` |
+| 1 | 2026-12-31 04:41 | **Yes**, 0 stopped, 0 failed (run 52903209532) | **Yes**: the run of 12-31 09:24 passed with its restore test (written the next day) | **Yes**, live build `34079b3f77c8` |
+| 2 | 2027-01-01 04:41 | **Yes**, 0 stopped, 0 failed (run 53089939823) | **Not yet**: today's run had not started; the last scheduled one (12-31 09:24) passed | **Yes**, live build `34079b3f77c8` |
